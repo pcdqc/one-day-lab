@@ -9,11 +9,12 @@
     <view class="muted">相对于模拟初始值；不同选择可得到不同结果。</view>
   </view>
   <view class="section-title">沿途的四个决定</view>
+  <view class="muted">以下影响是原创情境中的模拟推演；链接仅说明创作参考，不代表人物真实做过这些选择。</view>
   <view wx:for="{{decisions}}" wx:for-item="decision" wx:key="stage" class="decision">
     <view class="decision-stage">{{decision.stage}}</view>
     <view class="decision-choice">{{decision.choice}}</view>
     <view class="muted">{{decision.explanation}}</view>
-    <view wx:for="{{decision.sources}}" wx:for-item="source" wx:key="url" class="decision-source" data-url="{{source.url}}" bindtap="openSource">依据：{{source.title}} ↗</view>
+    <view wx:for="{{decision.sources}}" wx:for-item="source" wx:key="url" class="decision-source" data-url="{{source.url}}" bindtap="openSource">主题参考：{{source.title}} ↗</view>
   </view>
   <view class="section-title">带回真实生活</view>
   <view class="card action-card"><view class="eyebrow">明天试一件小事</view><view class="action-text">{{action}}</view></view>
