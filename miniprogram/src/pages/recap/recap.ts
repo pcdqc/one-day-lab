@@ -12,7 +12,7 @@ Page({
   data: {
     id: "", title: "", strongest: "", tradeoff: "", action: "", disclaimer: "", saved: false,
     feedback: "" as FeedbackRating | "", feedbackOptions: FEEDBACK_OPTIONS,
-    alternativeChoice: "", alternativeExplanation: "", alternativeAction: "",
+    alternativeChoice: "", alternativeExplanation: "", alternativeAction: "", alternativeUnavailableReason: "",
     alternativeMetrics: [] as Array<{ name: string; current: number; alternative: number }>,
     alternativeSources: [] as Array<{ title: string; url: string }>,
     decisions: [] as Array<{ stage: string; choice: string; explanation: string; sources: Array<{ title: string; url: string }> }>
@@ -24,13 +24,21 @@ Page({
     if (!run || run.currentNodeId !== null) { wx.redirectTo({ url: `/pages/intro/intro?id=${scenario.id}` }); return; }
     try {
       const result = debrief(scenario, run);
-      const alternative = compareEnding(scenario, run);
+      let alternative: ReturnType<typeof compareEnding> = undefined;
+      let alternativeUnavailableReason = "";
+      try {
+        alternative = compareEnding(scenario, run);
+        if (!alternative) alternativeUnavailableReason = "本次条件下没有可用的夜晚对照。";
+      } catch {
+        alternativeUnavailableReason = "这份本机进度无法生成对照；原复盘仍可查看，也可以重新体验。";
+      }
       this.setData({
         id: scenario.id, title: scenario.title, action: result.action, disclaimer: scenario.disclaimer,
         saved: getActions().some((item) => item.scenarioId === scenario.id && item.contentVersion === scenario.version && item.text === result.action),
         feedback: loadFeedback(scenario.id, scenario.version, run.startedAt) ?? "",
         alternativeChoice: alternative?.choice ?? "", alternativeExplanation: alternative?.explanation ?? "",
         alternativeAction: alternative?.action ?? "",
+        alternativeUnavailableReason,
         alternativeMetrics: alternative?.metrics.map((item) => ({ name: METRIC_NAMES[item.metric], current: item.current, alternative: item.alternative })) ?? [],
         alternativeSources: alternative?.sourceIds.map((id) => scenario.sources.find((source) => source.id === id))
           .filter((source) => source !== undefined).map((source) => ({ title: source.title, url: source.url })) ?? [],
@@ -40,7 +48,10 @@ Page({
           sources: item.sourceIds.map((id) => scenario.sources.find((source) => source.id === id))
             .filter((source) => source !== undefined).map((source) => ({ title: source.title, url: source.url })) }))
       });
-    } catch { wx.showToast({ title: "复盘不可用，请重新体验", icon: "none" }); }
+    } catch {
+      wx.showToast({ title: "复盘不可用，请重新体验", icon: "none" });
+      wx.redirectTo({ url: `/pages/intro/intro?id=${scenario.id}` });
+    }
   },
   save() {
     const scenario = getScenario(this.data.id);

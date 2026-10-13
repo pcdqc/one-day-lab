@@ -17,6 +17,7 @@
     <view wx:for="{{decision.sources}}" wx:for-item="source" wx:key="url" class="decision-source" data-url="{{source.url}}" bindtap="openSource">主题参考：{{source.title}} ↗</view>
   </view>
   <view wx:if="{{alternativeChoice}}" class="section-title">如果夜晚换一个决定</view>
+  <view wx:if="{{alternativeUnavailableReason}}" class="muted">{{alternativeUnavailableReason}}</view>
   <view wx:if="{{alternativeChoice}}" class="card alternative-card">
     <view class="muted">前三次选择保持一致。下面只是情境规则算出的另一种可能，不代表现实会发生。</view>
     <view class="alternative-choice">{{alternativeChoice}}</view>

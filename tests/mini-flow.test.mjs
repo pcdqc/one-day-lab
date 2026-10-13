@@ -88,6 +88,17 @@ test("mini-program pages support start, restore, finish and save without network
   recapAgain.rate({ currentTarget: { dataset: { value: "unclear" } } });
   assert.equal(recapAgain.data.feedback, "unclear");
   assert.equal(storage.get("one-day-lab:feedback:global-explorer").rating, "unclear");
+  const runKey = "one-day-lab:run:global-explorer";
+  const originalRun = storage.get(runKey);
+  storage.set(runKey, { ...originalRun, state: { ...originalRun.state, energy: originalRun.state.energy + 1 } });
+  const oldRecap = await page("recap");
+  oldRecap.onLoad({ id: "global-explorer" });
+  assert.equal(oldRecap.data.action, recap.data.action);
+  assert.equal(oldRecap.data.alternativeChoice, "");
+  assert.match(oldRecap.data.alternativeUnavailableReason, /原复盘仍可查看/);
+  oldRecap.restart();
+  assert.equal(navigation.at(-1), "/pages/intro/intro?id=global-explorer");
+  storage.set(runKey, originalRun);
   const mine = await page("my");
   mine.onShow();
   assert.equal(mine.data.actions.length, 1);
