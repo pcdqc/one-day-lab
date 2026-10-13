@@ -2,12 +2,24 @@ import { BASE_STATE, type Run } from "../../../packages/engine/src/index.ts";
 
 const runKey = (scenarioId: string) => `one-day-lab:run:${scenarioId}`;
 const ACTIONS_KEY = "one-day-lab:actions";
+const INTEREST_KEY = "one-day-lab:interest";
 export type SavedAction = { scenarioId: string; contentVersion: number; scenarioTitle: string; text: string; savedAt: number };
 export type FeedbackRating = "helpful" | "unclear" | "unrealistic";
+export type Interest = "explore" | "create" | "train";
 type SavedFeedback = { scenarioId: string; contentVersion: number; startedAt: number; rating: FeedbackRating };
 const feedbackKey = (scenarioId: string) => `one-day-lab:feedback:${scenarioId}`;
 
 export function saveRun(run: Run): void { wx.setStorageSync(runKey(run.scenarioId), run); }
+export function loadInterest(): Interest | "" {
+  try {
+    const value = wx.getStorageSync(INTEREST_KEY);
+    return value === "explore" || value === "create" || value === "train" ? value : "";
+  } catch { return ""; }
+}
+export function saveInterest(value: Interest | ""): void {
+  if (value) wx.setStorageSync(INTEREST_KEY, value);
+  else wx.removeStorageSync(INTEREST_KEY);
+}
 export function loadRun(scenarioId: string, version: number): Run | undefined {
   try {
     const run = wx.getStorageSync(runKey(scenarioId)) as Run | undefined;

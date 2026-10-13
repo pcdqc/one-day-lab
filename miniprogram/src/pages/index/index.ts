@@ -1,16 +1,32 @@
 import { scenarios } from "../../lib/content.ts";
-import { loadRun } from "../../lib/storage.ts";
+import { loadInterest, loadRun, saveInterest, type Interest } from "../../lib/storage.ts";
+
+const MATCHES: Record<Interest, string> = { explore: "global-explorer", create: "patient-creator", train: "scientific-training" };
+const INTERESTS: Array<{ value: Interest; label: string }> = [
+  { value: "explore", label: "探索机会" }, { value: "create", label: "动手创作" }, { value: "train", label: "训练恢复" }
+];
 
 Page({
-  data: { cards: [] as Array<{ id: string; title: string; premise: string; tag: string; progress: string }> },
+  data: { interest: "" as Interest | "", interests: INTERESTS,
+    cards: [] as Array<{ id: string; title: string; premise: string; tag: string; progress: string; recommended: boolean }> },
   onShow() {
-    this.setData({ cards: scenarios.map((scenario) => {
+    const interest = loadInterest();
+    const recommendedId = interest ? MATCHES[interest] : "";
+    const ordered = [...scenarios].sort((a, b) => Number(b.id === recommendedId) - Number(a.id === recommendedId) || a.order - b.order);
+    this.setData({ interest, cards: ordered.map((scenario) => {
       const run = loadRun(scenario.id, scenario.version);
       return {
         id: scenario.id, title: scenario.title, premise: scenario.premise, tag: scenario.coverTag,
+        recommended: scenario.id === recommendedId,
         progress: run ? (run.currentNodeId === null ? "已完成 · 可重新体验" : `进行中 · ${run.steps.length}/4`) : "约 8–12 分钟"
       };
     }) });
+  },
+  setInterest(event: WechatMiniprogram.TouchEvent) {
+    const value = event.currentTarget.dataset.value as Interest;
+    if (!Object.prototype.hasOwnProperty.call(MATCHES, value)) return;
+    saveInterest(this.data.interest === value ? "" : value);
+    this.onShow();
   },
   open(event: WechatMiniprogram.TouchEvent) {
     const id = event.currentTarget.dataset.id as string;

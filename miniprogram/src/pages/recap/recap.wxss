@@ -14,3 +14,7 @@
 .feedback-choice { background: #fff; color: #355752; border-radius: 16rpx; margin: 0; padding: 8rpx 16rpx; font-size: 23rpx; }
 .feedback-choice::after { border: 0; }
 .feedback-choice.active { background: #175b53; color: #fff; }
+.alternative-card { background: #edf3ee; }
+.alternative-choice { font-size: 29rpx; font-weight: 700; margin: 22rpx 0 10rpx; }
+.alternative-metric { color: #355752; font-size: 24rpx; margin-top: 12rpx; }
+.alternative-action { font-size: 26rpx; font-weight: 700; line-height: 1.5; margin-top: 22rpx; }

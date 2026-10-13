@@ -35,6 +35,13 @@ test("mini-program pages support start, restore, finish and save without network
     });
     return currentPage;
   }
+  const home = await page("index");
+  home.onShow();
+  assert.equal(home.data.cards[0].id, "global-explorer");
+  home.setInterest({ currentTarget: { dataset: { value: "create" } } });
+  assert.equal(home.data.cards[0].id, "patient-creator");
+  assert.equal(home.data.cards[0].recommended, true);
+  assert.equal(storage.get("one-day-lab:interest"), "create");
   const intro = await page("intro");
   intro.onLoad({ id: "global-explorer" });
   assert.equal(intro.data.hasProgress, false);
@@ -61,6 +68,8 @@ test("mini-program pages support start, restore, finish and save without network
   assert.equal(recap.data.decisions.length, 4);
   assert.ok(recap.data.decisions.every((decision) => decision.sources.length > 0));
   assert.match(recap.data.action, /明天/);
+  assert.ok(recap.data.alternativeChoice);
+  assert.notEqual(recap.data.alternativeAction, recap.data.action);
   recap.save();
   const actions = storage.get("one-day-lab:actions");
   assert.equal(actions.length, 1);
@@ -83,6 +92,7 @@ test("mini-program pages support start, restore, finish and save without network
   mine.onShow();
   assert.equal(mine.data.actions.length, 1);
   mine.clear();
+  assert.match(clearPrompt, /主题兴趣/);
   assert.match(clearPrompt, /复盘评价/);
   assert.match(clearPrompt, /统计授权/);
   assert.equal(storage.size, 0);

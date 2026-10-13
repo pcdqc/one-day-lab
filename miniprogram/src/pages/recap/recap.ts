@@ -1,4 +1,4 @@
-import { debrief } from "../../../../packages/engine/src/index.ts";
+import { compareEnding, debrief } from "../../../../packages/engine/src/index.ts";
 import { track } from "../../lib/analytics.ts";
 import { getScenario } from "../../lib/content.ts";
 import { getActions, loadFeedback, loadRun, saveAction, saveFeedback, type FeedbackRating } from "../../lib/storage.ts";
@@ -12,6 +12,9 @@ Page({
   data: {
     id: "", title: "", strongest: "", tradeoff: "", action: "", disclaimer: "", saved: false,
     feedback: "" as FeedbackRating | "", feedbackOptions: FEEDBACK_OPTIONS,
+    alternativeChoice: "", alternativeExplanation: "", alternativeAction: "",
+    alternativeMetrics: [] as Array<{ name: string; current: number; alternative: number }>,
+    alternativeSources: [] as Array<{ title: string; url: string }>,
     decisions: [] as Array<{ stage: string; choice: string; explanation: string; sources: Array<{ title: string; url: string }> }>
   },
   onLoad(query: Record<string, string | undefined>) {
@@ -21,10 +24,16 @@ Page({
     if (!run || run.currentNodeId !== null) { wx.redirectTo({ url: `/pages/intro/intro?id=${scenario.id}` }); return; }
     try {
       const result = debrief(scenario, run);
+      const alternative = compareEnding(scenario, run);
       this.setData({
         id: scenario.id, title: scenario.title, action: result.action, disclaimer: scenario.disclaimer,
         saved: getActions().some((item) => item.scenarioId === scenario.id && item.contentVersion === scenario.version && item.text === result.action),
         feedback: loadFeedback(scenario.id, scenario.version, run.startedAt) ?? "",
+        alternativeChoice: alternative?.choice ?? "", alternativeExplanation: alternative?.explanation ?? "",
+        alternativeAction: alternative?.action ?? "",
+        alternativeMetrics: alternative?.metrics.map((item) => ({ name: METRIC_NAMES[item.metric], current: item.current, alternative: item.alternative })) ?? [],
+        alternativeSources: alternative?.sourceIds.map((id) => scenario.sources.find((source) => source.id === id))
+          .filter((source) => source !== undefined).map((source) => ({ title: source.title, url: source.url })) ?? [],
         strongest: `${METRIC_NAMES[result.strongest.metric]} ${result.strongest.delta >= 0 ? "+" : ""}${result.strongest.delta}`,
         tradeoff: `${METRIC_NAMES[result.tradeoff.metric]} ${result.tradeoff.delta >= 0 ? "+" : ""}${result.tradeoff.delta}`,
         decisions: result.decisions.map((item) => ({ stage: STAGE_NAMES[item.stage], choice: item.choice, explanation: item.explanation,

@@ -11,7 +11,7 @@ Page({
     this.setData({ analyticsEnabled: enabled });
   },
   clear() {
-    wx.showModal({ title: "清除本机记录？", content: "体验进度、行动卡、复盘评价及匿名统计授权都会从这台设备移除，无法恢复。", confirmText: "清除", confirmColor: "#b64237",
+    wx.showModal({ title: "清除本机记录？", content: "主题兴趣、体验进度、行动卡、复盘评价及匿名统计授权都会从这台设备移除，无法恢复。", confirmText: "清除", confirmColor: "#b64237",
       success: (result) => { if (result.confirm) { clearLocalData(); this.setData({ actions: [], analyticsEnabled: false }); wx.showToast({ title: "已清除", icon: "success" }); } }
     });
   }

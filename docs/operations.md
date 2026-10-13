@@ -6,7 +6,7 @@
 
 ## 小程序配置
 
-发布前在本机将 `project.config.json` 的 `touristappid` 替换为自己的 AppID，不提交该本机改动；核对小程序类目、名称、隐私保护指引和分享能力。先完成 [独立内容签收](release-review-v2.md)，再运行 `npm run release:check`。首版不请求登录、定位、相册、相机、通讯录、健康数据或订阅通知，不需要获取 openid。体验进度、行动卡和复盘评价只保存在本机，用户可在“我的”清除。
+发布前在本机将 `project.config.json` 的 `touristappid` 替换为自己的 AppID，不提交该本机改动；核对小程序类目、名称、隐私保护指引和分享能力。先完成 [独立内容签收](release-review-v2.md)，再运行 `npm run release:check`。首版不请求登录、定位、相册、相机、通讯录、健康数据或订阅通知，不需要获取 openid。主题兴趣、体验进度、行动卡和复盘评价只保存在本机，用户可在“我的”清除。
 
 ## 可选匿名事件服务
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { BASE_STATE, available, choose, debrief, getNode, startRun, type Run, type Scenario } from "../packages/engine/src/index.ts";
+import { BASE_STATE, available, choose, compareEnding, debrief, getNode, startRun, type Run, type Scenario } from "../packages/engine/src/index.ts";
 import { validateScenario } from "../packages/engine/src/validate.ts";
 
 const directory = new URL("../content/scenarios/", import.meta.url).pathname;
@@ -19,7 +19,11 @@ test("every published scenario is valid and every path reaches a four-step debri
       if (run.currentNodeId === null) {
         assert.equal(run.steps.length, 4, scenario.id);
         const result = debrief(scenario, run);
+        const alternative = compareEnding(scenario, run);
         assert.equal(result.decisions.length, 4);
+        assert.ok(alternative, `${scenario.id}: an alternative ending is available`);
+        assert.notEqual(alternative.action, result.action);
+        assert.ok(alternative.metrics.length > 0);
         assert.ok(result.decisions.every((decision) => decision.sourceIds.length > 0));
         assert.ok(result.action.length > 10);
         assert.ok(result.tradeoff.delta < 0, `${scenario.id}: recap must show a real cost`);

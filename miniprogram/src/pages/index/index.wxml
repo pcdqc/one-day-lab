@@ -2,9 +2,15 @@
   <view class="eyebrow">ONE DAY LAB · 一日实验室</view>
   <view class="title">换一种方式<br/>过一天。</view>
   <view class="subtitle">在别人的观点启发下，做自己的选择。看见收益，也看见代价。</view>
+  <view class="section-title">此刻更想体验什么？ <text class="optional">可跳过</text></view>
+  <view class="interest-row">
+    <button wx:for="{{interests}}" wx:key="value" class="interest {{interest === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="setInterest">{{item.label}}</button>
+  </view>
+  <view class="muted">只调整主题推荐顺序，不影响情境结果。再次点击可取消。</view>
   <view class="section-title">选择今天的角色</view>
   <view wx:for="{{cards}}" wx:key="id" class="card scenario" data-id="{{item.id}}" bindtap="open">
     <view class="pill">{{item.tag}}</view>
+    <view wx:if="{{item.recommended}}" class="recommended">为你推荐</view>
     <view class="scenario-title">{{item.title}}</view>
     <view class="muted">{{item.premise}}</view>
     <view class="scenario-foot"><text>{{item.progress}}</text><text>开始 →</text></view>
