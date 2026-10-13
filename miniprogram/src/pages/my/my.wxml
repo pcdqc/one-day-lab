@@ -6,7 +6,7 @@
     <view class="pill">{{item.scenarioTitle}}</view><view class="action-text">{{item.text}}</view><view class="muted">保存于 {{item.dateText}}</view>
   </view>
   <view class="section-title">隐私与记录</view>
-  <view class="muted">核心体验无需登录或系统权限。进度和行动卡保存在本机小程序存储中。匿名统计默认关闭，不记录文字输入或设备标识。</view>
+  <view class="muted">核心体验无需登录或系统权限。进度、行动卡和复盘评价保存在本机小程序存储中。匿名统计默认关闭，不记录文字输入或设备标识。</view>
   <view wx:if="{{analyticsAvailable}}" class="analytics-row" bindtap="toggleAnalytics">
     <view><view class="analytics-title">允许匿名体验统计</view><view class="muted">仅发送开始、阶段完成和行动卡保存的计数事件</view></view>
     <view class="analytics-status">{{analyticsEnabled ? '已开启' : '已关闭'}}</view>

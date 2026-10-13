@@ -10,6 +10,7 @@ test("mini-program pages support start, restore, finish and save without network
   const storage = new Map();
   const navigation = [];
   let copied = "";
+  let clearPrompt = "";
   let currentPage;
   const wx = {
     getStorageSync: (key) => storage.get(key),
@@ -18,7 +19,7 @@ test("mini-program pages support start, restore, finish and save without network
     getStorageInfoSync: () => ({ keys: [...storage.keys()] }),
     redirectTo: ({ url }) => navigation.push(url),
     navigateTo: ({ url }) => navigation.push(url),
-    showModal: ({ complete, success }) => { complete?.(); success?.({ confirm: true }); },
+    showModal: ({ content, complete, success }) => { if (content?.includes("移除")) clearPrompt = content; complete?.(); success?.({ confirm: true }); },
     showToast: () => {},
     setClipboardData: ({ data, success }) => { copied = data; success?.(); },
     request: () => { throw new Error("No network request expected"); }
@@ -82,5 +83,7 @@ test("mini-program pages support start, restore, finish and save without network
   mine.onShow();
   assert.equal(mine.data.actions.length, 1);
   mine.clear();
+  assert.match(clearPrompt, /复盘评价/);
+  assert.match(clearPrompt, /统计授权/);
   assert.equal(storage.size, 0);
 });

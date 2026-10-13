@@ -11,6 +11,8 @@
     "validate-content": "node scripts/content.mjs check",
     "content:import": "node scripts/content.mjs import",
     "content:approve": "node scripts/content.mjs approve",
+    "release:packet": "node scripts/release.mjs packet",
+    "release:check": "npm run check && node scripts/release.mjs check",
     "test": "node --experimental-strip-types --test tests/*.test.*",
     "stats": "node server/stats.mjs",
     "serve:events": "node server/events.mjs"
