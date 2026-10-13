@@ -18,6 +18,7 @@ export function validateScenario(scenario: Scenario): string[] {
     if (!validId(source.id) || sourceIds.has(source.id)) errors.push(`invalid or duplicate source ${source.id}`);
     sourceIds.add(source.id);
     if (!/^https:\/\//.test(source.url)) errors.push(`source ${source.id} must use https`);
+    if (!source.title?.trim() || !source.note?.trim()) errors.push(`source ${source.id} needs title and note`);
   }
   for (const node of scenario.nodes) {
     if (!validId(node.id) || nodeIds.has(node.id)) errors.push(`invalid or duplicate node ${node.id}`);
@@ -45,6 +46,7 @@ export function validateScenario(scenario: Scenario): string[] {
       for (const [metric, value] of Object.entries(choice.requires ?? {})) {
         if (!METRICS.includes(metric as (typeof METRICS)[number]) || !Number.isInteger(value) || value < 0 || value > 10) errors.push(`invalid requirement ${metric} in ${choice.id}`);
       }
+      if (!Array.isArray(choice.sourceIds) || choice.sourceIds.length === 0) errors.push(`choice ${choice.id} needs a source`);
       for (const sourceId of choice.sourceIds ?? []) if (!sourceIds.has(sourceId)) errors.push(`unknown source ${sourceId}`);
     }
   }

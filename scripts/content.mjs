@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { hashScenario, reviewMatchesContent } from "./content-hash.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const directory = join(root, "content", "scenarios");
@@ -41,7 +42,7 @@ if (command === "import") {
   const scenario = read(target);
   if (scenario.id !== id || scenario.reviewStatus !== "draft") throw new Error("Expected matching draft scenario");
   scenario.reviewStatus = "approved";
-  scenario.review = { reviewer, reviewedAt: new Date().toISOString(), sourcesChecked: true, rightsChecked: true };
+  scenario.review = { reviewer, reviewedAt: new Date().toISOString(), sourcesChecked: true, rightsChecked: true, contentHash: hashScenario(scenario) };
   validate(scenario, target);
   writeFileSync(target, `${JSON.stringify(scenario, null, 2)}\n`);
   process.stdout.write(`Approved ${id}; commit and review this change before release.\n`);
@@ -54,7 +55,9 @@ if (command === "import") {
     if (ids.has(scenario.id)) throw new Error(`Duplicate scenario id ${scenario.id}`);
     ids.add(scenario.id);
     if (scenario.reviewStatus === "approved") {
-      if (!scenario.review?.sourcesChecked || !scenario.review?.rightsChecked || !scenario.review?.reviewer) throw new Error(`${file}: review record required`);
+      if (!scenario.review?.sourcesChecked || !scenario.review?.rightsChecked || !scenario.review?.reviewer || !reviewMatchesContent(scenario)) {
+        throw new Error(`${file}: review record missing or stale; return to draft and review changes`);
+      }
       approved.push({ file, order: scenario.order });
     }
     process.stdout.write(`${file}: ${scenario.reviewStatus} (${scenario.nodes.length} nodes)\n`);

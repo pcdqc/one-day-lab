@@ -8,7 +8,7 @@
   "premise": "你为一项业余比赛做准备。一天之内，训练、反馈与休息都在争夺时间。",
   "disclaimer": "情境受苏炳添公开谈及的科学训练理念启发，是原创模拟；不是他的真实训练安排，也不是医疗或运动处方。",
   "reviewStatus": "approved",
-  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true },
+  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true, "contentHash": "22ff950544c1caf2284e53a466acd13b1d02dfe30a870a6bb2855eabd087b63c" },
   "startNodeId": "morning",
   "actionPrompt": "明天记录一次适合自己能力的活动：做了什么、主观感受如何、恢复是否充分；有健康疑虑时咨询专业人士。",
   "sources": [

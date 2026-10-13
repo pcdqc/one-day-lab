@@ -19,6 +19,7 @@ test("every published scenario is valid and every path reaches a four-step debri
         assert.equal(run.steps.length, 4, scenario.id);
         const result = debrief(scenario, run);
         assert.equal(result.decisions.length, 4);
+        assert.ok(result.decisions.every((decision) => decision.sourceIds.length > 0));
         assert.ok(result.action.length > 10);
         assert.ok(Object.values(run.state).every((value) => value >= 0 && value <= 10));
         completed++;
@@ -50,6 +51,8 @@ test("validator catches a broken link before content reaches the app", () => {
   const scenario = structuredClone(scenarios[0]);
   scenario.nodes[0].choices[0].nextNodeId = "missing";
   assert.ok(validateScenario(scenario).some((error) => error.includes("missing next node")));
+  scenario.nodes[0].choices[0].sourceIds = [];
+  assert.ok(validateScenario(scenario).some((error) => error.includes("needs a source")));
 });
 
 test("every constraint profile preserves at least one choice through every route", () => {

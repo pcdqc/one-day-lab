@@ -30,7 +30,7 @@ export type Scenario = {
   coverTag: string;
   order: number;
   reviewStatus: "draft" | "approved";
-  review?: { reviewer: string; reviewedAt: string; sourcesChecked: boolean; rightsChecked: boolean };
+  review?: { reviewer: string; reviewedAt: string; sourcesChecked: boolean; rightsChecked: boolean; contentHash: string };
   startNodeId: string;
   actionPrompt: string;
   sources: Source[];

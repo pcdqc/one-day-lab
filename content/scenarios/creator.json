@@ -8,7 +8,7 @@
   "premise": "你在制作一个关于手艺的短片。今天要决定：追热点，还是把一件作品认真做完。",
   "disclaimer": "情境受李子柒等创作者的公开作品启发，是原创综合模拟；不是任何一位创作者的真实日程或本人推荐。",
   "reviewStatus": "approved",
-  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true },
+  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true, "contentHash": "6e41b8122c6c8f504f6d914bf9833301e1fffc4394adac1a5e6cbeef64fde846" },
   "startNodeId": "morning",
   "actionPrompt": "明天用 30 分钟完成一件可以公开展示的小作品，记录制作过程和你希望改进的一点。",
   "sources": [

@@ -57,6 +57,7 @@ test("mini-program pages support start, restore, finish and save without network
   const recap = await page("recap");
   recap.onLoad({ id: "global-explorer" });
   assert.equal(recap.data.decisions.length, 4);
+  assert.ok(recap.data.decisions.every((decision) => decision.sources.length > 0));
   recap.save();
   const actions = storage.get("one-day-lab:actions");
   assert.equal(actions.length, 1);

@@ -9,7 +9,7 @@ const STAGE_NAMES: Record<string, string> = { morning: "早晨", noon: "中午",
 Page({
   data: {
     id: "", title: "", strongest: "", tradeoff: "", action: "", disclaimer: "", saved: false,
-    decisions: [] as Array<{ stage: string; choice: string; explanation: string }>
+    decisions: [] as Array<{ stage: string; choice: string; explanation: string; sources: Array<{ title: string; url: string }> }>
   },
   onLoad(query: Record<string, string | undefined>) {
     const scenario = getScenario(query.id ?? "");
@@ -22,7 +22,9 @@ Page({
         id: scenario.id, title: scenario.title, action: result.action, disclaimer: scenario.disclaimer,
         strongest: `${METRIC_NAMES[result.strongest.metric]} ${result.strongest.delta >= 0 ? "+" : ""}${result.strongest.delta}`,
         tradeoff: `${METRIC_NAMES[result.tradeoff.metric]} ${result.tradeoff.delta >= 0 ? "+" : ""}${result.tradeoff.delta}`,
-        decisions: result.decisions.map((item) => ({ stage: STAGE_NAMES[item.stage], choice: item.choice, explanation: item.explanation }))
+        decisions: result.decisions.map((item) => ({ stage: STAGE_NAMES[item.stage], choice: item.choice, explanation: item.explanation,
+          sources: item.sourceIds.map((id) => scenario.sources.find((source) => source.id === id))
+            .filter((source) => source !== undefined).map((source) => ({ title: source.title, url: source.url })) }))
       });
     } catch { wx.showToast({ title: "复盘不可用，请重新体验", icon: "none" }); }
   },
@@ -33,6 +35,10 @@ Page({
     track("action_saved", scenario.id, scenario.version);
     this.setData({ saved: true });
     wx.showToast({ title: "已保存到我的行动", icon: "success" });
+  },
+  openSource(event: WechatMiniprogram.TouchEvent) {
+    const url = event.currentTarget.dataset.url as string;
+    wx.setClipboardData({ data: url, success: () => wx.showToast({ title: "来源链接已复制", icon: "none" }) });
   },
   restart() { wx.redirectTo({ url: `/pages/intro/intro?id=${this.data.id}` }); },
   onShareAppMessage() { return { title: `我体验了${this.data.title}，你会怎么选？`, path: `/pages/intro/intro?id=${this.data.id}` }; }

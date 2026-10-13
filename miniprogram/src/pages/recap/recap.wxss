@@ -6,6 +6,7 @@
 .decision { border-left: 4rpx solid #77a99e; padding: 3rpx 0 26rpx 26rpx; margin: 0 0 6rpx 14rpx; }
 .decision-stage { color: #177064; font-size: 23rpx; font-weight: 800; }
 .decision-choice { font-size: 29rpx; font-weight: 700; margin: 10rpx 0; }
+.decision-source { color: #176258; font-size: 22rpx; margin-top: 12rpx; text-decoration: underline; }
 .action-card { background: #f7df9a; }
 .action-text { font-size: 33rpx; font-weight: 700; line-height: 1.5; margin-top: 18rpx; }
 .disclaimer { margin-top: 38rpx; }

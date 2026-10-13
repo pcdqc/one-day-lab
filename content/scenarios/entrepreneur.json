@@ -8,7 +8,7 @@
   "premise": "你手里有一个尚未验证的产品想法，一天后要决定下一步。体验如何在信息、行动和精力之间取舍。",
   "disclaimer": "本情境受孙宇晨访谈观点启发，由编辑创作；不是孙宇晨真实的一天，也不代表其本人推荐。情境结果不是投资或职业建议。",
   "reviewStatus": "approved",
-  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true },
+  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true, "contentHash": "136f5adef3aef599c39c00e3d1555d2f7f5094a1ef41abe473a58c419188726a" },
   "startNodeId": "morning",
   "actionPrompt": "明天选一个你真正关心的问题，先收集三种不同来源的信息，再决定一个 30 分钟可完成的小实验。",
   "sources": [
