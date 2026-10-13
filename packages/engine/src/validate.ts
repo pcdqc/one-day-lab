@@ -10,7 +10,6 @@ export function validateScenario(scenario: Scenario): string[] {
   if (!Number.isInteger(scenario.order) || scenario.order < 1) errors.push("order must be positive integer");
   if (!scenario.title?.trim() || !scenario.premise?.trim() || !scenario.disclaimer?.trim()) errors.push("title, premise and disclaimer required");
   if (scenario.reviewStatus !== "approved" && scenario.reviewStatus !== "draft") errors.push("invalid review status");
-  if (!scenario.actionPrompt?.trim()) errors.push("action prompt required");
   if (!Array.isArray(scenario.nodes) || !scenario.nodes.length) return [...errors, "nodes required"];
   const nodeIds = new Set<string>();
   const sourceIds = new Set<string>();
@@ -36,6 +35,8 @@ export function validateScenario(scenario: Scenario): string[] {
       if (!choice.text?.trim() || !choice.explanation?.trim()) errors.push(`incomplete choice ${choice.id}`);
       if (choice.nextNodeId !== null && !nodeIds.has(choice.nextNodeId)) errors.push(`missing next node ${choice.nextNodeId}`);
       if (choice.nextNodeId === null && node.stage !== "night") errors.push(`early ending in ${node.id}`);
+      if (choice.nextNodeId === null && !choice.nextAction?.trim()) errors.push(`choice ${choice.id} needs a next action`);
+      if (choice.nextNodeId !== null && choice.nextAction !== undefined) errors.push(`choice ${choice.id} has an action before the ending`);
       if (choice.nextNodeId !== null) {
         const target = scenario.nodes.find((candidate) => candidate.id === choice.nextNodeId);
         if (target && STAGES.indexOf(target.stage) !== STAGES.indexOf(node.stage) + 1) errors.push(`invalid stage transition ${node.id} -> ${target.id}`);

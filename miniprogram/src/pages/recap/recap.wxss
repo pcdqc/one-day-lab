@@ -10,3 +10,7 @@
 .action-card { background: #f7df9a; }
 .action-text { font-size: 33rpx; font-weight: 700; line-height: 1.5; margin-top: 18rpx; }
 .disclaimer { margin-top: 38rpx; }
+.feedback-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 20rpx; }
+.feedback-choice { background: #fff; color: #355752; border-radius: 16rpx; margin: 0; padding: 8rpx 16rpx; font-size: 23rpx; }
+.feedback-choice::after { border: 0; }
+.feedback-choice.active { background: #175b53; color: #fff; }

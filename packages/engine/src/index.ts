@@ -60,5 +60,12 @@ export function debrief(scenario: Scenario, run: Run) {
   });
   const ranked = METRICS.filter((metric) => metric !== "time").map((metric) => ({ metric, value: run.state[metric], delta: run.state[metric] - run.initialState[metric] }))
     .sort((a, b) => b.delta - a.delta || b.value - a.value);
-  return { decisions, strongest: ranked[0], tradeoff: ranked[ranked.length - 1], action: scenario.actionPrompt, state: run.state };
+  const lowest = ranked[ranked.length - 1];
+  const tradeoff = lowest.delta < 0 ? lowest : {
+    metric: "time" as Metric, value: run.state.time, delta: run.state.time - run.initialState.time
+  };
+  const last = run.steps[run.steps.length - 1];
+  const ending = last && getNode(scenario, last.nodeId)?.choices.find((choice) => choice.id === last.choiceId);
+  if (!ending?.nextAction || ending.nextNodeId !== null) throw new Error("Run has no next action");
+  return { decisions, strongest: ranked[0], tradeoff, action: ending.nextAction, state: run.state };
 }

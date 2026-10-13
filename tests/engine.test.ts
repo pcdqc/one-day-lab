@@ -14,6 +14,7 @@ test("every published scenario is valid and every path reaches a four-step debri
     assert.deepEqual(validateScenario(scenario), [], scenario.id);
     assert.equal(scenario.reviewStatus, "approved");
     let completed = 0;
+    const actions = new Set<string>();
     const walk = (run: Run) => {
       if (run.currentNodeId === null) {
         assert.equal(run.steps.length, 4, scenario.id);
@@ -21,6 +22,8 @@ test("every published scenario is valid and every path reaches a four-step debri
         assert.equal(result.decisions.length, 4);
         assert.ok(result.decisions.every((decision) => decision.sourceIds.length > 0));
         assert.ok(result.action.length > 10);
+        assert.ok(result.tradeoff.delta < 0, `${scenario.id}: recap must show a real cost`);
+        actions.add(result.action);
         assert.ok(Object.values(run.state).every((value) => value >= 0 && value <= 10));
         completed++;
         return;
@@ -31,6 +34,7 @@ test("every published scenario is valid and every path reaches a four-step debri
     };
     walk(startRun(scenario, 1000));
     assert.ok(completed >= 2, `${scenario.id}: at least two complete routes`);
+    assert.ok(actions.size >= 2, `${scenario.id}: different endings need different next actions`);
   }
 });
 
@@ -53,6 +57,8 @@ test("validator catches a broken link before content reaches the app", () => {
   assert.ok(validateScenario(scenario).some((error) => error.includes("missing next node")));
   scenario.nodes[0].choices[0].sourceIds = [];
   assert.ok(validateScenario(scenario).some((error) => error.includes("needs a source")));
+  scenario.nodes.find((node) => node.stage === "night")!.choices[0].nextAction = "";
+  assert.ok(validateScenario(scenario).some((error) => error.includes("needs a next action")));
 });
 
 test("every constraint profile preserves at least one choice through every route", () => {

@@ -6,9 +6,9 @@
 
 ## JSON 结构
 
-每个文件有 `id`、`version`、`order`、`title`、`archetype`、`coverTag`、`premise`、`disclaimer`、`startNodeId`、`actionPrompt`、`sources`、`nodes`、`reviewStatus` 和 `review`。`id` 保持稳定；已发布内容更改时递增 `version`。`order` 是首页排序，不能重复。
+每个文件有 `id`、`version`、`order`、`title`、`archetype`、`coverTag`、`premise`、`disclaimer`、`startNodeId`、`sources`、`nodes`、`reviewStatus` 和 `review`。`id` 保持稳定；已发布内容更改时递增 `version`。`order` 是首页排序，不能重复。
 
-节点阶段固定为 morning → noon → evening → night。每个节点包含 2–3 个选项。选项的 `effects` 只改变模拟指标：时间、精力、资源、认知、选择空间、创造；每做一次选择自动消耗一个时间单位。`explanation` 必须同时交代收益或代价；`sourceIds` 引用来源记录。早晨可分支到不同的中午节点；所有路径必须在四步后结束。校验器拒绝断链、不可达节点、过早结局和无来源 ID。
+节点阶段固定为 morning → noon → evening → night。每个节点包含 2–3 个选项。选项的 `effects` 只改变模拟指标：时间、精力、资源、认知、选择空间、创造；每做一次选择自动消耗一个时间单位。`explanation` 必须同时交代收益或代价；`sourceIds` 引用来源记录。夜晚的每个结尾选项必须有具体的 `nextAction`，复盘据此生成行动卡。早晨可分支到不同的中午节点；所有路径必须在四步后结束。校验器拒绝断链、不可达节点、过早结局、无来源 ID 和缺少结尾行动。
 
 ## 审核流程
 

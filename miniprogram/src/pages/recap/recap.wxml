@@ -18,6 +18,12 @@
   <view class="section-title">带回真实生活</view>
   <view class="card action-card"><view class="eyebrow">明天试一件小事</view><view class="action-text">{{action}}</view></view>
   <button class="button-primary" bindtap="save" disabled="{{saved}}">{{saved ? '已保存行动卡' : '保存行动卡'}}</button>
+  <view class="section-title">这次复盘有帮助吗？</view>
+  <view class="muted">评价仅保存在本机；如参与体验测试，可主动复制摘要发给研究者。</view>
+  <view class="feedback-row">
+    <button wx:for="{{feedbackOptions}}" wx:key="value" class="feedback-choice {{feedback === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="rate">{{item.label}}</button>
+  </view>
+  <button wx:if="{{feedback}}" class="button-secondary" bindtap="copyFeedback">复制反馈摘要</button>
   <button class="button-secondary" open-type="share">分享这条体验</button>
   <button class="button-secondary" bindtap="restart">换一条路线</button>
   <view class="muted disclaimer">{{disclaimer}}</view>

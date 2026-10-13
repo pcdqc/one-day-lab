@@ -1,6 +1,6 @@
 {
   "id": "global-explorer",
-  "version": 1,
+  "version": 2,
   "title": "全球创业探索者的一天",
   "archetype": "创业探索者",
   "coverTag": "探索 · AI · 流动性",
@@ -9,7 +9,6 @@
   "disclaimer": "本情境受孙宇晨访谈观点启发，由编辑创作；不是孙宇晨真实的一天，也不代表其本人推荐。情境结果不是投资或职业建议。",
   "reviewStatus": "approved",
   "startNodeId": "morning",
-  "actionPrompt": "明天选一个你真正关心的问题，先收集三种不同来源的信息，再决定一个 30 分钟可完成的小实验。",
   "sources": [
     {
       "id": "interview-summary",
@@ -198,6 +197,7 @@
             "energy": -1
           },
           "nextNodeId": null,
+          "nextAction": "明天选一个最不确定的用户需求，设计 30 分钟内能启动的小实验，并写下要观察的结果。",
           "explanation": "把判断变成可观察的行动，能尽早修正方向。",
           "sourceIds": [
             "interview-summary"
@@ -211,6 +211,7 @@
             "knowledge": 1
           },
           "nextNodeId": null,
+          "nextAction": "明早先核对今天收集的线索，列出两种解释，再决定一个 30 分钟可做的验证动作。",
           "explanation": "恢复精力也是资源配置；代价是反馈会晚一天。",
           "sourceIds": [
             "interview-summary"
@@ -221,9 +222,9 @@
   ],
   "review": {
     "reviewer": "Codex editorial",
-    "reviewedAt": "2026-10-13T12:53:01.577Z",
+    "reviewedAt": "2026-10-13T14:36:49.638Z",
     "sourcesChecked": true,
     "rightsChecked": true,
-    "contentHash": "54174f9f491e462e26ac916e9fe50b2a7d9ddd318eaff5a65659bae67d7063b8"
+    "contentHash": "806b0a3d766b7010ee4d3d21108fd7781ecac309c702174b5650d03e372da707"
   }
 }

@@ -9,6 +9,7 @@ const root = new URL("..", import.meta.url).pathname;
 test("mini-program pages support start, restore, finish and save without network or login", async () => {
   const storage = new Map();
   const navigation = [];
+  let copied = "";
   let currentPage;
   const wx = {
     getStorageSync: (key) => storage.get(key),
@@ -19,7 +20,7 @@ test("mini-program pages support start, restore, finish and save without network
     navigateTo: ({ url }) => navigation.push(url),
     showModal: ({ complete, success }) => { complete?.(); success?.({ confirm: true }); },
     showToast: () => {},
-    setClipboardData: () => {},
+    setClipboardData: ({ data, success }) => { copied = data; success?.(); },
     request: () => { throw new Error("No network request expected"); }
   };
   async function page(name) {
@@ -58,10 +59,25 @@ test("mini-program pages support start, restore, finish and save without network
   recap.onLoad({ id: "global-explorer" });
   assert.equal(recap.data.decisions.length, 4);
   assert.ok(recap.data.decisions.every((decision) => decision.sources.length > 0));
+  assert.match(recap.data.action, /明天/);
   recap.save();
   const actions = storage.get("one-day-lab:actions");
   assert.equal(actions.length, 1);
-  assert.match(actions[0].text, /明天/);
+  assert.equal(actions[0].text, recap.data.action);
+  assert.equal(actions[0].contentVersion, 2);
+  recap.rate({ currentTarget: { dataset: { value: "helpful" } } });
+  assert.equal(recap.data.feedback, "helpful");
+  assert.equal(storage.get("one-day-lab:feedback:global-explorer").rating, "helpful");
+  recap.copyFeedback();
+  assert.match(copied, /global-explorer v2/);
+  assert.match(copied, /评价：有帮助/);
+  const recapAgain = await page("recap");
+  recapAgain.onLoad({ id: "global-explorer" });
+  assert.equal(recapAgain.data.saved, true);
+  assert.equal(recapAgain.data.feedback, "helpful");
+  recapAgain.rate({ currentTarget: { dataset: { value: "unclear" } } });
+  assert.equal(recapAgain.data.feedback, "unclear");
+  assert.equal(storage.get("one-day-lab:feedback:global-explorer").rating, "unclear");
   const mine = await page("my");
   mine.onShow();
   assert.equal(mine.data.actions.length, 1);

@@ -1,6 +1,6 @@
 {
   "id": "patient-creator",
-  "version": 1,
+  "version": 2,
   "title": "长期创作者的一天",
   "archetype": "内容创作者",
   "coverTag": "创作 · 取舍 · 反馈",
@@ -9,7 +9,6 @@
   "disclaimer": "情境受李子柒等创作者的公开作品启发，是原创综合模拟；不是任何一位创作者的真实日程或本人推荐。",
   "reviewStatus": "approved",
   "startNodeId": "morning",
-  "actionPrompt": "明天用 30 分钟完成一件可以公开展示的小作品，记录制作过程和你希望改进的一点。",
   "sources": [
     {
       "id": "creator-work",
@@ -182,6 +181,7 @@
             "knowledge": 1
           },
           "nextNodeId": null,
+          "nextAction": "明天用 30 分钟完成并保存一个创作步骤，记下你想改进的一处细节。",
           "explanation": "小而具体的下一步让创作更容易持续。",
           "sourceIds": [
             "creator-work"
@@ -195,6 +195,7 @@
             "optionality": 1
           },
           "nextNodeId": null,
+          "nextAction": "明天留出一段不被数据打断的创作时间；今晚关掉数据面板并休息。",
           "explanation": "持续创作需要恢复，今天少了一次即时数据分析。",
           "sourceIds": [
             "creator-work"
@@ -205,9 +206,9 @@
   ],
   "review": {
     "reviewer": "Codex editorial",
-    "reviewedAt": "2026-10-13T12:53:01.749Z",
+    "reviewedAt": "2026-10-13T14:36:49.460Z",
     "sourcesChecked": true,
     "rightsChecked": true,
-    "contentHash": "aab4102f11325fa49f2a565cfca2775354c114464abbaf286c7744b9b9c14d15"
+    "contentHash": "e93971c3789a8d20add803532fda18167cd769b789badd9520c31359e79a1238"
   }
 }

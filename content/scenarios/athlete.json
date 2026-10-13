@@ -1,6 +1,6 @@
 {
   "id": "scientific-training",
-  "version": 1,
+  "version": 2,
   "title": "科学训练者的一天",
   "archetype": "训练者",
   "coverTag": "训练 · 反馈 · 恢复",
@@ -8,33 +8,211 @@
   "premise": "你为一项业余比赛做准备。一天之内，训练、反馈与休息都在争夺时间。",
   "disclaimer": "情境受苏炳添公开谈及的科学训练理念启发，是原创模拟；不是他的真实训练安排，也不是医疗或运动处方。",
   "reviewStatus": "approved",
-  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true, "contentHash": "22ff950544c1caf2284e53a466acd13b1d02dfe30a870a6bb2855eabd087b63c" },
   "startNodeId": "morning",
-  "actionPrompt": "明天记录一次适合自己能力的活动：做了什么、主观感受如何、恢复是否充分；有健康疑虑时咨询专业人士。",
   "sources": [
-    { "id": "sports-research", "title": "国家体育总局：苏炳添速度研究与训练中心", "url": "https://www.sport.gov.cn/n20001280/n20745751/c29264098/content.html", "note": "提供科学训练主题背景，不据此推断个人每日安排。" },
-    { "id": "who-activity", "title": "世界卫生组织：身体活动建议", "url": "https://www.who.int/initiatives/behealthy/physical-activity/", "note": "一般公共健康资料；具体训练应按个人情况调整。" }
+    {
+      "id": "sports-research",
+      "title": "国家体育总局：苏炳添速度研究与训练中心",
+      "url": "https://www.sport.gov.cn/n20001280/n20745751/c29264098/content.html",
+      "note": "提供科学训练主题背景，不据此推断个人每日安排。"
+    },
+    {
+      "id": "who-activity",
+      "title": "世界卫生组织：身体活动建议",
+      "url": "https://www.who.int/initiatives/behealthy/physical-activity/",
+      "note": "一般公共健康资料；具体训练应按个人情况调整。"
+    }
   ],
   "nodes": [
-    { "id": "morning", "stage": "morning", "title": "早晨：状态不如预期", "text": "你醒来觉得疲惫，训练计划却写着高强度练习。", "constraints": "身体反馈与纸面计划不一致。", "choices": [
-      { "id": "assess", "text": "先记录状态，调整为适量练习", "effects": { "knowledge": 2, "energy": 1, "creation": 1 }, "nextNodeId": "noon-adjust", "explanation": "根据反馈调整能保留训练连续性；模拟不替代专业评估。", "sourceIds": ["sports-research", "who-activity"] },
-      { "id": "push", "text": "照原计划练，完成后观察反应", "effects": { "creation": 2, "energy": -2 }, "nextNodeId": "noon-push", "explanation": "按计划推进有即时完成感，疲惫时也可能增加负担。", "sourceIds": ["sports-research"] }
-    ] },
-    { "id": "noon-adjust", "stage": "noon", "title": "中午：计划改了以后", "text": "轻量训练结束，仍有一点时间。你想知道调整是否有效。", "constraints": "记录、工作与休息只能选其一。", "choices": [
-      { "id": "log", "text": "写下睡眠、动作感受和今天的改变", "effects": { "knowledge": 2, "energy": -1 }, "nextNodeId": "evening", "explanation": "记录为后续调整提供证据，但单日数据不足以下结论。", "sourceIds": ["sports-research"] },
-      { "id": "break", "text": "放下数据，安排短暂休息", "effects": { "energy": 2 }, "nextNodeId": "evening", "explanation": "恢复本身是训练安排的一部分。", "sourceIds": ["who-activity"] }
-    ] },
-    { "id": "noon-push", "stage": "noon", "title": "中午：负荷反馈", "text": "训练完成了，但疲劳感比往常更强。", "constraints": "需要决定如何处理余下的日程。", "choices": [
-      { "id": "change", "text": "记录反馈，取消额外练习", "effects": { "knowledge": 2, "energy": 1 }, "nextNodeId": "evening", "explanation": "及时缩减后续负荷，避免只用完成量衡量训练。", "sourceIds": ["sports-research"] },
-      { "id": "ignore", "text": "先完成工作，晚些再看恢复情况", "effects": { "creation": 1, "energy": -1 }, "nextNodeId": "evening", "explanation": "其他任务前进了，但你暂时没有处理疲劳信号。", "sourceIds": ["who-activity"] }
-    ] },
-    { "id": "evening", "stage": "evening", "title": "傍晚：有人分享新方法", "text": "朋友转来一种热门训练方法，宣称一周就能明显提升。", "constraints": "信息热度不能替代适用性判断。", "choices": [
-      { "id": "verify", "text": "查原始来源，并问教练是否适合自己", "effects": { "knowledge": 2, "cash": -1, "optionality": 1 }, "requires": { "cash": 3 }, "nextNodeId": "night", "explanation": "核对证据和个体适配需要成本，却能减少盲目模仿。", "sourceIds": ["sports-research", "who-activity"] },
-      { "id": "save", "text": "先收藏，保持现有计划观察一周", "effects": { "optionality": 1, "energy": 1 }, "nextNodeId": "night", "explanation": "延迟改变可保留比较基线；新方法的价值仍未知。", "sourceIds": ["sports-research"] }
-    ] },
-    { "id": "night", "stage": "night", "title": "夜晚：明天的训练", "text": "你要为明天预留训练与恢复时间。", "constraints": "保持可持续比追求单日最高分更重要。", "choices": [
-      { "id": "review", "text": "依据今天的记录，与专业人士讨论下一步", "effects": { "knowledge": 1, "energy": 1 }, "nextNodeId": null, "explanation": "把反馈交给合适的人讨论，比照搬他人安排更稳妥。", "sourceIds": ["sports-research"] },
-      { "id": "sleep", "text": "设好明天的适量活动时段，早点休息", "effects": { "energy": 2, "creation": 1 }, "nextNodeId": null, "explanation": "为活动预留时间与恢复空间，利于长期坚持。", "sourceIds": ["who-activity"] }
-    ] }
-  ]
+    {
+      "id": "morning",
+      "stage": "morning",
+      "title": "早晨：状态不如预期",
+      "text": "你醒来觉得疲惫，训练计划却写着高强度练习。",
+      "constraints": "身体反馈与纸面计划不一致。",
+      "choices": [
+        {
+          "id": "assess",
+          "text": "先记录状态，调整为适量练习",
+          "effects": {
+            "knowledge": 2,
+            "energy": 1,
+            "creation": 1
+          },
+          "nextNodeId": "noon-adjust",
+          "explanation": "根据反馈调整能保留训练连续性；模拟不替代专业评估。",
+          "sourceIds": [
+            "sports-research",
+            "who-activity"
+          ]
+        },
+        {
+          "id": "push",
+          "text": "照原计划练，完成后观察反应",
+          "effects": {
+            "creation": 2,
+            "energy": -2
+          },
+          "nextNodeId": "noon-push",
+          "explanation": "按计划推进有即时完成感，疲惫时也可能增加负担。",
+          "sourceIds": [
+            "sports-research"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noon-adjust",
+      "stage": "noon",
+      "title": "中午：计划改了以后",
+      "text": "轻量训练结束，仍有一点时间。你想知道调整是否有效。",
+      "constraints": "记录、工作与休息只能选其一。",
+      "choices": [
+        {
+          "id": "log",
+          "text": "写下睡眠、动作感受和今天的改变",
+          "effects": {
+            "knowledge": 2,
+            "energy": -1
+          },
+          "nextNodeId": "evening",
+          "explanation": "记录为后续调整提供证据，但单日数据不足以下结论。",
+          "sourceIds": [
+            "sports-research"
+          ]
+        },
+        {
+          "id": "break",
+          "text": "放下数据，安排短暂休息",
+          "effects": {
+            "energy": 2
+          },
+          "nextNodeId": "evening",
+          "explanation": "恢复本身是训练安排的一部分。",
+          "sourceIds": [
+            "who-activity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noon-push",
+      "stage": "noon",
+      "title": "中午：负荷反馈",
+      "text": "训练完成了，但疲劳感比往常更强。",
+      "constraints": "需要决定如何处理余下的日程。",
+      "choices": [
+        {
+          "id": "change",
+          "text": "记录反馈，取消额外练习",
+          "effects": {
+            "knowledge": 2,
+            "energy": 1
+          },
+          "nextNodeId": "evening",
+          "explanation": "及时缩减后续负荷，避免只用完成量衡量训练。",
+          "sourceIds": [
+            "sports-research"
+          ]
+        },
+        {
+          "id": "ignore",
+          "text": "先完成工作，晚些再看恢复情况",
+          "effects": {
+            "creation": 1,
+            "energy": -1
+          },
+          "nextNodeId": "evening",
+          "explanation": "其他任务前进了，但你暂时没有处理疲劳信号。",
+          "sourceIds": [
+            "who-activity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "stage": "evening",
+      "title": "傍晚：有人分享新方法",
+      "text": "朋友转来一种热门训练方法，宣称一周就能明显提升。",
+      "constraints": "信息热度不能替代适用性判断。",
+      "choices": [
+        {
+          "id": "verify",
+          "text": "查原始来源，并问教练是否适合自己",
+          "effects": {
+            "knowledge": 2,
+            "cash": -1,
+            "optionality": 1
+          },
+          "requires": {
+            "cash": 3
+          },
+          "nextNodeId": "night",
+          "explanation": "核对证据和个体适配需要成本，却能减少盲目模仿。",
+          "sourceIds": [
+            "sports-research",
+            "who-activity"
+          ]
+        },
+        {
+          "id": "save",
+          "text": "先收藏，保持现有计划观察一周",
+          "effects": {
+            "optionality": 1,
+            "energy": 1
+          },
+          "nextNodeId": "night",
+          "explanation": "延迟改变可保留比较基线；新方法的价值仍未知。",
+          "sourceIds": [
+            "sports-research"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "stage": "night",
+      "title": "夜晚：明天的训练",
+      "text": "你要为明天预留训练与恢复时间。",
+      "constraints": "保持可持续比追求单日最高分更重要。",
+      "choices": [
+        {
+          "id": "review",
+          "text": "依据今天的记录，与专业人士讨论下一步",
+          "effects": {
+            "knowledge": 1,
+            "energy": 1
+          },
+          "nextNodeId": null,
+          "nextAction": "明天把活动、主观感受和恢复情况整理成三点；如需调整训练，与专业人士讨论。",
+          "explanation": "把反馈交给合适的人讨论，比照搬他人安排更稳妥。",
+          "sourceIds": [
+            "sports-research"
+          ]
+        },
+        {
+          "id": "sleep",
+          "text": "设好明天的适量活动时段，早点休息",
+          "effects": {
+            "energy": 2,
+            "creation": 1
+          },
+          "nextNodeId": null,
+          "nextAction": "明天安排一段适合自己能力的轻量活动，并留出休息；如有不适，停止并咨询专业人士。",
+          "explanation": "为活动预留时间与恢复空间，利于长期坚持。",
+          "sourceIds": [
+            "who-activity"
+          ]
+        }
+      ]
+    }
+  ],
+  "review": {
+    "reviewer": "Codex editorial",
+    "reviewedAt": "2026-10-13T14:36:49.277Z",
+    "sourcesChecked": true,
+    "rightsChecked": true,
+    "contentHash": "aac39fb01509299421d8ed9257a6935fe2c0a241583c38bb7d7fe2048716f66d"
+  }
 }

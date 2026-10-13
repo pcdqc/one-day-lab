@@ -1,6 +1,6 @@
 # 一日实验室：微信小程序设计提案
 
-状态：MVP 代码已完成，已通过本地检查、GitHub CI 和微信开发者工具游客模式模拟器验证；真实 AppID 的真机测试与提审待完成。日期：2026-10-13。
+状态：MVP 首版已完成并通过模拟器；当前按 [迭代方案](iteration.md)改进行动卡和反馈，真机测试与提审仍待真实 AppID。日期：2026-10-13。
 
 ## 1. 产品判断
 
@@ -51,7 +51,7 @@
 
 实现目录：`miniprogram/` 页面和适配器；`packages/engine/` 纯逻辑与结构校验；`content/scenarios/` 内容 JSON；`scripts/content.mjs` 内容导入和审核登记；`tests/` 引擎、路径、接口与页面流程验证；`docs/` 产品与运营说明。
 
-核心数据：`Scenario { id, version, title, premise, attribution, sourceUrls, nodes, reviewStatus }`；`Node { stage, text, constraints, choices }`；`Choice { text, effects, nextNodeId, explanation, sourceIds }`；`Run { scenarioId, contentVersion, currentNodeId, choices, state, startedAt }`。引擎拒绝不存在的跳转、死路、未审核发布和超出范围的状态值；复盘根据已走路径生成，不让模型凭空编造原因。
+核心数据：`Scenario { id, version, title, premise, disclaimer, sources, nodes, reviewStatus }`；`Node { stage, text, constraints, choices }`；`Choice { text, effects, nextNodeId, nextAction?, explanation, sourceIds }`；`Run { scenarioId, contentVersion, currentNodeId, steps, state, startedAt }`。结尾选择必须提供 `nextAction`；引擎拒绝不存在的跳转、死路、未审核发布和超出范围的状态值。复盘根据已走路径生成，不让模型凭空编造原因。
 
 首版内容审核采用 CLI + Git 评审，并把 approved JSON 随小程序打包；无需部署内容 API。可选匿名事件服务使用 Node.js 与按日 NDJSON 文件，首版仅保存计数事件，不处理微信 `openid`。当内容频繁更新或跨设备能力真正需要服务端时，再评估 PostgreSQL、编辑后台与账户体系。内容上线前经历事实/权利/体验审核；本机旧进度在内容版本变化时重新开始。
 

@@ -10,6 +10,7 @@ export type Choice = {
   explanation: string;
   sourceIds: string[];
   requires?: Partial<State>;
+  nextAction?: string;
 };
 export type Node = {
   id: string;
@@ -32,7 +33,6 @@ export type Scenario = {
   reviewStatus: "draft" | "approved";
   review?: { reviewer: string; reviewedAt: string; sourcesChecked: boolean; rightsChecked: boolean; contentHash: string };
   startNodeId: string;
-  actionPrompt: string;
   sources: Source[];
   nodes: Node[];
 };

@@ -1,14 +1,17 @@
 import { debrief } from "../../../../packages/engine/src/index.ts";
 import { track } from "../../lib/analytics.ts";
 import { getScenario } from "../../lib/content.ts";
-import { loadRun, saveAction } from "../../lib/storage.ts";
+import { getActions, loadFeedback, loadRun, saveAction, saveFeedback, type FeedbackRating } from "../../lib/storage.ts";
 
 const METRIC_NAMES: Record<string, string> = { time: "时间", energy: "精力", cash: "资源", knowledge: "认知", optionality: "选择空间", creation: "创造" };
 const STAGE_NAMES: Record<string, string> = { morning: "早晨", noon: "中午", evening: "傍晚", night: "夜晚" };
+const FEEDBACK_NAMES: Record<FeedbackRating, string> = { helpful: "有帮助", unclear: "解释不清", unrealistic: "情境不真实" };
+const FEEDBACK_OPTIONS = Object.entries(FEEDBACK_NAMES).map(([value, label]) => ({ value, label }));
 
 Page({
   data: {
     id: "", title: "", strongest: "", tradeoff: "", action: "", disclaimer: "", saved: false,
+    feedback: "" as FeedbackRating | "", feedbackOptions: FEEDBACK_OPTIONS,
     decisions: [] as Array<{ stage: string; choice: string; explanation: string; sources: Array<{ title: string; url: string }> }>
   },
   onLoad(query: Record<string, string | undefined>) {
@@ -20,6 +23,8 @@ Page({
       const result = debrief(scenario, run);
       this.setData({
         id: scenario.id, title: scenario.title, action: result.action, disclaimer: scenario.disclaimer,
+        saved: getActions().some((item) => item.scenarioId === scenario.id && item.contentVersion === scenario.version && item.text === result.action),
+        feedback: loadFeedback(scenario.id, scenario.version, run.startedAt) ?? "",
         strongest: `${METRIC_NAMES[result.strongest.metric]} ${result.strongest.delta >= 0 ? "+" : ""}${result.strongest.delta}`,
         tradeoff: `${METRIC_NAMES[result.tradeoff.metric]} ${result.tradeoff.delta >= 0 ? "+" : ""}${result.tradeoff.delta}`,
         decisions: result.decisions.map((item) => ({ stage: STAGE_NAMES[item.stage], choice: item.choice, explanation: item.explanation,
@@ -30,11 +35,29 @@ Page({
   },
   save() {
     const scenario = getScenario(this.data.id);
-    if (!scenario) return;
-    saveAction({ scenarioId: scenario.id, scenarioTitle: scenario.title, text: scenario.actionPrompt, savedAt: Date.now() });
+    if (!scenario || this.data.saved || !this.data.action) return;
+    saveAction({ scenarioId: scenario.id, contentVersion: scenario.version, scenarioTitle: scenario.title, text: this.data.action, savedAt: Date.now() });
     track("action_saved", scenario.id, scenario.version);
     this.setData({ saved: true });
     wx.showToast({ title: "已保存到我的行动", icon: "success" });
+  },
+  rate(event: WechatMiniprogram.TouchEvent) {
+    const rating = event.currentTarget.dataset.value as FeedbackRating;
+    if (!Object.prototype.hasOwnProperty.call(FEEDBACK_NAMES, rating)) return;
+    const scenario = getScenario(this.data.id);
+    const run = scenario && loadRun(scenario.id, scenario.version);
+    if (!scenario || !run || run.currentNodeId !== null) return;
+    saveFeedback({ scenarioId: scenario.id, contentVersion: scenario.version, startedAt: run.startedAt, rating });
+    this.setData({ feedback: rating });
+    wx.showToast({ title: "已保存在本机", icon: "none" });
+  },
+  copyFeedback() {
+    const scenario = getScenario(this.data.id);
+    const run = scenario && loadRun(scenario.id, scenario.version);
+    if (!scenario || !run || run.currentNodeId !== null || !this.data.feedback) return;
+    const path = run.steps.map((step) => `${step.nodeId}/${step.choiceId}`).join(" → ");
+    const summary = `一日实验室体验反馈\n情境：${scenario.id} v${scenario.version}\n路径：${path}\n评价：${FEEDBACK_NAMES[this.data.feedback]}\n无姓名、设备标识或自由文本。`;
+    wx.setClipboardData({ data: summary, success: () => wx.showToast({ title: "反馈摘要已复制", icon: "none" }) });
   },
   openSource(event: WechatMiniprogram.TouchEvent) {
     const url = event.currentTarget.dataset.url as string;

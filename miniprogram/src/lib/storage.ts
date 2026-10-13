@@ -2,7 +2,10 @@ import { BASE_STATE, type Run } from "../../../packages/engine/src/index.ts";
 
 const runKey = (scenarioId: string) => `one-day-lab:run:${scenarioId}`;
 const ACTIONS_KEY = "one-day-lab:actions";
-export type SavedAction = { scenarioId: string; scenarioTitle: string; text: string; savedAt: number };
+export type SavedAction = { scenarioId: string; contentVersion: number; scenarioTitle: string; text: string; savedAt: number };
+export type FeedbackRating = "helpful" | "unclear" | "unrealistic";
+type SavedFeedback = { scenarioId: string; contentVersion: number; startedAt: number; rating: FeedbackRating };
+const feedbackKey = (scenarioId: string) => `one-day-lab:feedback:${scenarioId}`;
 
 export function saveRun(run: Run): void { wx.setStorageSync(runKey(run.scenarioId), run); }
 export function loadRun(scenarioId: string, version: number): Run | undefined {
@@ -25,6 +28,15 @@ export function saveAction(action: SavedAction): void {
   const previous = getActions().filter((item) => item.scenarioId !== action.scenarioId);
   wx.setStorageSync(ACTIONS_KEY, [action, ...previous]);
 }
+export function loadFeedback(scenarioId: string, contentVersion: number, startedAt: number): FeedbackRating | undefined {
+  try {
+    const feedback = wx.getStorageSync(feedbackKey(scenarioId)) as SavedFeedback | undefined;
+    if (feedback?.scenarioId === scenarioId && feedback.contentVersion === contentVersion && feedback.startedAt === startedAt
+      && ["helpful", "unclear", "unrealistic"].includes(feedback.rating)) return feedback.rating;
+  } catch { /* Feedback is optional and must never block a recap. */ }
+  return undefined;
+}
+export function saveFeedback(feedback: SavedFeedback): void { wx.setStorageSync(feedbackKey(feedback.scenarioId), feedback); }
 export function clearLocalData(): void {
   const info = wx.getStorageInfoSync();
   for (const key of info.keys) if (key.startsWith("one-day-lab:")) wx.removeStorageSync(key);
