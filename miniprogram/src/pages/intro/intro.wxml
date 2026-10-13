@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="eyebrow">体验前 · 2 分钟了解</view>
+  <view class="title">{{title}}</view>
+  <view class="subtitle">{{premise}}</view>
+  <view class="card">
+    <view class="card-title">这是一场什么实验？</view>
+    <view class="muted">你将经历四段情境，每段选择一次。结果展示这条路径的取舍，没有标准答案。无需登录或授予系统权限。</view>
+    <view class="divider"></view>
+    <view class="muted">{{disclaimer}}</view>
+  </view>
+  <view class="section-title">设定今天的约束 <text class="optional">可跳过</text></view>
+  <view class="setting-label">可投入的时间</view>
+  <view class="setting-row">
+    <button class="setting {{time === 'short' ? 'active' : ''}}" data-value="short" bindtap="setTime">紧张 · 30 分钟</button>
+    <button class="setting {{time === 'standard' ? 'active' : ''}}" data-value="standard" bindtap="setTime">充裕 · 2 小时</button>
+  </view>
+  <view class="setting-label">可动用的预算</view>
+  <view class="setting-row">
+    <button class="setting {{budget === 'tight' ? 'active' : ''}}" data-value="tight" bindtap="setBudget">几乎没有</button>
+    <button class="setting {{budget === 'standard' ? 'active' : ''}}" data-value="standard" bindtap="setBudget">有少量预算</button>
+  </view>
+  <view class="muted">这里只调整模拟起点，不需要填写收入或真实个人资料。</view>
+  <button class="button-primary" bindtap="start">从头体验</button>
+  <button wx:if="{{hasProgress}}" class="button-secondary" bindtap="resume">继续上次体验</button>
+  <view class="section-title">内容依据</view>
+  <view wx:for="{{sources}}" wx:key="id" class="source" data-url="{{item.url}}" bindtap="openSource">
+    <view class="source-title">{{item.title}} ↗</view><view class="muted">{{item.note}}</view>
+  </view>
+  <view class="muted">点击来源可复制链接到浏览器查看。</view>
+</view>

@@ -1,0 +1,51 @@
+export const METRICS = ["time", "energy", "cash", "knowledge", "optionality", "creation"] as const;
+export type Metric = (typeof METRICS)[number];
+export type State = Record<Metric, number>;
+export type Stage = "morning" | "noon" | "evening" | "night";
+export type Choice = {
+  id: string;
+  text: string;
+  effects: Partial<State>;
+  nextNodeId: string | null;
+  explanation: string;
+  sourceIds: string[];
+  requires?: Partial<State>;
+};
+export type Node = {
+  id: string;
+  stage: Stage;
+  title: string;
+  text: string;
+  constraints: string;
+  choices: Choice[];
+};
+export type Source = { id: string; title: string; url: string; note: string };
+export type Scenario = {
+  id: string;
+  version: number;
+  title: string;
+  archetype: string;
+  premise: string;
+  disclaimer: string;
+  coverTag: string;
+  order: number;
+  reviewStatus: "draft" | "approved";
+  review?: { reviewer: string; reviewedAt: string; sourcesChecked: boolean; rightsChecked: boolean };
+  startNodeId: string;
+  actionPrompt: string;
+  sources: Source[];
+  nodes: Node[];
+};
+export type PathStep = { nodeId: string; choiceId: string };
+export type Profile = { time: "short" | "standard"; budget: "tight" | "standard" };
+export type Run = {
+  scenarioId: string;
+  contentVersion: number;
+  currentNodeId: string | null;
+  state: State;
+  initialState: State;
+  profile: Profile;
+  steps: PathStep[];
+  startedAt: number;
+  finishedAt?: number;
+};

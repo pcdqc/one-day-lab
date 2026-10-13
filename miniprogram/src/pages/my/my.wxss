@@ -1,0 +1,6 @@
+.empty { color: #62716c; line-height: 1.6; }
+.action-text { font-size: 30rpx; font-weight: 700; line-height: 1.5; margin: 24rpx 0; }
+.clear { margin-top: 28rpx; }
+.analytics-row { background: #fff; border-radius: 18rpx; padding: 24rpx; display: flex; align-items: center; justify-content: space-between; margin-top: 24rpx; gap: 16rpx; }
+.analytics-title { font-size: 25rpx; font-weight: 700; margin-bottom: 6rpx; }
+.analytics-status { color: #176258; font-size: 23rpx; white-space: nowrap; }

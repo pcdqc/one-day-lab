@@ -1,0 +1,12 @@
+{
+  "appid": "touristappid",
+  "projectname": "one-day-lab",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/dist/",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false
+  }
+}

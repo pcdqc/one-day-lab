@@ -1,0 +1,16 @@
+.topline { display: flex; justify-content: space-between; align-items: center; }
+.series { font-size: 22rpx; color: #6c7470; }
+.progress-bar { height: 8rpx; background: #dbe3da; border-radius: 20rpx; margin: 26rpx 0 38rpx; }
+.progress-fill { height: 100%; background: #1c776a; border-radius: 20rpx; }
+.constraint { background: #e8eee8; color: #355752; padding: 27rpx; border-radius: 20rpx; margin-top: 34rpx; line-height: 1.55; font-size: 26rpx; }
+.constraint-label { color: #176258; font-size: 22rpx; font-weight: 800; margin-bottom: 8rpx; }
+.choice { background: #fff; border-radius: 22rpx; margin: 18rpx 0; padding: 28rpx 27rpx; text-align: left; display: flex; align-items: center; justify-content: space-between; white-space: normal; line-height: 1.5; box-shadow: 0 7rpx 28rpx rgba(17, 40, 41, .05); }
+.choice::after { border: 0; }
+.choice-text { font-size: 28rpx; flex: 1; }
+.choice-reason { color: #9a7067; font-size: 22rpx; margin-top: 5rpx; }
+.choice-arrow { font-size: 32rpx; color: #187367; margin-left: 16rpx; }
+.metric-grid { display: flex; justify-content: space-between; flex-wrap: wrap; }
+.metric { background: #fff; border-radius: 18rpx; width: 30%; padding: 20rpx 0; text-align: center; margin-bottom: 12rpx; }
+.metric-value { color: #176258; font-size: 34rpx; font-weight: 800; }
+.metric-name { color: #68716e; font-size: 20rpx; margin-top: 5rpx; }
+.metric-note { margin-top: 16rpx; }

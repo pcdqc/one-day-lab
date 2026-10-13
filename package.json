@@ -1,0 +1,24 @@
+{
+  "name": "one-day-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/content.mjs generate && node scripts/build.mjs",
+    "check": "npm run validate-content && npm run typecheck && npm test && npm run build",
+    "pre-commit-check": "npm run check",
+    "typecheck": "tsc --noEmit",
+    "validate-content": "node scripts/content.mjs check",
+    "content:import": "node scripts/content.mjs import",
+    "content:approve": "node scripts/content.mjs approve",
+    "test": "node --experimental-strip-types --test tests/*.test.*",
+    "stats": "node server/stats.mjs",
+    "serve:events": "node server/events.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/wechat-miniprogram": "^3.4.9",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.3"
+  }
+}

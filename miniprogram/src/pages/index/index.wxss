@@ -1,0 +1,4 @@
+.scenario { margin-top: 22rpx; }
+.scenario-title { font-size: 38rpx; font-weight: 800; margin: 22rpx 0 14rpx; }
+.scenario-foot { display: flex; justify-content: space-between; color: #176258; font-size: 25rpx; font-weight: 700; margin-top: 26rpx; }
+.footer-note { color: #8a928d; font-size: 21rpx; line-height: 1.5; margin: 42rpx 12rpx 0; }

@@ -1,0 +1,25 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/intro/intro",
+    "pages/play/play",
+    "pages/recap/recap",
+    "pages/my/my"
+  ],
+  "window": {
+    "navigationBarTitleText": "一日实验室",
+    "navigationBarBackgroundColor": "#151d27",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f2e9",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#6c716f",
+    "selectedColor": "#164a47",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "探索" },
+      { "pagePath": "pages/my/my", "text": "我的" }
+    ]
+  }
+}

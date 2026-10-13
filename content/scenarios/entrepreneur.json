@@ -1,0 +1,40 @@
+{
+  "id": "global-explorer",
+  "version": 1,
+  "title": "全球创业探索者的一天",
+  "archetype": "创业探索者",
+  "coverTag": "探索 · AI · 流动性",
+  "order": 1,
+  "premise": "你手里有一个尚未验证的产品想法，一天后要决定下一步。体验如何在信息、行动和精力之间取舍。",
+  "disclaimer": "本情境受孙宇晨访谈观点启发，由编辑创作；不是孙宇晨真实的一天，也不代表其本人推荐。情境结果不是投资或职业建议。",
+  "reviewStatus": "approved",
+  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true },
+  "startNodeId": "morning",
+  "actionPrompt": "明天选一个你真正关心的问题，先收集三种不同来源的信息，再决定一个 30 分钟可完成的小实验。",
+  "sources": [
+    { "id": "interview-summary", "title": "LOMO：邵艾伦对话孙宇晨访谈整理", "url": "https://www.zhihu.com/question/2091813630790707135/answer/2092028463611897355", "note": "二手整理；用于启发主题，非逐字访谈证据。" }
+  ],
+  "nodes": [
+    { "id": "morning", "stage": "morning", "title": "早晨：一小时先做什么", "text": "一个海外用户在论坛上抱怨现有工具太贵。你今天只有一小时可以研究。", "constraints": "时间 60 分钟；预算有限；需求尚未验证。", "choices": [
+      { "id": "map", "text": "用 AI 整理三类用户和竞品，再手动核对来源", "effects": { "knowledge": 2, "energy": -1, "optionality": 1 }, "requires": { "time": 6 }, "nextNodeId": "noon-research", "explanation": "先扩展信息面有助于避免过早押注，但核对会占用时间。", "sourceIds": ["interview-summary"] },
+      { "id": "ship", "text": "立刻做一张产品介绍页并发布", "effects": { "creation": 2, "energy": -1 }, "nextNodeId": "noon-feedback", "explanation": "快速行动可能更早收到反馈，但问题定义仍模糊。", "sourceIds": ["interview-summary"] },
+      { "id": "watch", "text": "刷一小时行业动态，保存十条链接", "effects": { "knowledge": 1, "energy": -1 }, "nextNodeId": "noon-research", "explanation": "看见趋势不等于验证需求；你还缺少针对这个问题的证据。", "sourceIds": ["interview-summary"] }
+    ] },
+    { "id": "noon-research", "stage": "noon", "title": "中午：从信息到接触用户", "text": "你找到了两种相反的市场判断。有人说需求强烈，也有人说用户不愿付费。", "constraints": "只能安排一次小规模验证。", "choices": [
+      { "id": "talk", "text": "约三位潜在用户，问他们最近如何处理这个问题", "effects": { "knowledge": 2, "energy": -1, "optionality": 1 }, "nextNodeId": "evening", "explanation": "真实经历有助于区分兴趣和付费需求，但样本仍很小。", "sourceIds": ["interview-summary"] },
+      { "id": "translate", "text": "把介绍页翻译成两种语言，投放到不同社区", "effects": { "creation": 1, "cash": -1, "optionality": 1 }, "requires": { "cash": 3 }, "nextNodeId": "evening", "explanation": "低成本跨市场试水能发现差异，但点击不等于购买。", "sourceIds": ["interview-summary"] }
+    ] },
+    { "id": "noon-feedback", "stage": "noon", "title": "中午：第一条公开反馈", "text": "有人点赞了介绍页，却没有留下联系方式。你无法判断是礼貌，还是确有需求。", "constraints": "必须从模糊反馈中选下一步。", "choices": [
+      { "id": "ask", "text": "私下征询几位用户具体使用场景", "effects": { "knowledge": 2, "energy": -1 }, "nextNodeId": "evening", "explanation": "把点赞转成可检验的问题，可以降低误判。", "sourceIds": ["interview-summary"] },
+      { "id": "polish", "text": "继续打磨页面视觉和文案", "effects": { "creation": 1, "energy": -1 }, "nextNodeId": "evening", "explanation": "表达更清楚有价值，但还没有解决需求证据不足。", "sourceIds": ["interview-summary"] }
+    ] },
+    { "id": "evening", "stage": "evening", "title": "傍晚：一个异地机会", "text": "一位海外合作者邀请你参加短期远程项目，但它会挤占原计划。", "constraints": "机会可能带来新市场，也可能分散注意力。", "choices": [
+      { "id": "trial", "text": "提出两周试合作和明确退出条件", "effects": { "optionality": 2, "knowledge": 1, "energy": -1 }, "nextNodeId": "night", "explanation": "小规模试行保留了流动性，也需要付出切换成本。", "sourceIds": ["interview-summary"] },
+      { "id": "focus", "text": "婉拒合作，专注当前用户访谈", "effects": { "creation": 1, "knowledge": 1 }, "nextNodeId": "night", "explanation": "聚焦有利于深入，但会失去一个观察新市场的窗口。", "sourceIds": ["interview-summary"] }
+    ] },
+    { "id": "night", "stage": "night", "title": "夜晚：明天的资源分配", "text": "你手上有一些线索，但仍不能确定产品是否成立。", "constraints": "只能选一个明天最重要的动作。", "choices": [
+      { "id": "experiment", "text": "设计一个能在 24 小时内得到结果的小实验", "effects": { "knowledge": 1, "creation": 1, "energy": -1 }, "nextNodeId": null, "explanation": "把判断变成可观察的行动，能尽早修正方向。", "sourceIds": ["interview-summary"] },
+      { "id": "rest", "text": "整理证据并休息，明早再决策", "effects": { "energy": 2, "knowledge": 1 }, "nextNodeId": null, "explanation": "恢复精力也是资源配置；代价是反馈会晚一天。", "sourceIds": ["interview-summary"] }
+    ] }
+  ]
+}

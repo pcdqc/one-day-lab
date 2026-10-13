@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="eyebrow">我的实验</view><view class="title">把想法带走。</view>
+  <view class="subtitle">你保存的行动卡只留在这台设备上。</view>
+  <view wx:if="{{actions.length === 0}}" class="card empty">还没有行动卡。先体验一个主题，结束时保存明天想做的小事。</view>
+  <view wx:for="{{actions}}" wx:key="scenarioId" class="card">
+    <view class="pill">{{item.scenarioTitle}}</view><view class="action-text">{{item.text}}</view><view class="muted">保存于 {{item.dateText}}</view>
+  </view>
+  <view class="section-title">隐私与记录</view>
+  <view class="muted">核心体验无需登录或系统权限。进度和行动卡保存在本机小程序存储中。匿名统计默认关闭，不记录文字输入或设备标识。</view>
+  <view wx:if="{{analyticsAvailable}}" class="analytics-row" bindtap="toggleAnalytics">
+    <view><view class="analytics-title">允许匿名体验统计</view><view class="muted">仅发送开始、阶段完成和行动卡保存的计数事件</view></view>
+    <view class="analytics-status">{{analyticsEnabled ? '已开启' : '已关闭'}}</view>
+  </view>
+  <button class="button-secondary clear" bindtap="clear">清除本机记录</button>
+</view>

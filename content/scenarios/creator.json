@@ -1,0 +1,39 @@
+{
+  "id": "patient-creator",
+  "version": 1,
+  "title": "长期创作者的一天",
+  "archetype": "内容创作者",
+  "coverTag": "创作 · 取舍 · 反馈",
+  "order": 2,
+  "premise": "你在制作一个关于手艺的短片。今天要决定：追热点，还是把一件作品认真做完。",
+  "disclaimer": "情境受李子柒等创作者的公开作品启发，是原创综合模拟；不是任何一位创作者的真实日程或本人推荐。",
+  "reviewStatus": "approved",
+  "review": { "reviewer": "Codex editorial", "reviewedAt": "2026-10-13T00:00:00Z", "sourcesChecked": true, "rightsChecked": true },
+  "startNodeId": "morning",
+  "actionPrompt": "明天用 30 分钟完成一件可以公开展示的小作品，记录制作过程和你希望改进的一点。",
+  "sources": [
+    { "id": "creator-work", "title": "李子柒公开作品示例：端午记忆", "url": "https://www.youtube.com/watch?v=z_nDDebiefE", "note": "仅作为公开作品形式的参考；故事和日程均为虚构。" }
+  ],
+  "nodes": [
+    { "id": "morning", "stage": "morning", "title": "早晨：决定拍什么", "text": "你已经拍了几段工序，却看见一个不相关的话题正在冲上热榜。", "constraints": "今天只能完成一个主题。", "choices": [
+      { "id": "craft", "text": "继续记录手艺，从一个细节讲清楚过程", "effects": { "creation": 2, "knowledge": 1, "energy": -1 }, "nextNodeId": "noon-craft", "explanation": "深挖过程可能建立作品辨识度，但传播未必立刻见效。", "sourceIds": ["creator-work"] },
+      { "id": "trend", "text": "临时转向热点，用现有素材快速剪一条", "effects": { "creation": 1, "optionality": 1, "energy": -1 }, "nextNodeId": "noon-trend", "explanation": "速度换来一次流量试验，同时打断了原作品。", "sourceIds": ["creator-work"] }
+    ] },
+    { "id": "noon-craft", "stage": "noon", "title": "中午：关键镜头不够好", "text": "最能解释工序的镜头失焦了。重拍要花一下午。", "constraints": "画面、时间和身体状态不能同时最大化。", "choices": [
+      { "id": "reshoot", "text": "重拍关键步骤，删掉多余镜头", "effects": { "creation": 2, "energy": -2 }, "requires": { "time": 5 }, "nextNodeId": "evening", "explanation": "把时间放到核心画面，作品更完整，但精力成本明显。", "sourceIds": ["creator-work"] },
+      { "id": "voice", "text": "保留镜头，用旁白说明缺失细节", "effects": { "creation": 1, "energy": -1, "optionality": 1 }, "nextNodeId": "evening", "explanation": "在限制下完成作品，也可能牺牲视觉表达。", "sourceIds": ["creator-work"] }
+    ] },
+    { "id": "noon-trend", "stage": "noon", "title": "中午：热点开始降温", "text": "你发现已有许多人做了类似内容，自己的素材缺少新角度。", "constraints": "继续跟进或回到原主题。", "choices": [
+      { "id": "publish", "text": "照计划发布，观察真实反馈", "effects": { "creation": 1, "knowledge": 1 }, "nextNodeId": "evening", "explanation": "发布能获得反馈，但作品差异化较弱。", "sourceIds": ["creator-work"] },
+      { "id": "return", "text": "停止追热，回到手艺短片", "effects": { "knowledge": 1, "optionality": 1, "energy": -1 }, "nextNodeId": "evening", "explanation": "承认试验不理想是一种调整，投入时间无法收回。", "sourceIds": ["creator-work"] }
+    ] },
+    { "id": "evening", "stage": "evening", "title": "傍晚：评论分歧", "text": "一部分人想看更快的剪辑，另一部分人想看完整工序。", "constraints": "无法让所有观众满意。", "choices": [
+      { "id": "compare", "text": "整理评论，下一条做两种开头的小测试", "effects": { "knowledge": 2, "energy": -1 }, "nextNodeId": "night", "explanation": "把分歧变成实验题，比凭直觉判断更稳妥。", "sourceIds": ["creator-work"] },
+      { "id": "identity", "text": "坚持自己的叙事节奏，写清创作理由", "effects": { "creation": 1, "optionality": -1, "energy": 1 }, "nextNodeId": "night", "explanation": "清晰的创作选择能降低反复摇摆，也会放弃部分受众。", "sourceIds": ["creator-work"] }
+    ] },
+    { "id": "night", "stage": "night", "title": "夜晚：下一件作品", "text": "今天的作品或试验结束了。你可以继续消耗时间看数据，也可以为明天做准备。", "constraints": "注意力和休息都有限。", "choices": [
+      { "id": "plan", "text": "写下明天一个能完成的创作步骤", "effects": { "creation": 1, "knowledge": 1 }, "nextNodeId": null, "explanation": "小而具体的下一步让创作更容易持续。", "sourceIds": ["creator-work"] },
+      { "id": "recover", "text": "关掉数据面板，休息并留出明天的创作时段", "effects": { "energy": 2, "optionality": 1 }, "nextNodeId": null, "explanation": "持续创作需要恢复，今天少了一次即时数据分析。", "sourceIds": ["creator-work"] }
+    ] }
+  ]
+}
