@@ -24,7 +24,7 @@
   <button wx:if="{{hasProgress}}" class="button-secondary" bindtap="resume">继续上次体验</button>
   <view class="section-title">创作参考</view>
   <view wx:for="{{sources}}" wx:key="id" class="source" data-url="{{item.url}}" bindtap="openSource">
-    <view class="source-title">{{item.title}} ↗</view><view class="muted">{{item.note}}</view>
+    <view class="source-title">复制参考链接：{{item.title}}</view><view class="muted">{{item.note}}</view>
   </view>
   <view class="muted">点击来源可复制链接到浏览器查看。</view>
 </view>

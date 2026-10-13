@@ -14,7 +14,7 @@
     <view class="decision-stage">{{decision.stage}}</view>
     <view class="decision-choice">{{decision.choice}}</view>
     <view class="muted">{{decision.explanation}}</view>
-    <view wx:for="{{decision.sources}}" wx:for-item="source" wx:key="url" class="decision-source" data-url="{{source.url}}" bindtap="openSource">主题参考：{{source.title}} ↗</view>
+    <view wx:for="{{decision.sources}}" wx:for-item="source" wx:key="url" class="decision-source" data-url="{{source.url}}" bindtap="openSource">复制主题参考链接：{{source.title}}</view>
   </view>
   <view wx:if="{{alternativeChoice}}" class="section-title">如果夜晚换一个决定</view>
   <view wx:if="{{alternativeUnavailableReason}}" class="muted">{{alternativeUnavailableReason}}</view>
@@ -24,7 +24,7 @@
     <view class="muted">{{alternativeExplanation}}</view>
     <view wx:for="{{alternativeMetrics}}" wx:key="name" class="alternative-metric">{{item.name}}：当前 {{item.current}} → 另一选择 {{item.alternative}}</view>
     <view class="alternative-action">对应的明日行动：{{alternativeAction}}</view>
-    <view wx:for="{{alternativeSources}}" wx:key="url" class="decision-source" data-url="{{item.url}}" bindtap="openSource">主题参考：{{item.title}} ↗</view>
+    <view wx:for="{{alternativeSources}}" wx:key="url" class="decision-source" data-url="{{item.url}}" bindtap="openSource">复制主题参考链接：{{item.title}}</view>
   </view>
   <view class="section-title">带回真实生活</view>
   <view class="card action-card"><view class="eyebrow">明天试一件小事</view><view class="action-text">{{action}}</view></view>
