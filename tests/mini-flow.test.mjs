@@ -42,6 +42,15 @@ test("mini-program pages support start, restore, finish and save without network
   assert.equal(home.data.cards[0].id, "patient-creator");
   assert.equal(home.data.cards[0].recommended, true);
   assert.equal(storage.get("one-day-lab:interest"), "create");
+  const oldState = { time: 8, energy: 6, cash: 5, knowledge: 2, optionality: 4, creation: 1 };
+  storage.set("one-day-lab:run:patient-creator", { scenarioId: "patient-creator", contentVersion: 2,
+    currentNodeId: "morning", steps: [], state: oldState, initialState: oldState,
+    profile: { time: "standard", budget: "standard" }, startedAt: 1 });
+  const creatorIntro = await page("intro");
+  creatorIntro.onLoad({ id: "patient-creator" });
+  assert.equal(creatorIntro.data.hasProgress, false, "v2 creator progress must not resume against v3 content");
+  assert.equal(creatorIntro.data.sources[0].url, "https://www.bilibili.com/list/19577966?bvid=BV1DK4y147Kf&oid=883659666");
+  storage.delete("one-day-lab:run:patient-creator");
   const intro = await page("intro");
   intro.onLoad({ id: "global-explorer" });
   assert.equal(intro.data.hasProgress, false);

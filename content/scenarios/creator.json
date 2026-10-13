@@ -1,6 +1,6 @@
 {
   "id": "patient-creator",
-  "version": 2,
+  "version": 3,
   "title": "长期创作者的一天",
   "archetype": "内容创作者",
   "coverTag": "创作 · 取舍 · 反馈",
@@ -12,8 +12,8 @@
   "sources": [
     {
       "id": "creator-work",
-      "title": "李子柒公开作品示例：端午记忆",
-      "url": "https://www.youtube.com/watch?v=z_nDDebiefE",
+      "title": "李子柒账号作品：传统笋壳粽子",
+      "url": "https://www.bilibili.com/list/19577966?bvid=BV1DK4y147Kf&oid=883659666",
       "note": "仅作为公开作品形式的参考；故事和日程均为虚构。"
     }
   ],
@@ -206,9 +206,9 @@
   ],
   "review": {
     "reviewer": "Codex editorial",
-    "reviewedAt": "2026-10-13T14:36:49.460Z",
+    "reviewedAt": "2026-10-13T15:59:43.918Z",
     "sourcesChecked": true,
     "rightsChecked": true,
-    "contentHash": "e93971c3789a8d20add803532fda18167cd769b789badd9520c31359e79a1238"
+    "contentHash": "1511cfc686ee7e423eeb759b00b0992f7cd2837d0cad6fdd2e755846b8217771"
   }
 }
