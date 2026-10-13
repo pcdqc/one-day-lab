@@ -37,8 +37,9 @@ if (command === "import") {
   if (!id || !reviewer || !sourceReviewed || !rightsReviewed) {
     throw new Error("Usage: npm run content:approve -- <id> --reviewer <name> --sources-checked --rights-checked");
   }
-  const target = join(directory, `${id}.json`);
-  if (!existsSync(target)) throw new Error(`Not found: ${id}`);
+  const filename = files().find((file) => read(join(directory, file)).id === id);
+  if (!filename) throw new Error(`Not found: ${id}`);
+  const target = join(directory, filename);
   const scenario = read(target);
   if (scenario.id !== id || scenario.reviewStatus !== "draft") throw new Error("Expected matching draft scenario");
   scenario.reviewStatus = "approved";
