@@ -9,7 +9,7 @@ const approvalFile = join(root, "content", "release-approvals.json");
 
 export function validateRelease(scenarios, approvals, appId) {
   const errors = [];
-  if (typeof appId !== "string" || !appId.trim() || appId === "touristappid") errors.push("真实 AppID 未配置");
+  if (typeof appId !== "string" || !appId.trim() || appId === "touristappid") errors.push("非游客 AppID 未配置");
   const records = approvals?.scenarios;
   if (!Array.isArray(records)) return [...errors, "缺少独立内容签收清单"];
   const expected = new Set(scenarios.map((scenario) => scenario.id));
@@ -47,6 +47,6 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
     const config = JSON.parse(readFileSync(join(root, "project.config.json"), "utf8"));
     const errors = validateRelease(scenarios(), approvals, config.appid);
     if (errors.length) { process.stderr.write(`${errors.join("\n")}\n`); process.exitCode = 1; }
-    else process.stdout.write("内容签收、摘要和本机 AppID 检查通过；仍需真机、分享与公众平台审核。\n");
+    else process.stdout.write("内容签收、摘要和非游客 AppID 配置检查通过；AppID 归属仍须在微信公众平台核实，并完成真机、分享与审核。\n");
   } else throw new Error("Usage: node scripts/release.mjs packet|check");
 }

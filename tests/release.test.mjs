@@ -9,7 +9,8 @@ const approval = () => ({ scenarios: [{ scenarioId: scenario.id, contentVersion:
   contentHash: hashScenario(scenario), reviewer: "Content owner", reviewedAt: "2026-10-13T12:00:00Z",
   sourcesChecked: true, rightsChecked: true }] });
 
-test("release gate requires real AppID and independent exact-content signoff", () => {
+test("release gate rejects visitor AppID and requires independent exact-content signoff", () => {
+  // The local gate cannot authenticate AppID ownership; the platform check remains external.
   assert.deepEqual(validateRelease([scenario], approval(), "wx123"), []);
   assert.ok(validateRelease([scenario], approval(), "touristappid").some((error) => error.includes("AppID")));
   assert.ok(validateRelease([scenario], undefined, "wx123").some((error) => error.includes("签收")));
