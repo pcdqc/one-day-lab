@@ -25,8 +25,8 @@
 ## 签收步骤
 
 1. 审核人阅读三份 JSON 的当前版本、全部可达路径和以上来源。可运行 `npm run check`；界面按 `docs/operations.md` 在微信开发者工具核对。
-2. 运行 `npm run --silent release:packet > content/release-approvals.json`，在每条记录写入真实审核人、ISO 时间，并仅在确已完成检查时将 `sourcesChecked`、`rightsChecked` 设为 `true`。审核人应与 `Codex editorial` 不同。不要让 Agent 代填或伪造签收。
+2. 运行 `npm run --silent release:packet > content/release-approvals.json`，由审核人在本机每条记录写入组织认可且可追溯的审核身份标识、ISO 时间，并仅在确已完成检查时将 `sourcesChecked`、`rightsChecked` 设为 `true`。审核人应与 `Codex editorial` 不同。不要让 Agent 代填或伪造签收。
 3. 在本机将 `project.config.json` 的游客 AppID 换成项目真实 AppID；不要提交真实 AppID。`release:check` 仅确认该字段不是游客占位符，不能证明账号归属；须在微信公众平台核实。再运行检查确认内容签收与当前字节匹配，做真机、分享发送、隐私说明和提审验证。
-4. `content/release-approvals.json` 可作为非敏感审计记录提交；若审核人不愿公开姓名，应先确定组织认可的审核身份标识与保存位置，不要用虚构姓名绕过检查。
+4. `content/release-approvals.json` 只保存在本机，不提交到公开仓库。账号负责人私下保存审核身份标识与真人的对应关系，以及签收记录的备份；不要用虚构身份绕过检查。
 
 当前 `release:check` 预期会因仍使用游客 AppID 与缺独立内容签收而失败。这是发布门槛，不影响游客模式内部预览。
