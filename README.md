@@ -11,7 +11,7 @@ npm ci
 npm run check
 ```
 
-构建结果在 `miniprogram/dist/`。用微信开发者工具打开仓库根目录，`project.config.json` 指向该目录。仓库中的 `touristappid` 仅供本地预览；真机调试和提审需要在本机把它替换成项目自己的小程序 AppID，不提交该改动，并在微信公众平台完成相应配置。尚未配置或验证真实 AppID。提审前还需完成 [独立内容签收](docs/release-review.md) 并运行 `npm run release:check`。
+构建结果在 `miniprogram/dist/`。用微信开发者工具打开仓库根目录，`project.config.json` 指向该目录。仓库中的 `touristappid` 仅供本地预览；真机调试和提审需要在本机把它替换成项目自己的小程序 AppID，不提交该改动，并在微信公众平台完成相应配置。尚未配置或验证真实 AppID。账号申请、[独立内容签收](docs/release-review.md)和后续验收的分工见 [交接清单](docs/wechat-appid-and-signoff.md)；提审前运行 `npm run release:check`。
 
 ## 目录
 
