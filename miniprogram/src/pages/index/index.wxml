@@ -13,7 +13,7 @@
     <view wx:if="{{item.recommended}}" class="recommended">为你推荐</view>
     <view class="scenario-title">{{item.title}}</view>
     <view class="muted">{{item.premise}}</view>
-    <view class="scenario-foot"><text>{{item.progress}}</text><text>开始 →</text></view>
+    <view class="scenario-foot"><text>{{item.progress}}</text><text>{{item.actionLabel}}</text></view>
   </view>
   <view class="footer-note">情境由公开资料启发并经编辑创作，不代表任何人物真实日程或推荐。</view>
 </view>

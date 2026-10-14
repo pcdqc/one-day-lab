@@ -5,14 +5,15 @@ import { track } from "../../lib/analytics.ts";
 import type { Scenario } from "../../../../packages/engine/src/index.ts";
 
 Page({
-  data: { id: "", title: "", premise: "", disclaimer: "", sources: [] as Scenario["sources"], hasProgress: false,
+  data: { id: "", title: "", premise: "", disclaimer: "", sources: [] as Scenario["sources"], hasProgress: false, hasCompleted: false,
     time: "standard" as "short" | "standard", budget: "standard" as "tight" | "standard" },
   onLoad(query: Record<string, string | undefined>) {
     const scenario = getScenario(query.id ?? "");
     if (!scenario) { wx.showToast({ title: "情境暂不可用", icon: "none" }); wx.switchTab({ url: "/pages/index/index" }); return; }
     const run = loadRun(scenario.id, scenario.version);
     this.setData({ id: scenario.id, title: scenario.title, premise: scenario.premise,
-      disclaimer: scenario.disclaimer, sources: scenario.sources, hasProgress: Boolean(run && run.currentNodeId !== null) });
+      disclaimer: scenario.disclaimer, sources: scenario.sources,
+      hasProgress: Boolean(run && run.currentNodeId !== null), hasCompleted: Boolean(run && run.currentNodeId === null) });
   },
   start() {
     const scenario = getScenario(this.data.id);
@@ -24,6 +25,7 @@ Page({
   setTime(event: WechatMiniprogram.TouchEvent) { this.setData({ time: event.currentTarget.dataset.value as "short" | "standard" }); },
   setBudget(event: WechatMiniprogram.TouchEvent) { this.setData({ budget: event.currentTarget.dataset.value as "tight" | "standard" }); },
   resume() { wx.redirectTo({ url: `/pages/play/play?id=${this.data.id}` }); },
+  viewRecap() { wx.redirectTo({ url: `/pages/recap/recap?id=${this.data.id}` }); },
   openSource(event: WechatMiniprogram.TouchEvent) {
     const url = event.currentTarget.dataset.url as string;
     wx.setClipboardData({ data: url, success: () => wx.showToast({ title: "来源链接已复制", icon: "none" }) });

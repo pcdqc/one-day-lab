@@ -8,7 +8,7 @@ const INTERESTS: Array<{ value: Interest; label: string }> = [
 
 Page({
   data: { interest: "" as Interest | "", interests: INTERESTS,
-    cards: [] as Array<{ id: string; title: string; premise: string; tag: string; progress: string; recommended: boolean }> },
+    cards: [] as Array<{ id: string; title: string; premise: string; tag: string; progress: string; actionLabel: string; recommended: boolean }> },
   onShow() {
     const interest = loadInterest();
     const recommendedId = interest ? MATCHES[interest] : "";
@@ -18,7 +18,8 @@ Page({
       return {
         id: scenario.id, title: scenario.title, premise: scenario.premise, tag: scenario.coverTag,
         recommended: scenario.id === recommendedId,
-        progress: run ? (run.currentNodeId === null ? "已完成 · 可重新体验" : `进行中 · ${run.steps.length}/4`) : "约 8–12 分钟"
+        progress: run ? (run.currentNodeId === null ? "已完成 · 可查看复盘" : `进行中 · ${run.steps.length}/4`) : "约 8–12 分钟",
+        actionLabel: run ? (run.currentNodeId === null ? "查看复盘 →" : "继续 →") : "开始 →"
       };
     }) });
   },

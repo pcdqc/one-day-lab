@@ -20,6 +20,7 @@
     <button class="setting {{budget === 'standard' ? 'active' : ''}}" data-value="standard" bindtap="setBudget">有少量预算</button>
   </view>
   <view class="muted">这里只调整模拟起点，不需要填写收入或真实个人资料。</view>
+  <button wx:if="{{hasCompleted}}" class="button-secondary" bindtap="viewRecap">查看上次复盘</button>
   <button class="button-primary" bindtap="start">从头体验</button>
   <button wx:if="{{hasProgress}}" class="button-secondary" bindtap="resume">继续上次体验</button>
   <view class="section-title">创作参考</view>
