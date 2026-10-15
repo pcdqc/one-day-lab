@@ -64,6 +64,10 @@ test("mini-program pages support start, restore, finish and save without network
   assert.equal(receiver.data.stage, 3);
   assert.equal(receiver.data.samePath, false);
   assert.equal(receiver.data.inviteLeadLabel, "找场地方的原始公告");
+  receiver.nextTransfer();
+  receiver.chooseTransfer({ currentTarget: { dataset: { id: "source" } } });
+  assert.equal(receiver.data.stage, 4, "invitee stays on transfer feedback after answering");
+  assert.equal(receiver.data.transferCorrect, true);
   storage.delete("one-day-lab:lesson-run");
   const invalidInvite = await page("lesson");
   invalidInvite.onLoad({ challenge: "2.original.unknown" });
@@ -80,6 +84,8 @@ test("mini-program pages support start, restore, finish and save without network
   assert.equal(returningInvite.data.inviteHeadline, "你避免了误报，也留下了空白");
   returningInvite.nextTransfer();
   assert.equal(returningInvite.data.stage, 4);
+  returningInvite.chooseTransfer({ currentTarget: { dataset: { id: "source" } } });
+  assert.equal(returningInvite.data.stage, 4, "reopened comparison can return to practice");
   lessonPage.goPractice();
   assert.equal(navigation.at(-1), "/pages/experiment/experiment");
   const experiment = await page("experiment");

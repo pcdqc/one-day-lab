@@ -25,9 +25,9 @@ Page({
   },
   onLoad(options?: { challenge?: string }) {
     this.setData({ invite: parseInvite(options?.challenge) });
-    this.restore(loadLessonRun(lesson.id, lesson.version) ?? fresh());
+    this.restore(loadLessonRun(lesson.id, lesson.version) ?? fresh(), true);
   },
-  restore(run: LessonRun) {
+  restore(run: LessonRun, showCompletedComparison = false) {
     const lead = lesson.story.leads.find((item) => item.id === run.leadId);
     const response = lesson.story.responses.find((item) => item.id === run.responseId);
     const outcome = lead && response ? lesson.story.outcomes[lead.id as LeadId][response.id as ResponseId] : undefined;
@@ -35,7 +35,7 @@ Page({
     const invite = this.data.invite;
     const inviteLead = lesson.story.leads.find((item) => item.id === invite?.leadId);
     const inviteResponse = lesson.story.responses.find((item) => item.id === invite?.responseId);
-    this.setData({ stage: invite && outcome ? 3 : run.transferId ? 4 : outcome ? 3 : lead ? 2 : 1,
+    this.setData({ stage: showCompletedComparison && invite && outcome ? 3 : run.transferId ? 4 : outcome ? 3 : lead ? 2 : 1,
       selectedLead: (lead?.id ?? "") as LeadId | "", selectedResponse: (response?.id ?? "") as ResponseId | "",
       signal: lead?.signal ?? "", reveal: lead?.reveal ?? "", followUp: lead?.followUp ?? "",
       selectedResponseLabel: response?.label ?? "",
