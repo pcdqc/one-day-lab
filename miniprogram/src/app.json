@@ -10,15 +10,15 @@
   ],
   "window": {
     "navigationBarTitleText": "一日实验室",
-    "navigationBarBackgroundColor": "#151d27",
+    "navigationBarBackgroundColor": "#0b1820",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#f5f2e9",
+    "backgroundColor": "#0b1820",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#6c716f",
-    "selectedColor": "#164a47",
-    "backgroundColor": "#ffffff",
+    "color": "#9bb1ae",
+    "selectedColor": "#d8f56d",
+    "backgroundColor": "#0b1820",
     "list": [
       { "pagePath": "pages/index/index", "text": "探索" },
       { "pagePath": "pages/my/my", "text": "我的" }

@@ -1,5 +1,5 @@
 import { scenarios } from "../../lib/content.ts";
-import { loadInterest, loadRun, saveInterest, type Interest } from "../../lib/storage.ts";
+import { loadInterest, loadLessonRun, loadRun, saveInterest, type Interest } from "../../lib/storage.ts";
 import { lesson } from "../../lib/lesson.ts";
 
 const MATCHES: Record<Interest, string> = { explore: "global-explorer", create: "patient-creator", train: "scientific-training" };
@@ -8,13 +8,16 @@ const INTERESTS: Array<{ value: Interest; label: string }> = [
 ];
 
 Page({
-  data: { interest: "" as Interest | "", interests: INTERESTS, lesson,
+  data: { interest: "" as Interest | "", interests: INTERESTS, lesson, lessonAction: "接手这条消息 ↗",
     cards: [] as Array<{ id: string; title: string; premise: string; tag: string; progress: string; actionLabel: string; recommended: boolean }> },
   onShow() {
     const interest = loadInterest();
+    const lessonRun = loadLessonRun(lesson.id, lesson.version);
     const recommendedId = interest ? MATCHES[interest] : "";
     const ordered = [...scenarios].sort((a, b) => Number(b.id === recommendedId) - Number(a.id === recommendedId) || a.order - b.order);
-    this.setData({ interest, cards: ordered.map((scenario) => {
+    this.setData({ interest,
+      lessonAction: lessonRun?.responseId ? "查看我的结局 ↗" : lessonRun?.leadId ? "继续处理这条消息 ↗" : "接手这条消息 ↗",
+      cards: ordered.map((scenario) => {
       const run = loadRun(scenario.id, scenario.version);
       return {
         id: scenario.id, title: scenario.title, premise: scenario.premise, tag: scenario.coverTag,
