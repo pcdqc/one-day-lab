@@ -1,6 +1,6 @@
 # 体验 v2：先查，再说
 
-状态：内部预览。`check-before-deciding` v2 内容 SHA-256 为 `b52c0a4e1782abebd3e82b9c6d537e211f425a02ec7ebb2de4f4402afd732a40`。项目负责人在本会话逐条核对后明确签收 v2 来源与权利，本机私有记录已转录该声明；内容状态为 `approved`，本机 `release:check` 通过。用户选择仅供内部扫码体验；不得因此提审或替换线上小程序。
+状态：已签收，准备正式交付。`check-before-deciding` v2 内容 SHA-256 为 `b52c0a4e1782abebd3e82b9c6d537e211f425a02ec7ebb2de4f4402afd732a40`。项目负责人在本会话逐条核对后明确签收 v2 来源与权利，本机私有记录已转录该声明；内容状态为 `approved`，本机 `release:check` 通过。项目负责人后续明确授权在代码评审通过后合入并替换线上 MirinDaO。实际提审和上线仍须完成真机验收、平台配置核实与微信审核；目前尚未替换。
 
 ## 这次改了什么
 
