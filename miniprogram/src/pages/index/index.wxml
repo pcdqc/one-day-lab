@@ -1,19 +1,12 @@
-<view class="page">
-  <view class="eyebrow">ONE DAY LAB · 一日实验室</view>
-  <view class="title">换一种方式<br/>过一天。</view>
-  <view class="subtitle">在别人的观点启发下，做自己的选择。看见收益，也看见代价。</view>
-  <view class="section-title">此刻更想体验什么？ <text class="optional">可跳过</text></view>
-  <view class="interest-row">
-    <button wx:for="{{interests}}" wx:key="value" class="interest {{interest === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="setInterest">{{item.label}}</button>
+<view class="home">
+  <view class="masthead"><text>ONE DAY / LAB</text><text>一日实验室</text></view>
+  <view class="hero"><view class="hero-kicker">今天练一个能用上的判断</view><view class="hero-title">玩一天，<br/><text>练一周。</text></view><view class="hero-sub">在安全的虚构事件里试一次，再把一个两分钟动作带回生活。</view>
+    <view class="issue"><view class="issue-top"><text>NO. 01 / 判断力</text><text>约 3 分钟</text></view><view class="issue-title">先获取信息，<br/>再做决定。</view><view class="issue-copy">{{lesson.promise}}</view><view class="issue-note">原创模拟 · 人物与事件均非真实日程</view><button class="start" bindtap="openLesson">开始这场练习 ↗</button></view>
   </view>
-  <view class="muted">只调整主题推荐顺序，不影响情境结果。再次点击可取消。</view>
-  <view class="section-title">选择今天的角色</view>
-  <view wx:for="{{cards}}" wx:key="id" class="card scenario" data-id="{{item.id}}" bindtap="open">
-    <view class="pill">{{item.tag}}</view>
-    <view wx:if="{{item.recommended}}" class="recommended">为你推荐</view>
-    <view class="scenario-title">{{item.title}}</view>
-    <view class="muted">{{item.premise}}</view>
-    <view class="scenario-foot"><text>{{item.progress}}</text><text>{{item.actionLabel}}</text></view>
+  <view class="section"><view class="section-kicker">AFTER THE STORY</view><view class="section-title">从游戏到现实</view><view class="section-copy">给下一次遇到消息的自己，留一个具体动作。七天记录真实机会，没遇到就如实记下。</view><view class="text-link" bindtap="openExperiment">查看我的一周实验 →</view></view>
+  <view class="section archive"><view class="section-kicker">MORE STORIES</view><view class="section-title">其他角色的一天</view><view class="section-copy">原版四次选择情境，独立于上方的一周练习。</view>
+    <view class="interest-row"><button wx:for="{{interests}}" wx:key="value" class="interest {{interest === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="setInterest">{{item.label}}</button></view>
+    <view wx:for="{{cards}}" wx:key="id" class="archive-card" data-id="{{item.id}}" bindtap="open"><view class="archive-top"><text>{{item.tag}}</text><text>{{item.progress}}</text></view><view class="archive-title">{{item.title}}</view><view class="archive-copy">{{item.premise}}</view><view class="archive-action">{{item.actionLabel}}</view></view>
   </view>
-  <view class="footer-note">情境由公开资料启发并经编辑创作，不代表任何人物真实日程或推荐。</view>
+  <view class="footer-note">{{lesson.disclaimer}} 旧情境由公开观点启发并经编辑创作，不代表任何人物真实日程或推荐。</view>
 </view>

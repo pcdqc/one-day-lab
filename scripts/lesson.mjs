@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+export const lessonPath = join(root, "content", "lessons", "check-before-deciding.json");
+export const readLesson = () => JSON.parse(readFileSync(lessonPath, "utf8"));
+export function hashLesson(lesson) {
+  const { review: _review, reviewStatus: _status, ...content } = lesson;
+  return createHash("sha256").update(JSON.stringify(content)).digest("hex");
+}
+export function validateLesson(lesson) {
+  const errors = [];
+  const nonempty = (value) => typeof value === "string" && value.trim().length > 0;
+  if (!nonempty(lesson?.id) || !Number.isInteger(lesson?.version) || lesson.version < 1) errors.push("lesson id/version invalid");
+  if (!["draft", "approved"].includes(lesson?.reviewStatus)) errors.push("lesson reviewStatus invalid");
+  for (const key of ["title", "promise", "disclaimer", "principle", "boundary"]) if (!nonempty(lesson?.[key])) errors.push(`lesson ${key} missing`);
+  if (!Array.isArray(lesson?.sources) || lesson.sources.length < 1 || lesson.sources.some((source) => !nonempty(source.id) || !nonempty(source.title) || !/^https:\/\//.test(source.url))) errors.push("lesson sources invalid");
+  const story = lesson?.story;
+  if (!story || !nonempty(story.setup) || !nonempty(story.firstQuestion) || !nonempty(story.secondQuestion)) errors.push("lesson story missing");
+  const leads = story?.leads, responses = story?.responses;
+  if (!Array.isArray(leads) || leads.length < 2 || new Set(leads.map((item) => item.id)).size !== leads.length || leads.some((item) => !nonempty(item.label) || !nonempty(item.cost) || !nonempty(item.reveal))) errors.push("lesson leads invalid");
+  if (!Array.isArray(responses) || responses.length < 2 || new Set(responses.map((item) => item.id)).size !== responses.length || responses.some((item) => !nonempty(item.label) || !nonempty(item.intent))) errors.push("lesson responses invalid");
+  if (Array.isArray(leads) && Array.isArray(responses)) {
+    for (const lead of leads) for (const response of responses) {
+      const outcome = story.outcomes?.[lead.id]?.[response.id];
+      if (!outcome || ["headline", "result", "takeaway"].some((key) => !nonempty(outcome[key]))) errors.push(`lesson outcome missing ${lead.id}/${response.id}`);
+    }
+    if (Object.keys(story.outcomes ?? {}).some((id) => !leads.some((item) => item.id === id))) errors.push("lesson unknown outcome lead");
+  }
+  const transfer = lesson?.transfer;
+  if (!nonempty(transfer?.setup) || !nonempty(transfer?.question) || !Array.isArray(transfer?.options)
+    || transfer.options.length < 2 || new Set(transfer.options.map((item) => item.id)).size !== transfer.options.length
+    || transfer.options.some((item) => !nonempty(item.label) || !nonempty(item.feedback))
+    || transfer.options.filter((item) => item.id === transfer.answerId).length !== 1) errors.push("lesson transfer invalid");
+  const practice = lesson?.practice;
+  if (!Array.isArray(practice?.cueOptions) || practice.cueOptions.length < 2 || practice.cueOptions.some((item) => !nonempty(item))
+    || !nonempty(practice.action) || !nonempty(practice.minimum)) errors.push("lesson practice invalid");
+  if (lesson?.reviewStatus === "approved" && (!nonempty(lesson.review?.reviewer) || lesson.review?.sourcesChecked !== true
+    || lesson.review?.rightsChecked !== true || lesson.review?.contentHash !== hashLesson(lesson))) errors.push("lesson editor review missing or stale");
+  return errors;
+}

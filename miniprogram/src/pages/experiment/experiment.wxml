@@ -1,0 +1,36 @@
+<view class="experiment-page">
+  <view class="topline">一日实验室 · 现实实验 01</view>
+  <view wx:if="{{lesson.reviewStatus === 'draft'}}" class="draft">内部测试内容 · 尚未完成发布审核</view>
+  <view class="hero"><view class="overline">玩一天，练一周</view><view class="hero-title">下一次遇见消息，<br/>你想怎么做？</view><view class="hero-copy">这里没有连续签到。只记录真实遇到的机会，七天后看看哪一步有用。</view></view>
+  <view wx:if="{{editing}}" class="paper">
+    <view class="step">01 / 给行动一个触发点</view><view class="field-label">如果……</view>
+    <picker mode="selector" range="{{lesson.practice.cueOptions}}" value="{{cueIndex}}" bindchange="chooseCue"><view class="template">换一个常见场景 ⌄</view></picker>
+    <input class="field" maxlength="80" value="{{cue}}" bindinput="setCue" placeholder="写一个你可能遇到的场景" />
+    <view class="field-label">我就……</view><textarea class="field area" maxlength="120" auto-height value="{{action}}" bindinput="setAction" placeholder="两分钟内能完成的小动作" />
+    <view class="field-label">如果没时间，最小版本是……</view><input class="field" maxlength="80" value="{{minimum}}" bindinput="setMinimum" placeholder="再小一步" />
+    <button class="primary" bindtap="savePlan">保存这周的尝试 →</button>
+    <view class="fine">文字只保存在本机。可以修改、暂停或清除；无需通知权限。</view>
+  </view>
+  <view wx:else class="paper">
+    <view class="step">01 / 我的行动约定</view><view class="plan-line">如果 {{plan.cue}}</view><view class="plan-line accent">我就 {{plan.action}}</view><view class="minimum">做不到时：{{plan.minimum}}</view>
+    <view class="plan-actions"><text bindtap="edit">修改计划 ↗</text><text bindtap="pause">{{plan.paused ? '继续实验' : '暂停实验'}}</text></view>
+  </view>
+  <view wx:if="{{plan}}" class="paper log">
+    <view class="step">02 / 今天的真实机会</view>
+    <view wx:if="{{plan.paused}}" class="muted">实验已暂停。随时可以继续。</view>
+    <view wx:elif="{{summary.complete}}" class="muted">这一周已经结束。可以回顾，也可以开启下一周。</view>
+    <view wx:else><view class="log-prompt">今天遇到过这个场景吗？</view>
+      <button class="log-button {{todayStatus === 'did' ? 'selected' : ''}}" data-status="did" bindtap="checkIn">遇到了 · 我做了</button>
+      <button class="log-button {{todayStatus === 'missed' ? 'selected' : ''}}" data-status="missed" bindtap="checkIn">遇到了 · 还没做</button>
+      <button class="log-button {{todayStatus === 'no-opportunity' ? 'selected' : ''}}" data-status="no-opportunity" bindtap="checkIn">今天没遇到</button>
+      <view class="fine">今天的选择可以改；没有遇到不算失败。</view>
+      <view wx:if="{{todayStatus}}" class="note-area"><view class="field-label">留一句观察 <text class="optional">可跳过</text></view><input class="field" maxlength="80" value="{{note}}" bindinput="setNote" placeholder="今天最有用或最卡住的是什么？"/><view class="save-note" bindtap="saveNote">保存这句话 →</view></view>
+    </view>
+    <view class="divider"></view><view class="step">03 / 这一周看到什么</view>
+    <view class="numbers"><view><text>{{summary.opportunities}}</text><view>次真实机会</view></view><view><text>{{summary.did}}</text><view>次已尝试</view></view><view><text>{{summary.noOpportunity}}</text><view>天没遇到</view></view></view>
+    <view wx:if="{{notes.length}}" class="notes"><view class="step">留下的观察</view><view wx:for="{{notes}}" wx:key="day" class="note-line"><text>{{item.day}}</text>{{item.note}}</view></view>
+    <view class="reflection" wx:if="{{summary.complete}}">这只是七天的尝试，不代表已经养成习惯。{{summary.opportunities === 0 ? '这一周机会很少，可以换一个更常出现的触发场景。' : summary.did === 0 ? '试试把动作缩到“只问原始链接在哪里”。' : '回想哪次最容易做到；下周可沿用同一个触发点。'}}</view>
+    <button wx:if="{{summary.complete}}" class="secondary" bindtap="restartWeek">开始新的一周</button>
+  </view>
+  <view class="boundary">{{lesson.boundary}}</view>
+</view>

@@ -1,8 +1,12 @@
 import { BASE_STATE, type Run } from "../../../packages/engine/src/index.ts";
+import type { CheckIn, LessonRun, PracticePlan } from "../../../packages/learning/src/index.ts";
 
 const runKey = (scenarioId: string) => `one-day-lab:run:${scenarioId}`;
 const ACTIONS_KEY = "one-day-lab:actions";
 const INTEREST_KEY = "one-day-lab:interest";
+const LESSON_RUN_KEY = "one-day-lab:lesson-run";
+const PRACTICE_PLAN_KEY = "one-day-lab:practice-plan";
+const CHECK_INS_KEY = "one-day-lab:check-ins";
 export type SavedAction = { scenarioId: string; contentVersion: number; scenarioTitle: string; text: string; savedAt: number };
 export type FeedbackRating = "helpful" | "unclear" | "unrealistic";
 export type Interest = "explore" | "create" | "train";
@@ -10,6 +14,37 @@ type SavedFeedback = { scenarioId: string; contentVersion: number; startedAt: nu
 const feedbackKey = (scenarioId: string) => `one-day-lab:feedback:${scenarioId}`;
 
 export function saveRun(run: Run): void { wx.setStorageSync(runKey(run.scenarioId), run); }
+export function saveLessonRun(run: LessonRun): void { wx.setStorageSync(LESSON_RUN_KEY, run); }
+export function loadLessonRun(lessonId: string, contentVersion: number): LessonRun | undefined {
+  try {
+    const value = wx.getStorageSync(LESSON_RUN_KEY) as LessonRun | undefined;
+    if (value?.lessonId === lessonId && value.contentVersion === contentVersion && Number.isFinite(value.startedAt)
+      && (!value.leadId || ["original", "organizer", "forwarder"].includes(value.leadId))
+      && (!value.responseId || ["cancel", "uncertain", "silence"].includes(value.responseId))) return value;
+  } catch { /* Corrupt local records must not block play. */ }
+  return undefined;
+}
+export function savePracticePlan(plan: PracticePlan): void { wx.setStorageSync(PRACTICE_PLAN_KEY, plan); }
+export function loadPracticePlan(lessonId: string, contentVersion: number): PracticePlan | undefined {
+  try {
+    const value = wx.getStorageSync(PRACTICE_PLAN_KEY) as PracticePlan | undefined;
+    if (value?.lessonId === lessonId && value.contentVersion === contentVersion
+      && /^\d{4}-\d{2}-\d{2}$/.test(value.startedOn) && Number.isFinite(value.cycleId) && typeof value.cue === "string"
+      && typeof value.action === "string" && typeof value.minimum === "string" && typeof value.paused === "boolean") return value;
+  } catch { /* Corrupt local records must not block play. */ }
+  return undefined;
+}
+export function loadCheckIns(): CheckIn[] {
+  try {
+    const value = wx.getStorageSync(CHECK_INS_KEY);
+    return Array.isArray(value) ? value.filter((entry) => entry && typeof entry.day === "string" && Number.isFinite(entry.cycleId)
+      && ["did", "missed", "no-opportunity"].includes(entry.status)) : [];
+  } catch { return []; }
+}
+export function saveCheckIn(entry: CheckIn): void {
+  const previous = loadCheckIns().filter((item) => !(item.lessonId === entry.lessonId && item.contentVersion === entry.contentVersion && item.cycleId === entry.cycleId && item.day === entry.day));
+  wx.setStorageSync(CHECK_INS_KEY, [...previous, entry]);
+}
 export function loadInterest(): Interest | "" {
   try {
     const value = wx.getStorageSync(INTEREST_KEY);

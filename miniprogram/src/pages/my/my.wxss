@@ -4,3 +4,4 @@
 .analytics-row { background: #fff; border-radius: 18rpx; padding: 24rpx; display: flex; align-items: center; justify-content: space-between; margin-top: 24rpx; gap: 16rpx; }
 .analytics-title { font-size: 25rpx; font-weight: 700; margin-bottom: 6rpx; }
 .analytics-status { color: #176258; font-size: 23rpx; white-space: nowrap; }
+.practice { background: #173e34; color: #faf4e7; }.practice .action-text { font-family: serif; line-height: 1.6; }.practice .muted { color: #d2dfd0; }.practice-link { color: #f1b394; margin-top: 23rpx; font-size: 25rpx; font-weight: 700; }.source-row { border-bottom: 1rpx solid #cbd0c4; padding: 25rpx 5rpx; }.source-title { color: #305747; font-size: 26rpx; font-weight: 700; }

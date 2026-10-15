@@ -1,0 +1,41 @@
+<view class="story-page">
+  <view class="topline"><text>一日实验室 · 思想练习 01</text><text>{{stage >= 3 ? '结果' : stage === 2 ? '第二幕' : '第一幕'}}</text></view>
+  <view wx:if="{{lesson.reviewStatus === 'draft'}}" class="draft">内部测试内容 · 尚未完成发布审核</view>
+  <view wx:if="{{stage === 0}}" class="cover">
+    <view class="cover-mark">01 / SIGNAL</view>
+    <view class="cover-title">一条截图，<br/>该信吗？</view>
+    <view class="cover-intro">{{lesson.promise}}</view>
+    <view class="cover-card"><view class="mini-label">今晚的角色</view><view class="role">{{lesson.story.role}}</view><view class="small">{{lesson.story.clock}}</view></view>
+    <button class="ink-button" bindtap="begin">进入事件 →</button>
+    <view class="legal">{{lesson.disclaimer}}</view>
+  </view>
+  <view wx:elif="{{stage === 1}}" class="scene">
+    <view class="scene-label">01 · 截图传来了</view><view class="scene-title">二十分钟后，你要给 24 人发消息。</view>
+    <view class="screenshot"><view class="screenshot-head">群聊里转来的截图</view><view class="screenshot-text">“活动室明天起关闭，<br/>周六放映会取消”</view><view class="screenshot-foot">原链接和日期被裁掉了</view></view>
+    <view class="story-copy">{{lesson.story.setup}}</view>
+    <view class="question">{{lesson.story.firstQuestion}}</view>
+    <view wx:for="{{lesson.story.leads}}" wx:key="id" class="choice" data-id="{{item.id}}" bindtap="chooseLead"><view class="choice-title">{{item.label}}</view><view class="choice-cost">代价 · {{item.cost}}</view><text class="arrow">↗</text></view>
+    <view class="legal">{{lesson.disclaimer}}</view>
+  </view>
+  <view wx:elif="{{stage === 2}}" class="scene">
+    <view class="scene-label">02 · 线索到手</view><view class="signal">{{signal}}</view><view class="scene-title">你查到了什么</view>
+    <view class="evidence">{{reveal}}</view><view class="story-copy">距离通知时间越来越近。证据可能足够，也可能还不完整；你仍要决定怎样和报名者沟通。</view>
+    <view class="question">{{lesson.story.secondQuestion}}</view>
+    <view wx:for="{{lesson.story.responses}}" wx:key="id" class="choice" data-id="{{item.id}}" bindtap="chooseResponse"><view class="choice-title">{{item.label}}</view><view class="choice-cost">考虑 · {{item.intent}}</view><text class="arrow">↗</text></view>
+  </view>
+  <view wx:elif="{{stage === 3}}" class="scene">
+    <view class="scene-label">03 · 结果不是分数</view><view class="scene-title">{{outcome.headline}}</view>
+    <view class="result">{{outcome.result}}</view><view class="rule"><view class="mini-label">带走的判断</view>{{outcome.takeaway}}</view>
+    <view class="source-note">完整方法：{{lesson.principle}}</view><view class="source-note">适用边界：{{lesson.boundary}}</view>
+    <button class="ink-button" bindtap="nextTransfer">换个场景试一次 →</button>
+    <view class="small">参考：UNESCO 信息素养；IFLA《How to spot fake news》。完整链接见“我的”。</view>
+  </view>
+  <view wx:else class="scene">
+    <view class="scene-label">04 · 换个场景</view><view class="scene-title">离开放映会，你还会这样判断吗？</view>
+    <view class="story-copy">{{lesson.transfer.setup}}</view><view class="question">{{lesson.transfer.question}}</view>
+    <view wx:for="{{lesson.transfer.options}}" wx:key="id" class="choice {{transferId === item.id ? 'chosen' : ''}}" data-id="{{item.id}}" bindtap="chooseTransfer"><view class="choice-title">{{item.label}}</view></view>
+    <view wx:if="{{transferId}}" class="feedback"><view class="mini-label">{{transferCorrect ? '这一步很关键' : '再看一步'}}</view>{{transferFeedback}}<view wx:if="{{!transferCorrect}}" class="small">再试一个选项，看看哪条线索更接近原始信息。</view></view>
+    <button wx:if="{{transferCorrect}}" class="ink-button" bindtap="goPractice">带到生活里 →</button>
+    <button class="quiet-button" bindtap="restart">重新体验另一条线索</button>
+  </view>
+</view>

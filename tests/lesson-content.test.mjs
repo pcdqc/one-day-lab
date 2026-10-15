@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { hashLesson, readLesson, validateLesson } from "../scripts/lesson.mjs";
+import { validateRelease } from "../scripts/release.mjs";
+
+const lesson = readLesson();
+
+test("new lesson covers every two-choice result and has a valid transfer question", () => {
+  assert.deepEqual(validateLesson(lesson), []);
+  assert.equal(lesson.story.leads.length * lesson.story.responses.length, 9);
+  for (const lead of lesson.story.leads) for (const response of lesson.story.responses) {
+    assert.ok(lesson.story.outcomes[lead.id][response.id].takeaway);
+  }
+  const changed = structuredClone(lesson);
+  delete changed.story.outcomes.forwarder.silence;
+  assert.ok(validateLesson(changed).some((error) => error.includes("outcome missing")));
+  assert.equal(hashLesson(lesson).length, 64);
+});
+
+test("release gate does not inherit old human signoff for draft lesson", () => {
+  const approval = { scenarios: [], lessons: [{ lessonId: lesson.id, contentVersion: lesson.version, contentHash: hashLesson(lesson),
+    reviewer: "Project owner", reviewedAt: "2026-10-15T12:00:00Z", sourcesChecked: true, rightsChecked: true }] };
+  assert.ok(validateRelease([], approval, "wx123", [lesson]).some((error) => error.includes("草稿")));
+  const changed = structuredClone(lesson); changed.reviewStatus = "approved";
+  changed.review = { reviewer: "Editor", sourcesChecked: true, rightsChecked: true, contentHash: hashLesson(changed) };
+  assert.deepEqual(validateRelease([], approval, "wx123", [changed]), []);
+  changed.story.setup += " 修改";
+  assert.ok(validateRelease([], approval, "wx123", [changed]).some((error) => error.includes("失效")));
+});

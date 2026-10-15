@@ -1,5 +1,6 @@
 import { scenarios } from "../../lib/content.ts";
 import { loadInterest, loadRun, saveInterest, type Interest } from "../../lib/storage.ts";
+import { lesson } from "../../lib/lesson.ts";
 
 const MATCHES: Record<Interest, string> = { explore: "global-explorer", create: "patient-creator", train: "scientific-training" };
 const INTERESTS: Array<{ value: Interest; label: string }> = [
@@ -7,7 +8,7 @@ const INTERESTS: Array<{ value: Interest; label: string }> = [
 ];
 
 Page({
-  data: { interest: "" as Interest | "", interests: INTERESTS,
+  data: { interest: "" as Interest | "", interests: INTERESTS, lesson,
     cards: [] as Array<{ id: string; title: string; premise: string; tag: string; progress: string; actionLabel: string; recommended: boolean }> },
   onShow() {
     const interest = loadInterest();
@@ -33,5 +34,7 @@ Page({
     const id = event.currentTarget.dataset.id as string;
     wx.navigateTo({ url: `/pages/intro/intro?id=${encodeURIComponent(id)}` });
   },
-  onShareAppMessage() { return { title: "一日实验室：用一天体验不同选择", path: "/pages/index/index" }; }
+  openLesson() { wx.navigateTo({ url: "/pages/lesson/lesson" }); },
+  openExperiment() { wx.navigateTo({ url: "/pages/experiment/experiment" }); },
+  onShareAppMessage() { return { title: "先获取信息，再做决定｜一日实验室", path: "/pages/index/index" }; }
 });

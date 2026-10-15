@@ -3,6 +3,7 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { hashScenario, reviewMatchesContent } from "./content-hash.mjs";
+import { readLesson, validateLesson } from "./lesson.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const directory = join(root, "content", "scenarios");
@@ -48,6 +49,10 @@ if (command === "import") {
   writeFileSync(target, `${JSON.stringify(scenario, null, 2)}\n`);
   process.stdout.write(`Approved ${id}; commit and review this change before release.\n`);
 } else if (command === "check" || command === "generate") {
+  const lesson = readLesson();
+  const lessonErrors = validateLesson(lesson);
+  if (lessonErrors.length) throw new Error(`lesson: ${lessonErrors.join("; ")}`);
+  process.stdout.write(`lesson ${lesson.id}: ${lesson.reviewStatus}\n`);
   const approved = [];
   const ids = new Set();
   for (const file of files()) {

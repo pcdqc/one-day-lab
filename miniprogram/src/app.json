@@ -1,6 +1,8 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/lesson/lesson",
+    "pages/experiment/experiment",
     "pages/intro/intro",
     "pages/play/play",
     "pages/recap/recap",
