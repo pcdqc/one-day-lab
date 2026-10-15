@@ -35,7 +35,7 @@ Page({
     const invite = this.data.invite;
     const inviteLead = lesson.story.leads.find((item) => item.id === invite?.leadId);
     const inviteResponse = lesson.story.responses.find((item) => item.id === invite?.responseId);
-    this.setData({ stage: run.transferId ? 4 : outcome ? 3 : lead ? 2 : 1,
+    this.setData({ stage: invite && outcome ? 3 : run.transferId ? 4 : outcome ? 3 : lead ? 2 : 1,
       selectedLead: (lead?.id ?? "") as LeadId | "", selectedResponse: (response?.id ?? "") as ResponseId | "",
       signal: lead?.signal ?? "", reveal: lead?.reveal ?? "", followUp: lead?.followUp ?? "",
       selectedResponseLabel: response?.label ?? "",

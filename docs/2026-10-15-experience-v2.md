@@ -1,6 +1,6 @@
 # 体验 v2：先查，再说
 
-状态：内部预览。`check-before-deciding` v2 为 `draft`，内容 SHA-256 为 `ab6f324a2fd70025db89d30658de56bef0b49acd2e8b30ee758b1bbca67cdb2f`。历史 v1 的签收不覆盖此版本；不得提审或替换线上小程序。
+状态：内部预览。`check-before-deciding` v2 为 `draft`，内容 SHA-256 为 `b52c0a4e1782abebd3e82b9c6d537e211f425a02ec7ebb2de4f4402afd732a40`。历史 v1 的签收不覆盖此版本；不得提审或替换线上小程序。
 
 ## 这次改了什么
 

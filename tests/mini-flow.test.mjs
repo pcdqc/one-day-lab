@@ -74,6 +74,12 @@ test("mini-program pages support start, restore, finish and save without network
   assert.equal(lessonPage.data.transferCorrect, false);
   lessonPage.chooseTransfer({ currentTarget: { dataset: { id: "source" } } });
   assert.equal(lessonPage.data.transferCorrect, true);
+  const returningInvite = await page("lesson");
+  returningInvite.onLoad({ challenge: "2.organizer.silence" });
+  assert.equal(returningInvite.data.stage, 3, "completed users see the new comparison on return");
+  assert.equal(returningInvite.data.inviteHeadline, "你避免了误报，也留下了空白");
+  returningInvite.nextTransfer();
+  assert.equal(returningInvite.data.stage, 4);
   lessonPage.goPractice();
   assert.equal(navigation.at(-1), "/pages/experiment/experiment");
   const experiment = await page("experiment");
