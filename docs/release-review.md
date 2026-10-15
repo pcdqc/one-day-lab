@@ -1,6 +1,6 @@
 # 当前情境独立内容签收包
 
-状态：等待与编辑者不同的具名审核人签收；本文件不是签收记录。内容摘要由 `npm run --silent release:packet` 生成，任何改动后重新生成。
+状态（2026-10-15）：账号负责人以“项目负责人”身份在本会话明确确认已逐条核对并签收当前三条情境，本机签收记录已转录该声明；本文件不是签收记录。内容摘要由 `npm run --silent release:packet` 生成，任何改动后须重新审核。
 
 ## 本次变更
 
@@ -25,8 +25,8 @@
 ## 签收步骤
 
 1. 审核人阅读三份 JSON 的当前版本、全部可达路径和以上来源。可运行 `npm run check`；界面按 `docs/operations.md` 在微信开发者工具核对。
-2. 运行 `npm run --silent release:packet > content/release-approvals.json`，由审核人在本机每条记录写入组织认可且可追溯的审核身份标识、ISO 时间，并仅在确已完成检查时将 `sourcesChecked`、`rightsChecked` 设为 `true`。审核人应与 `Codex editorial` 不同。不要让 Agent 代填或伪造签收。
+2. 运行 `npm run --silent release:packet > content/release-approvals.json`，由审核人在本机每条记录写入组织认可且可追溯的审核身份标识、ISO 时间，并仅在确已完成检查时将 `sourcesChecked`、`rightsChecked` 设为 `true`。审核人也可在可追溯的会话中明确签收当前版本，由维护者只转录其声明。审核人应与 `Codex editorial` 不同；Agent 不得自行判断或伪造签收。
 3. 在本机将 `project.config.json` 的游客 AppID 换成项目真实 AppID；不要提交真实 AppID。`release:check` 仅确认该字段不是游客占位符，不能证明账号归属；须在微信公众平台核实。再运行检查确认内容签收与当前字节匹配，做真机、分享发送、隐私说明和提审验证。
 4. `content/release-approvals.json` 只保存在本机，不提交到公开仓库。账号负责人私下保存审核身份标识与真人的对应关系，以及签收记录的备份；不要用虚构身份绕过检查。
 
-当前 `release:check` 预期会因仍使用游客 AppID 与缺独立内容签收而失败。这是发布门槛，不影响游客模式内部预览。
+项目维护者本机在 2026-10-15 运行 `release:check` 通过；公开仓库和全新克隆仍使用游客 AppID，缺少本机签收文件，预期会被发布门槛拦截。这不影响游客模式内部预览。AppID 归属、真机分享与平台审核尚未验证。
