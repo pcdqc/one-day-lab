@@ -1,0 +1,14 @@
+<view class="page">
+  <view class="topline"><text class="eyebrow">{{stage}} · {{progress}}</text><text class="series">{{title}}</text></view>
+  <view class="progress-bar"><view class="progress-fill" style="width: {{progressPercent}}%"></view></view>
+  <view class="title">{{nodeTitle}}</view>
+  <view class="subtitle">{{text}}</view>
+  <view class="constraint"><view class="constraint-label">今天的约束</view><view>{{constraints}}</view></view>
+  <view class="section-title">你会怎么做？</view>
+  <button wx:for="{{choices}}" wx:key="id" class="choice" data-id="{{item.id}}" disabled="{{item.disabled || busy}}" bindtap="select">
+    <view class="choice-text">{{item.text}}<view wx:if="{{item.disabled}}" class="choice-reason">{{item.reason}}</view></view><text class="choice-arrow">→</text>
+  </button>
+  <view class="section-title">当前资源</view>
+  <view class="metric-grid"><view wx:for="{{metrics}}" wx:key="name" class="metric"><view class="metric-value">{{item.value}}</view><view class="metric-name">{{item.name}}</view></view></view>
+  <view class="muted metric-note">数值仅用于比较这次模拟中的取舍，不衡量真实人生。</view>
+</view>

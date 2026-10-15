@@ -1,0 +1,12 @@
+page { background: #f5f2e9; color: #151d27; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+.page { padding: 36rpx 34rpx 72rpx; }
+.eyebrow { color: #1a6861; font-size: 22rpx; font-weight: 700; letter-spacing: 3rpx; }
+.title { font-size: 58rpx; line-height: 1.16; font-weight: 800; margin: 16rpx 0 22rpx; }
+.subtitle { color: #5e6767; font-size: 28rpx; line-height: 1.6; }
+.card { background: #fff; border-radius: 28rpx; padding: 36rpx; margin-top: 24rpx; box-shadow: 0 10rpx 34rpx rgba(17, 40, 41, .06); }
+.pill { display: inline-block; border-radius: 100rpx; background: #deeee9; color: #175a52; padding: 9rpx 18rpx; font-size: 22rpx; font-weight: 700; }
+.button-primary { background: #175b53; color: #fff; border-radius: 18rpx; font-size: 30rpx; font-weight: 700; border: 0; margin-top: 28rpx; }
+.button-secondary { background: #e7ebe6; color: #163e3a; border-radius: 18rpx; font-size: 27rpx; border: 0; margin-top: 20rpx; }
+.muted { color: #6b7471; font-size: 24rpx; line-height: 1.55; }
+.section-title { font-size: 34rpx; font-weight: 800; margin: 42rpx 0 18rpx; }
+.divider { height: 1rpx; background: #e6e7e0; margin: 28rpx 0; }

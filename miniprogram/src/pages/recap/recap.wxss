@@ -1,0 +1,20 @@
+.result-card { background: #173f3c; color: #fff; }
+.result-card .pill { background: #2b6861; color: #fff; }
+.result-card .muted { color: #bdd2c9; }
+.result-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 28rpx; margin: 25rpx 0; }
+.result-line text:last-child { font-size: 34rpx; font-weight: 800; }
+.decision { border-left: 4rpx solid #77a99e; padding: 3rpx 0 26rpx 26rpx; margin: 0 0 6rpx 14rpx; }
+.decision-stage { color: #177064; font-size: 23rpx; font-weight: 800; }
+.decision-choice { font-size: 29rpx; font-weight: 700; margin: 10rpx 0; }
+.decision-source { color: #176258; font-size: 22rpx; margin-top: 12rpx; text-decoration: underline; }
+.action-card { background: #f7df9a; }
+.action-text { font-size: 33rpx; font-weight: 700; line-height: 1.5; margin-top: 18rpx; }
+.disclaimer { margin-top: 38rpx; }
+.feedback-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 20rpx; }
+.feedback-choice { background: #fff; color: #355752; border-radius: 16rpx; margin: 0; padding: 8rpx 16rpx; font-size: 23rpx; }
+.feedback-choice::after { border: 0; }
+.feedback-choice.active { background: #175b53; color: #fff; }
+.alternative-card { background: #edf3ee; }
+.alternative-choice { font-size: 29rpx; font-weight: 700; margin: 22rpx 0 10rpx; }
+.alternative-metric { color: #355752; font-size: 24rpx; margin-top: 12rpx; }
+.alternative-action { font-size: 26rpx; font-weight: 700; line-height: 1.5; margin-top: 22rpx; }

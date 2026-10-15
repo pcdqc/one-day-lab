@@ -1,0 +1,9 @@
+node_modules/
+miniprogram/dist/
+project.private.config.json
+.DS_Store
+.env
+.env.*
+data/
+content/release-approvals.json
+*.log

@@ -1,0 +1,25 @@
+<view class="home">
+  <view class="masthead"><view class="logo">一日实验室 <text>✳</text></view><view class="logo-en">ONE DAY / LAB</view></view>
+  <view class="hero">
+    <view class="hero-meta"><text>CASE 01 / 判断力</text><text>约 3 分钟</text></view>
+    <view class="hero-title"><view>别急着转发。</view><view class="accent">先接手。</view></view>
+    <view class="hero-intro">{{lesson.promise}}</view>
+    <view wx:if="{{lesson.reviewStatus === 'draft'}}" class="preview-label">体验预览版 · 内容待重新签收</view>
+    <view class="hero-art"><view class="art-radar radar-a"></view><view class="art-radar radar-b"></view><view class="art-signal">SIGNAL<br/>DETECTED</view>
+      <view class="art-message"><view class="art-message-head">17:40 / 群聊转发</view><view class="art-message-text">“{{lesson.story.screenshot}}”</view><view class="art-message-foot">原链接 <text>?</text>　日期 <text>?</text></view></view>
+      <view class="art-stamp">24<text>个人在等</text></view>
+    </view>
+    <button class="hero-button" bindtap="openLesson">{{lessonAction}}</button>
+    <view class="hero-legal">原创虚构练习 · 不对应真人或真实活动</view>
+  </view>
+  <view class="how"><view class="section-tag">HOW IT PLAYS</view><view class="how-title"><view>你不是在答题，</view><view>你在处理一件事。</view></view>
+    <view class="how-steps"><view><text>01</text>追一条线索</view><view><text>02</text>发出你的说明</view><view><text>03</text>看见连锁后果</view><view><text>04</text>把判断带回生活</view></view>
+    <view class="how-note">没有标准人格分数。选得不同，群里接下来发生的事也不同。</view>
+  </view>
+  <view class="practice-banner" bindtap="openExperiment"><view class="section-tag">AFTER THE STORY</view><view class="practice-title"><view>玩过的一分钟，</view><view>能不能在生活里用上？</view></view><view class="practice-copy">把判断缩成一次两分钟动作，再按真实机会记录一周；没遇到就如实记下。</view><view class="practice-link">查看我的一周实验 ↗</view></view>
+  <view class="archive"><view class="section-tag">MORE STORIES</view><view class="archive-title"><view>另外三种人生，</view><view>也能试一试。</view></view><view class="archive-copy">原版四次选择情境。每条都是原创模拟，不代表任何公开人物真实日程。</view>
+    <view class="interest-row"><button wx:for="{{interests}}" wx:key="value" class="interest {{interest === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="setInterest">{{item.label}}</button></view>
+    <view wx:for="{{cards}}" wx:key="id" class="archive-card" data-id="{{item.id}}" bindtap="open"><view class="archive-top"><text>{{item.tag}}</text><text>{{item.progress}}</text></view><view class="archive-card-title">{{item.title}}</view><view class="archive-card-copy">{{item.premise}}</view><view class="archive-action">{{item.actionLabel}}</view></view>
+  </view>
+  <view class="footer-note">{{lesson.disclaimer}} 旧情境由公开观点启发并经编辑创作，不代表任何人物真实日程或推荐。</view>
+</view>

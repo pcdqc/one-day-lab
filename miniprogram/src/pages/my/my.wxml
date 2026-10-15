@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="eyebrow">我的实验</view><view class="title">把想法带走。</view>
+  <view class="subtitle">你保存的计划与记录只留在这台设备上。</view>
+  <view class="card practice" bindtap="openExperiment"><view class="pill">一周实验 · 先获取信息再决策</view>
+    <view class="action-text">{{plan ? '如果 ' + plan.cue + '，我就 ' + plan.action : '为下次遇到消息的自己，留一个两分钟动作。'}}</view>
+    <view class="muted">{{plan ? practiceText : '尚未开始，可随时跳过。'}}</view><view class="practice-link">{{plan ? '查看或调整 →' : '制定小计划 →'}}</view>
+  </view>
+  <view class="section-title">过去的行动卡</view>
+  <view wx:if="{{actions.length === 0}}" class="card empty">还没有行动卡。先体验一个主题，结束时保存明天想做的小事。</view>
+  <view wx:for="{{actions}}" wx:key="scenarioId" class="card">
+    <view class="pill">{{item.scenarioTitle}}</view><view class="action-text">{{item.text}}</view><view class="muted">保存于 {{item.dateText}}</view>
+  </view>
+  <view class="section-title">隐私与记录</view>
+  <view class="muted">核心体验无需登录或系统权限。主题兴趣、进度、一周计划与尝试记录、行动卡和复盘评价保存在本机小程序存储中。匿名统计默认关闭，不记录文字输入或设备标识。</view>
+  <view class="section-title">本期内容参考</view><view class="muted">{{lesson.disclaimer}}</view>
+  <view wx:for="{{lesson.sources}}" wx:key="id" class="source-row" data-url="{{item.url}}" bindtap="copySource"><view class="source-title">{{item.title}} ↗</view><view class="muted">{{item.note}} · 点击复制来源链接</view></view>
+  <view wx:if="{{analyticsAvailable}}" class="analytics-row" bindtap="toggleAnalytics">
+    <view><view class="analytics-title">允许匿名体验统计</view><view class="muted">仅发送开始、阶段完成和行动卡保存的计数事件</view></view>
+    <view class="analytics-status">{{analyticsEnabled ? '已开启' : '已关闭'}}</view>
+  </view>
+  <button class="button-secondary clear" bindtap="clear">清除本机记录</button>
+</view>

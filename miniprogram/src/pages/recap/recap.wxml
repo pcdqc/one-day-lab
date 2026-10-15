@@ -1,0 +1,41 @@
+<view class="page">
+  <view class="eyebrow">你的这一天 · 已完成</view>
+  <view class="title">选择之后，<br/>看见取舍。</view>
+  <view class="subtitle">{{title}}没有标准结局。下面是这条路径里发生的事。</view>
+  <view class="card result-card">
+    <view class="pill">这次模拟的变化</view>
+    <view class="result-line"><text>增长最多</text><text>{{strongest}}</text></view>
+    <view class="result-line"><text>付出最多</text><text>{{tradeoff}}</text></view>
+    <view class="muted">相对于模拟初始值；不同选择可得到不同结果。</view>
+  </view>
+  <view class="section-title">沿途的四个决定</view>
+  <view class="muted">以下影响是原创情境中的模拟推演；链接仅说明创作参考，不代表人物真实做过这些选择。</view>
+  <view wx:for="{{decisions}}" wx:for-item="decision" wx:key="stage" class="decision">
+    <view class="decision-stage">{{decision.stage}}</view>
+    <view class="decision-choice">{{decision.choice}}</view>
+    <view class="muted">{{decision.explanation}}</view>
+    <view wx:for="{{decision.sources}}" wx:for-item="source" wx:key="url" class="decision-source" data-url="{{source.url}}" bindtap="openSource">复制主题参考链接：{{source.title}}</view>
+  </view>
+  <view wx:if="{{alternativeChoice}}" class="section-title">如果夜晚换一个决定</view>
+  <view wx:if="{{alternativeUnavailableReason}}" class="muted">{{alternativeUnavailableReason}}</view>
+  <view wx:if="{{alternativeChoice}}" class="card alternative-card">
+    <view class="muted">前三次选择保持一致。下面只是情境规则算出的另一种可能，不代表现实会发生。</view>
+    <view class="alternative-choice">{{alternativeChoice}}</view>
+    <view class="muted">{{alternativeExplanation}}</view>
+    <view wx:for="{{alternativeMetrics}}" wx:key="name" class="alternative-metric">{{item.name}}：当前 {{item.current}} → 另一选择 {{item.alternative}}</view>
+    <view class="alternative-action">对应的明日行动：{{alternativeAction}}</view>
+    <view wx:for="{{alternativeSources}}" wx:key="url" class="decision-source" data-url="{{item.url}}" bindtap="openSource">复制主题参考链接：{{item.title}}</view>
+  </view>
+  <view class="section-title">带回真实生活</view>
+  <view class="card action-card"><view class="eyebrow">明天试一件小事</view><view class="action-text">{{action}}</view></view>
+  <button class="button-primary" bindtap="save" disabled="{{saved}}">{{saved ? '已保存行动卡' : '保存行动卡'}}</button>
+  <view class="section-title">这次复盘有帮助吗？</view>
+  <view class="muted">评价仅保存在本机；如参与体验测试，可主动复制摘要发给研究者。</view>
+  <view class="feedback-row">
+    <button wx:for="{{feedbackOptions}}" wx:key="value" class="feedback-choice {{feedback === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="rate">{{item.label}}</button>
+  </view>
+  <button wx:if="{{feedback}}" class="button-secondary" bindtap="copyFeedback">复制反馈摘要</button>
+  <button class="button-secondary" open-type="share">分享这条体验</button>
+  <button class="button-secondary" bindtap="restart">换一条路线</button>
+  <view class="muted disclaimer">{{disclaimer}}</view>
+</view>

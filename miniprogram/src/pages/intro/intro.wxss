@@ -1,0 +1,9 @@
+.card-title { font-size: 32rpx; font-weight: 800; margin-bottom: 15rpx; }
+.source { background: #fff; border-radius: 18rpx; padding: 26rpx; margin: 16rpx 0; }
+.source-title { color: #155a53; font-size: 27rpx; font-weight: 700; margin-bottom: 7rpx; }
+.optional { color: #8b928b; font-size: 23rpx; font-weight: 400; }
+.setting-label { font-size: 26rpx; font-weight: 700; margin: 25rpx 0 12rpx; }
+.setting-row { display: flex; gap: 14rpx; }
+.setting { flex: 1; background: #fff; color: #42504b; border-radius: 17rpx; font-size: 24rpx; margin: 0; padding: 8rpx 2rpx; }
+.setting::after { border: 0; }
+.setting.active { background: #175b53; color: #fff; }
