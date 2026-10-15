@@ -6,7 +6,7 @@
 
 ## JSON 结构
 
-新版课程在 `content/lessons/check-before-deciding.json`：有单一学习原则、适用边界、来源、故事两次选择和全部九种组合后果、迁移题及一周行动模板。`scripts/lesson.mjs` 校验路径和迁移题，并计算不含审核字段的精确内容摘要。当前 v2 增加群聊证据、随线索变化的消息草稿和结局反应，仍为 draft；v1 的人工签收仅对历史摘要有效。修改内容后须重新核对来源、解释、权利和风险边界，并重新签收，不能沿用旧三情境或旧版课程的记录。具体材料见 [v2 体验与审核包](2026-10-15-experience-v2.md)；[v1 签收记录](2026-10-15-lesson-review.md)为历史资料。
+新版课程在 `content/lessons/check-before-deciding.json`：有单一学习原则、适用边界、来源、故事两次选择和全部九种组合后果、迁移题及一周行动模板。`scripts/lesson.mjs` 校验路径和迁移题，并计算不含审核字段的精确内容摘要。当前 v2 增加群聊证据、随线索变化的消息草稿和结局反应，已由项目负责人对本版摘要独立签收；v1 的人工签收仅对历史摘要有效。修改内容后须重新核对来源、解释、权利和风险边界，并重新签收，不能沿用旧三情境或旧版课程的记录。具体材料见 [v2 体验与审核包](2026-10-15-experience-v2.md)；[v1 签收记录](2026-10-15-lesson-review.md)为历史资料。
 
 每个文件有 `id`、`version`、`order`、`title`、`archetype`、`coverTag`、`premise`、`disclaimer`、`startNodeId`、`sources`、`nodes`、`reviewStatus` 和 `review`。`id` 保持稳定；已发布内容更改时递增 `version`。`order` 是首页排序，不能重复。
 

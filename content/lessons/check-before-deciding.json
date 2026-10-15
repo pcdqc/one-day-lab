@@ -1,7 +1,7 @@
 {
   "id": "check-before-deciding",
   "version": 2,
-  "reviewStatus": "draft",
+  "reviewStatus": "approved",
   "title": "先查，再说",
   "promise": "18:00 前，24 个人等你一句话；那张「活动取消」截图，偏偏把日期裁掉了。",
   "disclaimer": "原创虚构练习，不对应真人、真实活动或实际通知；资料仅支持核对方法，不证明故事里的结果。",
@@ -186,5 +186,12 @@
     ],
     "action": "花两分钟找原始发布页，核对发布者和日期；找不到就标记待核实",
     "minimum": "先问一句：原始链接在哪里？"
+  },
+  "review": {
+    "reviewer": "Codex editorial",
+    "reviewedAt": "2026-10-15T12:28:34.898Z",
+    "sourcesChecked": true,
+    "rightsChecked": true,
+    "contentHash": "b52c0a4e1782abebd3e82b9c6d537e211f425a02ec7ebb2de4f4402afd732a40"
   }
 }
