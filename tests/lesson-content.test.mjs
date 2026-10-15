@@ -20,8 +20,9 @@ test("new lesson covers every two-choice result and has a valid transfer questio
 test("release gate does not inherit old human signoff for draft lesson", () => {
   const approval = { scenarios: [], lessons: [{ lessonId: lesson.id, contentVersion: lesson.version, contentHash: hashLesson(lesson),
     reviewer: "Project owner", reviewedAt: "2026-10-15T12:00:00Z", sourcesChecked: true, rightsChecked: true }] };
-  assert.ok(validateRelease([], approval, "wx123", [lesson]).some((error) => error.includes("草稿")));
-  const changed = structuredClone(lesson); changed.reviewStatus = "approved";
+  const draft = structuredClone(lesson); draft.reviewStatus = "draft"; delete draft.review;
+  assert.ok(validateRelease([], approval, "wx123", [draft]).some((error) => error.includes("草稿")));
+  const changed = structuredClone(draft); changed.reviewStatus = "approved";
   changed.review = { reviewer: "Editor", reviewedAt: "2026-10-15T12:00:00Z", sourcesChecked: true, rightsChecked: true, contentHash: hashLesson(changed) };
   assert.deepEqual(validateRelease([], approval, "wx123", [changed]), []);
   delete changed.review.reviewedAt;
