@@ -15,7 +15,9 @@ export function validateRelease(scenarios, approvals, appId, lessons = []) {
   if (!Array.isArray(records)) return [...errors, "缺少独立内容签收清单"];
   const expected = new Set(scenarios.map((scenario) => scenario.id));
   for (const scenario of scenarios) {
-    if (scenario.reviewStatus !== "approved" || !reviewMatchesContent(scenario)) errors.push(`${scenario.id}: 编辑审核已失效`);
+    if (scenario.reviewStatus !== "approved" || !reviewMatchesContent(scenario)
+      || !scenario.review?.reviewer?.trim() || scenario.review?.sourcesChecked !== true
+      || scenario.review?.rightsChecked !== true || !validReviewedAt(scenario.review?.reviewedAt)) errors.push(`${scenario.id}: 编辑审核已失效`);
     const matching = records.filter((record) => record?.scenarioId === scenario.id);
     if (matching.length !== 1) { errors.push(`${scenario.id}: 需要一条独立签收记录`); continue; }
     const record = matching[0];

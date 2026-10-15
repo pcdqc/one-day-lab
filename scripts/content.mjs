@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { hashScenario, reviewMatchesContent } from "./content-hash.mjs";
-import { readLesson, validateLesson } from "./lesson.mjs";
+import { readLesson, validateLesson, validReviewedAt } from "./lesson.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const directory = join(root, "content", "scenarios");
@@ -61,7 +61,8 @@ if (command === "import") {
     if (ids.has(scenario.id)) throw new Error(`Duplicate scenario id ${scenario.id}`);
     ids.add(scenario.id);
     if (scenario.reviewStatus === "approved") {
-      if (!scenario.review?.sourcesChecked || !scenario.review?.rightsChecked || !scenario.review?.reviewer || !reviewMatchesContent(scenario)) {
+      if (!scenario.review?.sourcesChecked || !scenario.review?.rightsChecked || !scenario.review?.reviewer
+        || !validReviewedAt(scenario.review?.reviewedAt) || !reviewMatchesContent(scenario)) {
         throw new Error(`${file}: review record missing or stale; return to draft and review changes`);
       }
       approved.push({ file, order: scenario.order });

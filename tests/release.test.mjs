@@ -23,4 +23,7 @@ test("release gate rejects visitor AppID and requires independent exact-content 
   const editedScenario = structuredClone(scenario);
   editedScenario.nodes[0].text = "未经复核的编辑";
   assert.ok(validateRelease([editedScenario], approval(), "wx123").some((error) => error.includes("编辑审核已失效")));
+  const invalidEditorTime = structuredClone(scenario);
+  invalidEditorTime.review.reviewedAt = "2026-02-31T12:00:00Z";
+  assert.ok(validateRelease([invalidEditorTime], approval(), "wx123").some((error) => error.includes("编辑审核已失效")));
 });
