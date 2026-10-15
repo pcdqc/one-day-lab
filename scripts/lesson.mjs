@@ -26,13 +26,18 @@ export function validateLesson(lesson) {
   if (!Array.isArray(lesson?.sources) || lesson.sources.length < 1 || lesson.sources.some((source) => !nonempty(source.id) || !nonempty(source.title) || !/^https:\/\//.test(source.url))) errors.push("lesson sources invalid");
   const story = lesson?.story;
   if (!story || !nonempty(story.setup) || !nonempty(story.firstQuestion) || !nonempty(story.secondQuestion)) errors.push("lesson story missing");
+  if (lesson?.version >= 2 && (!nonempty(story?.screenshot) || !nonempty(story?.screenshotNote)
+    || !Array.isArray(story?.chat) || story.chat.length < 2
+    || story.chat.some((message) => !nonempty(message.speaker) || !nonempty(message.text)))) errors.push("lesson chat missing");
   const leads = story?.leads, responses = story?.responses;
-  if (!Array.isArray(leads) || leads.length < 2 || new Set(leads.map((item) => item.id)).size !== leads.length || leads.some((item) => !nonempty(item.label) || !nonempty(item.cost) || !nonempty(item.reveal))) errors.push("lesson leads invalid");
-  if (!Array.isArray(responses) || responses.length < 2 || new Set(responses.map((item) => item.id)).size !== responses.length || responses.some((item) => !nonempty(item.label) || !nonempty(item.intent))) errors.push("lesson responses invalid");
+  if (!Array.isArray(leads) || leads.length < 2 || new Set(leads.map((item) => item.id)).size !== leads.length || leads.some((item) => !nonempty(item.label) || !nonempty(item.cost) || !nonempty(item.reveal)
+    || (lesson.version >= 2 && !nonempty(item.followUp)))) errors.push("lesson leads invalid");
+  if (!Array.isArray(responses) || responses.length < 2 || new Set(responses.map((item) => item.id)).size !== responses.length || responses.some((item) => !nonempty(item.label) || !nonempty(item.intent)
+    || (lesson.version >= 2 && (!nonempty(item.message) || item.messageByLead && Array.isArray(leads) && leads.some((lead) => !nonempty(item.messageByLead[lead.id])))))) errors.push("lesson responses invalid");
   if (Array.isArray(leads) && Array.isArray(responses)) {
     for (const lead of leads) for (const response of responses) {
       const outcome = story.outcomes?.[lead.id]?.[response.id];
-      if (!outcome || ["headline", "result", "takeaway"].some((key) => !nonempty(outcome[key]))) errors.push(`lesson outcome missing ${lead.id}/${response.id}`);
+      if (!outcome || ["headline", "result", "takeaway", ...(lesson.version >= 2 ? ["reaction"] : [])].some((key) => !nonempty(outcome[key]))) errors.push(`lesson outcome missing ${lead.id}/${response.id}`);
     }
     if (Object.keys(story.outcomes ?? {}).some((id) => !leads.some((item) => item.id === id))) errors.push("lesson unknown outcome lead");
   }

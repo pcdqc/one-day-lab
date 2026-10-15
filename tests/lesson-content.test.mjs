@@ -10,7 +10,11 @@ test("new lesson covers every two-choice result and has a valid transfer questio
   assert.equal(lesson.story.leads.length * lesson.story.responses.length, 9);
   for (const lead of lesson.story.leads) for (const response of lesson.story.responses) {
     assert.ok(lesson.story.outcomes[lead.id][response.id].takeaway);
+    assert.ok(lesson.story.outcomes[lead.id][response.id].reaction);
+    assert.ok(response.messageByLead?.[lead.id] || response.message);
   }
+  assert.equal(lesson.story.chat.length, 2);
+  assert.ok(lesson.story.leads.every((lead) => lead.followUp));
   const changed = structuredClone(lesson);
   delete changed.story.outcomes.forwarder.silence;
   assert.ok(validateLesson(changed).some((error) => error.includes("outcome missing")));
@@ -22,6 +26,8 @@ test("release gate does not inherit old human signoff for draft lesson", () => {
     reviewer: "Project owner", reviewedAt: "2026-10-15T12:00:00Z", sourcesChecked: true, rightsChecked: true }] };
   const draft = structuredClone(lesson); draft.reviewStatus = "draft"; delete draft.review;
   assert.ok(validateRelease([], approval, "wx123", [draft]).some((error) => error.includes("草稿")));
+  const oldApproval = structuredClone(approval); oldApproval.lessons[0].contentVersion = 1;
+  assert.ok(validateRelease([], oldApproval, "wx123", [draft]).some((error) => error.includes("草稿")));
   const changed = structuredClone(draft); changed.reviewStatus = "approved";
   changed.review = { reviewer: "Editor", reviewedAt: "2026-10-15T12:00:00Z", sourcesChecked: true, rightsChecked: true, contentHash: hashLesson(changed) };
   assert.deepEqual(validateRelease([], approval, "wx123", [changed]), []);
