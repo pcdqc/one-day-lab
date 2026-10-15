@@ -67,6 +67,11 @@ test("mini-program pages support start, restore, finish and save without network
   experiment.setNote({ detail: { value: "先看日期，没急着转发" } });
   experiment.saveNote();
   assert.equal(experiment.data.notes[0].note, "先看日期，没急着转发");
+  const oldPlan = { ...storage.get("one-day-lab:practice-plan") };
+  delete oldPlan.pausedDays;
+  storage.set("one-day-lab:practice-plan", oldPlan);
+  experiment.onShow();
+  assert.equal(experiment.data.plan.action, oldPlan.action, "older local draft plans migrate without losing text");
   const dateText = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   const eightDaysAgo = new Date(); eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
   const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);

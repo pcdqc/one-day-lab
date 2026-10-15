@@ -1,5 +1,5 @@
 import { BASE_STATE, type Run } from "../../../packages/engine/src/index.ts";
-import type { CheckIn, LessonRun, PracticePlan } from "../../../packages/learning/src/index.ts";
+import { localDay, type CheckIn, type LessonRun, type PracticePlan } from "../../../packages/learning/src/index.ts";
 
 const runKey = (scenarioId: string) => `one-day-lab:run:${scenarioId}`;
 const ACTIONS_KEY = "one-day-lab:actions";
@@ -31,8 +31,11 @@ export function loadPracticePlan(lessonId: string, contentVersion: number): Prac
     if (value?.lessonId === lessonId && value.contentVersion === contentVersion
       && /^\d{4}-\d{2}-\d{2}$/.test(value.startedOn) && Number.isFinite(value.cycleId) && typeof value.cue === "string"
       && typeof value.action === "string" && typeof value.minimum === "string" && typeof value.paused === "boolean"
-      && Number.isInteger(value.pausedDays) && value.pausedDays >= 0
-      && (!value.paused || /^\d{4}-\d{2}-\d{2}$/.test(value.pausedOn ?? ""))) return value;
+      && (value.pausedDays === undefined || Number.isInteger(value.pausedDays) && value.pausedDays >= 0)
+      && (!value.pausedOn || /^\d{4}-\d{2}-\d{2}$/.test(value.pausedOn))) {
+      return { ...value, pausedDays: value.pausedDays ?? 0,
+        pausedOn: value.paused ? value.pausedOn ?? localDay(new Date()) : undefined };
+    }
   } catch { /* Corrupt local records must not block play. */ }
   return undefined;
 }

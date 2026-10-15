@@ -1,6 +1,6 @@
 import { lesson } from "../../lib/lesson.ts";
 import { loadCheckIns, loadPracticePlan, saveCheckIn, savePracticePlan } from "../../lib/storage.ts";
-import { activeDayDistance, dayDistance, localDay, practiceSummary, windowCheckIns, type CheckInStatus, type PracticePlan } from "../../../../packages/learning/src/index.ts";
+import { activeDayDistance, localDay, practiceSummary, resumedPausedDays, windowCheckIns, type CheckInStatus, type PracticePlan } from "../../../../packages/learning/src/index.ts";
 
 Page({
   data: { lesson, cueIndex: 0, cue: "", action: lesson.practice.action, minimum: lesson.practice.minimum,
@@ -32,7 +32,7 @@ Page({
     const minimum = this.data.minimum.trim().slice(0, 80);
     if (!cue || !action || !minimum) { wx.showToast({ title: "请填好三个小步骤", icon: "none" }); return; }
     const previous = loadPracticePlan(lesson.id, lesson.version);
-    const pausedDays = (previous?.pausedDays ?? 0) + (previous?.paused && previous.pausedOn ? Math.max(0, dayDistance(previous.pausedOn, localDay(new Date()))) : 0);
+    const pausedDays = previous?.paused ? resumedPausedDays(previous, loadCheckIns(), localDay(new Date())) : previous?.pausedDays ?? 0;
     savePracticePlan({ lessonId: lesson.id, contentVersion: lesson.version, cue, action, minimum,
       startedOn: previous?.startedOn ?? localDay(new Date()), cycleId: previous?.cycleId ?? Date.now(),
       paused: false, pausedDays });
@@ -65,7 +65,7 @@ Page({
     if (!plan) return;
     const today = localDay(new Date());
     if (plan.paused) {
-      const pausedDays = plan.pausedDays + Math.max(0, dayDistance(plan.pausedOn ?? today, today));
+      const pausedDays = resumedPausedDays(plan, loadCheckIns(), today);
       const { pausedOn: _pausedOn, ...rest } = plan;
       savePracticePlan({ ...rest, paused: false, pausedDays });
     } else savePracticePlan({ ...plan, paused: true, pausedOn: today });

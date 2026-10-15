@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hashLesson, readLesson, validateLesson } from "../scripts/lesson.mjs";
+import { hashLesson, readLesson, validateLesson, validReviewedAt } from "../scripts/lesson.mjs";
 import { validateRelease } from "../scripts/release.mjs";
 
 const lesson = readLesson();
@@ -26,6 +26,10 @@ test("release gate does not inherit old human signoff for draft lesson", () => {
   assert.deepEqual(validateRelease([], approval, "wx123", [changed]), []);
   delete changed.review.reviewedAt;
   assert.ok(validateLesson(changed).some((error) => error.includes("editor review")));
+  changed.review.reviewedAt = "2026-10-15T12:00:00Z";
+  assert.equal(validReviewedAt("2026-02-31T12:00:00Z"), false);
+  changed.review.reviewedAt = "2026-02-31T12:00:00Z";
+  assert.ok(validateRelease([], approval, "wx123", [changed]).some((error) => error.includes("审核已失效")));
   changed.review.reviewedAt = "2026-10-15T12:00:00Z";
   changed.story.setup += " 修改";
   assert.ok(validateRelease([], approval, "wx123", [changed]).some((error) => error.includes("失效")));

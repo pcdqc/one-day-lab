@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hashScenario, reviewMatchesContent } from "./content-hash.mjs";
-import { hashLesson, readLesson, validateLesson } from "./lesson.mjs";
+import { hashLesson, readLesson, validateLesson, validReviewedAt } from "./lesson.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const scenarioDir = join(root, "content", "scenarios");
@@ -24,7 +24,7 @@ export function validateRelease(scenarios, approvals, appId, lessons = []) {
       || record.reviewer.trim().toLocaleLowerCase() === scenario.review?.reviewer?.trim().toLocaleLowerCase()) {
       errors.push(`${scenario.id}: 需要与编辑者不同的具名审核人`);
     }
-    if (typeof record.reviewedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(record.reviewedAt) || !Number.isFinite(Date.parse(record.reviewedAt))) {
+    if (!validReviewedAt(record.reviewedAt)) {
       errors.push(`${scenario.id}: 缺少有效审核时间`);
     }
     if (record.sourcesChecked !== true || record.rightsChecked !== true) errors.push(`${scenario.id}: 来源与权利未完成签收`);
@@ -37,7 +37,7 @@ export function validateRelease(scenarios, approvals, appId, lessons = []) {
     const record = matching[0];
     if (record.contentVersion !== lesson.version || record.contentHash !== hashLesson(lesson)) errors.push(`${lesson.id}: 课程签收版本或摘要已失效`);
     if (typeof record.reviewer !== "string" || !record.reviewer.trim() || record.reviewer.trim().toLocaleLowerCase() === lesson.review?.reviewer?.trim().toLocaleLowerCase()) errors.push(`${lesson.id}: 需要与编辑者不同的具名审核人`);
-    if (typeof record.reviewedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(record.reviewedAt) || !Number.isFinite(Date.parse(record.reviewedAt))) errors.push(`${lesson.id}: 缺少有效审核时间`);
+    if (!validReviewedAt(record.reviewedAt)) errors.push(`${lesson.id}: 缺少有效审核时间`);
     if (record.sourcesChecked !== true || record.rightsChecked !== true) errors.push(`${lesson.id}: 来源与权利未完成签收`);
   }
   for (const record of Array.isArray(approvals?.lessons) ? approvals.lessons : []) if (!lessons.some((lesson) => lesson.id === record?.lessonId)) errors.push(`未知课程签收: ${String(record?.lessonId)}`);

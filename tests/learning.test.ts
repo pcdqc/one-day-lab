@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dayDistance, practiceSummary, type PracticePlan, type CheckIn } from "../packages/learning/src/index.ts";
+import { dayDistance, practiceSummary, resumedPausedDays, type PracticePlan, type CheckIn } from "../packages/learning/src/index.ts";
 
 const plan: PracticePlan = { lessonId: "check-before-deciding", contentVersion: 1, cue: "见到截图时",
   action: "核对原始链接", minimum: "问链接在哪里", startedOn: "2026-10-15", cycleId: 1, paused: false, pausedDays: 0 };
@@ -20,4 +20,15 @@ test("pause excludes paused days and resumes remaining practice days", () => {
   const resumed = { ...plan, pausedDays: 7 };
   assert.equal(practiceSummary(resumed, [entry("2026-10-15", "did")], "2026-10-23").daysObserved, 2);
   assert.equal(practiceSummary(resumed, [entry("2026-10-15", "did")], "2026-10-29").complete, true);
+});
+
+test("a logged pause day is not counted twice after resuming", () => {
+  const paused = { ...plan, paused: true, pausedOn: "2026-10-16" };
+  const checkIns = [entry("2026-10-15", "did"), entry("2026-10-16", "did"), entry("2026-10-23", "did")];
+  const resumed = { ...plan, pausedDays: resumedPausedDays(paused, checkIns, "2026-10-23") };
+  assert.equal(resumed.pausedDays, 6);
+  assert.equal(practiceSummary(resumed, checkIns, "2026-10-23").daysObserved, 3);
+  assert.equal(practiceSummary(resumed, checkIns, "2026-10-28").complete, true);
+  const extra = Array.from({ length: 8 }, (_, index) => entry(`2026-10-${String(15 + index).padStart(2, "0")}`, "did"));
+  assert.equal(practiceSummary(plan, extra, "2026-10-23").did, 7);
 });

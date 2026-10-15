@@ -24,11 +24,19 @@ export const dayDistance = (start: string, end: string): number => {
 };
 export const activeDayDistance = (plan: PracticePlan, today: string): number => dayDistance(plan.startedOn, today)
   - plan.pausedDays - (plan.paused && plan.pausedOn ? Math.max(0, dayDistance(plan.pausedOn, today)) : 0);
+export function resumedPausedDays(plan: PracticePlan, checkIns: CheckIn[], today: string): number {
+  if (!plan.pausedOn) return plan.pausedDays;
+  const span = Math.max(0, dayDistance(plan.pausedOn, today));
+  const loggedOnPauseDay = checkIns.some((entry) => entry.lessonId === plan.lessonId
+    && entry.contentVersion === plan.contentVersion && entry.cycleId === plan.cycleId && entry.day === plan.pausedOn);
+  return plan.pausedDays + Math.max(0, span - (span > 0 && loggedOnPauseDay ? 1 : 0));
+}
 export function windowCheckIns(plan: PracticePlan, checkIns: CheckIn[], today: string): CheckIn[] {
   const elapsed = activeDayDistance(plan, today);
   if (!Number.isFinite(elapsed) || elapsed < 0) return [];
   return checkIns.filter((entry) => entry.lessonId === plan.lessonId && entry.contentVersion === plan.contentVersion && entry.cycleId === plan.cycleId
-    && dayDistance(plan.startedOn, entry.day) >= 0 && dayDistance(entry.day, today) >= 0);
+    && dayDistance(plan.startedOn, entry.day) >= 0 && dayDistance(entry.day, today) >= 0)
+    .sort((a, b) => a.day.localeCompare(b.day)).slice(0, 7);
 }
 export function practiceSummary(plan: PracticePlan, checkIns: CheckIn[], today: string) {
   const entries = windowCheckIns(plan, checkIns, today);

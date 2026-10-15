@@ -10,6 +10,13 @@ export function hashLesson(lesson) {
   const { review: _review, reviewStatus: _status, ...content } = lesson;
   return createHash("sha256").update(JSON.stringify(content)).digest("hex");
 }
+export function validReviewedAt(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    || !Number.isFinite(Date.parse(value))) return false;
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const calendar = new Date(Date.UTC(year, month - 1, day));
+  return calendar.getUTCFullYear() === year && calendar.getUTCMonth() + 1 === month && calendar.getUTCDate() === day;
+}
 export function validateLesson(lesson) {
   const errors = [];
   const nonempty = (value) => typeof value === "string" && value.trim().length > 0;
@@ -38,8 +45,7 @@ export function validateLesson(lesson) {
   if (!Array.isArray(practice?.cueOptions) || practice.cueOptions.length < 2 || practice.cueOptions.some((item) => !nonempty(item))
     || !nonempty(practice.action) || !nonempty(practice.minimum)) errors.push("lesson practice invalid");
   if (lesson?.reviewStatus === "approved" && (!nonempty(lesson.review?.reviewer)
-    || typeof lesson.review?.reviewedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(lesson.review.reviewedAt)
-    || !Number.isFinite(Date.parse(lesson.review.reviewedAt)) || lesson.review?.sourcesChecked !== true
+    || !validReviewedAt(lesson.review?.reviewedAt) || lesson.review?.sourcesChecked !== true
     || lesson.review?.rightsChecked !== true || lesson.review?.contentHash !== hashLesson(lesson))) errors.push("lesson editor review missing or stale");
   return errors;
 }
