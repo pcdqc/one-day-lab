@@ -40,7 +40,7 @@ export function validateRelease(scenarios, approvals, appId, lessons = []) {
     if (typeof record.reviewedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(record.reviewedAt) || !Number.isFinite(Date.parse(record.reviewedAt))) errors.push(`${lesson.id}: 缺少有效审核时间`);
     if (record.sourcesChecked !== true || record.rightsChecked !== true) errors.push(`${lesson.id}: 来源与权利未完成签收`);
   }
-  for (const record of approvals?.lessons ?? []) if (!lessons.some((lesson) => lesson.id === record?.lessonId)) errors.push(`未知课程签收: ${String(record?.lessonId)}`);
+  for (const record of Array.isArray(approvals?.lessons) ? approvals.lessons : []) if (!lessons.some((lesson) => lesson.id === record?.lessonId)) errors.push(`未知课程签收: ${String(record?.lessonId)}`);
   return errors;
 }
 

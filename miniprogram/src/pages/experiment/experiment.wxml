@@ -17,7 +17,7 @@
   </view>
   <view wx:if="{{plan}}" class="paper log">
     <view class="step">02 / 今天的真实机会</view>
-    <view wx:if="{{plan.paused}}" class="muted">实验已暂停。随时可以继续。</view>
+    <view wx:if="{{plan.paused}}" class="muted">实验已暂停。暂停期间不计入七天；继续后仍可记录剩余的日子。</view>
     <view wx:elif="{{summary.complete}}" class="muted">这一周已经结束。可以回顾，也可以开启下一周。</view>
     <view wx:else><view class="log-prompt">今天遇到过这个场景吗？</view>
       <button class="log-button {{todayStatus === 'did' ? 'selected' : ''}}" data-status="did" bindtap="checkIn">遇到了 · 我做了</button>

@@ -67,6 +67,16 @@ test("mini-program pages support start, restore, finish and save without network
   experiment.setNote({ detail: { value: "先看日期，没急着转发" } });
   experiment.saveNote();
   assert.equal(experiment.data.notes[0].note, "先看日期，没急着转发");
+  const dateText = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const eightDaysAgo = new Date(); eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
+  const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  storage.set("one-day-lab:practice-plan", { ...storage.get("one-day-lab:practice-plan"),
+    startedOn: dateText(eightDaysAgo), pausedOn: dateText(sevenDaysAgo), paused: true, pausedDays: 0 });
+  experiment.onShow();
+  assert.equal(experiment.data.summary.complete, false);
+  experiment.pause();
+  assert.equal(experiment.data.plan.paused, false);
+  assert.equal(experiment.data.summary.complete, false, "resume after a calendar week preserves remaining active days");
   assert.equal(home.data.cards[0].id, "global-explorer");
   home.setInterest({ currentTarget: { dataset: { value: "create" } } });
   assert.equal(home.data.cards[0].id, "patient-creator");

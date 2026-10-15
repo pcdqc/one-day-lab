@@ -10,6 +10,8 @@ export type PracticePlan = {
   startedOn: string;
   cycleId: number;
   paused: boolean;
+  pausedDays: number;
+  pausedOn?: string;
 };
 export type CheckIn = { lessonId: string; contentVersion: number; cycleId: number; day: string; status: CheckInStatus; note?: string };
 export type LessonRun = { lessonId: string; contentVersion: number; leadId?: LeadId; responseId?: ResponseId; transferId?: string; startedAt: number };
@@ -20,17 +22,19 @@ export const dayDistance = (start: string, end: string): number => {
   const b = Date.parse(`${end}T00:00:00Z`);
   return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 86400000) : NaN;
 };
+export const activeDayDistance = (plan: PracticePlan, today: string): number => dayDistance(plan.startedOn, today)
+  - plan.pausedDays - (plan.paused && plan.pausedOn ? Math.max(0, dayDistance(plan.pausedOn, today)) : 0);
 export function windowCheckIns(plan: PracticePlan, checkIns: CheckIn[], today: string): CheckIn[] {
-  const elapsed = dayDistance(plan.startedOn, today);
+  const elapsed = activeDayDistance(plan, today);
   if (!Number.isFinite(elapsed) || elapsed < 0) return [];
   return checkIns.filter((entry) => entry.lessonId === plan.lessonId && entry.contentVersion === plan.contentVersion && entry.cycleId === plan.cycleId
-    && dayDistance(plan.startedOn, entry.day) >= 0 && dayDistance(plan.startedOn, entry.day) <= Math.min(elapsed, 6));
+    && dayDistance(plan.startedOn, entry.day) >= 0 && dayDistance(entry.day, today) >= 0);
 }
 export function practiceSummary(plan: PracticePlan, checkIns: CheckIn[], today: string) {
   const entries = windowCheckIns(plan, checkIns, today);
   const opportunities = entries.filter((entry) => entry.status !== "no-opportunity").length;
   const did = entries.filter((entry) => entry.status === "did").length;
-  const elapsed = dayDistance(plan.startedOn, today);
+  const elapsed = activeDayDistance(plan, today);
   return { opportunities, did, missed: opportunities - did, noOpportunity: entries.length - opportunities,
     daysObserved: Number.isFinite(elapsed) ? Math.max(0, Math.min(7, elapsed + 1)) : 0,
     complete: elapsed >= 7 };

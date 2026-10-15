@@ -3,7 +3,7 @@ import test from "node:test";
 import { dayDistance, practiceSummary, type PracticePlan, type CheckIn } from "../packages/learning/src/index.ts";
 
 const plan: PracticePlan = { lessonId: "check-before-deciding", contentVersion: 1, cue: "见到截图时",
-  action: "核对原始链接", minimum: "问链接在哪里", startedOn: "2026-10-15", cycleId: 1, paused: false };
+  action: "核对原始链接", minimum: "问链接在哪里", startedOn: "2026-10-15", cycleId: 1, paused: false, pausedDays: 0 };
 const entry = (day: string, status: CheckIn["status"], cycleId = 1): CheckIn => ({ lessonId: plan.lessonId, contentVersion: 1, cycleId, day, status });
 
 test("seven-day experiment counts opportunities, not streaks, and separates weeks", () => {
@@ -12,4 +12,12 @@ test("seven-day experiment counts opportunities, not streaks, and separates week
   assert.equal(practiceSummary(plan, entries, "2026-10-21").complete, false, "day seven still accepts a record");
   assert.equal(practiceSummary(plan, entries, "2026-10-22").complete, true);
   assert.equal(dayDistance("2026-10-15", "2026-10-22"), 7);
+});
+
+test("pause excludes paused days and resumes remaining practice days", () => {
+  const paused = { ...plan, paused: true, pausedOn: "2026-10-16" };
+  assert.equal(practiceSummary(paused, [entry("2026-10-15", "did")], "2026-10-23").complete, false);
+  const resumed = { ...plan, pausedDays: 7 };
+  assert.equal(practiceSummary(resumed, [entry("2026-10-15", "did")], "2026-10-23").daysObserved, 2);
+  assert.equal(practiceSummary(resumed, [entry("2026-10-15", "did")], "2026-10-29").complete, true);
 });

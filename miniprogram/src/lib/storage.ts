@@ -30,7 +30,9 @@ export function loadPracticePlan(lessonId: string, contentVersion: number): Prac
     const value = wx.getStorageSync(PRACTICE_PLAN_KEY) as PracticePlan | undefined;
     if (value?.lessonId === lessonId && value.contentVersion === contentVersion
       && /^\d{4}-\d{2}-\d{2}$/.test(value.startedOn) && Number.isFinite(value.cycleId) && typeof value.cue === "string"
-      && typeof value.action === "string" && typeof value.minimum === "string" && typeof value.paused === "boolean") return value;
+      && typeof value.action === "string" && typeof value.minimum === "string" && typeof value.paused === "boolean"
+      && Number.isInteger(value.pausedDays) && value.pausedDays >= 0
+      && (!value.paused || /^\d{4}-\d{2}-\d{2}$/.test(value.pausedOn ?? ""))) return value;
   } catch { /* Corrupt local records must not block play. */ }
   return undefined;
 }

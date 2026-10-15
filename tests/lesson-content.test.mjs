@@ -22,8 +22,11 @@ test("release gate does not inherit old human signoff for draft lesson", () => {
     reviewer: "Project owner", reviewedAt: "2026-10-15T12:00:00Z", sourcesChecked: true, rightsChecked: true }] };
   assert.ok(validateRelease([], approval, "wx123", [lesson]).some((error) => error.includes("草稿")));
   const changed = structuredClone(lesson); changed.reviewStatus = "approved";
-  changed.review = { reviewer: "Editor", sourcesChecked: true, rightsChecked: true, contentHash: hashLesson(changed) };
+  changed.review = { reviewer: "Editor", reviewedAt: "2026-10-15T12:00:00Z", sourcesChecked: true, rightsChecked: true, contentHash: hashLesson(changed) };
   assert.deepEqual(validateRelease([], approval, "wx123", [changed]), []);
+  delete changed.review.reviewedAt;
+  assert.ok(validateLesson(changed).some((error) => error.includes("editor review")));
+  changed.review.reviewedAt = "2026-10-15T12:00:00Z";
   changed.story.setup += " 修改";
   assert.ok(validateRelease([], approval, "wx123", [changed]).some((error) => error.includes("失效")));
 });

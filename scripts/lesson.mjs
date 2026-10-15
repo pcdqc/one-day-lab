@@ -37,7 +37,9 @@ export function validateLesson(lesson) {
   const practice = lesson?.practice;
   if (!Array.isArray(practice?.cueOptions) || practice.cueOptions.length < 2 || practice.cueOptions.some((item) => !nonempty(item))
     || !nonempty(practice.action) || !nonempty(practice.minimum)) errors.push("lesson practice invalid");
-  if (lesson?.reviewStatus === "approved" && (!nonempty(lesson.review?.reviewer) || lesson.review?.sourcesChecked !== true
+  if (lesson?.reviewStatus === "approved" && (!nonempty(lesson.review?.reviewer)
+    || typeof lesson.review?.reviewedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(lesson.review.reviewedAt)
+    || !Number.isFinite(Date.parse(lesson.review.reviewedAt)) || lesson.review?.sourcesChecked !== true
     || lesson.review?.rightsChecked !== true || lesson.review?.contentHash !== hashLesson(lesson))) errors.push("lesson editor review missing or stale");
   return errors;
 }
