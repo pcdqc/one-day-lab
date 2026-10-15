@@ -33,5 +33,6 @@ test("release gate does not inherit old human signoff for draft lesson", () => {
   assert.ok(validateRelease([], approval, "wx123", [changed]).some((error) => error.includes("审核已失效")));
   changed.review.reviewedAt = "2026-10-15T12:00:00Z";
   changed.story.setup += " 修改";
-  assert.ok(validateRelease([], approval, "wx123", [changed]).some((error) => error.includes("失效")));
+  changed.review.contentHash = hashLesson(changed);
+  assert.ok(validateRelease([], approval, "wx123", [changed]).some((error) => error.includes("课程签收版本或摘要已失效")));
 });
