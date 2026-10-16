@@ -37,6 +37,9 @@ Page({
     topic: "全部主题",
     onlyFavorites: false,
     allFavoriteAges: false,
+    searchQuery: "",
+    toolLimit: 12,
+    toolCount: 0,
     toolUnits: [] as (Unit & { saved: boolean; ageLabel: string })[],
     missed: [] as string[],
     quiz: [] as Unit[],
@@ -97,7 +100,7 @@ Page({
     const age = catalog.ages[Number(e.detail.value)];
     if (age) {
       patchState({ age: age.id });
-      this.setData({ topic: "全部主题", onlyFavorites: false });
+      this.setData({ topic: "全部主题", onlyFavorites: false, allFavoriteAges: false, searchQuery: "", toolLimit: 12 });
       this.home();
       this.onShow();
     }
@@ -106,31 +109,51 @@ Page({
     this.setData({ view: "tools" });
     this.filterTools();
   },
-  filterTools() {
-    const { topic, onlyFavorites, favorites } = this.data;
+  filterTools(reset = false) {
+    const { onlyFavorites, favorites } = this.data;
     const units = this.data.allFavoriteAges && onlyFavorites ? catalog.units : this.data.units;
     const topics = ["全部主题", ...new Set(units.map((u) => u.topic))];
+    const topic = topics.includes(this.data.topic) ? this.data.topic : "全部主题";
+    const terms = this.data.searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = units.filter(u =>
+      (topic === "全部主题" || u.topic === topic) &&
+      (!onlyFavorites || favorites.includes(u.id)) &&
+      terms.every(term => [u.title, u.question, u.topic, u.claim, u.action].join(" ").toLowerCase().includes(term)),
+    );
+    const toolLimit = reset ? 12 : this.data.toolLimit;
     this.setData({
       topics,
+      topic,
+      toolCount: matches.length,
+      toolLimit,
+      expanded: matches.slice(0, toolLimit).some(u => u.id === this.data.expanded) ? this.data.expanded : "",
       topicIndex: Math.max(0, topics.indexOf(topic)),
-      toolUnits: units
-        .filter(
-          (u) =>
-            (topic === "全部主题" || u.topic === topic) &&
-            (!onlyFavorites || favorites.includes(u.id)),
-        )
+      toolUnits: matches.slice(0, toolLimit)
         .map((u) => ({ ...u, saved: favorites.includes(u.id), ageLabel: catalog.ages.find(a => a.id === u.age)?.label ?? "" })),
     });
+  },
+  searchTools(e: WechatMiniprogram.Input) {
+    this.setData({ searchQuery: String(e.detail.value ?? "").slice(0, 40) });
+    this.filterTools(true);
+  },
+  clearSearch() {
+    this.setData({ searchQuery: "" });
+    this.filterTools(true);
+  },
+  moreTools() {
+    if (this.data.toolUnits.length >= this.data.toolCount) return;
+    this.setData({ toolLimit: this.data.toolLimit + 12 });
+    this.filterTools();
   },
   filterTopic(e: WechatMiniprogram.PickerChange) {
     this.setData({
       topic: this.data.topics[Number(e.detail.value)] ?? "全部主题",
     });
-    this.filterTools();
+    this.filterTools(true);
   },
   filterFavorites() {
     this.setData({ onlyFavorites: !this.data.onlyFavorites, topic: "全部主题" });
-    this.filterTools();
+    this.filterTools(true);
   },
   expand(e: WechatMiniprogram.TouchEvent) {
     const id = e.currentTarget.dataset.id;
