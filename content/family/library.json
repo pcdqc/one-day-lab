@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 9,
-  "contentVersion": 7,
+  "revision": 10,
+  "contentVersion": 8,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -4754,7 +4754,7 @@
     {
       "id": "q-shape-turned",
       "runtimeId": "q-shape-turned",
-      "version": 1,
+      "version": 2,
       "title": "三角形转了，还算吗",
       "age": "preschool",
       "knowledgeId": "k37",
@@ -4778,14 +4778,14 @@
         }
       ],
       "answer": "b",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用清楚的平面图形；物体整体与其中一个面的形状要分开说。",
+      "boundary": "可转动大图卡再试；物体整体与一个面的形状要分开说。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-shape-skinny",
       "runtimeId": "q-shape-skinny",
-      "version": 1,
+      "version": 2,
       "title": "瘦长的三角形不认识",
       "age": "preschool",
       "knowledgeId": "k37",
@@ -4809,14 +4809,14 @@
         }
       ],
       "answer": "a",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用清楚的平面图形；物体整体与其中一个面的形状要分开说。",
+      "boundary": "可转动大图卡再试；物体整体与一个面的形状要分开说。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-shape-fit",
       "runtimeId": "q-shape-fit",
-      "version": 1,
+      "version": 2,
       "title": "拼块方向不对",
       "age": "preschool",
       "knowledgeId": "k38",
@@ -4840,14 +4840,14 @@
         }
       ],
       "answer": "c",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用成人预先准备的大图卡；不要求孩子独立剪裁，也不要求只有一种拼法。",
+      "boundary": "用成人预备的大图卡，不让孩子独自剪裁；可换方向重试。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-shape-compose",
       "runtimeId": "q-shape-compose",
-      "version": 1,
+      "version": 2,
       "title": "两块正方形能拼什么",
       "age": "preschool",
       "knowledgeId": "k38",
@@ -4871,14 +4871,14 @@
         }
       ],
       "answer": "a",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用成人预先准备的大图卡；不要求孩子独立剪裁，也不要求只有一种拼法。",
+      "boundary": "用成人预备的大图卡，不让孩子独自剪裁；可换方向重试。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-pattern-unit",
       "runtimeId": "q-pattern-unit",
-      "version": 1,
+      "version": 2,
       "title": "总按最后一块猜下一块",
       "age": "preschool",
       "knowledgeId": "k39",
@@ -4902,14 +4902,14 @@
         }
       ],
       "answer": "b",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。这里讨论重复规律，不是所有图案都必须重复；自由创作可另定规则。",
+      "boundary": "这里按约定找重复；自由创作可以另定规则，也可以停下。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-pattern-repair",
       "runtimeId": "q-pattern-repair",
-      "version": 1,
+      "version": 2,
       "title": "一列规律中间放错了",
       "age": "preschool",
       "knowledgeId": "k39",
@@ -4933,19 +4933,19 @@
         }
       ],
       "answer": "c",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。这里讨论重复规律，不是所有图案都必须重复；自由创作可另定规则。",
+      "boundary": "这里按约定找重复；自由创作可以另定规则，也可以停下。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-measure-start",
       "runtimeId": "q-measure-start",
-      "version": 1,
+      "version": 2,
       "title": "纸带起点没对齐",
       "age": "preschool",
       "knowledgeId": "k40",
       "scenarioId": "scene-measure-start",
-      "prompt": "两条纸带左端没对齐，一条右端伸得更远。怎样判断哪条更长？",
+      "prompt": "两条纸带平直同向，左端没对齐，一条右端伸得更远。怎样判断哪条更长？",
       "options": [
         {
           "id": "a",
@@ -4964,19 +4964,19 @@
         }
       ],
       "answer": "a",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。使用大纸带和积木；首尾相接与对齐是本题的测量示范，不是年龄达标要求。",
+      "boundary": "用大纸带、积木；对齐起点，单位等长，首尾相接不重叠。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-measure-units",
       "runtimeId": "q-measure-units",
-      "version": 1,
+      "version": 2,
       "title": "同一桌边，量出两个数字",
       "age": "preschool",
       "knowledgeId": "k40",
       "scenarioId": "scene-measure-units",
-      "prompt": "同一桌边，短积木量8块、两倍长的积木量4块，都没留缝。为什么不同？",
+      "prompt": "同一桌边，短积木量8块、两倍长的积木量4块，都没留缝或重叠。为什么不同？",
       "options": [
         {
           "id": "a",
@@ -4995,14 +4995,14 @@
         }
       ],
       "answer": "b",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。使用大纸带和积木；首尾相接与对齐是本题的测量示范，不是年龄达标要求。",
+      "boundary": "用大纸带、积木；对齐起点，单位等长，首尾相接不重叠。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-sort-color",
       "runtimeId": "q-sort-color",
-      "version": 1,
+      "version": 2,
       "title": "红色三角该放哪里",
       "age": "preschool",
       "knowledgeId": "k41",
@@ -5026,14 +5026,14 @@
         }
       ],
       "answer": "c",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用一项看得见的特征；换规则前明确说明，不把改规则当孩子出错。",
+      "boundary": "先看一项特征；明确说明换规则，允许示范、重试或暂停。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-sort-change",
       "runtimeId": "q-sort-change",
-      "version": 1,
+      "version": 2,
       "title": "换规则后还按老办法",
       "age": "preschool",
       "knowledgeId": "k41",
@@ -5057,14 +5057,14 @@
         }
       ],
       "answer": "a",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用一项看得见的特征；换规则前明确说明，不把改规则当孩子出错。",
+      "boundary": "先看一项特征；明确说明换规则，允许示范、重试或暂停。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-graph-size",
       "runtimeId": "q-graph-size",
-      "version": 1,
+      "version": 2,
       "title": "图画大，看起来就多吗",
       "age": "preschool",
       "knowledgeId": "k42",
@@ -5088,14 +5088,14 @@
         }
       ],
       "answer": "b",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用玩具或虚构记录即可，不收集儿童姓名或偏好；图表不能替代核对原始数量。",
+      "boundary": "用玩具或虚构记录，不收集儿童资料；图表要核对原数量。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     },
     {
       "id": "q-graph-double",
       "runtimeId": "q-graph-double",
-      "version": 1,
+      "version": 2,
       "title": "贴纸重复，票数就多了",
       "age": "preschool",
       "knowledgeId": "k42",
@@ -5119,7 +5119,7 @@
         }
       ],
       "answer": "c",
-      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用玩具或虚构记录即可，不收集儿童姓名或偏好；图表不能替代核对原始数量。",
+      "boundary": "用玩具或虚构记录，不收集儿童资料；图表要核对原数量。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     }
