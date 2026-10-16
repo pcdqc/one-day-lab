@@ -15,9 +15,20 @@ function harness() {
   const rendered = [];
   const viewport = { top: 0, resets: 0, selector: "" };
   const render = () => { while (rendered.length) rendered.shift()(); };
+  const files = new Map();
+  const faults = { copy: false, save: false, unlink: false };
+  const fs = {
+    accessSync(path) { if (!files.has(path)) throw Error("Missing"); },
+    statSync(path) { this.accessSync(path); return { size: files.get(path), isFile: () => true }; },
+    copyFileSync(from, to) { if (faults.copy) throw Error("Full"); this.accessSync(from); files.set(to, files.get(from)); },
+    unlinkSync(path) { if (faults.unlink) throw Error("Busy"); files.delete(path); },
+  };
   const wx = {
+    env: { USER_DATA_PATH: "/local" },
+    getFileSystemManager: () => fs,
+    canIUse: () => true,
     getStorageSync: (k) => storage.get(k),
-    setStorageSync: (k, v) => storage.set(k, structuredClone(v)),
+    setStorageSync: (k, v) => { if (faults.save) throw Error("Storage full"); storage.set(k, structuredClone(v)); },
     removeStorageSync: (k) => storage.delete(k),
     navigateTo: ({ url }) => navigation.push(url),
     navigateBack: () => navigation.push("back"),
@@ -59,13 +70,13 @@ function harness() {
     });
     return current;
   }
-  return { page, storage, navigation, event, timers, viewport, render };
+  return { page, storage, navigation, event, timers, viewport, render, files, faults };
 }
 
 test("儿童游戏切换场景后从顶部开始，提示和重试保留当前视野", async () => {
   const { page, storage, event, viewport, render } = harness();
   const home = await page("home");
-  home.onLoad(); home.adult(); home.save(); home.kids(); home.confirmPlay();
+  home.onLoad(); home.adult();  home.kids(); home.confirmPlay();
   const kids = await page("kids");
   kids.onLoad(); kids.onShow(); render();
   for (const game of ["kitchen", "train", "garden"]) {
@@ -116,9 +127,12 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   home.confirmPlay();
   assert.match(navigation.at(-1), /family-kids/);
   home.adult();
-  home.chooseRole(event({ id: "grandparent" }));
-  home.chooseAge(event({ id: "preschool" }));
-  home.save();
+  const mine = await page("mine"); mine.onShow();
+  mine.chooseRole(event({ id: "grandparent" }));
+  assert.equal(home.data.state.large, false, "角色选择不覆盖字号");
+  home.large();
+  mine.chooseAge(event({ id: "preschool" }));
+
   assert.match(navigation.at(-1), /family-adult/);
   assert.equal(storage.get("family-play:v1").large, true);
   const adult = await page("adult");
@@ -208,7 +222,7 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   rested.start(event({ game: "kitchen" }));
   assert.equal(rested.data.view, "rest");
   rested.onHide();
-  home.clear();
+  mine.clear();
   assert.equal(storage.has("family-play:v1"), false);
   const invited = await page("kids");
   invited.onLoad({ challenge: `${version}.train.2.17` });
@@ -227,7 +241,7 @@ test("family pages complete caregiver, child and cooperative paths offline witho
 test("示范使用当前任务且不代答；重播、退出、后台与休息会清理计时器", async () => {
   const { page, storage, event, timers } = harness();
   const home = await page("home");
-  home.onLoad(); home.adult(); home.save(); home.kids(); home.confirmPlay();
+  home.onLoad(); home.adult();  home.kids(); home.confirmPlay();
   for (const game of ["kitchen", "train", "garden"]) {
     const kids = await page("kids");
     kids.onLoad(); kids.onShow(); kids.begin(game, 3, 17);
@@ -285,7 +299,7 @@ test("点击准备支持所有入口，知识年龄不再锁住游戏，取消�
     home.confirmPlay();
     assert.match(navigation.at(-1), new RegExp(`family-${destination}/family-${destination}$`));
     for (const age of ["baby", "toddler", "preschool", "primary", "junior", "teen", "adult"]) {
-      home.adult(); home.chooseAge(event({ id: age })); home.save();
+      const mine = await page("mine"); mine.onShow(); mine.chooseAge(event({ id: age }));
       home.back(); home[destination]();
       assert.match(navigation.at(-1), new RegExp(`family-${destination}$`));
       const game = await page(destination); game.onLoad?.();
@@ -327,7 +341,7 @@ test("点击准备支持所有入口，知识年龄不再锁住游戏，取消�
   assert.deepEqual(storage.get("family-play:v1").budget, budget);
   const rested = await page("kids"); rested.onLoad(); rested.onShow();
   assert.equal(rested.data.view, "rest"); rested.onHide();
-  home.back(); home.adult(); home.save();
+  home.back(); home.adult();
   assert.match(navigation.at(-1), /family-adult$/);
   home.onLoad({ prepare: "1", destination: "kids", challenge: "invalid" });
   home.confirmPlay(); assert.doesNotMatch(navigation.at(-1), /challenge=/);
@@ -335,7 +349,7 @@ test("点击准备支持所有入口，知识年龄不再锁住游戏，取消�
 
 test("知识答案明确，内部依据往返保留答案及剧情，错误资料可返回", async () => {
   const { page, navigation, event, viewport, render } = harness();
-  const home = await page("home"); home.onLoad(); home.adult(); home.save();
+  const home = await page("home"); home.onLoad(); home.adult();
   const adult = await page("adult"); adult.onShow(); adult.quiz();
   adult.answer(event({id:adult.data.question.options.find(o => o.id !== adult.data.question.answer).id}));
   render(); assert.equal(viewport.selector, "#quiz-feedback", "答题后显示答案开头");
@@ -358,4 +372,67 @@ test("知识答案明确，内部依据往返保留答案及剧情，错误资�
   evidence.back(); adult.onShow(); assert.deepEqual(structuredClone(adult.data.run), run); assert.equal(adult.data.pending, feedback);
   evidence.onLoad({unit:"missing"}); assert.equal(evidence.data.units.length, 0); evidence.back();
   assert.equal(navigation.at(-1), "back");
+});
+
+
+test("照护者头像只在本机保存，替换/重启/缺失/失败/移除可恢复且字号独立", async () => {
+  const { page, storage, files, faults, event } = harness();
+  const mine = await page("mine"); mine.onShow();
+  assert.equal(mine.data.avatar, "");
+  mine.large(); assert.equal(mine.data.state.large, true);
+  mine.chooseRole(event({ id: "parent" }));
+  assert.equal(mine.data.state.large, true, "换照护者不覆盖字号偏好");
+  mine.chooseAvatar({ detail: {} }); assert.equal(files.size, 0, "取消没有文件或头像写入");
+  files.set("/temp/a", 42); files.set("/temp/b", 64);
+  mine.chooseAvatar({ detail: { avatarUrl: "/temp/a" } });
+  const first = mine.data.avatar; assert.match(first, /^\/local\/family-caregiver-avatar-/);
+  const again = await page("mine"); again.onShow();
+  assert.equal(again.data.avatar, first, "重建页面后读取持久文件");
+  faults.copy = true;
+  mine.chooseAvatar({ detail: { avatarUrl: "/temp/b" } }); assert.equal(mine.data.avatar, first);
+  faults.copy = false; faults.save = true;
+  mine.chooseAvatar({ detail: { avatarUrl: "/temp/b" } });
+  assert.equal(files.has(first), true); assert.equal([...files.keys()].filter(k => k.startsWith("/local/")).length, 1);
+  faults.save = false;
+  mine.chooseAvatar({ detail: { avatarUrl: "/temp/b" } });
+  const second = mine.data.avatar; assert.notEqual(second, first); assert.equal(files.has(first), false);
+  mine.learning(); const adult = await page("adult"); adult.onShow(); assert.equal(adult.data.avatar, second);
+  adult.toggleLarge(); assert.equal(adult.data.large, false);
+  mine.onShow(); assert.equal(mine.data.state.large, false);
+  files.delete(second); mine.onShow(); assert.equal(mine.data.avatar, "", "丢失文件使用默认头像");
+  mine.chooseAvatar({ detail: { avatarUrl: "https://example.com/portrait.png" } });
+  assert.equal(mine.data.avatar, "", "不下载外链图片");
+  mine.chooseAvatar({ detail: { avatarUrl: "/temp/a" } });
+  faults.unlink = true; mine.removeAvatar(); assert.notEqual(mine.data.avatar, "");
+  faults.unlink = false; mine.removeAvatar(); assert.equal(mine.data.avatar, "");
+  assert.equal([...files.keys()].filter(k => k.startsWith("/local/")).length, 0);
+  mine.chooseAvatar({ detail: { avatarUrl: "/temp/a" } });
+  files.set("/local/unrelated.png", 11);
+  mine.clear(); assert.equal(mine.data.avatar, "");
+  assert.equal(storage.has("family-avatar:v1"), false); assert.equal(storage.has("family-play:v1"), false);
+  assert.equal(files.has("/local/unrelated.png"), true, "仅清理头像拥有的文件");
+  assert.equal([...files.keys()].filter(k => k.includes("family-caregiver-avatar")).length, 0);
+});
+
+
+test("首页直接学习、底部我的独立设置、切页取消邀请、收藏直达", async () => {
+  const { page, storage, navigation } = harness();
+  const home = await page("home"); home.onLoad(); home.onShow(); home.adult();
+  assert.match(navigation.at(-1), /family-adult$/);
+  assert.equal(home.data.mode, "role", "不再进入强制设置向导");
+  const mine = await page("mine"); mine.onShow();
+  assert.equal(mine.data.state.ready, true);
+  home.onLoad({ prepare: "1", destination: "kids", challenge: `${version}.train.2.17` });
+  home.onHide(); home.onShow();
+  assert.equal(home.data.mode, "role"); assert.equal(home.data.challenge, "");
+  home.kids(); home.confirmPlay(); assert.doesNotMatch(navigation.at(-1), /challenge=/);
+  storage.set("family-play:v1", { ...storage.get("family-play:v1"), favorites: ["k01"] });
+  mine.onShow(); assert.equal(mine.data.favorites, 1); mine.favorites();
+  assert.match(navigation.at(-1), /favorites=1$/);
+  const adult = await page("adult"); adult.onLoad({ favorites: "1" }); adult.onShow();
+  assert.equal(adult.data.view, "tools"); assert.equal(adult.data.onlyFavorites, true);
+  assert.equal(adult.data.toolUnits[0].id, "k01", "我的收藏能读取其他年龄的收藏");
+  const app = JSON.parse(readFileSync(join(root, "miniprogram/src/app.json")));
+  assert.deepEqual(app.tabBar.list.map(t => t.text), ["首页", "我的"]);
+  assert.equal(app.tabBar.list.some(t => t.pagePath.includes("kids")), false);
 });

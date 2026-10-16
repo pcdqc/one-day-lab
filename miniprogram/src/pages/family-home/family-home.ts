@@ -3,25 +3,16 @@ import {
   readState,
   patchState,
   grantAdult,
-  clearFamily,
   reviewed,
 } from "../../lib/family.ts";
 import {
   parseInvite,
-  type Age,
-  type Role,
 } from "../../../../packages/family/src/index.ts";
 Page({
   data: {
     reviewed,
     mode: "role",
     gate: false,
-    roles: [
-      { id: "parent", name: "爸爸 / 妈妈" },
-      { id: "grandparent", name: "爷爷奶奶 / 外公外婆" },
-      { id: "caregiver", name: "其他照护者" },
-    ],
-    ages: catalog.ages,
     state: readState(),
     message: "",
     challenge: "",
@@ -47,33 +38,15 @@ Page({
   },
   unlock() {
     grantAdult();
-    this.setData({ mode: "setup", gate: false });
-  },
-  chooseRole(e: WechatMiniprogram.TouchEvent) {
-    const role = e.currentTarget.dataset.id as Role;
-    if (!["parent", "grandparent", "caregiver"].includes(role)) return;
-    patchState({ role, large: role === "grandparent" });
-    this.onShow();
-  },
-  chooseAge(e: WechatMiniprogram.TouchEvent) {
-    const age = e.currentTarget.dataset.id as Age;
-    if (!catalog.ages.some((a) => a.id === age)) return;
-    patchState({ age });
-    this.onShow();
+    if (!patchState({ ready: true })) return;
+    this.setData({ mode: "role", gate: false });
+    wx.navigateTo({ url: "/pages/family-adult/family-adult" });
   },
   large() {
-    patchState({ large: !readState().large });
-    this.onShow();
+    if (patchState({ large: !readState().large })) this.onShow();
   },
-  limit(e: WechatMiniprogram.TouchEvent) {
-    const limit = Number(e.currentTarget.dataset.value);
-    if ([5, 10, 15].includes(limit)) patchState({ limit });
-    this.onShow();
-  },
-  save() {
-    if (!patchState({ ready: true })) return;
-    grantAdult();
-    wx.navigateTo({ url: "/pages/family-adult/family-adult" });
+  onHide() {
+    this.setData({ mode: "role", message: "", challenge: "", destination: "adult" });
   },
   kids() {
     this.preparePlay("kids");
@@ -99,19 +72,6 @@ Page({
   },
   back() {
     this.setData({ mode: "role", message: "", destination: "adult", challenge: "" });
-  },
-  clear() {
-    wx.showModal({
-      title: "清除本机亲子记录？",
-      content:
-        "将移除角色偏好、年龄段、游戏准备确认、收藏、情境进度、贴纸与休息计时。不影响其他应用，也不会删除旧一日实验室记录。",
-      success: (r) => {
-        if (r.confirm && clearFamily()) {
-          this.onShow();
-          this.setData({ mode: "role" });
-        }
-      },
-    });
   },
   onShareAppMessage() {
     return {

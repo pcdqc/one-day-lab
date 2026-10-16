@@ -1,21 +1,14 @@
 <view class="family {{state.large ? 'large' : ''}}">
- <view class="brand">一起长大 <text class="brand-dot">✳</text></view>
+ <view class="home-toolbar"><view class="brand">一起长大 <text class="brand-dot">✳</text></view><button class="font-toggle" bindtap="large" aria-label="{{state.large?'切换标准字号':'切换大字模式'}}">Aa {{state.large?'标准字':'大字'}}</button></view>
 
  <block wx:if="{{mode === 'role'}}">
   <view class="hero"><view class="eyeline">家庭游戏屋</view><view class="headline">今天，<view>一起长大一点。</view></view><view class="mascot"><view class="ear left"></view><view class="ear right"></view><view class="face">● ᴗ ●</view><view class="leaf">✦</view></view></view>
-  <view class="lead">先选一个角色，就能开始</view>
-  <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">我来带孩子</view><view class="role-desc">练回应，找办法</view></view><text class="arrow">→</text></button>
-  <button class="role-card child-card" bindtap="kids"><view class="role-icon">🧩</view><view><view class="role-title">我是小朋友</view><view class="role-desc">动手玩三种游戏</view></view><text class="arrow">→</text></button>
+  <view class="lead">学习、游戏，选一个开始</view>
+  <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">大人的学习屋</view><view class="role-desc">分龄知识 · 回应练习</view></view><text class="arrow">→</text></button>
+  <button class="role-card child-card" bindtap="kids"><view class="role-icon">🧩</view><view><view class="role-title">孩子的游戏屋</view><view class="role-desc">3–6岁 · 点一点就能玩</view></view><text class="arrow">→</text></button>
   <button class="secondary" bindtap="team">🤝 我们一起玩 →</button>
   <view class="footnote">不用登录 · 记录留在本机</view>
  </block>
  <block wx:elif="{{mode === 'prepare'}}"><view class="play-preparation"><view class="prepare-icon">🧩</view><view class="headline compact">请大人确认</view><view class="lead">3–6 岁小游戏，可随时重试和退出。</view><view class="body">第一次陪孩子看示范；下次点击就能进入。</view><button class="primary" bindtap="confirmPlay">大人确认，开始玩 →</button><button class="secondary" bindtap="back">先返回</button></view></block>
- <block wx:elif="{{mode === 'gate'}}"><view class="hero small"><view class="big-icon">🌳</view><view class="headline">请大人来帮一下</view></view><view class="lead">{{message || '长按下面按钮，返回大人区。'}}</view><button class="primary" bindlongpress="unlock">长按这里 · 我是大人</button><view class="footnote">仅防止误触，不验证身份。</view><button class="secondary" bindtap="back">返回角色选择</button></block>
- <block wx:else>
-  <view class="headline">按你家的节奏来</view><view class="lead">我是</view><view class="chips"><button wx:for="{{roles}}" wx:key="id" class="chip {{state.role === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseRole">{{item.name}}</button></view>
-  <view class="lead">想了解哪个阶段？</view><view class="age-grid"><button wx:for="{{ages}}" wx:key="id" class="age-button {{state.age === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseAge"><view>{{item.label}}</view><view class="secondary-text">{{item.stage}}</view></button></view>
-  <view class="footnote">年龄用来选内容，不是孩子的达标表。</view><button class="secondary" bindtap="large">{{state.large ? '✓ 已开大字模式' : 'Aa 开启大字模式'}}</button>
-  <view class="lead">儿童连续游戏的休息提醒</view><view class="chips"><button wx:for="{{[5,10,15]}}" wx:key="*this" class="chip {{state.limit===item?'selected':''}}" data-value="{{item}}" bindtap="limit">{{item}} 分钟</button></view><view class="footnote">这是游戏节奏设置，不是健康时长建议。</view>
-  <button class="primary" bindtap="save">选好了，开始探索 →</button><button class="secondary" bindtap="back">返回角色选择</button><button class="text-button" bindtap="clear">清除本机亲子记录</button>
- </block>
+ <block wx:elif="{{mode === 'gate'}}"><view class="hero small"><view class="big-icon">🌳</view><view class="headline">请大人来帮一下</view></view><view class="lead">{{message || '长按下面按钮，返回大人区。'}}</view><button class="primary" bindlongpress="unlock">长按这里 · 我是大人</button><view class="footnote">仅防止误触，不验证身份。</view><button class="secondary" bindtap="back">返回首页</button></block>
 </view>
