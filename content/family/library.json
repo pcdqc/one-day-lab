@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 6,
+  "revision": 7,
   "contentVersion": 5,
   "status": "draft",
   "editor": "Codex",
@@ -576,6 +576,409 @@
       "access": "metadata-only",
       "claimEligible": false,
       "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2021平装版；出版社效果表述不直接进入题目答案。"
+    },
+    {
+      "id": "candidate-033",
+      "title": "家庭教育",
+      "authors": [
+        "陈鹤琴"
+      ],
+      "metadataUrl": "https://www.cp.com.cn/book/d1accad4-0.html",
+      "topic": "中国家庭教育史",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-and-contents",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。核对第1版及目录。历史教导、责罚和卫生观点需逐条按当前证据与儿童权利复核，不能直接沿用。",
+      "publisher": "商务印书馆",
+      "editionYear": 2019,
+      "isbn": "9787100174459"
+    },
+    {
+      "id": "candidate-034",
+      "title": "儿童心理之研究",
+      "authors": [
+        "陈鹤琴"
+      ],
+      "metadataUrl": "https://www.cp.com.cn/book/620a39f1-6.html",
+      "topic": "儿童观察与中国教育史",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-and-contents",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。核对第1版及目录；网页附带好奇心试读未作主张证据分析。历史个案研究不能当普遍发展常模。",
+      "publisher": "商务印书馆",
+      "editionYear": 2021,
+      "isbn": "9787100192262"
+    },
+    {
+      "id": "candidate-035",
+      "title": "民主主义与教育",
+      "authors": [
+        "John Dewey"
+      ],
+      "metadataUrl": "https://www.pep.com.cn/products/zhytu/wgjymz/201511/t20151123_1253714.shtml",
+      "topic": "教育哲学与经验学习",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-and-contents",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。原作Democracy and Education；同一作品的中文译本只计一次。核对书目与简要目录，不把教育哲学当干预效果证据。",
+      "publisher": "人民教育出版社",
+      "editionYear": 2001,
+      "isbn": "9787107106873"
+    },
+    {
+      "id": "candidate-036",
+      "title": "爱弥儿",
+      "authors": [
+        "Jean-Jacques Rousseau"
+      ],
+      "metadataUrl": "https://www.cp.com.cn/book/838a417f-2.html",
+      "topic": "教育哲学史与儿童观",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接全两册2017年第1版合计一部作品，不按卷或译本重复计数。哲学/虚构教育叙事，不是实验研究；时代性别及教育观念需批判性核查。",
+      "publisher": "商务印书馆",
+      "editionYear": 2017,
+      "isbn": "9787100115483"
+    },
+    {
+      "id": "candidate-037",
+      "title": "Simplicity Parenting",
+      "authors": [
+        "Kim John Payne",
+        "Lisa M. Ross"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/128573/simplicity-parenting-by-kim-john-payne-med-with-lisa-m-ross/",
+      "topic": "家庭节奏与环境",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。页面2010平装版；作者倡议与出版社效果宣传尚未核验，不能把减少物品推成统一处方。",
+      "publisher": "Ballantine Books",
+      "editionYear": 2010,
+      "isbn": "9780345507983"
+    },
+    {
+      "id": "candidate-038",
+      "title": "Good Inside",
+      "authors": [
+        "Becky Kennedy"
+      ],
+      "metadataUrl": "https://www.goodinside.com/book/",
+      "topic": "养育沟通与情绪",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。作者官方书页仅核对标题作者及主题；未补猜版次、ISBN或年份，未认定畅销等于经典或方法有效。"
+    },
+    {
+      "id": "candidate-039",
+      "title": "How Children Learn",
+      "authors": [
+        "John Holt"
+      ],
+      "metadataUrl": "https://www.penguin.co.uk/books/13536/how-children-learn-by-john-holt/9780140136005",
+      "topic": "儿童自主学习与观察",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接1991平装版；作者观察与教育立场需区别于因果研究；不因收录而建议退学或照搬美国在家教育制度。",
+      "publisher": "Penguin",
+      "editionYear": 1991,
+      "isbn": "9780140136005"
+    },
+    {
+      "id": "candidate-040",
+      "title": "The Cultural Origins of Human Cognition",
+      "authors": [
+        "Michael Tomasello"
+      ],
+      "metadataUrl": "https://www.jstor.org/stable/j.ctvjsf4jc",
+      "topic": "社会认知与文化学习",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-and-contents",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社托管JSTOR元数据/目录，ISBN为页面所列EISBN。未访问全书；理论论证不能直接转成家庭活动效果承诺。",
+      "publisher": "Harvard University Press",
+      "editionYear": 1999,
+      "isbn": "9780674044371"
+    },
+    {
+      "id": "candidate-041",
+      "title": "The Hurried Child",
+      "authors": [
+        "David Elkind"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/the-hurried-child-25th-anniversary-edition/9780738210827/",
+      "topic": "儿童生活节奏与压力",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。25周年版；页面可能沿用预售模板，本记录仅用明确On Sale字段。历史媒介环境不直接外推当下中国家庭。",
+      "publisher": "Balance",
+      "editionYear": 2006,
+      "isbn": "9780738210827"
+    },
+    {
+      "id": "candidate-042",
+      "title": "The Power of Play",
+      "authors": [
+        "David Elkind"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/the-power-of-play/9780738211107/",
+      "topic": "想象与自主游戏",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。副题Learning What Comes Naturally；仅出版社书目/简介，未核对正文引用的研究，不承诺游戏改善成绩。",
+      "publisher": "Balance",
+      "editionYear": 2007,
+      "isbn": "9780738211107"
+    },
+    {
+      "id": "candidate-043",
+      "title": "Parenting on the Go",
+      "authors": [
+        "David Elkind"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/parenting-on-the-go/9780738217505/",
+      "topic": "幼儿养育日常问题",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社页面核对作者、主题和ISBN；未记录未经本次确认的版次年份。",
+      "publisher": "Balance",
+      "isbn": "9780738217505"
+    },
+    {
+      "id": "candidate-044",
+      "title": "All Grown Up and No Place to Go",
+      "authors": [
+        "David Elkind"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/all-grown-up-and-no-place-to-go/9780201483857/",
+      "topic": "青春期与发展期待",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。与The Hurried Child不同作品；只核对官方书目及简介，不把青春期理论当每名青少年的固定阶段。",
+      "publisher": "Balance",
+      "isbn": "9780201483857"
+    },
+    {
+      "id": "candidate-045",
+      "title": "The Kazdin Method for Parenting the Defiant Child",
+      "authors": [
+        "Alan E. Kazdin",
+        "Carlo Rotella"
+      ],
+      "metadataUrl": "https://alankazdin.com/portfolio-items/parenting-defiant-child/?portfolioCats=49",
+      "topic": "家庭行为支持",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。作者官方页署名Alan Kazdin with Carlo Rotella；网页更新时间不当出版年份。未核对正文或干预适应证，不将书名词汇用于诊断儿童。"
+    },
+    {
+      "id": "candidate-046",
+      "title": "The Everyday Parenting Toolkit",
+      "authors": [
+        "Alan E. Kazdin",
+        "Carlo Rotella"
+      ],
+      "metadataUrl": "https://alankazdin.com/portfolio-items/everyday-parenting-toolkit/?portfolioCats=49",
+      "topic": "日常行为与养育工具",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。官方页署名Alan Kazdin with Carlo Rotella。与前一书不同作品，但方法/研究可能重叠，不算独立验证。"
+    },
+    {
+      "id": "candidate-047",
+      "title": "12 Principles for Raising a Child with ADHD",
+      "authors": [
+        "Russell A. Barkley"
+      ],
+      "metadataUrl": "https://www.guilford.com/books/12-Principles-for-Raising-a-Child-with-ADHD/Russell-Barkley/9781462542550",
+      "topic": "注意困难家庭支持",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。仅核对2020平装版元数据。专业范围书目待研究，不用于自行诊断、治疗或给所有活泼儿童贴标签。",
+      "publisher": "The Guilford Press",
+      "editionYear": 2020,
+      "isbn": "9781462542550"
+    },
+    {
+      "id": "candidate-048",
+      "title": "Bright Kids Who Can't Keep Up",
+      "authors": [
+        "Ellen Braaten",
+        "Brian Willoughby"
+      ],
+      "metadataUrl": "https://www.guilford.com/books/Bright-Kids-Who-Cant-Keep-Up/Braaten-Willoughby/9781609184728",
+      "topic": "学习节奏与支持",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社说明面向5–18岁相关困难；仅核对书目/简介，不把做事慢等同处理速度障碍。",
+      "publisher": "The Guilford Press",
+      "editionYear": 2014,
+      "isbn": "9781609184728"
+    },
+    {
+      "id": "candidate-049",
+      "title": "Raising a Secure Child",
+      "authors": [
+        "Kent Hoffman",
+        "Glen Cooper",
+        "Bert Powell",
+        "Christine M. Benton"
+      ],
+      "metadataUrl": "https://www.guilford.com/books/Raising-a-Secure-Child/Hoffman-Cooper-Powell/9781462527632",
+      "topic": "依恋与关系支持",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。前三人为主作者，Christine M. Benton以with署名；Daniel J. Siegel为序言作者，不计为本书主作者。未核对Circle of Security的效果研究。",
+      "publisher": "The Guilford Press",
+      "editionYear": 2017,
+      "isbn": "9781462527632"
+    },
+    {
+      "id": "candidate-050",
+      "title": "Smart but Scattered",
+      "authors": [
+        "Peg Dawson",
+        "Richard Guare",
+        "Colin Guare"
+      ],
+      "metadataUrl": "https://www.guilford.com/books/Smart-but-Scattered/Dawson-Guare-Guare/9781462554591",
+      "topic": "儿童执行功能与日常支持",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。第2版；作者名单按该版记录，不与旧版混用；不将执行功能练习直接等同诊断或治疗。",
+      "publisher": "The Guilford Press",
+      "editionYear": 2024,
+      "isbn": "9781462554591"
+    },
+    {
+      "id": "candidate-051",
+      "title": "Smart but Scattered Teens",
+      "authors": [
+        "Richard Guare",
+        "Peg Dawson",
+        "Colin Guare"
+      ],
+      "metadataUrl": "https://www.guilford.com/books/Smart-but-Scattered-Teens/Guare-Dawson-Guare/9781609182298",
+      "topic": "青春期计划与自我管理",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接2012平装版；独立青少年作品，不是上一书不同版次；同团队方法不自动构成独立证据。",
+      "publisher": "The Guilford Press",
+      "editionYear": 2012,
+      "isbn": "9781609182298"
+    },
+    {
+      "id": "candidate-052",
+      "title": "The Emotional Lives of Teenagers",
+      "authors": [
+        "Lisa Damour"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/709943/the-emotional-lives-of-teenagers-by-lisa-damour-phd/",
+      "topic": "青春期情绪与沟通",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接2024平装版；只读书目及简介。涉及心理健康判断需另核对专业指南，不作个体诊断。",
+      "publisher": "Ballantine Books",
+      "editionYear": 2024,
+      "isbn": "9780593500033"
+    },
+    {
+      "id": "candidate-053",
+      "title": "Under Pressure",
+      "authors": [
+        "Lisa Damour"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/561788/under-pressure-by-lisa-damour-phd/",
+      "topic": "女孩压力与支持",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接2020平装版；作者关注女孩的经验，不据书名或简介外推所有性别和文化背景。",
+      "publisher": "Ballantine Books",
+      "editionYear": 2020,
+      "isbn": "9780399180071"
+    },
+    {
+      "id": "candidate-054",
+      "title": "Untangled",
+      "authors": [
+        "Lisa Damour"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/246248/untangled-by-lisa-damour-phd/",
+      "topic": "青春期女孩与亲子关系",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。副题指女孩向成人过渡；只核对出版社元数据，页面日期再读取失败，不补猜年份；不把七个过渡阶段当刚性年龄标准。",
+      "publisher": "Ballantine Books",
+      "isbn": "9780553393071"
+    },
+    {
+      "id": "candidate-055",
+      "title": "The Book You Wish Your Parents Had Read",
+      "authors": [
+        "Philippa Perry"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/552694/the-book-you-wish-your-parents-had-read-by-philippa-perry/",
+      "topic": "照护者反思与亲子沟通",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。仅出版社标题作者/ISBN及简介；未完整读取正文，作者观点与临床经验需另配具体研究。",
+      "isbn": "9781984879554"
+    },
+    {
+      "id": "candidate-056",
+      "title": "When Parents Part",
+      "authors": [
+        "Penelope Leach"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/243392/when-parents-part-by-penelope-leach/",
+      "topic": "分居家庭与共同养育",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。仅出版社元数据；家庭分离情境与当地制度相关，后续提炼不得给出未经核实的监护权法律建议。",
+      "isbn": "9781101872192"
     }
   ],
   "sources": [
