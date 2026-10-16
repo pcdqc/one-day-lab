@@ -1,3 +1,4 @@
+import { readAvatar } from "../../lib/avatar.ts";
 import {
   catalog,
   readState,
@@ -22,6 +23,7 @@ Page({
   data: {
     reviewed,
     large: false,
+    avatar: "",
     age: "preschool",
     ageLabel: "",
     view: "home",
@@ -32,7 +34,8 @@ Page({
     topics: ["全部主题"],
     topic: "全部主题",
     onlyFavorites: false,
-    toolUnits: [] as (Unit & { saved: boolean })[],
+    allFavoriteAges: false,
+    toolUnits: [] as (Unit & { saved: boolean; ageLabel: string })[],
     missed: [] as string[],
     quiz: [] as Unit[],
     qi: 0,
@@ -53,11 +56,15 @@ Page({
     ending: { title: "", text: "" },
     ages: catalog.ages,
   },
+  onLoad(q: Record<string, string | undefined> = {}) {
+    if (q.favorites === "1") this.setData({ view: "tools", onlyFavorites: true, allFavoriteAges: true });
+  },
   onShow() {
     if (!needAdult()) return;
     const s = readState();
     this.setData({
       large: s.large,
+      avatar: readAvatar(),
       age: s.age,
       ageLabel: catalog.ages.find((a) => a.id === s.age)?.label ?? "",
       units: catalog.units.filter((u) => u.age === s.age),
@@ -66,6 +73,10 @@ Page({
     });
     this.filterTools();
   },
+  toggleLarge() {
+    if (patchState({ large: !readState().large })) this.onShow();
+  },
+  avatarError() { this.setData({ avatar: "" }); },
   home() {
     this.setData({ view: "home", expanded: "", pending: "" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
@@ -86,7 +97,8 @@ Page({
     this.filterTools();
   },
   filterTools() {
-    const { units, topic, onlyFavorites, favorites } = this.data;
+    const { topic, onlyFavorites, favorites } = this.data;
+    const units = this.data.allFavoriteAges && onlyFavorites ? catalog.units : this.data.units;
     this.setData({
       topics: ["全部主题", ...new Set(units.map((u) => u.topic))],
       toolUnits: units
@@ -95,7 +107,7 @@ Page({
             (topic === "全部主题" || u.topic === topic) &&
             (!onlyFavorites || favorites.includes(u.id)),
         )
-        .map((u) => ({ ...u, saved: favorites.includes(u.id) })),
+        .map((u) => ({ ...u, saved: favorites.includes(u.id), ageLabel: catalog.ages.find(a => a.id === u.age)?.label ?? "" })),
     });
   },
   filterTopic(e: WechatMiniprogram.PickerChange) {
@@ -105,12 +117,12 @@ Page({
     this.filterTools();
   },
   filterFavorites() {
-    this.setData({ onlyFavorites: !this.data.onlyFavorites });
+    this.setData({ onlyFavorites: !this.data.onlyFavorites, topic: "全部主题" });
     this.filterTools();
   },
   expand(e: WechatMiniprogram.TouchEvent) {
     const id = e.currentTarget.dataset.id;
-    const u = this.data.units.find((u) => u.id === id);
+    const u = this.data.toolUnits.find((u) => u.id === id);
     if (u)
       this.setData({
         expanded: this.data.expanded === id ? "" : id,

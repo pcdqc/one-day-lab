@@ -24,3 +24,5 @@
 .play-preparation{padding:12px 0}.prepare-icon{font-size:44px;margin:10px 0}.play-preparation .headline{margin:10px 0}.play-preparation .lead{margin:12px 0}
 
 .play-preparation .headline{font-size:28px}.large .play-preparation .headline{font-size:34px}.prepare-icon{font-size:32px;margin:6px 0}
+
+.home-toolbar .brand{white-space:nowrap;flex-shrink:0}.family .font-toggle{width:auto}.home-toolbar .brand-dot{display:none}@media(max-height:700px){.hero .headline{font-size:22px}.family .role-card{min-height:70px;padding:8px 12px}.role-desc{font-size:15px}.large .role-desc{font-size:18px}.family .secondary{margin:8px 0;padding:8px 12px}.lead{font-size:17px}.family.large .lead{font-size:20px}}

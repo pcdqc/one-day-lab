@@ -1,3 +1,4 @@
+import { clearAvatar } from "./avatar.ts";
 import data from "../../../content/family/catalog.json";
 import sourceData from "../../../content/family/sources.json";
 import {
@@ -142,6 +143,7 @@ export function childBudget(active: boolean): Budget {
   return budget;
 }
 export function clearFamily() {
+  if (!clearAvatar()) return false;
   try {
     wx.removeStorageSync(KEY);
   } catch {
