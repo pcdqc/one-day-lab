@@ -392,9 +392,10 @@ test("知识答案明确，内部依据往返保留答案及剧情，错误资�
 test("依据出处按条目展开，往返保持，重新载入收起且所有边界常显", async () => {
   const { page, event } = harness();
   const home = await page("home"); home.onLoad(); home.adult();
-  const evidence = await page("evidence"); evidence.onLoad({story:"blocks"}); evidence.onShow();
+  const evidence = await page("evidence"); evidence.onLoad({story:"door"}); evidence.onShow();
   const before = structuredClone(evidence.data.units);
   const unit = evidence.data.units[0], source = unit.sources[0];
+  assert.ok(before.filter(u => u.sources.some(s => s.id === source.id)).length > 1, "用例必须含跨题共享来源");
   assert.ok(source.claimLocator && source.access && source.locator);
   assert.ok(before.every(u => u.sources.every(s => !s.expanded)));
   evidence.toggleSource(event({unit:unit.id, source:source.id})); evidence.onShow();
