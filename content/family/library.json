@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 3,
+  "revision": 4,
   "contentVersion": 3,
   "status": "draft",
   "editor": "Codex",
@@ -405,7 +405,7 @@
       "status": "candidate",
       "access": "metadata-and-contents",
       "claimEligible": false,
-      "notes": "核对出版者托管的元数据与目录，包括学习发展、游戏章节。平台无机构全文权限，未读取完整章节；编辑者与作者角色分开记录。"
+      "notes": "核对出版者托管的元数据与目录，包括学习发展、游戏章节。平台无机构全文权限，未读取完整章节；作者字段仅列原作者，未将编辑者列为作者。"
     },
     {
       "id": "candidate-023",
