@@ -67,8 +67,8 @@ export function readState(): LocalState {
     const b = raw.budget;
     return {
       ready: raw.ready === true,
-      playReady: typeof raw.playReady === "boolean"
-        ? raw.playReady
+      playReady: Object.prototype.hasOwnProperty.call(raw, "playReady")
+        ? raw.playReady === true
         : raw.ready === true && raw.age === "preschool",
       role: ["parent", "grandparent", "caregiver"].includes(raw.role)
         ? raw.role

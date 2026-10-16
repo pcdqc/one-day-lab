@@ -299,11 +299,19 @@ test("点击准备支持所有入口，知识年龄不再锁住游戏，取消�
     { ready: true, age: "invalid", expected: false },
     { ready: true, age: "baby", expected: false },
     { ready: true, age: "preschool", playReady: false, expected: false },
+    { ready: true, age: "preschool", playReady: true, expected: true },
+    ...[null, "false", 0, {}, undefined].map(playReady => ({
+      ready: true, age: "preschool", playReady, expected: false,
+    })),
   ]) {
+    for (const kind of ["kids", "team"]) {
     const { page, storage, navigation } = harness();
     storage.set("family-play:v1", raw);
-    const kids = await page("kids"); kids.onLoad(); kids.onShow();
-    assert.equal(navigation.length === 0, raw.expected); kids.onHide();
+    const game = await page(kind); game.onLoad?.(); game.onShow();
+    assert.equal(navigation.length === 0, raw.expected, `${kind}: ${String(raw.playReady)}`);
+    game.onHide();
+    if (!raw.expected) assert.notEqual(storage.get("family-play:v1").playReady, true);
+    }
   }
   const { page, storage, navigation } = harness();
   for (const kind of ["kids", "team"]) {
