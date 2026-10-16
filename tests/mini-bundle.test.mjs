@@ -17,7 +17,7 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
     outbase: source, outdir,
     define: { __FAMILY_REVIEWED__: 'false', __EVENTS_ENDPOINT__: '""' },
   });
-  for (const input of ['content/family/catalog.json', 'content/family/sources.json']) {
+  for (const input of ['miniprogram/src/lib/family-publication.json']) {
     const copies = Object.values(result.metafile.outputs).filter(o =>
       Object.keys(o.inputs).some(p => p.endsWith(input)));
     assert.equal(copies.length, 1, `${input} 在所有页面中只占一份`);

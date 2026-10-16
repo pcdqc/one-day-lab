@@ -1,6 +1,7 @@
 import { clearAvatar } from "./avatar.ts";
-import data from "../../../content/family/catalog.json";
-import sourceData from "../../../content/family/sources.json";
+import publication from "./family-publication.json";
+const data = publication.catalog;
+const sourceData = publication.sources;
 import {
   AGES,
   tickBudget,
@@ -32,6 +33,7 @@ export const catalog = data as unknown as {
   }[];
 };
 export const sources = sourceData;
+const unitIds = new Set(catalog.units.map(u => u.id));
 const KEY = "family-play:v1";
 export interface LocalState {
   ready: boolean;
@@ -78,12 +80,11 @@ export function readState(): LocalState {
       large: raw.large === true,
       limit: [5, 10, 15].includes(raw.limit) ? raw.limit : 10,
       favorites: Array.isArray(raw.favorites)
-        ? raw.favorites
+        ? [...new Set<string>(raw.favorites
             .filter(
               (x: unknown) =>
-                typeof x === "string" && catalog.units.some((u) => u.id === x),
-            )
-            .slice(0, 28)
+                typeof x === "string" && unitIds.has(x),
+            ))]
         : [],
       stickers: Array.isArray(raw.stickers)
         ? raw.stickers

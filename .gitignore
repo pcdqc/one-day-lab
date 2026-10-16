@@ -11,3 +11,6 @@ content/release-approvals.json
 content/family-approval.local.json
 tools/family-cms/dist/
 artifacts/
+miniprogram/src/lib/family-publication.json
+content/family/*.import-lock
+content/family/*.tmp-*

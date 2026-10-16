@@ -4,7 +4,14 @@ function explain(id: string) {
   const unit = catalog.units.find(u => u.id === id);
   if (!unit) return null;
   const answer = unit.options.find(o => o.id === unit.answer);
-  return { ...unit, answerText: answer?.text ?? "", answerReason: answer?.feedback ?? "", sources: sourceCards(unit.sourceIds) };
+  const cards = sourceCards(unit.sourceIds);
+  const sources = (unit.supports ?? []).flatMap(support => {
+    const source = cards.find(s => s.id === support.sourceId);
+    if (!source) return [];
+    return [{ ...source, claimLocator: support.locator, claimSummary: support.summary, claimBoundary: support.boundary,
+      relationshipLabel: ({ supports: "支持这项主张", limits: "限制适用范围", contradicts: "相反证据" } as Record<string,string>)[support.relationship] ?? "相关资料" }];
+  });
+  return { ...unit, answerText: answer?.text ?? "", answerReason: answer?.feedback ?? "", sources };
 }
 
 Page({

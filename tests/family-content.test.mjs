@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { validateFamily } from "../scripts/family-schema.mjs";
 import {
   loadFamily,
+  loadLibrary,
   manifest,
   releaseErrors,
   requireFamilyApproval,
@@ -15,7 +16,7 @@ import { readFileSync } from "node:fs";
 const { catalog, sources } = loadFamily();
 test("all age groups, answers and source references validate; malformed CMS data is rejected", () => {
   assert.deepEqual(validateFamily(catalog, sources), []);
-  assert.equal(catalog.units.length, 28);
+  assert.equal(catalog.units.length, loadLibrary().questions.length);
   assert.equal(catalog.stories.length, 8);
   for (const mutate of [
     (c) => (c.units[0].sourceIds = ["missing"]),
@@ -41,8 +42,10 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
   assert.deepEqual(appIdErrors("wx0000000000000000"), []);
   const packet = manifest();
   for (const path of [
-    "content/family/sources.json",
-    "content/family/catalog.json",
+    "content/family/library.json",
+    "scripts/family-library.mjs",
+    "scripts/family-import.mjs",
+    "tools/family-cms/app.js",
     "packages/family/src/index.ts",
     "scripts/build.mjs",
     "scripts/mini-bundle.mjs",
@@ -82,7 +85,8 @@ test("CMS serves only local allowlisted files and has no remote mutation API", a
   try {
     const res = await fetch(url + "/catalog.json");
     assert.equal(res.status, 200);
-    assert.equal((await res.json()).units.length, 28);
+    assert.equal((await res.json()).units.length, loadLibrary().questions.length);
+    assert.equal((await (await fetch(url + "/library.json")).json()).schemaVersion, 1);
     assert.ok(
       res.headers.get("content-security-policy").includes("script-src 'self'"),
     );

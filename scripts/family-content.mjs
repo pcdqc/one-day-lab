@@ -1,21 +1,32 @@
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, relative } from "node:path";
 import { createHash } from "node:crypto";
 import { validateFamily } from "./family-schema.mjs";
+import { projectLibrary, validateLibrary } from "./family-library.mjs";
+import { importLibrary } from "./family-import.mjs";
 export const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 export function loadFamily() {
-  return {
-    catalog: read("content/family/catalog.json"),
-    sources: read("content/family/sources.json"),
-  };
+  return projectLibrary(loadLibrary());
+}
+export function loadLibrary() {
+  return read("content/family/library.json");
 }
 export function checkFamily() {
+  const libraryErrors = validateLibrary(loadLibrary());
+  if (libraryErrors.length) throw Error(libraryErrors.join("\n"));
   const { catalog, sources } = loadFamily();
   const errors = validateFamily(catalog, sources);
   if (errors.length) throw Error(errors.join("\n"));
   return catalog;
+}
+export function generateFamily() {
+  checkFamily();
+  const path = join(root, "miniprogram/src/lib/family-publication.json");
+  const body = JSON.stringify(loadFamily(), null, 2) + "\n";
+  mkdirSync(join(root, "miniprogram/src/lib"), { recursive: true });
+  if (!existsSync(path) || readFileSync(path, "utf8") !== body) writeFileSync(path, body);
 }
 const walk = (p) =>
   existsSync(p)
@@ -25,7 +36,7 @@ const walk = (p) =>
     : [];
 export function manifest() {
   const paths = [
-    "content/family",
+    "content/family/library.json",
     "packages/family",
     "miniprogram/src/lib/family.ts",
     "miniprogram/src/lib/avatar.ts",
@@ -40,7 +51,10 @@ export function manifest() {
     "scripts/mini-bundle.mjs",
     "scripts/family-content.mjs",
     "scripts/family-schema.mjs",
+    "scripts/family-library.mjs",
+    "scripts/family-import.mjs",
     "scripts/family-review.mjs",
+    "tools/family-cms",
     "package.json",
     "package-lock.json",
   ];
@@ -107,16 +121,18 @@ export function requireFamilyApproval() {
   checkFamily();
   const path = join(root, "content/family-approval.local.json");
   const a = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
-  const e = [
-    ...releaseErrors(a),
-    ...appIdErrors(read("project.config.json").appid),
-  ];
+  const approvalErrors = releaseErrors(a);
+  if (approvalErrors.length) throw Error(approvalErrors.join("\n"));
+  const e = appIdErrors(read("project.config.json").appid);
   if (e.length) throw Error(e.join("\n"));
   return true;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const cmd = process.argv[2];
-  if (cmd === "check") {
+  if (cmd === "generate") {
+    generateFamily();
+    console.log("Generated offline family publication from canonical library");
+  } else if (cmd === "check") {
     const c = checkFamily();
     console.log(
       `family draft v${c.version}: ${c.units.length} units, ${c.stories.length} stories, ${c.coop.length} cooperative tasks`,
@@ -143,20 +159,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else if (cmd === "import") {
     const f = process.argv[3];
     if (!f) throw Error("Provide draft JSON path");
-    const imported = JSON.parse(readFileSync(f, "utf8"));
-    const { catalog, sources } = loadFamily();
-    imported.status = "draft";
-    imported.version = catalog.version + 1;
-    delete imported.approval;
-    delete imported.review;
-    const e = validateFamily(imported, sources);
-    if (e.length) throw Error(e.join("\n"));
-    writeFileSync(
-      join(root, "content/family/catalog.json"),
-      JSON.stringify(imported, null, 2) + "\n",
-    );
+    importLibrary(f, join(root, "content/family/library.json"));
     console.log(
       "Imported new draft; previous signature is invalid. Review git diff before commit.",
     );
-  } else throw Error("Use check|packet|release|import");
+  } else throw Error("Use check|generate|packet|release|import");
 }

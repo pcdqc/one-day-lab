@@ -1,225 +1,259 @@
-import { validateFamily } from "/schema.mjs";
-const $ = (s) => document.querySelector(s),
-  status = $("#status");
-let catalog,
-  sources,
-  selected = "",
-  dirty = false,
-  unexported = false;
-const message = (text, error = false) => {
-  status.textContent = text;
-  status.className = error ? "error" : "";
+import { validateLibrary, libraryStats } from '/family-library.mjs';
+const $ = s => document.querySelector(s);
+const labels = { books: '书目', knowledge: '知识', scenarios: '场景', questions: '题目', sources: '来源' };
+let library, kind = 'knowledge', selected = '', draftRow = null, dirty = false, unexported = false, page = 1;
+const size = 20;
+const el = (tag, text) => { const n = document.createElement(tag); if (text !== undefined)
+    n.textContent = text; return n; };
+const say = (s, error = false) => { $('#status').textContent = s; $('#status').className = error ? 'error' : ''; };
+const options = {
+    age: () => library.ages.map(a => [a.id, `${a.label} · ${a.stage}`]),
+    access: () => [['metadata-only', '仅元数据'], ['metadata-and-contents', '元数据与目录'], ['excerpt', '已读节选/部分章节'], ['full-text', '已读合法全文']],
+    verification: () => [['needs-review', '待逐条核对'], ['source-checked', '已记录来源核对（不等于签收）']],
+    readiness: () => [['migrated', '旧内容迁移，待编辑'], ['edited', '已编辑，未真人签收']],
+    knowledgeId: () => library.knowledge.map(x => [x.id, `${x.id} · ${x.title}`]),
+    scenarioId: () => library.scenarios.map(x => [x.id, `${x.id} · ${x.title}`]),
 };
-function node(tag, text, className) {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text;
-  if (className) e.className = className;
-  return e;
+const fields = {
+    books: [['title', '原作品名称'], ['authors', '作者（每行一位）', 'lines'], ['publisher', '出版者（未核实可留空）'], ['editionYear', '本版年份（未核实可留空）'], ['originalYear', '原版年份（未核实可留空）'], ['isbn', '本版ISBN（未核实可留空）'], ['metadataUrl', '出版/机构元数据网址'], ['topic', '主题'], ['checkedAt', '核对日期 YYYY-MM-DD'], ['access', '实际阅读范围', 'select'], ['notes', '核对范围、版次关系和缺口', 'area']],
+    knowledge: [['title', '知识标题'], ['age', '适用年龄', 'select'], ['topic', '主题'], ['claim', '具体主张', 'area'], ['action', '编辑转化：可以怎样尝试', 'area'], ['boundary', '适用条件与边界', 'area'], ['evidence', '类型：研究、指南、作者观点及编辑转化'], ['verification', '来源核对进度', 'select'], ['checkedBy', '实际核对者（核对后填写）'], ['checkedAt', '实际核对日期（核对后填写）'], ['note', '编辑备注', 'area']],
+    scenarios: [['title', '场景标题'], ['age', '适用年龄', 'select'], ['topic', '主题'], ['trigger', '具体触发', 'area'], ['roles', '参与者：parent/grandparent/caregiver/child/sibling/teacher（每行一项）', 'lines'], ['difficulty', '可观察的困难', 'area'], ['goal', '希望解决什么', 'area'], ['constraints', '现实限制与适龄边界', 'area'], ['knowledgeIds', '关联知识ID（每行一项）', 'lines'], ['readiness', '编辑进度', 'select'], ['note', '编辑备注', 'area']],
+    questions: [['title', '题目标题'], ['age', '适用年龄', 'select'], ['knowledgeId', '主要知识', 'select'], ['scenarioId', '日常场景', 'select'], ['prompt', '题干', 'area'], ['boundary', '本题适用边界', 'area'], ['readiness', '编辑进度', 'select'], ['note', '编辑备注', 'area']],
+    sources: [['title', '资料名称'], ['publisher', '机构/作者'], ['url', '原始资料HTTPS网址'], ['evidence', '资料类型'], ['locator', '已读范围与具体位置', 'area'], ['boundary', '证据限制', 'area'], ['checkedAt', '核对日期'], ['access', '实际访问范围'], ['bookId', '关联书目ID（非书籍资料可留空）'], ['dependsOn', '依赖的其他来源ID（每行一项；同源不算独立验证）', 'lines']],
+};
+function field(name, label, value, type = 'text', choices) {
+    const box = el('label', label), input = el(type === 'select' ? 'select' : ['area', 'lines'].includes(type) ? 'textarea' : 'input');
+    input.name = name;
+    if (type === 'select')
+        for (const [id, text] of choices ?? options[name]()) {
+            const o = el('option', text);
+            o.value = id;
+            input.append(o);
+        }
+    input.value = Array.isArray(value) ? value.join('\n') : (value ?? '');
+    box.append(input);
+    return box;
 }
+function gap(row, type = kind) { return type === 'books' ? !['excerpt', 'full-text'].includes(row.access) : type === 'knowledge' ? row.verification !== 'source-checked' : ['scenarios', 'questions'].includes(type) ? row.readiness !== 'edited' : false; }
+function renderSummary() { const s = libraryStats(library); $('#summary').textContent = `候选作品 ${s.books}/100（读过节选或全文 ${s.excerpts}） · 知识 ${s.knowledge}/2000–3000（记录核对 ${s.sourceChecked}） · 场景 ${s.scenarios}/1000（已编辑 ${s.editedScenarios}） · 题目 ${s.questions}/5000（已编辑 ${s.editedQuestions}） · 小程序可访问 ${s.appQuestions} · 本库未签收。迁移条目、候选书目不代表质量目标已完成。`; }
 function renderList() {
-  const age = $("#age").value,
-    q = $("#search").value.trim(),
-    review = $("#review").value;
-  const units = catalog.units.filter(
-    (u) =>
-      (!age || u.age === age) &&
-      (!q || [u.title, u.claim, u.topic].some((t) => t.includes(q))) &&
-      (!review ||
-        (review === "noted"
-          ? !!catalog.reviewNotes?.[u.id]
-          : !catalog.reviewNotes?.[u.id])),
-  );
-  $("#list").replaceChildren();
-  for (const u of units) {
-    const b = node(
-      "button",
-      `${u.id} · ${u.title}`,
-      u.id === selected ? "selected" : "",
-    );
-    b.onclick = () => {
-      if (dirty && !confirm("尚有未保存编辑，放弃它并切换？")) return;
-      open(u.id);
-    };
-    $("#list").append(b);
-  }
-  $("#count").textContent =
-    `${units.length} / ${catalog.units.length} 条 · 全部为草稿`;
+    const q = $('#search').value.trim().toLowerCase(), age = $('#age').value, topic = $('#topic').value.trim(), stage = $('#stage').value;
+    const rows = library[kind].filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!age || r.age === age) && (!topic || (r.topic ?? '').includes(topic)) && (!stage || (stage === 'gap' ? gap(r) : !gap(r))));
+    const pages = Math.max(1, Math.ceil(rows.length / size));
+    page = Math.min(page, pages);
+    $('#list').replaceChildren();
+    for (const r of rows.slice((page - 1) * size, page * size)) {
+        const b = el('button', `${r.id} · ${r.title}`);
+        b.className = r.id === selected ? 'selected' : '';
+        b.onclick = () => openRow(kind, r);
+        $('#list').append(b);
+    }
+    $('#count').textContent = `${rows.length} / ${library[kind].length} 条`;
+    $('#page').textContent = `${page} / ${pages}`;
+    $('#prev').disabled = page === 1;
+    $('#next').disabled = page === pages;
 }
-function field(labelText, name, value, type = "text") {
-  const label = node("label", labelText),
-    input = node(type === "textarea" ? "textarea" : "input");
-  input.name = name;
-  input.value = value;
-  input.required = true;
-  if (type !== "textarea") input.type = type;
-  label.append(input);
-  return label;
+function link(type, id) { const row = library[type].find(r => r.id === id); if (!row)
+    return; const b = el('button', `${labels[type]}：${row.title}`); b.type = 'button'; b.onclick = () => openRow(type, row); $('#links').append(b); }
+function renderLinks(r) {
+    $('#links').replaceChildren();
+    if (kind === 'knowledge') {
+        for (const s of r.supports ?? [])
+            link('sources', s.sourceId);
+        for (const q of library.questions.filter(q => q.knowledgeId === r.id))
+            link('questions', q.id);
+    }
+    if (kind === 'scenarios')
+        for (const id of r.knowledgeIds ?? [])
+            link('knowledge', id);
+    if (kind === 'questions') {
+        link('knowledge', r.knowledgeId);
+        link('scenarios', r.scenarioId);
+    }
+    if (kind === 'sources' && r.bookId)
+        link('books', r.bookId);
+    if (kind === 'books')
+        for (const s of library.sources.filter(s => s.bookId === r.id))
+            link('sources', s.id);
 }
-function open(id) {
-  selected = id;
-  const u = catalog.units.find((u) => u.id === id);
-  $("#empty").hidden = true;
-  $("#editor").hidden = false;
-  $("#itemTitle").textContent = u.title;
-  $("#meta").textContent =
-    `${u.id} / v${u.version} · ${catalog.ages.find((a) => a.id === u.age).label} · 编辑：${catalog.editor}`;
-  for (const k of [
-    "title",
-    "topic",
-    "claim",
-    "action",
-    "boundary",
-    "question",
-    "locator",
-    "evidence",
-  ])
-    $("#editor").elements[k].value = u[k];
-  $("#editor").elements.sourceIds.value = u.sourceIds.join(", ");
-  $("#options").replaceChildren();
-  for (const o of u.options) {
-    const box = node("div", undefined, "option"),
-      radio = node("label", "设为本题建议答案", "radio"),
-      input = node("input");
-    input.type = "radio";
-    input.name = "answer";
-    input.value = o.id;
-    input.checked = o.id === u.answer;
-    radio.prepend(input);
-    box.append(
-      radio,
-      field(`选项 ${o.id}`, `text-${o.id}`, o.text),
-      field("选后反馈", `feedback-${o.id}`, o.feedback, "textarea"),
-    );
-    $("#options").append(box);
-  }
-  $("#sources").replaceChildren();
-  for (const s of sources.filter((s) => u.sourceIds.includes(s.id))) {
-    const box = node("div", undefined, "source"),
-      a = node("a", `${s.publisher} · ${s.title}`);
-    a.href = s.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    box.append(a, node("div", s.locator), node("div", s.boundary));
-    $("#sources").append(box);
-  }
-  $("#note").value = catalog.reviewNotes?.[id] ?? "";
-  dirty = false;
-  renderList();
+function renderComplex(r) {
+    const root = $('#complex');
+    root.replaceChildren();
+    if (kind === 'knowledge') {
+        root.append(el('h3', '逐项依据（每条对应具体主张）'));
+        (r.supports ?? []).forEach((s, i) => {
+            const box = el('div');
+            box.className = 'source';
+            box.dataset.support = String(i);
+            box.append(field(`support-${i}-sourceId`, '来源', s.sourceId, 'select', library.sources.map(s => [s.id, `${s.id} · ${s.title}`])), field(`support-${i}-relationship`, '与主张的关系', s.relationship, 'select', [['supports', '支持'], ['limits', '限制'], ['contradicts', '相反证据']]), ...['locator', 'summary', 'boundary'].map((k, j) => field(`support-${i}-${k}`, ['具体位置', '支持或限制了哪项主张', '不能推出什么'][j], s[k], 'area')));
+            const remove = el('button', '移除此依据');
+            remove.type = 'button';
+            remove.onclick = () => { readRow(); draftRow.supports.splice(i, 1); dirty = true; renderComplex(draftRow); };
+            box.append(remove);
+            root.append(box);
+        });
+        const add = el('button', '增加一项依据 ＋');
+        add.type = 'button';
+        add.onclick = () => { readRow(); draftRow.supports.push({ sourceId: library.sources[0]?.id ?? '', relationship: 'supports', locator: '', summary: '', boundary: '' }); dirty = true; renderComplex(draftRow); };
+        root.append(add);
+    }
+    if (kind === 'questions') {
+        root.append(el('h3', '选项与逐项解释'));
+        for (const o of r.options) {
+            const box = el('div');
+            box.className = 'option';
+            box.append(field(`option-${o.id}`, '选项 ' + o.id, o.text, 'area'), field(`feedback-${o.id}`, '选择后的解释', o.feedback, 'area'));
+            root.append(box);
+        }
+        root.append(field('answer', '本题答案', r.answer, 'select', r.options.map(o => [o.id, o.id])));
+    }
 }
-$("#editor").oninput = () => {
-  dirty = true;
-};
-$("#editor").onsubmit = (e) => {
-  e.preventDefault();
-  const original = catalog.units.find((u) => u.id === selected),
-    u = structuredClone(original),
-    form = new FormData(e.currentTarget);
-  for (const k of [
-    "title",
-    "topic",
-    "claim",
-    "action",
-    "boundary",
-    "question",
-    "locator",
-    "evidence",
-  ])
-    u[k] = String(form.get(k)).trim();
-  u.sourceIds = String(form.get("sourceIds"))
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  u.answer = String(form.get("answer"));
-  for (const o of u.options) {
-    o.text = String(form.get(`text-${o.id}`)).trim();
-    o.feedback = String(form.get(`feedback-${o.id}`)).trim();
-  }
-  u.version++;
-  const draft = structuredClone(catalog);
-  draft.units = draft.units.map((item) => (item.id === u.id ? u : item));
-  draft.reviewNotes = { ...draft.reviewNotes, [u.id]: $("#note").value.trim() };
-  draft.status = "draft";
-  draft.version++;
-  const errors = validateFamily(draft, sources);
-  if (errors.length) {
-    message(errors.join("\n"), true);
-    return;
-  }
-  catalog = draft;
-  dirty = false;
-  unexported = true;
-  open(u.id);
-  message("已保存到当前草稿。请导出后再导入仓库；任何旧发布签收都会失效。");
-};
-$("#export").onclick = () => {
-  if (dirty) {
-    message("请先保存当前编辑，再导出。", true);
-    return;
-  }
-  const errors = validateFamily(catalog, sources);
-  if (errors.length) {
-    message(errors.join("\n"), true);
-    return;
-  }
-  const blob = new Blob([JSON.stringify(catalog, null, 2) + "\n"], {
-      type: "application/json",
-    }),
-    url = URL.createObjectURL(blob),
-    a = node("a");
-  a.href = url;
-  a.download = `family-draft-v${catalog.version}.json`;
-  a.click();
-  unexported = false;
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  message(
-    "草稿已导出。运行 npm run family:import -- 文件路径，经 Git diff 和独立审核后提交。",
-  );
-};
-$("#import").onchange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    if (file.size > 2 * 1024 * 1024) throw Error("文件超过2 MiB");
-    const draft = JSON.parse(await file.text());
-    const errors = validateFamily(draft, sources);
-    if (errors.length) throw Error(errors.join("\n"));
-    if (!confirm("导入会替换当前页面草稿，是否继续？")) return;
-    catalog = draft;
-    selected = "";
+function openRow(type, r, isNew = false) {
+    if (dirty && !confirm('当前编辑未保存，放弃后切换？'))
+        return;
+    if (type !== kind) {
+        for (const id of ['age', 'topic', 'search', 'stage'])
+            $('#' + id).value = '';
+        page = 1;
+    }
+    kind = type;
+    $('#kind').value = kind;
+    selected = isNew ? '' : r.id;
+    draftRow = structuredClone(r);
     dirty = false;
-    $("#editor").hidden = true;
-    $("#empty").hidden = false;
+    $('#editor').hidden = false;
+    $('#empty').hidden = true;
+    $('#itemTitle').textContent = isNew ? `新增${labels[kind]}` : r.title;
+    $('#meta').textContent = `稳定ID ${r.id} · 内容库修订 ${library.revision}${r.runtimeId ? ` · 兼容标识 ${r.runtimeId}` : ''}`;
+    $('#fields').replaceChildren();
+    for (const [name, label, type] of fields[kind])
+        $('#fields').append(field(name, label, r[name], type));
+    renderLinks(r);
+    renderComplex(r);
     renderList();
-    message("已载入草稿，尚未写入仓库。");
-  } catch (error) {
-    message(`导入失败，原草稿保留：${error.message}`, true);
-  } finally {
-    e.target.value = "";
-  }
-};
-for (const id of ["age", "search", "review"]) $("#" + id).oninput = renderList;
-window.addEventListener("beforeunload", (e) => {
-  if (dirty || unexported) {
+}
+function readRow() {
+    const form = new FormData($('#editor'));
+    for (const [name, , type] of fields[kind]) {
+        const val = String(form.get(name) ?? '').trim();
+        draftRow[name] = type === 'lines' ? val.split('\n').map(s => s.trim()).filter(Boolean) : val;
+    }
+    if (kind === 'knowledge')
+        draftRow.supports = [...document.querySelectorAll('[data-support]')].map(box => { const i = box.dataset.support; return Object.fromEntries(['sourceId', 'relationship', 'locator', 'summary', 'boundary'].map(k => [k, String(form.get(`support-${i}-${k}`) ?? '').trim()])); });
+    if (kind === 'questions') {
+        draftRow.answer = String(form.get('answer'));
+        draftRow.options = draftRow.options.map(o => ({ ...o, text: String(form.get(`option-${o.id}`) ?? '').trim(), feedback: String(form.get(`feedback-${o.id}`) ?? '').trim() }));
+    }
+    return draftRow;
+}
+$('#editor').oninput = () => { dirty = true; };
+$('#editor').onsubmit = e => {
     e.preventDefault();
-    e.returnValue = "";
-  }
-});
+    readRow();
+    const candidate = structuredClone(library);
+    const row = structuredClone(draftRow);
+    if (['knowledge', 'scenarios', 'questions'].includes(kind))
+        row.version = (selected ? row.version : 0) + 1;
+    candidate[kind] = selected ? candidate[kind].map(r => r.id === selected ? row : r) : [...candidate[kind], row];
+    const errors = validateLibrary(candidate);
+    if (errors.length) {
+        say(errors.slice(0, 30).join('\n'), true);
+        return;
+    }
+    library = candidate;
+    dirty = false;
+    unexported = true;
+    openRow(kind, row);
+    renderSummary();
+    say('已保存到页面草稿；请导出整库后再导入仓库。未签收或发布。');
+};
+$('#new').onclick = () => {
+    const id = `${kind.slice(0, 3)}-${crypto.randomUUID().slice(0, 8)}`, age = $('#age').value || 'preschool';
+    const row = { id, title: '', version: 1, age, topic: '', note: '' };
+    if (kind === 'books')
+        Object.assign(row, { authors: [], status: 'candidate', claimEligible: false, access: 'metadata-only', notes: '', checkedAt: new Date().toISOString().slice(0, 10) });
+    if (kind === 'knowledge')
+        Object.assign(row, { verification: 'needs-review', supports: [{ sourceId: library.sources[0]?.id ?? '', relationship: 'supports', locator: '', summary: '', boundary: '' }] });
+    if (kind === 'scenarios')
+        Object.assign(row, { roles: ['caregiver'], knowledgeIds: [], readiness: 'edited' });
+    if (kind === 'questions')
+        Object.assign(row, { runtimeId: id, knowledgeId: library.knowledge.find(k => k.age === age)?.id ?? '', scenarioId: library.scenarios.find(s => s.age === age)?.id ?? '', options: ['a', 'b', 'c'].map(id => ({ id, text: '', feedback: '' })), answer: 'a', readiness: 'edited' });
+    openRow(kind, row, true);
+};
+$('#kind').onchange = () => { if (dirty && !confirm('当前编辑未保存，放弃后切换？')) {
+    $('#kind').value = kind;
+    return;
+} kind = $('#kind').value; selected = ''; dirty = false; $('#editor').hidden = true; $('#empty').hidden = false; $('#age').value = ''; $('#topic').value = ''; $('#search').value = ''; $('#stage').value = ''; page = 1; renderList(); };
+for (const name of ['age', 'topic', 'search', 'stage'])
+    $('#' + name).oninput = () => { page = 1; renderList(); };
+$('#prev').onclick = () => { page--; renderList(); };
+$('#next').onclick = () => { page++; renderList(); };
+$('#export').onclick = () => {
+    if (dirty) {
+        say('请先保存当前编辑。', true);
+        return;
+    }
+    const errors = validateLibrary(library);
+    if (errors.length) {
+        say(errors.join('\n'), true);
+        return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(library, null, 2) + '\n'], { type: 'application/json' })), a = el('a');
+    a.href = url;
+    a.download = `family-library-r${library.revision}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    unexported = false;
+    say('已导出整库。运行 npm run family:import -- 文件路径，完成校验后一次导入；再检查修改和独立评审。');
+};
+$('#import').onchange = async (e) => { const f = e.target.files[0]; if (!f)
+    return; try {
+    if (f.size > 32 * 1024 * 1024)
+        throw Error('整库超过32MiB编辑上限');
+    const candidate = JSON.parse(await f.text());
+    const errors = validateLibrary(candidate);
+    if (errors.length)
+        throw Error(errors.slice(0, 30).join('\n'));
+    if (!confirm('替换当前页面草稿？尚未导出的修改会丢失。'))
+        return;
+    library = candidate;
+    selected = '';
+    dirty = false;
+    unexported = true;
+    page = 1;
+    $('#editor').hidden = true;
+    $('#empty').hidden = false;
+    renderList();
+    renderSummary();
+    say('整库已载入页面，尚未写入仓库。');
+}
+catch (error) {
+    say(`导入失败，原草稿保留：${error.message}`, true);
+}
+finally {
+    e.target.value = '';
+} };
+window.addEventListener('beforeunload', e => { if (dirty || unexported) {
+    e.preventDefault();
+    e.returnValue = '';
+} });
 try {
-  [catalog, sources] = await Promise.all([
-    fetch("/catalog.json").then((r) => r.json()),
-    fetch("/sources.json").then((r) => r.json()),
-  ]);
-  const errors = validateFamily(catalog, sources);
-  if (errors.length) throw Error(errors.join("\n"));
-  for (const age of catalog.ages) {
-    const o = node("option", `${age.label} · ${age.stage}`);
-    o.value = age.id;
-    $("#age").append(o);
-  }
-  renderList();
-  message(
-    `载入 ${catalog.units.length} 条知识、${catalog.stories.length} 个情境、${sources.length} 个来源。审核备注不会签收或发布内容。`,
-  );
-} catch (error) {
-  message(`加载失败：${error.message}`, true);
+    const response = await fetch('/library.json');
+    if (!response.ok)
+        throw Error('读取失败');
+    library = await response.json();
+    const errors = validateLibrary(library);
+    if (errors.length)
+        throw Error(errors.join('\n'));
+    for (const a of library.ages) {
+        const o = el('option', a.label);
+        o.value = a.id;
+        $('#age').append(o);
+    }
+    renderList();
+    renderSummary();
+    say(`载入内容库修订 ${library.revision}；候选书目不代表已读，来源核对不等于真人签收。`);
+}
+catch (error) {
+    say(`加载失败：${error.message}`, true);
 }

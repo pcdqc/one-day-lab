@@ -1,9 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { root, loadFamily, checkFamily, manifest } from "./family-content.mjs";
+import { root, loadFamily, loadLibrary, checkFamily, manifest } from "./family-content.mjs";
+import { libraryStats } from "./family-library.mjs";
 checkFamily();
 const { catalog, sources } = loadFamily(),
   packet = manifest();
+const library = loadLibrary();
 const lines = [
   "# 家庭游戏屋 · 独立内容审核包",
   "",
@@ -20,6 +22,9 @@ const lines = [
   "",
   "## 来源",
 ];
+lines.push(`内容库修订${library.revision}；分项进度：${JSON.stringify(libraryStats(library))}。仅为编辑状态统计，signed=0表示本材料尚未签收。`, "## 候选书目与阅读范围");
+for (const b of library.books) lines.push(`### ${b.id} · ${b.title}`, `${b.authors.join(' / ')}；${b.metadataUrl}`, `阅读范围：${b.access}；核对日期：${b.checkedAt}；${b.notes}`, '候选书目不是主张证据，未建立具体支持关系不能用于题目归因。');
+lines.push("## 具体来源");
 for (const s of sources)
   lines.push(
     `### ${s.id} · ${s.title}`,
@@ -28,7 +33,14 @@ for (const s of sources)
     `边界：${s.boundary}`,
     "",
   );
-lines.push("## 28条知识及问答");
+lines.push("## 知识主张及逐项依据");
+for (const k of library.knowledge) {
+  lines.push(`### ${k.id} · ${k.title}`, `${k.claim}；范围：${k.boundary}`, `核对状态：${k.verification}；${k.checkedBy ?? ''} ${k.checkedAt ?? ''}`);
+  for (const support of k.supports) lines.push(`${support.sourceId} / ${support.relationship} / ${support.locator}`, `对应：${support.summary}；限制：${support.boundary}`);
+}
+lines.push("## 日常场景");
+for (const s of library.scenarios) lines.push(`### ${s.id} · ${s.title} (${s.readiness})`, `${s.trigger}；参与者：${s.roles.join(', ')}`, `困难：${s.difficulty}；目标：${s.goal}；限制：${s.constraints}`, `知识：${s.knowledgeIds.join(', ')}；${s.note ?? ''}`);
+lines.push(`## ${catalog.units.length}道问答`);
 for (const u of catalog.units) {
   lines.push(
     `### ${u.id} · ${u.title} / ${u.age}`,
@@ -44,7 +56,7 @@ for (const u of catalog.units) {
     );
   lines.push("");
 }
-lines.push("## 8个原创四回合情境");
+lines.push(`## ${catalog.stories.length}个原创四回合情境`);
 for (const s of catalog.stories) {
   lines.push(
     `### ${s.id} · ${s.title} / ${s.age}`,

@@ -12,6 +12,7 @@
   <view class="section-heading">依据来自哪里</view><view class="body">{{unit.evidence}}</view><view class="footnote">本题对应位置：{{unit.locator}}</view>
   <view wx:for="{{unit.sources}}" wx:key="id" wx:for-item="source" class="paper evidence-source">
    <view class="section-heading">{{source.title}}</view><view class="body">{{source.publisher}}</view>
+   <view class="tag">{{source.relationshipLabel}}</view><view class="body">{{source.claimSummary}}</view><view class="source-meta">本题具体依据：{{source.claimLocator}}</view><view class="source-meta">本题不能推出：{{source.claimBoundary}}</view>
    <view class="source-meta">资料类型：{{source.evidence}}</view><view class="source-meta">核对范围：{{source.access}}</view><view class="source-meta">原资料位置：{{source.locator}}</view>
    <view class="boundary">这份资料的边界：{{source.boundary}}</view>
   </view>
