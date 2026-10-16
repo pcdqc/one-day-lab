@@ -99,6 +99,22 @@ test("family pages complete caregiver, child and cooperative paths offline witho
     kids.begin(game, 1, 17);
     for (let i = 0; i < 5; i++) {
       const t = kids.data.task;
+      kids.help();
+      assert.equal(kids.data.hint, true);
+      kids.demo();
+      assert.equal(kids.data.demo, true);
+      if (game === "garden")
+        assert.equal(
+          kids.data.demoText,
+          t.symbol + " → " + t.reference + " → " + t.answer,
+        );
+      if (game === "train")
+        assert.equal(kids.data.demoText, t.visual.join(" ") + " → " + t.answer);
+      if (game === "kitchen")
+        assert.equal(
+          kids.data.demoText,
+          Array(t.target).fill(t.symbol).join(" ") + " → 🐻",
+        );
       if (game === "kitchen") {
         kids.serve();
         assert.equal(kids.data.correct, false);

@@ -63,7 +63,7 @@ export interface StoryRun {
   space: number;
   progress: number;
   last: string;
-  log: { label: string; feedback: string }[];
+  log: { cardId: string; label: string; feedback: string }[];
 }
 export const GAMES: Game[] = ["kitchen", "train", "garden"];
 export const AGES: Age[] = [
@@ -114,7 +114,7 @@ export function playCard(story: Story, run: StoryRun, id: string): StoryRun {
     space: Math.max(0, Math.min(8, run.space + card.space)),
     progress: run.progress + progress,
     last: card.style,
-    log: [...run.log, { label: card.label, feedback }],
+    log: [...run.log, { cardId: card.id, label: card.label, feedback }],
   };
 }
 export function storyEnding(run: StoryRun): { title: string; text: string } {
@@ -151,7 +151,7 @@ export function restoreStory(
   try {
     for (const entry of r.log) {
       const c = availableCards(story, replay).find(
-        (c) => c.label === entry.label,
+        (c) => c.id === entry.cardId,
       );
       if (!c) return null;
       replay = playCard(story, replay, c.id);

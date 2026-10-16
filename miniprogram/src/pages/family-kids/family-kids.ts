@@ -35,6 +35,7 @@ Page({
     correct: false,
     hint: false,
     demo: false,
+    demoText: "",
     feedback: "",
     stickers: [] as string[],
     invite: null as ReturnType<typeof parseInvite>,
@@ -128,6 +129,12 @@ Page({
       hint: false,
       demo: false,
       feedback: "",
+      demoText:
+        task.game === "kitchen"
+          ? `${Array(task.target).fill(task.symbol).join(" ")} → 🐻`
+          : task.game === "train"
+            ? `${task.visual.join(" ")} → ${task.answer}`
+            : `${task.symbol} → ${task.reference} → ${task.answer}`,
     });
   },
   add() {

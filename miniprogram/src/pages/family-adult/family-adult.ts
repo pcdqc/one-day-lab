@@ -178,9 +178,11 @@ Page({
       (s) => s.id === e.currentTarget.dataset.id,
     );
     if (!story) return;
-    const run =
-      restoreStory(story, catalog.version, readState().stories[story.id]) ??
-      startStory(story, catalog.version);
+    const saved = readState().stories[story.id];
+    const restored = restoreStory(story, catalog.version, saved);
+    if (saved && !restored)
+      wx.showToast({ title: "旧草稿进度无法恢复，这局重新开始", icon: "none" });
+    const run = restored ?? startStory(story, catalog.version);
     this.setData({
       story,
       run,

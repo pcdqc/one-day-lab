@@ -88,3 +88,27 @@
 .playing .engine {
   font-size: 36px;
 }
+.matching-hint {
+  background: #e5ede4;
+  border: 2px dashed #6c8b6b;
+  border-radius: 14px;
+  padding: 8px;
+  margin: 8px 0;
+}
+.matching-hint .footnote {
+  margin: 0 0 5px;
+}
+.matching-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.matching-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 24px;
+  line-height: 1.2;
+  min-width: 30px;
+}

@@ -114,3 +114,18 @@ test("child rest budget survives page changes, pauses in background and ends aft
     restUntil: 0,
   });
 });
+
+test("story resume uses stable card IDs when edited labels collide and rejects ambiguous legacy saves", () => {
+  const story = structuredClone(
+    catalog.stories.find((s: Story) => s.id === "shoes"),
+  ) as Story;
+  const listen = story.rounds[0].options.find((c) => c.id === "listen")!;
+  const help = story.rounds[0].options.find((c) => c.id === "help")!;
+  help.label = listen.label;
+  const chosen = playCard(story, startStory(story, catalog.version), "help");
+  assert.equal(chosen.log[0].cardId, "help");
+  assert.deepEqual(restoreStory(story, catalog.version, chosen), chosen);
+  const legacy = structuredClone(chosen) as any;
+  delete legacy.log[0].cardId;
+  assert.equal(restoreStory(story, catalog.version, legacy), null);
+});
