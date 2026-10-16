@@ -38,6 +38,7 @@ Page({
     toolUnits: [] as (Unit & { saved: boolean; ageLabel: string })[],
     missed: [] as string[],
     quiz: [] as Unit[],
+    quizOrigin: "home",
     qi: 0,
     question: null as Unit | null,
     options: [] as Unit["options"],
@@ -79,6 +80,12 @@ Page({
   avatarError() { this.setData({ avatar: "" }); },
   home() {
     this.setData({ view: "home", expanded: "", pending: "" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+  },
+  back() {
+    if ((this.data.view === "quiz" || this.data.view === "quiz-end") && this.data.quizOrigin === "tools") {
+      this.setData({ view: "tools" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+      this.filterTools();
+    } else this.home();
   },
   exit() {
     goHome();
@@ -146,7 +153,13 @@ Page({
   },
   quiz() {
     const quiz = shuffled(this.data.units, Date.now()).slice(0, 4);
-    this.setData({ view: "quiz", quiz, qi: 0, firstRight: 0, missed: [] });
+    this.setData({ view: "quiz", quizOrigin: "home", quiz, qi: 0, firstRight: 0, missed: [] });
+    this.question();
+  },
+  practiceUnit(e: WechatMiniprogram.TouchEvent) {
+    const unit = this.data.toolUnits.find(u => u.id === e.currentTarget.dataset.id);
+    if (!unit) return;
+    this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], qi: 0, firstRight: 0, missed: [] });
     this.question();
   },
   question() {

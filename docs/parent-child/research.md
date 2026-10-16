@@ -66,3 +66,19 @@
 - 内容升为草稿 v2，未扩充题数。CMS 仍读取同一份题库和来源，审核包会显示新定位与边界；旧 v1 同题邀请按既有版本规则失效。新内容摘要仍未签收。
 
 独立评审后补核 IES 家庭资源导言：年龄范围写为2–8岁；k16已相应收窄表述，不再笼统称原资源只面向幼儿，仍不宣称本活动对6–9岁有已验证效果。
+
+## 2026-10-16 学习支持批次：4条知识、8个原创场景与题目
+
+本批新增k29–k32、scene-/q-guided-blank、guided-words、example-start、example-fade、diagram-labels、diagram-relevant、explain-reason、explain-uncertain。情境分别区分无回忆起点/词义未懂、初学卡住/已经熟练、图文分离/装饰抢重点、结论与理由脱节/解释尚未核对，不能把同句换名字计为不同场景。四条知识各对应两个不同决策条件的题目；家庭表述、选项和反馈均原创，不复制研究题材、量表或配图。
+
+| 资料 | 本次实际读取范围与用途 | 限制及依赖 |
+| --- | --- | --- |
+| [Karpicke等2014原论文](https://learninglab.psych.purdue.edu/downloads/2014/2014_Karpicke_etal_JARMAC.pdf) | 摘要、实验3方法与结果、讨论；帮助k29区分“给回忆线索”和“代答” | 对象9–11岁；实验3为即时回忆；不承诺长期成绩，不直接套给低龄儿童 |
+| [IES 2007完整指南](https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/20072004.pdf) | 定点读取第2项pp.9–11、第3项pp.13–14、第7项pp.29–31及相关证据说明，另读6b反馈段落；页面已核对5b主动提取建议 | 第2、3项中等，第7项强；等级属于指南建议，不属于本应用。未称读完63页所有参考文献 |
+| [Sweller/Cooper 1985原论文](https://onderwijs.felienne.nl/vakdidactiek/materiaal/sweller_worked_examples.pdf) | 教学网站托管期刊论文，读取实验2–3方法/结果，pp.70–76；k30例题交替的具体研究背景 | 九年级特定代数任务、小样本；实验2后测速度无组间差异；该研究被IES引用，不当新增独立重复验证。逐渐减少提示依据指南第2项，不硬归给此论文 |
+| [Mayer/Anderson 1992作者上传正文](https://www.researchgate.net/publication/232585988_The_Instructive_Animation_Helping_Students_Build_Connections_Between_Words_and_Pictures_in_Multimedia_Learning) | 读取摘要、两实验对象和方法、实验1结果，作为k31机制参考和外推限制 | 136与144名大学生机械过程任务，不是儿童样本；IES已引用它。k31家庭小学活动依指南转化，该论文关联标记为limits |
+| [Chi等1994研究团队公开论文](https://education.asu.edu/sites/g/files/litvpz656/files/lcl/chideleeuwchiulavancher_3.pdf) | 摘要、方法、组间结果，期刊pp.449–453；k32解释过程的研究背景 | 24名八年级学生、特定科学文本；不声称已核对随机分组或复制全部统计。IES已引用它，不把“指南+它”说成两次独立复现 |
+
+ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用失败页面补造正文、没有绕过访问限制，改读可访问的研究团队PDF和原论文。研究只存原创摘要/链接，未将原文PDF打包进小程序。source-checked记录为“Codex（AI资料核对，非真人签收）”；正式签收仍为0。
+
+此批书目仍12项候选、32知识、36场景/题目（其中新增已编辑8个，其余28为迁移）；新增知识核对4条。原有27条单来源缺口仍在，不能声称全库多来源完成。内容经正式原子导入升修订2、发布内容v3；现有全局版本机制会拒绝v2剧情续玩和旧同题邀请，收藏ID保留。已在验收记录明确这次内容更新的兼容限制，不能称旧剧情无损迁移。
