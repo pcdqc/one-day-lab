@@ -138,3 +138,13 @@ ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用�
 - 对“挠痒时说停”另读[Action for Children / Parent Talk](https://parents.actionforchildren.org.uk/how-can-i-help-my-child-understand-consent/)的Let them make their own choices、Hugs and kisses、No and stop及作者说明，补充body-boundaries-parent-talk来源。它支持自愿身体接触的选择与停止原则，不提供交友或预防效果的独立验证；只采用少量原创概述，不复制原句，不沿用英国求助号码或法律规则，不外推到必要照护和紧急保护。
 
 编辑边界：无危险时才练习协商；成人先处理伤害和安全；不强迫分享私人珍爱物、不强迫看眼睛/完整长句、不以正确表达换必要帮助；一次拒绝与反复排斥/欺凌区分；暂停不是惩罚，儿童可退出。上述安全、同意及素材选择要求部分是编辑规范，不能写成研究已单独验证的效果。未采纳原指南中要求接受道歉等所有示例；并非整份材料照搬。
+
+## 2026-10-16 发展、文化与学习理论书目基础
+
+新增candidate-057–080共24部候选作品，累计80部；本批全部metadata-only、claimEligible=false，节选3、全文0的阅读数量不变。补充Piaget三部不同作品、Vygotsky语言理论、Dewey经验教育、Montessori三部原作、Bruner两部、Bowlby/Ainsworth依恋、Erikson、Bandura、Ryan/Deci、Dweck、Rogoff两部、Lave/Wenger、Papert、Resnick与三份National Academies综合报告。具体出版社/官方书目链接、署名、版本与编辑注意事项逐条保存在CMS权威库；这只是百书研究的候选基础，不算读完80本或已核实80部经典。
+
+核对仅使用出版社、出版社托管平台和ERIC官方索引的元数据。Montessori-Pierson产品页实际可读；其The Discovery of the Child明确旧名The Montessori Method，合为一部，不能重复计数。Routledge部分直访403、ERIC及部分OUP直访失败，相关条目明确只核对官方搜索索引；不把索引目录或搜索到的节选链接算成实际阅读。Norton仅题名/作者元数据可见，不补猜ISBN/年份。The Cultural Nature of Human Development未取得稳定的一手版本页，本批不收录，改选已有Oxford Academic明确书目信息的Developing Destinies。
+
+所有版次只计作品一次；没有把前言作者列成原作合著者。年份仅在对应版本元数据明确时填写；版权年、初版年、重印年冲突时留空。Patterns of Attachment采用题名一致的旧版出版社链接，不使用搜索返回的其他作品slug链接；不将2015再版当作新研究。National Academies按其建议引文保留机构作者，Adding It Up的三位编辑另在备注说明。
+
+后续提炼必须读取具体章节，核对当代研究与适龄、文化、医疗及权利边界。教育哲学、历史理论、民族志、研究综合及作者实践不能混为同一证据等级；出版社宣传语不进入小程序主张。依恋材料不可做家庭诊断，文化个案不可普遍化，动机理论不可转成“只要努力就成功”，早期发展不可写成决定一生。本批不新增知识/场景/题目，仍47/66/66、24来源；100部候选与后续1000场景、2000–3000知识、5000题均未完成。
