@@ -45,6 +45,7 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
     "content/family/catalog.json",
     "packages/family/src/index.ts",
     "scripts/build.mjs",
+    "scripts/mini-bundle.mjs",
     "miniprogram/src/lib/avatar.ts",
     "miniprogram/src/assets/home.png",
     "miniprogram/src/pages/family-kids/family-kids.wxml",
