@@ -4,8 +4,8 @@
  <block wx:if="{{mode === 'role'}}">
   <view class="hero"><view class="eyeline">家庭游戏屋</view><view class="headline">今天，<view>一起长大一点。</view></view><view class="mascot"><view class="ear left"></view><view class="ear right"></view><view class="face">● ᴗ ●</view><view class="leaf">✦</view></view></view>
   <view class="lead">先选一个角色，就能开始</view>
-  <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">我来带孩子</view><view class="role-desc">练回应 · 找办法 · 学一点</view></view><text class="arrow">→</text></button>
-  <button class="role-card child-card" bindtap="kids"><view class="role-icon">🧩</view><view><view class="role-title">我是小朋友</view><view class="role-desc">数点心 · 接火车 · 种花园</view></view><text class="arrow">→</text></button>
+  <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">我来带孩子</view><view class="role-desc">练回应，找办法</view></view><text class="arrow">→</text></button>
+  <button class="role-card child-card" bindtap="kids"><view class="role-icon">🧩</view><view><view class="role-title">我是小朋友</view><view class="role-desc">动手玩三种游戏</view></view><text class="arrow">→</text></button>
   <button class="secondary" bindtap="team">🤝 我们一起玩 →</button>
   <view class="footnote">不用登录 · 记录留在本机</view>
  </block>

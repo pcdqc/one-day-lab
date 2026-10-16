@@ -56,3 +56,13 @@
 ## 云与平台调研
 
 [Cloudflare Workers 价格](https://developers.cloudflare.com/workers/platform/pricing/)及 [Pages 限制](https://developers.cloudflare.com/pages/platform/limits/)确认有免费额度且有限制；本轮不依赖具体免费额度，不绑定付费账号。 [GitHub Pages 限制](https://docs.github.com/en/enterprise-cloud%40latest/pages/getting-started-with-github-pages/github-pages-limits)明确其用途和带宽约束，因此仓库用于版本管理，不作为商业后端承诺。微信公开文档本轮检索未取得可靠包体/类目正文；不声称已核验当前平台额度。构建采用自定 1.5 MiB 预算，正式提审由实际开发者工具/后台核验。
+
+## 2026-10-16 操作示范迭代：定点复核
+
+本轮重新读取 [WWC 数学指南页面](https://ies.ed.gov/ncee/wwc/PracticeGuide/18)及 [IES 家庭资源正文](https://ies.ed.gov/use-work/resource-library/resource/other-resource/teaching-math-young-children-families-and-caregivers)，没有声称读完指南 PDF 或视频。前者数与运算为 Moderate、规律等其他建议为 Minimal；后者 Counting 提到成人逐个指物示范，Comparing 提到不同发展步调，Patterns 提到发现和创造规律。
+
+- k11 定位到数与运算、Counting 和圆点参照；k12 定位到发展步调、规律及观察；k16 改到数量问题和实物表示，并显式标注本小学活动是编辑建议，不是该年龄段的效果证据。
+- 当前任务的动画示范、紧凑配对提示、可跳过/重播是本项目的界面转化。上述来源不证明这种动画能让儿童独立操作、学会数学或更喜欢游戏；待真实家庭观察。
+- 内容升为草稿 v2，未扩充题数。CMS 仍读取同一份题库和来源，审核包会显示新定位与边界；旧 v1 同题邀请按既有版本规则失效。新内容摘要仍未签收。
+
+独立评审后补核 IES 家庭资源导言：年龄范围写为2–8岁；k16已相应收窄表述，不再笼统称原资源只面向幼儿，仍不宣称本活动对6–9岁有已验证效果。

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -383,7 +383,7 @@
     },
     {
       "id": "k11",
-      "version": 1,
+      "version": 2,
       "age": "preschool",
       "topic": "数学",
       "title": "数的是物体",
@@ -391,10 +391,11 @@
       "action": "用安全的大物品，为每个人配一份。",
       "boundary": "不以速度或提前学小学内容评判能力。",
       "sourceIds": [
-        "math"
+        "math",
+        "math-family"
       ],
-      "locator": "Recommendations 1–5",
-      "evidence": "有证据分级的实践指南",
+      "locator": "WWC Recommendation 1（数与运算）；家庭资源 Counting（逐个点数、总数）与 Identifying Numerals（圆点参照）",
+      "evidence": "实践指南：数与运算建议为中等证据；点心配对为原创编辑转化",
       "question": "摆点心时怎样让“3”更有意义？",
       "options": [
         {
@@ -417,7 +418,7 @@
     },
     {
       "id": "k12",
-      "version": 1,
+      "version": 2,
       "age": "preschool",
       "topic": "探索",
       "title": "观察比贴标签有用",
@@ -427,8 +428,8 @@
       "sourceIds": [
         "math-family"
       ],
-      "locator": "Patterns; Observe and build on what your child knows",
-      "evidence": "机构实践资源",
+      "locator": "家庭资源 Comparing（不同发展步调）；Identifying and Creating Patterns；Observe and Build on What Your Child Knows",
+      "evidence": "机构实践资源；缩短规律和屏幕示范是编辑转化，未验证本游戏效果",
       "question": "孩子没接上形状规律，下一步？",
       "options": [
         {
@@ -553,18 +554,18 @@
     },
     {
       "id": "k16",
-      "version": 1,
+      "version": 2,
       "age": "primary",
       "topic": "数学",
       "title": "把问题摆出来",
       "claim": "用图或实物帮助表达数量关系。",
       "action": "让孩子选择画图或摆安全物品表示。",
-      "boundary": "低龄数学资源在此用于基础活动，不替代学校课程。",
+      "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
       "sourceIds": [
         "math-family"
       ],
-      "locator": "Patterns; Observe and build on what your child knows",
-      "evidence": "机构实践资源",
+      "locator": "家庭资源 Number and Operations / Problem-solving；View and Describe the World Mathematically",
+      "evidence": "机构实践资源；原创小学活动建议，不是本活动的干预效果证据",
       "question": "购物题看不明白，可以先怎么试？",
       "options": [
         {

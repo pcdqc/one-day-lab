@@ -1,13 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
-test("family pages complete caregiver, child and cooperative paths offline without leaking profile in shares", async () => {
+const version = JSON.parse(readFileSync(new URL("../content/family/catalog.json", import.meta.url))).version;
+function harness() {
   const storage = new Map(),
     navigation = [];
   let current;
+  let timerId = 0;
+  const timers = new Map();
   const wx = {
     getStorageSync: (k) => storage.get(k),
     setStorageSync: (k, v) => storage.set(k, structuredClone(v)),
@@ -43,12 +47,17 @@ test("family pages complete caregiver, child and cooperative paths offline witho
           },
         };
       },
-      setInterval: () => 1,
-      clearInterval: () => {},
+      setInterval: (fn) => { const id = ++timerId; timers.set(id, fn); return id; },
+      clearInterval: (id) => timers.delete(id),
       Date,
     });
     return current;
   }
+  return { page, storage, navigation, event, timers };
+}
+
+test("family pages complete caregiver, child and cooperative paths offline without leaking profile in shares", async () => {
+  const { page, storage, navigation, event } = harness();
   const home = await page("home");
   home.onLoad();
   home.kids();
@@ -57,7 +66,7 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   home.chooseRole(event({ id: "grandparent" }));
   home.chooseAge(event({ id: "preschool" }));
   home.save();
-  assert.match(navigation.at(-1), /family-adult/);
+  assert.match(navigation.at(-1), /family-kids/);
   assert.equal(storage.get("family-play:v1").large, true);
   const adult = await page("adult");
   adult.onShow();
@@ -103,18 +112,7 @@ test("family pages complete caregiver, child and cooperative paths offline witho
       assert.equal(kids.data.hint, true);
       kids.demo();
       assert.equal(kids.data.demo, true);
-      if (game === "garden")
-        assert.equal(
-          kids.data.demoText,
-          t.symbol + " → " + t.reference + " → " + t.answer,
-        );
-      if (game === "train")
-        assert.equal(kids.data.demoText, t.visual.join(" ") + " → " + t.answer);
-      if (game === "kitchen")
-        assert.equal(
-          kids.data.demoText,
-          Array(t.target).fill(t.symbol).join(" ") + " → 🐻",
-        );
+      kids.closeDemo();
       if (game === "kitchen") {
         kids.serve();
         assert.equal(kids.data.correct, false);
@@ -130,7 +128,7 @@ test("family pages complete caregiver, child and cooperative paths offline witho
     }
     assert.equal(kids.data.view, "done");
     const share = kids.onShareAppMessage();
-    assert.match(share.path, new RegExp(`1\\.${game}\\.1\\.17$`));
+    assert.match(share.path, new RegExp(`${version}\\.${game}\\.1\\.17$`));
     assert.doesNotMatch(
       share.path,
       /grandparent|preschool|score|name|favorites/,
@@ -160,15 +158,89 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   home.clear();
   assert.equal(storage.has("family-play:v1"), false);
   const invited = await page("kids");
-  invited.onLoad({ challenge: "1.train.2.17" });
+  invited.onLoad({ challenge: `${version}.train.2.17` });
   invited.onShow();
-  assert.match(navigation.at(-1), /gate=1&challenge=1.train.2.17$/);
+  assert.match(navigation.at(-1), new RegExp(`gate=1&destination=kids&challenge=${version}\\.train\\.2\\.17$`));
   const setup = await page("home");
-  setup.onLoad({ gate: "1", challenge: "1.train.2.17" });
+  setup.onLoad({ gate: "1", challenge: `${version}.train.2.17` });
   setup.unlock();
   setup.save();
   assert.match(
     navigation.at(-1),
-    /family-kids\/family-kids\?challenge=1.train.2.17$/,
+    new RegExp(`family-kids/family-kids\\?challenge=${version}\\.train\\.2\\.17$`),
   );
+});
+
+
+test("示范使用当前任务且不代答；重播、退出、后台与休息会清理计时器", async () => {
+  const { page, storage, event, timers } = harness();
+  const home = await page("home");
+  home.onLoad(); home.adult(); home.save();
+  for (const game of ["kitchen", "train", "garden"]) {
+    const kids = await page("kids");
+    kids.onLoad(); kids.onShow(); kids.begin(game, 3, 17);
+    if (game === "kitchen") kids.add();
+    const before = { count: kids.data.count, plate: [...kids.data.plate], index: kids.data.index };
+    const stickers = JSON.stringify(storage.get("family-play:v1").stickers);
+    kids.demo();
+    const firstTimer = kids._demoTimer;
+    kids.demo();
+    assert.equal(timers.has(firstTimer), false, "重播不积累计时器");
+    const demoTimer = kids._demoTimer;
+    for (let n = 0; n < 12 && timers.has(demoTimer); n++) timers.get(demoTimer)();
+    assert.equal(kids.data.demoFinished, true);
+    assert.equal(timers.has(demoTimer), false, "示范结束自动停止");
+    assert.equal(kids.data.correct, false);
+    assert.equal(kids.data.count, before.count);
+    assert.deepEqual([...kids.data.plate], before.plate);
+    assert.equal(kids.data.index, before.index);
+    assert.equal(JSON.stringify(storage.get("family-play:v1").stickers), stickers);
+    kids.serve(); kids.add(); kids.choose(event({value:kids.data.task.answer})); kids.next();
+    assert.equal(kids.data.correct, false, "示范中不接受底层游戏操作");
+    assert.equal(kids.data.count, before.count);
+    kids.closeDemo();
+    if (game === "kitchen") {
+      while (kids.data.count < kids.data.task.target) kids.add();
+      kids.serve();
+    } else kids.choose(event({value:kids.data.task.answer}));
+    assert.equal(kids.data.correct, true, "关闭示范后可以自行完成");
+    kids.next();
+    kids.demo(); const hiddenTimer = kids._demoTimer;
+    kids.onHide();
+    assert.equal(kids.data.demo, false);
+    assert.equal(timers.has(hiddenTimer), false);
+    kids.onShow(); kids.demo(); const menuTimer = kids._demoTimer;
+    kids.menu(); assert.equal(timers.has(menuTimer), false);
+    kids.begin(game, 3, 17); kids.demo(); const restTimer = kids._demoTimer;
+    const state = storage.get("family-play:v1");
+    state.budget = { used: 600000, active: null, restUntil: Date.now() + 600000 };
+    storage.set("family-play:v1", state); kids.clock();
+    assert.equal(kids.data.view, "rest");
+    assert.equal(kids.data.demo, false);
+    assert.equal(timers.has(restTimer), false);
+    kids.onUnload();
+    state.budget = { used: 0, active: null, restUntil: 0 };
+    storage.set("family-play:v1", state);
+  }
+  assert.equal(timers.size, 0);
+});
+
+test("首次设置保留儿童或共玩入口，取消与不适龄选择不绕过成人设置", async () => {
+  for (const destination of ["kids", "team"]) {
+    const { page, navigation, event } = harness();
+    const home = await page("home"); home.onLoad(); home[destination]();
+    assert.equal(home.data.mode, "gate");
+    home.unlock(); home.save();
+    assert.match(navigation.at(-1), new RegExp(`family-${destination}/family-${destination}$`));
+    home.back(); home.adult(); home.save();
+    assert.match(navigation.at(-1), /family-adult$/);
+    home.back(); home[destination]();
+    home.chooseAge(event({id:"baby"})); home.save();
+    assert.match(navigation.at(-1), /family-adult$/, "婴幼儿不进入屏幕游戏");
+  }
+  const { page, navigation } = harness();
+  const home = await page("home");
+  home.onLoad({ gate:"1", challenge:`${version}.train.2.17` });
+  home.back(); home.adult(); home.save();
+  assert.match(navigation.at(-1), /family-adult$/, "取消邀请不会被旧链接带走");
 });

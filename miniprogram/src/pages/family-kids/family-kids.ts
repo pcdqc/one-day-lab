@@ -20,6 +20,7 @@ const names = {
 };
 Page({
   _timer: null as ReturnType<typeof setInterval> | null,
+  _demoTimer: null as ReturnType<typeof setInterval> | null,
   data: {
     reviewed,
     view: "menu",
@@ -35,7 +36,11 @@ Page({
     correct: false,
     hint: false,
     demo: false,
-    demoText: "",
+    demoStep: 0,
+    demoCount: 0,
+    demoPlate: [] as string[],
+    demoFinished: false,
+    picked: "",
     feedback: "",
     stickers: [] as string[],
     invite: null as ReturnType<typeof parseInvite>,
@@ -60,7 +65,7 @@ Page({
       const challenge = i
         ? `&challenge=${catalog.version}.${i.game}.${i.level}.${i.seed}`
         : "";
-      wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" + challenge });
+      wx.reLaunch({ url: "/pages/family-home/family-home?gate=1&destination=kids" + challenge });
       return;
     }
     this.setData({ stickers: s.stickers });
@@ -68,6 +73,7 @@ Page({
     if (!this._timer) this._timer = setInterval(() => this.clock(), 1000);
   },
   onHide() {
+    this.closeDemo();
     childBudget(false);
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
@@ -77,7 +83,10 @@ Page({
   },
   clock() {
     const b = childBudget(this.data.view === "game");
-    if (b.restUntil > Date.now()) this.setData({ view: "rest" });
+    if (b.restUntil > Date.now()) {
+      this.closeDemo();
+      this.setData({ view: "rest" });
+    }
     else if (this.data.view === "rest") this.setData({ view: "menu" });
   },
   selectLevel(e: WechatMiniprogram.TouchEvent) {
@@ -114,6 +123,7 @@ Page({
     childBudget(true);
   },
   task() {
+    this.closeDemo();
     const task = this.data.tasks[this.data.index];
     if (!task) {
       childBudget(false);
@@ -128,18 +138,15 @@ Page({
       correct: false,
       hint: false,
       demo: false,
+      picked: "",
       feedback: "",
-      demoText:
-        task.game === "kitchen"
-          ? `${Array(task.target).fill(task.symbol).join(" ")} → 🐻`
-          : task.game === "train"
-            ? `${task.visual.join(" ")} → ${task.answer}`
-            : `${task.symbol} → ${task.reference} → ${task.answer}`,
+
     });
   },
   add() {
     if (
       this.data.view !== "game" ||
+      this.data.demo ||
       this.data.correct ||
       this.data.game !== "kitchen" ||
       this.data.count >= 10
@@ -153,7 +160,8 @@ Page({
     });
   },
   remove() {
-    if (this.data.view !== "game" || this.data.correct || this.data.count <= 0)
+    if (this.data.view !== "game" ||
+      this.data.demo || this.data.correct || this.data.count <= 0)
       return;
     const count = this.data.count - 1;
     this.setData({
@@ -163,7 +171,8 @@ Page({
     });
   },
   serve() {
-    if (this.data.view !== "game" || this.data.correct || !this.data.task)
+    if (this.data.view !== "game" ||
+      this.data.demo || this.data.correct || !this.data.task)
       return;
     const correct = this.data.count === this.data.task.target;
     this.setData({
@@ -175,38 +184,71 @@ Page({
     });
   },
   choose(e: WechatMiniprogram.TouchEvent) {
-    if (this.data.view !== "game" || this.data.correct || !this.data.task)
+    if (this.data.view !== "game" ||
+      this.data.demo || this.data.correct || !this.data.task)
       return;
     const correct = e.currentTarget.dataset.value === this.data.task.answer;
     this.setData({
       correct,
+      picked: String(e.currentTarget.dataset.value),
       hint: !correct,
       feedback: correct
-        ? "接上了！看看你完成的地方。"
+        ? this.data.game === "garden" ? "找到一样的字，小花长出来了！" : "接上了，小火车可以出发了！"
         : "再看看上面的参照，换一个试试。",
     });
   },
   help() {
     this.setData({ hint: true });
   },
+  // Demonstrate on a separate stage: never change the child's answer or reward.
   demo() {
-    this.setData({ demo: !this.data.demo, hint: true });
+    if (this.data.view !== "game" || this.data.correct || !this.data.task) return;
+    this.closeDemo();
+    this.setData({ demo: true, demoStep: 0, demoCount: 0, demoPlate: [], demoFinished: false });
+    this._demoTimer = setInterval(() => this.advanceDemo(), 900);
   },
+  advanceDemo() {
+    if (!this.data.demo || this.data.view !== "game" || !this.data.task) return;
+    const task = this.data.task;
+    const last = task.game === "kitchen" ? task.target + 1 : 2;
+    const step = Math.min(this.data.demoStep + 1, last);
+    const count = task.game === "kitchen" ? Math.min(step, task.target) : 0;
+    this.setData({
+      demoStep: step,
+      demoCount: count,
+      demoPlate: Array(count).fill(task.symbol),
+      demoFinished: step === last,
+    });
+    if (step === last && this._demoTimer) {
+      clearInterval(this._demoTimer);
+      this._demoTimer = null;
+    }
+  },
+  closeDemo() {
+    if (this._demoTimer) clearInterval(this._demoTimer);
+    this._demoTimer = null;
+    this.setData({ demo: false });
+  },
+  holdDemo() {},
   next() {
-    if (this.data.view !== "game" || !this.data.correct) return;
+    if (this.data.view !== "game" ||
+      this.data.demo || !this.data.correct) return;
     this.setData({ index: this.data.index + 1 });
     this.task();
   },
   menu() {
+    this.closeDemo();
     childBudget(false);
     this.setData({ view: "menu" });
     this.clock();
   },
   home() {
+    this.closeDemo();
     childBudget(false);
     goHome();
   },
   parent() {
+    this.closeDemo();
     childBudget(false);
     wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
   },
