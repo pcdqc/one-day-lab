@@ -194,6 +194,7 @@ export function validateFamily(data, sources) {
       "合作答案无效",
     );
     if (c.id === "c1") fail(c.offline === false && /^[1-5]$/.test(c.options?.[c.answer] ?? ""), "分点心需1–5份屏幕分配任务");
+    if (c.id === "c4") fail(c.offline === true && c.options?.length === 1 && c.answer === 0, "动作合作需单项现实体验确认");
   }
   for (const id of ["c1", "c2", "c3", "c4", "c5", "c6"])
     fail(coids.has(id), `合作活动缺少固定任务 ${id}`);

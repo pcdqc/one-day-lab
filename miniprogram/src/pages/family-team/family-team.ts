@@ -1,7 +1,7 @@
 import { catalog, readState, childBudget, addSticker, goHome } from "../../lib/family.ts";
 const missions = [
   { id: "snack", title: "分点心", icon: "🍎", detail: "孩子分一分，大人跟着学", tasks: ["c1", "c2"] },
-  { id: "motion", title: "动作火车", icon: "🚂", detail: "孩子接火车，大人出动作", tasks: ["c3", "c4"] },
+  { id: "motion", title: "动作火车", icon: "🚂", detail: "孩子接火车，一起编动作", tasks: ["c3", "c4"] },
   { id: "find", title: "找一找", icon: "🏡", detail: "一起找形状，分享小发现", tasks: ["c5", "c6"] },
 ];
 function taskAt(mission: typeof missions[number], index: number) {
@@ -17,6 +17,19 @@ function snackBoard(task: typeof catalog.coop[number]) {
     remaining: total, basket: "🍎".repeat(total), snackHint: false,
   };
 }
+const motionChoices = [
+  { id: "clap", icon: "👏", label: "拍拍手" },
+  { id: "wave", icon: "👋", label: "挥挥手" },
+  { id: "palms", icon: "🤲", label: "摊开手" },
+];
+function motionBoard() {
+  return {
+    motionMoves: [] as typeof motionChoices,
+    motionPattern: [] as (typeof motionChoices[number] & { position: number })[],
+    motionStep: -1,
+    motionCurrent: null as typeof motionChoices[number] | null,
+  };
+}
 Page({
   _timer: null as ReturnType<typeof setInterval> | null,
   data: {
@@ -24,6 +37,7 @@ Page({
     task: taskAt(missions[0], 0), options: optionsFor(taskAt(missions[0], 0)),
     feedback: "", correct: false,
     ...snackBoard(taskAt(missions[0], 0)),
+    motionChoices, ...motionBoard(),
   },
   scene(values: Record<string, unknown>) {
     this.setData(values, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
@@ -55,7 +69,7 @@ Page({
     const mission = missions.find(item => item.id === e.currentTarget.dataset.id);
     if (!mission) return;
     const task = taskAt(mission, 0);
-    this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), index: 0, view: "handoff", correct: false, feedback: "" });
+    this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), index: 0, view: "handoff", correct: false, feedback: "" });
     childBudget(true);
   },
   start() {
@@ -65,7 +79,7 @@ Page({
   },
   choose(e: WechatMiniprogram.TouchEvent) {
     this.clock();
-    if (this.data.correct || this.data.rest || this.data.view !== "play" || this.data.task.id === "c1") return;
+    if (this.data.correct || this.data.rest || this.data.view !== "play" || ["c1", "c4"].includes(this.data.task.id)) return;
     const index = Number(e.currentTarget.dataset.index);
     if (!Number.isInteger(index) || index < 0 || index >= this.data.task.options.length) return;
     const correct = index === this.data.task.answer;
@@ -104,6 +118,39 @@ Page({
     if (!this.snackActive()) return;
     this.setData({ ...snackBoard(this.data.task), correct: false, feedback: "" });
   },
+  motionActive() {
+    this.clock();
+    return !this.data.rest && this.data.view === "play" && this.data.task.id === "c4";
+  },
+  pickMotion(e: WechatMiniprogram.TouchEvent) {
+    if (!this.motionActive() || this.data.correct || this.data.motionMoves.length >= 2) return;
+    const choice = motionChoices.find(item => item.id === e.currentTarget.dataset.id);
+    if (!choice) return;
+    const motionMoves = [...this.data.motionMoves, choice];
+    const motionPattern = motionMoves.length === 2 ? [...motionMoves, ...motionMoves].map((move, position) => ({ ...move, position })) : [];
+    this.setData({ motionMoves, motionPattern, feedback: "" });
+  },
+  undoMotion() {
+    if (!this.motionActive() || this.data.correct || !this.data.motionMoves.length) return;
+    this.setData({ motionMoves: this.data.motionMoves.slice(0, -1), motionPattern: [], motionStep: -1, motionCurrent: null });
+  },
+  resetMotion() {
+    if (!this.motionActive()) return;
+    this.setData({ ...motionBoard(), correct: false, feedback: "" });
+  },
+  startMotion() {
+    if (!this.motionActive() || this.data.correct || this.data.motionMoves.length !== 2) return;
+    this.setData({ motionStep: 0, motionCurrent: this.data.motionPattern[0] });
+  },
+  stepMotion() {
+    if (!this.motionActive() || this.data.correct || this.data.motionStep < 0 || this.data.motionStep >= 4) return;
+    const motionStep = this.data.motionStep + 1;
+    this.setData({ motionStep, motionCurrent: this.data.motionPattern[motionStep] ?? null });
+  },
+  finishMotion() {
+    if (!this.motionActive() || this.data.correct || this.data.motionMoves.length !== 2) return;
+    this.setData({ correct: true, feedback: this.data.task.feedback });
+  },
   next() {
     this.clock();
     if (this.data.rest || this.data.view !== "play" || !this.data.correct) return;
@@ -115,7 +162,7 @@ Page({
       return;
     }
     const task = taskAt(this.data.mission, index);
-    this.scene({ index, task, options: optionsFor(task), ...snackBoard(task), correct: false, feedback: "", view: "handoff" });
+    this.scene({ index, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), correct: false, feedback: "", view: "handoff" });
   },
   menu() {
     this.clock();

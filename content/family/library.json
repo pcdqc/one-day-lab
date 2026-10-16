@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 17,
-  "contentVersion": 12,
+  "revision": 18,
+  "contentVersion": 13,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -9237,14 +9237,14 @@
     {
       "id": "c4",
       "turn": "大人",
-      "title": "轮到你出一个规律",
-      "visual": "👏 ✋ 👏 ✋",
-      "question": "拍手、举手，重复一次，请孩子接着做。",
+      "title": "一起编动作火车",
+      "visual": "☕ → 👏　🧒 → 👋",
+      "question": "一人选一个手部动作，重复两遍，再轮流带着做；也可以换成舒服的动作或只看图。",
       "options": [
         "我们试过了"
       ],
       "answer": 0,
-      "feedback": "动作也能组成规律。",
+      "feedback": "你们确认一起试过了。动作顺序由你们编，也可以再换一组。",
       "offline": true
     },
     {
