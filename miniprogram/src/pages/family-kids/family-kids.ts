@@ -23,6 +23,9 @@ const scrollStart = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 Page({
   _timer: null as ReturnType<typeof setInterval> | null,
   _demoTimer: null as ReturnType<typeof setInterval> | null,
+  _makerTimer: null as ReturnType<typeof setInterval> | null,
+  _makerRun: 0,
+  _demoRun: 0,
   data: {
     reviewed,
     view: "menu",
@@ -48,6 +51,10 @@ Page({
     invite: null as ReturnType<typeof parseInvite>,
     inviteMessage: "",
     shareReady: false,
+    makerPattern: [] as string[],
+    makerGroups: [] as string[][],
+    makerCount: 0,
+    makerPlaying: false,
   },
   onLoad(q: Record<string, string | undefined> = {}) {
     const invite = parseInvite(q.challenge, catalog.version);
@@ -75,6 +82,7 @@ Page({
     if (!this._timer) this._timer = setInterval(() => this.clock(), 1000);
   },
   onHide() {
+    this.stopMaker();
     this.closeDemo();
     childBudget(false);
     if (this._timer) clearInterval(this._timer);
@@ -84,8 +92,9 @@ Page({
     this.onHide();
   },
   clock() {
-    const b = childBudget(this.data.view === "game");
+    const b = childBudget(this.data.view === "game" || this.data.view === "maker");
     if (b.restUntil > Date.now()) {
+      this.stopMaker();
       this.closeDemo();
       this.showView("rest");
     }
@@ -110,6 +119,7 @@ Page({
     }
   },
   begin(game: Game, level: number, seed: number) {
+    this.stopMaker();
     if (childBudget(false).restUntil > Date.now()) {
       this.showView("rest");
       return;
@@ -204,14 +214,88 @@ Page({
   help() {
     this.setData({ hint: true });
   },
+  openMaker() {
+    this.stopMaker();
+    this.closeDemo();
+    if (childBudget(false).restUntil > Date.now()) {
+      this.showView("rest");
+      return;
+    }
+    this.setData({ view: "maker", makerPattern: [], makerGroups: [], makerCount: 0, shareReady: false }, scrollStart);
+    childBudget(true);
+  },
+  makerAdd(e: WechatMiniprogram.TouchEvent) {
+    const value = e.currentTarget.dataset.value;
+    if (this.data.view !== "maker" || this.data.demo ||
+      !["●", "▲", "■"].includes(value) || this.data.makerPattern.length >= 3) return;
+    this.stopMaker();
+    this.setData({ makerPattern: [...this.data.makerPattern, value], makerGroups: [], makerCount: 0 });
+  },
+  makerUndo() {
+    if (this.data.view !== "maker" || this.data.demo || !this.data.makerPattern.length) return;
+    this.stopMaker();
+    this.setData({ makerPattern: this.data.makerPattern.slice(0, -1), makerGroups: [], makerCount: 0 });
+  },
+  makerReset() {
+    if (this.data.view !== "maker" || this.data.demo) return;
+    this.stopMaker();
+    this.setData({ makerPattern: [], makerGroups: [], makerCount: 0 });
+  },
+  runMaker() {
+    if (this.data.view !== "maker" || this.data.demo || this.data.makerPattern.length < 2) return;
+    this.stopMaker();
+    this.clock();
+    if (this.data.view !== "maker") return;
+    this.setData({ makerCount: 0, makerGroups: [], makerPlaying: true });
+    // A cancelled callback must not append to a later run or edited pattern.
+    const run = this._makerRun;
+    this._makerTimer = setInterval(() => {
+      if (run === this._makerRun) this.advanceMaker();
+    }, 650);
+  },
+  advanceMaker() {
+    if (this.data.view !== "maker" || !this.data.makerPlaying || this.data.demo) return;
+    this.clock();
+    if (this.data.view !== "maker") return;
+    const pattern = this.data.makerPattern;
+    const count = Math.min(this.data.makerCount + 1, pattern.length * 3);
+    const groups = Array.from({ length: Math.ceil(count / pattern.length) }, (_, i) =>
+      pattern.slice(0, Math.min(pattern.length, count - i * pattern.length)));
+    this.setData({ makerCount: count, makerGroups: groups });
+    if (count === pattern.length * 3) this.stopMaker();
+  },
+  stopMaker() {
+    this._makerRun++;
+    if (this._makerTimer) clearInterval(this._makerTimer);
+    this._makerTimer = null;
+    this.setData({ makerPlaying: false });
+  },
   // Demonstrate on a separate stage: never change the child's answer or reward.
   demo() {
+    if (this.data.view === "maker") {
+      this.stopMaker();
+      this.closeDemo();
+      this.setData({ demo: true, demoStep: 0, demoFinished: false });
+      const run = this._demoRun;
+      this._demoTimer = setInterval(() => { if (run === this._demoRun) this.advanceDemo(); }, 900);
+      return;
+    }
     if (this.data.view !== "game" || this.data.correct || !this.data.task) return;
     this.closeDemo();
     this.setData({ demo: true, demoStep: 0, demoCount: 0, demoPlate: [], demoFinished: false });
-    this._demoTimer = setInterval(() => this.advanceDemo(), 900);
+    const run = this._demoRun;
+    this._demoTimer = setInterval(() => { if (run === this._demoRun) this.advanceDemo(); }, 900);
   },
   advanceDemo() {
+    if (this.data.demo && this.data.view === "maker") {
+      const step = Math.min(this.data.demoStep + 1, 3);
+      this.setData({ demoStep: step, demoFinished: step === 3 });
+      if (step === 3 && this._demoTimer) {
+        clearInterval(this._demoTimer);
+        this._demoTimer = null;
+      }
+      return;
+    }
     if (!this.data.demo || this.data.view !== "game" || !this.data.task) return;
     const task = this.data.task;
     const last = task.game === "kitchen" ? task.target + 1 : 2;
@@ -229,6 +313,7 @@ Page({
     }
   },
   closeDemo() {
+    this._demoRun++;
     if (this._demoTimer) clearInterval(this._demoTimer);
     this._demoTimer = null;
     this.setData({ demo: false });
@@ -241,25 +326,30 @@ Page({
     this.task();
   },
   menu() {
+    this.stopMaker();
     this.closeDemo();
     childBudget(false);
     this.showView("menu");
     this.clock();
   },
   home() {
+    this.stopMaker();
     this.closeDemo();
     childBudget(false);
     goHome();
   },
   parent() {
+    this.stopMaker();
     this.closeDemo();
     childBudget(false);
     wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
   },
   share() {
+    if (this.data.view !== "done") return;
     this.setData({ shareReady: true });
   },
   onShareAppMessage() {
+    if (this.data.view === "maker") return { title: "一起长大 · 家庭游戏屋", path: "/pages/family-home/family-home" };
     const { game, level, seed } = this.data;
     return {
       title: `一起玩${names[game]}，试试同一组小挑战`,
