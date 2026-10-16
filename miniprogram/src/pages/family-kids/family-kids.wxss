@@ -1,0 +1,90 @@
+/* Keep the puzzle and primary action together on a phone. */
+.playing {
+  padding-top: 10px;
+}
+.playing .draft {
+  margin: 6px 0;
+}
+.playing .progress-label {
+  margin: 10px 0 0;
+  font-size: 17px;
+}
+.playing .journey {
+  font-size: 20px;
+  margin: 4px 0;
+}
+.playing .kid-instruction {
+  font-size: 22px;
+  margin: 12px 0 6px;
+}
+.playing .customers {
+  margin: 6px 0;
+  gap: 10px;
+}
+.playing .customer {
+  font-size: 25px;
+}
+.kitchen-workspace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.playing .kitchen-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 90px;
+  padding: 10px;
+}
+.playing .chef {
+  font-size: 32px;
+}
+.playing .plate {
+  min-height: 48px;
+  padding: 4px;
+  border-width: 3px;
+}
+.playing .plate-empty {
+  font-size: 28px;
+}
+.playing .fruit-button {
+  width: 76px;
+  min-width: 76px;
+  min-height: 76px;
+  margin: 0;
+  padding: 6px;
+  font-size: 38px;
+}
+.playing .fruit-button text {
+  font-size: 22px;
+}
+.playing .lead {
+  font-size: 16px;
+  margin: 8px 0;
+}
+.playing .primary {
+  margin: 10px 0 6px;
+}
+.playing .helper-row .secondary {
+  margin: 8px 0;
+  padding: 10px 4px;
+}
+.playing .text-button {
+  margin-top: 0;
+}
+.playing .feedback {
+  margin: 10px 0;
+  padding: 12px;
+}
+.playing .train-stage {
+  min-height: 80px;
+  padding: 12px 8px;
+}
+.playing .picture-options {
+  margin: 18px 0;
+}
+.playing .reference {
+  padding: 18px 10px;
+}
+.playing .engine {
+  font-size: 36px;
+}

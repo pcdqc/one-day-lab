@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>一起长大 · 内容工作台</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <p>一起长大 / CONTENT STUDIO</p>
+        <h1>让每个问题，都有出处。</h1>
+        <p>本机草稿工作台 · 修改不会自动发布</p>
+      </div>
+      <div class="actions">
+        <label class="button"
+          >导入题库<input
+            id="import"
+            type="file"
+            accept="application/json,.json"
+            hidden /></label
+        ><button id="export">校验并导出草稿 ↓</button>
+      </div>
+    </header>
+    <div id="status" role="status" aria-live="polite">正在读取本机内容…</div>
+    <main>
+      <aside>
+        <label
+          >按年龄筛选<select id="age">
+            <option value="">全部年龄段</option>
+          </select></label
+        ><label
+          >搜索知识点<input
+            id="search"
+            placeholder="情绪、学习、轮流…" /></label
+        ><label
+          >审核备注筛选<select id="review">
+            <option value="">全部</option>
+            <option value="none">未记备注</option>
+            <option value="noted">已记备注</option>
+          </select></label
+        >
+        <p id="count"></p>
+        <nav id="list"></nav>
+      </aside>
+      <section>
+        <div id="empty">从左边选择一道题，查看依据与边界。</div>
+        <form id="editor" hidden>
+          <div class="row">
+            <h2 id="itemTitle"></h2>
+            <span class="badge">DRAFT / 未签收</span>
+          </div>
+          <p id="meta"></p>
+          <div class="grid">
+            <label>标题<input name="title" maxlength="120" required /></label
+            ><label>主题<input name="topic" maxlength="80" required /></label>
+          </div>
+          <label>主张<textarea name="claim" required></textarea></label
+          ><label>现实小动作<textarea name="action" required></textarea></label
+          ><label>适用边界<textarea name="boundary" required></textarea></label
+          ><label>问题<textarea name="question" required></textarea></label>
+          <div id="options"></div>
+          <label>来源 ID（逗号分隔）<input name="sourceIds" required /></label
+          ><label>来源定位<input name="locator" required /></label
+          ><label>证据类型 / 编辑转化<input name="evidence" required /></label>
+          <div id="sources"></div>
+          <label
+            >编辑审核备注（不等于发布签收）<textarea
+              id="note"
+              placeholder="例如：待核对年龄边界；建议修改第二个选项"
+              maxlength="1000"
+            ></textarea></label
+          ><button type="submit">保存到当前草稿</button>
+          <p>
+            修改暂存本页；导出 JSON
+            后再导入仓库。关闭页面前请先导出。正式签收须由不同真人核对完整内容摘要。
+          </p>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

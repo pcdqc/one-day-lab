@@ -1,21 +1,26 @@
 {
   "name": "one-day-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/content.mjs generate && node scripts/build.mjs",
+    "build": "node scripts/content.mjs generate && node scripts/family-content.mjs check && node scripts/build.mjs",
     "check": "npm run validate-content && npm run typecheck && npm test && npm run build",
     "pre-commit-check": "npm run check",
     "typecheck": "tsc --noEmit",
-    "validate-content": "node scripts/content.mjs check",
+    "validate-content": "node scripts/content.mjs check && node scripts/family-content.mjs check",
     "content:import": "node scripts/content.mjs import",
     "content:approve": "node scripts/content.mjs approve",
-    "release:packet": "node scripts/release.mjs packet",
-    "release:check": "npm run check && node scripts/release.mjs check",
+    "release:packet": "node scripts/family-content.mjs packet",
+    "release:check": "npm run check && node scripts/family-content.mjs release",
     "test": "node --experimental-strip-types --test tests/*.test.*",
     "stats": "node server/stats.mjs",
-    "serve:events": "node server/events.mjs"
+    "serve:events": "node server/events.mjs",
+    "build:production": "node scripts/content.mjs generate && node scripts/build.mjs --production",
+    "family:cms": "node tools/family-cms/server.mjs",
+    "family:packet": "node scripts/family-content.mjs packet",
+    "family:import": "node scripts/family-content.mjs import",
+    "family:review": "node scripts/family-review.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
