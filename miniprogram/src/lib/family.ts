@@ -34,6 +34,7 @@ export const sources = sourceData;
 const KEY = "family-play:v1";
 export interface LocalState {
   ready: boolean;
+  playReady: boolean;
   role: Role;
   age: Age;
   large: boolean;
@@ -47,6 +48,7 @@ export interface LocalState {
 export function readState(): LocalState {
   const defaults: LocalState = {
     ready: false,
+    playReady: false,
     role: "parent",
     age: "preschool",
     large: false,
@@ -65,6 +67,9 @@ export function readState(): LocalState {
     const b = raw.budget;
     return {
       ready: raw.ready === true,
+      playReady: typeof raw.playReady === "boolean"
+        ? raw.playReady
+        : raw.ready === true && raw.age === "preschool",
       role: ["parent", "grandparent", "caregiver"].includes(raw.role)
         ? raw.role
         : "parent",
