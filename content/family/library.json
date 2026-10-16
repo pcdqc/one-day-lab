@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
-  "contentVersion": 2,
+  "revision": 2,
+  "contentVersion": 3,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -367,10 +367,15 @@
       "publisher": "IES / WWC",
       "url": "https://ies.ed.gov/ncee/wwc/practiceguide/1",
       "evidence": "有证据分级的实践指南",
-      "locator": "Spacing; quizzing; explanatory questions",
+      "locator": "Recommendations 1–7；本批重点为2（pp.9–11）、3（pp.13–14）、7（pp.29–31）",
       "boundary": "课堂学习建议，不等于本应用学习效果",
       "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "access": "已核对公开建议页及指南第2、3、7项正文与相关证据说明；其他建议保留此前页面核对范围",
+      "dependsOn": [
+        "worked-algebra-1985",
+        "words-pictures-1992",
+        "self-explain-1994"
+      ]
     },
     {
       "id": "icps",
@@ -404,6 +409,50 @@
       "boundary": "不能据此证明任意商业游戏有效",
       "checkedAt": "2026-10-16",
       "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "guided-recall-2014",
+      "title": "小学生回忆需要怎样的提示",
+      "publisher": "Karpicke、Blunt、Smith、Karpicke / JARMAC (2014)",
+      "url": "https://learninglab.psych.purdue.edu/downloads/2014/2014_Karpicke_etal_JARMAC.pdf",
+      "evidence": "课堂实验原论文",
+      "locator": "Experiment 3，4.1–4.2；General discussion / Practical applications",
+      "boundary": "主要为9–11岁英文短文任务；实验3测即时回忆，不能据此保证长期成绩或本应用效果。",
+      "access": "已读摘要、实验3方法/结果及讨论；未逐项复核全部实验数据",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "worked-algebra-1985",
+      "title": "例题与独立解题的交替练习",
+      "publisher": "Sweller、Cooper / Cognition and Instruction (1985)",
+      "url": "https://onderwijs.felienne.nl/vakdidactiek/materiaal/sweller_worked_examples.pdf",
+      "evidence": "代数学习实验原论文",
+      "locator": "Experiments 2–3，期刊pp.70–76",
+      "boundary": "早期、小样本的特定代数任务；实验2后测速度未见组间差异，不是所有题型均有效。",
+      "access": "已读实验2–3方法/结果；教学网站托管原论文，未读全部实验",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "words-pictures-1992",
+      "title": "图示与说明的对应关系",
+      "publisher": "Mayer、Anderson / Journal of Educational Psychology (1992)",
+      "url": "https://www.researchgate.net/publication/232585988_The_Instructive_Animation_Helping_Students_Build_Connections_Between_Words_and_Pictures_in_Multimedia_Learning",
+      "evidence": "大学生实验原论文",
+      "locator": "Abstract；Experiments 1–2 / Method；Experiment 1 / Results",
+      "boundary": "大学生学习机械过程；不能当成6–9岁儿童或本应用的效果验证。",
+      "access": "作者上传的公开正文：已读摘要、两实验对象与方法及实验1结果，未逐项复核全篇",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "self-explain-1994",
+      "title": "自己解释如何促进理解",
+      "publisher": "Chi、de Leeuw、Chiu、LaVancher / Cognitive Science (1994)",
+      "url": "https://education.asu.edu/sites/g/files/litvpz656/files/lcl/chideleeuwchiulavancher_3.pdf",
+      "evidence": "学习实验原论文",
+      "locator": "摘要；Method；Results / Differences Between the Prompted and Unprompted Groups，期刊pp.449–453",
+      "boundary": "24名八年级学生、特定科学文本；提示组14人、对照10人，不等于全部年龄或所有学科的保证。",
+      "access": "大学研究团队公开论文：已读摘要、方法和组间结果，未逐页核对全篇",
+      "checkedAt": "2026-10-16"
     }
   ],
   "knowledge": [
@@ -1029,6 +1078,130 @@
         }
       ],
       "note": ""
+    },
+    {
+      "id": "k29",
+      "version": 1,
+      "title": "想不起来，先给路标",
+      "age": "junior",
+      "topic": "学习方法",
+      "claim": "回忆卡住时，可先用具体问题帮助找回已学内容。",
+      "action": "一起找一个关键词，再合上材料用自己的话说。",
+      "boundary": "若词义还没懂，先解释再尝试；提示不是替孩子回答，也不是加长考试。",
+      "evidence": "9–11岁课堂实验＋学习指南；家庭用法为编辑转化",
+      "supports": [
+        {
+          "sourceId": "guided-recall-2014",
+          "locator": "实验3：问题图引导回忆；4.1.1、4.1.4、4.2.3",
+          "summary": "在9–11岁短文任务中，先带材料答题再移开材料作答，有助于随后即时回忆。",
+          "boundary": "实验只支持特定任务，不能把答不出归为态度差，也不保证长时保持。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "study",
+          "locator": "Recommendation 5b（主动提取）；6b（纠正反馈）",
+          "summary": "指南支持提取已学内容并提供核对机会。",
+          "boundary": "这不是对本题家庭提示句的直接测试；具体儿童适配以原论文为补充。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "本批已核对下列公开资料范围；家庭情境和选项为原创编辑转化，仍待独立真人审核。"
+    },
+    {
+      "id": "k30",
+      "version": 1,
+      "title": "看一个，再自己做一个",
+      "age": "teen",
+      "topic": "学习方法",
+      "claim": "初学新解法时，把完整例题和同类独立练习交替安排。",
+      "action": "先弄清例题每一步，再自己试一道；熟练后逐渐减少提示。",
+      "boundary": "前提是已学基础概念；例题不等于照抄作业，熟练后不必一直看完整过程。",
+      "evidence": "学习指南第2项：中等证据；相关原始代数实验",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Recommendation 2，pp.9–11；脚注21、28–29",
+          "summary": "指南建议例题与练习交替，并随熟练程度减少示范。",
+          "boundary": "指南引用下列早期研究；两份材料有依赖，不算两次独立重复实验。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "worked-algebra-1985",
+          "locator": "Experiments 2–3，期刊pp.70–76",
+          "summary": "九年级代数任务比较了例题交替练习与独立解题。",
+          "boundary": "实验2后测解题速度无显著差异；家庭安排仍需观察孩子实际困难。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "本批已核对下列公开资料范围；家庭情境和选项为原创编辑转化，仍待独立真人审核。"
+    },
+    {
+      "id": "k31",
+      "version": 1,
+      "title": "说明和图，对上位置",
+      "age": "primary",
+      "topic": "学习方法",
+      "claim": "用图解释时，把简短说明放到对应部分，帮助孩子知道看哪里。",
+      "action": "指着图的一处讲一件事，再请孩子指给你看。",
+      "boundary": "图要与正在学的内容有关；允许口述、指认，不以画得漂亮评判理解。",
+      "evidence": "学习指南第3项：中等证据；大学生图文实验仅作机制参考",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Recommendation 3，pp.13–14；脚注32–37",
+          "summary": "指南强调相关图示与对应说明相结合。",
+          "boundary": "不是图越多越好；指南部分证据来自大学生，不直接证明这款家庭活动有效。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "words-pictures-1992",
+          "locator": "Abstract；Experiments 1–2 / Method",
+          "summary": "机械过程实验提示同时对应的讲解与图像可能有助于理解。",
+          "boundary": "对象为大学生；此研究也被IES指南引用，不是新的儿童独立复现。",
+          "relationship": "limits"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "本批已核对下列公开资料范围；家庭情境和选项为原创编辑转化，仍待独立真人审核。"
+    },
+    {
+      "id": "k32",
+      "version": 1,
+      "title": "说出理由，再一起核对",
+      "age": "teen",
+      "topic": "学习方法",
+      "claim": "已有基本知识后，可通过解释原因和关系检查理解。",
+      "action": "问一个“为什么”，留时间听，再对照材料补证据。",
+      "boundary": "先补不懂的基础词；成人也可说不知道，不能把猜想直接当科学事实。",
+      "evidence": "学习指南第7项：强证据；八年级自我解释原研究",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Recommendation 7，pp.29–31；证据说明脚注126",
+          "summary": "指南支持在已有基础后提出解释性问题，并给予反馈。",
+          "boundary": "强证据等级属于指南建议，不能转移为本应用的效果承诺。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "self-explain-1994",
+          "locator": "摘要；期刊pp.449–453 / Method、组间结果",
+          "summary": "特定科学文本任务中，提示学生自我解释的组表现出更大的理解增益。",
+          "boundary": "样本较小；研究已被指南引用，不重复计算为独立验证。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "本批已核对下列公开资料范围；家庭情境和选项为原创编辑转化，仍待独立真人审核。"
     }
   ],
   "scenarios": [
@@ -1563,6 +1736,166 @@
       ],
       "readiness": "migrated",
       "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-guided-blank",
+      "version": 1,
+      "title": "整段想不起来",
+      "age": "junior",
+      "topic": "学习方法",
+      "trigger": "读完一段校园植物介绍后，孩子说“刚读过，可我讲不出来”。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "能够读懂短文，但面对空白复述没有起点。",
+      "goal": "让孩子找回一个关键关系，再核对。",
+      "constraints": "不要求背出原句；可暂停。",
+      "knowledgeIds": [
+        "k29"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-guided-words",
+      "version": 1,
+      "title": "原来是这个词没懂",
+      "age": "junior",
+      "topic": "学习方法",
+      "trigger": "孩子复述自然课短文时反复说“不知道”，你发现其中一个关键词他不懂。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "困难来自词义理解，不能只当记忆差。",
+      "goal": "先解决词义，再做一次短回忆。",
+      "constraints": "成人不编造词义，不理解时一起查教材。",
+      "knowledgeIds": [
+        "k29"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-example-start",
+      "version": 1,
+      "title": "视频看懂，动笔卡住",
+      "age": "teen",
+      "topic": "学习方法",
+      "trigger": "孩子刚学一种方程解法，能跟着视频点头，关掉后第一步不会写。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "观看时熟悉步骤，独立开始仍困难。",
+      "goal": "把看例题与独立尝试衔接起来。",
+      "constraints": "使用同一已学概念，允许回看具体卡点。",
+      "knowledgeIds": [
+        "k30"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-example-fade",
+      "version": 1,
+      "title": "已经会了，还要逐步讲吗",
+      "age": "teen",
+      "topic": "学习方法",
+      "trigger": "孩子已连续独立完成同类题并解释了步骤，大人仍准备每题先完整演示。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "支持没有随着能力变化而调整。",
+      "goal": "让孩子承担更多解题步骤。",
+      "constraints": "出现新卡点再补提示；不以速度作为唯一标准。",
+      "knowledgeIds": [
+        "k30"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-diagram-labels",
+      "version": 1,
+      "title": "图在这页，说明在那页",
+      "age": "primary",
+      "topic": "学习方法",
+      "trigger": "祖辈陪孩子看自行车结构图，说明在另一页，孩子来回翻却对不上部件。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "说明与图示分离，难以建立对应。",
+      "goal": "让一段说明对应到图中的一处。",
+      "constraints": "只看静态图，不拆车或进行维修。",
+      "knowledgeIds": [
+        "k31"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-diagram-relevant",
+      "version": 1,
+      "title": "海报很热闹，却讲不清",
+      "age": "primary",
+      "topic": "学习方法",
+      "trigger": "孩子做植物观察海报时加了许多贴纸，却无法指着图说明植物哪里发生了变化。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "装饰抢走注意，关键变化没有标出。",
+      "goal": "让海报清楚表达观察到的一个变化。",
+      "constraints": "保留创作选择，不把美术质量当科学能力。",
+      "knowledgeIds": [
+        "k31"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-explain-reason",
+      "version": 1,
+      "title": "会背结论，理由说不清",
+      "age": "teen",
+      "topic": "学习方法",
+      "trigger": "孩子记住了课本结论，却说不出它与前面的观察有什么关系。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "记住结论但没有表达证据和理由。",
+      "goal": "建立观察、理由与结论的联系。",
+      "constraints": "先确认已懂基本概念，允许查资料。",
+      "knowledgeIds": [
+        "k32"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-explain-uncertain",
+      "version": 1,
+      "title": "解释听起来合理，但没把握",
+      "age": "teen",
+      "topic": "学习方法",
+      "trigger": "孩子对科学现象给出一个顺口的解释，大人也不确定，教材就在旁边。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "可能把合理猜想当作已证实事实。",
+      "goal": "保留孩子思路，同时核查关键依据。",
+      "constraints": "不在不确定时给科学结论背书，不涉及危险实验。",
+      "knowledgeIds": [
+        "k32"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
     }
   ],
   "questions": [
@@ -2433,6 +2766,254 @@
       "boundary": "这是学习建议，不替代专业诊断或治疗。",
       "readiness": "migrated",
       "note": ""
+    },
+    {
+      "id": "q-guided-blank",
+      "runtimeId": "q-guided-blank",
+      "version": 1,
+      "title": "整段想不起来",
+      "age": "junior",
+      "knowledgeId": "k29",
+      "scenarioId": "scene-guided-blank",
+      "prompt": "孩子读懂了植物短文，却不知从哪里复述。你先怎么帮？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先给一个具体问题，再让他自己回想",
+          "feedback": "例如先问“它住在哪里？”提示缩小了回忆范围，仍由孩子尝试回答。"
+        },
+        {
+          "id": "b",
+          "text": "把整段答案讲完，让他马上跟读",
+          "feedback": "跟读可帮助熟悉材料，但这一步没有观察到他独立找回了什么。"
+        },
+        {
+          "id": "c",
+          "text": "撤走所有提示，坚持整段默写",
+          "feedback": "空白任务太难时继续加压，未必增加成功回忆的机会。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "若词义还没懂，先解释再尝试；提示不是替孩子回答，也不是加长考试。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-guided-words",
+      "runtimeId": "q-guided-words",
+      "version": 1,
+      "title": "原来是这个词没懂",
+      "age": "junior",
+      "knowledgeId": "k29",
+      "scenarioId": "scene-guided-words",
+      "prompt": "孩子连短文里的关键词都不懂，此时还要继续闭卷回忆吗？",
+      "options": [
+        {
+          "id": "a",
+          "text": "继续追问，直到他说出标准句",
+          "feedback": "缺少词义基础时，反复提问不能代替理解。"
+        },
+        {
+          "id": "b",
+          "text": "先解释关键词，再让他试说一句",
+          "feedback": "先补理解，再给一个可完成的回忆机会；不需要一次复述全文。"
+        },
+        {
+          "id": "c",
+          "text": "改成提示每句话的前半句，让他接完",
+          "feedback": "提示可能有帮助，但如果词义仍不懂，接句也不能解决这个障碍。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "若词义还没懂，先解释再尝试；提示不是替孩子回答，也不是加长考试。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-example-start",
+      "runtimeId": "q-example-start",
+      "version": 1,
+      "title": "视频看懂，动笔卡住",
+      "age": "teen",
+      "knowledgeId": "k30",
+      "scenarioId": "scene-example-start",
+      "prompt": "刚学方程，视频看懂了却不会起步。哪种安排更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "连续看完五个例题，再统一做题",
+          "feedback": "可能越看越熟悉，但中间没有检验哪个步骤需要自己尝试。"
+        },
+        {
+          "id": "b",
+          "text": "先做完一整页，再集中看解析",
+          "feedback": "初学时每题都卡住，可能需要更及时、具体的示范。"
+        },
+        {
+          "id": "c",
+          "text": "看懂一个例题，紧接着独立试一道",
+          "feedback": "短距离交替能暴露具体卡点；卡住可回看相应步骤。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "前提是已学基础概念；例题不等于照抄作业，熟练后不必一直看完整过程。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-example-fade",
+      "runtimeId": "q-example-fade",
+      "version": 1,
+      "title": "已经会了，还要逐步讲吗",
+      "age": "teen",
+      "knowledgeId": "k30",
+      "scenarioId": "scene-example-fade",
+      "prompt": "孩子已经能独立做并解释同类题，下一次练习怎样调整？",
+      "options": [
+        {
+          "id": "a",
+          "text": "逐渐减少示范，先让他自己完成",
+          "feedback": "支持可以随熟练程度减少，遇到新困难再提供针对性的帮助。"
+        },
+        {
+          "id": "b",
+          "text": "仍然每题先示范全部步骤",
+          "feedback": "过多重复示范可能挤占独立尝试；支持不必一成不变。"
+        },
+        {
+          "id": "c",
+          "text": "立刻换成从没学过的高难题",
+          "feedback": "撤掉熟悉任务的提示，不等于突然跳过必要基础。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "前提是已学基础概念；例题不等于照抄作业，熟练后不必一直看完整过程。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-diagram-labels",
+      "runtimeId": "q-diagram-labels",
+      "version": 1,
+      "title": "图在这页，说明在那页",
+      "age": "primary",
+      "knowledgeId": "k31",
+      "scenarioId": "scene-diagram-labels",
+      "prompt": "看自行车结构图时，孩子总找不到说明对应哪一处。先怎么改？",
+      "options": [
+        {
+          "id": "a",
+          "text": "把全部说明读完，再一次看整张图",
+          "feedback": "一口气记住全部说明，再找对应位置，可能增加负担。"
+        },
+        {
+          "id": "b",
+          "text": "指着对应部件，配一句简短说明",
+          "feedback": "把说明和位置配在一起，再请孩子指认，能检查是否对上。"
+        },
+        {
+          "id": "c",
+          "text": "再加几张漂亮的自行车照片",
+          "feedback": "照片有趣，但不一定解决说明与部件对不上的问题。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "图要与正在学的内容有关；允许口述、指认，不以画得漂亮评判理解。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-diagram-relevant",
+      "runtimeId": "q-diagram-relevant",
+      "version": 1,
+      "title": "海报很热闹，却讲不清",
+      "age": "primary",
+      "knowledgeId": "k31",
+      "scenarioId": "scene-diagram-relevant",
+      "prompt": "想让植物观察海报更容易讲清变化，优先补什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "更多装饰，让版面更吸引人",
+          "feedback": "装饰可以保留，但它不能替代对变化的标记和说明。"
+        },
+        {
+          "id": "b",
+          "text": "把观察记录完整抄在背面",
+          "feedback": "记录有用，不过讲解时仍可能难以把文字和图中变化对上。"
+        },
+        {
+          "id": "c",
+          "text": "在变化的位置旁标一小句说明",
+          "feedback": "让图与说明指向同一件事；不必把所有装饰去掉。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "图要与正在学的内容有关；允许口述、指认，不以画得漂亮评判理解。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-explain-reason",
+      "runtimeId": "q-explain-reason",
+      "version": 1,
+      "title": "会背结论，理由说不清",
+      "age": "teen",
+      "knowledgeId": "k32",
+      "scenarioId": "scene-explain-reason",
+      "prompt": "孩子能背结论，却讲不清理由。哪句追问更有帮助？",
+      "options": [
+        {
+          "id": "a",
+          "text": "“哪条观察支持它？中间怎么联系？”",
+          "feedback": "让解释回到证据与关系；听完后再一起对照材料核查。"
+        },
+        {
+          "id": "b",
+          "text": "“把标准答案再读三遍好吗？”",
+          "feedback": "再读能熟悉文字，但未直接检查理由是否连得起来。"
+        },
+        {
+          "id": "c",
+          "text": "“你确定这句话一字不差吗？”",
+          "feedback": "字句准确和理解理由不是同一件事。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "先补不懂的基础词；成人也可说不知道，不能把猜想直接当科学事实。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-explain-uncertain",
+      "runtimeId": "q-explain-uncertain",
+      "version": 1,
+      "title": "解释听起来合理，但没把握",
+      "age": "teen",
+      "knowledgeId": "k32",
+      "scenarioId": "scene-explain-uncertain",
+      "prompt": "孩子的解释听起来合理，你也没把握。接下来怎么做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先肯定为正确，避免打击积极性",
+          "feedback": "可以肯定愿意思考，但不必把未经核对的内容判成正确。"
+        },
+        {
+          "id": "b",
+          "text": "记下猜想，一起找材料核对关键一步",
+          "feedback": "把“我想到的”和“资料支持的”分开，发现差异再修正。"
+        },
+        {
+          "id": "c",
+          "text": "直接给标准句，让他不要再解释",
+          "feedback": "标准材料有用，但还可以借此看见他推理中哪一步需要调整。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "先补不懂的基础词；成人也可说不知道，不能把猜想直接当科学事实。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
     }
   ],
   "stories": [

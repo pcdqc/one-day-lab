@@ -454,3 +454,32 @@ test('扩库后收藏不再截断到28条，旧收藏、去重和无效ID过滤�
   assert.equal(mine.data.favorites,ids.length);
   assert.deepEqual(Array.from(mine.data.state.favorites),ids);
 });
+
+test("工具箱能练指定情境，错选/依据往返保留题目，返回保留全龄收藏筛选", async () => {
+  const {page, storage, event, navigation, render, viewport} = harness();
+  const home=await page('home'); home.onLoad(); home.adult();
+  const state=storage.get('family-play:v1');
+  state.age='preschool'; state.favorites=['q-guided-blank','q-example-start'];
+  storage.set('family-play:v1',state);
+  const adult=await page('adult'); adult.onLoad({favorites:'1'}); adult.onShow();
+  assert.equal(adult.data.toolUnits.length,2);
+  adult.practiceUnit(event({id:'unknown'})); assert.equal(adult.data.view,'tools');
+  adult.practiceUnit(event({id:'q-guided-blank'})); render();
+  assert.equal(adult.data.quiz.length,1); assert.equal(adult.data.question.id,'q-guided-blank');
+  assert.equal(adult.data.age,'preschool','跨年龄收藏练习不暗改用户偏好');
+  adult.answer(event({id:'b'})); render();
+  assert.equal(adult.data.correct,false); assert.equal(adult.data.attempted,true);
+  adult.nextQuestion(); assert.equal(adult.data.qi,0);
+  adult.evidence(event({unit:'q-guided-blank'})); assert.match(navigation.at(-1),/unit=q-guided-blank/);
+  adult.onShow(); assert.equal(adult.data.picked,'b'); assert.equal(adult.data.question.id,'q-guided-blank');
+  adult.answer(event({id:'a'})); adult.nextQuestion(); render();
+  assert.equal(adult.data.view,'quiz-end'); assert.equal(adult.data.firstRight,0);
+  adult.back(); render(); assert.equal(adult.data.view,'tools'); assert.equal(adult.data.onlyFavorites,true);
+  assert.equal(adult.data.allFavoriteAges,true); assert.equal(adult.data.toolUnits.length,2);
+  adult.practiceUnit(event({id:'q-example-start'})); adult.back(); render();
+  assert.equal(adult.data.view,'tools','未答题也能退出');
+  adult.home(); adult.quiz(); render();
+  assert.equal(adult.data.quizOrigin,'home'); assert.equal(adult.data.quiz.length,4);
+  assert.ok(adult.data.quiz.every(q=>q.age==='preschool'));
+  adult.back(); assert.equal(adult.data.view,'home'); assert.equal(viewport.top,0);
+});
