@@ -25,6 +25,7 @@ test("all age groups, answers and source references validate; malformed CMS data
     (c) => (c.units[1].id = c.units[0].id),
     (c) => (c.stories[0].rounds[0].options = null),
     (c) => (c.coop[0].answer = 9),
+    (c) => (c.coop[0].id = "renamed"),
     (c) => (c.status = "approved"),
   ]) {
     const c = structuredClone(catalog);

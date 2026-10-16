@@ -215,13 +215,16 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   }
   const team = await page("team");
   team.onShow();
-  for (let i = 0; i < 6; i++) {
-    assert.equal(team.data.started, false);
-    team.start();
-    team.choose(event({ index: team.data.task.answer }));
-    team.next();
+  for (const mission of team.data.missions) {
+    team.select(event({ id: mission.id }));
+    for (let i = 0; i < 2; i++) {
+      assert.equal(team.data.view, "handoff");
+      team.start();
+      team.choose(event({ index: team.data.task.answer }));
+      team.next();
+    }
+    assert.equal(team.data.view, "done");
   }
-  assert.equal(team.data.done, true);
   team.onHide();
   const s = storage.get("family-play:v1");
   s.budget = { used: 600000, active: null, restUntil: Date.now() + 600000 };
@@ -570,4 +573,66 @@ test("共读主题选择保持当前值且确认原年龄不会跳回婴儿组",
   assert.equal(adult.data.topics[adult.data.topicIndex],"亲子共读");
   adult.filterFavorites(); assert.equal(adult.data.topicIndex,0);
   adult.changeAge({detail:{value:3}}); assert.equal(adult.data.ageIndex,3);
+});
+
+test("合作活动可直接选择，错误后换活动清空状态，双步骤角色及去重记录正确", async () => {
+  const {page,event,storage,viewport,render}=harness();
+  const home=await page("home"); home.onLoad(); home.kids(); home.confirmPlay();
+  const team=await page("team"); team.onShow();
+  assert.equal(team.data.view,"menu");
+  team.start(); team.next(); team.select(event({id:"missing"}));
+  assert.equal(team.data.view,"menu");
+  for(const [id,ids,roles] of [["find",["c5","c6"],["一起","一起"]],["motion",["c3","c4"],["孩子","大人"]],["snack",["c1","c2"],["孩子","大人"]],["snack",["c1","c2"],["孩子","大人"]]]) {
+    viewport.top=300; team.select(event({id})); render();
+    assert.equal(viewport.top,0);
+    for(let step=0;step<2;step++) {
+      assert.equal(team.data.view,"handoff");
+      assert.equal(team.data.task.id,ids[step]); assert.equal(team.data.task.turn,roles[step]);
+      assert.equal(team.data.correct,false); assert.equal(team.data.feedback,"");
+      team.choose(event({index:team.data.task.answer})); team.next();
+      assert.equal(team.data.view,"handoff","交接页不能代答或跳步");
+      team.start();
+      team.choose(event({index:-1})); team.choose(event({index:999}));
+      assert.equal(team.data.correct,false);
+      if(team.data.task.id==="c1") assert.deepEqual(Array.from(team.data.options,o=>o.picture),["🍎🍎","🍎🍎🍎","🍎🍎🍎🍎"]);
+      team.choose(event({index:team.data.task.answer}));
+      assert.equal(team.data.correct,true);
+      team.next(); team.next();
+    }
+    assert.equal(team.data.view,"done");
+    assert.equal(storage.get("family-play:v1").budget.active,null);
+  }
+  assert.equal(storage.get("family-play:v1").stickers.filter(s=>s==="team").length,1);
+  team.select(event({id:"snack"})); team.start(); team.choose(event({index:0}));
+  assert.equal(team.data.correct,false); assert.ok(team.data.feedback);
+  team.menu(); assert.equal(storage.get("family-play:v1").budget.active,null);
+  team.select(event({id:"motion"}));
+  assert.equal(team.data.task.id,"c3"); assert.equal(team.data.feedback,"");
+  assert.equal(team.data.index,0); team.onUnload();
+});
+
+test("合作交接与反馈计时，换活动及边界点击不能绕过休息，后台暂停", async () => {
+  for(const action of ["start","choose","next","select","menu"]) {
+    const {page,event,storage,timers,render,viewport}=harness();
+    const home=await page("home"); home.onLoad(); home.kids(); home.confirmPlay();
+    const team=await page("team"); team.onShow(); team.select(event({id:"snack"}));
+    assert.notEqual(storage.get("family-play:v1").budget.active,null);
+    if(action!=="start") { team.start(); team.choose(event({index:1})); }
+    assert.notEqual(storage.get("family-play:v1").budget.active,null,"正确反馈仍计时");
+    const s=storage.get("family-play:v1"); s.limit=5; s.budget={used:299999,active:Date.now()-2000,restUntil:0}; storage.set("family-play:v1",s);
+    viewport.top=300;
+    team[action](event({id:"find",index:1})); render();
+    assert.equal(team.data.rest,true,action); assert.equal(viewport.top,0);
+    team.select(event({id:"motion"})); team.start(); team.next();
+    assert.equal(team.data.rest,true); assert.equal(storage.get("family-play:v1").stickers.length,0);
+    team.onHide(); assert.equal(timers.size,0); assert.equal(storage.get("family-play:v1").budget.active,null);
+    team.onShow(); assert.equal(team.data.rest,true);
+    const rested=storage.get("family-play:v1"); rested.budget={used:0,active:null,restUntil:Date.now()-1}; storage.set("family-play:v1",rested);
+    team.clock(); assert.equal(team.data.rest,false); assert.equal(team.data.view,"menu");
+    team.select(event({id:"find"})); team.onHide();
+    assert.equal(storage.get("family-play:v1").budget.active,null);
+    team.onShow(); assert.notEqual(storage.get("family-play:v1").budget.active,null);
+    team.home(); assert.equal(storage.get("family-play:v1").budget.active,null);
+    team.onUnload(); assert.equal(timers.size,0);
+  }
 });

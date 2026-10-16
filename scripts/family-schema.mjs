@@ -194,5 +194,7 @@ export function validateFamily(data, sources) {
       "合作答案无效",
     );
   }
+  for (const id of ["c1", "c2", "c3", "c4", "c5", "c6"])
+    fail(coids.has(id), `合作活动缺少固定任务 ${id}`);
   return errors;
 }
