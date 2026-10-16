@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 16,
-  "contentVersion": 11,
+  "revision": 17,
+  "contentVersion": 12,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -1791,14 +1791,14 @@
     },
     {
       "id": "teen",
-      "title": "青少年养育支持",
-      "publisher": "UNICEF",
-      "url": "https://www.unicef.org/documents/parenting-adolescents-programming-guidance",
-      "evidence": "项目指导综述",
-      "locator": "Respectful communication and autonomy",
-      "boundary": "成年关系只作编辑转化，不声称儿童干预直接适用",
+      "title": "青少年养育：尊重沟通与明确期待",
+      "publisher": "UNICEF（2021）",
+      "url": "https://www.unicef.org/media/97831/file/Parenting%20of%20Adolescents.pdf",
+      "evidence": "项目实施指导；不是单句话术效果试验",
+      "locator": "Programming Guidance for Parenting of Adolescents，p.26及pp.27–28正面管教段落",
+      "boundary": "按青少年发展与家庭情境调整。仅采用倾听、参与及解释期待原则，不照搬惩罚示例或疾病项目结果；成年关系只作编辑参考，不是效果验证。",
       "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "access": "实际读取版权/署名页、p.26尊重沟通及pp.27–28正面管教建议；未读全报告或逐篇核验其基础研究。"
     },
     {
       "id": "study",
@@ -1957,6 +1957,31 @@
       "locator": "Appendix F，pp.1、4、7、9、11、13，重点K–2与3–5年级栏",
       "access": "实际读取官方PDF所列页段与对应年级栏；没有读取全部33页或据此声称核验中国课程要求。",
       "boundary": "用于核对科学活动目标和实践方法，不是第二次独立实验；与NRC科学教育框架有共同背景。美国年级目标不直接等于本应用年龄达标要求，家庭转化需观察适用性。",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "autonomy-review-2008",
+      "title": "自主支持、参与和结构的区别",
+      "publisher": "Joussemet、Landry、Koestner（2008），Canadian Psychology",
+      "url": "https://selfdeterminationtheory.org/SDT/documents/2008_JoussemetLandryKoestner_CanPsych.pdf",
+      "evidence": "自我决定理论视角的研究综述",
+      "locator": "A Self-Determination Theory Perspective on Parenting，pp.194–197、p.198研究方向与结论",
+      "access": "实际读取上述页段；未逐篇核验所引研究，仅另核对Soenens等2007原文的指定页段。",
+      "boundary": "跨年龄、任务和研究设计的综述。自主支持不等于放任或要求独立；不能把相关性或课程效果说成家庭题目效果。未读候选书目中的同主题专著。",
+      "checkedAt": "2026-10-16",
+      "dependsOn": [
+        "autonomy-study-2007"
+      ]
+    },
+    {
+      "id": "autonomy-study-2007",
+      "title": "青少年感受到的自主与独立要求",
+      "publisher": "Soenens等（2007），Developmental Psychology",
+      "url": "https://selfdeterminationtheory.org/SDT/documents/2007_SoenensVansteenkisteLens_DP.pdf",
+      "evidence": "三项横断面自述研究；不证明因果",
+      "locator": "Conceptualizing Parental Autonomy Support，p.633、pp.641–644（研究3及讨论/限制）",
+      "access": "实际读取摘要、研究3方法/结果、讨论和限制页段；研究3为比利时153名14–16岁学生、女生70%。未逐项复算统计或阅读全部14页。",
+      "boundary": "样本与测量有限，存在共同方法与反向关系可能；不能直接外推中国12–18岁家庭或宣称临床/教育效果。2008综述引用此文，不算两份独立验证。",
       "checkedAt": "2026-10-16"
     }
   ],
@@ -2410,47 +2435,72 @@
     },
     {
       "id": "k21",
-      "version": 1,
-      "title": "先问需要哪种帮助",
+      "version": 2,
+      "title": "先听，再确认需要",
       "age": "teen",
       "topic": "沟通",
-      "claim": "倾听前先问对方想被听见，还是想一起想办法。",
-      "action": "先问需求，允许稍后再聊。",
-      "boundary": "涉及迫切安全问题时需及时寻求适当帮助。",
-      "evidence": "项目指导综述",
-      "verification": "needs-review",
+      "claim": "愿意听孩子说，并确认他此刻是否想一起想办法，是尊重沟通的一种做法。",
+      "action": "先听一段，再问想继续说还是一起想办法；暂时不想聊时，可以商量晚些再谈。",
+      "boundary": "适用于没有紧迫危险的日常协商；按能力、责任和家庭条件调整，不保证一次沟通奏效。“先听还是想办法”是编辑示例，不是倾听前必须完成的流程；迫切安全问题及时处理。",
+      "evidence": "项目指导 + 理论综述的编辑转化",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "teen",
-          "locator": "Respectful communication and autonomy",
-          "relationship": "supports",
-          "summary": "倾听前先问对方想被听见，还是想一起想办法。",
-          "boundary": "涉及迫切安全问题时需及时寻求适当帮助。"
+          "locator": "p.26：给时间、注意、积极倾听，尊重准备程度",
+          "summary": "孩子准备好时，成人保持愿意听和回应。",
+          "boundary": "项目指导原则；题目和家庭操作是原创编辑转化，未验证单题效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "autonomy-review-2008",
+          "locator": "p.195：理解感受与观点",
+          "summary": "提供支持时考虑孩子的视角。",
+          "boundary": "理论综述，不是本应用实验；具体话术为编辑示范，不逐字引用作者。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16"
     },
     {
       "id": "k22",
-      "version": 1,
-      "title": "空间与支持并存",
+      "version": 2,
+      "title": "自主也可以求助",
       "age": "teen",
       "topic": "自主",
-      "claim": "尊重自主，同时保持可求助的联系。",
-      "action": "共同约定底线和需要帮忙时的方式。",
-      "boundary": "自主程度结合具体责任与能力，不能一刀切。",
-      "evidence": "项目指导综述",
-      "verification": "needs-review",
+      "claim": "支持孩子作有意愿的决定，与要求他凡事独自完成，是不同的事。",
+      "action": "让孩子提出安排，约定必要责任和可求助方式；需要支持时一起看卡在哪里。",
+      "boundary": "适用于没有紧迫危险的日常协商；按能力、责任和家庭条件调整，不保证一次沟通奏效。自主不是放弃照护；研究并未验证本题安排能改善学习或心理状况。",
+      "evidence": "理论综述 + 被综述引用的原研究；非独立复现",
+      "verification": "source-checked",
       "supports": [
         {
+          "sourceId": "autonomy-review-2008",
+          "locator": "p.195：自主支持不等于放任、忽视或独立要求",
+          "summary": "可同时有成人参与与合适的结构。",
+          "boundary": "理论综述，不是本应用实验；具体话术为编辑示范，不逐字引用作者。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "autonomy-study-2007",
+          "locator": "pp.641–644：研究3与限制",
+          "summary": "自愿认同与独立要求在青少年感受中可以区分。",
+          "boundary": "比利时14–16岁自述横断面样本；只支持概念区分，不能证明本题做法有效。",
+          "relationship": "supports"
+        },
+        {
           "sourceId": "teen",
-          "locator": "Respectful communication and autonomy",
-          "relationship": "supports",
-          "summary": "尊重自主，同时保持可求助的联系。",
-          "boundary": "自主程度结合具体责任与能力，不能一刀切。"
+          "locator": "pp.27–28：明确期待并邀请青少年参与",
+          "summary": "在成长中调整责任及家庭约定。",
+          "boundary": "项目指导原则；题目和家庭操作是原创编辑转化，未验证单题效果。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16"
     },
     {
       "id": "k23",
@@ -2476,25 +2526,34 @@
     },
     {
       "id": "k24",
-      "version": 1,
-      "title": "分歧不等于不尊重",
+      "version": 2,
+      "title": "不同意，也能认真听",
       "age": "teen",
       "topic": "关系",
-      "claim": "可以认真讨论观点，也保留不同意见。",
-      "action": "复述对方的担心，确认是否理解正确。",
-      "boundary": "一般沟通建议，不能代替家庭危机支持。",
-      "evidence": "项目指导综述",
-      "verification": "needs-review",
+      "claim": "认真了解孩子的观点，并不要求成人赞同每个决定。",
+      "action": "复述自己听到的想法，允许纠正，再说明自己的顾虑和可商量之处。",
+      "boundary": "适用于没有紧迫危险的日常协商；按能力、责任和家庭条件调整，不保证一次沟通奏效。复述是编辑示范，不要求孩子先平静或完整表达才得到帮助；不是家庭危机处理方案。",
+      "evidence": "项目指导 + 理论综述的编辑转化",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "teen",
-          "locator": "Respectful communication and autonomy",
-          "relationship": "supports",
-          "summary": "可以认真讨论观点，也保留不同意见。",
-          "boundary": "一般沟通建议，不能代替家庭危机支持。"
+          "locator": "p.26：冲突时也关注表达，给观点被考虑的机会",
+          "summary": "分歧时仍可以让双方把意思说清。",
+          "boundary": "项目指导原则；题目和家庭操作是原创编辑转化，未验证单题效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "autonomy-review-2008",
+          "locator": "p.195：承认观点，同时保留合适结构",
+          "summary": "理解感受与设置行为期待可以并存。",
+          "boundary": "理论综述，不是本应用实验；具体话术为编辑示范，不逐字引用作者。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16"
     },
     {
       "id": "k25",
@@ -3365,6 +3424,99 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-16",
       "note": "纸桥、积木和记录例子均为原创模拟；不复制资料的实验、试题、图像或台词。使用大件轻质材料、成人照看；安全边界是编辑要求。"
+    },
+    {
+      "id": "k54",
+      "version": 1,
+      "age": "teen",
+      "title": "给出真能接受的选择",
+      "topic": "自主协商",
+      "claim": "提供选择时，应让孩子的偏好有被认真考虑的空间。",
+      "action": "先说明确实不能改的条件，再给成人愿意接受的选项；也可听孩子提出符合条件的办法。",
+      "boundary": "适用于没有紧迫危险的日常协商；按能力、责任和家庭条件调整，不保证一次沟通奏效。“真能接受”是对选择原则的编辑操作化；不能借选项掩饰已经决定的结果，也不等于所有事都可选。",
+      "evidence": "理论综述 + 项目指导；非单项效果验证",
+      "supports": [
+        {
+          "sourceId": "autonomy-review-2008",
+          "locator": "p.195：提供选择、鼓励主动性",
+          "summary": "自主支持包括给选择与主动参与的空间。",
+          "boundary": "理论综述，不是本应用实验；具体话术为编辑示范，不逐字引用作者。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "teen",
+          "locator": "p.26及p.27：意见参与与行为期待",
+          "summary": "在需要作决定时听取青少年的意见。",
+          "boundary": "项目指导原则；题目和家庭操作是原创编辑转化，未验证单题效果。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "k55",
+      "version": 1,
+      "age": "teen",
+      "title": "把约定的理由说清",
+      "topic": "自主协商",
+      "claim": "提出行为期待时，可以解释它要照顾的需要，并听取孩子对执行方式的意见。",
+      "action": "说清具体行为和理由，再一起讨论可行做法；不把“说过理由”当作孩子必须立刻赞同的证明。",
+      "boundary": "适用于没有紧迫危险的日常协商；按能力、责任和家庭条件调整，不保证一次沟通奏效。理由应真实、具体；本题时间和安排是虚构家庭条件，不是统一年龄标准。",
+      "evidence": "理论综述 + 项目指导；非单项效果验证",
+      "supports": [
+        {
+          "sourceId": "teen",
+          "locator": "p.27：解释期待为何重要，邀请参与",
+          "summary": "不只宣布期待，也说明原因并听取意见。",
+          "boundary": "项目指导原则；题目和家庭操作是原创编辑转化，未验证单题效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "autonomy-review-2008",
+          "locator": "p.195：对行为要求给出解释与理由",
+          "summary": "说明理由是自主支持的一个组成部分。",
+          "boundary": "理论综述，不是本应用实验；具体话术为编辑示范，不逐字引用作者。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "k56",
+      "version": 1,
+      "age": "teen",
+      "title": "谈行为，不拿关系施压",
+      "topic": "自主协商",
+      "claim": "说清行为期待，与用内疚或撤回关爱促使孩子服从，需要区分。",
+      "action": "把讨论放回具体事情和补救办法；不要把是否听话变成是否值得关爱的条件。",
+      "boundary": "适用于没有紧迫危险的日常协商；按能力、责任和家庭条件调整，不保证一次沟通奏效。不凭一次话语诊断家庭；大人需要暂停时可说明会回来继续，不把暂停用作冷落惩罚。",
+      "evidence": "理论综述中的概念区分 + 项目指导",
+      "supports": [
+        {
+          "sourceId": "autonomy-review-2008",
+          "locator": "p.195：心理控制与行为结构的区别",
+          "summary": "综述把内疚施压、撤回关爱与明确行为期待区分。",
+          "boundary": "理论综述，不是本应用实验；具体话术为编辑示范，不逐字引用作者。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "teen",
+          "locator": "pp.26–28：尊重、非暴力沟通及具体期待",
+          "summary": "仍可讨论责任和行为，不放弃照护。",
+          "boundary": "项目指导原则；题目和家庭操作是原创编辑转化，未验证单题效果。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     }
   ],
   "scenarios": [
@@ -3750,41 +3902,43 @@
     },
     {
       "id": "scene-k21",
-      "version": 1,
-      "title": "先问需要哪种帮助",
+      "version": 2,
+      "title": "先听到哪一步",
       "age": "teen",
       "topic": "沟通",
-      "trigger": "孩子说今天很烦，怎样开头？",
+      "trigger": "孩子已主动表达，成人容易用固定提问打断。",
       "roles": [
-        "caregiver"
+        "caregiver",
+        "child"
       ],
-      "difficulty": "孩子说今天很烦，怎样开头？",
-      "goal": "先问需求，允许稍后再聊。",
-      "constraints": "涉及迫切安全问题时需及时寻求适当帮助。",
+      "difficulty": "先倾听再确认支持方式。",
+      "goal": "先倾听再确认支持方式。",
+      "constraints": "无紧迫危险；不要求完整陈述才提供必要帮助。",
       "knowledgeIds": [
         "k21"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     },
     {
       "id": "scene-k22",
-      "version": 1,
-      "title": "空间与支持并存",
+      "version": 2,
+      "title": "自己安排还可以求助",
       "age": "teen",
       "topic": "自主",
-      "trigger": "孩子想自己安排社团与学习。",
+      "trigger": "已经自主计划，但执行中发现资源冲突。",
       "roles": [
-        "caregiver"
+        "caregiver",
+        "child"
       ],
-      "difficulty": "孩子想自己安排社团与学习。",
-      "goal": "共同约定底线和需要帮忙时的方式。",
-      "constraints": "自主程度结合具体责任与能力，不能一刀切。",
+      "difficulty": "提供支持而不收回全部决定权。",
+      "goal": "提供支持而不收回全部决定权。",
+      "constraints": "具体社团时间和责任由家庭核对，不保证一种安排通用。",
       "knowledgeIds": [
         "k22"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     },
     {
       "id": "scene-k23",
@@ -3807,22 +3961,23 @@
     },
     {
       "id": "scene-k24",
-      "version": 1,
-      "title": "分歧不等于不尊重",
+      "version": 2,
+      "title": "听懂不等于答应",
       "age": "teen",
       "topic": "关系",
-      "trigger": "孩子不同意家长的选择，怎样继续？",
+      "trigger": "两方都有未说明的安排，分歧被误作态度问题。",
       "roles": [
-        "caregiver"
+        "caregiver",
+        "child"
       ],
-      "difficulty": "孩子不同意家长的选择，怎样继续？",
-      "goal": "复述对方的担心，确认是否理解正确。",
-      "constraints": "一般沟通建议，不能代替家庭危机支持。",
+      "difficulty": "确认理解并辨认可协商条件。",
+      "goal": "确认理解并辨认可协商条件。",
+      "constraints": "没有紧迫危险；不保证讨论一定达成同意。",
       "knowledgeIds": [
         "k24"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     },
     {
       "id": "scene-k25",
@@ -4899,6 +5054,126 @@
       ],
       "readiness": "edited",
       "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-teen-real-choice",
+      "version": 1,
+      "title": "选项真的都可以吗",
+      "age": "teen",
+      "topic": "自主协商",
+      "trigger": "成人明示两个可行时段，却在孩子选择后反悔。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "区分可接受选项与大人偏好。",
+      "goal": "区分可接受选项与大人偏好。",
+      "constraints": "如果确有新情况，应说明并重新协商，不机械坚持失效安排。",
+      "knowledgeIds": [
+        "k54"
+      ],
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "scene-teen-alternative",
+      "version": 1,
+      "title": "可以提出第三种办法吗",
+      "age": "teen",
+      "topic": "自主协商",
+      "trigger": "孩子的替代安排满足既定条件，但不在成人预设选项中。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "允许主动提出可行方案。",
+      "goal": "允许主动提出可行方案。",
+      "constraints": "第三种方案仍需核对实际条件；不是任何建议都必须接受。",
+      "knowledgeIds": [
+        "k54"
+      ],
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "scene-teen-reason",
+      "version": 1,
+      "title": "安静要求是为了什么",
+      "age": "teen",
+      "topic": "自主协商",
+      "trigger": "家庭共同空间的噪声与他人休息发生冲突。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "解释期待背后的具体需要。",
+      "goal": "解释期待背后的具体需要。",
+      "constraints": "这是题设家庭条件，不规定所有家庭的安静时间或房间安排。",
+      "knowledgeIds": [
+        "k55"
+      ],
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "scene-teen-unclear",
+      "version": 1,
+      "title": "“懂事一点”怎么做",
+      "age": "teen",
+      "topic": "自主协商",
+      "trigger": "家长用笼统人格词表达尚未说明的家务期待。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "将期待转为具体可协商行为。",
+      "goal": "将期待转为具体可协商行为。",
+      "constraints": "责任应与能力、学习和休息需要协调，不由题目规定家务量。",
+      "knowledgeIds": [
+        "k55"
+      ],
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "scene-teen-guilt",
+      "version": 1,
+      "title": "忘了约定怎样谈",
+      "age": "teen",
+      "topic": "自主协商",
+      "trigger": "一次约定遗漏被上升为对家庭的感情考验。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "谈具体补救而不用内疚施压。",
+      "goal": "谈具体补救而不用内疚施压。",
+      "constraints": "先了解遗漏原因；不把一次忘记当作人格或家庭诊断。",
+      "knowledgeIds": [
+        "k56"
+      ],
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "scene-teen-pause",
+      "version": 1,
+      "title": "暂停还是冷落",
+      "age": "teen",
+      "topic": "自主协商",
+      "trigger": "成人需要调节情绪，但暂停容易变成关系性威胁。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "说明暂停与恢复联系的安排。",
+      "goal": "说明暂停与恢复联系的安排。",
+      "constraints": "十分钟是原创例子，不是研究规定；紧急需要不能等到暂停结束。",
+      "knowledgeIds": [
+        "k56"
+      ],
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     }
   ],
   "questions": [
@@ -5525,64 +5800,64 @@
     {
       "id": "q-k21",
       "runtimeId": "k21",
-      "version": 1,
-      "title": "先问需要哪种帮助",
+      "version": 2,
+      "title": "先听到哪一步",
       "age": "teen",
       "knowledgeId": "k21",
       "scenarioId": "scene-k21",
-      "prompt": "孩子说今天很烦，怎样开头？",
+      "prompt": "14岁孩子回家说“今天很烦”，已开始讲同学间的小事，没有紧迫危险。怎样接话更贴合现在的需要？",
       "options": [
         {
           "id": "a",
-          "text": "问“想让我听听，还是一起想办法？”",
-          "feedback": "倾听前先问对方想被听见，还是想一起想办法。"
+          "text": "先让他讲一段，再确认想继续说还是一起想办法",
+          "feedback": "先接住表达，再确认需要；这不是固定问话仪式。"
         },
         {
           "id": "b",
-          "text": "立即给十条建议",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：倾听前先问对方想被听见，还是想一起想办法。"
+          "text": "打断他，要求先选好“倾听”或“解题”模式",
+          "feedback": "确认需要不应变成开始倾听的门槛。"
         },
         {
           "id": "c",
-          "text": "要求马上解释全部细节",
-          "feedback": "试着换一个角度：先问需求，允许稍后再聊。"
+          "text": "马上把大人的办法全部讲完",
+          "feedback": "此时还没有弄清他希望获得哪种支持。"
         }
       ],
       "answer": "a",
-      "boundary": "涉及迫切安全问题时需及时寻求适当帮助。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "无紧迫危险；不要求完整陈述才提供必要帮助。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     },
     {
       "id": "q-k22",
       "runtimeId": "k22",
-      "version": 1,
-      "title": "空间与支持并存",
+      "version": 2,
+      "title": "自己安排还可以求助",
       "age": "teen",
       "knowledgeId": "k22",
       "scenarioId": "scene-k22",
-      "prompt": "孩子想自己安排社团与学习。",
+      "prompt": "15岁孩子自己排了社团和学习时间，发现两项冲突，来请大人一起看。怎样回应？",
       "options": [
         {
           "id": "a",
-          "text": "讨论必要限制，让他提出方案",
-          "feedback": "尊重自主，同时保持可求助的联系。"
+          "text": "既然自己选了，就必须独自解决",
+          "feedback": "自主安排不等于失去求助资格。"
         },
         {
           "id": "b",
-          "text": "未经讨论替他退出社团",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：尊重自主，同时保持可求助的联系。"
+          "text": "先一起看冲突，保留孩子参与调整安排的机会",
+          "feedback": "帮助与自主可以并存；共同核对责任和可行时间。"
         },
         {
           "id": "c",
-          "text": "完全不回应任何求助",
-          "feedback": "试着换一个角度：共同约定底线和需要帮忙时的方式。"
+          "text": "以后所有安排都由大人决定",
+          "feedback": "一次困难不足以取消全部参与机会。"
         }
       ],
-      "answer": "a",
-      "boundary": "自主程度结合具体责任与能力，不能一刀切。",
-      "readiness": "migrated",
-      "note": ""
+      "answer": "b",
+      "boundary": "具体社团时间和责任由家庭核对，不保证一种安排通用。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     },
     {
       "id": "q-k23",
@@ -5618,33 +5893,33 @@
     {
       "id": "q-k24",
       "runtimeId": "k24",
-      "version": 1,
-      "title": "分歧不等于不尊重",
+      "version": 2,
+      "title": "听懂不等于答应",
       "age": "teen",
       "knowledgeId": "k24",
       "scenarioId": "scene-k24",
-      "prompt": "孩子不同意家长的选择，怎样继续？",
+      "prompt": "16岁孩子想参加一个周末活动，大人担心与已有家庭安排冲突。双方还未讲清理由。怎样继续？",
       "options": [
         {
           "id": "a",
-          "text": "先分别说担心，再找共同目标",
-          "feedback": "可以认真讨论观点，也保留不同意见。"
+          "text": "先要求孩子同意家长，才让他解释",
+          "feedback": "表达机会不应以预先同意为条件。"
         },
         {
           "id": "b",
-          "text": "把不同意直接视为不孝",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：可以认真讨论观点，也保留不同意见。"
+          "text": "把不同意看成不尊重，结束谈话",
+          "feedback": "不同意见不自动等于不尊重。"
         },
         {
           "id": "c",
-          "text": "要求立刻接受而不解释",
-          "feedback": "试着换一个角度：复述对方的担心，确认是否理解正确。"
+          "text": "先确认彼此想法，再看哪些条件能商量",
+          "feedback": "听懂双方顾虑后，仍可保留不同意见并讨论具体安排。"
         }
       ],
-      "answer": "a",
-      "boundary": "一般沟通建议，不能代替家庭危机支持。",
-      "readiness": "migrated",
-      "note": ""
+      "answer": "c",
+      "boundary": "没有紧迫危险；不保证讨论一定达成同意。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     },
     {
       "id": "q-k25",
@@ -7319,6 +7594,192 @@
       "boundary": "记录为原创虚构数据，不表示真实实验结果或教育效果。",
       "readiness": "edited",
       "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-teen-real-choice",
+      "runtimeId": "q-teen-real-choice",
+      "version": 1,
+      "title": "选项真的都可以吗",
+      "age": "teen",
+      "knowledgeId": "k54",
+      "scenarioId": "scene-teen-real-choice",
+      "prompt": "家里已确认周六上午或下午整理公共书架都可以，14岁孩子选下午。大人更喜欢上午，怎样继续？",
+      "options": [
+        {
+          "id": "a",
+          "text": "尊重这个可接受的选择，约好下午具体时段",
+          "feedback": "给出选择前先核对范围；个人偏好不等于新限制。"
+        },
+        {
+          "id": "b",
+          "text": "说是可以选，但选下午就是不懂事",
+          "feedback": "这让选项变成压力，孩子的选择没有被认真考虑。"
+        },
+        {
+          "id": "c",
+          "text": "不断重问，直到孩子改选上午",
+          "feedback": "反复询问若只是逼出指定答案，仍不是真正协商。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "如果确有新情况，应说明并重新协商，不机械坚持失效安排。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "q-teen-alternative",
+      "runtimeId": "q-teen-alternative",
+      "version": 1,
+      "title": "可以提出第三种办法吗",
+      "age": "teen",
+      "knowledgeId": "k54",
+      "scenarioId": "scene-teen-alternative",
+      "prompt": "两种家务顺序都不方便，15岁孩子提出第三种，仍能在共同约定的时间前完成，也不影响别人。怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只准选大人说过的两种",
+          "feedback": "提供选择也可以保留提出新方案的空间。"
+        },
+        {
+          "id": "b",
+          "text": "一起核对可行性；符合条件就可以采用",
+          "feedback": "考虑的是共同条件和可行性，不只是方案由谁提出。"
+        },
+        {
+          "id": "c",
+          "text": "不用核对，今后所有责任都由孩子决定",
+          "feedback": "接受这次方案不等于取消其他责任和支持。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "第三种方案仍需核对实际条件；不是任何建议都必须接受。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "q-teen-reason",
+      "runtimeId": "q-teen-reason",
+      "version": 1,
+      "title": "安静要求是为了什么",
+      "age": "teen",
+      "knowledgeId": "k55",
+      "scenarioId": "scene-teen-reason",
+      "prompt": "晚上家人已睡，13岁孩子想在客厅练朗读。家里有可关门的房间，音量也能调低。怎样说明要求？",
+      "options": [
+        {
+          "id": "a",
+          "text": "我说安静就必须安静，不准问",
+          "feedback": "只强调权威，没有说明这次要求所照顾的需要。"
+        },
+        {
+          "id": "b",
+          "text": "你总是不替家人考虑",
+          "feedback": "人格指责不能替代具体行为和原因。"
+        },
+        {
+          "id": "c",
+          "text": "说明有人在睡觉，再一起选关门轻声读或明天练",
+          "feedback": "把休息需要说清，再在可行范围里选择。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "这是题设家庭条件，不规定所有家庭的安静时间或房间安排。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "q-teen-unclear",
+      "runtimeId": "q-teen-unclear",
+      "version": 1,
+      "title": "“懂事一点”怎么做",
+      "age": "teen",
+      "knowledgeId": "k55",
+      "scenarioId": "scene-teen-unclear",
+      "prompt": "家长说“周末要懂事一点”，16岁孩子问具体要做什么。怎样把期待说清？",
+      "options": [
+        {
+          "id": "a",
+          "text": "说明需要分担哪些家务、为什么，再一起商量时间",
+          "feedback": "可讨论的行为比笼统评价更清楚。"
+        },
+        {
+          "id": "b",
+          "text": "让孩子自己猜，猜错才算不懂事",
+          "feedback": "猜隐含要求不是明确期待。"
+        },
+        {
+          "id": "c",
+          "text": "只把“懂事一点”重复得更大声",
+          "feedback": "音量不能补上缺少的行为和理由。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "责任应与能力、学习和休息需要协调，不由题目规定家务量。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "q-teen-guilt",
+      "runtimeId": "q-teen-guilt",
+      "version": 1,
+      "title": "忘了约定怎样谈",
+      "age": "teen",
+      "knowledgeId": "k56",
+      "scenarioId": "scene-teen-guilt",
+      "prompt": "14岁孩子忘了约好的倒纸篓，纸篓已满但没有危险。怎样讨论这次责任？",
+      "options": [
+        {
+          "id": "a",
+          "text": "说“你不做就是不爱这个家”",
+          "feedback": "把具体遗漏变成爱的证明，会加入关系压力。"
+        },
+        {
+          "id": "b",
+          "text": "说明纸篓满了，讨论何时补做及下次怎样提醒",
+          "feedback": "保留责任，也把谈话放在可处理的行为上。"
+        },
+        {
+          "id": "c",
+          "text": "因为想尊重自主，从此不再谈这项责任",
+          "feedback": "自主支持可以与清楚的责任并存。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "先了解遗漏原因；不把一次忘记当作人格或家庭诊断。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "q-teen-pause",
+      "runtimeId": "q-teen-pause",
+      "version": 1,
+      "title": "暂停还是冷落",
+      "age": "teen",
+      "knowledgeId": "k56",
+      "scenarioId": "scene-teen-pause",
+      "prompt": "讨论安排时大人很生气，需要停一下。哪种说法更清楚，也不把关系当成压力？",
+      "options": [
+        {
+          "id": "a",
+          "text": "你不照做，我就再也不理你",
+          "feedback": "无限期不理会会把关系变成服从条件。"
+        },
+        {
+          "id": "b",
+          "text": "什么时候认错，什么时候再当一家人",
+          "feedback": "家庭归属不应作为这次争执的筹码。"
+        },
+        {
+          "id": "c",
+          "text": "我需要缓一缓，十分钟后回来继续听；你需要帮助仍可以找我",
+          "feedback": "说明暂停目的和回来的安排；时间是本题示例，需实际守约。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "十分钟是原创例子，不是研究规定；紧急需要不能等到暂停结束。",
+      "readiness": "edited",
+      "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
     }
   ],
   "stories": [
