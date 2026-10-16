@@ -389,6 +389,37 @@ test("知识答案明确，内部依据往返保留答案及剧情，错误资�
 });
 
 
+test("依据出处按条目展开，往返保持，重新载入收起且所有边界常显", async () => {
+  const { page, event } = harness();
+  const home = await page("home"); home.onLoad(); home.adult();
+  const evidence = await page("evidence"); evidence.onLoad({story:"door"}); evidence.onShow();
+  const before = structuredClone(evidence.data.units);
+  const unit = evidence.data.units[0], source = unit.sources[0];
+  assert.ok(before.filter(u => u.sources.some(s => s.id === source.id)).length > 1, "用例必须含跨题共享来源");
+  assert.ok(source.claimLocator && source.access && source.locator);
+  assert.ok(before.every(u => u.sources.every(s => !s.expanded)));
+  evidence.toggleSource(event({unit:unit.id, source:source.id})); evidence.onShow();
+  for (const u of evidence.data.units) for (const s of u.sources) {
+    assert.equal(s.expanded, u.id === unit.id && s.id === source.id, "相同来源在另一情境中不跟着展开");
+  }
+  const expanded = structuredClone(evidence.data.units);
+  evidence.toggleSource(event({unit:"missing", source:source.id}));
+  evidence.toggleSource(event({unit:unit.id, source:"missing"}));
+  assert.deepEqual(structuredClone(evidence.data.units), expanded);
+  evidence.toggleSource(event({unit:unit.id, source:source.id}));
+  assert.deepEqual(structuredClone(evidence.data.units), before, "展开收起不改正文与边界");
+  evidence.toggleSource(event({unit:unit.id, source:source.id}));
+  evidence.onLoad({unit:unit.id});
+  assert.ok(evidence.data.units[0].sources.every(s => !s.expanded));
+  const template = readFileSync(join(root, "miniprogram/src/pages/family-evidence/family-evidence.wxml"), "utf8");
+  const detail = template.match(/<view wx:if="\{\{source.expanded\}\}"[\s\S]*?<\/view>\s*<\/view>/)?.[0];
+  assert.ok(detail, "出处详情有独立展开容器");
+  for (const field of ["unit.boundary", "source.claimBoundary", "source.boundary"]) {
+    assert.ok(template.includes(`{{${field}}}`));
+    assert.ok(!detail.includes(`{{${field}}}`), `${field}不能折叠`);
+  }
+});
+
 test("照护者头像只在本机保存，替换/重启/缺失/失败/移除可恢复且字号独立", async () => {
   const { page, storage, files, faults, event } = harness();
   const mine = await page("mine"); mine.onShow();
