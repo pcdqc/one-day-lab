@@ -560,12 +560,12 @@
       "title": "把问题摆出来",
       "claim": "用图或实物帮助表达数量关系。",
       "action": "让孩子选择画图或摆安全物品表示。",
-      "boundary": "原资源面向幼儿；此处把实物表示转为小学基础活动建议，未据此验证6–9岁效果，不替代学校课程。",
+      "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
       "sourceIds": [
         "math-family"
       ],
       "locator": "家庭资源 Number and Operations / Problem-solving；View and Describe the World Mathematically",
-      "evidence": "机构实践资源；跨年龄的原创活动建议，不是小学干预效果证据",
+      "evidence": "机构实践资源；原创小学活动建议，不是本活动的干预效果证据",
       "question": "购物题看不明白，可以先怎么试？",
       "options": [
         {

@@ -1,0 +1,22 @@
+/* Keep the three entry actions reachable on short phones, including large type. */
+@media (max-height: 700px) {
+  .family { padding: 12px 14px 24px; }
+  .hero { min-height: 0; padding: 8px 0; }
+  .hero .eyeline { font-size: 16px; }
+  .hero .headline { font-size: 24px; margin: 6px 0; }
+  .hero .headline view { display: inline; }
+  .mascot { display: none; }
+  .face { font-size: 15px; padding-top: 8px; }
+  .ear { width: 13px; height: 15px; top: -8px; }
+  .leaf { font-size: 22px; top: -24px; }
+  .family .role-card { min-height: 76px; margin: 10px 0; padding: 10px 12px; gap: 10px; }
+  .role-icon { font-size: 28px; }
+  .role-title { font-size: 21px; }
+  .role-desc { font-size: 16px; margin-top: 2px; }
+  .lead { margin: 8px 0; }
+  .draft { margin: 6px 0; }
+  .family .secondary { margin: 10px 0; padding: 10px 14px; }
+  .footnote { margin: 8px 0; }
+  .large .role-title { font-size: 24px; }
+  .large .role-desc { font-size: 20px; }
+}
