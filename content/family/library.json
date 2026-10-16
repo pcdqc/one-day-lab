@@ -1,5 +1,7 @@
 {
-  "version": 2,
+  "schemaVersion": 1,
+  "revision": 1,
+  "contentVersion": 2,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -40,22 +42,1539 @@
       "stage": "大学 / 成年"
     }
   ],
-  "units": [
+  "books": [
+    {
+      "id": "candidate-001",
+      "title": "How to Talk So Kids Will Listen & Listen So Kids Will Talk",
+      "authors": [
+        "Adele Faber",
+        "Elaine Mazlish"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/How-to-Talk-So-Kids-Will-Listen-Listen-So-Kids-Will-Talk/Adele-Faber/The-How-To-Talk-Series/9781451663884",
+      "topic": "沟通",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-002",
+      "title": "How to Talk so Little Kids Will Listen",
+      "authors": [
+        "Joanna Faber",
+        "Julie King"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/How-to-Talk-so-Little-Kids-Will-Listen/Joanna-Faber/The-How-To-Talk-Series/9781501131653",
+      "topic": "幼儿沟通",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-003",
+      "title": "How to Talk When Kids Won’t Listen",
+      "authors": [
+        "Joanna Faber",
+        "Julie King"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/How-to-Talk-When-Kids-Wont-Listen/Joanna-Faber/The-How-To-Talk-Series/9781982134143",
+      "topic": "沟通",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-004",
+      "title": "How To Talk So Kids Can Learn",
+      "authors": [
+        "Adele Faber",
+        "Elaine Mazlish",
+        "Lisa Nyberg",
+        "Rosalyn Anstine Templeton"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/How-To-Talk-So-Kids-Can-Learn/Adele-Faber/The-How-To-Talk-Series/9780684824727",
+      "topic": "学习沟通",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-005",
+      "title": "The Whole-Brain Child",
+      "authors": [
+        "Daniel J. Siegel",
+        "Tina Payne Bryson"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/200276/the-whole-brain-child-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780553907254/",
+      "topic": "情绪与养育",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-006",
+      "title": "Grandparents as Parents",
+      "authors": [
+        "Sylvie de Toledo",
+        "Deborah Edler Brown"
+      ],
+      "metadataUrl": "https://www.guilford.com/browse/self-help-general-interest/parenting",
+      "topic": "祖辈养育",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-007",
+      "title": "Helping Your Child Overcome Reading Challenges",
+      "authors": [
+        "Diane H. Tracey"
+      ],
+      "metadataUrl": "https://www.guilford.com/browse/self-help-general-interest/parenting",
+      "topic": "阅读",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-008",
+      "title": "The Lost Art of Listening",
+      "authors": [
+        "Michael P. Nichols",
+        "Martha B. Straus"
+      ],
+      "metadataUrl": "https://www.guilford.com/browse/self-help-general-interest/parenting",
+      "topic": "倾听",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-009",
+      "title": "Parenting Matters: Supporting Parents of Children Ages 0-8",
+      "authors": [
+        "National Academies of Sciences, Engineering, and Medicine"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/projects/IOM-BCYF-14-07/publication/21868",
+      "topic": "养育研究综述",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+    },
+    {
+      "id": "candidate-010",
+      "title": "How People Learn II: Learners, Contexts, and Cultures",
+      "authors": [
+        "National Academies of Sciences, Engineering, and Medicine"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/read/24783",
+      "topic": "学习科学",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "excerpt",
+      "claimEligible": false,
+      "notes": "实际读到chapter4 Processes That Support Learning网页部分（URL chapter/6），约书页69–79；只覆盖元认知/自我调节/记忆的部分论述，不等于读完全章或全书。没有建立产品主张映射。"
+    },
+    {
+      "id": "candidate-011",
+      "title": "The Philosophical Baby",
+      "authors": [
+        "Alison Gopnik"
+      ],
+      "metadataUrl": "https://us.macmillan.com/books/9780312429843/thephilosophicalbaby/",
+      "publisher": "Picador / Macmillan",
+      "editionYear": 2010,
+      "originalYear": 2009,
+      "isbn": "9780312429843",
+      "topic": "幼儿认知与想象",
+      "access": "excerpt",
+      "notes": "已读出版者公开第一章节选 Possible Worlds（WHY DO CHILDREN PRETEND? 至 IMAGINING THE POSSIBLE）；不是全书阅读。尚未逐条回溯所述原始实验，年龄例子不作发展里程碑或教育效果保证。",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "claimEligible": false
+    },
+    {
+      "id": "candidate-012",
+      "title": "The Ecology of Human Development: Experiments by Nature and Design",
+      "authors": [
+        "Urie Bronfenbrenner"
+      ],
+      "metadataUrl": "https://www.jstor.org/stable/j.ctv26071r6",
+      "publisher": "Harvard University Press",
+      "editionYear": 1979,
+      "isbn": "9780674028845",
+      "topic": "家庭与发展环境",
+      "access": "metadata-and-contents",
+      "notes": "核对出版者托管的元数据和目录；平台显示机构无全文访问，未读全书。不能把出版简介当作可直接支持育儿建议的实证。",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "claimEligible": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "serve",
+      "title": "回应与轮流互动",
+      "publisher": "Harvard Center on the Developing Child",
+      "url": "https://developingchild.harvard.edu/resource-guides/guide-serve-and-return/",
+      "evidence": "机构研究解读",
+      "locator": "Responsive back-and-forth exchanges",
+      "boundary": "支持成人回应，不证明屏幕点击的效果",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "infant",
+      "title": "生命前两年的互动建议",
+      "publisher": "UNICEF",
+      "url": "https://www.unicef.org/parenting/child-development/baby-tips",
+      "evidence": "机构实践建议",
+      "locator": "1–6 months; 1–2 years",
+      "boundary": "仅采用互动建议，不转述医疗与喂养段落",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "ef",
+      "title": "分龄执行功能活动",
+      "publisher": "Harvard Center on the Developing Child",
+      "url": "https://developingchild.harvard.edu/resources/handouts-tools/activities-guide-enhancing-and-practicing-executive-function-skills/",
+      "evidence": "机构活动指南",
+      "locator": "Age-specific activities",
+      "boundary": "不能把游戏成绩当智力或发展诊断",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "moe",
+      "title": "3–6岁儿童学习与发展指南答问",
+      "publisher": "教育部",
+      "url": "https://www.moe.gov.cn/jyb_xwfb/s271/201210/t20121015_143257.html",
+      "evidence": "教育指导文件",
+      "locator": "语言、科学领域；防止小学化",
+      "boundary": "尊重个体差异，不作识字数量达标测试",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "math",
+      "title": "幼儿数学教学建议",
+      "publisher": "IES / WWC",
+      "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/18",
+      "evidence": "有证据分级的实践指南",
+      "locator": "Recommendations 1–5",
+      "boundary": "数与运算为中等证据；其他多项为有限证据",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "math-family",
+      "title": "家庭生活里的数学",
+      "publisher": "IES",
+      "url": "https://ies.ed.gov/use-work/resource-library/resource/other-resource/teaching-math-young-children-families-and-caregivers",
+      "evidence": "机构实践资源",
+      "locator": "Number and Operations（Counting / Comparing / Problem-solving）；Identifying and Creating Patterns；View and Describe the World Mathematically；Observe and Build on What Your Child Knows",
+      "boundary": "以观察和实物活动为主，数字任务迁移需验证",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "directions",
+      "title": "一次一个清晰指令",
+      "publisher": "CDC",
+      "url": "https://www.cdc.gov/parenting-toddlers/directions/parenting-skills.html",
+      "evidence": "机构实践建议",
+      "locator": "Give one direction at a time",
+      "boundary": "面向幼儿；不把未完成一律理解为故意",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "choices",
+      "title": "安全范围内的有限选择",
+      "publisher": "CDC",
+      "url": "https://www.cdc.gov/parenting-toddlers/communication/giving-directions.html",
+      "evidence": "机构实践建议",
+      "locator": "Limited choices",
+      "boundary": "安全责任由大人承担",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "routines",
+      "title": "可预测的日常流程",
+      "publisher": "CDC",
+      "url": "https://www.cdc.gov/parenting-toddlers/structure-rules/structure.html",
+      "evidence": "机构实践建议",
+      "locator": "Routines and rules",
+      "boundary": "不代表每个家庭需同一作息",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "emotions",
+      "title": "注意和命名情绪",
+      "publisher": "CDC",
+      "url": "https://www.cdc.gov/parenting-toddlers/noticing-and-naming/emotion-coaching.html",
+      "evidence": "机构实践建议",
+      "locator": "Practice emotion coaching; Key points",
+      "boundary": "先确保安全；强烈失控时不急着讲道理",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "positive",
+      "title": "尊重与清楚的边界",
+      "publisher": "UNICEF",
+      "url": "https://www.unicef.org/asia-pacific/place-for-parents/positive-parenting",
+      "evidence": "机构实践建议",
+      "locator": "Guiding children with care",
+      "boundary": "一般建议，不能保证一句话改变行为",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "teen",
+      "title": "青少年养育支持",
+      "publisher": "UNICEF",
+      "url": "https://www.unicef.org/documents/parenting-adolescents-programming-guidance",
+      "evidence": "项目指导综述",
+      "locator": "Respectful communication and autonomy",
+      "boundary": "成年关系只作编辑转化，不声称儿童干预直接适用",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "study",
+      "title": "学习安排与复习",
+      "publisher": "IES / WWC",
+      "url": "https://ies.ed.gov/ncee/wwc/practiceguide/1",
+      "evidence": "有证据分级的实践指南",
+      "locator": "Spacing; quizzing; explanatory questions",
+      "boundary": "课堂学习建议，不等于本应用学习效果",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "icps",
+      "title": "人际问题解决",
+      "publisher": "APA / Shure & Spivack",
+      "url": "https://www.apa.org/topics/children/cognitive-problem-solving",
+      "evidence": "研究介绍",
+      "locator": "Cited Research; alternative solutions",
+      "boundary": "整体项目效果不可归因于单道原创题",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "screen",
+      "title": "5岁以下全天活动安排",
+      "publisher": "WHO",
+      "url": "https://www.who.int/publications/i/item/9789241550536",
+      "evidence": "公共卫生指南",
+      "locator": "Overview: activity, sedentary behaviour, sleep",
+      "boundary": "本应用分钟设置不是医学安全时长",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    },
+    {
+      "id": "play",
+      "title": "游戏中的学习",
+      "publisher": "UNICEF / Lego Foundation",
+      "url": "https://www.unicef.org/southsudan/reports/learning-through-play",
+      "evidence": "研究与政策简报",
+      "locator": "Meaningful, active and playful learning",
+      "boundary": "不能据此证明任意商业游戏有效",
+      "checkedAt": "2026-10-16",
+      "access": "公开页面/摘要核验"
+    }
+  ],
+  "knowledge": [
     {
       "id": "k01",
       "version": 1,
+      "title": "跟随他的目光",
       "age": "baby",
       "topic": "互动",
-      "title": "跟随他的目光",
       "claim": "先注意孩子正在看什么，再回应。",
       "action": "跟着孩子看一件东西，描述一句，再等一等。",
       "boundary": "孩子转头或疲倦时可以结束，不要求回应。",
-      "sourceIds": [
-        "serve"
-      ],
-      "locator": "Responsive back-and-forth exchanges",
       "evidence": "机构研究解读",
-      "question": "宝宝盯着窗外的小鸟，你先做什么？",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "serve",
+          "locator": "Responsive back-and-forth exchanges",
+          "relationship": "supports",
+          "summary": "先注意孩子正在看什么，再回应。",
+          "boundary": "孩子转头或疲倦时可以结束，不要求回应。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k02",
+      "version": 1,
+      "title": "给对话留空位",
+      "age": "baby",
+      "topic": "互动",
+      "claim": "声音和动作也可以成为轮流交流。",
+      "action": "回应一次咿呀或手势，等孩子的下一次动作。",
+      "boundary": "这是互动练习，不是语言发育筛查。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "infant",
+          "locator": "1–6 months; 1–2 years",
+          "relationship": "supports",
+          "summary": "声音和动作也可以成为轮流交流。",
+          "boundary": "这是互动练习，不是语言发育筛查。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k03",
+      "version": 1,
+      "title": "安全地自己试",
+      "age": "baby",
+      "topic": "探索",
+      "claim": "在安全环境里，让孩子摸索物品的用法。",
+      "action": "提供适龄且无小零件的安全物品，陪在旁边。",
+      "boundary": "物品安全和看护由大人负责；不用小物件。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "infant",
+          "locator": "1–6 months; 1–2 years",
+          "relationship": "supports",
+          "summary": "在安全环境里，让孩子摸索物品的用法。",
+          "boundary": "物品安全和看护由大人负责；不用小物件。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k04",
+      "version": 1,
+      "title": "大人也需要支援",
+      "age": "baby",
+      "topic": "照护",
+      "claim": "照护者压力会影响持续回应，求助可以是照护的一部分。",
+      "action": "和可信照护者商量一次可执行的轮换。",
+      "boundary": "这是支持建议；不据互动次数评价父母。",
+      "evidence": "机构研究解读",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "serve",
+          "locator": "Responsive back-and-forth exchanges",
+          "relationship": "supports",
+          "summary": "照护者压力会影响持续回应，求助可以是照护的一部分。",
+          "boundary": "这是支持建议；不据互动次数评价父母。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k05",
+      "version": 1,
+      "title": "一次说一件事",
+      "age": "toddler",
+      "topic": "日常",
+      "claim": "把要求说成一个眼前能做的动作。",
+      "action": "蹲到容易交流的位置，只说下一步。",
+      "boundary": "先判断是否听懂、会做、需要协助。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "directions",
+          "locator": "Give one direction at a time",
+          "relationship": "supports",
+          "summary": "把要求说成一个眼前能做的动作。",
+          "boundary": "先判断是否听懂、会做、需要协助。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k06",
+      "version": 1,
+      "title": "给两个可行选择",
+      "age": "toddler",
+      "topic": "自主",
+      "claim": "在大人确定的边界里，孩子能选实现方式。",
+      "action": "给出两个都能接受的选项，再留时间选择。",
+      "boundary": "危险和必要保护不能交给幼儿独自决定。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "choices",
+          "locator": "Limited choices",
+          "relationship": "supports",
+          "summary": "在大人确定的边界里，孩子能选实现方式。",
+          "boundary": "危险和必要保护不能交给幼儿独自决定。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k07",
+      "version": 1,
+      "title": "让下一步看得见",
+      "age": "toddler",
+      "topic": "日常",
+      "claim": "稳定的顺序能帮助孩子预期接下来发生什么。",
+      "action": "画两三步常用流程，允许家庭情况变化。",
+      "boundary": "流程是帮助，不是必须精确到分钟。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "routines",
+          "locator": "Routines and rules",
+          "relationship": "supports",
+          "summary": "稳定的顺序能帮助孩子预期接下来发生什么。",
+          "boundary": "流程是帮助，不是必须精确到分钟。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k08",
+      "version": 1,
+      "title": "先接住感受",
+      "age": "toddler",
+      "topic": "情绪",
+      "claim": "安全后，用简单语言说出看到的感受。",
+      "action": "描述感受，再说可以做的下一件事。",
+      "boundary": "强烈失控时先陪伴与安全，平静后再谈。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "emotions",
+          "locator": "Practice emotion coaching; Key points",
+          "relationship": "supports",
+          "summary": "安全后，用简单语言说出看到的感受。",
+          "boundary": "强烈失控时先陪伴与安全，平静后再谈。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k09",
+      "version": 1,
+      "title": "感受可以，伤害不行",
+      "age": "preschool",
+      "topic": "情绪",
+      "claim": "认可感受，同时阻止伤害行为。",
+      "action": "“你很生气，我不会让你推人。”",
+      "boundary": "不要从一个行为给孩子贴性格标签。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "emotions",
+          "locator": "Practice emotion coaching; Key points",
+          "relationship": "supports",
+          "summary": "认可感受，同时阻止伤害行为。",
+          "boundary": "不要从一个行为给孩子贴性格标签。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k10",
+      "version": 1,
+      "title": "不止一个办法",
+      "age": "preschool",
+      "topic": "社交",
+      "claim": "引导孩子想到其他可行办法和后果。",
+      "action": "问“还有别的办法吗？这样对方会怎样？”",
+      "boundary": "成人先保证安全，不把所有冲突交给孩子。",
+      "evidence": "研究介绍",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "icps",
+          "locator": "Cited Research; alternative solutions",
+          "relationship": "supports",
+          "summary": "引导孩子想到其他可行办法和后果。",
+          "boundary": "成人先保证安全，不把所有冲突交给孩子。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k11",
+      "version": 2,
+      "title": "数的是物体",
+      "age": "preschool",
+      "topic": "数学",
+      "claim": "数量经验从一一对应、点数和生活用途开始。",
+      "action": "用安全的大物品，为每个人配一份。",
+      "boundary": "不以速度或提前学小学内容评判能力。",
+      "evidence": "实践指南：数与运算建议为中等证据；点心配对为原创编辑转化",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "WWC Practice Guide: Teaching Math to Young Children, Recommendation 1（数与运算）",
+          "relationship": "supports",
+          "summary": "实践指南建议帮助幼儿沿发展进程理解数与运算；一一对应和点数是相关练习。",
+          "boundary": "不以速度或提前学小学内容评判能力。"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Teaching Math to Young Children for Families and Caregivers: Counting; Identifying Numerals",
+          "relationship": "supports",
+          "summary": "家庭资源介绍逐个点数、理解总数及使用圆点参照；点心配对是编辑转化。",
+          "boundary": "与另一份指南同属IES资源，不构成独立研究的交叉验证，也不证明本游戏的教育效果。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k12",
+      "version": 2,
+      "title": "观察比贴标签有用",
+      "age": "preschool",
+      "topic": "探索",
+      "claim": "根据当前表现调节难度，允许不同发展步调。",
+      "action": "从两个交替的形状开始，邀请孩子接一个。",
+      "boundary": "一次游戏表现不代表总体发展水平。",
+      "evidence": "机构实践资源；缩短规律和屏幕示范是编辑转化，未验证本游戏效果",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "math-family",
+          "locator": "家庭资源 Comparing（不同发展步调）；Identifying and Creating Patterns；Observe and Build on What Your Child Knows",
+          "relationship": "supports",
+          "summary": "根据当前表现调节难度，允许不同发展步调。",
+          "boundary": "一次游戏表现不代表总体发展水平。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k13",
+      "version": 1,
+      "title": "把开头变小",
+      "age": "primary",
+      "topic": "学习",
+      "claim": "共同找到任务里现在能开始的一小步。",
+      "action": "先问卡在哪里，再商量一个小步骤。",
+      "boundary": "编辑转化建议，不保证适合所有学习困难。",
+      "evidence": "编辑转化建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "positive",
+          "locator": "Guiding children with care",
+          "relationship": "supports",
+          "summary": "共同找到任务里现在能开始的一小步。",
+          "boundary": "编辑转化建议，不保证适合所有学习困难。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k14",
+      "version": 1,
+      "title": "描述做了什么",
+      "age": "primary",
+      "topic": "反馈",
+      "claim": "具体反馈帮助孩子看见可重复的做法。",
+      "action": "描述一个观察到的过程，不给能力定性。",
+      "boundary": "真诚具体，不要求每次都表扬。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "positive",
+          "locator": "Guiding children with care",
+          "relationship": "supports",
+          "summary": "具体反馈帮助孩子看见可重复的做法。",
+          "boundary": "真诚具体，不要求每次都表扬。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k15",
+      "version": 1,
+      "title": "合上书想一想",
+      "age": "primary",
+      "topic": "学习",
+      "claim": "学习后尝试回忆，再核对和修正。",
+      "action": "用自己的话讲一句，然后找哪里漏了。",
+      "boundary": "回忆困难时可给线索；不能只做无反馈测试。",
+      "evidence": "有证据分级的实践指南",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Spacing; quizzing; explanatory questions",
+          "relationship": "supports",
+          "summary": "学习后尝试回忆，再核对和修正。",
+          "boundary": "回忆困难时可给线索；不能只做无反馈测试。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k16",
+      "version": 2,
+      "title": "把问题摆出来",
+      "age": "primary",
+      "topic": "数学",
+      "claim": "用图或实物帮助表达数量关系。",
+      "action": "让孩子选择画图或摆安全物品表示。",
+      "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
+      "evidence": "机构实践资源；原创小学活动建议，不是本活动的干预效果证据",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "math-family",
+          "locator": "家庭资源 Number and Operations / Problem-solving；View and Describe the World Mathematically",
+          "relationship": "supports",
+          "summary": "用图或实物帮助表达数量关系。",
+          "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k17",
+      "version": 1,
+      "title": "共同订一个计划",
+      "age": "junior",
+      "topic": "自主",
+      "claim": "让孩子参与计划，并约定何时回看。",
+      "action": "写下目标、可用时间和一次回看时间。",
+      "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。",
+      "evidence": "编辑转化建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "teen",
+          "locator": "Respectful communication and autonomy",
+          "relationship": "supports",
+          "summary": "让孩子参与计划，并约定何时回看。",
+          "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k18",
+      "version": 1,
+      "title": "复习分几次",
+      "age": "junior",
+      "topic": "学习",
+      "claim": "把复习分散安排，给遗忘后的回忆留机会。",
+      "action": "把同一知识安排在不同天回顾。",
+      "boundary": "没有适用于所有学科和人的唯一间隔。",
+      "evidence": "有证据分级的实践指南",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Spacing; quizzing; explanatory questions",
+          "relationship": "supports",
+          "summary": "把复习分散安排，给遗忘后的回忆留机会。",
+          "boundary": "没有适用于所有学科和人的唯一间隔。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k19",
+      "version": 1,
+      "title": "把后果想进去",
+      "age": "junior",
+      "topic": "社交",
+      "claim": "提出办法后，想一想自己和他人的后果。",
+      "action": "问“如果这样回复，接下来可能怎样？”",
+      "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。",
+      "evidence": "研究介绍",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "icps",
+          "locator": "Cited Research; alternative solutions",
+          "relationship": "supports",
+          "summary": "提出办法后，想一想自己和他人的后果。",
+          "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k20",
+      "version": 1,
+      "title": "规则也可以回看",
+      "age": "junior",
+      "topic": "日常",
+      "claim": "说明规则理由，并约定可调整的条件。",
+      "action": "先听需求，再把边界写成双方看得懂的话。",
+      "boundary": "协商不代表所有要求都能答应。",
+      "evidence": "机构实践建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "positive",
+          "locator": "Guiding children with care",
+          "relationship": "supports",
+          "summary": "说明规则理由，并约定可调整的条件。",
+          "boundary": "协商不代表所有要求都能答应。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k21",
+      "version": 1,
+      "title": "先问需要哪种帮助",
+      "age": "teen",
+      "topic": "沟通",
+      "claim": "倾听前先问对方想被听见，还是想一起想办法。",
+      "action": "先问需求，允许稍后再聊。",
+      "boundary": "涉及迫切安全问题时需及时寻求适当帮助。",
+      "evidence": "项目指导综述",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "teen",
+          "locator": "Respectful communication and autonomy",
+          "relationship": "supports",
+          "summary": "倾听前先问对方想被听见，还是想一起想办法。",
+          "boundary": "涉及迫切安全问题时需及时寻求适当帮助。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k22",
+      "version": 1,
+      "title": "空间与支持并存",
+      "age": "teen",
+      "topic": "自主",
+      "claim": "尊重自主，同时保持可求助的联系。",
+      "action": "共同约定底线和需要帮忙时的方式。",
+      "boundary": "自主程度结合具体责任与能力，不能一刀切。",
+      "evidence": "项目指导综述",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "teen",
+          "locator": "Respectful communication and autonomy",
+          "relationship": "supports",
+          "summary": "尊重自主，同时保持可求助的联系。",
+          "boundary": "自主程度结合具体责任与能力，不能一刀切。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k23",
+      "version": 1,
+      "title": "解释为什么",
+      "age": "teen",
+      "topic": "学习",
+      "claim": "用自己的推理解释，帮助发现理解缺口。",
+      "action": "挑一道题讲思路，卡住处再查资料。",
+      "boundary": "不是每题都需长篇解释，避免增加负担。",
+      "evidence": "有证据分级的实践指南",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Spacing; quizzing; explanatory questions",
+          "relationship": "supports",
+          "summary": "用自己的推理解释，帮助发现理解缺口。",
+          "boundary": "不是每题都需长篇解释，避免增加负担。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k24",
+      "version": 1,
+      "title": "分歧不等于不尊重",
+      "age": "teen",
+      "topic": "关系",
+      "claim": "可以认真讨论观点，也保留不同意见。",
+      "action": "复述对方的担心，确认是否理解正确。",
+      "boundary": "一般沟通建议，不能代替家庭危机支持。",
+      "evidence": "项目指导综述",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "teen",
+          "locator": "Respectful communication and autonomy",
+          "relationship": "supports",
+          "summary": "可以认真讨论观点，也保留不同意见。",
+          "boundary": "一般沟通建议，不能代替家庭危机支持。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k25",
+      "version": 1,
+      "title": "先征求帮助意愿",
+      "age": "adult",
+      "topic": "边界",
+      "claim": "与成年子女相处时，先问是否需要建议。",
+      "action": "“你需要我做些什么？”",
+      "boundary": "成年边界为编辑伦理建议；青少年来源不证明成人干预效果。",
+      "evidence": "编辑转化建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "teen",
+          "locator": "Respectful communication and autonomy",
+          "relationship": "supports",
+          "summary": "与成年子女相处时，先问是否需要建议。",
+          "boundary": "成年边界为编辑伦理建议；青少年来源不证明成人干预效果。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k26",
+      "version": 1,
+      "title": "提供资源不接管",
+      "age": "adult",
+      "topic": "自主",
+      "claim": "可协助找到资源，由本人决定和行动。",
+      "action": "问愿不愿一起列出咨询渠道。",
+      "boundary": "涉及学业/心理专业问题时转向校内适当支持。",
+      "evidence": "编辑转化建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "teen",
+          "locator": "Respectful communication and autonomy",
+          "relationship": "supports",
+          "summary": "可协助找到资源，由本人决定和行动。",
+          "boundary": "涉及学业/心理专业问题时转向校内适当支持。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k27",
+      "version": 1,
+      "title": "区分熟悉与回忆",
+      "age": "adult",
+      "topic": "学习",
+      "claim": "看着材料觉得熟悉，不等于离开材料能解释。",
+      "action": "用一个自问问题做短回忆，再看原文。",
+      "boundary": "学习方法需结合任务；不承诺考试分数。",
+      "evidence": "编辑转化建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Spacing; quizzing; explanatory questions",
+          "relationship": "supports",
+          "summary": "看着材料觉得熟悉，不等于离开材料能解释。",
+          "boundary": "学习方法需结合任务；不承诺考试分数。"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "k28",
+      "version": 1,
+      "title": "反馈后调整方法",
+      "age": "adult",
+      "topic": "学习",
+      "claim": "一次结果用于检查策略，不用于给人定性。",
+      "action": "记录一个卡点和下一次尝试的方法。",
+      "boundary": "这是学习建议，不替代专业诊断或治疗。",
+      "evidence": "编辑转化建议",
+      "verification": "needs-review",
+      "supports": [
+        {
+          "sourceId": "study",
+          "locator": "Spacing; quizzing; explanatory questions",
+          "relationship": "supports",
+          "summary": "一次结果用于检查策略，不用于给人定性。",
+          "boundary": "这是学习建议，不替代专业诊断或治疗。"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "scene-k01",
+      "version": 1,
+      "title": "跟随他的目光",
+      "age": "baby",
+      "topic": "互动",
+      "trigger": "宝宝盯着窗外的小鸟，你先做什么？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "宝宝盯着窗外的小鸟，你先做什么？",
+      "goal": "跟着孩子看一件东西，描述一句，再等一等。",
+      "constraints": "孩子转头或疲倦时可以结束，不要求回应。",
+      "knowledgeIds": [
+        "k01"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k02",
+      "version": 1,
+      "title": "给对话留空位",
+      "age": "baby",
+      "topic": "互动",
+      "trigger": "宝宝咿呀一声后停下来，你怎么接？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "宝宝咿呀一声后停下来，你怎么接？",
+      "goal": "回应一次咿呀或手势，等孩子的下一次动作。",
+      "constraints": "这是互动练习，不是语言发育筛查。",
+      "knowledgeIds": [
+        "k02"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k03",
+      "version": 1,
+      "title": "安全地自己试",
+      "age": "baby",
+      "topic": "探索",
+      "trigger": "宝宝把大积木放进盒子又拿出来。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "宝宝把大积木放进盒子又拿出来。",
+      "goal": "提供适龄且无小零件的安全物品，陪在旁边。",
+      "constraints": "物品安全和看护由大人负责；不用小物件。",
+      "knowledgeIds": [
+        "k03"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k04",
+      "version": 1,
+      "title": "大人也需要支援",
+      "age": "baby",
+      "topic": "照护",
+      "trigger": "你很疲惫，难以专注陪玩。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "你很疲惫，难以专注陪玩。",
+      "goal": "和可信照护者商量一次可执行的轮换。",
+      "constraints": "这是支持建议；不据互动次数评价父母。",
+      "knowledgeIds": [
+        "k04"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k05",
+      "version": 1,
+      "title": "一次说一件事",
+      "age": "toddler",
+      "topic": "日常",
+      "trigger": "出门前，孩子没跟上连续四个要求。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "出门前，孩子没跟上连续四个要求。",
+      "goal": "蹲到容易交流的位置，只说下一步。",
+      "constraints": "先判断是否听懂、会做、需要协助。",
+      "knowledgeIds": [
+        "k05"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k06",
+      "version": 1,
+      "title": "给两个可行选择",
+      "age": "toddler",
+      "topic": "自主",
+      "trigger": "今天需要穿鞋，哪种选择更具体？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "今天需要穿鞋，哪种选择更具体？",
+      "goal": "给出两个都能接受的选项，再留时间选择。",
+      "constraints": "危险和必要保护不能交给幼儿独自决定。",
+      "knowledgeIds": [
+        "k06"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k07",
+      "version": 1,
+      "title": "让下一步看得见",
+      "age": "toddler",
+      "topic": "日常",
+      "trigger": "睡前总在临时增加要求，可以先试什么？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "睡前总在临时增加要求，可以先试什么？",
+      "goal": "画两三步常用流程，允许家庭情况变化。",
+      "constraints": "流程是帮助，不是必须精确到分钟。",
+      "knowledgeIds": [
+        "k07"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k08",
+      "version": 1,
+      "title": "先接住感受",
+      "age": "toddler",
+      "topic": "情绪",
+      "trigger": "玩具收走后孩子难过，但还能与你交流。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "玩具收走后孩子难过，但还能与你交流。",
+      "goal": "描述感受，再说可以做的下一件事。",
+      "constraints": "强烈失控时先陪伴与安全，平静后再谈。",
+      "knowledgeIds": [
+        "k08"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k09",
+      "version": 1,
+      "title": "感受可以，伤害不行",
+      "age": "preschool",
+      "topic": "情绪",
+      "trigger": "孩子生气想推人，你先怎么做？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "孩子生气想推人，你先怎么做？",
+      "goal": "“你很生气，我不会让你推人。”",
+      "constraints": "不要从一个行为给孩子贴性格标签。",
+      "knowledgeIds": [
+        "k09"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k10",
+      "version": 1,
+      "title": "不止一个办法",
+      "age": "preschool",
+      "topic": "社交",
+      "trigger": "两个孩子都想玩同一辆车。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "两个孩子都想玩同一辆车。",
+      "goal": "问“还有别的办法吗？这样对方会怎样？”",
+      "constraints": "成人先保证安全，不把所有冲突交给孩子。",
+      "knowledgeIds": [
+        "k10"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k11",
+      "version": 1,
+      "title": "数的是物体",
+      "age": "preschool",
+      "topic": "数学",
+      "trigger": "摆点心时怎样让“3”更有意义？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "摆点心时怎样让“3”更有意义？",
+      "goal": "用安全的大物品，为每个人配一份。",
+      "constraints": "不以速度或提前学小学内容评判能力。",
+      "knowledgeIds": [
+        "k11"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k12",
+      "version": 1,
+      "title": "观察比贴标签有用",
+      "age": "preschool",
+      "topic": "探索",
+      "trigger": "孩子没接上形状规律，下一步？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "孩子没接上形状规律，下一步？",
+      "goal": "从两个交替的形状开始，邀请孩子接一个。",
+      "constraints": "一次游戏表现不代表总体发展水平。",
+      "knowledgeIds": [
+        "k12"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k13",
+      "version": 1,
+      "title": "把开头变小",
+      "age": "primary",
+      "topic": "学习",
+      "trigger": "孩子对一页作业发愁，你先怎么帮？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "孩子对一页作业发愁，你先怎么帮？",
+      "goal": "先问卡在哪里，再商量一个小步骤。",
+      "constraints": "编辑转化建议，不保证适合所有学习困难。",
+      "knowledgeIds": [
+        "k13"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k14",
+      "version": 1,
+      "title": "描述做了什么",
+      "age": "primary",
+      "topic": "反馈",
+      "trigger": "孩子检查后找到了漏题，怎样回应？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "孩子检查后找到了漏题，怎样回应？",
+      "goal": "描述一个观察到的过程，不给能力定性。",
+      "constraints": "真诚具体，不要求每次都表扬。",
+      "knowledgeIds": [
+        "k14"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k15",
+      "version": 1,
+      "title": "合上书想一想",
+      "age": "primary",
+      "topic": "学习",
+      "trigger": "刚读完一小段知识，怎样检查理解？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "刚读完一小段知识，怎样检查理解？",
+      "goal": "用自己的话讲一句，然后找哪里漏了。",
+      "constraints": "回忆困难时可给线索；不能只做无反馈测试。",
+      "knowledgeIds": [
+        "k15"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k16",
+      "version": 1,
+      "title": "把问题摆出来",
+      "age": "primary",
+      "topic": "数学",
+      "trigger": "购物题看不明白，可以先怎么试？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "购物题看不明白，可以先怎么试？",
+      "goal": "让孩子选择画图或摆安全物品表示。",
+      "constraints": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
+      "knowledgeIds": [
+        "k16"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k17",
+      "version": 1,
+      "title": "共同订一个计划",
+      "age": "junior",
+      "topic": "自主",
+      "trigger": "周末任务与玩耍冲突，怎样开始商量？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "周末任务与玩耍冲突，怎样开始商量？",
+      "goal": "写下目标、可用时间和一次回看时间。",
+      "constraints": "由青少年支持原则作编辑转化，须结合孩子能力。",
+      "knowledgeIds": [
+        "k17"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k18",
+      "version": 1,
+      "title": "复习分几次",
+      "age": "junior",
+      "topic": "学习",
+      "trigger": "下周有小测，哪种安排更值得试？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "下周有小测，哪种安排更值得试？",
+      "goal": "把同一知识安排在不同天回顾。",
+      "constraints": "没有适用于所有学科和人的唯一间隔。",
+      "knowledgeIds": [
+        "k18"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k19",
+      "version": 1,
+      "title": "把后果想进去",
+      "age": "junior",
+      "topic": "社交",
+      "trigger": "朋友临时爽约，孩子想立刻绝交。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "朋友临时爽约，孩子想立刻绝交。",
+      "goal": "问“如果这样回复，接下来可能怎样？”",
+      "constraints": "冲突持续或涉及欺凌时，需要可信成人协助。",
+      "knowledgeIds": [
+        "k19"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k20",
+      "version": 1,
+      "title": "规则也可以回看",
+      "age": "junior",
+      "topic": "日常",
+      "trigger": "家庭设备规则总有争执，可以怎样讨论？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "家庭设备规则总有争执，可以怎样讨论？",
+      "goal": "先听需求，再把边界写成双方看得懂的话。",
+      "constraints": "协商不代表所有要求都能答应。",
+      "knowledgeIds": [
+        "k20"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k21",
+      "version": 1,
+      "title": "先问需要哪种帮助",
+      "age": "teen",
+      "topic": "沟通",
+      "trigger": "孩子说今天很烦，怎样开头？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "孩子说今天很烦，怎样开头？",
+      "goal": "先问需求，允许稍后再聊。",
+      "constraints": "涉及迫切安全问题时需及时寻求适当帮助。",
+      "knowledgeIds": [
+        "k21"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k22",
+      "version": 1,
+      "title": "空间与支持并存",
+      "age": "teen",
+      "topic": "自主",
+      "trigger": "孩子想自己安排社团与学习。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "孩子想自己安排社团与学习。",
+      "goal": "共同约定底线和需要帮忙时的方式。",
+      "constraints": "自主程度结合具体责任与能力，不能一刀切。",
+      "knowledgeIds": [
+        "k22"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k23",
+      "version": 1,
+      "title": "解释为什么",
+      "age": "teen",
+      "topic": "学习",
+      "trigger": "一道题答对了，怎样继续了解理解程度？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "一道题答对了，怎样继续了解理解程度？",
+      "goal": "挑一道题讲思路，卡住处再查资料。",
+      "constraints": "不是每题都需长篇解释，避免增加负担。",
+      "knowledgeIds": [
+        "k23"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k24",
+      "version": 1,
+      "title": "分歧不等于不尊重",
+      "age": "teen",
+      "topic": "关系",
+      "trigger": "孩子不同意家长的选择，怎样继续？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "孩子不同意家长的选择，怎样继续？",
+      "goal": "复述对方的担心，确认是否理解正确。",
+      "constraints": "一般沟通建议，不能代替家庭危机支持。",
+      "knowledgeIds": [
+        "k24"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k25",
+      "version": 1,
+      "title": "先征求帮助意愿",
+      "age": "adult",
+      "topic": "边界",
+      "trigger": "大学里的孩子吐槽课程，你想给方案。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "大学里的孩子吐槽课程，你想给方案。",
+      "goal": "“你需要我做些什么？”",
+      "constraints": "成年边界为编辑伦理建议；青少年来源不证明成人干预效果。",
+      "knowledgeIds": [
+        "k25"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k26",
+      "version": 1,
+      "title": "提供资源不接管",
+      "age": "adult",
+      "topic": "自主",
+      "trigger": "成年孩子想换方向，却不知从何了解。",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "成年孩子想换方向，却不知从何了解。",
+      "goal": "问愿不愿一起列出咨询渠道。",
+      "constraints": "涉及学业/心理专业问题时转向校内适当支持。",
+      "knowledgeIds": [
+        "k26"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k27",
+      "version": 1,
+      "title": "区分熟悉与回忆",
+      "age": "adult",
+      "topic": "学习",
+      "trigger": "大学复习笔记时，怎样发现遗漏？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "大学复习笔记时，怎样发现遗漏？",
+      "goal": "用一个自问问题做短回忆，再看原文。",
+      "constraints": "学习方法需结合任务；不承诺考试分数。",
+      "knowledgeIds": [
+        "k27"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    },
+    {
+      "id": "scene-k28",
+      "version": 1,
+      "title": "反馈后调整方法",
+      "age": "adult",
+      "topic": "学习",
+      "trigger": "一次练习没做好，下一步更有帮助的是？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "一次练习没做好，下一步更有帮助的是？",
+      "goal": "记录一个卡点和下一次尝试的方法。",
+      "constraints": "这是学习建议，不替代专业诊断或治疗。",
+      "knowledgeIds": [
+        "k28"
+      ],
+      "readiness": "migrated",
+      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-k01",
+      "runtimeId": "k01",
+      "version": 1,
+      "title": "跟随他的目光",
+      "age": "baby",
+      "knowledgeId": "k01",
+      "scenarioId": "scene-k01",
+      "prompt": "宝宝盯着窗外的小鸟，你先做什么？",
       "options": [
         {
           "id": "a",
@@ -73,23 +1592,20 @@
           "feedback": "试着换一个角度：跟着孩子看一件东西，描述一句，再等一等。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "孩子转头或疲倦时可以结束，不要求回应。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k02",
+      "id": "q-k02",
+      "runtimeId": "k02",
       "version": 1,
-      "age": "baby",
-      "topic": "互动",
       "title": "给对话留空位",
-      "claim": "声音和动作也可以成为轮流交流。",
-      "action": "回应一次咿呀或手势，等孩子的下一次动作。",
-      "boundary": "这是互动练习，不是语言发育筛查。",
-      "sourceIds": [
-        "infant"
-      ],
-      "locator": "1–6 months; 1–2 years",
-      "evidence": "机构实践建议",
-      "question": "宝宝咿呀一声后停下来，你怎么接？",
+      "age": "baby",
+      "knowledgeId": "k02",
+      "scenarioId": "scene-k02",
+      "prompt": "宝宝咿呀一声后停下来，你怎么接？",
       "options": [
         {
           "id": "a",
@@ -107,23 +1623,20 @@
           "feedback": "试着换一个角度：回应一次咿呀或手势，等孩子的下一次动作。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "这是互动练习，不是语言发育筛查。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k03",
+      "id": "q-k03",
+      "runtimeId": "k03",
       "version": 1,
-      "age": "baby",
-      "topic": "探索",
       "title": "安全地自己试",
-      "claim": "在安全环境里，让孩子摸索物品的用法。",
-      "action": "提供适龄且无小零件的安全物品，陪在旁边。",
-      "boundary": "物品安全和看护由大人负责；不用小物件。",
-      "sourceIds": [
-        "infant"
-      ],
-      "locator": "1–6 months; 1–2 years",
-      "evidence": "机构实践建议",
-      "question": "宝宝把大积木放进盒子又拿出来。",
+      "age": "baby",
+      "knowledgeId": "k03",
+      "scenarioId": "scene-k03",
+      "prompt": "宝宝把大积木放进盒子又拿出来。",
       "options": [
         {
           "id": "a",
@@ -141,23 +1654,20 @@
           "feedback": "试着换一个角度：提供适龄且无小零件的安全物品，陪在旁边。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "物品安全和看护由大人负责；不用小物件。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k04",
+      "id": "q-k04",
+      "runtimeId": "k04",
       "version": 1,
-      "age": "baby",
-      "topic": "照护",
       "title": "大人也需要支援",
-      "claim": "照护者压力会影响持续回应，求助可以是照护的一部分。",
-      "action": "和可信照护者商量一次可执行的轮换。",
-      "boundary": "这是支持建议；不据互动次数评价父母。",
-      "sourceIds": [
-        "serve"
-      ],
-      "locator": "Responsive back-and-forth exchanges",
-      "evidence": "机构研究解读",
-      "question": "你很疲惫，难以专注陪玩。",
+      "age": "baby",
+      "knowledgeId": "k04",
+      "scenarioId": "scene-k04",
+      "prompt": "你很疲惫，难以专注陪玩。",
       "options": [
         {
           "id": "a",
@@ -175,23 +1685,20 @@
           "feedback": "试着换一个角度：和可信照护者商量一次可执行的轮换。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "这是支持建议；不据互动次数评价父母。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k05",
+      "id": "q-k05",
+      "runtimeId": "k05",
       "version": 1,
-      "age": "toddler",
-      "topic": "日常",
       "title": "一次说一件事",
-      "claim": "把要求说成一个眼前能做的动作。",
-      "action": "蹲到容易交流的位置，只说下一步。",
-      "boundary": "先判断是否听懂、会做、需要协助。",
-      "sourceIds": [
-        "directions"
-      ],
-      "locator": "Give one direction at a time",
-      "evidence": "机构实践建议",
-      "question": "出门前，孩子没跟上连续四个要求。",
+      "age": "toddler",
+      "knowledgeId": "k05",
+      "scenarioId": "scene-k05",
+      "prompt": "出门前，孩子没跟上连续四个要求。",
       "options": [
         {
           "id": "a",
@@ -209,23 +1716,20 @@
           "feedback": "试着换一个角度：蹲到容易交流的位置，只说下一步。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "先判断是否听懂、会做、需要协助。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k06",
+      "id": "q-k06",
+      "runtimeId": "k06",
       "version": 1,
-      "age": "toddler",
-      "topic": "自主",
       "title": "给两个可行选择",
-      "claim": "在大人确定的边界里，孩子能选实现方式。",
-      "action": "给出两个都能接受的选项，再留时间选择。",
-      "boundary": "危险和必要保护不能交给幼儿独自决定。",
-      "sourceIds": [
-        "choices"
-      ],
-      "locator": "Limited choices",
-      "evidence": "机构实践建议",
-      "question": "今天需要穿鞋，哪种选择更具体？",
+      "age": "toddler",
+      "knowledgeId": "k06",
+      "scenarioId": "scene-k06",
+      "prompt": "今天需要穿鞋，哪种选择更具体？",
       "options": [
         {
           "id": "a",
@@ -243,23 +1747,20 @@
           "feedback": "试着换一个角度：给出两个都能接受的选项，再留时间选择。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "危险和必要保护不能交给幼儿独自决定。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k07",
+      "id": "q-k07",
+      "runtimeId": "k07",
       "version": 1,
-      "age": "toddler",
-      "topic": "日常",
       "title": "让下一步看得见",
-      "claim": "稳定的顺序能帮助孩子预期接下来发生什么。",
-      "action": "画两三步常用流程，允许家庭情况变化。",
-      "boundary": "流程是帮助，不是必须精确到分钟。",
-      "sourceIds": [
-        "routines"
-      ],
-      "locator": "Routines and rules",
-      "evidence": "机构实践建议",
-      "question": "睡前总在临时增加要求，可以先试什么？",
+      "age": "toddler",
+      "knowledgeId": "k07",
+      "scenarioId": "scene-k07",
+      "prompt": "睡前总在临时增加要求，可以先试什么？",
       "options": [
         {
           "id": "a",
@@ -277,23 +1778,20 @@
           "feedback": "试着换一个角度：画两三步常用流程，允许家庭情况变化。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "流程是帮助，不是必须精确到分钟。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k08",
+      "id": "q-k08",
+      "runtimeId": "k08",
       "version": 1,
-      "age": "toddler",
-      "topic": "情绪",
       "title": "先接住感受",
-      "claim": "安全后，用简单语言说出看到的感受。",
-      "action": "描述感受，再说可以做的下一件事。",
-      "boundary": "强烈失控时先陪伴与安全，平静后再谈。",
-      "sourceIds": [
-        "emotions"
-      ],
-      "locator": "Practice emotion coaching; Key points",
-      "evidence": "机构实践建议",
-      "question": "玩具收走后孩子难过，但还能与你交流。",
+      "age": "toddler",
+      "knowledgeId": "k08",
+      "scenarioId": "scene-k08",
+      "prompt": "玩具收走后孩子难过，但还能与你交流。",
       "options": [
         {
           "id": "a",
@@ -311,23 +1809,20 @@
           "feedback": "试着换一个角度：描述感受，再说可以做的下一件事。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "强烈失控时先陪伴与安全，平静后再谈。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k09",
+      "id": "q-k09",
+      "runtimeId": "k09",
       "version": 1,
-      "age": "preschool",
-      "topic": "情绪",
       "title": "感受可以，伤害不行",
-      "claim": "认可感受，同时阻止伤害行为。",
-      "action": "“你很生气，我不会让你推人。”",
-      "boundary": "不要从一个行为给孩子贴性格标签。",
-      "sourceIds": [
-        "emotions"
-      ],
-      "locator": "Practice emotion coaching; Key points",
-      "evidence": "机构实践建议",
-      "question": "孩子生气想推人，你先怎么做？",
+      "age": "preschool",
+      "knowledgeId": "k09",
+      "scenarioId": "scene-k09",
+      "prompt": "孩子生气想推人，你先怎么做？",
       "options": [
         {
           "id": "a",
@@ -345,23 +1840,20 @@
           "feedback": "试着换一个角度：“你很生气，我不会让你推人。”"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "不要从一个行为给孩子贴性格标签。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k10",
+      "id": "q-k10",
+      "runtimeId": "k10",
       "version": 1,
-      "age": "preschool",
-      "topic": "社交",
       "title": "不止一个办法",
-      "claim": "引导孩子想到其他可行办法和后果。",
-      "action": "问“还有别的办法吗？这样对方会怎样？”",
-      "boundary": "成人先保证安全，不把所有冲突交给孩子。",
-      "sourceIds": [
-        "icps"
-      ],
-      "locator": "Cited Research; alternative solutions",
-      "evidence": "研究介绍",
-      "question": "两个孩子都想玩同一辆车。",
+      "age": "preschool",
+      "knowledgeId": "k10",
+      "scenarioId": "scene-k10",
+      "prompt": "两个孩子都想玩同一辆车。",
       "options": [
         {
           "id": "a",
@@ -379,24 +1871,20 @@
           "feedback": "试着换一个角度：问“还有别的办法吗？这样对方会怎样？”"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "成人先保证安全，不把所有冲突交给孩子。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k11",
+      "id": "q-k11",
+      "runtimeId": "k11",
       "version": 2,
-      "age": "preschool",
-      "topic": "数学",
       "title": "数的是物体",
-      "claim": "数量经验从一一对应、点数和生活用途开始。",
-      "action": "用安全的大物品，为每个人配一份。",
-      "boundary": "不以速度或提前学小学内容评判能力。",
-      "sourceIds": [
-        "math",
-        "math-family"
-      ],
-      "locator": "WWC Recommendation 1（数与运算）；家庭资源 Counting（逐个点数、总数）与 Identifying Numerals（圆点参照）",
-      "evidence": "实践指南：数与运算建议为中等证据；点心配对为原创编辑转化",
-      "question": "摆点心时怎样让“3”更有意义？",
+      "age": "preschool",
+      "knowledgeId": "k11",
+      "scenarioId": "scene-k11",
+      "prompt": "摆点心时怎样让“3”更有意义？",
       "options": [
         {
           "id": "a",
@@ -414,23 +1902,20 @@
           "feedback": "试着换一个角度：用安全的大物品，为每个人配一份。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "不以速度或提前学小学内容评判能力。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k12",
+      "id": "q-k12",
+      "runtimeId": "k12",
       "version": 2,
-      "age": "preschool",
-      "topic": "探索",
       "title": "观察比贴标签有用",
-      "claim": "根据当前表现调节难度，允许不同发展步调。",
-      "action": "从两个交替的形状开始，邀请孩子接一个。",
-      "boundary": "一次游戏表现不代表总体发展水平。",
-      "sourceIds": [
-        "math-family"
-      ],
-      "locator": "家庭资源 Comparing（不同发展步调）；Identifying and Creating Patterns；Observe and Build on What Your Child Knows",
-      "evidence": "机构实践资源；缩短规律和屏幕示范是编辑转化，未验证本游戏效果",
-      "question": "孩子没接上形状规律，下一步？",
+      "age": "preschool",
+      "knowledgeId": "k12",
+      "scenarioId": "scene-k12",
+      "prompt": "孩子没接上形状规律，下一步？",
       "options": [
         {
           "id": "a",
@@ -448,23 +1933,20 @@
           "feedback": "试着换一个角度：从两个交替的形状开始，邀请孩子接一个。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "一次游戏表现不代表总体发展水平。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k13",
+      "id": "q-k13",
+      "runtimeId": "k13",
       "version": 1,
-      "age": "primary",
-      "topic": "学习",
       "title": "把开头变小",
-      "claim": "共同找到任务里现在能开始的一小步。",
-      "action": "先问卡在哪里，再商量一个小步骤。",
-      "boundary": "编辑转化建议，不保证适合所有学习困难。",
-      "sourceIds": [
-        "positive"
-      ],
-      "locator": "Guiding children with care",
-      "evidence": "编辑转化建议",
-      "question": "孩子对一页作业发愁，你先怎么帮？",
+      "age": "primary",
+      "knowledgeId": "k13",
+      "scenarioId": "scene-k13",
+      "prompt": "孩子对一页作业发愁，你先怎么帮？",
       "options": [
         {
           "id": "a",
@@ -482,23 +1964,20 @@
           "feedback": "试着换一个角度：先问卡在哪里，再商量一个小步骤。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "编辑转化建议，不保证适合所有学习困难。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k14",
+      "id": "q-k14",
+      "runtimeId": "k14",
       "version": 1,
-      "age": "primary",
-      "topic": "反馈",
       "title": "描述做了什么",
-      "claim": "具体反馈帮助孩子看见可重复的做法。",
-      "action": "描述一个观察到的过程，不给能力定性。",
-      "boundary": "真诚具体，不要求每次都表扬。",
-      "sourceIds": [
-        "positive"
-      ],
-      "locator": "Guiding children with care",
-      "evidence": "机构实践建议",
-      "question": "孩子检查后找到了漏题，怎样回应？",
+      "age": "primary",
+      "knowledgeId": "k14",
+      "scenarioId": "scene-k14",
+      "prompt": "孩子检查后找到了漏题，怎样回应？",
       "options": [
         {
           "id": "a",
@@ -516,23 +1995,20 @@
           "feedback": "试着换一个角度：描述一个观察到的过程，不给能力定性。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "真诚具体，不要求每次都表扬。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k15",
+      "id": "q-k15",
+      "runtimeId": "k15",
       "version": 1,
-      "age": "primary",
-      "topic": "学习",
       "title": "合上书想一想",
-      "claim": "学习后尝试回忆，再核对和修正。",
-      "action": "用自己的话讲一句，然后找哪里漏了。",
-      "boundary": "回忆困难时可给线索；不能只做无反馈测试。",
-      "sourceIds": [
-        "study"
-      ],
-      "locator": "Spacing; quizzing; explanatory questions",
-      "evidence": "有证据分级的实践指南",
-      "question": "刚读完一小段知识，怎样检查理解？",
+      "age": "primary",
+      "knowledgeId": "k15",
+      "scenarioId": "scene-k15",
+      "prompt": "刚读完一小段知识，怎样检查理解？",
       "options": [
         {
           "id": "a",
@@ -550,23 +2026,20 @@
           "feedback": "试着换一个角度：用自己的话讲一句，然后找哪里漏了。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "回忆困难时可给线索；不能只做无反馈测试。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k16",
+      "id": "q-k16",
+      "runtimeId": "k16",
       "version": 2,
-      "age": "primary",
-      "topic": "数学",
       "title": "把问题摆出来",
-      "claim": "用图或实物帮助表达数量关系。",
-      "action": "让孩子选择画图或摆安全物品表示。",
-      "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
-      "sourceIds": [
-        "math-family"
-      ],
-      "locator": "家庭资源 Number and Operations / Problem-solving；View and Describe the World Mathematically",
-      "evidence": "机构实践资源；原创小学活动建议，不是本活动的干预效果证据",
-      "question": "购物题看不明白，可以先怎么试？",
+      "age": "primary",
+      "knowledgeId": "k16",
+      "scenarioId": "scene-k16",
+      "prompt": "购物题看不明白，可以先怎么试？",
       "options": [
         {
           "id": "a",
@@ -584,23 +2057,20 @@
           "feedback": "试着换一个角度：让孩子选择画图或摆安全物品表示。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k17",
+      "id": "q-k17",
+      "runtimeId": "k17",
       "version": 1,
-      "age": "junior",
-      "topic": "自主",
       "title": "共同订一个计划",
-      "claim": "让孩子参与计划，并约定何时回看。",
-      "action": "写下目标、可用时间和一次回看时间。",
-      "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。",
-      "sourceIds": [
-        "teen"
-      ],
-      "locator": "Respectful communication and autonomy",
-      "evidence": "编辑转化建议",
-      "question": "周末任务与玩耍冲突，怎样开始商量？",
+      "age": "junior",
+      "knowledgeId": "k17",
+      "scenarioId": "scene-k17",
+      "prompt": "周末任务与玩耍冲突，怎样开始商量？",
       "options": [
         {
           "id": "a",
@@ -618,23 +2088,20 @@
           "feedback": "试着换一个角度：写下目标、可用时间和一次回看时间。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k18",
+      "id": "q-k18",
+      "runtimeId": "k18",
       "version": 1,
-      "age": "junior",
-      "topic": "学习",
       "title": "复习分几次",
-      "claim": "把复习分散安排，给遗忘后的回忆留机会。",
-      "action": "把同一知识安排在不同天回顾。",
-      "boundary": "没有适用于所有学科和人的唯一间隔。",
-      "sourceIds": [
-        "study"
-      ],
-      "locator": "Spacing; quizzing; explanatory questions",
-      "evidence": "有证据分级的实践指南",
-      "question": "下周有小测，哪种安排更值得试？",
+      "age": "junior",
+      "knowledgeId": "k18",
+      "scenarioId": "scene-k18",
+      "prompt": "下周有小测，哪种安排更值得试？",
       "options": [
         {
           "id": "a",
@@ -652,23 +2119,20 @@
           "feedback": "试着换一个角度：把同一知识安排在不同天回顾。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "没有适用于所有学科和人的唯一间隔。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k19",
+      "id": "q-k19",
+      "runtimeId": "k19",
       "version": 1,
-      "age": "junior",
-      "topic": "社交",
       "title": "把后果想进去",
-      "claim": "提出办法后，想一想自己和他人的后果。",
-      "action": "问“如果这样回复，接下来可能怎样？”",
-      "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。",
-      "sourceIds": [
-        "icps"
-      ],
-      "locator": "Cited Research; alternative solutions",
-      "evidence": "研究介绍",
-      "question": "朋友临时爽约，孩子想立刻绝交。",
+      "age": "junior",
+      "knowledgeId": "k19",
+      "scenarioId": "scene-k19",
+      "prompt": "朋友临时爽约，孩子想立刻绝交。",
       "options": [
         {
           "id": "a",
@@ -686,23 +2150,20 @@
           "feedback": "试着换一个角度：问“如果这样回复，接下来可能怎样？”"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k20",
+      "id": "q-k20",
+      "runtimeId": "k20",
       "version": 1,
-      "age": "junior",
-      "topic": "日常",
       "title": "规则也可以回看",
-      "claim": "说明规则理由，并约定可调整的条件。",
-      "action": "先听需求，再把边界写成双方看得懂的话。",
-      "boundary": "协商不代表所有要求都能答应。",
-      "sourceIds": [
-        "positive"
-      ],
-      "locator": "Guiding children with care",
-      "evidence": "机构实践建议",
-      "question": "家庭设备规则总有争执，可以怎样讨论？",
+      "age": "junior",
+      "knowledgeId": "k20",
+      "scenarioId": "scene-k20",
+      "prompt": "家庭设备规则总有争执，可以怎样讨论？",
       "options": [
         {
           "id": "a",
@@ -720,23 +2181,20 @@
           "feedback": "试着换一个角度：先听需求，再把边界写成双方看得懂的话。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "协商不代表所有要求都能答应。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k21",
+      "id": "q-k21",
+      "runtimeId": "k21",
       "version": 1,
-      "age": "teen",
-      "topic": "沟通",
       "title": "先问需要哪种帮助",
-      "claim": "倾听前先问对方想被听见，还是想一起想办法。",
-      "action": "先问需求，允许稍后再聊。",
-      "boundary": "涉及迫切安全问题时需及时寻求适当帮助。",
-      "sourceIds": [
-        "teen"
-      ],
-      "locator": "Respectful communication and autonomy",
-      "evidence": "项目指导综述",
-      "question": "孩子说今天很烦，怎样开头？",
+      "age": "teen",
+      "knowledgeId": "k21",
+      "scenarioId": "scene-k21",
+      "prompt": "孩子说今天很烦，怎样开头？",
       "options": [
         {
           "id": "a",
@@ -754,23 +2212,20 @@
           "feedback": "试着换一个角度：先问需求，允许稍后再聊。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "涉及迫切安全问题时需及时寻求适当帮助。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k22",
+      "id": "q-k22",
+      "runtimeId": "k22",
       "version": 1,
-      "age": "teen",
-      "topic": "自主",
       "title": "空间与支持并存",
-      "claim": "尊重自主，同时保持可求助的联系。",
-      "action": "共同约定底线和需要帮忙时的方式。",
-      "boundary": "自主程度结合具体责任与能力，不能一刀切。",
-      "sourceIds": [
-        "teen"
-      ],
-      "locator": "Respectful communication and autonomy",
-      "evidence": "项目指导综述",
-      "question": "孩子想自己安排社团与学习。",
+      "age": "teen",
+      "knowledgeId": "k22",
+      "scenarioId": "scene-k22",
+      "prompt": "孩子想自己安排社团与学习。",
       "options": [
         {
           "id": "a",
@@ -788,23 +2243,20 @@
           "feedback": "试着换一个角度：共同约定底线和需要帮忙时的方式。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "自主程度结合具体责任与能力，不能一刀切。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k23",
+      "id": "q-k23",
+      "runtimeId": "k23",
       "version": 1,
-      "age": "teen",
-      "topic": "学习",
       "title": "解释为什么",
-      "claim": "用自己的推理解释，帮助发现理解缺口。",
-      "action": "挑一道题讲思路，卡住处再查资料。",
-      "boundary": "不是每题都需长篇解释，避免增加负担。",
-      "sourceIds": [
-        "study"
-      ],
-      "locator": "Spacing; quizzing; explanatory questions",
-      "evidence": "有证据分级的实践指南",
-      "question": "一道题答对了，怎样继续了解理解程度？",
+      "age": "teen",
+      "knowledgeId": "k23",
+      "scenarioId": "scene-k23",
+      "prompt": "一道题答对了，怎样继续了解理解程度？",
       "options": [
         {
           "id": "a",
@@ -822,23 +2274,20 @@
           "feedback": "试着换一个角度：挑一道题讲思路，卡住处再查资料。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "不是每题都需长篇解释，避免增加负担。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k24",
+      "id": "q-k24",
+      "runtimeId": "k24",
       "version": 1,
-      "age": "teen",
-      "topic": "关系",
       "title": "分歧不等于不尊重",
-      "claim": "可以认真讨论观点，也保留不同意见。",
-      "action": "复述对方的担心，确认是否理解正确。",
-      "boundary": "一般沟通建议，不能代替家庭危机支持。",
-      "sourceIds": [
-        "teen"
-      ],
-      "locator": "Respectful communication and autonomy",
-      "evidence": "项目指导综述",
-      "question": "孩子不同意家长的选择，怎样继续？",
+      "age": "teen",
+      "knowledgeId": "k24",
+      "scenarioId": "scene-k24",
+      "prompt": "孩子不同意家长的选择，怎样继续？",
       "options": [
         {
           "id": "a",
@@ -856,23 +2305,20 @@
           "feedback": "试着换一个角度：复述对方的担心，确认是否理解正确。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "一般沟通建议，不能代替家庭危机支持。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k25",
+      "id": "q-k25",
+      "runtimeId": "k25",
       "version": 1,
-      "age": "adult",
-      "topic": "边界",
       "title": "先征求帮助意愿",
-      "claim": "与成年子女相处时，先问是否需要建议。",
-      "action": "“你需要我做些什么？”",
-      "boundary": "成年边界为编辑伦理建议；青少年来源不证明成人干预效果。",
-      "sourceIds": [
-        "teen"
-      ],
-      "locator": "Respectful communication and autonomy",
-      "evidence": "编辑转化建议",
-      "question": "大学里的孩子吐槽课程，你想给方案。",
+      "age": "adult",
+      "knowledgeId": "k25",
+      "scenarioId": "scene-k25",
+      "prompt": "大学里的孩子吐槽课程，你想给方案。",
       "options": [
         {
           "id": "a",
@@ -890,23 +2336,20 @@
           "feedback": "试着换一个角度：“你需要我做些什么？”"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "成年边界为编辑伦理建议；青少年来源不证明成人干预效果。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k26",
+      "id": "q-k26",
+      "runtimeId": "k26",
       "version": 1,
-      "age": "adult",
-      "topic": "自主",
       "title": "提供资源不接管",
-      "claim": "可协助找到资源，由本人决定和行动。",
-      "action": "问愿不愿一起列出咨询渠道。",
-      "boundary": "涉及学业/心理专业问题时转向校内适当支持。",
-      "sourceIds": [
-        "teen"
-      ],
-      "locator": "Respectful communication and autonomy",
-      "evidence": "编辑转化建议",
-      "question": "成年孩子想换方向，却不知从何了解。",
+      "age": "adult",
+      "knowledgeId": "k26",
+      "scenarioId": "scene-k26",
+      "prompt": "成年孩子想换方向，却不知从何了解。",
       "options": [
         {
           "id": "a",
@@ -924,23 +2367,20 @@
           "feedback": "试着换一个角度：问愿不愿一起列出咨询渠道。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "涉及学业/心理专业问题时转向校内适当支持。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k27",
+      "id": "q-k27",
+      "runtimeId": "k27",
       "version": 1,
-      "age": "adult",
-      "topic": "学习",
       "title": "区分熟悉与回忆",
-      "claim": "看着材料觉得熟悉，不等于离开材料能解释。",
-      "action": "用一个自问问题做短回忆，再看原文。",
-      "boundary": "学习方法需结合任务；不承诺考试分数。",
-      "sourceIds": [
-        "study"
-      ],
-      "locator": "Spacing; quizzing; explanatory questions",
-      "evidence": "编辑转化建议",
-      "question": "大学复习笔记时，怎样发现遗漏？",
+      "age": "adult",
+      "knowledgeId": "k27",
+      "scenarioId": "scene-k27",
+      "prompt": "大学复习笔记时，怎样发现遗漏？",
       "options": [
         {
           "id": "a",
@@ -958,23 +2398,20 @@
           "feedback": "试着换一个角度：用一个自问问题做短回忆，再看原文。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "学习方法需结合任务；不承诺考试分数。",
+      "readiness": "migrated",
+      "note": ""
     },
     {
-      "id": "k28",
+      "id": "q-k28",
+      "runtimeId": "k28",
       "version": 1,
-      "age": "adult",
-      "topic": "学习",
       "title": "反馈后调整方法",
-      "claim": "一次结果用于检查策略，不用于给人定性。",
-      "action": "记录一个卡点和下一次尝试的方法。",
-      "boundary": "这是学习建议，不替代专业诊断或治疗。",
-      "sourceIds": [
-        "study"
-      ],
-      "locator": "Spacing; quizzing; explanatory questions",
-      "evidence": "编辑转化建议",
-      "question": "一次练习没做好，下一步更有帮助的是？",
+      "age": "adult",
+      "knowledgeId": "k28",
+      "scenarioId": "scene-k28",
+      "prompt": "一次练习没做好，下一步更有帮助的是？",
       "options": [
         {
           "id": "a",
@@ -992,7 +2429,10 @@
           "feedback": "试着换一个角度：记录一个卡点和下一次尝试的方法。"
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "boundary": "这是学习建议，不替代专业诊断或治疗。",
+      "readiness": "migrated",
+      "note": ""
     }
   ],
   "stories": [

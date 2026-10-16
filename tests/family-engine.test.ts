@@ -16,10 +16,10 @@ import {
 } from "../packages/family/src/index.ts";
 const catalog = JSON.parse(
   readFileSync(
-    new URL("../content/family/catalog.json", import.meta.url),
+    new URL("../miniprogram/src/lib/family-publication.json", import.meta.url),
     "utf8",
   ),
-);
+).catalog;
 test("family stories have reachable tradeoffs, four-step termination and replay-safe saves", () => {
   for (const story of catalog.stories as Story[]) {
     const ends: StoryRun[] = [];

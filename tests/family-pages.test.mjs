@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
-const version = JSON.parse(readFileSync(new URL("../content/family/catalog.json", import.meta.url))).version;
-function harness() {
+const version = JSON.parse(readFileSync(new URL("../miniprogram/src/lib/family-publication.json", import.meta.url))).catalog.version;
+function harness(extraUnits = []) {
   const storage = new Map(),
     navigation = [];
   let current;
@@ -51,6 +51,13 @@ function harness() {
       format: "cjs",
       write: false,
       define: { __FAMILY_REVIEWED__: "false" },
+      plugins: extraUnits.length ? [{ name: "test-only-expanded-publication", setup(b) {
+        b.onLoad({ filter: /family-publication\.json$/ }, ({ path }) => {
+          const publication = JSON.parse(readFileSync(path, "utf8"));
+          publication.catalog.units.push(...extraUnits.map(id => ({ ...publication.catalog.units[0], id })));
+          return { contents: JSON.stringify(publication), loader: "json" };
+        });
+      } }] : [],
     });
     vm.runInNewContext(result.outputFiles[0].text, {
       wx,
@@ -435,4 +442,15 @@ test("首页直接学习、底部我的独立设置、切页取消邀请、收�
   const app = JSON.parse(readFileSync(join(root, "miniprogram/src/app.json")));
   assert.deepEqual(app.tabBar.list.map(t => t.text), ["首页", "我的"]);
   assert.equal(app.tabBar.list.some(t => t.pagePath.includes("kids")), false);
+});
+
+test('扩库后收藏不再截断到28条，旧收藏、去重和无效ID过滤同时保留', async () => {
+  const extra = Array.from({length: 10}, (_, i) => `fixture-extra-${i}`);
+  const {page,storage}=harness(extra);
+  const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
+  const ids=[...publication.catalog.units.map(u=>u.id),...extra];
+  storage.set('family-play:v1',{favorites:[...ids,ids[0],'unknown'],age:'preschool'});
+  const mine=await page('mine');mine.onShow();
+  assert.equal(mine.data.favorites,ids.length);
+  assert.deepEqual(Array.from(mine.data.state.favorites),ids);
 });

@@ -28,6 +28,7 @@ export interface Unit {
   question: string;
   options: Option[];
   answer: string;
+  supports?: { sourceId: string; locator: string; relationship: string; summary: string; boundary: string }[];
 }
 export interface Card {
   id: string;

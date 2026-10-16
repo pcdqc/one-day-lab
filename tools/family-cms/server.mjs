@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { loadFamily } from "../../scripts/family-content.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const routes = {
   "/": ["tools/family-cms/index.html", "text/html; charset=utf-8"],
@@ -10,14 +11,9 @@ const routes = {
     "scripts/family-schema.mjs",
     "text/javascript; charset=utf-8",
   ],
-  "/catalog.json": [
-    "content/family/catalog.json",
-    "application/json; charset=utf-8",
-  ],
-  "/sources.json": [
-    "content/family/sources.json",
-    "application/json; charset=utf-8",
-  ],
+  "/family-schema.mjs": ["scripts/family-schema.mjs", "text/javascript; charset=utf-8"],
+  "/family-library.mjs": ["scripts/family-library.mjs", "text/javascript; charset=utf-8"],
+  "/library.json": ["content/family/library.json", "application/json; charset=utf-8"],
 };
 export function makeServer() {
   return createServer(async (req, res) => {
@@ -27,16 +23,18 @@ export function makeServer() {
       res.end("Local access only");
       return;
     }
-    const route = routes[new URL(req.url, "http://127.0.0.1").pathname];
-    if (req.method !== "GET" || !route) {
+    const path = new URL(req.url, "http://127.0.0.1").pathname;
+    const projected = path === "/catalog.json" || path === "/sources.json";
+    const route = routes[path];
+    if (req.method !== "GET" || (!route && !projected)) {
       res.writeHead(404);
       res.end("Not found");
       return;
     }
     try {
-      const body = await readFile(root + route[0]);
+      const body = projected ? JSON.stringify(loadFamily()[path === "/catalog.json" ? "catalog" : "sources"]) : await readFile(root + route[0]);
       res.writeHead(200, {
-        "Content-Type": route[1],
+        "Content-Type": projected ? "application/json; charset=utf-8" : route[1],
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
         "Content-Security-Policy":

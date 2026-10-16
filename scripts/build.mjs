@@ -11,10 +11,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleMiniProgram } from "./mini-bundle.mjs";
 
-import { checkFamily, requireFamilyApproval } from "./family-content.mjs";
+import { checkFamily, requireFamilyApproval, generateFamily } from "./family-content.mjs";
 checkFamily();
 const production = process.argv.includes("--production");
 const reviewed = production ? requireFamilyApproval() : false;
+generateFamily();
 const root = fileURLToPath(new URL("..", import.meta.url));
 const source = join(root, "miniprogram", "src");
 const output = join(root, "miniprogram", "dist");
@@ -36,7 +37,7 @@ const files = walk(source).filter((file) => {
     routes.some((route) => relative.startsWith(route + "."))
   );
 });
-for (const file of files.filter((path) => !path.endsWith(".ts"))) {
+for (const file of files.filter((path) => !path.endsWith(".ts") && path !== join(source, "lib/family-publication.json"))) {
   const target = join(output, file.slice(source.length + 1));
   mkdirSync(dirname(target), { recursive: true });
   cpSync(file, target);
