@@ -8,7 +8,7 @@ function explain(id: string) {
   const sources = (unit.supports ?? []).flatMap(support => {
     const source = cards.find(s => s.id === support.sourceId);
     if (!source) return [];
-    return [{ ...source, claimLocator: support.locator, claimSummary: support.summary, claimBoundary: support.boundary,
+    return [{ ...source, expanded: false, claimLocator: support.locator, claimSummary: support.summary, claimBoundary: support.boundary,
       relationshipLabel: ({ supports: "支持这项主张", limits: "限制适用范围", contradicts: "相反证据" } as Record<string,string>)[support.relationship] ?? "相关资料" }];
   });
   return { ...unit, answerText: answer?.text ?? "", answerReason: answer?.feedback ?? "", sources };
@@ -30,6 +30,12 @@ Page({
   onShow() {
     if (!needAdult()) return;
     this.setData({ large: readState().large });
+  },
+  toggleSource(e: WechatMiniprogram.BaseEvent) {
+    const { unit, source } = e.currentTarget.dataset;
+    this.setData({ units: this.data.units.map(u => u.id !== unit ? u : {
+      ...u, sources: u.sources.map(s => s.id !== source ? s : { ...s, expanded: !s.expanded }),
+    }) });
   },
   back() {
     wx.navigateBack({ fail: goHome });
