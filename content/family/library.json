@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 10,
-  "contentVersion": 8,
+  "revision": 11,
+  "contentVersion": 9,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -1212,13 +1212,13 @@
     },
     {
       "id": "preschool-literacy-2022",
-      "title": "学龄前词汇与互动共读指南",
+      "title": "学龄前社会情绪、词汇与共读指南",
       "publisher": "美国教育部 IES / What Works Clearinghouse（2022）",
       "url": "https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/TO4_PRACTICE_GUIDE_Preparing-for-School_07222022_v6.pdf",
       "evidence": "循证实践指南；含专家小组实施建议",
-      "locator": "Recommendation 5，印刷pp.39–43；Recommendation 7，pp.53–60",
-      "boundary": "主要面向3–5岁学前教育；建议整体的强证据等级不等于每句话术或本应用经过实验验证。",
-      "access": "已读引言适用范围、建议5的pp.39–43与建议7的pp.53–60；未逐页复核187页全篇。",
+      "locator": "Recommendation 5，印刷pp.39–43；Recommendation 7，pp.53–60；Recommendation 1，印刷pp.7–15；Appendix C，pp.80–83",
+      "boundary": "主要面向3–5岁学前教育；建议整体的强证据等级不等于每句话术或本应用经过实验验证。研究多为持续数周至学年的课程；部分实施例参考NCPMI资料，不把两机构材料当独立效果复现。",
+      "access": "已读引言适用范围、建议5的pp.39–43与建议7的pp.53–60；未逐页复核187页全篇。 本批另读建议1的pp.7–15及附录C pp.80–83；正文p.7写5项研究，附录p.82及表C.3写6项，未擅自消除差异。",
       "checkedAt": "2026-10-16"
     },
     {
@@ -1230,6 +1230,28 @@
       "locator": "Findings；Last Updated: April 2015",
       "boundary": "13项合格研究中8项符合标准；综述的干预定义与2022指南不同，不能用一个等级覆盖全部共读活动。",
       "access": "已读官方证据摘要、结果表及样本范围；未逐篇重审纳入研究。",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "peer-problem-solving-2023",
+      "title": "幼儿人际问题解决：常见困难与提示",
+      "publisher": "National Center for Pyramid Model Innovations（NCPMI，2023）",
+      "url": "https://www.challengingbehavior.org/wp-content/uploads/2023/04/challenges_solutions.pdf",
+      "evidence": "机构实施工具；不是独立效果试验",
+      "locator": "Challenges and Solutions for Teaching Problem-Solving Skills，pp.1–3",
+      "access": "实际读完3页文字：前提技能、情境提示、替代办法、示范与练习及版权说明；未声称核验其全部研究或其他附件。",
+      "boundary": "主要为幼儿课堂实施提示；家庭话术为编辑转化。IES指南参考过NCPMI其他材料，两来源不是本产品效果的独立验证。只使用原创文字，不复制人物照片、图卡或案例。",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "body-boundaries-parent-talk",
+      "title": "幼儿身体界限与停止信号",
+      "publisher": "Action for Children / Parent Talk",
+      "url": "https://parents.actionforchildren.org.uk/how-can-i-help-my-child-understand-consent/",
+      "evidence": "育儿教练撰写的机构实践建议，非效果试验",
+      "locator": "Let them make their own choices；Hugs and kisses；No and stop",
+      "access": "实际读取相关文字小节及作者说明；本批仅采用自主选择与触碰停止原则，未核验其书目或外链。",
+      "boundary": "仅支持自愿触碰活动的身体界限，不把医疗、必要照护或紧急保护等同可选游戏；不采用英国求助号码或法律规则，不承诺预防效果。",
       "checkedAt": "2026-10-16"
     }
   ],
@@ -2290,6 +2312,168 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-16",
       "note": "已读指南及家庭资源所列段落；例子、话术和逐项反馈为原创编辑转化，仍待独立真人审核。未把指南有限证据改称强效果。"
+    },
+    {
+      "id": "k43",
+      "version": 1,
+      "title": "先示范一句能用的请求",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "claim": "想参与或需要帮忙时，可以先用简短词句、手势表达具体需要，再逐步练习。",
+      "action": "平静时先由大人示范“我也想玩，可以一起吗”，再让孩子用自己能表达的方式试一次。",
+      "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。不要求说完整句、看眼睛或立即开口；遇到危险，大人先保护，不以说出请求为帮助条件。",
+      "evidence": "2022循证指南整体建议 + 2023机构实施工具；具体家庭情境为编辑转化，非应用效果试验",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 1，pp.11–12：提供可用词句；结对练习发起游戏与求助",
+          "summary": "指南建议示范社交词句并安排实践，包括发起游戏和向成人求助。",
+          "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "peer-problem-solving-2023",
+          "locator": "p.1 前提技能；p.2 Supportive Prompts",
+          "summary": "工具列出获取注意、提出请求等前提技能，并建议卡住时给具体提示。",
+          "boundary": "课堂实施工具，未提供这条家庭话术的独立效果检验；与IES同属相近实践体系，不计作独立复现。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "具体请求、轮次信号和选项为原创编辑设计；不复制原资料角色、照片、图卡或台词。必要安全与同意边界是产品编辑要求，不声称已被单独实验验证。"
+    },
+    {
+      "id": "k44",
+      "version": 1,
+      "title": "轮到谁，让等待有线索",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "claim": "已同意轮流的活动，可以把先后顺序和换人信号说清，并给等待者可做的事。",
+      "action": "开始前约定一次轮到谁、怎样换人；必要时用双方理解的图示或计时器，等待时可先做另一项活动。",
+      "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。计时只是辅助，时长共同商量；不强迫交出私人珍爱物品，不让孩子忍受推搡或无限等待。",
+      "evidence": "2022循证指南整体建议 + 2023机构实施工具；具体家庭情境为编辑转化，非应用效果试验",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 1，pp.12–14：活动前提醒；家庭棋盘游戏及轮流活动",
+          "summary": "指南建议在活动前提醒轮流，并在家庭游戏中练习明确的轮次语言。",
+          "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "peer-problem-solving-2023",
+          "locator": "pp.2–3：替代选择、休息、轮流与计时器",
+          "summary": "工具提供等待轮流、计时及替代选择；具体信号和家庭安排由编辑设计。",
+          "boundary": "课堂实施工具，未提供这条家庭话术的独立效果检验；与IES同属相近实践体系，不计作独立复现。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "具体请求、轮次信号和选项为原创编辑设计；不复制原资料角色、照片、图卡或台词。必要安全与同意边界是产品编辑要求，不声称已被单独实验验证。"
+    },
+    {
+      "id": "k45",
+      "version": 1,
+      "title": "一个请求，可以有不同回应",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "claim": "发出友好邀请不保证对方答应；可以承认失望，再考虑换伙伴、换活动或稍后再试。 已加入的自愿触碰游戏，也可以说停。",
+      "action": "听见对方暂时不想参加时，帮孩子说清失望，再一起选另一件想做的事，不强迫对方加入。",
+      "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。针对偶发且安全的拒绝；反复排斥、威胁或欺凌应由成人介入，不让孩子独自忍耐。",
+      "evidence": "2022循证指南整体建议 + 2023机构实施工具；具体家庭情境为编辑转化，非应用效果试验",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 1，pp.8、11、15：表达感受、练习交往、按需要支持",
+          "summary": "指南支持按孩子节奏表达感受、练习交往；不保证每次交往成功。",
+          "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "peer-problem-solving-2023",
+          "locator": "p.2：Find another friend、Make a new choice、Take a break、Maybe next time",
+          "summary": "工具列出寻找另一伙伴、改变选择、暂停或改天再试等替代办法。",
+          "boundary": "课堂实施工具，未提供这条家庭话术的独立效果检验；与IES同属相近实践体系，不计作独立复现。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "body-boundaries-parent-talk",
+          "locator": "No and stop（挠痒停止例）；Hugs and kisses",
+          "relationship": "supports",
+          "summary": "机构建议尊重孩子对身体接触的选择，并在挠痒时听到停止信号就停下；此来源用于触碰情境，不验证一般交友效果。",
+          "boundary": "实践建议而非独立试验；本题限自愿游戏，不外推至必要照护或紧急保护。"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "具体请求、轮次信号和选项为原创编辑设计；不复制原资料角色、照片、图卡或台词。必要安全与同意边界是产品编辑要求，不声称已被单独实验验证。"
+    },
+    {
+      "id": "k46",
+      "version": 1,
+      "title": "选办法，先看能解决什么",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "claim": "解决同伴问题时，要看办法是否符合眼前条件；同一句“分享”并不能解决所有分歧。",
+      "action": "先用一句话说清双方需要，再示范两种当前可行的办法，让孩子选一个试试；不合适就换。",
+      "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。只在安全、双方能参与时协商；涉及伤害先由大人保护，不以继续协商代替求助。",
+      "evidence": "2022循证指南整体建议 + 2023机构实施工具；具体家庭情境为编辑转化，非应用效果试验",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 1，pp.11–13：支持练习；生活问题中提示具体解决办法",
+          "summary": "指南建议在真实情境中支持和提示孩子尝试解决办法，而不是只重复抽象要求。",
+          "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "peer-problem-solving-2023",
+          "locator": "pp.2–3：补充适合情境的方案；图卡不能脱离解决问题步骤",
+          "summary": "工具提醒只会说“分享”或记住图卡还不够，要解释、示范并练习适合当前情境的办法。",
+          "boundary": "课堂实施工具，未提供这条家庭话术的独立效果检验；与IES同属相近实践体系，不计作独立复现。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "具体请求、轮次信号和选项为原创编辑设计；不复制原资料角色、照片、图卡或台词。必要安全与同意边界是产品编辑要求，不声称已被单独实验验证。"
+    },
+    {
+      "id": "k47",
+      "version": 1,
+      "title": "平静一些，再回看冲突",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "claim": "孩子激动到暂时无法听和说时，可以先停止冲突、获得支持，再在能参与时简短回顾。",
+      "action": "先确保没有人受伤并陪孩子缓一缓；之后再问发生了什么、下一次需要哪种帮助。",
+      "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。暂停不是惩罚或隔离；不强迫呼吸、道歉或拥抱。若有持续伤害风险，成人及时介入并寻求支持。",
+      "evidence": "2022循证指南整体建议 + 2023机构实施工具；具体家庭情境为编辑转化，非应用效果试验",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 1，p.13末段、p.15：过于激动时延后简短讨论；需要时增加支持",
+          "summary": "指南指出过于激动时可能不适合立即对话，可以等到稍后再简短讨论和练习。",
+          "boundary": "依据为3–5岁学前课程的整体建议及专家实施说明，不能把强证据标签转成某句话术或手机题的效果保证；3–6岁栏按孩子理解能力调整。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "peer-problem-solving-2023",
+          "locator": "p.1 前提技能；p.2 Take a break及支持性提示",
+          "summary": "工具把强烈情绪时平静下来列为前提技能，并提供暂停及提示，不要求当场独立完成协商。",
+          "boundary": "课堂实施工具，未提供这条家庭话术的独立效果检验；与IES同属相近实践体系，不计作独立复现。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "具体请求、轮次信号和选项为原创编辑设计；不复制原资料角色、照片、图卡或台词。必要安全与同意边界是产品编辑要求，不声称已被单独实验验证。"
     }
   ],
   "scenarios": [
@@ -3384,6 +3568,206 @@
       ],
       "readiness": "edited",
       "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-peer-join",
+      "version": 1,
+      "title": "想加入，却只站在旁边",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "4岁孩子想加入两位同伴的积木游戏，站在旁边指着积木但没说话；对方没注意到。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "有参与意愿，但还不会发起请求。",
+      "goal": "支持表达需要，再给同伴回应机会。",
+      "constraints": "未发生拒绝或争抢，大人确认孩子想加入。",
+      "knowledgeIds": [
+        "k43"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-help-rehearse",
+      "version": 1,
+      "title": "平静时，练一次求助",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "4岁孩子常在外套卡住时急得喊叫；此刻衣服已整理好、心情平稳，愿意和大人玩一次小演练。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "知道大人能帮，但不会具体提出请求。",
+      "goal": "在没有真实困难时练可用的请求。",
+      "constraints": "练习不故意卡住衣服，不制造挫败或延迟必要帮助。",
+      "knowledgeIds": [
+        "k43"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-turn-signal",
+      "version": 1,
+      "title": "说好轮流，却不知道何时换",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "两位5岁孩子都同意轮流玩公共玩具车，但只约定“等一会儿”；等待者不停询问，大人也说不清何时换人。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "双方同意轮流，结束信号却不明确。",
+      "goal": "把模糊等待变为双方理解的交接安排。",
+      "constraints": "公共玩具、双方愿意轮流，暂时没有危险或抢夺。",
+      "knowledgeIds": [
+        "k44"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-turn-wait",
+      "version": 1,
+      "title": "知道轮次，仍觉得难等",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "4岁孩子已知道同伴完成这一圈后轮到自己，但坐着越等越烦；旁边有他喜欢的另一项安全活动。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "轮次清楚，但缺少等待期间的选择。",
+      "goal": "保留轮次，同时支持可承受的等待。",
+      "constraints": "原安排没有被拖延；孩子可自由选择旁边活动。",
+      "knowledgeIds": [
+        "k44"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-decline",
+      "version": 1,
+      "title": "邀请没被答应",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "5岁孩子请同伴玩积木，同伴说现在只想画画；此前没有持续排斥或冲突，孩子失望地来找大人。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "把一次拒绝理解为自己不被喜欢。",
+      "goal": "承认失望，同时尊重双方选择。",
+      "constraints": "偶发、安全的拒绝，不是反复排斥或欺凌。",
+      "knowledgeIds": [
+        "k45"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-stop-tickle",
+      "version": 1,
+      "title": "对方说停了，还想继续",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "4岁孩子邀请表亲玩挠痒游戏，开始双方愿意；表亲后来清楚说“停”，孩子仍想继续。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "把开始同意误当一直同意。",
+      "goal": "尊重对方改变主意的信号。",
+      "constraints": "触碰活动，对方已明确停止；成人就在旁边。",
+      "knowledgeIds": [
+        "k45"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-solution-fit",
+      "version": 1,
+      "title": "总说分享，却没解决问题",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "两位5岁孩子同意一起搭积木，但一个想搭车库、一个想搭动物园；积木充足，只是玩法没商量好。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "把材料分享当成所有分歧的答案。",
+      "goal": "辨认问题是玩法不同，再选择可行安排。",
+      "constraints": "无材料短缺；两人愿意协商，没有人被迫参与。",
+      "knowledgeIds": [
+        "k46"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-solution-model",
+      "version": 1,
+      "title": "知道图卡名字，不会做",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "4岁孩子会指着“轮流”图卡说词，却不知道两人怎样轮流盖大印章；两人都愿意试，材料安全。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "会说策略名称，但还没有具体操作经验。",
+      "goal": "用一步示范把名称变成行动。",
+      "constraints": "成人在场，适龄大印章；不要求独立读图卡。",
+      "knowledgeIds": [
+        "k46"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-calm-first",
+      "version": 1,
+      "title": "哭得听不进时，先做什么",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "5岁孩子的拼搭被同伴碰散，双方刚被大人安全分开、无人受伤；其中一人哭得暂时听不进讨论。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "已经安全，但还不能参与协商。",
+      "goal": "先支持平静，再安排简短回顾。",
+      "constraints": "安全分开且无人受伤，不推迟必要保护或处理伤情。",
+      "knowledgeIds": [
+        "k47"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-peer-return-talk",
+      "version": 1,
+      "title": "平静之后，怎样回顾",
+      "age": "preschool",
+      "topic": "同伴相处",
+      "trigger": "5岁孩子早些时候因轮流争执哭了，成人已处理安全问题；现在心情平稳，也愿意用玩偶回看。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "暂停后需要简短练习，而非重开审判。",
+      "goal": "用一次可参与的演练为下次准备。",
+      "constraints": "孩子愿意回顾，可随时结束；无持续伤害威胁。",
+      "knowledgeIds": [
+        "k47"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
     }
   ],
   "questions": [
@@ -5122,6 +5506,316 @@
       "boundary": "用玩具或虚构记录，不收集儿童资料；图表要核对原数量。",
       "readiness": "edited",
       "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-peer-join",
+      "runtimeId": "q-peer-join",
+      "version": 1,
+      "title": "想加入，却只站在旁边",
+      "age": "preschool",
+      "knowledgeId": "k43",
+      "scenarioId": "scene-peer-join",
+      "prompt": "孩子想加入积木游戏，只指着积木，同伴没注意到。大人先怎样帮忙？",
+      "options": [
+        {
+          "id": "a",
+          "text": "直接拿同伴的积木给孩子，让他开始搭",
+          "feedback": "跳过沟通会影响正在进行的游戏；可以先帮助发出参与请求。"
+        },
+        {
+          "id": "b",
+          "text": "示范“我也想搭”，允许他用话或手势试试",
+          "feedback": "把参与需要变成具体信号，再给同伴回应的机会。"
+        },
+        {
+          "id": "c",
+          "text": "一直等到他说出完整长句，再帮助",
+          "feedback": "可以给表达时间，但不必把完整句当作参与门槛。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "可用短句或手势，不要求看眼睛；对方也可以暂时不加入。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-help-rehearse",
+      "runtimeId": "q-peer-help-rehearse",
+      "version": 1,
+      "title": "平静时，练一次求助",
+      "age": "preschool",
+      "knowledgeId": "k43",
+      "scenarioId": "scene-peer-help-rehearse",
+      "prompt": "外套已整理好，孩子愿意练习求助。哪种小演练更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "大人示范“帮我拉一下”，让孩子用话或手势试一次",
+          "feedback": "先示范具体需要，再短暂试用；下次真实困难时仍应及时帮助。"
+        },
+        {
+          "id": "b",
+          "text": "故意把拉链卡紧，等他急哭了再教",
+          "feedback": "制造挫败不是练习的必要条件，也可能让孩子更难参与。"
+        },
+        {
+          "id": "c",
+          "text": "只让他背“遇到困难要礼貌”，不用试",
+          "feedback": "规则提醒可以补充，但具体表达仍需要示范和尝试。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "不故意制造困难；危险或必要帮助不能等孩子说对才给。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-turn-signal",
+      "runtimeId": "q-peer-turn-signal",
+      "version": 1,
+      "title": "说好轮流，却不知道何时换",
+      "age": "preschool",
+      "knowledgeId": "k44",
+      "scenarioId": "scene-peer-turn-signal",
+      "prompt": "两人愿意轮流玩公共车，却没说何时换人，一人不停问。先补什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "要求等待者不再问，先学会耐心",
+          "feedback": "没有回答何时轮到他，等待仍然没有清楚线索。"
+        },
+        {
+          "id": "b",
+          "text": "立刻收起所有玩具，取消轮流",
+          "feedback": "需要暂停时可以停，但当前主要缺少双方理解的换人信号。"
+        },
+        {
+          "id": "c",
+          "text": "一起约定换人信号，等待时可先选别的玩",
+          "feedback": "让顺序和交接条件可预期；计时器只是可选工具。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "双方同意再约定时长；私人珍爱物品不强迫分享。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-turn-wait",
+      "runtimeId": "q-peer-turn-wait",
+      "version": 1,
+      "title": "知道轮次，仍觉得难等",
+      "age": "preschool",
+      "knowledgeId": "k44",
+      "scenarioId": "scene-peer-turn-wait",
+      "prompt": "孩子知道同伴玩完这一圈就换人，仍难等，旁边有别的安全活动。怎样支持？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让同伴马上停下，以后每次着急都提前换",
+          "feedback": "会改变刚约定的交接条件；可先帮助等待者找到可做的事。"
+        },
+        {
+          "id": "b",
+          "text": "提醒轮次，邀请他先玩另一项，轮到时叫他",
+          "feedback": "既保留原安排，也给等待一个选择；他仍可以选择暂停。"
+        },
+        {
+          "id": "c",
+          "text": "要求他原地坐着，一点也不能动",
+          "feedback": "等待不必等同静坐，可以用适合孩子的方式度过。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "不要求无限等待或强忍推搡；大人应兑现约定并允许暂停。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-decline",
+      "runtimeId": "q-peer-decline",
+      "version": 1,
+      "title": "邀请没被答应",
+      "age": "preschool",
+      "knowledgeId": "k45",
+      "scenarioId": "scene-peer-decline",
+      "prompt": "同伴这次只想画画，拒绝积木邀请；没有持续排斥。孩子失望了，怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "承认失望，陪他选另一活动或问别的伙伴",
+          "feedback": "友好请求也可能被拒绝；可以照顾感受并寻找其他选择。"
+        },
+        {
+          "id": "b",
+          "text": "要求同伴必须陪玩，证明大家都是朋友",
+          "feedback": "会把邀请变成义务，同伴也有选择活动的空间。"
+        },
+        {
+          "id": "c",
+          "text": "马上断定同伴讨厌他，以后都别来往",
+          "feedback": "一次活动选择不足以判断整段关系，可以先看当前情境。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "反复排斥、威胁或欺凌需成人介入，不让孩子独自忍耐。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-stop-tickle",
+      "runtimeId": "q-peer-stop-tickle",
+      "version": 1,
+      "title": "对方说停了，还想继续",
+      "age": "preschool",
+      "knowledgeId": "k45",
+      "scenarioId": "scene-peer-stop-tickle",
+      "prompt": "挠痒游戏开始双方愿意，后来一人说“停”，另一人还想继续。大人先做什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "等这一轮挠完，再讨论是否继续",
+          "feedback": "对方已撤回同意，不应把完成一轮放在停止信号之前。"
+        },
+        {
+          "id": "b",
+          "text": "让说停的孩子解释清楚理由，才停止",
+          "feedback": "停止不以解释充分为条件；可在安全后再谈感受。"
+        },
+        {
+          "id": "c",
+          "text": "立即帮助停止触碰，再商量其他双方愿意的玩法",
+          "feedback": "正在玩的邀请也可以改变；先尊重停止，再找新的共同选择。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "说停就停止触碰，不要求解释、忍耐或用拥抱和好。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-solution-fit",
+      "runtimeId": "q-peer-solution-fit",
+      "version": 1,
+      "title": "总说分享，却没解决问题",
+      "age": "preschool",
+      "knowledgeId": "k46",
+      "scenarioId": "scene-peer-solution-fit",
+      "prompt": "积木够，两人都愿意一起玩，却分别想搭车库和动物园。只说“分享”不管用，怎么办？",
+      "options": [
+        {
+          "id": "a",
+          "text": "再拿更多积木，其他都不谈",
+          "feedback": "材料已经够，增加数量不能直接解决玩法分歧。"
+        },
+        {
+          "id": "b",
+          "text": "说清两个想法，试试分区搭或共同连成一座小镇",
+          "feedback": "把办法对准玩法差异；由双方选是否愿意尝试。"
+        },
+        {
+          "id": "c",
+          "text": "先决定谁更会搭，以后都听他",
+          "feedback": "这把协商变成固定由一人决定，没有照顾双方的想法。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "办法须双方愿意；可以各玩各的，不强求每次一起玩。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-solution-model",
+      "runtimeId": "q-peer-solution-model",
+      "version": 1,
+      "title": "知道图卡名字，不会做",
+      "age": "preschool",
+      "knowledgeId": "k46",
+      "scenarioId": "scene-peer-solution-model",
+      "prompt": "孩子会说“轮流”，却不会和同伴轮流盖大印章。两人愿意试，大人怎样帮忙？",
+      "options": [
+        {
+          "id": "a",
+          "text": "示范一人盖一次再递给对方，请他们接着试",
+          "feedback": "把策略变成看得见的一次交接，再给予练习机会。"
+        },
+        {
+          "id": "b",
+          "text": "再让孩子背十遍“轮流”，直到说得流利",
+          "feedback": "重复名称不等同会执行，当前需要具体动作提示。"
+        },
+        {
+          "id": "c",
+          "text": "撤去所有提示，让他们自己琢磨到成功",
+          "feedback": "自主尝试可以保留，但此时适当示范能提供可用起点。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "只用适龄安全大件；可示范、重试或退出，不以背词判定掌握。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-calm-first",
+      "runtimeId": "q-peer-calm-first",
+      "version": 1,
+      "title": "哭得听不进时，先做什么",
+      "age": "preschool",
+      "knowledgeId": "k47",
+      "scenarioId": "scene-peer-calm-first",
+      "prompt": "拼搭碰散后已安全分开、无人受伤，一人仍哭得听不进话。此刻先怎样做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让两人马上完整复述经过，谁说不清谁负责",
+          "feedback": "暂时不能听说时，追问未必能帮助厘清事情。"
+        },
+        {
+          "id": "b",
+          "text": "让他独自待着，直到保证永远不哭",
+          "feedback": "暂停不是惩罚，也不要求消除所有情绪。"
+        },
+        {
+          "id": "c",
+          "text": "陪他缓一缓，等能参与时再简短谈办法",
+          "feedback": "保护已落实后，先提供支持；回顾可以稍后进行。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "安全和伤情先处理；不强迫呼吸、道歉或拥抱，暂停不是隔离。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-peer-return-talk",
+      "runtimeId": "q-peer-return-talk",
+      "version": 1,
+      "title": "平静之后，怎样回顾",
+      "age": "preschool",
+      "knowledgeId": "k47",
+      "scenarioId": "scene-peer-return-talk",
+      "prompt": "轮流争执后已平静，孩子愿意用玩偶回看。怎样做更适合这次简短练习？",
+      "options": [
+        {
+          "id": "a",
+          "text": "逐条追究谁先哭，要求保证再不生气",
+          "feedback": "重点可放在下一次如何求助，而不是承诺没有情绪。"
+        },
+        {
+          "id": "b",
+          "text": "演一次怎样请求轮次或找大人，再让孩子选一种试试",
+          "feedback": "把回顾变成具体且可尝试的办法；不要求一次就学会。"
+        },
+        {
+          "id": "c",
+          "text": "只告诉孩子过去的事永远不许再提",
+          "feedback": "可以尊重不想谈，但孩子此刻愿意回顾，可给简短支持。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "孩子可暂停或结束；反复冲突需要成人持续支持，不能只靠一道题。",
+      "readiness": "edited",
+      "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
     }
   ],
   "stories": [
