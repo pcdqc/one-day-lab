@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2,
+  "revision": 4,
   "contentVersion": 3,
   "status": "draft",
   "editor": "Codex",
@@ -127,13 +127,16 @@
         "Sylvie de Toledo",
         "Deborah Edler Brown"
       ],
-      "metadataUrl": "https://www.guilford.com/browse/self-help-general-interest/parenting",
+      "metadataUrl": "https://www.guilford.com/books/Grandparents-as-Parents/Toledo-Brown/9781462509157/authors",
       "topic": "祖辈养育",
       "checkedAt": "2026-10-16",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "核对具体作品页元数据，未读全书。第二版平装；美国亲属照护背景下的法律/福利内容不能直接移植至中国。",
+      "publisher": "Guilford Press",
+      "editionYear": 2013,
+      "isbn": "9781462509157"
     },
     {
       "id": "candidate-007",
@@ -141,13 +144,16 @@
       "authors": [
         "Diane H. Tracey"
       ],
-      "metadataUrl": "https://www.guilford.com/browse/self-help-general-interest/parenting",
+      "metadataUrl": "https://www.guilford.com/books/Helping-Your-Child-Overcome-Reading-Challenges/Diane-Tracey/9781462543809",
       "topic": "阅读",
       "checkedAt": "2026-10-16",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "核对具体作品页元数据，未读全书。出版社列平装发售2021-12-09（不混用节选的2022版权年）；本批未读取完整样章或验证干预主张。",
+      "publisher": "Guilford Press",
+      "editionYear": 2021,
+      "isbn": "9781462543809"
     },
     {
       "id": "candidate-008",
@@ -156,13 +162,16 @@
         "Michael P. Nichols",
         "Martha B. Straus"
       ],
-      "metadataUrl": "https://www.guilford.com/browse/self-help-general-interest/parenting",
+      "metadataUrl": "https://www.guilford.com/books/The-Lost-Art-of-Listening/Nichols-Straus/9781462542741/prior-editions",
       "topic": "倾听",
       "checkedAt": "2026-10-16",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "核对具体作品页元数据，未读全书。第三版平装；核对前版目录信息，不将其重复计为多部作品。",
+      "publisher": "Guilford Press",
+      "editionYear": 2021,
+      "isbn": "9781462542741"
     },
     {
       "id": "candidate-009",
@@ -226,6 +235,347 @@
       "checkedAt": "2026-10-16",
       "status": "candidate",
       "claimEligible": false
+    },
+    {
+      "id": "candidate-013",
+      "title": "Playful Parenting",
+      "authors": [
+        "Lawrence J. Cohen"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/29429/playful-parenting-by-lawrence-j-cohen-phd/",
+      "publisher": "Ballantine Books",
+      "editionYear": 2002,
+      "isbn": "9780345442864",
+      "topic": "关系与游戏",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。不与中文《你就是孩子最好的玩具》混同。"
+    },
+    {
+      "id": "candidate-014",
+      "title": "The Self-Driven Child",
+      "authors": [
+        "William Stixrud",
+        "Ned Johnson"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/549564/the-self-driven-child-by-william-stixrud-phd-and-ned-johnson/9780735222526/",
+      "publisher": "Penguin Life",
+      "editionYear": 2019,
+      "isbn": "9780735222526",
+      "topic": "自主与学习动机",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2019平装版；控制感相关主张仍需定位正文及原研究。"
+    },
+    {
+      "id": "candidate-015",
+      "title": "The Gardener and the Carpenter",
+      "authors": [
+        "Alison Gopnik"
+      ],
+      "metadataUrl": "https://us.macmillan.com/books/9781250132253/thegardenerandthecarpenter/",
+      "publisher": "Picador",
+      "editionYear": 2017,
+      "isbn": "9781250132253",
+      "topic": "探索与养育关系",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2017版；页面含导言节选，本批未完成该节选的证据分析，不以简介推出“指导都有害”。"
+    },
+    {
+      "id": "candidate-016",
+      "title": "Thirty Million Words",
+      "authors": [
+        "Dana Suskind"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/316983/thirty-million-words-by-dana-suskind-md/",
+      "editionYear": 2015,
+      "isbn": "9780525954873",
+      "topic": "早期语言互动",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2015精装版；题名中的数量不转化为家庭词数KPI。"
+    },
+    {
+      "id": "candidate-017",
+      "title": "No-Drama Discipline",
+      "authors": [
+        "Daniel J. Siegel",
+        "Tina Payne Bryson"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/228322/no-drama-discipline-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780345548061/",
+      "publisher": "Bantam",
+      "editionYear": 2016,
+      "isbn": "9780345548061",
+      "topic": "情绪与边界",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2016平装版；神经科学解释与效果宣传须另外核查。"
+    },
+    {
+      "id": "candidate-018",
+      "title": "The Yes Brain",
+      "authors": [
+        "Daniel J. Siegel",
+        "Tina Payne Bryson"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/538550/the-yes-brain-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780399594670/",
+      "publisher": "Bantam",
+      "editionYear": 2018,
+      "isbn": "9780399594670",
+      "topic": "情绪调节与探索",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2018电子版；不是以脑部术语评判孩子。"
+    },
+    {
+      "id": "candidate-019",
+      "title": "Brainstorm",
+      "authors": [
+        "Daniel J. Siegel"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/310868/brainstorm-by-daniel-j-siegel/",
+      "publisher": "Tarcher",
+      "editionYear": 2015,
+      "isbn": "9780399168833",
+      "topic": "青少年发展",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2015平装版；青春期主题候选，不用于诊断或贴标签。"
+    },
+    {
+      "id": "candidate-020",
+      "title": "The Process of Education",
+      "authors": [
+        "Jerome Bruner"
+      ],
+      "metadataUrl": "https://www.hup.harvard.edu/books/9780674710016",
+      "publisher": "Harvard University Press",
+      "editionYear": 1976,
+      "isbn": "9780674710016",
+      "topic": "课程与学习结构",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。依据出版社1976修订版页面，不混用JSTOR电子版本的1977版权年；历史理论需与当前实证区分。"
+    },
+    {
+      "id": "candidate-021",
+      "title": "Make It Stick: The Science of Successful Learning",
+      "authors": [
+        "Peter C. Brown",
+        "Henry L. Roediger III",
+        "Mark A. McDaniel"
+      ],
+      "metadataUrl": "https://www.makeitstick.com/",
+      "topic": "学习科学",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。由作品官方网站核对作者与作品；本批未核对具体版次，不补猜ISBN或页码。"
+    },
+    {
+      "id": "candidate-022",
+      "title": "Mind in Society: Development of Higher Psychological Processes",
+      "authors": [
+        "L. S. Vygotsky"
+      ],
+      "metadataUrl": "https://www.jstor.org/stable/j.ctvjf9vz4",
+      "publisher": "Harvard University Press",
+      "editionYear": 1978,
+      "isbn": "9780674076686",
+      "topic": "社会互动与发展",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-and-contents",
+      "claimEligible": false,
+      "notes": "核对出版者托管的元数据与目录，包括学习发展、游戏章节。平台无机构全文权限，未读取完整章节；作者字段仅列原作者，未将编辑者列为作者。"
+    },
+    {
+      "id": "candidate-023",
+      "title": "Raising An Emotionally Intelligent Child",
+      "authors": [
+        "John Gottman",
+        "Joan Declaire"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/Raising-An-Emotionally-Intelligent-Child/John-Gottman/9781439126165",
+      "publisher": "Simon & Schuster",
+      "editionYear": 2011,
+      "isbn": "9781439126165",
+      "topic": "情绪沟通",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2011电子版；John Gottman为主作者，Joan Declaire标为With，Daniel Goleman仅序言作者。网页节选未作本批证据分析。"
+    },
+    {
+      "id": "candidate-024",
+      "title": "The Explosive Child",
+      "authors": [
+        "Ross Greene"
+      ],
+      "metadataUrl": "https://drrossgreene.com/the-explosive-child.htm",
+      "topic": "合作解决困难",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "excerpt",
+      "claimEligible": false,
+      "notes": "实际读取作者网页Excerpt短节选（How do I know if my child is explosive? 至There is certainly cause for hope）；未读全书，页面未确定具体版次。书名不是诊断，作者自述及读者评价不是疗效验证。"
+    },
+    {
+      "id": "candidate-025",
+      "title": "How to Raise an Adult",
+      "authors": [
+        "Julie Lythcott-Haims"
+      ],
+      "metadataUrl": "https://us.macmillan.com/books/9781250093639/howtoraiseanadult/",
+      "publisher": "Holt Paperbacks",
+      "editionYear": 2016,
+      "isbn": "9781250093639",
+      "topic": "青少年自主与成年过渡",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2016平装版；作者经验与研究引用需分开，不泛化为所有家庭应撤去支持。"
+    },
+    {
+      "id": "candidate-026",
+      "title": "Siblings Without Rivalry",
+      "authors": [
+        "Adele Faber",
+        "Elaine Mazlish"
+      ],
+      "metadataUrl": "https://www.simonandschuster.net/books/Siblings-Without-Rivalry/Adele-Faber/9781442387522",
+      "publisher": "Simon & Schuster Audio",
+      "editionYear": 2015,
+      "isbn": "9781442387522",
+      "topic": "手足相处",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2015未删节有声版元数据，未听音频；Kathe Mazur为朗读者，不列为作者。不同媒介和译本不重复计作品。"
+    },
+    {
+      "id": "candidate-027",
+      "title": "Unconditional Parenting",
+      "authors": [
+        "Alfie Kohn"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/Unconditional-Parenting/Alfie-Kohn/9781416531838",
+      "publisher": "Atria Books",
+      "editionYear": 2006,
+      "isbn": "9781416531838",
+      "topic": "动机与养育关系",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2006电子版；作者观点不能等同“所有奖励都有害”的普适因果结论。"
+    },
+    {
+      "id": "candidate-028",
+      "title": "Free to Learn",
+      "authors": [
+        "Peter Gray"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/peter-gray/free-to-learn/9780465084999/",
+      "publisher": "Basic Books",
+      "editionYear": 2015,
+      "isbn": "9780465084999",
+      "topic": "自由游戏与自主学习",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2015平装版；自主学习立场与特定环境研究须分开，不直接转成停学建议。"
+    },
+    {
+      "id": "candidate-029",
+      "title": "Last Child in the Woods",
+      "authors": [
+        "Richard Louv"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/richard-louv/last-child-in-the-woods/9781565126053/",
+      "publisher": "Algonquin Books",
+      "editionYear": 2008,
+      "isbn": "9781565126053",
+      "topic": "自然与离屏活动",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2008平装版；采访叙事和作者倡议需与研究分开，不把题名术语用于医学诊断。"
+    },
+    {
+      "id": "candidate-030",
+      "title": "Montessori Today",
+      "authors": [
+        "Paula Polk Lillard"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/101548/montessori-today-by-paula-polk-lillard/",
+      "publisher": "Schocken",
+      "editionYear": 1996,
+      "isbn": "9780805210613",
+      "topic": "蒙特梭利与学龄教育",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对1996平装版；方法介绍不能当作本小程序活动效果验证。"
+    },
+    {
+      "id": "candidate-031",
+      "title": "Montessori: A Modern Approach",
+      "authors": [
+        "Paula Polk Lillard"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/101544/montessori-a-modern-approach-by-paula-polk-lillard/",
+      "publisher": "Schocken",
+      "editionYear": 1988,
+      "isbn": "9780805209204",
+      "topic": "蒙特梭利与幼儿教育",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对1988平装版；与Montessori Today为不同作品，仍需后续内容覆盖去重。"
+    },
+    {
+      "id": "candidate-032",
+      "title": "The Power of Showing Up",
+      "authors": [
+        "Daniel J. Siegel",
+        "Tina Payne Bryson"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/562899/the-power-of-showing-up-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/",
+      "publisher": "Ballantine Books",
+      "editionYear": 2021,
+      "isbn": "9781524797737",
+      "topic": "依恋与照护关系",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2021平装版；出版社效果表述不直接进入题目答案。"
     }
   ],
   "sources": [
