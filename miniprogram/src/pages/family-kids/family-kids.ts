@@ -207,8 +207,8 @@ Page({
       picked: String(e.currentTarget.dataset.value),
       hint: !correct,
       feedback: correct
-        ? this.data.game === "garden" ? "找到一样的字，小花长出来了！" : "接上了，小火车可以出发了！"
-        : "再看看上面的参照，换一个试试。",
+        ? this.data.game === "garden" ? "找到啦，种下一朵花！" : "接上了，小火车可以出发了！"
+        : this.data.game === "garden" ? "对照上面的字，再试试。" : "再看看上面的参照，换一个试试。",
     });
   },
   help() {

@@ -155,3 +155,12 @@
 .maker-group { display: flex; gap: 8px; align-items: center; justify-content: center; height: 36px; margin: 4px 0; }
 .maker-group-arrow { font-size: 26px; color: #426553; }
 .maker-group .carriage { min-width: 40px; font-size: 26px; line-height: 30px; padding: 0 6px; border-bottom-width: 4px; }
+
+/* Keep garden success in the reference stage so it does not push Next off-screen. */
+.garden-game .reference { padding: 8px 10px; min-height: 96px; box-sizing: border-box; }
+.garden-game .reference-picture { font-size: 48px; }
+.garden-game .reference-word { font-size: 52px; padding: 0 16px; }
+.garden-game .reference-link { width: 40px; text-align: center; font-size: 26px; }
+.garden-game .picture-options { margin: 12px 0; }
+.garden-game .feedback { padding: 6px 10px; margin: 8px 0; font-size: 18px; line-height: 1.4; }
+.garden-game .primary, .garden-game .helper-row .secondary { min-height: 64px; }
