@@ -500,6 +500,8 @@ test("自由搭建可编辑重复单位，有限开车且旧回调不会改写�
   kids.makerAdd(event({value:"▲"})); kids.runMaker();
   const first = timers.get(kids._makerTimer);
   first(); assert.deepEqual(JSON.parse(JSON.stringify(kids.data.makerGroups)),[["●"]]);
+  kids.stopMaker();
+  assert.deepEqual(Array.from(kids.data.makerPattern),["●","▲"],"中途停止仍保留完整单位供静态显示");
   kids.makerAdd(event({value:"■"}));
   assert.equal(kids.data.makerPlaying,false); assert.equal(kids.data.makerGroups.length,0);
   kids.runMaker(); const second=timers.get(kids._makerTimer);
@@ -532,6 +534,8 @@ test("搭建示范不代答，后台停动画，编辑和静态观察均受累�
   assert.equal(kids.data.demoFinished,true); assert.equal(kids._demoTimer,null);
   assert.deepEqual(Array.from(kids.data.makerPattern),["●","●"]);
   old(); assert.equal(kids.data.makerCount,0);
+  kids.closeDemo(); kids.demo(); demo();
+  assert.equal(kids.data.demoStep,0,"已取消示范回调不会推进重播");
   kids.closeDemo(); kids.runMaker(); const hidden=timers.get(kids._makerTimer); hidden();
   kids.onHide(); assert.equal(timers.size,0); hidden(); assert.equal(kids.data.makerCount,1);
   kids.onShow(); assert.equal(kids.data.makerPlaying,false); assert.equal(kids._makerTimer,null);

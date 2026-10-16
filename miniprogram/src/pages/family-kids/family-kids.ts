@@ -25,6 +25,7 @@ Page({
   _demoTimer: null as ReturnType<typeof setInterval> | null,
   _makerTimer: null as ReturnType<typeof setInterval> | null,
   _makerRun: 0,
+  _demoRun: 0,
   data: {
     reviewed,
     view: "menu",
@@ -275,13 +276,15 @@ Page({
       this.stopMaker();
       this.closeDemo();
       this.setData({ demo: true, demoStep: 0, demoFinished: false });
-      this._demoTimer = setInterval(() => this.advanceDemo(), 900);
+      const run = this._demoRun;
+      this._demoTimer = setInterval(() => { if (run === this._demoRun) this.advanceDemo(); }, 900);
       return;
     }
     if (this.data.view !== "game" || this.data.correct || !this.data.task) return;
     this.closeDemo();
     this.setData({ demo: true, demoStep: 0, demoCount: 0, demoPlate: [], demoFinished: false });
-    this._demoTimer = setInterval(() => this.advanceDemo(), 900);
+    const run = this._demoRun;
+    this._demoTimer = setInterval(() => { if (run === this._demoRun) this.advanceDemo(); }, 900);
   },
   advanceDemo() {
     if (this.data.demo && this.data.view === "maker") {
@@ -310,6 +313,7 @@ Page({
     }
   },
   closeDemo() {
+    this._demoRun++;
     if (this._demoTimer) clearInterval(this._demoTimer);
     this._demoTimer = null;
     this.setData({ demo: false });
