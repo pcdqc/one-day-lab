@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 4,
-  "contentVersion": 3,
+  "revision": 6,
+  "contentVersion": 5,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -803,6 +803,28 @@
       "boundary": "24名八年级学生、特定科学文本；提示组14人、对照10人，不等于全部年龄或所有学科的保证。",
       "access": "大学研究团队公开论文：已读摘要、方法和组间结果，未逐页核对全篇",
       "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "preschool-literacy-2022",
+      "title": "学龄前词汇与互动共读指南",
+      "publisher": "美国教育部 IES / What Works Clearinghouse（2022）",
+      "url": "https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/TO4_PRACTICE_GUIDE_Preparing-for-School_07222022_v6.pdf",
+      "evidence": "循证实践指南；含专家小组实施建议",
+      "locator": "Recommendation 5，印刷pp.39–43；Recommendation 7，pp.53–60",
+      "boundary": "主要面向3–5岁学前教育；建议整体的强证据等级不等于每句话术或本应用经过实验验证。",
+      "access": "已读引言适用范围、建议5的pp.39–43与建议7的pp.53–60；未逐页复核187页全篇。",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "shared-reading-review-2015",
+      "title": "共读效果的范围与不一致结果",
+      "publisher": "美国教育部 IES / What Works Clearinghouse（2015）",
+      "url": "https://ies.ed.gov/ncee/wwc/EvidenceSnapshot/458",
+      "evidence": "干预证据综述摘要",
+      "locator": "Findings；Last Updated: April 2015",
+      "boundary": "13项合格研究中8项符合标准；综述的干预定义与2022指南不同，不能用一个等级覆盖全部共读活动。",
+      "access": "已读官方证据摘要、结果表及样本范围；未逐篇重审纳入研究。",
+      "checkedAt": "2026-10-16"
     }
   ],
   "knowledge": [
@@ -1552,6 +1574,130 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-16",
       "note": "本批已核对下列公开资料范围；家庭情境和选项为原创编辑转化，仍待独立真人审核。"
+    },
+    {
+      "id": "k33",
+      "version": 1,
+      "title": "再读一本，换个小发现",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "claim": "同一本书可以重复读，并在不同次共读中关注不同内容。",
+      "action": "这次听故事，下次看看一个词或一处画面，让孩子也来讲。",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。无需规定必须读几遍，也不要求每一页都回答问题。",
+      "evidence": "2022实践指南建议；2015共读综述提供效果边界，非独立重复验证",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 7，pp.54–56，Step 2、Examples 7.1–7.2",
+          "summary": "指南建议多次阅读时调整关注点，并提醒过多停顿可能打断理解。",
+          "boundary": "整体建议等级不能转移为此题话术的效果承诺；家庭场景为编辑转化。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "shared-reading-review-2015",
+          "locator": "Findings：Comprehension、Language development、Alphabetics、Reading achievement",
+          "summary": "理解与语言发展的结果不一致，字母相关技能和一般阅读成绩未显示可辨识效果。",
+          "boundary": "这是共读干预范围的限制，不单独检验本条做法；与2022指南可能共享研究，不能按两个独立实验计数。",
+          "relationship": "limits"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "指南与综述已核对指定范围；未把书目候选或未读论文当作依据。原创场景和答案仍待独立真人审核。"
+    },
+    {
+      "id": "k34",
+      "version": 1,
+      "title": "答不上来，先回到画面",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "claim": "共读提问可从看图能回答的问题开始，再随理解情况增加难度。",
+      "action": "先请孩子指一指发生了什么，再问原因；卡住时给画面提示。",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。沉默不等于不会；不要连续追问或代孩子确认全部答案。",
+      "evidence": "2022实践指南建议；2015共读综述提供效果边界，非独立重复验证",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 7，pp.56–57 Step 4；p.59第一项障碍建议",
+          "summary": "指南建议由简单到复杂提问、困难时提供提示，并允许指图回应。",
+          "boundary": "整体建议等级不能转移为此题话术的效果承诺；家庭场景为编辑转化。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "shared-reading-review-2015",
+          "locator": "Findings：Comprehension、Language development、Alphabetics、Reading achievement",
+          "summary": "理解与语言发展的结果不一致，字母相关技能和一般阅读成绩未显示可辨识效果。",
+          "boundary": "这是共读干预范围的限制，不单独检验本条做法；与2022指南可能共享研究，不能按两个独立实验计数。",
+          "relationship": "limits"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "指南与综述已核对指定范围；未把书目候选或未读论文当作依据。原创场景和答案仍待独立真人审核。"
+    },
+    {
+      "id": "k35",
+      "version": 1,
+      "title": "新词用熟悉的话解释",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "claim": "读到不懂的新词，可以用熟悉的话简短解释，并借图或动作说明。",
+      "action": "先解释书里这一次的意思，再在生活或游戏里用一次。",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。不必背字典定义；先保证故事连贯，多义词先看当前语境。",
+      "evidence": "2022实践指南建议；2015共读综述提供效果边界，非独立重复验证",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 5，pp.40–43，Steps 2–3、Table 5.1",
+          "summary": "指南建议简明释义、图示或动作，以及在不同情境中使用词语。",
+          "boundary": "整体建议等级不能转移为此题话术的效果承诺；家庭场景为编辑转化。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "shared-reading-review-2015",
+          "locator": "Findings：Comprehension、Language development、Alphabetics、Reading achievement",
+          "summary": "理解与语言发展的结果不一致，字母相关技能和一般阅读成绩未显示可辨识效果。",
+          "boundary": "这是共读干预范围的限制，不单独检验本条做法；与2022指南可能共享研究，不能按两个独立实验计数。",
+          "relationship": "limits"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "指南与综述已核对指定范围；未把书目候选或未读论文当作依据。原创场景和答案仍待独立真人审核。"
+    },
+    {
+      "id": "k36",
+      "version": 1,
+      "title": "用动作把故事讲回来",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "claim": "理解故事时，可以用玩偶或动作重演关键事件，卡住再看图找提示。",
+      "action": "选一小段，一人演一个角色；请孩子决定下一步发生什么。",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。不要求逐字复述；分清回顾原故事与另编新故事，使用安全的大件道具。",
+      "evidence": "2022实践指南建议；2015共读综述提供效果边界，非独立重复验证",
+      "supports": [
+        {
+          "sourceId": "preschool-literacy-2022",
+          "locator": "Recommendation 7，p.58，Step 5",
+          "summary": "指南建议角色扮演或玩偶重演内容，需要时由成人示范或提示。",
+          "boundary": "整体建议等级不能转移为此题话术的效果承诺；家庭场景为编辑转化。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "shared-reading-review-2015",
+          "locator": "Findings：Comprehension、Language development、Alphabetics、Reading achievement",
+          "summary": "理解与语言发展的结果不一致，字母相关技能和一般阅读成绩未显示可辨识效果。",
+          "boundary": "这是共读干预范围的限制，不单独检验本条做法；与2022指南可能共享研究，不能按两个独立实验计数。",
+          "relationship": "limits"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "指南与综述已核对指定范围；未把书目候选或未读论文当作依据。原创场景和答案仍待独立真人审核。"
     }
   ],
   "scenarios": [
@@ -2246,6 +2392,166 @@
       ],
       "readiness": "edited",
       "note": "原创虚构家庭场景，不含真人记录；与同知识下其他场景的困难或支持条件不同。"
+    },
+    {
+      "id": "scene-reread-request",
+      "version": 1,
+      "title": "又选了昨天那本书",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "4岁孩子再次拿来同一本图画书，想和祖母读。祖母担心没有学新东西。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "把重复误认为没有价值。",
+      "goal": "保留熟悉感并找到一个新的观察点。",
+      "constraints": "孩子愿意共读，书的内容适龄。",
+      "knowledgeIds": [
+        "k33"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-reread-interrupt",
+      "version": 1,
+      "title": "每一页都问，故事听散了",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "5岁孩子正跟着故事情节，大人每页都问角色、颜色和字词，孩子忘了前面发生什么。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "停顿过密打断情节。",
+      "goal": "减少无关提问，保持一次共读的重点。",
+      "constraints": "并非要求全程不交流。",
+      "knowledgeIds": [
+        "k33"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-reading-silent",
+      "version": 1,
+      "title": "一问为什么就不说话",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "3岁孩子愿意看图，大人问角色为什么失望时沉默；画中有一只空篮子。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "问题抽象，孩子还没说清发生了什么。",
+      "goal": "从看得见的线索进入对话。",
+      "constraints": "不根据沉默判断语言能力。",
+      "knowledgeIds": [
+        "k34"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-reading-guess",
+      "version": 1,
+      "title": "猜了结局，却找不到线索",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "5岁孩子说故事里的小熊一定会生气，但书还没读完。大人想帮助他说明猜想。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "把猜测直接当结论。",
+      "goal": "联系图画线索并保留验证空间。",
+      "constraints": "角色与情节为原创示例，不限定唯一合理预测。",
+      "knowledgeIds": [
+        "k34"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-word-hesitate",
+      "version": 1,
+      "title": "“犹豫”是什么意思",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "4岁孩子听到角色在两条路口“犹豫”，追问这个词，大人准备读一长段词典释义。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "解释比原词更难懂。",
+      "goal": "以当前情境和熟悉的话解释。",
+      "constraints": "两条路只为词义示例，不涉及独自出行。",
+      "knowledgeIds": [
+        "k35"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-word-daily-use",
+      "version": 1,
+      "title": "书里会说，生活里没认出来",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "5岁孩子听懂了书中“排列”的解释；收拾时却不知道怎样把三个大积木“排列”在一起。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "词义只联系了书里的一个例子。",
+      "goal": "在安全的新情境里连接同一个意思。",
+      "constraints": "只用不会误吞的大积木，允许先看示范。",
+      "knowledgeIds": [
+        "k35"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-retell-order",
+      "version": 1,
+      "title": "三件事，讲不清先后",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "4岁孩子读过原创小故事“拿篮子、摘果子、把果子送到桌上”，复述时顺序混在一起。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "只靠口头回忆难以组织事件。",
+      "goal": "用可见动作帮助回顾顺序。",
+      "constraints": "使用大件玩偶和空篮子；不要求背原句。",
+      "knowledgeIds": [
+        "k36"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-retell-new-ending",
+      "version": 1,
+      "title": "讲着讲着，编出新结局",
+      "age": "preschool",
+      "topic": "亲子共读",
+      "trigger": "5岁孩子用玩偶重演故事时，给原来的结局加了一场太空旅行；大人原本想回顾书中的事件。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "回顾原文与自由创作混在一起。",
+      "goal": "保留创作意愿，同时说清当前任务。",
+      "constraints": "不把想象当错误，也不把新编内容说成书中事实。",
+      "knowledgeIds": [
+        "k36"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
     }
   ],
   "questions": [
@@ -3364,6 +3670,254 @@
       "boundary": "先补不懂的基础词；成人也可说不知道，不能把猜想直接当科学事实。",
       "readiness": "edited",
       "note": "原创选项与逐项解释；答案是此题给定条件下的编辑建议，不是家庭关系的唯一标准答案。"
+    },
+    {
+      "id": "q-reread-request",
+      "runtimeId": "q-reread-request",
+      "version": 2,
+      "title": "又选了昨天那本书",
+      "age": "preschool",
+      "knowledgeId": "k33",
+      "scenarioId": "scene-reread-request",
+      "prompt": "孩子又选昨天读过的书，大人担心没学到新东西。哪种安排更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "继续读，让他挑一处喜欢的画面聊聊",
+          "feedback": "重复阅读可以容纳新的观察，不必每次换新书。"
+        },
+        {
+          "id": "b",
+          "text": "换一本难些的，才算学到新内容",
+          "feedback": "新书也可以读，但难度和新颖度不是唯一目标；可先尊重这次选择。"
+        },
+        {
+          "id": "c",
+          "text": "照旧读完，但不让他插话以免打断",
+          "feedback": "可保持故事连贯，也给孩子留下少量回应和参与的机会。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。无需规定必须读几遍，也不要求每一页都回答问题。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-reread-interrupt",
+      "runtimeId": "q-reread-interrupt",
+      "version": 2,
+      "title": "每一页都问，故事听散了",
+      "age": "preschool",
+      "knowledgeId": "k33",
+      "scenarioId": "scene-reread-interrupt",
+      "prompt": "大人每页都提问，孩子反而忘了前面情节。下一步怎么调整？",
+      "options": [
+        {
+          "id": "a",
+          "text": "请他每页重复刚才的答案",
+          "feedback": "重复答案仍会增加停顿，未解决故事被切碎的问题。"
+        },
+        {
+          "id": "b",
+          "text": "先连起来读一小段，把词语讨论留到重读",
+          "feedback": "先恢复情节连续性，再选少量停顿点；不需要一次讲完所有知识。"
+        },
+        {
+          "id": "c",
+          "text": "把提问加快，尽量节省每次时间",
+          "feedback": "提问更快并不一定帮助理解，也可能减少思考时间。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。无需规定必须读几遍，也不要求每一页都回答问题。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-reading-silent",
+      "runtimeId": "q-reading-silent",
+      "version": 2,
+      "title": "一问为什么就不说话",
+      "age": "preschool",
+      "knowledgeId": "k34",
+      "scenarioId": "scene-reading-silent",
+      "prompt": "看图时孩子答不上“为什么失望”，图里有空篮子。可以先怎么问？",
+      "options": [
+        {
+          "id": "a",
+          "text": "再问一次同样的为什么，声音大一点",
+          "feedback": "声音大小不是这里已知的困难，可先降低问题的抽象程度。"
+        },
+        {
+          "id": "b",
+          "text": "直接解释完整原因，再让他背一遍",
+          "feedback": "成人可以简短示范，但复述成人答案不等于理解；先给孩子指认机会。"
+        },
+        {
+          "id": "c",
+          "text": "“篮子里有什么？”允许他指图，再接着聊",
+          "feedback": "先关注可见线索，听他的回应后再决定是否谈原因。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。沉默不等于不会；不要连续追问或代孩子确认全部答案。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-reading-guess",
+      "runtimeId": "q-reading-guess",
+      "version": 2,
+      "title": "猜了结局，却找不到线索",
+      "age": "preschool",
+      "knowledgeId": "k34",
+      "scenarioId": "scene-reading-guess",
+      "prompt": "故事没读完，孩子猜小熊会生气。怎样接话，帮助他找线索？",
+      "options": [
+        {
+          "id": "a",
+          "text": "“哪幅画让你这么想？我们接着看看。”",
+          "feedback": "邀请找线索，再看后文；预测可以调整，不必立即判对错。"
+        },
+        {
+          "id": "b",
+          "text": "“你猜对了”，让他保持信心",
+          "feedback": "还没有读到结局，不能把支持表达变成确认未经核对的答案。"
+        },
+        {
+          "id": "c",
+          "text": "先读出最后一页，马上宣布答案",
+          "feedback": "这样能知道结局，但少了一次观察和解释自己想法的机会。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。沉默不等于不会；不要连续追问或代孩子确认全部答案。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-word-hesitate",
+      "runtimeId": "q-word-hesitate",
+      "version": 2,
+      "title": "“犹豫”是什么意思",
+      "age": "preschool",
+      "knowledgeId": "k35",
+      "scenarioId": "scene-word-hesitate",
+      "prompt": "角色在两条路口拿不定主意，孩子问“犹豫”是什么意思。怎样解释？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让孩子先记住这两个字，读完再说",
+          "feedback": "记住字形未必帮助理解此刻角色的动作，可以先给一个简短意思。"
+        },
+        {
+          "id": "b",
+          "text": "“他还没决定走哪条路。”指图停一下再读",
+          "feedback": "用孩子熟悉的话贴近当前情境，简短解释后继续故事。"
+        },
+        {
+          "id": "c",
+          "text": "把所有近义词和反义词都讲一遍",
+          "feedback": "扩展可以以后做，这次一口气列很多词可能增加负担。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。不必背字典定义；先保证故事连贯，多义词先看当前语境。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-word-daily-use",
+      "runtimeId": "q-word-daily-use",
+      "version": 2,
+      "title": "书里会说，生活里没认出来",
+      "age": "preschool",
+      "knowledgeId": "k35",
+      "scenarioId": "scene-word-daily-use",
+      "prompt": "孩子听懂书里“排列”，整理大积木时却不懂怎么做。怎样提示？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让孩子先完整背出上次的解释",
+          "feedback": "背出定义不一定能在新情境中使用，可以加实物支持。"
+        },
+        {
+          "id": "b",
+          "text": "换一个词，以后不再提排列",
+          "feedback": "可以用熟悉词搭桥，同时保留新词与动作的联系。"
+        },
+        {
+          "id": "c",
+          "text": "边把大积木摆成一行边说“这样排列”，请他试另一种",
+          "feedback": "实物与动作让词义有可见参照；不要求做出唯一造型。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。不必背字典定义；先保证故事连贯，多义词先看当前语境。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-retell-order",
+      "runtimeId": "q-retell-order",
+      "version": 2,
+      "title": "三件事，讲不清先后",
+      "age": "preschool",
+      "knowledgeId": "k36",
+      "scenarioId": "scene-retell-order",
+      "prompt": "故事是拿篮子、摘果子、送到桌上。孩子讲混先后，怎样帮助回顾？",
+      "options": [
+        {
+          "id": "a",
+          "text": "拿玩偶演第一步，让他接下一步，卡住就看图",
+          "feedback": "动作和画面给回忆提供提示，成人不必一次讲完。"
+        },
+        {
+          "id": "b",
+          "text": "先说出标准顺序，让他连续重复三遍",
+          "feedback": "重复可能记住句子，但孩子仍可通过演示表达自己理解的顺序。"
+        },
+        {
+          "id": "c",
+          "text": "告诉他不用看图，独立记住才算会",
+          "feedback": "看图是允许的支持，不能把不看图当作理解的唯一标准。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。不要求逐字复述；分清回顾原故事与另编新故事，使用安全的大件道具。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-retell-new-ending",
+      "runtimeId": "q-retell-new-ending",
+      "version": 2,
+      "title": "讲着讲着，编出新结局",
+      "age": "preschool",
+      "knowledgeId": "k36",
+      "scenarioId": "scene-retell-new-ending",
+      "prompt": "孩子重演时加了太空旅行，你想先回顾书中情节。怎样回应这个新结局？",
+      "options": [
+        {
+          "id": "a",
+          "text": "顺着新结局，说书里本来就是这样",
+          "feedback": "可以欣赏创作，但应区分书中内容与后来新编的部分。"
+        },
+        {
+          "id": "b",
+          "text": "“这是你新编的！先看看书里的结局，再演你的版本。”",
+          "feedback": "清楚区分两个任务，让回顾和创作都有位置。"
+        },
+        {
+          "id": "c",
+          "text": "马上收起玩偶，要求一字不差复述",
+          "feedback": "这会把重演变成背诵；可以用图提示原情节，不必惩罚想象。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。不要求逐字复述；分清回顾原故事与另编新故事，使用安全的大件道具。",
+      "readiness": "edited",
+      "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
     }
   ],
   "stories": [
