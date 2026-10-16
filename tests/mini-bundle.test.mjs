@@ -83,7 +83,8 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   assert.equal(kids.data.task.game, 'train');
   const team = page('team'); team.onShow();
   team.select({ currentTarget: { dataset: { id: 'snack' } } }); team.start();
-  team.choose({ currentTarget: { dataset: { index: team.data.task.answer } } });
+  for (let index = 0; index < 3; index++) team.moveSnack({ currentTarget: { dataset: { index, action: 'give' } } });
+  team.checkSnack();
   assert.equal(team.data.correct, true);
   app.onHide();
   assert.equal(storage.get('family-play:v1').adultUntil, 0);
