@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 7,
-  "contentVersion": 5,
+  "revision": 9,
+  "contentVersion": 7,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -658,7 +658,7 @@
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。页面2010平装版；作者倡议与出版社效果宣传尚未核验，不能把减少物品推成统一处方。",
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。页面2010平装版；作者倡议与出版社效果宣传尚未核验，不能把减少物品推成统一处方。 Lisa M. Ross在出版者署名中为with协作者；作者字段保留该协作署名，不将其视为另一份独立证据。",
       "publisher": "Ballantine Books",
       "editionYear": 2010,
       "isbn": "9780345507983"
@@ -1032,10 +1032,10 @@
       "publisher": "IES / WWC",
       "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/18",
       "evidence": "有证据分级的实践指南",
-      "locator": "Recommendations 1–5",
+      "locator": "Recommendations 1–5；本批核对Recommendation 2，印刷pp.25–33（证据限制pp.26–27）",
       "boundary": "数与运算为中等证据；其他多项为有限证据",
       "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "access": "原有公开建议页核验；新增实际阅读2013指南版权/说明页及印刷pp.25–33，未逐篇复核其纳入研究。"
     },
     {
       "id": "math-family",
@@ -1043,10 +1043,13 @@
       "publisher": "IES",
       "url": "https://ies.ed.gov/use-work/resource-library/resource/other-resource/teaching-math-young-children-families-and-caregivers",
       "evidence": "机构实践资源",
-      "locator": "Number and Operations（Counting / Comparing / Problem-solving）；Identifying and Creating Patterns；View and Describe the World Mathematically；Observe and Build on What Your Child Knows",
+      "locator": "Number and Operations（Counting / Comparing / Problem-solving）；Identifying and Creating Patterns；View and Describe the World Mathematically；Observe and Build on What Your Child Knows；Recognizing, Naming, and Comparing Shapes；Measuring；Collecting and Organizing Information",
       "boundary": "以观察和实物活动为主，数字任务迁移需验证",
       "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "access": "已实际读页面Introduction及Geometry, Patterns, Measurement, and Data Analysis各文字小节；未观看所嵌视频或逐份读取活动附件。其他范围保留此前公开页面核验。",
+      "dependsOn": [
+        "math"
+      ]
     },
     {
       "id": "directions",
@@ -2101,6 +2104,192 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-16",
       "note": "指南与综述已核对指定范围；未把书目候选或未读论文当作依据。原创场景和答案仍待独立真人审核。"
+    },
+    {
+      "id": "k37",
+      "version": 1,
+      "title": "转一转，形状没变",
+      "age": "preschool",
+      "topic": "生活数学",
+      "claim": "辨认图形可以看边和角等特征，不只看摆放方向或长得像什么。",
+      "action": "转动同一张大图卡，一起沿边摸一圈，再看看哪些特征没变。",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用清楚的平面图形；物体整体与其中一个面的形状要分开说。",
+      "evidence": "2013实践指南第2项：有限证据；家庭资源由该指南等材料转化，非独立验证",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "Recommendation 2，pp.27–29，Step 1、Figure 4、Example 4",
+          "summary": "指南建议比较图形关键特征、正反例，指出朝向变化不改变关键特征。",
+          "boundary": "指南第2项为有限证据：研究多含多种教学成分，难以分离单项作用；本题是家庭编辑转化，不保证学习效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Recognizing, Naming, and Comparing Shapes",
+          "summary": "机构资源建议呈现不同外观的同类图形，并通过转动、翻转和比较描述形状。",
+          "boundary": "该页明确引用同一2013指南等材料，提供家庭实施参考，不算第二项独立实验；未核验嵌入视频或附件。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "已读指南及家庭资源所列段落；例子、话术和逐项反馈为原创编辑转化，仍待独立真人审核。未把指南有限证据改称强效果。"
+    },
+    {
+      "id": "k38",
+      "version": 1,
+      "title": "拼不进去，换个方向试",
+      "age": "preschool",
+      "topic": "生活数学",
+      "claim": "熟悉基本图形后，可以通过转动、组合和拆分探索图形之间的关系。",
+      "action": "先观察边怎样相接，再让孩子试着转动或移开一块。",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用成人预先准备的大图卡；不要求孩子独立剪裁，也不要求只有一种拼法。",
+      "evidence": "2013实践指南第2项：有限证据；家庭资源由该指南等材料转化，非独立验证",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "Recommendation 2，pp.27–29，Step 1、Figure 4、Example 4",
+          "summary": "指南建议把熟悉图形组合或拆成新图形，并通过实际摆放观察空间关系。",
+          "boundary": "指南第2项为有限证据：研究多含多种教学成分，难以分离单项作用；本题是家庭编辑转化，不保证学习效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Recognizing, Naming, and Comparing Shapes",
+          "summary": "机构资源举出转动、翻转和拼合图形的活动；具体材料能拼什么须实际核对。",
+          "boundary": "该页明确引用同一2013指南等材料，提供家庭实施参考，不算第二项独立实验；未核验嵌入视频或附件。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "已读指南及家庭资源所列段落；例子、话术和逐项反馈为原创编辑转化，仍待独立真人审核。未把指南有限证据改称强效果。"
+    },
+    {
+      "id": "k39",
+      "version": 1,
+      "title": "先找到重复的那一组",
+      "age": "preschool",
+      "topic": "生活数学",
+      "claim": "观察重复规律时，可以先指出重复的一组，再尝试续接、找错或自己编。",
+      "action": "把一组圈出来，和后面一组对照；暂时看不出就重复摆几组。",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。这里讨论重复规律，不是所有图案都必须重复；自由创作可另定规则。",
+      "evidence": "2013实践指南第2项：有限证据；家庭资源由该指南等材料转化，非独立验证",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "Recommendation 2，pp.30–31，Step 2、Example 5",
+          "summary": "指南建议识别、延续、纠正及创造规律；遇困难时把规律多重复几次。",
+          "boundary": "指南第2项为有限证据：研究多含多种教学成分，难以分离单项作用；本题是家庭编辑转化，不保证学习效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Identifying and Creating Patterns",
+          "summary": "机构资源建议在物体、声音和动作中观察、模仿和创造规律。",
+          "boundary": "该页明确引用同一2013指南等材料，提供家庭实施参考，不算第二项独立实验；未核验嵌入视频或附件。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "已读指南及家庭资源所列段落；例子、话术和逐项反馈为原创编辑转化，仍待独立真人审核。未把指南有限证据改称强效果。"
+    },
+    {
+      "id": "k40",
+      "version": 1,
+      "title": "比长度，先看怎么量",
+      "age": "preschool",
+      "topic": "生活数学",
+      "claim": "比较长度要看相同的起点与测量单位；单位不同，数字不能直接拿来比。",
+      "action": "先把两条纸带一端对齐；用物件量时选同样长的单位，首尾相接。",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。使用大纸带和积木；首尾相接与对齐是本题的测量示范，不是年龄达标要求。",
+      "evidence": "2013实践指南第2项：有限证据；家庭资源由该指南等材料转化，非独立验证",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "Recommendation 2，pp.32–33，Step 3",
+          "summary": "指南建议先直接比较，再使用非标准与标准单位；步幅不同会使同一距离的步数不同。",
+          "boundary": "指南第2项为有限证据：研究多含多种教学成分，难以分离单项作用；本题是家庭编辑转化，不保证学习效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Measuring",
+          "summary": "机构资源建议直接比较长度并探索积木、手等非标准单位和测量工具。",
+          "boundary": "该页明确引用同一2013指南等材料，提供家庭实施参考，不算第二项独立实验；未核验嵌入视频或附件。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "已读指南及家庭资源所列段落；例子、话术和逐项反馈为原创编辑转化，仍待独立真人审核。未把指南有限证据改称强效果。"
+    },
+    {
+      "id": "k41",
+      "version": 1,
+      "title": "先说按什么分",
+      "age": "preschool",
+      "topic": "生活数学",
+      "claim": "分类前先明确比较的特征；同一组物品按不同特征可以有不同分法。",
+      "action": "先问按颜色还是形状分；换规则时重新摆，不把上次分法照搬。",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用一项看得见的特征；换规则前明确说明，不把改规则当孩子出错。",
+      "evidence": "2013实践指南第2项：有限证据；家庭资源由该指南等材料转化，非独立验证",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "Recommendation 2，p.33，Step 4",
+          "summary": "指南建议对熟悉物品分类、计数和整理，说明区分类别的特征。",
+          "boundary": "指南第2项为有限证据：研究多含多种教学成分，难以分离单项作用；本题是家庭编辑转化，不保证学习效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Identifying and Creating Patterns；Collecting and Organizing Information",
+          "summary": "机构资源鼓励孩子提出整理规则，并把分类后的信息用可见方式表达。",
+          "boundary": "该页明确引用同一2013指南等材料，提供家庭实施参考，不算第二项独立实验；未核验嵌入视频或附件。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "已读指南及家庭资源所列段落；例子、话术和逐项反馈为原创编辑转化，仍待独立真人审核。未把指南有限证据改称强效果。"
+    },
+    {
+      "id": "k42",
+      "version": 1,
+      "title": "一张图，代表一个",
+      "age": "preschool",
+      "topic": "生活数学",
+      "claim": "用图片表示数量时，先说清每张图代表什么，再按一致方式摆放和计数。",
+      "action": "先把物品或虚构投票与图卡一一对应，再比较每组有几张。",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用玩具或虚构记录即可，不收集儿童姓名或偏好；图表不能替代核对原始数量。",
+      "evidence": "2013实践指南第2项：有限证据；家庭资源由该指南等材料转化，非独立验证",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "Recommendation 2，p.33，Step 4",
+          "summary": "指南建议从整理信息过渡到简单计数标记和图片图表，并讨论图表的含义。",
+          "boundary": "指南第2项为有限证据：研究多含多种教学成分，难以分离单项作用；本题是家庭编辑转化，不保证学习效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Collecting and Organizing Information",
+          "summary": "机构资源建议以可视图表连接数量、数词和分类后的信息。",
+          "boundary": "该页明确引用同一2013指南等材料，提供家庭实施参考，不算第二项独立实验；未核验嵌入视频或附件。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "已读指南及家庭资源所列段落；例子、话术和逐项反馈为原创编辑转化，仍待独立真人审核。未把指南有限证据改称强效果。"
     }
   ],
   "scenarios": [
@@ -2955,6 +3144,246 @@
       ],
       "readiness": "edited",
       "note": "原创虚构家庭场景；不同困难与支持条件，非真人记录。"
+    },
+    {
+      "id": "scene-shape-turned",
+      "version": 1,
+      "title": "三角形转了，还算吗",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "4岁孩子把一张三角形图卡转向一边，说“尖不朝上了，就不是三角形”。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "只把熟悉的朝向当作图形类别。",
+      "goal": "看图形特征是否随转动改变。",
+      "constraints": "用同一张闭合三条直边的图卡，只转动不折叠。",
+      "knowledgeIds": [
+        "k37"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-shape-skinny",
+      "version": 1,
+      "title": "瘦长的三角形不认识",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "5岁孩子认识常见的等边三角形，却把瘦长的直边三角形和张开的三根线都叫“怪样子”。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "过度依赖一种典型外观。",
+      "goal": "用正反例看边数与闭合。",
+      "constraints": "大人已确认一张是闭合三角形，另一张三根线没有围起来。",
+      "knowledgeIds": [
+        "k37"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-shape-fit",
+      "version": 1,
+      "title": "拼块方向不对",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "4岁孩子把一块与三角形轮廓大小相同的图卡放上去，方向不对，急着说“这块不行”。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "没有尝试改变朝向。",
+      "goal": "让孩子通过转动比较轮廓。",
+      "constraints": "大人已核对大小相同、可完全重合；无需剪裁。",
+      "knowledgeIds": [
+        "k38"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-shape-compose",
+      "version": 1,
+      "title": "两块正方形能拼什么",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "5岁孩子有两张一样大的正方形卡，只把一张叠在另一张上，想拼出更长的图形。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "把叠放当成唯一组合方式。",
+      "goal": "尝试沿整条边并排组合。",
+      "constraints": "两卡相同，不剪裁；允许先自由摆。",
+      "knowledgeIds": [
+        "k38"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-pattern-unit",
+      "version": 1,
+      "title": "总按最后一块猜下一块",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "4岁孩子看“圆、三角、圆、三角、圆、三角”，只盯最后一块，不知道接什么。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "没有看见重复单位。",
+      "goal": "用重复的一组帮助续接。",
+      "constraints": "题设明确按圆、三角这一组重复；不要求读AB字母。",
+      "knowledgeIds": [
+        "k39"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-pattern-repair",
+      "version": 1,
+      "title": "一列规律中间放错了",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "5岁孩子已经能续接“圆、圆、三角”，这次摆成“圆圆三角｜圆三角三角｜圆圆三角”。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "会接最后一块，但还未逐组检查中间。",
+      "goal": "比较各组并修正一处。",
+      "constraints": "规则是圆圆三角重复，不把孩子自由创作的新规则当错误。",
+      "knowledgeIds": [
+        "k39"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-measure-start",
+      "version": 1,
+      "title": "纸带起点没对齐",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "4岁孩子看两条平直纸带，发现一条右端伸得更远，就说它更长，但两条左端没有对齐。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "终点位置与长度混淆。",
+      "goal": "先对齐起点再作直接比较。",
+      "constraints": "比较同一方向平放的纸带，不拉伸材料。",
+      "knowledgeIds": [
+        "k40"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-measure-units",
+      "version": 1,
+      "title": "同一桌边，量出两个数字",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "5岁孩子用短积木量同一条桌边得到8块，大人用长度正好两倍的积木量出4块；都没有留缝或重叠。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "以为数字不同就是有人数错。",
+      "goal": "认识单位长度会影响数量。",
+      "constraints": "比较同一条边，两组单位各自一样长；已确认计数正确。",
+      "knowledgeIds": [
+        "k40"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-sort-color",
+      "version": 1,
+      "title": "红色三角该放哪里",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "4岁孩子整理红蓝两色、圆和三角两种形状的大图卡；约定按颜色分，却把红三角放进蓝三角那组。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "颜色与形状两个特征竞争。",
+      "goal": "回到当前分类依据。",
+      "constraints": "当前只按颜色分，每张卡单一颜色；不说另一种分类永远错误。",
+      "knowledgeIds": [
+        "k41"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-sort-change",
+      "version": 1,
+      "title": "换规则后还按老办法",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "5岁孩子已把大图卡按颜色分好；新一轮明确改按形状，孩子还把所有红卡留在一起。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "上一轮规则沿用到新任务。",
+      "goal": "明确切换依据并给一次示范。",
+      "constraints": "只切换一次；已说明新规则，卡片既有颜色又有形状。",
+      "knowledgeIds": [
+        "k41"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-graph-size",
+      "version": 1,
+      "title": "图画大，看起来就多吗",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "5岁孩子为玩具店画图表：3辆车各画一张大图，4个球各画一张小图，车的那排看起来更长。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "图的大小与数量混淆。",
+      "goal": "先核对一张代表一个，再按数量比较。",
+      "constraints": "只比较玩具数量；图大小不同，不按排的长度直接判断。",
+      "knowledgeIds": [
+        "k42"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
+    },
+    {
+      "id": "scene-graph-double",
+      "version": 1,
+      "title": "贴纸重复，票数就多了",
+      "age": "preschool",
+      "topic": "生活数学",
+      "trigger": "5岁孩子替三只玩偶记录虚构选择，每只玩偶限选一次；其中一只被重复贴了两张，图上出现4张贴纸。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "图表没有与原记录一一对应。",
+      "goal": "回查记录，修正重复表示。",
+      "constraints": "虚构玩偶记录，不采集真实儿童偏好；每张贴纸约定代表一次选择。",
+      "knowledgeIds": [
+        "k42"
+      ],
+      "readiness": "edited",
+      "note": "原创虚构家庭情境；相同知识下的场景有不同困难或约束，不是换名字扩充。"
     }
   ],
   "questions": [
@@ -4321,6 +4750,378 @@
       "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。不要求逐字复述；分清回顾原故事与另编新故事，使用安全的大件道具。",
       "readiness": "edited",
       "note": "原创选项与逐项解释；答案是题设条件下的编辑建议，不是家庭关系唯一标准答案。"
+    },
+    {
+      "id": "q-shape-turned",
+      "runtimeId": "q-shape-turned",
+      "version": 1,
+      "title": "三角形转了，还算吗",
+      "age": "preschool",
+      "knowledgeId": "k37",
+      "scenarioId": "scene-shape-turned",
+      "prompt": "同一张三角形图卡转向一边，孩子说它不再是三角形。怎样一起看？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只把图卡转回尖朝上，告诉他这样才对",
+          "feedback": "这强化了朝向决定名称的误解；转动没有改变三条边。"
+        },
+        {
+          "id": "b",
+          "text": "转着看，一起沿三条边摸一圈",
+          "feedback": "边和角的特征仍在，可以让孩子看见朝向与形状类别的区别。"
+        },
+        {
+          "id": "c",
+          "text": "让他记住所有尖东西都叫三角形",
+          "feedback": "只看尖不够；还要看是不是由三条直边围成的平面图形。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用清楚的平面图形；物体整体与其中一个面的形状要分开说。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-shape-skinny",
+      "runtimeId": "q-shape-skinny",
+      "version": 1,
+      "title": "瘦长的三角形不认识",
+      "age": "preschool",
+      "knowledgeId": "k37",
+      "scenarioId": "scene-shape-skinny",
+      "prompt": "闭合的瘦长三角形与没围起来的三根直线，孩子都不认识。怎样比较？",
+      "options": [
+        {
+          "id": "a",
+          "text": "一起数边，看看是否首尾相接围起来",
+          "feedback": "闭合的三条直边可以构成三角形；张开的三根线还没有围成它。"
+        },
+        {
+          "id": "b",
+          "text": "只展示等边三角形，其他以后再看",
+          "feedback": "只见同一种外观，较难发现同类图形可以瘦长或转向。"
+        },
+        {
+          "id": "c",
+          "text": "只要出现三根线，就都叫三角形",
+          "feedback": "三根线的数量还不够，要看它们是否围成闭合图形。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用清楚的平面图形；物体整体与其中一个面的形状要分开说。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-shape-fit",
+      "runtimeId": "q-shape-fit",
+      "version": 1,
+      "title": "拼块方向不对",
+      "age": "preschool",
+      "knowledgeId": "k38",
+      "scenarioId": "scene-shape-fit",
+      "prompt": "同样大小的三角形拼块放不进轮廓，原来是方向不同。你先怎么帮？",
+      "options": [
+        {
+          "id": "a",
+          "text": "马上换更小的一块，只要放得进去",
+          "feedback": "更小的块可能放入，却没有解决当前轮廓如何重合的问题。"
+        },
+        {
+          "id": "b",
+          "text": "大人直接摆好，请孩子看成品",
+          "feedback": "可以示范，但直接完成会少一次让孩子尝试转动的机会。"
+        },
+        {
+          "id": "c",
+          "text": "指一条边，请他转一转再对上",
+          "feedback": "提示关注边的方向，孩子仍可自己调整；卡住时可以再示范。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用成人预先准备的大图卡；不要求孩子独立剪裁，也不要求只有一种拼法。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-shape-compose",
+      "runtimeId": "q-shape-compose",
+      "version": 1,
+      "title": "两块正方形能拼什么",
+      "age": "preschool",
+      "knowledgeId": "k38",
+      "scenarioId": "scene-shape-compose",
+      "prompt": "两张一样大的正方形卡，孩子想拼得更长，却只会叠放。怎样提示？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让两张沿一整条边挨着，再看看外轮廓",
+          "feedback": "并排后可看到一个更长的长方形，仍由孩子摆放和比较。"
+        },
+        {
+          "id": "b",
+          "text": "告诉他正方形永远只能拼成正方形",
+          "feedback": "图形可以组合成其他图形，这个说法限制了探索。"
+        },
+        {
+          "id": "c",
+          "text": "先要求背出长方形定义，才能继续摆",
+          "feedback": "可以在操作中讨论特征，不必先通过背诵才能尝试。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用成人预先准备的大图卡；不要求孩子独立剪裁，也不要求只有一种拼法。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-pattern-unit",
+      "runtimeId": "q-pattern-unit",
+      "version": 1,
+      "title": "总按最后一块猜下一块",
+      "age": "preschool",
+      "knowledgeId": "k39",
+      "scenarioId": "scene-pattern-unit",
+      "prompt": "按“圆、三角”一组重复的队伍，孩子只盯最后一块猜。你先怎么提示？",
+      "options": [
+        {
+          "id": "a",
+          "text": "直接说下一块是圆，让他照放",
+          "feedback": "给出答案能完成这一步，却没有帮助看见哪一组在重复。"
+        },
+        {
+          "id": "b",
+          "text": "把“圆、三角”圈成一组，与下一组对照",
+          "feedback": "可以用手势和实物看重复关系，再请孩子接一块。"
+        },
+        {
+          "id": "c",
+          "text": "立即加上第四种图形，让规律更明显",
+          "feedback": "增加复杂度通常不会让当前的重复单位更容易看清。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。这里讨论重复规律，不是所有图案都必须重复；自由创作可另定规则。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-pattern-repair",
+      "runtimeId": "q-pattern-repair",
+      "version": 1,
+      "title": "一列规律中间放错了",
+      "age": "preschool",
+      "knowledgeId": "k39",
+      "scenarioId": "scene-pattern-repair",
+      "prompt": "规则是“圆圆三角”重复，中间一组却成了“圆三角三角”。怎样帮孩子找错？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只看队伍最后一块，再接一块",
+          "feedback": "问题在中间一组，继续接尾部不能帮助发现差异。"
+        },
+        {
+          "id": "b",
+          "text": "全部推倒，让孩子从头照抄",
+          "feedback": "可以重来，但也可以保留作品，只比较和修改那一处。"
+        },
+        {
+          "id": "c",
+          "text": "把三块分成一组，对照前后组找不同",
+          "feedback": "逐组对照能看见中间第二块不同，孩子可自己换回圆。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。这里讨论重复规律，不是所有图案都必须重复；自由创作可另定规则。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-measure-start",
+      "runtimeId": "q-measure-start",
+      "version": 1,
+      "title": "纸带起点没对齐",
+      "age": "preschool",
+      "knowledgeId": "k40",
+      "scenarioId": "scene-measure-start",
+      "prompt": "两条纸带左端没对齐，一条右端伸得更远。怎样判断哪条更长？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先把左端对齐，再比较另一端",
+          "feedback": "同一起点能让孩子直接看到长度差，原来伸得更远不一定更长。"
+        },
+        {
+          "id": "b",
+          "text": "右端伸得远的必定更长",
+          "feedback": "起点不同可能造成这个外观，不能只看一端的位置。"
+        },
+        {
+          "id": "c",
+          "text": "先数纸带上的花纹，花纹多的更长",
+          "feedback": "花纹大小和间隔可能不同，不能代替长度比较。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。使用大纸带和积木；首尾相接与对齐是本题的测量示范，不是年龄达标要求。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-measure-units",
+      "runtimeId": "q-measure-units",
+      "version": 1,
+      "title": "同一桌边，量出两个数字",
+      "age": "preschool",
+      "knowledgeId": "k40",
+      "scenarioId": "scene-measure-units",
+      "prompt": "同一桌边，短积木量8块、两倍长的积木量4块，都没留缝。为什么不同？",
+      "options": [
+        {
+          "id": "a",
+          "text": "孩子数到8，说明桌子变长了",
+          "feedback": "被量的是同一条桌边；改变的是用来量的积木长度。"
+        },
+        {
+          "id": "b",
+          "text": "单位长度不同；换成同样长的积木再比",
+          "feedback": "较长的单位需要较少块，数字要和单位一起看。"
+        },
+        {
+          "id": "c",
+          "text": "大人的数字更小，所以大人的量法一定更准",
+          "feedback": "年龄和数字大小不能判定准确性；要核对单位与摆放。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。使用大纸带和积木；首尾相接与对齐是本题的测量示范，不是年龄达标要求。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-sort-color",
+      "runtimeId": "q-sort-color",
+      "version": 1,
+      "title": "红色三角该放哪里",
+      "age": "preschool",
+      "knowledgeId": "k41",
+      "scenarioId": "scene-sort-color",
+      "prompt": "这轮约定按颜色分，红三角却被放进蓝三角堆。你怎样提醒？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只要形状一样，就应该放一起",
+          "feedback": "这换成了另一种有效规则，但不是本轮已约定的颜色规则。"
+        },
+        {
+          "id": "b",
+          "text": "说他连最简单的分类也不会",
+          "feedback": "一次混用规则不能说明整体能力；应指出具体依据。"
+        },
+        {
+          "id": "c",
+          "text": "问“这轮看颜色，红色家在哪里？”",
+          "feedback": "提醒当前规则，让孩子自己移卡；下一轮也可以按形状分。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用一项看得见的特征；换规则前明确说明，不把改规则当孩子出错。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-sort-change",
+      "runtimeId": "q-sort-change",
+      "version": 1,
+      "title": "换规则后还按老办法",
+      "age": "preschool",
+      "knowledgeId": "k41",
+      "scenarioId": "scene-sort-change",
+      "prompt": "上一轮按颜色分，新一轮已改按形状，孩子仍沿用旧堆。怎样帮他切换？",
+      "options": [
+        {
+          "id": "a",
+          "text": "拿一张示范按形状找家，再请他摆下一张",
+          "feedback": "把变化说清并示范一步，孩子仍有接着尝试的空间。"
+        },
+        {
+          "id": "b",
+          "text": "说刚才按颜色分全错了",
+          "feedback": "上一轮颜色规则没有错；现在只是换了整理目的。"
+        },
+        {
+          "id": "c",
+          "text": "不再提示，只不断说“又放错了”",
+          "feedback": "这没有说明需要换哪条规则，可用具体示范减轻混淆。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。先用一项看得见的特征；换规则前明确说明，不把改规则当孩子出错。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-graph-size",
+      "runtimeId": "q-graph-size",
+      "version": 1,
+      "title": "图画大，看起来就多吗",
+      "age": "preschool",
+      "knowledgeId": "k42",
+      "scenarioId": "scene-graph-size",
+      "prompt": "车是3张大图，球是4张小图，一张代表一个玩具。车那排更长，哪类更多？",
+      "options": [
+        {
+          "id": "a",
+          "text": "车更多，因为那排占的地方更长",
+          "feedback": "图片大小不同，排得长不能直接说明数量更多。"
+        },
+        {
+          "id": "b",
+          "text": "球更多；先数图，再用同样大小图卡重摆",
+          "feedback": "一张代表一个时，4张比3张多；统一图卡大小更方便直观看。"
+        },
+        {
+          "id": "c",
+          "text": "大图算两个，所以车有6辆",
+          "feedback": "题设是一张代表一个，不能看到图大就临时改计数规则。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用玩具或虚构记录即可，不收集儿童姓名或偏好；图表不能替代核对原始数量。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
+    },
+    {
+      "id": "q-graph-double",
+      "runtimeId": "q-graph-double",
+      "version": 1,
+      "title": "贴纸重复，票数就多了",
+      "age": "preschool",
+      "knowledgeId": "k42",
+      "scenarioId": "scene-graph-double",
+      "prompt": "3只玩偶各选一次，却有4张贴纸，其中一只被贴了两次。先怎么处理？",
+      "options": [
+        {
+          "id": "a",
+          "text": "保留4张，贴在纸上的都算有效",
+          "feedback": "贴纸需要对应原记录；重复表示会使数量失真。"
+        },
+        {
+          "id": "b",
+          "text": "随便拿掉一张，剩下3张就行",
+          "feedback": "总数对了也可能删错类别，要先找到重复对应的那一张。"
+        },
+        {
+          "id": "c",
+          "text": "逐只对照原记录，去掉重复的那张",
+          "feedback": "先核对对应关系，再比较每类几张，图表才代表这三次选择。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "主要依据学前与幼儿园教学建议；按当前理解调整，可示范、重试或停下，不把一次回答当能力测评。用玩具或虚构记录即可，不收集儿童姓名或偏好；图表不能替代核对原始数量。",
+      "readiness": "edited",
+      "note": "题干包含独立作答所需条件；原创答案与反馈是题设下的编辑转化，仍待真人审核。"
     }
   ],
   "stories": [

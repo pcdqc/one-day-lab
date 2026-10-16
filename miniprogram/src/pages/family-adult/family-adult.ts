@@ -51,6 +51,7 @@ Page({
     attempted: false,
     answerText: "",
     answerReason: "",
+    quizBoundaryOpen: false,
     story: null as Story | null,
     run: null as StoryRun | null,
     scene: "",
@@ -182,7 +183,11 @@ Page({
       attempted: false,
       answerText: q.options.find(o => o.id === q.answer)?.text ?? "",
       answerReason: q.options.find(o => o.id === q.answer)?.feedback ?? "",
+      quizBoundaryOpen: false,
     }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+  },
+  toggleQuizBoundary() {
+    if (this.data.picked) this.setData({ quizBoundaryOpen: !this.data.quizBoundaryOpen });
   },
   answer(e: WechatMiniprogram.TouchEvent) {
     if (this.data.correct || !this.data.question) return;
