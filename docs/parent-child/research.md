@@ -148,3 +148,14 @@ ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用�
 所有版次只计作品一次；没有把前言作者列成原作合著者。年份仅在对应版本元数据明确时填写；版权年、初版年、重印年冲突时留空。Patterns of Attachment采用题名一致的旧版出版社链接，不使用搜索返回的其他作品slug链接；不将2015再版当作新研究。National Academies按其建议引文保留机构作者，Adding It Up的三位编辑另在备注说明。
 
 后续提炼必须读取具体章节，核对当代研究与适龄、文化、医疗及权利边界。教育哲学、历史理论、民族志、研究综合及作者实践不能混为同一证据等级；出版社宣传语不进入小程序主张。依恋材料不可做家庭诊断，文化个案不可普遍化，动机理论不可转成“只要努力就成功”，早期发展不可写成决定一生。本批不新增知识/场景/题目，仍47/66/66、24来源；100部候选与后续1000场景、2000–3000知识、5000题均未完成。
+
+## 2026-10-16 候选基础达到100部：阅读与证据仍分别推进
+
+新增candidate-081–100共20部不同作品，累计100部候选：幼儿情绪、家庭沟通、合作与语言、朗读、科学学习、青春期机会等。19部仅核对元数据，Constructing a Language另核对出版者托管目录；节选阅读仍3部、全文0，全部新增claimEligible=false。达到的是候选目录数量，未完成“100部经典书籍的阅读研究”；经典资格、适龄/文化边界、具体主张与权利仍需逐项评估。知识47、情境66、题目66不变，不用书目充当内容产量。
+
+- 出版者或作者所属机构链接与实际范围逐条保存在CMS。The Emotional Life of the Toddler采用2017平装更新版；Between Parent and Child区分原作者与两位修订编辑；Read-Aloud Handbook的2019版记录Trelease/Giorgis署名及Giorgis修订角色，不与旧版重复计数。Positive Discipline只收一部作品，不将2006和2026版分算。How People Learn的1999/2000版合一，与后续How People Learn II区分，但研究证据仍需按基础研究去重。
+- Parent Effectiveness Training官网介绍“2019更新版”与商品日期2000并存，保留冲突并留空版次年份。JSTOR的Constructing a Language标2003版权年及EISBN，不假定为该电子版出版年；其目录可读、全文无访问，未宣称读完章节。Playing and Reality直访403，只用Routledge官方索引。Proust and the Squid直访未取得可核对作品详情，官方索引确认题名/作者；不取目录中相邻作品ISBN，不猜年份。
+- [I-LABS书目页](https://ilabs.uw.edu/scientist-crib-excerpt/)核对The Scientist in the Crib三位作者与HarperCollins 2000记录；虽有序言/第一章链接，本批没有逐章研究。Reading Magic未取得合适的原版官方记录，本批暂不录入，改补用户已提及且原版可核对的The Awakened Family。后者是作者理念候选，不采纳消除所有养育冲突等宣传。
+- [Ready, Set, SCIENCE!](https://www.nationalacademies.org/publications/11882)官方简介明确依赖Taking Science to School；两部独立作品不等于两次独立验证。National Academies报告按建议引文保存机构作者；学校教学、英语阅读和历史研究不能无条件外推到中国家庭小游戏。精神分析、新闻综合、实践手册、科普、哲学与共识报告分别对待，不将书名、销量或名人推荐当科学等级。
+
+本批原子导入至库修订14，发布内容仍v9，手机发布投影SHA256仍b0ace10f41d7248d38ea399ae4b3e6749632a6ba23603db57daa5ac7662c5009。1000情境、2000–3000知识、5000原创题目目标仍未完成，后续优先围绕具体家庭困难阅读可合法取得的正文、交叉核对并形成可体验内容；不继续为凑数增加书目或重复题。
