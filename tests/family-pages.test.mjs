@@ -144,8 +144,12 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   assert.equal(storage.get("family-play:v1").large, true);
   const adult = await page("adult");
   adult.onShow();
-  assert.equal(adult.data.units.length, 4);
+  assert.equal(adult.data.ageIndex,2,"选择器打开时定位到当前3–6岁，而不是第一项");
+  const library = JSON.parse(readFileSync(join(root, "content/family/library.json")));
+  assert.deepEqual(Array.from(adult.data.units, u => u.id).sort(),
+    library.questions.filter(q => q.age === "preschool").map(q => q.runtimeId).sort(), "分龄工具箱展示该年龄的全部题目");
   adult.quiz();
+  assert.equal(adult.data.quiz.length, 4, "内容增长不改变每次四题的练习长度");
   for (let i = 0; i < 4; i++) {
     const q = adult.data.question;
     adult.answer(event({ id: q.options.find((o) => o.id !== q.answer).id }));
@@ -548,4 +552,22 @@ test("搭建示范不代答，后台停动画，编辑和静态观察均受累�
   kids.menu(); assert.equal(kids.data.view,"rest");
   kids.onHide(); kids.onShow(); assert.equal(kids.data.view,"rest");
   kids.onUnload(); assert.equal(timers.size,0);
+});
+
+
+test("共读主题选择保持当前值且确认原年龄不会跳回婴儿组", async () => {
+  const {page,event}=harness();
+  const home=await page("home"); home.onLoad(); home.adult();
+  const adult=await page("adult"); adult.onShow();
+  adult.changeAge({detail:{value:2}});
+  adult.changeAge({detail:{value:adult.data.ageIndex}});
+  assert.equal(adult.data.age,"preschool");
+  adult.tools();
+  adult.filterTopic({detail:{value:adult.data.topics.indexOf("亲子共读")}});
+  assert.equal(adult.data.topics[adult.data.topicIndex],"亲子共读");
+  assert.equal(adult.data.toolUnits.length,8);
+  adult.practiceUnit(event({id:"q-reading-silent"})); adult.back();
+  assert.equal(adult.data.topics[adult.data.topicIndex],"亲子共读");
+  adult.filterFavorites(); assert.equal(adult.data.topicIndex,0);
+  adult.changeAge({detail:{value:3}}); assert.equal(adult.data.ageIndex,3);
 });

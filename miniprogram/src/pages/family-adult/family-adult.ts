@@ -26,6 +26,8 @@ Page({
     avatar: "",
     age: "preschool",
     ageLabel: "",
+    ageIndex: 0,
+    topicIndex: 0,
     view: "home",
     units: [] as Unit[],
     stories: [] as Story[],
@@ -67,6 +69,7 @@ Page({
       large: s.large,
       avatar: readAvatar(),
       age: s.age,
+      ageIndex: Math.max(0, catalog.ages.findIndex(a => a.id === s.age)),
       ageLabel: catalog.ages.find((a) => a.id === s.age)?.label ?? "",
       units: catalog.units.filter((u) => u.age === s.age),
       stories: catalog.stories.filter((st) => st.age === s.age),
@@ -106,8 +109,10 @@ Page({
   filterTools() {
     const { topic, onlyFavorites, favorites } = this.data;
     const units = this.data.allFavoriteAges && onlyFavorites ? catalog.units : this.data.units;
+    const topics = ["全部主题", ...new Set(units.map((u) => u.topic))];
     this.setData({
-      topics: ["全部主题", ...new Set(units.map((u) => u.topic))],
+      topics,
+      topicIndex: Math.max(0, topics.indexOf(topic)),
       toolUnits: units
         .filter(
           (u) =>
