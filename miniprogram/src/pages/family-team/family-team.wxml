@@ -1,1 +1,39 @@
-<view class="family"><view class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>亲子合作小队</text></view><block wx:if="{{rest}}"><view class="celebration">🌿</view><view class="headline">一起休息一下</view><view class="body">放下手机，到生活里继续合作。约十分钟后再来。</view><button class="primary" bindtap="home">去现实里玩 →</button></block><block wx:elif="{{done}}"><view class="celebration">🌳 🏡 🌳</view><view class="headline">小屋一起搭好了！</view><view class="body">你们轮流发现、表达和帮助。它是一起玩的记录，不是能力评分。</view><button class="primary" bindtap="home">带着小发现回家 →</button></block><block wx:elif="{{!started}}"><view class="progress-label">合作小屋　{{index+1}} / 6</view><view class="celebration">{{index%2===0?'🧒':'☕'}} 🤝</view><view class="headline">现在轮到{{task.turn}}</view><view class="lead">把手机交给伙伴，准备好再开始。</view><button class="primary" bindtap="start">准备好了 →</button></block><block wx:else><view class="progress-label">轮到{{task.turn}}　{{index+1}} / 6</view><view class="headline compact">{{task.title}}</view><view class="co-visual">{{task.visual}}</view><view class="body">{{task.question}}</view><view wx:if="{{task.offline}}" class="footnote">先放下手机一起做，再由你们确认。无需拍照或录音。</view><button wx:for="{{task.options}}" wx:key="index" class="answer" data-index="{{index}}" bindtap="choose">{{item}}</button><view wx:if="{{feedback}}" class="feedback">{{feedback}}</view><button wx:if="{{correct}}" class="primary" bindtap="next">{{index===5?'完成小屋':'交给下一位'}} →</button></block></view>
+<view class="family team">
+  <view class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
+  <block wx:if="{{rest}}">
+    <view class="celebration">🌿</view><view class="headline">一起休息一下</view>
+    <view class="body">放下手机，到生活里继续合作。约十分钟后再来。</view>
+    <button class="primary" bindtap="home">去现实里玩 →</button>
+  </block>
+  <block wx:elif="{{view==='menu'}}">
+    <view class="eyebrow">一个手机 · 两个人</view><view class="headline">今天一起玩什么？</view>
+    <view class="lead">任选一个，轮流试一试。</view>
+    <button wx:for="{{missions}}" wx:key="id" class="mission" data-id="{{item.id}}" bindtap="select">
+      <text class="mission-icon">{{item.icon}}</text><view><view class="mission-title">{{item.title}} →</view><view class="mission-detail">{{item.detail}}</view></view>
+    </button>
+    <view class="footnote">随时可以换活动；换活动后从第一步开始。</view>
+  </block>
+  <block wx:elif="{{view==='done'}}">
+    <view class="celebration">🙌 🌱</view><view class="headline">这次合作完成了！</view>
+    <view class="body">把刚才的玩法带到生活里，也可以再选一个。</view>
+    <button class="primary" bindtap="menu">再选一个活动 →</button>
+    <button class="answer" data-id="{{mission.id}}" bindtap="select">{{mission.title}} · 再玩一次</button>
+  </block>
+  <block wx:else>
+    <view class="activity-bar"><text>{{mission.title}} · {{index+1}} / 2</text><button class="nav-button" bindtap="menu">换个活动</button></view>
+    <block wx:if="{{view==='handoff'}}">
+      <view class="celebration">{{task.turn==='一起'?'🤝':task.turn==='孩子'?'🧒':'☕'}}</view>
+      <view class="headline">{{task.turn==='一起'?'这一步，一起来':'现在轮到'+task.turn}}</view>
+      <view class="lead">{{task.turn==='一起'?'一起看看，准备好就开始。':'把手机交给伙伴，准备好再开始。'}}</view>
+      <button class="primary" bindtap="start">准备好了 →</button>
+    </block>
+    <block wx:else>
+      <view class="headline compact">{{task.title}}</view><view class="co-visual">{{task.visual}}</view>
+      <view class="body">{{task.question}}</view>
+      <view wx:if="{{task.offline}}" class="footnote">先放下手机一起做，再由你们确认。无需拍照或录音。</view>
+      <button wx:for="{{options}}" wx:key="index" class="answer team-answer" data-index="{{item.index}}" bindtap="choose" aria-label="{{item.label}}">{{item.picture || item.label}}</button>
+      <view wx:if="{{feedback}}" class="feedback">{{feedback}}</view>
+      <button wx:if="{{correct}}" class="primary" bindtap="next">{{index===1?'完成这次合作':mission.id==='find'?'分享小发现':'交给下一位'}} →</button>
+    </block>
+  </block>
+</view>
