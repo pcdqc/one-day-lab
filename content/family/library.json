@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 13,
+  "revision": 14,
   "contentVersion": 9,
   "status": "draft",
   "editor": "Codex",
@@ -1346,6 +1346,322 @@
       "claimEligible": false,
       "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies官方报告元数据与简介，机构作者依其建议引文；未读研究章节。2001年美国学前教育综述须核对时效、场景及中国家庭适用边界。",
       "editionYear": "2001"
+    },
+    {
+      "id": "candidate-081",
+      "title": "The Emotional Life of the Toddler",
+      "authors": [
+        "Alicia F. Lieberman"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/The-Emotional-Life-of-the-Toddler/Alicia-F-Lieberman/9781476792033",
+      "topic": "幼儿情绪与照护关系",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Simon & Schuster作品页书目与简介，ISBN对应2017年平装更新版，不与1993年原版混用。临床观察和养育解释需与当前证据分开；不能凭书名诊断幼儿情绪问题。",
+      "editionYear": "2017",
+      "isbn": "9781476792033"
+    },
+    {
+      "id": "candidate-082",
+      "title": "Between Parent and Child",
+      "authors": [
+        "Haim G. Ginott"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/60402/between-parent-and-child-revised-and-updated-by-dr-haim-g-ginott-edited-by-dr-alice-ginott-and-dr-h-wallace-goddard/",
+      "topic": "家庭沟通与回应",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH修订版作品元数据；Alice Ginott与H. Wallace Goddard为编辑，不列为原作作者。对话理念和示例不能直接当成沟通训练效果试验；本次未读正文。",
+      "editionYear": "2003",
+      "isbn": "9780609809884"
+    },
+    {
+      "id": "candidate-083",
+      "title": "Positive Discipline",
+      "authors": [
+        "Jane Nelsen"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/120564/positive-discipline-by-jane-nelsen-edd/",
+      "topic": "尊重与养育边界",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH所列2006年Ballantine平装版；2026新版属于同一作品，不重复计数。作者简介中的系列合作者不混入本书作者。实践体系及出生顺序解释须分别核对，不采用宣传中的即时效果承诺。",
+      "editionYear": "2006",
+      "isbn": "9780345487674"
+    },
+    {
+      "id": "candidate-084",
+      "title": "Parent Effectiveness Training",
+      "authors": [
+        "Thomas Gordon"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/69658/parent-effectiveness-training-by-dr-thomas-gordon-nobel-peace-prize-nominee/",
+      "topic": "倾听与家庭冲突协商",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH作品页元数据；简介称UPDATED 2019 EDITION，商品日期为2000-10-31，尚未核对版权页，因此本版年份留空。课程方法、作者观点与独立干预研究须分开；不采纳最有效或立即见效的宣传。",
+      "isbn": "9780609806937"
+    },
+    {
+      "id": "candidate-085",
+      "title": "NurtureShock: New Thinking About Children",
+      "authors": [
+        "Po Bronson",
+        "Ashley Merryman"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/po-bronson/nurtureshock/9780446504133/?lens=grand-central-publishing-division",
+      "topic": "养育常见观念与研究解读",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Hachette/Twelve平装版书目，2011年版本不同于2009电子版。本书为新闻写作与研究综合候选；具体结论须追溯原研究、后续复现和适用条件，不把反常识叙事视为共识。",
+      "editionYear": "2011",
+      "isbn": "9780446504133"
+    },
+    {
+      "id": "candidate-086",
+      "title": "Why We Cooperate",
+      "authors": [
+        "Michael Tomasello"
+      ],
+      "metadataUrl": "https://mitpress.mit.edu/9780262013598/why-we-cooperate/",
+      "topic": "儿童合作与共享意图",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press硬壳版元数据；Dweck、Silk、Skyrms、Spelke为回应讨论贡献者，不混成主著者。儿童实验和物种比较的解释仍需正文与当前研究核对，不直接证明家庭合作游戏有效；2026平装不另计。",
+      "editionYear": "2009",
+      "isbn": "9780262013598"
+    },
+    {
+      "id": "candidate-087",
+      "title": "Playing and Reality",
+      "authors": [
+        "D. W. Winnicott"
+      ],
+      "metadataUrl": "https://www.routledge.com/Playing-and-Reality-2nd-Edition/Winnicott/p/book/9780415345460",
+      "topic": "游戏、创造与心理发展",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Routledge官方搜索索引核对题名、作者和第二版书目链接；直访403，未取得正文，年份留空。精神分析理论与临床个案不能当成普遍因果规律，不用过渡性客体等术语给儿童贴标签。",
+      "isbn": "9780415345460"
+    },
+    {
+      "id": "candidate-088",
+      "title": "The Child, the Family, and the Outside World",
+      "authors": [
+        "D. W. Winnicott"
+      ],
+      "metadataUrl": "https://www.penguin.co.uk/books/13592/the-child-the-family-and-the-outside-world-by-dw-winnicott/9780241455685",
+      "topic": "婴幼儿照护与家庭环境",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Penguin作品页元数据与简介，2021年再版；未打开试读PDF。历史临床经验须核对现代照护证据、性别与家庭处境，不能把儿童困难归责于母亲或替代医疗判断。",
+      "editionYear": "2021",
+      "isbn": "9780241455685"
+    },
+    {
+      "id": "candidate-089",
+      "title": "Constructing a Language: A Usage-Based Theory of Language Acquisition",
+      "authors": [
+        "Michael Tomasello"
+      ],
+      "metadataUrl": "https://www.jstor.org/stable/j.ctv26070v8",
+      "topic": "语言获得与使用情境",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-and-contents",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Harvard University Press托管JSTOR元数据与目录，所录为EISBN；页面Copyright Date为2003，不猜电子版出版年。无全文访问，未读完整章节；目录片段不算完成节选研究。语言理论立场与临床语言评估、汉语适用性须分开。",
+      "isbn": "978-0-674-04439-5"
+    },
+    {
+      "id": "candidate-090",
+      "title": "Origins of Human Communication",
+      "authors": [
+        "Michael Tomasello"
+      ],
+      "metadataUrl": "https://mitpress.mit.edu/9780262515207/origins-of-human-communication/",
+      "topic": "共同注意与沟通起源",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press 2010平装版元数据，2008硬壳是同一作品。演化与共享意图理论不是家庭沟通处方；与同作者语言获得及合作作品分开计作品，但不因此算独立重复验证。",
+      "editionYear": "2010",
+      "isbn": "9780262515207"
+    },
+    {
+      "id": "candidate-091",
+      "title": "How People Learn: Brain, Mind, Experience, and School: Expanded Edition",
+      "authors": [
+        "National Research Council"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/publications/9853",
+      "topic": "学习、理解与迁移",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies书目信息，机构作者依建议引文；所录为平装ISBN。1999原版与2000扩充版合计一部；How People Learn II为后续另一本综合报告，不能当成完全独立研究。仅核对前置元数据，未研究正文；历史综合须结合新证据。",
+      "editionYear": "2000",
+      "isbn": "0-309-07036-8"
+    },
+    {
+      "id": "candidate-092",
+      "title": "How Children Fail",
+      "authors": [
+        "John Holt"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/john-holt/how-children-fail/9780201484021/",
+      "topic": "学习困难与课堂观察",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Hachette平装版元数据；商品1995版本与简介所述1982修订历史不混用。与How Children Learn是不同作品；课堂观察与教育批评不直接证明因果，也不作为放弃必要学习支持的依据。",
+      "editionYear": "1995",
+      "isbn": "9780201484021"
+    },
+    {
+      "id": "candidate-093",
+      "title": "Jim Trelease’s Read-Aloud Handbook",
+      "authors": [
+        "Jim Trelease",
+        "Cyndi Giorgis"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/595354/jim-treleases-read-aloud-handbook-by-edited-and-revised-by-cyndi-giorgis/",
+      "topic": "亲子朗读与阅读环境",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH 2019平装元数据同时署名Trelease与Giorgis，Giorgis负责编辑修订。与早版The Read-Aloud Handbook合计一部；作者倡议与具体共读实验分开，英语读物情境不能直接化成汉字或年龄达标要求。",
+      "editionYear": "2019",
+      "isbn": "9780143133797"
+    },
+    {
+      "id": "candidate-094",
+      "title": "The Awakened Family",
+      "authors": [
+        "Shefali Tsabary"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/537466/the-awakened-family-by-shefali-tsabary-phd/",
+      "topic": "养育者觉察与家庭关系",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH 2017平装版元数据与简介；对应用户此前提到的家庭觉醒方向，中文版本仍待版权页核对。心理学与哲学融合的作者理念不等于实证干预，拒绝消除所有焦虑或冲突等宣传式效果；未读正文。",
+      "editionYear": "2017",
+      "isbn": "9780399563973"
+    },
+    {
+      "id": "candidate-095",
+      "title": "Proust and the Squid: The Story and Science of the Reading Brain",
+      "authors": [
+        "Maryanne Wolf"
+      ],
+      "metadataUrl": "https://www.iconbooks.com/ib-title/proust-and-the-squid-2/",
+      "topic": "阅读发展与阅读脑科学",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Icon Books官方索引核对题名、作者及简介；直访未取得可核对的作品详情，不混用目录相邻作品的ISBN，版次年份留空。科普综合与个人叙事须追溯原研究，不据脑科学术语承诺训练效果或诊断阅读障碍。"
+    },
+    {
+      "id": "candidate-096",
+      "title": "The Scientist in the Crib: What Early Learning Tells Us About the Mind",
+      "authors": [
+        "Alison Gopnik",
+        "Andrew N. Meltzoff",
+        "Patricia K. Kuhl"
+      ],
+      "metadataUrl": "https://ilabs.uw.edu/scientist-crib-excerpt/",
+      "topic": "婴幼儿学习与探索",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。华盛顿大学I-LABS作者所属机构书目页列HarperCollins New York 2000及三位作者；年份只对应该页记录。页面链接序言和第一章，本次未逐章阅读，仍仅元数据。研究综合不等于婴儿训练处方，不以早期表现预测一生。",
+      "editionYear": "2000"
+    },
+    {
+      "id": "candidate-097",
+      "title": "Taking Science to School: Learning and Teaching Science in Grades K-8",
+      "authors": [
+        "National Research Council"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/publications/11625",
+      "topic": "科学探究与证据讨论",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文；未读研究章节。美国K–8学校科学学习综合不能直接外推到学前家庭手机活动；与其后实践书存在来源依赖，需按原研究去重。",
+      "editionYear": "2007"
+    },
+    {
+      "id": "candidate-098",
+      "title": "Ready, Set, SCIENCE!: Putting Research to Work in K-8 Science Classrooms",
+      "authors": [
+        "National Research Council"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/publications/11882",
+      "topic": "科学活动与课堂实践",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies元数据，机构作者依建议引文，所录为平装ISBN。简介明确基于Taking Science to School；独立作品但不是另一份独立验证。课堂案例须与因果试验区分，转成家庭活动前还需核对正文、安全和适龄边界。",
+      "editionYear": "2008",
+      "isbn": "0-309-10614-1"
+    },
+    {
+      "id": "candidate-099",
+      "title": "Preventing Reading Difficulties in Young Children",
+      "authors": [
+        "National Research Council"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/publications/6023",
+      "topic": "早期阅读支持与学习差异",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文；Snow、Burns、Griffin为编辑。未读完整章节，1998年美国阅读研究须补查更新；英语拼读建议不可直接套给汉语，不提供筛查诊断或预防效果保证。",
+      "editionYear": "1998"
+    },
+    {
+      "id": "candidate-100",
+      "title": "The Promise of Adolescence: Realizing Opportunity for All Youth",
+      "authors": [
+        "National Academies of Sciences, Engineering, and Medicine"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/projects/DBASSE-BCYF-17-07/publication/25388",
+      "topic": "青春期发展机会与社会支持",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文，所录为平装ISBN。未读研究章节；报告范围含青春期至二十多岁，不直接套成应用分龄界线，不将脑发展描述化成青少年缺乏判断力的标签。",
+      "editionYear": "2019",
+      "isbn": "0-309-49008-1"
     }
   ],
   "sources": [
