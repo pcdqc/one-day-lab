@@ -1,5 +1,23 @@
 import { validateFamily } from './family-schema.mjs';
 export const COLLECTIONS = ['books', 'knowledge', 'scenarios', 'questions', 'sources'];
+// Editorial notes/status do not change a published question. Canonicalize keys
+// as form reconstruction and imported JSON need not retain object key order.
+function contentIdentity(value) {
+    if (Array.isArray(value)) return value.map(contentIdentity);
+    if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k, contentIdentity(value[k])]));
+    return value;
+}
+export function versionedRow(row, previous) {
+    const content = value => {
+        const copy = { ...value };
+        for (const key of ['version', 'note', 'readiness', 'verification', 'checkedBy', 'checkedAt']) delete copy[key];
+        return JSON.stringify(contentIdentity(copy));
+    };
+    return { ...row, version: previous ? previous.version + (content(row) === content(previous) ? 0 : 1) : 1 };
+}
+export function publicationIdentity(library) {
+    return JSON.stringify(contentIdentity(projectLibrary(library)));
+}
 export function projectLibrary(library) {
     const knowledge = new Map(library.knowledge.map(k => [k.id, k]));
     const runtime = new Map();

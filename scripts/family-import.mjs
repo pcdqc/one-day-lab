@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { validateLibrary, projectLibrary } from './family-library.mjs';
+import { validateLibrary, publicationIdentity, versionedRow } from './family-library.mjs';
 // Only library.json is authoritative. Publication is a disposable build output,
 // so a rename commits the whole editable batch without multi-file partial writes.
 export function importLibrary(input, target, io = fs) {
@@ -22,11 +22,15 @@ export function importLibrary(input, target, io = fs) {
                 throw Error(`不可删除或改写已有题目标识映射: ${old.id}`);
         }
         draft.status = 'draft';
+        for (const kind of ['knowledge', 'scenarios', 'questions']) {
+            const previous = new Map(current[kind].map(row => [row.id, row]));
+            draft[kind] = draft[kind].map(row => versionedRow(row, previous.get(row.id)));
+        }
         draft.revision = current.revision + 1;
         draft.contentVersion = current.contentVersion;
         delete draft.approval;
         delete draft.review;
-        if (JSON.stringify(projectLibrary(draft)) !== JSON.stringify(projectLibrary(current)))
+        if (publicationIdentity(draft) !== publicationIdentity(current))
             draft.contentVersion++;
         const finalErrors = validateLibrary(draft);
         if (finalErrors.length)

@@ -1,4 +1,4 @@
-import { validateLibrary, libraryStats } from '/family-library.mjs';
+import { validateLibrary, libraryStats, versionedRow } from '/family-library.mjs';
 const $ = s => document.querySelector(s);
 const labels = { books: '书目', knowledge: '知识', scenarios: '场景', questions: '题目', sources: '来源' };
 let library, kind = 'knowledge', selected = '', draftRow = null, dirty = false, unexported = false, page = 1;
@@ -126,8 +126,14 @@ function openRow(type, r, isNew = false) {
     $('#itemTitle').textContent = isNew ? `新增${labels[kind]}` : r.title;
     $('#meta').textContent = `稳定ID ${r.id} · 内容库修订 ${library.revision}${r.runtimeId ? ` · 兼容标识 ${r.runtimeId}` : ''}`;
     $('#fields').replaceChildren();
-    for (const [name, label, type] of fields[kind])
-        $('#fields').append(field(name, label, r[name], type));
+    for (const [name, label, type] of fields[kind]) {
+        const box = field(name, label, r[name], type);
+        if (kind === 'questions' && name === 'knowledgeId' && !isNew) {
+            box.querySelector('select').disabled = true;
+            box.append(el('small', '已有题目的知识映射保持稳定；需要不同知识时请新增题目。'));
+        }
+        $('#fields').append(box);
+    }
     renderLinks(r);
     renderComplex(r);
     renderList();
@@ -135,6 +141,7 @@ function openRow(type, r, isNew = false) {
 function readRow() {
     const form = new FormData($('#editor'));
     for (const [name, , type] of fields[kind]) {
+        if (kind === 'questions' && name === 'knowledgeId' && selected) continue;
         const val = String(form.get(name) ?? '').trim();
         draftRow[name] = type === 'lines' ? val.split('\n').map(s => s.trim()).filter(Boolean) : val;
     }
@@ -151,9 +158,9 @@ $('#editor').onsubmit = e => {
     e.preventDefault();
     readRow();
     const candidate = structuredClone(library);
-    const row = structuredClone(draftRow);
+    let row = structuredClone(draftRow);
     if (['knowledge', 'scenarios', 'questions'].includes(kind))
-        row.version = (selected ? row.version : 0) + 1;
+        row = versionedRow(row, library[kind].find(r => r.id === selected));
     candidate[kind] = selected ? candidate[kind].map(r => r.id === selected ? row : r) : [...candidate[kind], row];
     const errors = validateLibrary(candidate);
     if (errors.length) {

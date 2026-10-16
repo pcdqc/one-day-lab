@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { loadLibrary } from '../scripts/family-content.mjs';
-import { validateLibrary, projectLibrary, migrateLibrary, libraryStats } from '../scripts/family-library.mjs';
+import { validateLibrary, projectLibrary, migrateLibrary, libraryStats, versionedRow } from '../scripts/family-library.mjs';
 import { importLibrary } from '../scripts/family-import.mjs';
 const library = loadLibrary();
 test('四类内容关联有效，旧题标识/剧情/发布版本保留，候选阅读不虚增核验进度', () => {
@@ -106,4 +106,26 @@ test('新增有效题目进入小程序发布目录，不只是CMS统计增加',
     // Original story references retain their legacy IDs even after more questions
     // are added to the same knowledge item.
     assert.deepEqual(output.catalog.stories, projectLibrary(library).catalog.stories);
+});
+
+test('CMS题目备注、编辑状态或无变化保存不升级发布版本，实际改题才升级',()=>{
+ const dir=fs.mkdtempSync(join(tmpdir(),'family-editor-version-')),target=join(dir,'library.json'),input=join(dir,'draft.json');
+ try{
+  fs.writeFileSync(target,JSON.stringify(library));
+  let current=structuredClone(library);
+  for(const edit of [q=>q,q=>({...q,note:'内部备注'}),q=>({...q,readiness:'edited'}),q=>({...q,options:q.options.map((o,i)=>i?o:{...o,feedback:o.feedback+' 编辑澄清。'})})]){
+   const draft=structuredClone(current),old=draft.questions[0];
+   draft.questions[0]=versionedRow(edit(old),old);
+   const changed=draft.questions[0].options[0].feedback!==old.options[0].feedback;
+   assert.equal(draft.questions[0].version,old.version+(changed?1:0));
+   fs.writeFileSync(input,JSON.stringify(draft));const imported=importLibrary(input,target);
+   assert.equal(imported.contentVersion,current.contentVersion+(changed?1:0));
+   current=imported;
+  }
+  const draft=structuredClone(current);draft.questions[0].note+='另一个外部编辑器';draft.questions[0].version+=10;
+  draft.questions[0].options=draft.questions[0].options.map(o=>Object.fromEntries(Object.entries(o).reverse()));
+  fs.writeFileSync(input,JSON.stringify(draft));const imported=importLibrary(input,target);
+  assert.equal(imported.contentVersion,current.contentVersion);
+  assert.equal(imported.questions[0].version,current.questions[0].version);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
