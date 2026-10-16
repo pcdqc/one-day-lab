@@ -37,6 +37,7 @@ export function manifest() {
     "miniprogram/src/app.ts",
     "miniprogram/src/app.wxss",
     "scripts/build.mjs",
+    "scripts/mini-bundle.mjs",
     "scripts/family-content.mjs",
     "scripts/family-schema.mjs",
     "scripts/family-review.mjs",

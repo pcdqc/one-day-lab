@@ -5,10 +5,11 @@ import {
   rmSync,
   readFileSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
+import { bundleMiniProgram } from "./mini-bundle.mjs";
 
 import { checkFamily, requireFamilyApproval } from "./family-content.mjs";
 checkFamily();
@@ -40,7 +41,7 @@ for (const file of files.filter((path) => !path.endsWith(".ts"))) {
   mkdirSync(dirname(target), { recursive: true });
   cpSync(file, target);
 }
-await build({
+const bundled = await bundleMiniProgram({
   entryPoints: files.filter(
     (path) =>
       path.endsWith(".ts") &&
@@ -48,17 +49,15 @@ await build({
   ),
   outbase: source,
   outdir: output,
-  bundle: true,
-  format: "cjs",
-  platform: "browser",
-  target: "es2018",
-  minify: false,
   define: {
     __EVENTS_ENDPOINT__: JSON.stringify(eventsEndpoint),
     __FAMILY_REVIEWED__: JSON.stringify(reviewed),
   },
-  logLevel: "info",
 });
+for (const file of bundled.files) {
+  mkdirSync(dirname(file.path), { recursive: true });
+  writeFileSync(file.path, file.contents);
+}
 
 const bytes = walk(output).reduce((sum, file) => sum + statSync(file).size, 0);
 if (bytes > 1.5 * 1024 * 1024)

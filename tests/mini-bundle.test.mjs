@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, dirname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const source = join(root, 'miniprogram/src');
+const routes = JSON.parse(readFileSync(join(source, 'app.json'), 'utf8')).pages;
+
+test('实际共用构建只包含一份题库，并在同步模块加载器中完成离线页面往返', async () => {
+  const outdir = join(tmpdir(), 'family-bundle-test-output');
+  const result = await bundleMiniProgram({
+    entryPoints: ['app', ...routes].map(p => join(source, p + '.ts')),
+    outbase: source, outdir,
+    define: { __FAMILY_REVIEWED__: 'false', __EVENTS_ENDPOINT__: '""' },
+  });
+  for (const input of ['content/family/catalog.json', 'content/family/sources.json']) {
+    const copies = Object.values(result.metafile.outputs).filter(o =>
+      Object.keys(o.inputs).some(p => p.endsWith(input)));
+    assert.equal(copies.length, 1, `${input} 在所有页面中只占一份`);
+  }
+  const files = new Map(result.files.map(f => [f.path, f.contents]));
+  const cache = new Map(), storage = new Map(), navigation = [];
+  let definition, app;
+  const wx = {
+    env: { USER_DATA_PATH: '/local' },
+    getFileSystemManager: () => ({ accessSync() { throw Error('Missing'); } }),
+    canIUse: () => false,
+    getStorageSync: k => storage.get(k),
+    setStorageSync: (k, v) => storage.set(k, structuredClone(v)),
+    removeStorageSync: k => storage.delete(k),
+    navigateTo: ({ url }) => navigation.push(url),
+    reLaunch: ({ url }) => navigation.push(url),
+    navigateBack: () => navigation.push('back'),
+    pageScrollTo() {}, showToast() {},
+    request() { throw Error('Network must not be used'); },
+  };
+  const context = vm.createContext({ wx, Date,
+    App(value) { app = value; },
+    Page(value) { definition = value; },
+    setInterval() { return 1; }, clearInterval() {},
+  });
+  function load(path) {
+    if (cache.has(path)) return cache.get(path).exports;
+    assert.ok(files.has(path), `模块依赖必须在包内: ${relative(outdir, path)}`);
+    const mod = { exports: {} };
+    cache.set(path, mod);
+    const execute = vm.runInContext(`(function(require,module,exports){${files.get(path)}\n})`, context);
+    execute(spec => {
+      assert.ok(spec.startsWith('.'), '只加载相对路径');
+      return load(resolve(dirname(path), spec));
+    }, mod, mod.exports);
+    return mod.exports;
+  }
+  function page(name) {
+    definition = null;
+    load(join(outdir, `pages/family-${name}/family-${name}.js`));
+    assert.ok(definition, `注册页面 ${name}`);
+    const p = { ...definition, data: structuredClone(definition.data) };
+    p.setData = (value, complete) => { Object.assign(p.data, value); complete?.(); };
+    return p;
+  }
+  load(join(outdir, 'app.js'));
+  const home = page('home'); home.onLoad(); home.onShow(); home.adult();
+  assert.match(navigation.at(-1), /family-adult/);
+  const adult = page('adult'); adult.onLoad(); adult.onShow(); adult.quiz();
+  const question = adult.data.question;
+  assert.ok(question?.options.length);
+  adult.answer({ currentTarget: { dataset: { id: question.answer } } });
+  assert.equal(adult.data.correct, true);
+  const evidence = page('evidence'); evidence.onLoad({ unit: question.id }); evidence.onShow();
+  assert.equal(evidence.data.units[0].answerText, adult.data.answerText);
+  assert.ok(evidence.data.units[0].sources.length);
+  evidence.back(); assert.equal(navigation.at(-1), 'back');
+  assert.equal(adult.data.question.id, question.id);
+  const mine = page('mine'); mine.onShow();
+  assert.equal(mine.data.state.age, adult.data.age);
+  home.kids(); home.confirmPlay();
+  const kids = page('kids'); kids.onLoad(); kids.onShow(); kids.begin('train', 1, 17);
+  assert.equal(kids.data.task.game, 'train');
+  const team = page('team'); team.onShow(); team.start();
+  team.choose({ currentTarget: { dataset: { index: team.data.task.answer } } });
+  assert.equal(team.data.correct, true);
+  app.onHide();
+  assert.equal(storage.get('family-play:v1').adultUntil, 0);
+  assert.equal(storage.get('family-play:v1').budget.active, null);
+  // Files are executed once per cache, including when the app and multiple pages
+  // share them; the test never falls back to Node or a network module loader.
+  assert.equal(cache.size, files.size);
+});
+
+test('构建拒绝动态加载或外部运行时模块，避免把内容误当离线资源', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'family-bundle-fixture-'));
+  try {
+    writeFileSync(join(dir, 'app.js'), 'import("./late.js").then(x => x.go());');
+    writeFileSync(join(dir, 'late.js'), 'export function go() { return 1; }');
+    await assert.rejects(bundleMiniProgram({
+      entryPoints: [join(dir, 'app.js')], outbase: dir, outdir: join(dir, 'out'), define: {},
+    }), /packaged, synchronous/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
