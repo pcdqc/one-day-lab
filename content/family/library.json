@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 11,
+  "revision": 13,
   "contentVersion": 9,
   "status": "draft",
   "editor": "Codex",
@@ -979,6 +979,373 @@
       "claimEligible": false,
       "notes": "候选作品；未读全书，未认定经典资格或科学共识。仅出版社元数据；家庭分离情境与当地制度相关，后续提炼不得给出未经核实的监护权法律建议。",
       "isbn": "9781101872192"
+    },
+    {
+      "id": "candidate-057",
+      "title": "The Language and Thought of the Child",
+      "authors": [
+        "Jean Piaget"
+      ],
+      "metadataUrl": "https://www.routledge.com/The-Language-and-Thought-of-the-Child/Piaget/p/book/9780415267502",
+      "topic": "儿童语言与思维史",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社索引元数据；直接页面403，未读取正文或目录。历史观察不能作为所有儿童的统一年龄标准。"
+    },
+    {
+      "id": "candidate-058",
+      "title": "The Moral Judgment of the Child",
+      "authors": [
+        "Jean Piaget"
+      ],
+      "metadataUrl": "https://www.routledge.com/The-Moral-Judgment-Of-The-Child/Piaget/p/book/9781315009681",
+      "topic": "规则理解与道德判断",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社索引元数据；直接页面403。版权年与再版描述不同，暂不录出版年；不得把历史判断研究变成儿童道德评分。"
+    },
+    {
+      "id": "candidate-059",
+      "title": "Play, Dreams and Imitation in Childhood",
+      "authors": [
+        "Jean Piaget"
+      ],
+      "metadataUrl": "https://www.routledge.com/Play-Dreams-And-Imitation-In-Childhood-1st-Edition/Piaget-Jean/p/book/9781315009698?PageSpeed=noscript",
+      "topic": "象征游戏与模仿",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社索引元数据；直接页面403。历史观察材料不能外推人口常模或用于解释儿童梦境、作诊断。"
+    },
+    {
+      "id": "candidate-060",
+      "title": "Thought and Language",
+      "authors": [
+        "Lev S. Vygotsky"
+      ],
+      "metadataUrl": "https://mitpress.mit.edu/9780262517713/thought-and-language/",
+      "topic": "语言与社会学习",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press索引的修订扩展版；Alex Kozulin为前言作者，不重复计作品。理论与当前干预效果需另行核实。",
+      "isbn": "9780262517713",
+      "editionYear": "2012"
+    },
+    {
+      "id": "candidate-061",
+      "title": "Experience and Education",
+      "authors": [
+        "John Dewey"
+      ],
+      "metadataUrl": "https://www.simonandschuster.com/books/Experience-And-Education/John-Dewey/9780684838281",
+      "topic": "经验与教育哲学",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Free Press版本元数据；与《民主主义与教育》为不同作品。教育哲学论述不等于家庭干预效果试验。",
+      "isbn": "9780684838281",
+      "editionYear": "1997"
+    },
+    {
+      "id": "candidate-062",
+      "title": "The Absorbent Mind",
+      "authors": [
+        "Maria Montessori"
+      ],
+      "metadataUrl": "https://montessori-pierson.com/products/the-absorbent-mind-vol-1",
+      "topic": "早期发展与自主活动",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Montessori-Pierson书目简介，未读讲座正文；不把作者发展观点直接当作普遍敏感期或本应用效果。"
+    },
+    {
+      "id": "candidate-063",
+      "title": "The Discovery of the Child",
+      "authors": [
+        "Maria Montessori"
+      ],
+      "metadataUrl": "https://montessori-pierson.com/products/the-discovery-of-the-child-vol-2",
+      "topic": "儿童观察与学习材料",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。实际读取出版社简介，明确旧名The Montessori Method，合并为一部作品。与Paula Polk Lillard的介绍书不同；未读本书正文。"
+    },
+    {
+      "id": "candidate-064",
+      "title": "The Secret of Childhood",
+      "authors": [
+        "Maria Montessori"
+      ],
+      "metadataUrl": "https://montessori-pierson.com/products/the-secret-of-childhood-vol-22",
+      "topic": "儿童自主与成人角色",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。实际读取出版社简介；作者由出版社Montessori作品系列说明核对。简介中精神胚胎等表述属于作者框架，不能冒充现代神经科学结论。"
+    },
+    {
+      "id": "candidate-065",
+      "title": "The Culture of Education",
+      "authors": [
+        "Jerome Bruner"
+      ],
+      "metadataUrl": "https://eric.ed.gov/?id=ED401263",
+      "topic": "教育文化与意义建构",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。美国教育部ERIC官方书目索引；直接页面未成功打开，未读正文。索引列为Books/Opinion Papers，不将教育论述当实验验证。",
+      "editionYear": "1996"
+    },
+    {
+      "id": "candidate-066",
+      "title": "Actual Minds, Possible Worlds",
+      "authors": [
+        "Jerome Bruner"
+      ],
+      "metadataUrl": "https://www.jstor.org/stable/j.ctv26070s7",
+      "topic": "叙事与认知",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Harvard University Press在JSTOR的书目索引；未读章节。不同载体版本合为一部，叙事理论不用于儿童能力分级。"
+    },
+    {
+      "id": "candidate-067",
+      "title": "A Secure Base",
+      "authors": [
+        "John Bowlby"
+      ],
+      "metadataUrl": "https://www.routledge.com/x/x/p/book/9780415355278",
+      "topic": "依恋与照护关系",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社索引元数据；Jeremy Holmes为前言署名，不列本书作者。临床与理论作品需结合当前证据，不能据此给家庭贴依恋标签或归咎某位照护者。"
+    },
+    {
+      "id": "candidate-068",
+      "title": "Patterns of Attachment: A Psychological Study of the Strange Situation",
+      "authors": [
+        "Mary D. Salter Ainsworth",
+        "Mary C. Blehar",
+        "Everett Waters",
+        "Sally N. Wall"
+      ],
+      "metadataUrl": "https://www.routledge.com/Patterns-of-Attachment-A-Psychological-Study-of-the-Strange-Situation/Ainsworth-Blehar-Wall-Waters/p/book/9780898594614",
+      "topic": "依恋观察研究与测量边界",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社索引核对题名及四位作者；不同版次只计一部，当前页面版权年与其他版次不同，暂不录年。未读原始研究，不把陌生情境程序转成家庭自测或小程序诊断。"
+    },
+    {
+      "id": "candidate-069",
+      "title": "Childhood and Society",
+      "authors": [
+        "Erik H. Erikson"
+      ],
+      "metadataUrl": "https://wwnorton.com/books/Childhood-and-Society",
+      "topic": "心理社会发展理论史",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Norton官方页面标题与作者元数据；正文页面为脚本框架，未核实具体版本。历史阶段框架不能作为每个儿童必须按时完成的路线。"
+    },
+    {
+      "id": "candidate-070",
+      "title": "Self-Efficacy",
+      "authors": [
+        "Albert Bandura"
+      ],
+      "metadataUrl": "https://www.macmillanlearning.com/college/us/product/Self-Efficacy/p/0716728508",
+      "topic": "自我效能与行为学习",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Macmillan Learning官方版本元数据；未读正文。理论不等于多表扬、只要努力或家庭治疗承诺。",
+      "isbn": "9780716728504",
+      "editionYear": "1997"
+    },
+    {
+      "id": "candidate-071",
+      "title": "Self-Determination Theory: Basic Psychological Needs in Motivation, Development, and Wellness",
+      "authors": [
+        "Richard M. Ryan",
+        "Edward L. Deci"
+      ],
+      "metadataUrl": "https://www.guilford.com/books/Self-Determination-Theory/Ryan-Deci/9781462538966/authors",
+      "topic": "自主、胜任与关系需要",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Guilford平装版元数据；与2017硬装合为一部，未打开搜索返回的节选PDF。框架转成建议仍需具体章节与研究，不等于无限选择。",
+      "isbn": "9781462538966",
+      "editionYear": "2018"
+    },
+    {
+      "id": "candidate-072",
+      "title": "Mindset",
+      "authors": [
+        "Carol S. Dweck"
+      ],
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/44330/mindset-by-carol-s-dweck-phd/9781400062751/",
+      "topic": "动机、失败与反馈",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH所列硬装版元数据；网页更新简介不等于该版正文或新试验。未读样章；不能推出努力必然成功或给儿童贴固定/成长标签。",
+      "isbn": "9781400062751",
+      "editionYear": "2006"
+    },
+    {
+      "id": "candidate-073",
+      "title": "Apprenticeship in Thinking: Cognitive Development in Social Context",
+      "authors": [
+        "Barbara Rogoff"
+      ],
+      "metadataUrl": "https://academic.oup.com/book/53473",
+      "topic": "社会参与与认知发展",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Oxford Academic书目元数据，采用印刷ISBN；未读受限章节。社会参与框架需结合文化和活动，不能直接等同亲子应用效果。",
+      "isbn": "9780195059731",
+      "editionYear": "1990"
+    },
+    {
+      "id": "candidate-074",
+      "title": "Developing Destinies: A Mayan Midwife and Town",
+      "authors": [
+        "Barbara Rogoff"
+      ],
+      "metadataUrl": "https://academic.oup.com/book/26650?searchresult=1",
+      "topic": "文化、代际与养育实践",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Oxford Academic书目和摘要；仅了解玛雅社区研究主题，未读正文。特定社区资料不代表所有文化；不得据此提供接生或医疗建议。",
+      "isbn": "9780195319903",
+      "editionYear": "2011"
+    },
+    {
+      "id": "candidate-075",
+      "title": "Situated Learning: Legitimate Peripheral Participation",
+      "authors": [
+        "Jean Lave",
+        "Etienne Wenger"
+      ],
+      "metadataUrl": "https://www.cambridge.org/highereducation/books/situated-learning/6915ABD21C8E4619F750A4D4ACA616CD",
+      "topic": "情境学习与参与",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Cambridge平装版元数据；数字版不另计作品。未读正文；学徒制场景不能无条件外推家庭活动。",
+      "isbn": "9780521423748",
+      "editionYear": "1991"
+    },
+    {
+      "id": "candidate-076",
+      "title": "Mindstorms: Children, Computers, and Powerful Ideas",
+      "authors": [
+        "Seymour A. Papert"
+      ],
+      "metadataUrl": "https://www.hachettebookgroup.com/titles/seymour-a-papert/mindstorms/9781541675124/",
+      "topic": "建造式学习与计算思维",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Hachette/Basic Books所列2020修订平装元数据；未读正文，不将新版年份写成理论诞生年份。不据此承诺增加屏幕使用有益。",
+      "isbn": "9781541675124",
+      "editionYear": "2020"
+    },
+    {
+      "id": "candidate-077",
+      "title": "Lifelong Kindergarten: Cultivating Creativity through Projects, Passion, Peers, and Play",
+      "authors": [
+        "Mitchel Resnick"
+      ],
+      "metadataUrl": "https://mitpress.mit.edu/9780262536134/lifelong-kindergarten/",
+      "topic": "创造性项目与游戏",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press平装版元数据；Ken Robinson为前言作者。未读正文，实践理念与案例不等于本应用已验证效果。",
+      "isbn": "9780262536134",
+      "editionYear": "2018"
+    },
+    {
+      "id": "candidate-078",
+      "title": "From Neurons to Neighborhoods: The Science of Early Childhood Development",
+      "authors": [
+        "Institute of Medicine",
+        "National Research Council"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/publications/9824",
+      "topic": "早期发展综合研究",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies官方报告元数据，机构作者依其建议引文；未读章节。2000年的综述须结合更新研究，不传播早期决定一生的脑科学说法。",
+      "editionYear": "2000"
+    },
+    {
+      "id": "candidate-079",
+      "title": "Adding It Up: Helping Children Learn Mathematics",
+      "authors": [
+        "National Research Council"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/read/9822",
+      "topic": "数学理解与熟练性",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies前置书目信息，机构作者；Jeremy Kilpatrick、Jane Swafford、Bradford Findell为编辑。未读论证章节；不能将学校数学综述直接当成学龄前小游戏效果。",
+      "isbn": "0-309-06995-5",
+      "editionYear": "2001"
+    },
+    {
+      "id": "candidate-080",
+      "title": "Eager to Learn: Educating Our Preschoolers",
+      "authors": [
+        "National Research Council"
+      ],
+      "metadataUrl": "https://www.nationalacademies.org/publications/9745",
+      "topic": "学前学习与课程质量",
+      "checkedAt": "2026-10-16",
+      "status": "candidate",
+      "access": "metadata-only",
+      "claimEligible": false,
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies官方报告元数据与简介，机构作者依其建议引文；未读研究章节。2001年美国学前教育综述须核对时效、场景及中国家庭适用边界。",
+      "editionYear": "2001"
     }
   ],
   "sources": [
