@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 14,
-  "contentVersion": 9,
+  "revision": 16,
+  "contentVersion": 11,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -1611,9 +1611,9 @@
       "topic": "科学探究与证据讨论",
       "checkedAt": "2026-10-16",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文；未读研究章节。美国K–8学校科学学习综合不能直接外推到学前家庭手机活动；与其后实践书存在来源依赖，需按原研究去重。",
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文；首次元数据核对时尚未读研究章节，后续阅读范围见本条末尾。美国K–8学校科学学习综合不能直接外推到学前家庭手机活动；与其后实践书存在来源依赖，需按原研究去重。 2026-10-16进一步阅读官方在线第5章pp.129–138、148–151、159及前置版权说明；未读全章/全书，独立来源记录science-reasoning-2007只使用对应段落，不使书目本身取得主张资格。",
       "editionYear": "2007"
     },
     {
@@ -1935,6 +1935,28 @@
       "locator": "Let them make their own choices；Hugs and kisses；No and stop",
       "access": "实际读取相关文字小节及作者说明；本批仅采用自主选择与触碰停止原则，未核验其书目或外链。",
       "boundary": "仅支持自愿触碰活动的身体界限，不把医疗、必要照护或紧急保护等同可选游戏；不采用英国求助号码或法律规则，不承诺预防效果。",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "science-reasoning-2007",
+      "title": "儿童科学推理：观察、记录与证据",
+      "publisher": "National Research Council（2007）",
+      "url": "https://www.nationalacademies.org/read/11625/chapter/7",
+      "evidence": "研究综合章节；本次未逐篇复核基础研究",
+      "locator": "Taking Science to School，第5章，pp.129–138、148–151、159",
+      "access": "实际阅读上述页段及前置版权说明；不是读完本章或全书。原始Klahr/Nigam论文链接404，未以搜索摘要冒充原论文阅读。",
+      "boundary": "以美国K–8研究为主，任务、年龄和支持程度不同；不能据此判断单个孩子能力或保证本应用效果。家庭示例与安全选择为原创编辑设计，不复制研究任务、图片或教材。",
+      "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "science-practices-2013",
+      "title": "科学实践：提问、比较与解释",
+      "publisher": "Next Generation Science Standards（NGSS，2013）",
+      "url": "https://www.nextgenscience.org/sites/default/files/resource/files/Appendix%20F%20%20Science%20and%20Engineering%20Practices%20in%20the%20NGSS%20-%20FINAL%20060513.pdf",
+      "evidence": "课程标准附录；不是干预效果研究",
+      "locator": "Appendix F，pp.1、4、7、9、11、13，重点K–2与3–5年级栏",
+      "access": "实际读取官方PDF所列页段与对应年级栏；没有读取全部33页或据此声称核验中国课程要求。",
+      "boundary": "用于核对科学活动目标和实践方法，不是第二次独立实验；与NRC科学教育框架有共同背景。美国年级目标不直接等于本应用年龄达标要求，家庭转化需观察适用性。",
       "checkedAt": "2026-10-16"
     }
   ],
@@ -3157,6 +3179,192 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-16",
       "note": "具体请求、轮次信号和选项为原创编辑设计；不复制原资料角色、照片、图卡或台词。必要安全与同意边界是产品编辑要求，不声称已被单独实验验证。"
+    },
+    {
+      "id": "k48",
+      "version": 1,
+      "title": "把大问题变成能观察的事",
+      "age": "primary",
+      "topic": "科学探究",
+      "claim": "想比较材料或做法时，可以先把“哪个好”变成一件看得见、能记录的事。",
+      "action": "和孩子选一个想看的变化；也可以先自由探索，发现问题后再比较。",
+      "boundary": "K–8研究综合与美国课程标准参考；家庭示例为编辑转化，未验证本应用学习效果。分龄不是能力达标线。并非每次玩耍都要有实验任务；不以猜对奖励孩子。",
+      "evidence": "研究综合 + 课程标准参考；不是两项独立效果验证",
+      "supports": [
+        {
+          "sourceId": "science-reasoning-2007",
+          "locator": "pp.131–135：问题、目标与调查设计",
+          "summary": "调查可从观察开始，目标不同会影响比较方式。",
+          "boundary": "综述内任务与年龄不一，未逐篇核验基础研究；不外推成家庭活动效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "science-practices-2013",
+          "locator": "p.4，K–2与3–5：可调查的问题和具体目标",
+          "summary": "活动问题需能通过观察或调查获得信息。",
+          "boundary": "课程标准中的实践目标，不是因果实验或中国儿童统一要求。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "纸桥、积木和记录例子均为原创模拟；不复制资料的实验、试题、图像或台词。使用大件轻质材料、成人照看；安全边界是编辑要求。"
+    },
+    {
+      "id": "k49",
+      "version": 1,
+      "title": "要比较一个因素，先减少干扰",
+      "age": "junior",
+      "topic": "科学探究",
+      "claim": "要判断某个条件是否影响结果，可以安排其他相关条件相近的比较。",
+      "action": "先说清这次要改什么、保留什么；孩子卡住时，大人可示范一组比较再让他尝试。",
+      "boundary": "K–8研究综合与美国课程标准参考；家庭示例为编辑转化，未验证本应用学习效果。分龄不是能力达标线。适用于这里的简单比较，不把“一次只改一件事”当成所有科学研究或自由制作的唯一方法。",
+      "evidence": "研究综合 + 课程标准参考；不是两项独立效果验证",
+      "supports": [
+        {
+          "sourceId": "science-reasoning-2007",
+          "locator": "pp.132–135、150–151：控制变量及教学支持",
+          "summary": "混在一起改变条件不易解释结果；适当示范和练习可支持比较设计。",
+          "boundary": "综述内任务与年龄不一，未逐篇核验基础研究；不外推成家庭活动效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "science-practices-2013",
+          "locator": "p.7，3–5：公平测试、变量与试验次数",
+          "summary": "实践目标包括安排可解释的比较。",
+          "boundary": "课程标准中的实践目标，不是因果实验或中国儿童统一要求。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "纸桥、积木和记录例子均为原创模拟；不复制资料的实验、试题、图像或台词。使用大件轻质材料、成人照看；安全边界是编辑要求。"
+    },
+    {
+      "id": "k50",
+      "version": 1,
+      "title": "记录条件，也记录看到什么",
+      "age": "primary",
+      "topic": "科学探究",
+      "claim": "简短记录能留下这次怎样做、看到了什么，方便之后回看。",
+      "action": "每试一次就画或记一格；把观察和自己的猜想分开，大人可以代笔。",
+      "boundary": "K–8研究综合与美国课程标准参考；家庭示例为编辑转化，未验证本应用学习效果。分龄不是能力达标线。不要求长报告或漂亮字；记录物体即可，不记儿童个人资料。",
+      "evidence": "研究综合 + 课程标准参考；不是两项独立效果验证",
+      "supports": [
+        {
+          "sourceId": "science-reasoning-2007",
+          "locator": "pp.136–137：观察与记录",
+          "summary": "记录只有结论而没有条件和结果，会缺少可回看的依据。",
+          "boundary": "综述内任务与年龄不一，未逐篇核验基础研究；不外推成家庭活动效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "science-practices-2013",
+          "locator": "p.9，K–2：记录和分享观察",
+          "summary": "可用图画或文字保留观察。",
+          "boundary": "课程标准中的实践目标，不是因果实验或中国儿童统一要求。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "纸桥、积木和记录例子均为原创模拟；不复制资料的实验、试题、图像或台词。使用大件轻质材料、成人照看；安全边界是编辑要求。"
+    },
+    {
+      "id": "k51",
+      "version": 1,
+      "title": "结果不一样，先查怎样比的",
+      "age": "junior",
+      "topic": "科学探究",
+      "claim": "重复比较或不同人的记录不一致时，要先看操作条件和记录是否相近。",
+      "action": "保留各次结果，回看做法；需要时在相近条件下再试，不只挑最好的一次。",
+      "boundary": "K–8研究综合与美国课程标准参考；家庭示例为编辑转化，未验证本应用学习效果。分龄不是能力达标线。重复次数不是越多越好；少量家庭记录不能证明所有情况，孩子疲倦时可停。",
+      "evidence": "研究综合 + 课程标准参考；不是两项独立效果验证",
+      "supports": [
+        {
+          "sourceId": "science-practices-2013",
+          "locator": "pp.7、9，3–5：试验次数及比较不同组的数据",
+          "summary": "比较需要考虑重复观察和不同记录的差异。",
+          "boundary": "课程标准中的实践目标，不是因果实验或中国儿童统一要求。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "science-reasoning-2007",
+          "locator": "pp.137–138：证据评价、误差与变异",
+          "summary": "解释现实记录需要留意差异，不能只依赖预想。",
+          "boundary": "综述内任务与年龄不一，未逐篇核验基础研究；不外推成家庭活动效果。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "纸桥、积木和记录例子均为原创模拟；不复制资料的实验、试题、图像或台词。使用大件轻质材料、成人照看；安全边界是编辑要求。"
+    },
+    {
+      "id": "k52",
+      "version": 1,
+      "title": "不合预想的结果也留下",
+      "age": "junior",
+      "topic": "科学探究",
+      "claim": "看到的结果与猜想不同，是需要回查的信息，不是必须删掉的错误。",
+      "action": "先记下看到了什么，再检查观察条件；把“我原来以为”和“这次看到”放在一起讨论。",
+      "boundary": "K–8研究综合与美国课程标准参考；家庭示例为编辑转化，未验证本应用学习效果。分龄不是能力达标线。不是每次意外都足以推翻解释；不要求孩子立刻总结出正确理论。",
+      "evidence": "研究综合 + 课程标准参考；不是两项独立效果验证",
+      "supports": [
+        {
+          "sourceId": "science-reasoning-2007",
+          "locator": "pp.148–149：反常结果与观察支持",
+          "summary": "能否注意并准确观察不同结果，会影响后续解释。",
+          "boundary": "综述内任务与年龄不一，未逐篇核验基础研究；不外推成家庭活动效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "science-practices-2013",
+          "locator": "pp.9、13：比较预想与观察；用证据调整说法",
+          "summary": "可以对照记录，讨论说法是否需要调整。",
+          "boundary": "课程标准中的实践目标，不是因果实验或中国儿童统一要求。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "纸桥、积木和记录例子均为原创模拟；不复制资料的实验、试题、图像或台词。使用大件轻质材料、成人照看；安全边界是编辑要求。"
+    },
+    {
+      "id": "k53",
+      "version": 1,
+      "title": "让理由接得上观察",
+      "age": "junior",
+      "topic": "科学探究",
+      "claim": "解释结果时，可以指出哪条记录支持这个想法，并区分观察、猜想和个人喜好。",
+      "action": "请孩子指一条相关记录，再问它能说明什么、还不能说明什么；有分歧先比较依据。",
+      "boundary": "K–8研究综合与美国课程标准参考；家庭示例为编辑转化，未验证本应用学习效果。分龄不是能力达标线。不把科学讨论变成争输赢；可以说暂时不知道，大人也需核对。",
+      "evidence": "研究综合 + 课程标准参考；不是两项独立效果验证",
+      "supports": [
+        {
+          "sourceId": "science-practices-2013",
+          "locator": "pp.11、13，3–5：解释依据、相关证据和讨论",
+          "summary": "解释应指向相关观察，讨论可据证据修正。",
+          "boundary": "课程标准中的实践目标，不是因果实验或中国儿童统一要求。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "science-reasoning-2007",
+          "locator": "pp.137–138：区分和联系理论与证据",
+          "summary": "已有想法可能影响证据判断，须留意选择性看记录。",
+          "boundary": "综述内任务与年龄不一，未逐篇核验基础研究；不外推成家庭活动效果。",
+          "relationship": "supports"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-16",
+      "note": "纸桥、积木和记录例子均为原创模拟；不复制资料的实验、试题、图像或台词。使用大件轻质材料、成人照看；安全边界是编辑要求。"
     }
   ],
   "scenarios": [
@@ -4451,6 +4659,246 @@
       ],
       "readiness": "edited",
       "note": "原创虚构家庭情境；题目条件区分需要表达、等待、拒绝、策略适配与情绪时机，不是换名重复。"
+    },
+    {
+      "id": "scene-science-question",
+      "version": 2,
+      "title": "“更棒”要怎么看",
+      "age": "primary",
+      "topic": "科学探究",
+      "trigger": "孩子想比较两种纸桥哪个更能承重，还没约定怎样观察和记录。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "把模糊评价变成可观察的条件。",
+      "goal": "把模糊评价变成可观察的条件。",
+      "constraints": "积木需大件轻质；纸桥在低处托盘上操作，不站人、不放重物。",
+      "knowledgeIds": [
+        "k48"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-explore",
+      "version": 1,
+      "title": "还没有问题，也能先看看",
+      "age": "primary",
+      "topic": "科学探究",
+      "trigger": "孩子只想安全地折叠纸片，尚未提出需要比较的问题。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "区分自由探索和带目标的比较。",
+      "goal": "区分自由探索和带目标的比较。",
+      "constraints": "孩子可随时结束；只用无尖锐边缘的纸，不强制产生作品。",
+      "knowledgeIds": [
+        "k48"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-confound",
+      "version": 1,
+      "title": "换纸又换折法，怎么解释",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "比较纸桥折法时，同时改了纸张材料，结果无法只归因于折法。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "识别同时改变的相关条件。",
+      "goal": "识别同时改变的相关条件。",
+      "constraints": "只作简单纸桥比较；轻质大积木、低处托盘、成人照看。",
+      "knowledgeIds": [
+        "k49"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-load-place",
+      "version": 1,
+      "title": "要比间距，放在哪里也要想",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "比较纸桥支点间距时，加载位置在边缘与中央之间随意变化。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "让比较条件与要回答的问题一致。",
+      "goal": "让比较条件与要回答的问题一致。",
+      "constraints": "不要求一次做出完美实验；不加重物，材料散落就先整理。",
+      "knowledgeIds": [
+        "k49"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-record-now",
+      "version": 1,
+      "title": "两次都记得，却说不清",
+      "age": "primary",
+      "topic": "科学探究",
+      "trigger": "连续观察两个纸桥后混淆对应做法和结果。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "用及时记录减轻回忆负担。",
+      "goal": "用及时记录减轻回忆负担。",
+      "constraints": "大人可代笔，孩子可画图；不记录姓名、照片等个人资料。",
+      "knowledgeIds": [
+        "k50"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-observe-guess",
+      "version": 1,
+      "title": "看见的和猜想的分开",
+      "age": "primary",
+      "topic": "科学探究",
+      "trigger": "观察后把原因猜想直接写成已经看见的事实。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "区分可观察变化与尚待核对的解释。",
+      "goal": "区分可观察变化与尚待核对的解释。",
+      "constraints": "不嘲笑拟人表达；讨论材料现象不要求使用专业术语。",
+      "knowledgeIds": [
+        "k50"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-repeat",
+      "version": 1,
+      "title": "同种做法，结果不同",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "同一纸桥做法重复试验结果不同，想仅保留最好一次。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "先查条件与记录，而非挑选有利结果。",
+      "goal": "先查条件与记录，而非挑选有利结果。",
+      "constraints": "重复次数适量，疲倦可停止；使用轻质大件材料，不比较孩子能力。",
+      "knowledgeIds": [
+        "k51"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-two-records",
+      "version": 1,
+      "title": "两人记录不同，先比什么",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "两位观察者的结果不一致，但测量标准尚未核对。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "检查观察标准后再讨论数据差异。",
+      "goal": "检查观察标准后再讨论数据差异。",
+      "constraints": "题目是虚构记录，不要求统计家庭成员或上传测试数据。",
+      "knowledgeIds": [
+        "k51"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-surprise",
+      "version": 1,
+      "title": "猜错了，要改记录吗",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "预想与观察不一致，孩子想把记录改成预想结果。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "保留实际观察并回查条件。",
+      "goal": "保留实际观察并回查条件。",
+      "constraints": "模拟情境；不使用排名或奖励迫使孩子得到预设结果。",
+      "knowledgeIds": [
+        "k52"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-uncertain-view",
+      "version": 1,
+      "title": "没看清，不必硬下结论",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "出现意外结果，但观察时视线被挡，不能确定是否准确。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "区分真实差异与观察不清。",
+      "goal": "区分真实差异与观察不清。",
+      "constraints": "可以不重试或稍后再做；不把不确定算作失败。",
+      "knowledgeIds": [
+        "k52"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-relevant-reason",
+      "version": 1,
+      "title": "喜欢的颜色算依据吗",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "比较承重的说法只有颜色偏好，未指出相关记录。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "找到与问题相关的观察。",
+      "goal": "找到与问题相关的观察。",
+      "constraints": "不宣称纸张颜色决定承重；材料和操作条件也需核对。",
+      "knowledgeIds": [
+        "k53"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
+    },
+    {
+      "id": "scene-science-claim-scope",
+      "version": 1,
+      "title": "三次结果能说多大",
+      "age": "junior",
+      "topic": "科学探究",
+      "trigger": "相近条件下有限次数的记录，被外推成任何条件都成立。",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "让结论范围与已有记录相称。",
+      "goal": "让结论范围与已有记录相称。",
+      "constraints": "记录为原创虚构数据，不表示真实实验结果或教育效果。",
+      "knowledgeIds": [
+        "k53"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟家庭情境；条件分别区分目标、干扰、记录、重复、意外观察和论证范围，不复用研究试题。"
     }
   ],
   "questions": [
@@ -6499,6 +6947,378 @@
       "boundary": "孩子可暂停或结束；反复冲突需要成人持续支持，不能只靠一道题。",
       "readiness": "edited",
       "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
+    },
+    {
+      "id": "q-science-question",
+      "runtimeId": "q-science-question",
+      "version": 2,
+      "title": "“更棒”要怎么看",
+      "age": "primary",
+      "knowledgeId": "k48",
+      "scenarioId": "scene-science-question",
+      "prompt": "8岁孩子想比两种纸桥哪个更能承重。在相同搭法下，先约定看什么更便于比较？",
+      "options": [
+        {
+          "id": "a",
+          "text": "看谁更喜欢它",
+          "feedback": "喜好可以讨论，但不能回答纸桥承重的比较。"
+        },
+        {
+          "id": "b",
+          "text": "看桥面明显弯下前能放几个相同轻积木",
+          "feedback": "先定同一种观察标准，之后才方便对照记录。"
+        },
+        {
+          "id": "c",
+          "text": "等做完后再按结果改规则",
+          "feedback": "临时改标准可能把原问题换掉。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "积木需大件轻质；纸桥在低处托盘上操作，不站人、不放重物。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-explore",
+      "runtimeId": "q-science-explore",
+      "version": 1,
+      "title": "还没有问题，也能先看看",
+      "age": "primary",
+      "knowledgeId": "k48",
+      "scenarioId": "scene-science-explore",
+      "prompt": "8岁孩子只是想试试纸能折成什么，还没有比较问题。大人怎样陪伴更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "允许先探索，有新发现再聊想比较什么",
+          "feedback": "问题也可以从玩与观察中出现。"
+        },
+        {
+          "id": "b",
+          "text": "必须先写出完整假设才让碰纸",
+          "feedback": "不是每次玩耍都要先有正式实验计划。"
+        },
+        {
+          "id": "c",
+          "text": "替孩子选答案，只照着做",
+          "feedback": "可以在需要时示范，但不必替代所有探索。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "孩子可随时结束；只用无尖锐边缘的纸，不强制产生作品。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-confound",
+      "runtimeId": "q-science-confound",
+      "version": 1,
+      "title": "换纸又换折法，怎么解释",
+      "age": "junior",
+      "knowledgeId": "k49",
+      "scenarioId": "scene-science-confound",
+      "prompt": "10岁孩子比较折法，却用了不同纸张，桥承重不同。他想知道是不是折法造成的，下一步选哪组？",
+      "options": [
+        {
+          "id": "a",
+          "text": "再换纸张、长度和支点间距一起试",
+          "feedback": "多个条件一起变，仍难判断折法的作用。"
+        },
+        {
+          "id": "b",
+          "text": "直接把承重多的一种折法宣布最好",
+          "feedback": "这一轮还混有纸张差异。"
+        },
+        {
+          "id": "c",
+          "text": "用同种同尺寸纸，只比较折法，其他做法尽量一致",
+          "feedback": "先减少混在一起的差异，再对照观察。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "只作简单纸桥比较；轻质大积木、低处托盘、成人照看。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-load-place",
+      "runtimeId": "q-science-load-place",
+      "version": 1,
+      "title": "要比间距，放在哪里也要想",
+      "age": "junior",
+      "knowledgeId": "k49",
+      "scenarioId": "scene-science-load-place",
+      "prompt": "10岁孩子想比较支点间距，却一会儿把积木放桥边、一会儿放中央。怎样调整更能回答原问题？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只让两次积木颜色相同",
+          "feedback": "颜色相同不能消除放置位置的差别。"
+        },
+        {
+          "id": "b",
+          "text": "用同种纸同一折法和相同轻积木，固定中央放置，再改间距",
+          "feedback": "把其他相关条件尽量保持一致，比较才更清楚。"
+        },
+        {
+          "id": "c",
+          "text": "每次同时换折法和间距",
+          "feedback": "这样无法只看间距的影响。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "不要求一次做出完美实验；不加重物，材料散落就先整理。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-record-now",
+      "runtimeId": "q-science-record-now",
+      "version": 1,
+      "title": "两次都记得，却说不清",
+      "age": "primary",
+      "knowledgeId": "k50",
+      "scenarioId": "scene-science-record-now",
+      "prompt": "8岁孩子试过两种纸桥，只记得“有一个弯了”，分不清是哪种。再试时怎样记录更有用？",
+      "options": [
+        {
+          "id": "a",
+          "text": "每次画出做法，旁边记何时出现明显弯曲",
+          "feedback": "把条件和观察放在一起，回看时才知道对应关系。"
+        },
+        {
+          "id": "b",
+          "text": "结束后只写“今天很成功”",
+          "feedback": "感受可以保留，但缺少具体观察。"
+        },
+        {
+          "id": "c",
+          "text": "不记，要求孩子把所有细节背下来",
+          "feedback": "可以用记录帮忙，不必把探究变成记忆考验。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "大人可代笔，孩子可画图；不记录姓名、照片等个人资料。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-observe-guess",
+      "runtimeId": "q-science-observe-guess",
+      "version": 1,
+      "title": "看见的和猜想的分开",
+      "age": "primary",
+      "knowledgeId": "k50",
+      "scenarioId": "scene-science-observe-guess",
+      "prompt": "8岁孩子写“纸桥弯了，因为它不喜欢积木”。怎样帮助整理这条记录？",
+      "options": [
+        {
+          "id": "a",
+          "text": "把整条记录删掉",
+          "feedback": "弯曲这个观察仍然值得保留。"
+        },
+        {
+          "id": "b",
+          "text": "只要求把字写漂亮",
+          "feedback": "这里先要区分观察和猜想。"
+        },
+        {
+          "id": "c",
+          "text": "把“桥面弯了”记在观察栏，把原因另列为想法",
+          "feedback": "允许想象，同时标清哪部分实际看到了。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "不嘲笑拟人表达；讨论材料现象不要求使用专业术语。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-repeat",
+      "runtimeId": "q-science-repeat",
+      "version": 1,
+      "title": "同种做法，结果不同",
+      "age": "junior",
+      "knowledgeId": "k51",
+      "scenarioId": "scene-science-repeat",
+      "prompt": "10岁孩子用同一折法试两次，结果不同，想只留承重多的那次。怎样处理更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "两次都留，看看纸是否已弯、摆放是否一致，再决定是否重试",
+          "feedback": "差异也是信息；先核对操作，别只挑满意结果。"
+        },
+        {
+          "id": "b",
+          "text": "两次取大数就能证明最好",
+          "feedback": "最好一次不能代表其他情况。"
+        },
+        {
+          "id": "c",
+          "text": "必须一直做到两次完全一样",
+          "feedback": "不需要为了整齐结果反复做或删记录。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "重复次数适量，疲倦可停止；使用轻质大件材料，不比较孩子能力。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-two-records",
+      "runtimeId": "q-science-two-records",
+      "version": 1,
+      "title": "两人记录不同，先比什么",
+      "age": "junior",
+      "knowledgeId": "k51",
+      "scenarioId": "scene-science-two-records",
+      "prompt": "两人记录同一种纸桥，一人见到轻微弯曲就停，另一人等到塌下才停。先怎样对照？",
+      "options": [
+        {
+          "id": "a",
+          "text": "谁年纪大就采用谁的数字",
+          "feedback": "年龄不能替代观察标准。"
+        },
+        {
+          "id": "b",
+          "text": "直接平均，假装记录方式相同",
+          "feedback": "标准不同，数字不宜直接合并。"
+        },
+        {
+          "id": "c",
+          "text": "先说清各自何时算结束，下次约定同一标准再比较",
+          "feedback": "先核对记录含义，才能解释差异。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "题目是虚构记录，不要求统计家庭成员或上传测试数据。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-surprise",
+      "runtimeId": "q-science-surprise",
+      "version": 1,
+      "title": "猜错了，要改记录吗",
+      "age": "junior",
+      "knowledgeId": "k52",
+      "scenarioId": "scene-science-surprise",
+      "prompt": "10岁孩子猜纸桥A承重更多，实际这次是B更多。他想擦掉重写成A，成人怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "提醒猜想必须一直正确",
+          "feedback": "猜想不必等同观察结果。"
+        },
+        {
+          "id": "b",
+          "text": "先保留这次记录，再一起核对纸张、搭法和观察过程",
+          "feedback": "不急着护住猜想，也不凭一次结果下普遍结论。"
+        },
+        {
+          "id": "c",
+          "text": "不检查就认定A在任何情况下都更差",
+          "feedback": "一次不同结果还不足以覆盖所有条件。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "模拟情境；不使用排名或奖励迫使孩子得到预设结果。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-uncertain-view",
+      "runtimeId": "q-science-uncertain-view",
+      "version": 1,
+      "title": "没看清，不必硬下结论",
+      "age": "junior",
+      "knowledgeId": "k52",
+      "scenarioId": "scene-science-uncertain-view",
+      "prompt": "纸桥似乎突然弯了，但10岁孩子刚才被挡住视线。他不确定看见了什么，先怎么做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "写明这次没看清，调整视线后再决定要不要重试",
+          "feedback": "先承认观察限制，比编一个确定结果更可靠。"
+        },
+        {
+          "id": "b",
+          "text": "按原来的猜想补写结果",
+          "feedback": "猜想不能代替没看清的观察。"
+        },
+        {
+          "id": "c",
+          "text": "把这次当作足以推翻所有旧记录的证据",
+          "feedback": "观察尚不清楚，不能作过强推断。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "可以不重试或稍后再做；不把不确定算作失败。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-relevant-reason",
+      "runtimeId": "q-science-relevant-reason",
+      "version": 1,
+      "title": "喜欢的颜色算依据吗",
+      "age": "junior",
+      "knowledgeId": "k53",
+      "scenarioId": "scene-science-relevant-reason",
+      "prompt": "10岁孩子说“蓝纸桥承重更好，因为我喜欢蓝色”。要讨论承重，哪个追问更有用？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让孩子证明蓝色最漂亮",
+          "feedback": "审美偏好与承重问题不同。"
+        },
+        {
+          "id": "b",
+          "text": "要求换成大人喜欢的颜色",
+          "feedback": "换偏好仍不能提供承重依据。"
+        },
+        {
+          "id": "c",
+          "text": "在相近做法下，哪条承重记录支持这个说法",
+          "feedback": "先看相关记录；喜欢蓝色也可以保留。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "不宣称纸张颜色决定承重；材料和操作条件也需核对。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
+    },
+    {
+      "id": "q-science-claim-scope",
+      "runtimeId": "q-science-claim-scope",
+      "version": 1,
+      "title": "三次结果能说多大",
+      "age": "junior",
+      "knowledgeId": "k53",
+      "scenarioId": "scene-science-claim-scope",
+      "prompt": "模拟记录：同种纸、同间距和放置方式下，A三次都比B多承一块轻积木。哪种说法更贴合记录？",
+      "options": [
+        {
+          "id": "a",
+          "text": "A在所有材料、所有间距下一定最好",
+          "feedback": "这超出了已经比较的条件。"
+        },
+        {
+          "id": "b",
+          "text": "在这组条件下，三次记录都是A更多；其他条件还没试",
+          "feedback": "把已观察的范围说清楚，也保留未知。"
+        },
+        {
+          "id": "c",
+          "text": "只有三个记录，所以什么都不能描述",
+          "feedback": "可以描述已有结果，只是不要扩大结论。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "记录为原创虚构数据，不表示真实实验结果或教育效果。",
+      "readiness": "edited",
+      "note": "针对题干条件的原创编辑答案；仍需具名真人审核，作答不代表科学能力或养育能力。"
     }
   ],
   "stories": [
