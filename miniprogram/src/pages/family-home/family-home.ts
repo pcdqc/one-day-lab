@@ -25,11 +25,13 @@ Page({
     state: readState(),
     message: "",
     challenge: "",
+    destination: "adult",
   },
   onLoad(q: Record<string, string | undefined> = {}) {
     const invite = parseInvite(q.challenge, catalog.version);
     this.setData({
       challenge: invite ? q.challenge! : "",
+      destination: invite || q.destination === "kids" ? "kids" : q.destination === "team" ? "team" : "adult",
       gate: q.gate === "1",
       mode: q.gate === "1" ? "gate" : "role",
     });
@@ -38,11 +40,12 @@ Page({
     this.setData({ state: readState() });
   },
   adult() {
-    grantAdult();
-    this.setData({ mode: "setup", gate: false });
+    this.setData({ destination: "adult", challenge: "" });
+    this.unlock();
   },
   unlock() {
-    this.adult();
+    grantAdult();
+    this.setData({ mode: "setup", gate: false });
   },
   chooseRole(e: WechatMiniprogram.TouchEvent) {
     const role = e.currentTarget.dataset.id as Role;
@@ -68,15 +71,17 @@ Page({
   save() {
     if (!patchState({ ready: true })) return;
     grantAdult();
-    if (this.data.challenge && readState().age === "preschool") {
-      wx.navigateTo({
-        url: "/pages/family-kids/family-kids?challenge=" + this.data.challenge,
-      });
+    if (readState().age === "preschool" && this.data.destination !== "adult") {
+      const destination = this.data.destination === "team" ? "team" : "kids";
+      const challenge = destination === "kids" && this.data.challenge
+        ? "?challenge=" + this.data.challenge : "";
+      wx.navigateTo({ url: `/pages/family-${destination}/family-${destination}${challenge}` });
       return;
     }
     wx.navigateTo({ url: "/pages/family-adult/family-adult" });
   },
   kids() {
+    this.setData({ destination: "kids" });
     const s = readState();
     if (!s.ready) {
       this.setData({ mode: "gate", message: "第一次玩，请大人选择适龄活动。" });
@@ -93,6 +98,7 @@ Page({
     wx.navigateTo({ url: "/pages/family-kids/family-kids" });
   },
   team() {
+    this.setData({ destination: "team", challenge: "" });
     if (!readState().ready || readState().age !== "preschool") {
       this.setData({
         mode: "gate",
@@ -103,7 +109,7 @@ Page({
     wx.navigateTo({ url: "/pages/family-team/family-team" });
   },
   back() {
-    this.setData({ mode: "role", message: "" });
+    this.setData({ mode: "role", message: "", destination: "adult", challenge: "" });
   },
   clear() {
     wx.showModal({
