@@ -18,6 +18,8 @@ const names = {
   train: "规律小火车",
   garden: "图字小花园",
 };
+// In-page scenes share the native scroll offset. Reset after the new view renders.
+const scrollStart = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 Page({
   _timer: null as ReturnType<typeof setInterval> | null,
   _demoTimer: null as ReturnType<typeof setInterval> | null,
@@ -85,9 +87,12 @@ Page({
     const b = childBudget(this.data.view === "game");
     if (b.restUntil > Date.now()) {
       this.closeDemo();
-      this.setData({ view: "rest" });
+      this.showView("rest");
     }
-    else if (this.data.view === "rest") this.setData({ view: "menu" });
+    else if (this.data.view === "rest") this.showView("menu");
+  },
+  showView(view: "menu" | "rest") {
+    if (this.data.view !== view) this.setData({ view }, scrollStart);
   },
   selectLevel(e: WechatMiniprogram.TouchEvent) {
     const n = Number(e.currentTarget.dataset.value);
@@ -106,7 +111,7 @@ Page({
   },
   begin(game: Game, level: number, seed: number) {
     if (childBudget(false).restUntil > Date.now()) {
-      this.setData({ view: "rest" });
+      this.showView("rest");
       return;
     }
     this.setData({
@@ -128,7 +133,7 @@ Page({
     if (!task) {
       childBudget(false);
       addSticker(this.data.game);
-      this.setData({ view: "done", stickers: readState().stickers });
+      this.setData({ view: "done", stickers: readState().stickers }, scrollStart);
       return;
     }
     this.setData({
@@ -140,8 +145,7 @@ Page({
       demo: false,
       picked: "",
       feedback: "",
-
-    });
+    }, scrollStart);
   },
   add() {
     if (
@@ -239,7 +243,7 @@ Page({
   menu() {
     this.closeDemo();
     childBudget(false);
-    this.setData({ view: "menu" });
+    this.showView("menu");
     this.clock();
   },
   home() {

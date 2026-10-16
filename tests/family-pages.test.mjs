@@ -12,6 +12,9 @@ function harness() {
   let current;
   let timerId = 0;
   const timers = new Map();
+  const rendered = [];
+  const viewport = { top: 0, resets: 0 };
+  const render = () => { while (rendered.length) rendered.shift()(); };
   const wx = {
     getStorageSync: (k) => storage.get(k),
     setStorageSync: (k, v) => storage.set(k, structuredClone(v)),
@@ -21,6 +24,7 @@ function harness() {
     showToast: () => {},
     showModal: ({ success }) => success?.({ confirm: true }),
     setClipboardData: () => {},
+    pageScrollTo: ({ scrollTop }) => { viewport.top = scrollTop; viewport.resets++; },
     request: () => {
       throw Error("Must remain offline");
     },
@@ -42,8 +46,9 @@ function harness() {
         current = {
           ...p,
           data: structuredClone(p.data),
-          setData(v) {
+          setData(v, complete) {
             Object.assign(this.data, v);
+            if (complete) rendered.push(complete);
           },
         };
       },
@@ -53,8 +58,53 @@ function harness() {
     });
     return current;
   }
-  return { page, storage, navigation, event, timers };
+  return { page, storage, navigation, event, timers, viewport, render };
 }
+
+test("儿童游戏切换场景后从顶部开始，提示和重试保留当前视野", async () => {
+  const { page, storage, event, viewport, render } = harness();
+  const home = await page("home");
+  home.onLoad(); home.adult(); home.save();
+  const kids = await page("kids");
+  kids.onLoad(); kids.onShow(); render();
+  for (const game of ["kitchen", "train", "garden"]) {
+    viewport.top = 360;
+    kids.begin(game, 3, 17);
+    assert.equal(viewport.top, 360, "等待新场景完成渲染再归位");
+    render(); assert.equal(viewport.top, 0, "从菜单进入任何游戏均看到题目开头");
+    for (let i = 0; i < 5; i++) {
+      viewport.top = 180;
+      kids.help(); kids.demo(); kids.advanceDemo(); kids.closeDemo();
+      if (game === "kitchen") kids.serve();
+      else kids.choose(event({ value: kids.data.task.options.find(o => o !== kids.data.task.answer) }));
+      render(); assert.equal(viewport.top, 180, "提示、示范和错误反馈不抢滚动位置");
+      if (game === "kitchen") {
+        while (kids.data.count < kids.data.task.target) kids.add();
+        kids.serve();
+      } else kids.choose(event({ value: kids.data.task.answer }));
+      render(); assert.equal(viewport.top, 180, "成功反馈仍停留在当前操作处");
+      kids.next(); render(); assert.equal(viewport.top, 0, "下一题或完成页回到顶部");
+    }
+    assert.equal(kids.data.view, "done");
+    viewport.top = 220;
+    kids.menu(); render(); assert.equal(viewport.top, 0, "返回菜单可见导航及难度选择");
+  }
+  kids.begin("garden", 1, 17); render(); viewport.top = 190;
+  const state = storage.get("family-play:v1");
+  state.budget = { used: 600000, active: null, restUntil: Date.now() + 600000 };
+  storage.set("family-play:v1", state);
+  kids.clock(); render();
+  assert.equal(kids.data.view, "rest"); assert.equal(viewport.top, 0);
+  const resets = viewport.resets;
+  viewport.top = 40; kids.clock(); render();
+  assert.equal(viewport.resets, resets, "休息计时不反复重置视野");
+  assert.equal(viewport.top, 40);
+  state.budget = { used: 0, active: null, restUntil: 0 };
+  storage.set("family-play:v1", state);
+  kids.clock(); render();
+  assert.equal(kids.data.view, "menu"); assert.equal(viewport.top, 0);
+  kids.onHide();
+});
 
 test("family pages complete caregiver, child and cooperative paths offline without leaking profile in shares", async () => {
   const { page, storage, navigation, event } = harness();
