@@ -1,0 +1,248 @@
+import {
+  catalog,
+  readState,
+  patchState,
+  needAdult,
+  sourceCards,
+  copySource,
+  reviewed,
+  goHome,
+} from "../../lib/family.ts";
+import {
+  shuffled,
+  startStory,
+  restoreStory,
+  availableCards,
+  playCard,
+  storyEnding,
+  type Unit,
+  type StoryRun,
+  type Story,
+  type Card,
+} from "../../../../packages/family/src/index.ts";
+Page({
+  data: {
+    reviewed,
+    large: false,
+    age: "preschool",
+    ageLabel: "",
+    view: "home",
+    units: [] as Unit[],
+    stories: [] as Story[],
+    expanded: "",
+    sourceCards: [] as ReturnType<typeof sourceCards>,
+    favorites: [] as string[],
+    topics: ["全部主题"],
+    topic: "全部主题",
+    onlyFavorites: false,
+    toolUnits: [] as (Unit & { saved: boolean })[],
+    missed: [] as string[],
+    quiz: [] as Unit[],
+    qi: 0,
+    question: null as Unit | null,
+    options: [] as Unit["options"],
+    picked: "",
+    feedback: "",
+    correct: false,
+    firstRight: 0,
+    attempted: false,
+    story: null as Story | null,
+    run: null as StoryRun | null,
+    scene: "",
+    cards: [] as Card[],
+    pending: "",
+    ending: { title: "", text: "" },
+    ages: catalog.ages,
+  },
+  onShow() {
+    if (!needAdult()) return;
+    const s = readState();
+    this.setData({
+      large: s.large,
+      age: s.age,
+      ageLabel: catalog.ages.find((a) => a.id === s.age)?.label ?? "",
+      units: catalog.units.filter((u) => u.age === s.age),
+      stories: catalog.stories.filter((st) => st.age === s.age),
+      favorites: s.favorites,
+    });
+    this.filterTools();
+  },
+  home() {
+    this.setData({ view: "home", expanded: "", pending: "" });
+  },
+  exit() {
+    goHome();
+  },
+  changeAge(e: WechatMiniprogram.PickerChange) {
+    const age = catalog.ages[Number(e.detail.value)];
+    if (age) {
+      patchState({ age: age.id });
+      this.setData({ topic: "全部主题", onlyFavorites: false });
+      this.home();
+      this.onShow();
+    }
+  },
+  tools() {
+    this.setData({ view: "tools" });
+    this.filterTools();
+  },
+  filterTools() {
+    const { units, topic, onlyFavorites, favorites } = this.data;
+    this.setData({
+      topics: ["全部主题", ...new Set(units.map((u) => u.topic))],
+      toolUnits: units
+        .filter(
+          (u) =>
+            (topic === "全部主题" || u.topic === topic) &&
+            (!onlyFavorites || favorites.includes(u.id)),
+        )
+        .map((u) => ({ ...u, saved: favorites.includes(u.id) })),
+    });
+  },
+  filterTopic(e: WechatMiniprogram.PickerChange) {
+    this.setData({
+      topic: this.data.topics[Number(e.detail.value)] ?? "全部主题",
+    });
+    this.filterTools();
+  },
+  filterFavorites() {
+    this.setData({ onlyFavorites: !this.data.onlyFavorites });
+    this.filterTools();
+  },
+  expand(e: WechatMiniprogram.TouchEvent) {
+    const id = e.currentTarget.dataset.id;
+    const u = this.data.units.find((u) => u.id === id);
+    if (u)
+      this.setData({
+        expanded: this.data.expanded === id ? "" : id,
+        sourceCards: sourceCards(u.sourceIds),
+      });
+  },
+  favorite(e: WechatMiniprogram.TouchEvent) {
+    const id = e.currentTarget.dataset.id;
+    if (!catalog.units.some((u) => u.id === id)) return;
+    const f = readState().favorites;
+    patchState({
+      favorites: f.includes(id) ? f.filter((x) => x !== id) : [...f, id],
+    });
+    this.onShow();
+  },
+  copySource,
+  quiz() {
+    const quiz = shuffled(this.data.units, Date.now()).slice(0, 4);
+    this.setData({ view: "quiz", quiz, qi: 0, firstRight: 0, missed: [] });
+    this.question();
+  },
+  question() {
+    const q = this.data.quiz[this.data.qi];
+    if (!q) {
+      this.setData({ view: "quiz-end" });
+      return;
+    }
+    this.setData({
+      question: q,
+      options: shuffled(q.options, Date.now() + this.data.qi),
+      picked: "",
+      feedback: "",
+      correct: false,
+      attempted: false,
+      sourceCards: sourceCards(q.sourceIds),
+    });
+  },
+  answer(e: WechatMiniprogram.TouchEvent) {
+    if (this.data.correct || !this.data.question) return;
+    const id = e.currentTarget.dataset.id;
+    const o = this.data.question.options.find((o) => o.id === id);
+    if (!o) return;
+    const correct = id === this.data.question.answer;
+    this.setData({
+      missed:
+        !correct && !this.data.missed.includes(this.data.question.id)
+          ? [...this.data.missed, this.data.question.id]
+          : this.data.missed,
+      picked: id,
+      feedback: o.feedback,
+      correct,
+      firstRight:
+        this.data.firstRight + (!this.data.attempted && correct ? 1 : 0),
+      attempted: true,
+    });
+  },
+  nextQuestion() {
+    if (!this.data.correct) return;
+    this.setData({ qi: this.data.qi + 1 });
+    this.question();
+  },
+  openStory(e: WechatMiniprogram.TouchEvent) {
+    const story = this.data.stories.find(
+      (s) => s.id === e.currentTarget.dataset.id,
+    );
+    if (!story) return;
+    const saved = readState().stories[story.id];
+    const restored = restoreStory(story, catalog.version, saved);
+    if (saved && !restored)
+      wx.showToast({ title: "旧草稿进度无法恢复，这局重新开始", icon: "none" });
+    const run = restored ?? startStory(story, catalog.version);
+    this.setData({
+      story,
+      run,
+      view: "story",
+      pending: "",
+      sourceCards: sourceCards(story.sourceIds),
+    });
+    this.scene();
+  },
+  scene() {
+    const { story, run } = this.data;
+    if (!story || !run) return;
+    if (run.turn >= 4) {
+      this.setData({ view: "story-end", ending: storyEnding(run) });
+      return;
+    }
+    const r = story.rounds[run.turn];
+    this.setData({
+      scene:
+        r.scene +
+        (run.turn > 0
+          ? " " + (run.space >= 3 ? r.openScene : r.tightScene)
+          : ""),
+      cards: availableCards(story, run),
+      pending: "",
+    });
+  },
+  card(e: WechatMiniprogram.TouchEvent) {
+    if (this.data.pending || !this.data.story || !this.data.run) return;
+    try {
+      const run = playCard(
+        this.data.story,
+        this.data.run,
+        e.currentTarget.dataset.id,
+      );
+      const s = readState();
+      patchState({ stories: { ...s.stories, [run.storyId]: run } });
+      this.setData({
+        run,
+        pending: run.log[run.log.length - 1]?.feedback ?? "",
+      });
+    } catch {
+      wx.showToast({ title: "请选当前可用的回应", icon: "none" });
+    }
+  },
+  nextScene() {
+    this.scene();
+  },
+  restart() {
+    if (!this.data.story) return;
+    const run = startStory(this.data.story, catalog.version);
+    patchState({ stories: { ...readState().stories, [run.storyId]: run } });
+    this.setData({ run, view: "story" });
+    this.scene();
+  },
+  team() {
+    if (this.data.age !== "preschool") {
+      wx.showToast({ title: "亲子小队首版面向3–6岁", icon: "none" });
+      return;
+    }
+    wx.navigateTo({ url: "/pages/family-team/family-team" });
+  },
+});

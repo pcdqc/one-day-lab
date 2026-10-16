@@ -1,0 +1,2489 @@
+{
+  "version": 1,
+  "status": "draft",
+  "editor": "Codex",
+  "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
+  "ages": [
+    {
+      "id": "baby",
+      "label": "0–2岁",
+      "stage": "婴幼儿"
+    },
+    {
+      "id": "toddler",
+      "label": "2–3岁",
+      "stage": "入园准备"
+    },
+    {
+      "id": "preschool",
+      "label": "3–6岁",
+      "stage": "幼儿园"
+    },
+    {
+      "id": "primary",
+      "label": "6–9岁",
+      "stage": "小学低段"
+    },
+    {
+      "id": "junior",
+      "label": "9–12岁",
+      "stage": "小学高段"
+    },
+    {
+      "id": "teen",
+      "label": "12–18岁",
+      "stage": "中学"
+    },
+    {
+      "id": "adult",
+      "label": "18岁以上",
+      "stage": "大学 / 成年"
+    }
+  ],
+  "units": [
+    {
+      "id": "k01",
+      "version": 1,
+      "age": "baby",
+      "topic": "互动",
+      "title": "跟随他的目光",
+      "claim": "先注意孩子正在看什么，再回应。",
+      "action": "跟着孩子看一件东西，描述一句，再等一等。",
+      "boundary": "孩子转头或疲倦时可以结束，不要求回应。",
+      "sourceIds": [
+        "serve"
+      ],
+      "locator": "Responsive back-and-forth exchanges",
+      "evidence": "机构研究解读",
+      "question": "宝宝盯着窗外的小鸟，你先做什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "指向小鸟，停一会儿等回应",
+          "feedback": "先注意孩子正在看什么，再回应。"
+        },
+        {
+          "id": "b",
+          "text": "拿出识字卡开始讲解",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：先注意孩子正在看什么，再回应。"
+        },
+        {
+          "id": "c",
+          "text": "不断提问让他回答",
+          "feedback": "试着换一个角度：跟着孩子看一件东西，描述一句，再等一等。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k02",
+      "version": 1,
+      "age": "baby",
+      "topic": "互动",
+      "title": "给对话留空位",
+      "claim": "声音和动作也可以成为轮流交流。",
+      "action": "回应一次咿呀或手势，等孩子的下一次动作。",
+      "boundary": "这是互动练习，不是语言发育筛查。",
+      "sourceIds": [
+        "infant"
+      ],
+      "locator": "1–6 months; 1–2 years",
+      "evidence": "机构实践建议",
+      "question": "宝宝咿呀一声后停下来，你怎么接？",
+      "options": [
+        {
+          "id": "a",
+          "text": "回应一个声音，再留空位",
+          "feedback": "声音和动作也可以成为轮流交流。"
+        },
+        {
+          "id": "b",
+          "text": "连续说满一分钟",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：声音和动作也可以成为轮流交流。"
+        },
+        {
+          "id": "c",
+          "text": "立即纠正发音",
+          "feedback": "试着换一个角度：回应一次咿呀或手势，等孩子的下一次动作。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k03",
+      "version": 1,
+      "age": "baby",
+      "topic": "探索",
+      "title": "安全地自己试",
+      "claim": "在安全环境里，让孩子摸索物品的用法。",
+      "action": "提供适龄且无小零件的安全物品，陪在旁边。",
+      "boundary": "物品安全和看护由大人负责；不用小物件。",
+      "sourceIds": [
+        "infant"
+      ],
+      "locator": "1–6 months; 1–2 years",
+      "evidence": "机构实践建议",
+      "question": "宝宝把大积木放进盒子又拿出来。",
+      "options": [
+        {
+          "id": "a",
+          "text": "陪着看，必要时帮一点",
+          "feedback": "在安全环境里，让孩子摸索物品的用法。"
+        },
+        {
+          "id": "b",
+          "text": "立刻教他唯一正确玩法",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：在安全环境里，让孩子摸索物品的用法。"
+        },
+        {
+          "id": "c",
+          "text": "改为看积木教学视频",
+          "feedback": "试着换一个角度：提供适龄且无小零件的安全物品，陪在旁边。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k04",
+      "version": 1,
+      "age": "baby",
+      "topic": "照护",
+      "title": "大人也需要支援",
+      "claim": "照护者压力会影响持续回应，求助可以是照护的一部分。",
+      "action": "和可信照护者商量一次可执行的轮换。",
+      "boundary": "这是支持建议；不据互动次数评价父母。",
+      "sourceIds": [
+        "serve"
+      ],
+      "locator": "Responsive back-and-forth exchanges",
+      "evidence": "机构研究解读",
+      "question": "你很疲惫，难以专注陪玩。",
+      "options": [
+        {
+          "id": "a",
+          "text": "请可信照护者接替，自己休息",
+          "feedback": "照护者压力会影响持续回应，求助可以是照护的一部分。"
+        },
+        {
+          "id": "b",
+          "text": "强撑着完成全部互动任务",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：照护者压力会影响持续回应，求助可以是照护的一部分。"
+        },
+        {
+          "id": "c",
+          "text": "把互动次数当考核目标",
+          "feedback": "试着换一个角度：和可信照护者商量一次可执行的轮换。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k05",
+      "version": 1,
+      "age": "toddler",
+      "topic": "日常",
+      "title": "一次说一件事",
+      "claim": "把要求说成一个眼前能做的动作。",
+      "action": "蹲到容易交流的位置，只说下一步。",
+      "boundary": "先判断是否听懂、会做、需要协助。",
+      "sourceIds": [
+        "directions"
+      ],
+      "locator": "Give one direction at a time",
+      "evidence": "机构实践建议",
+      "question": "出门前，孩子没跟上连续四个要求。",
+      "options": [
+        {
+          "id": "a",
+          "text": "先说“把鞋拿过来”",
+          "feedback": "把要求说成一个眼前能做的动作。"
+        },
+        {
+          "id": "b",
+          "text": "把四个要求再快速说一遍",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：把要求说成一个眼前能做的动作。"
+        },
+        {
+          "id": "c",
+          "text": "直接说“快点做好一切”",
+          "feedback": "试着换一个角度：蹲到容易交流的位置，只说下一步。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k06",
+      "version": 1,
+      "age": "toddler",
+      "topic": "自主",
+      "title": "给两个可行选择",
+      "claim": "在大人确定的边界里，孩子能选实现方式。",
+      "action": "给出两个都能接受的选项，再留时间选择。",
+      "boundary": "危险和必要保护不能交给幼儿独自决定。",
+      "sourceIds": [
+        "choices"
+      ],
+      "locator": "Limited choices",
+      "evidence": "机构实践建议",
+      "question": "今天需要穿鞋，哪种选择更具体？",
+      "options": [
+        {
+          "id": "a",
+          "text": "选红鞋还是蓝鞋",
+          "feedback": "在大人确定的边界里，孩子能选实现方式。"
+        },
+        {
+          "id": "b",
+          "text": "穿不穿都由你决定",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：在大人确定的边界里，孩子能选实现方式。"
+        },
+        {
+          "id": "c",
+          "text": "从十双鞋里马上挑好",
+          "feedback": "试着换一个角度：给出两个都能接受的选项，再留时间选择。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k07",
+      "version": 1,
+      "age": "toddler",
+      "topic": "日常",
+      "title": "让下一步看得见",
+      "claim": "稳定的顺序能帮助孩子预期接下来发生什么。",
+      "action": "画两三步常用流程，允许家庭情况变化。",
+      "boundary": "流程是帮助，不是必须精确到分钟。",
+      "sourceIds": [
+        "routines"
+      ],
+      "locator": "Routines and rules",
+      "evidence": "机构实践建议",
+      "question": "睡前总在临时增加要求，可以先试什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "一起看洗漱—故事—休息的图示",
+          "feedback": "稳定的顺序能帮助孩子预期接下来发生什么。"
+        },
+        {
+          "id": "b",
+          "text": "每天临时换流程保持新鲜",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：稳定的顺序能帮助孩子预期接下来发生什么。"
+        },
+        {
+          "id": "c",
+          "text": "只在催促时说明下一步",
+          "feedback": "试着换一个角度：画两三步常用流程，允许家庭情况变化。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k08",
+      "version": 1,
+      "age": "toddler",
+      "topic": "情绪",
+      "title": "先接住感受",
+      "claim": "安全后，用简单语言说出看到的感受。",
+      "action": "描述感受，再说可以做的下一件事。",
+      "boundary": "强烈失控时先陪伴与安全，平静后再谈。",
+      "sourceIds": [
+        "emotions"
+      ],
+      "locator": "Practice emotion coaching; Key points",
+      "evidence": "机构实践建议",
+      "question": "玩具收走后孩子难过，但还能与你交流。",
+      "options": [
+        {
+          "id": "a",
+          "text": "说“你还想玩，有点舍不得”",
+          "feedback": "安全后，用简单语言说出看到的感受。"
+        },
+        {
+          "id": "b",
+          "text": "立即列举不难过的理由",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：安全后，用简单语言说出看到的感受。"
+        },
+        {
+          "id": "c",
+          "text": "把哭当成故意捣乱",
+          "feedback": "试着换一个角度：描述感受，再说可以做的下一件事。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k09",
+      "version": 1,
+      "age": "preschool",
+      "topic": "情绪",
+      "title": "感受可以，伤害不行",
+      "claim": "认可感受，同时阻止伤害行为。",
+      "action": "“你很生气，我不会让你推人。”",
+      "boundary": "不要从一个行为给孩子贴性格标签。",
+      "sourceIds": [
+        "emotions"
+      ],
+      "locator": "Practice emotion coaching; Key points",
+      "evidence": "机构实践建议",
+      "question": "孩子生气想推人，你先怎么做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "挡住伤害，简短说出边界",
+          "feedback": "认可感受，同时阻止伤害行为。"
+        },
+        {
+          "id": "b",
+          "text": "为表示理解，先允许推一下",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：认可感受，同时阻止伤害行为。"
+        },
+        {
+          "id": "c",
+          "text": "先要求解释全部原因再阻止",
+          "feedback": "试着换一个角度：“你很生气，我不会让你推人。”"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k10",
+      "version": 1,
+      "age": "preschool",
+      "topic": "社交",
+      "title": "不止一个办法",
+      "claim": "引导孩子想到其他可行办法和后果。",
+      "action": "问“还有别的办法吗？这样对方会怎样？”",
+      "boundary": "成人先保证安全，不把所有冲突交给孩子。",
+      "sourceIds": [
+        "icps"
+      ],
+      "locator": "Cited Research; alternative solutions",
+      "evidence": "研究介绍",
+      "question": "两个孩子都想玩同一辆车。",
+      "options": [
+        {
+          "id": "a",
+          "text": "先听双方，再想轮流或一起玩的办法",
+          "feedback": "引导孩子想到其他可行办法和后果。"
+        },
+        {
+          "id": "b",
+          "text": "只问谁更乖就给谁",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：引导孩子想到其他可行办法和后果。"
+        },
+        {
+          "id": "c",
+          "text": "要求年龄大的总是让出",
+          "feedback": "试着换一个角度：问“还有别的办法吗？这样对方会怎样？”"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k11",
+      "version": 1,
+      "age": "preschool",
+      "topic": "数学",
+      "title": "数的是物体",
+      "claim": "数量经验从一一对应、点数和生活用途开始。",
+      "action": "用安全的大物品，为每个人配一份。",
+      "boundary": "不以速度或提前学小学内容评判能力。",
+      "sourceIds": [
+        "math"
+      ],
+      "locator": "Recommendations 1–5",
+      "evidence": "有证据分级的实践指南",
+      "question": "摆点心时怎样让“3”更有意义？",
+      "options": [
+        {
+          "id": "a",
+          "text": "给三位朋友各放一份",
+          "feedback": "数量经验从一一对应、点数和生活用途开始。"
+        },
+        {
+          "id": "b",
+          "text": "只背诵更长的数字串",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：数量经验从一一对应、点数和生活用途开始。"
+        },
+        {
+          "id": "c",
+          "text": "先计时做大量算式",
+          "feedback": "试着换一个角度：用安全的大物品，为每个人配一份。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k12",
+      "version": 1,
+      "age": "preschool",
+      "topic": "探索",
+      "title": "观察比贴标签有用",
+      "claim": "根据当前表现调节难度，允许不同发展步调。",
+      "action": "从两个交替的形状开始，邀请孩子接一个。",
+      "boundary": "一次游戏表现不代表总体发展水平。",
+      "sourceIds": [
+        "math-family"
+      ],
+      "locator": "Patterns; Observe and build on what your child knows",
+      "evidence": "机构实践资源",
+      "question": "孩子没接上形状规律，下一步？",
+      "options": [
+        {
+          "id": "a",
+          "text": "缩短规律并示范一次",
+          "feedback": "根据当前表现调节难度，允许不同发展步调。"
+        },
+        {
+          "id": "b",
+          "text": "判定他没有逻辑天赋",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：根据当前表现调节难度，允许不同发展步调。"
+        },
+        {
+          "id": "c",
+          "text": "重复同样难度直到拿满分",
+          "feedback": "试着换一个角度：从两个交替的形状开始，邀请孩子接一个。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k13",
+      "version": 1,
+      "age": "primary",
+      "topic": "学习",
+      "title": "把开头变小",
+      "claim": "共同找到任务里现在能开始的一小步。",
+      "action": "先问卡在哪里，再商量一个小步骤。",
+      "boundary": "编辑转化建议，不保证适合所有学习困难。",
+      "sourceIds": [
+        "positive"
+      ],
+      "locator": "Guiding children with care",
+      "evidence": "编辑转化建议",
+      "question": "孩子对一页作业发愁，你先怎么帮？",
+      "options": [
+        {
+          "id": "a",
+          "text": "一起找第一道看得懂的题",
+          "feedback": "共同找到任务里现在能开始的一小步。"
+        },
+        {
+          "id": "b",
+          "text": "立即替他完成整页",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：共同找到任务里现在能开始的一小步。"
+        },
+        {
+          "id": "c",
+          "text": "只说“认真一点”",
+          "feedback": "试着换一个角度：先问卡在哪里，再商量一个小步骤。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k14",
+      "version": 1,
+      "age": "primary",
+      "topic": "反馈",
+      "title": "描述做了什么",
+      "claim": "具体反馈帮助孩子看见可重复的做法。",
+      "action": "描述一个观察到的过程，不给能力定性。",
+      "boundary": "真诚具体，不要求每次都表扬。",
+      "sourceIds": [
+        "positive"
+      ],
+      "locator": "Guiding children with care",
+      "evidence": "机构实践建议",
+      "question": "孩子检查后找到了漏题，怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "“你逐题检查，发现了漏掉的一题”",
+          "feedback": "具体反馈帮助孩子看见可重复的做法。"
+        },
+        {
+          "id": "b",
+          "text": "“你天生最聪明”",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：具体反馈帮助孩子看见可重复的做法。"
+        },
+        {
+          "id": "c",
+          "text": "只比较他和其他同学的速度",
+          "feedback": "试着换一个角度：描述一个观察到的过程，不给能力定性。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k15",
+      "version": 1,
+      "age": "primary",
+      "topic": "学习",
+      "title": "合上书想一想",
+      "claim": "学习后尝试回忆，再核对和修正。",
+      "action": "用自己的话讲一句，然后找哪里漏了。",
+      "boundary": "回忆困难时可给线索；不能只做无反馈测试。",
+      "sourceIds": [
+        "study"
+      ],
+      "locator": "Spacing; quizzing; explanatory questions",
+      "evidence": "有证据分级的实践指南",
+      "question": "刚读完一小段知识，怎样检查理解？",
+      "options": [
+        {
+          "id": "a",
+          "text": "合上书说要点，再对照补充",
+          "feedback": "学习后尝试回忆，再核对和修正。"
+        },
+        {
+          "id": "b",
+          "text": "只看熟悉感就判断已学会",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：学习后尝试回忆，再核对和修正。"
+        },
+        {
+          "id": "c",
+          "text": "把同一段快速浏览十遍",
+          "feedback": "试着换一个角度：用自己的话讲一句，然后找哪里漏了。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k16",
+      "version": 1,
+      "age": "primary",
+      "topic": "数学",
+      "title": "把问题摆出来",
+      "claim": "用图或实物帮助表达数量关系。",
+      "action": "让孩子选择画图或摆安全物品表示。",
+      "boundary": "低龄数学资源在此用于基础活动，不替代学校课程。",
+      "sourceIds": [
+        "math-family"
+      ],
+      "locator": "Patterns; Observe and build on what your child knows",
+      "evidence": "机构实践资源",
+      "question": "购物题看不明白，可以先怎么试？",
+      "options": [
+        {
+          "id": "a",
+          "text": "画出物品和数量再解释",
+          "feedback": "用图或实物帮助表达数量关系。"
+        },
+        {
+          "id": "b",
+          "text": "直接记住答案数字",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：用图或实物帮助表达数量关系。"
+        },
+        {
+          "id": "c",
+          "text": "只要求更快地算",
+          "feedback": "试着换一个角度：让孩子选择画图或摆安全物品表示。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k17",
+      "version": 1,
+      "age": "junior",
+      "topic": "自主",
+      "title": "共同订一个计划",
+      "claim": "让孩子参与计划，并约定何时回看。",
+      "action": "写下目标、可用时间和一次回看时间。",
+      "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。",
+      "sourceIds": [
+        "teen"
+      ],
+      "locator": "Respectful communication and autonomy",
+      "evidence": "编辑转化建议",
+      "question": "周末任务与玩耍冲突，怎样开始商量？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让孩子先提计划，再讨论限制",
+          "feedback": "让孩子参与计划，并约定何时回看。"
+        },
+        {
+          "id": "b",
+          "text": "大人排满全部时段",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：让孩子参与计划，并约定何时回看。"
+        },
+        {
+          "id": "c",
+          "text": "完全不谈期限与责任",
+          "feedback": "试着换一个角度：写下目标、可用时间和一次回看时间。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k18",
+      "version": 1,
+      "age": "junior",
+      "topic": "学习",
+      "title": "复习分几次",
+      "claim": "把复习分散安排，给遗忘后的回忆留机会。",
+      "action": "把同一知识安排在不同天回顾。",
+      "boundary": "没有适用于所有学科和人的唯一间隔。",
+      "sourceIds": [
+        "study"
+      ],
+      "locator": "Spacing; quizzing; explanatory questions",
+      "evidence": "有证据分级的实践指南",
+      "question": "下周有小测，哪种安排更值得试？",
+      "options": [
+        {
+          "id": "a",
+          "text": "分几天短复习，每次先回忆",
+          "feedback": "把复习分散安排，给遗忘后的回忆留机会。"
+        },
+        {
+          "id": "b",
+          "text": "只在最后一晚连续看很久",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：把复习分散安排，给遗忘后的回忆留机会。"
+        },
+        {
+          "id": "c",
+          "text": "只重读一次就不再碰",
+          "feedback": "试着换一个角度：把同一知识安排在不同天回顾。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k19",
+      "version": 1,
+      "age": "junior",
+      "topic": "社交",
+      "title": "把后果想进去",
+      "claim": "提出办法后，想一想自己和他人的后果。",
+      "action": "问“如果这样回复，接下来可能怎样？”",
+      "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。",
+      "sourceIds": [
+        "icps"
+      ],
+      "locator": "Cited Research; alternative solutions",
+      "evidence": "研究介绍",
+      "question": "朋友临时爽约，孩子想立刻绝交。",
+      "options": [
+        {
+          "id": "a",
+          "text": "先听感受，再想不同回应会怎样",
+          "feedback": "提出办法后，想一想自己和他人的后果。"
+        },
+        {
+          "id": "b",
+          "text": "立即替孩子发责备消息",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：提出办法后，想一想自己和他人的后果。"
+        },
+        {
+          "id": "c",
+          "text": "直接说这件事不值得生气",
+          "feedback": "试着换一个角度：问“如果这样回复，接下来可能怎样？”"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k20",
+      "version": 1,
+      "age": "junior",
+      "topic": "日常",
+      "title": "规则也可以回看",
+      "claim": "说明规则理由，并约定可调整的条件。",
+      "action": "先听需求，再把边界写成双方看得懂的话。",
+      "boundary": "协商不代表所有要求都能答应。",
+      "sourceIds": [
+        "positive"
+      ],
+      "locator": "Guiding children with care",
+      "evidence": "机构实践建议",
+      "question": "家庭设备规则总有争执，可以怎样讨论？",
+      "options": [
+        {
+          "id": "a",
+          "text": "一起写清时间、结束动作和回看日期",
+          "feedback": "说明规则理由，并约定可调整的条件。"
+        },
+        {
+          "id": "b",
+          "text": "每次临时按大人心情调整",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：说明规则理由，并约定可调整的条件。"
+        },
+        {
+          "id": "c",
+          "text": "只比较别人家允许多久",
+          "feedback": "试着换一个角度：先听需求，再把边界写成双方看得懂的话。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k21",
+      "version": 1,
+      "age": "teen",
+      "topic": "沟通",
+      "title": "先问需要哪种帮助",
+      "claim": "倾听前先问对方想被听见，还是想一起想办法。",
+      "action": "先问需求，允许稍后再聊。",
+      "boundary": "涉及迫切安全问题时需及时寻求适当帮助。",
+      "sourceIds": [
+        "teen"
+      ],
+      "locator": "Respectful communication and autonomy",
+      "evidence": "项目指导综述",
+      "question": "孩子说今天很烦，怎样开头？",
+      "options": [
+        {
+          "id": "a",
+          "text": "问“想让我听听，还是一起想办法？”",
+          "feedback": "倾听前先问对方想被听见，还是想一起想办法。"
+        },
+        {
+          "id": "b",
+          "text": "立即给十条建议",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：倾听前先问对方想被听见，还是想一起想办法。"
+        },
+        {
+          "id": "c",
+          "text": "要求马上解释全部细节",
+          "feedback": "试着换一个角度：先问需求，允许稍后再聊。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k22",
+      "version": 1,
+      "age": "teen",
+      "topic": "自主",
+      "title": "空间与支持并存",
+      "claim": "尊重自主，同时保持可求助的联系。",
+      "action": "共同约定底线和需要帮忙时的方式。",
+      "boundary": "自主程度结合具体责任与能力，不能一刀切。",
+      "sourceIds": [
+        "teen"
+      ],
+      "locator": "Respectful communication and autonomy",
+      "evidence": "项目指导综述",
+      "question": "孩子想自己安排社团与学习。",
+      "options": [
+        {
+          "id": "a",
+          "text": "讨论必要限制，让他提出方案",
+          "feedback": "尊重自主，同时保持可求助的联系。"
+        },
+        {
+          "id": "b",
+          "text": "未经讨论替他退出社团",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：尊重自主，同时保持可求助的联系。"
+        },
+        {
+          "id": "c",
+          "text": "完全不回应任何求助",
+          "feedback": "试着换一个角度：共同约定底线和需要帮忙时的方式。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k23",
+      "version": 1,
+      "age": "teen",
+      "topic": "学习",
+      "title": "解释为什么",
+      "claim": "用自己的推理解释，帮助发现理解缺口。",
+      "action": "挑一道题讲思路，卡住处再查资料。",
+      "boundary": "不是每题都需长篇解释，避免增加负担。",
+      "sourceIds": [
+        "study"
+      ],
+      "locator": "Spacing; quizzing; explanatory questions",
+      "evidence": "有证据分级的实践指南",
+      "question": "一道题答对了，怎样继续了解理解程度？",
+      "options": [
+        {
+          "id": "a",
+          "text": "请他讲为什么，并允许不同解法",
+          "feedback": "用自己的推理解释，帮助发现理解缺口。"
+        },
+        {
+          "id": "b",
+          "text": "只看答案对就结束所有复盘",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：用自己的推理解释，帮助发现理解缺口。"
+        },
+        {
+          "id": "c",
+          "text": "只按解题速度判断理解",
+          "feedback": "试着换一个角度：挑一道题讲思路，卡住处再查资料。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k24",
+      "version": 1,
+      "age": "teen",
+      "topic": "关系",
+      "title": "分歧不等于不尊重",
+      "claim": "可以认真讨论观点，也保留不同意见。",
+      "action": "复述对方的担心，确认是否理解正确。",
+      "boundary": "一般沟通建议，不能代替家庭危机支持。",
+      "sourceIds": [
+        "teen"
+      ],
+      "locator": "Respectful communication and autonomy",
+      "evidence": "项目指导综述",
+      "question": "孩子不同意家长的选择，怎样继续？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先分别说担心，再找共同目标",
+          "feedback": "可以认真讨论观点，也保留不同意见。"
+        },
+        {
+          "id": "b",
+          "text": "把不同意直接视为不孝",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：可以认真讨论观点，也保留不同意见。"
+        },
+        {
+          "id": "c",
+          "text": "要求立刻接受而不解释",
+          "feedback": "试着换一个角度：复述对方的担心，确认是否理解正确。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k25",
+      "version": 1,
+      "age": "adult",
+      "topic": "边界",
+      "title": "先征求帮助意愿",
+      "claim": "与成年子女相处时，先问是否需要建议。",
+      "action": "“你需要我做些什么？”",
+      "boundary": "成年边界为编辑伦理建议；青少年来源不证明成人干预效果。",
+      "sourceIds": [
+        "teen"
+      ],
+      "locator": "Respectful communication and autonomy",
+      "evidence": "编辑转化建议",
+      "question": "大学里的孩子吐槽课程，你想给方案。",
+      "options": [
+        {
+          "id": "a",
+          "text": "先问是否愿意听建议",
+          "feedback": "与成年子女相处时，先问是否需要建议。"
+        },
+        {
+          "id": "b",
+          "text": "直接联系老师安排调整",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：与成年子女相处时，先问是否需要建议。"
+        },
+        {
+          "id": "c",
+          "text": "把不采纳建议当成拒绝亲情",
+          "feedback": "试着换一个角度：“你需要我做些什么？”"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k26",
+      "version": 1,
+      "age": "adult",
+      "topic": "自主",
+      "title": "提供资源不接管",
+      "claim": "可协助找到资源，由本人决定和行动。",
+      "action": "问愿不愿一起列出咨询渠道。",
+      "boundary": "涉及学业/心理专业问题时转向校内适当支持。",
+      "sourceIds": [
+        "teen"
+      ],
+      "locator": "Respectful communication and autonomy",
+      "evidence": "编辑转化建议",
+      "question": "成年孩子想换方向，却不知从何了解。",
+      "options": [
+        {
+          "id": "a",
+          "text": "一起列可咨询的人，由他选择联系",
+          "feedback": "可协助找到资源，由本人决定和行动。"
+        },
+        {
+          "id": "b",
+          "text": "替他完成全部决定并通知学校",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：可协助找到资源，由本人决定和行动。"
+        },
+        {
+          "id": "c",
+          "text": "只说必须自己解决",
+          "feedback": "试着换一个角度：问愿不愿一起列出咨询渠道。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k27",
+      "version": 1,
+      "age": "adult",
+      "topic": "学习",
+      "title": "区分熟悉与回忆",
+      "claim": "看着材料觉得熟悉，不等于离开材料能解释。",
+      "action": "用一个自问问题做短回忆，再看原文。",
+      "boundary": "学习方法需结合任务；不承诺考试分数。",
+      "sourceIds": [
+        "study"
+      ],
+      "locator": "Spacing; quizzing; explanatory questions",
+      "evidence": "编辑转化建议",
+      "question": "大学复习笔记时，怎样发现遗漏？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先不看笔记解释，再查缺口",
+          "feedback": "看着材料觉得熟悉，不等于离开材料能解释。"
+        },
+        {
+          "id": "b",
+          "text": "只统计阅读时长",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：看着材料觉得熟悉，不等于离开材料能解释。"
+        },
+        {
+          "id": "c",
+          "text": "只看划线有多少",
+          "feedback": "试着换一个角度：用一个自问问题做短回忆，再看原文。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "k28",
+      "version": 1,
+      "age": "adult",
+      "topic": "学习",
+      "title": "反馈后调整方法",
+      "claim": "一次结果用于检查策略，不用于给人定性。",
+      "action": "记录一个卡点和下一次尝试的方法。",
+      "boundary": "这是学习建议，不替代专业诊断或治疗。",
+      "sourceIds": [
+        "study"
+      ],
+      "locator": "Spacing; quizzing; explanatory questions",
+      "evidence": "编辑转化建议",
+      "question": "一次练习没做好，下一步更有帮助的是？",
+      "options": [
+        {
+          "id": "a",
+          "text": "找出具体卡点，换方法再试",
+          "feedback": "一次结果用于检查策略，不用于给人定性。"
+        },
+        {
+          "id": "b",
+          "text": "据此判定自己没天赋",
+          "feedback": "可以理解你想尽快解决；这一步还需要考虑：一次结果用于检查策略，不用于给人定性。"
+        },
+        {
+          "id": "c",
+          "text": "只重复同样动作而不看反馈",
+          "feedback": "试着换一个角度：记录一个卡点和下一次尝试的方法。"
+        }
+      ],
+      "answer": "a"
+    }
+  ],
+  "stories": [
+    {
+      "id": "window",
+      "age": "baby",
+      "title": "窗边的小发现",
+      "goal": "跟随宝宝的兴趣，留出一来一回。",
+      "unitIds": [
+        "k01",
+        "k02"
+      ],
+      "sourceIds": [
+        "serve",
+        "infant"
+      ],
+      "rounds": [
+        {
+          "scene": "宝宝望着窗外，轻轻拍窗沿。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "跟着看看他在看什么",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "指着窗外说一个词",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "把他抱到能看清的位置",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "一只小鸟飞走，他转过来看你。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "等他用声音或手势回应",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "模仿他刚才的动作",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "帮他指向鸟飞去的方向",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他又看向窗外，也开始揉眼睛。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "观察他是否想结束",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "用一句话回应这次发现",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "带他离开窗边休息",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "你还想陪他玩，他却转过身。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "接受他想停下的信号",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "留一个轻轻的告别动作",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "结束游戏，照顾当下需要",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shoes",
+      "age": "toddler",
+      "title": "鞋子出发队",
+      "goal": "照顾不舒服，也商量怎样出门。",
+      "unitIds": [
+        "k05",
+        "k06"
+      ],
+      "sourceIds": [
+        "directions",
+        "choices"
+      ],
+      "rounds": [
+        {
+          "scene": "要出门了。孩子盯着袜口：“硌脚。”",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "看看哪里不舒服",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "请他指给你看",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "询问后帮换袜子",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他想自己穿，但鞋口很紧。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "让他选两双合适鞋之一",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "示范撑开鞋口再交还",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "先问，再帮撑住鞋口",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "同伴已经到门口，孩子还在试。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "商量是否晚一点出发",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "只提醒当前的一小步",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "征求同意后帮卡住的地方",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他拿起另一只鞋：“这只我来！”",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "留他自己试一试",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "说清还差哪一步",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "先问，再一起完成",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blocks",
+      "age": "preschool",
+      "title": "倒下的积木城",
+      "goal": "一起找到倒塌原因，允许重新设计。",
+      "unitIds": [
+        "k09",
+        "k12"
+      ],
+      "sourceIds": [
+        "emotions",
+        "math-family"
+      ],
+      "rounds": [
+        {
+          "scene": "积木塔倒了。孩子说：“我再也不搭了！”",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "先听他说哪里最难过",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "一起看看底下的积木",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "问他要不要一起扶住底座",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他说想搭很高，却只挑最细的块。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问他想怎样让塔站稳",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "用两块积木做个小实验",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "帮他找几块宽底座",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "塔站住了，旁边的小狗碰了一下。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问他想保留什么部分",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "一起找一个更稳的位置",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "征求同意后移到桌角",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "时间快到了，屋顶还没有完成。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "商量留到下次的设计",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "先给小城搭一片屋顶",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "一起完成一个较小的屋顶",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "truck",
+      "age": "preschool",
+      "title": "只有一辆小卡车",
+      "goal": "让双方都被听见，一起找到可行玩法。",
+      "unitIds": [
+        "k10",
+        "k09"
+      ],
+      "sourceIds": [
+        "emotions",
+        "icps"
+      ],
+      "rounds": [
+        {
+          "scene": "两个孩子都抓着卡车，暂时没有推搡。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "分别听听两人想怎么玩",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "先说明不能伤害的边界",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "问是否愿意先把车放桌上",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "一个想运积木，一个想铺马路。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问能不能想出第三种玩法",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "提议一起修一条运输路线",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "帮忙拿来可搭马路的材料",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "轮到换人，一个孩子还不想停。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问还需要完成哪一步",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "重说双方约好的交接动作",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "询问是否一起完成最后一趟",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "两人终于都玩到了，下次怎么开始？",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "请他们各提一个办法",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "把今天可行的规则画下来",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "帮他们收好共同用过的材料",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "homework",
+      "age": "primary",
+      "title": "第一题启动站",
+      "goal": "找到一个孩子能开始的小步骤。",
+      "unitIds": [
+        "k13",
+        "k15"
+      ],
+      "sourceIds": [
+        "positive",
+        "study"
+      ],
+      "rounds": [
+        {
+          "scene": "孩子摊开作业：“太多了，我不会。”",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问哪一处最让他发愁",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "一起找一道看得懂的题",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "示范相似的一小步",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他会算，却没读懂题目要问什么。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "请他讲讲自己理解的意思",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "圈出问题并画一个图",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "陪他慢读题干再交还",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "做完两题，他说想休息一会儿。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "听听是疲倦还是卡住",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "约定短休息后的下一步",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "一起收好已经完成的部分",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "最后一题答案对了，他还不太确定。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "请他解释自己的方法",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "让他用另一种表示核对",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "示范怎样检查一处关键步骤",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weekend",
+      "age": "junior",
+      "title": "周末时间拼图",
+      "goal": "保留兴趣，也把责任排得下。",
+      "unitIds": [
+        "k17",
+        "k18"
+      ],
+      "sourceIds": [
+        "teen",
+        "study"
+      ],
+      "rounds": [
+        {
+          "scene": "孩子想去球场，周一还要交小报告。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "先听他想怎么安排",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "把必须完成的事列出来",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "一起估一估每项需要多久",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他把报告全排到周日晚，没留余量。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问遇到意外可以怎么改",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "提议今天先做一个小部分",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "陪他先查到第一份资料",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "朋友临时邀请，计划出现冲突。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "让他提出两种调整方法",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "一起看哪项时间可以移动",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "协助联系朋友商量另一个时段",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "报告开始了，但比预计花得久。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "一起回看估计哪里不同",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "缩小今天目标并重排",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "问是否需要帮找一个具体资源",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "age": "teen",
+      "title": "门后的那句话",
+      "goal": "留出空间，让支持有机会被接住。",
+      "unitIds": [
+        "k21",
+        "k22"
+      ],
+      "sourceIds": [
+        "teen"
+      ],
+      "rounds": [
+        {
+          "scene": "孩子关上房门：“今天别问我。”",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "留一句愿意听的邀请",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "约定稍后再问是否想聊",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "问是否需要一杯水或安静",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他出来说社团让自己很烦。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问想被听见还是一起想办法",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "复述你听到的具体困扰",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "问能否帮找一位可咨询的人",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他提出一个与你不同的安排。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "先听这个安排的理由",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "分别写出担心与共同目标",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "提供一个可选资源，交给他决定",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "讨论暂时没有一致，他想先试试。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "一起约定回看时间",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "说明必要边界和求助方式",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "协助准备他愿意接受的一小步",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "campus",
+      "age": "adult",
+      "title": "远方的求助",
+      "goal": "保持联系，由成年子女决定下一步。",
+      "unitIds": [
+        "k25",
+        "k26"
+      ],
+      "sourceIds": [
+        "teen"
+      ],
+      "rounds": [
+        {
+          "scene": "大学里的孩子发来：“这门课太难了。”",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问他现在想要哪种支持",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "先复述他的困难",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "询问要不要一起找咨询资源",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "你想联系老师，他说自己处理。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "接受他的选择并保持联系",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "问是否愿意说说已有计划",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "把资源给他，由他选择联系",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "几天后，他说试过的方法没有用。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "先听这次尝试发生了什么",
+              "cost": 2,
+              "space": 2,
+              "progress": 0,
+              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "一起梳理不同的下一步",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "提供他明确提出需要的帮助",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        },
+        {
+          "scene": "他选了一个你未必认同的方案。",
+          "openScene": "对方愿意多说一点，你可以接着商量。",
+          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "options": [
+            {
+              "id": "listen",
+              "style": "listen",
+              "label": "问愿不愿约一次后续聊聊",
+              "cost": 2,
+              "space": 2,
+              "progress": 1,
+              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+            },
+            {
+              "id": "guide",
+              "style": "guide",
+              "label": "表达担心，同时尊重决定",
+              "cost": 2,
+              "space": 1,
+              "progress": 1,
+              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "lowSpaceFeedback": "你留了一个重新交流的机会。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            },
+            {
+              "id": "help",
+              "style": "help",
+              "label": "在他同意的范围内帮具体事项",
+              "cost": 1,
+              "space": -1,
+              "progress": 2,
+              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
+              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "coop": [
+    {
+      "id": "c1",
+      "turn": "孩子",
+      "title": "给三位朋友分点心",
+      "visual": "● ● ●",
+      "question": "每位朋友一份，一共几份？",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "feedback": "一位朋友对应一份。现在轮到大人。",
+      "offline": false
+    },
+    {
+      "id": "c2",
+      "turn": "大人",
+      "title": "让孩子教你",
+      "visual": "● → 🍎",
+      "question": "请孩子演示刚才怎样数，再认真跟着做一次。",
+      "options": [
+        "我们试过了"
+      ],
+      "answer": 0,
+      "feedback": "愿意跟着孩子学，也是合作。",
+      "offline": true
+    },
+    {
+      "id": "c3",
+      "turn": "孩子",
+      "title": "给火车接一节",
+      "visual": "● ▲ ● ▲ ?",
+      "question": "下一节是哪一个？",
+      "options": [
+        "▲",
+        "■",
+        "●"
+      ],
+      "answer": 2,
+      "feedback": "圆、三角轮流出现。",
+      "offline": false
+    },
+    {
+      "id": "c4",
+      "turn": "大人",
+      "title": "轮到你出一个规律",
+      "visual": "👏 ✋ 👏 ✋",
+      "question": "拍手、举手，重复一次，请孩子接着做。",
+      "options": [
+        "我们试过了"
+      ],
+      "answer": 0,
+      "feedback": "动作也能组成规律。",
+      "offline": true
+    },
+    {
+      "id": "c5",
+      "turn": "一起",
+      "title": "小屋少一扇窗",
+      "visual": "🏠 □",
+      "question": "一起在房间里指一指形状像方形的物品。",
+      "options": [
+        "我们一起找到了"
+      ],
+      "answer": 0,
+      "feedback": "把屏幕里的发现带到身边。",
+      "offline": true
+    },
+    {
+      "id": "c6",
+      "turn": "一起",
+      "title": "今天的小小发现",
+      "visual": "🌱 → 🌳",
+      "question": "轮流说一件刚才觉得有趣的事，不需要一样。",
+      "options": [
+        "我们分享完了"
+      ],
+      "answer": 0,
+      "feedback": "合作小屋完成了。放下手机，继续玩吧。",
+      "offline": true
+    }
+  ]
+}

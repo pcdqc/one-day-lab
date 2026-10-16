@@ -1,0 +1,178 @@
+[
+  {
+    "id": "serve",
+    "title": "回应与轮流互动",
+    "publisher": "Harvard Center on the Developing Child",
+    "url": "https://developingchild.harvard.edu/resource-guides/guide-serve-and-return/",
+    "evidence": "机构研究解读",
+    "locator": "Responsive back-and-forth exchanges",
+    "boundary": "支持成人回应，不证明屏幕点击的效果",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "infant",
+    "title": "生命前两年的互动建议",
+    "publisher": "UNICEF",
+    "url": "https://www.unicef.org/parenting/child-development/baby-tips",
+    "evidence": "机构实践建议",
+    "locator": "1–6 months; 1–2 years",
+    "boundary": "仅采用互动建议，不转述医疗与喂养段落",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "ef",
+    "title": "分龄执行功能活动",
+    "publisher": "Harvard Center on the Developing Child",
+    "url": "https://developingchild.harvard.edu/resources/handouts-tools/activities-guide-enhancing-and-practicing-executive-function-skills/",
+    "evidence": "机构活动指南",
+    "locator": "Age-specific activities",
+    "boundary": "不能把游戏成绩当智力或发展诊断",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "moe",
+    "title": "3–6岁儿童学习与发展指南答问",
+    "publisher": "教育部",
+    "url": "https://www.moe.gov.cn/jyb_xwfb/s271/201210/t20121015_143257.html",
+    "evidence": "教育指导文件",
+    "locator": "语言、科学领域；防止小学化",
+    "boundary": "尊重个体差异，不作识字数量达标测试",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "math",
+    "title": "幼儿数学教学建议",
+    "publisher": "IES / WWC",
+    "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/18",
+    "evidence": "有证据分级的实践指南",
+    "locator": "Recommendations 1–5",
+    "boundary": "数与运算为中等证据；其他多项为有限证据",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "math-family",
+    "title": "家庭生活里的数学",
+    "publisher": "IES",
+    "url": "https://ies.ed.gov/use-work/resource-library/resource/other-resource/teaching-math-young-children-families-and-caregivers",
+    "evidence": "机构实践资源",
+    "locator": "Patterns; Observe and build on what your child knows",
+    "boundary": "以观察和实物活动为主，数字任务迁移需验证",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "directions",
+    "title": "一次一个清晰指令",
+    "publisher": "CDC",
+    "url": "https://www.cdc.gov/parenting-toddlers/directions/parenting-skills.html",
+    "evidence": "机构实践建议",
+    "locator": "Give one direction at a time",
+    "boundary": "面向幼儿；不把未完成一律理解为故意",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "choices",
+    "title": "安全范围内的有限选择",
+    "publisher": "CDC",
+    "url": "https://www.cdc.gov/parenting-toddlers/communication/giving-directions.html",
+    "evidence": "机构实践建议",
+    "locator": "Limited choices",
+    "boundary": "安全责任由大人承担",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "routines",
+    "title": "可预测的日常流程",
+    "publisher": "CDC",
+    "url": "https://www.cdc.gov/parenting-toddlers/structure-rules/structure.html",
+    "evidence": "机构实践建议",
+    "locator": "Routines and rules",
+    "boundary": "不代表每个家庭需同一作息",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "emotions",
+    "title": "注意和命名情绪",
+    "publisher": "CDC",
+    "url": "https://www.cdc.gov/parenting-toddlers/noticing-and-naming/emotion-coaching.html",
+    "evidence": "机构实践建议",
+    "locator": "Practice emotion coaching; Key points",
+    "boundary": "先确保安全；强烈失控时不急着讲道理",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "positive",
+    "title": "尊重与清楚的边界",
+    "publisher": "UNICEF",
+    "url": "https://www.unicef.org/asia-pacific/place-for-parents/positive-parenting",
+    "evidence": "机构实践建议",
+    "locator": "Guiding children with care",
+    "boundary": "一般建议，不能保证一句话改变行为",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "teen",
+    "title": "青少年养育支持",
+    "publisher": "UNICEF",
+    "url": "https://www.unicef.org/documents/parenting-adolescents-programming-guidance",
+    "evidence": "项目指导综述",
+    "locator": "Respectful communication and autonomy",
+    "boundary": "成年关系只作编辑转化，不声称儿童干预直接适用",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "study",
+    "title": "学习安排与复习",
+    "publisher": "IES / WWC",
+    "url": "https://ies.ed.gov/ncee/wwc/practiceguide/1",
+    "evidence": "有证据分级的实践指南",
+    "locator": "Spacing; quizzing; explanatory questions",
+    "boundary": "课堂学习建议，不等于本应用学习效果",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "icps",
+    "title": "人际问题解决",
+    "publisher": "APA / Shure & Spivack",
+    "url": "https://www.apa.org/topics/children/cognitive-problem-solving",
+    "evidence": "研究介绍",
+    "locator": "Cited Research; alternative solutions",
+    "boundary": "整体项目效果不可归因于单道原创题",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "screen",
+    "title": "5岁以下全天活动安排",
+    "publisher": "WHO",
+    "url": "https://www.who.int/publications/i/item/9789241550536",
+    "evidence": "公共卫生指南",
+    "locator": "Overview: activity, sedentary behaviour, sleep",
+    "boundary": "本应用分钟设置不是医学安全时长",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  },
+  {
+    "id": "play",
+    "title": "游戏中的学习",
+    "publisher": "UNICEF / Lego Foundation",
+    "url": "https://www.unicef.org/southsudan/reports/learning-through-play",
+    "evidence": "研究与政策简报",
+    "locator": "Meaningful, active and playful learning",
+    "boundary": "不能据此证明任意商业游戏有效",
+    "checkedAt": "2026-10-16",
+    "access": "公开页面/摘要核验"
+  }
+]

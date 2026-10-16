@@ -7,3 +7,7 @@ project.private.config.json
 data/
 content/release-approvals.json
 *.log
+
+content/family-approval.local.json
+tools/family-cms/dist/
+artifacts/

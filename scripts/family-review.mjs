@@ -1,0 +1,87 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { root, loadFamily, checkFamily, manifest } from "./family-content.mjs";
+checkFamily();
+const { catalog, sources } = loadFamily(),
+  packet = manifest();
+const lines = [
+  "# 家庭游戏屋 · 独立内容审核包",
+  "",
+  `草稿 v${catalog.version}；摘要 ${packet.hash}`,
+  "",
+  "未签收。逐条核对来源、原创表达与素材权利、年龄外推和适用边界；题目答案和剧情结果都是编辑设计，不是对具体家庭的诊断。",
+  "",
+  "儿童三游戏：1–3/1–5/1–10 数量配对；AB/AAB/ABC 规律接续；山水日月木的可视图字配对。无配音，不宣称掌握发音或提升智力。所有游戏默认开放；5/10/15 分钟活动预算与10分钟休息是产品设置，不是医学建议。",
+  "",
+  "卡牌规则：初始余裕8、沟通空间2、推进0，四回合；上一回合的策略下一回合冷却。帮忙在空间≤1时只推进1；倾听在余裕≤2时不推进。推进≥5对应第一类结局，否则空间≥4对应第二类，其余建议停顿。每个情境24种策略路径，不代表24篇独立剧情。",
+  "",
+  "## 来源",
+];
+for (const s of sources)
+  lines.push(
+    `### ${s.id} · ${s.title}`,
+    `${s.publisher} · ${s.url}`,
+    `定位：${s.locator}`,
+    `边界：${s.boundary}`,
+    "",
+  );
+lines.push("## 28条知识及问答");
+for (const u of catalog.units) {
+  lines.push(
+    `### ${u.id} · ${u.title} / ${u.age}`,
+    u.claim,
+    `可尝试：${u.action}`,
+    `边界：${u.boundary}`,
+    `来源：${u.sourceIds.join(", ")}；${u.locator}；${u.evidence}`,
+    `问题：${u.question}`,
+  );
+  for (const o of u.options)
+    lines.push(
+      `- ${o.id}${o.id === u.answer ? "（建议答案）" : ""}：${o.text}；反馈：${o.feedback}`,
+    );
+  lines.push("");
+}
+lines.push("## 8个原创四回合情境");
+for (const s of catalog.stories) {
+  lines.push(
+    `### ${s.id} · ${s.title} / ${s.age}`,
+    s.goal,
+    `来源：${s.sourceIds.join(", ")}；知识：${s.unitIds.join(", ")}`,
+  );
+  s.rounds.forEach((r, i) => {
+    lines.push(
+      `#### 回合${i + 1}`,
+      r.scene,
+      `空间充足：${r.openScene}`,
+      `沟通空间不足：${r.tightScene}`,
+    );
+    for (const c of r.options)
+      lines.push(
+        `- ${c.label}（${c.style}）：消耗${c.cost}，空间${c.space}，推进${c.progress}。${c.feedback} 低空间：${c.lowSpaceFeedback} 低余裕：${c.lowTimeFeedback}`,
+      );
+  });
+  lines.push("");
+}
+lines.push("## 同机合作");
+for (const t of catalog.coop) {
+  lines.push(
+    `### ${t.id} · ${t.title}`,
+    `轮到：${t.turn}；图形：${t.visual}`,
+    t.question,
+    ...t.options.map((o, i) => `- ${i === t.answer ? "建议" : ""}：${o}`),
+    t.feedback,
+    `现实动作自述确认：${t.offline}`,
+    "",
+  );
+}
+lines.push(
+  "## 签收方式",
+  "由不同于 Codex 的具名真人核对上述材料和实际页面，提供身份标识、精确版本/摘要、时间及来源/权利/适龄边界核对结果。收到真实声明后才记录本机签收；本脚本不会签收。",
+  "修改内容、来源、页面、规则或构建依赖会使摘要变化，需重新核对。",
+);
+mkdirSync(join(root, "artifacts"), { recursive: true });
+writeFileSync(
+  join(root, "artifacts/family-review.md"),
+  lines.join("\n\n") + "\n",
+);
+console.log("Generated artifacts/family-review.md (draft, unsigned)");

@@ -1,27 +1,5 @@
 {
-  "pages": [
-    "pages/index/index",
-    "pages/lesson/lesson",
-    "pages/experiment/experiment",
-    "pages/intro/intro",
-    "pages/play/play",
-    "pages/recap/recap",
-    "pages/my/my"
-  ],
-  "window": {
-    "navigationBarTitleText": "一日实验室",
-    "navigationBarBackgroundColor": "#0b1820",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#0b1820",
-    "backgroundTextStyle": "dark"
-  },
-  "tabBar": {
-    "color": "#9bb1ae",
-    "selectedColor": "#d8f56d",
-    "backgroundColor": "#0b1820",
-    "list": [
-      { "pagePath": "pages/index/index", "text": "探索" },
-      { "pagePath": "pages/my/my", "text": "我的" }
-    ]
-  }
+  "pages": ["pages/family-home/family-home", "pages/family-adult/family-adult", "pages/family-kids/family-kids", "pages/family-team/family-team"],
+  "window": { "navigationBarTitleText":"一起长大", "navigationBarBackgroundColor":"#fbf7ee", "navigationBarTextStyle":"black", "backgroundColor":"#fbf7ee" },
+  "style":"v2", "sitemapLocation":"sitemap.json"
 }

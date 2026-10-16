@@ -1,5 +1,2 @@
-App({
-  onLaunch() {
-    // Core experience works without login or network access.
-  }
-});
+import { childBudget, patchState } from './lib/family.ts';
+App({ onHide() { childBudget(false); patchState({adultUntil:0}); } });
