@@ -19,8 +19,8 @@ Page({
     correct: false,
   },
   onShow() {
-    if (!readState().ready || readState().age !== "preschool") {
-      wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
+    if (!readState().playReady) {
+      wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=team" });
       return;
     }
     this.clock();

@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/family-home/family-home", "pages/family-adult/family-adult", "pages/family-kids/family-kids", "pages/family-team/family-team"],
+  "pages": ["pages/family-home/family-home", "pages/family-adult/family-adult", "pages/family-kids/family-kids", "pages/family-team/family-team", "pages/family-evidence/family-evidence"],
   "window": { "navigationBarTitleText":"一起长大", "navigationBarBackgroundColor":"#fbf7ee", "navigationBarTextStyle":"black", "backgroundColor":"#fbf7ee" },
   "style":"v2", "sitemapLocation":"sitemap.json"
 }

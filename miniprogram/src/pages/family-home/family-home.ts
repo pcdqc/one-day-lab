@@ -29,11 +29,13 @@ Page({
   },
   onLoad(q: Record<string, string | undefined> = {}) {
     const invite = parseInvite(q.challenge, catalog.version);
+    const destination = invite || q.destination === "kids" ? "kids" : q.destination === "team" ? "team" : "adult";
     this.setData({
       challenge: invite ? q.challenge! : "",
-      destination: invite || q.destination === "kids" ? "kids" : q.destination === "team" ? "team" : "adult",
+      destination,
       gate: q.gate === "1",
-      mode: q.gate === "1" ? "gate" : "role",
+      mode: destination !== "adult" && (q.prepare === "1" || q.gate === "1")
+        ? "prepare" : q.gate === "1" ? "gate" : "role",
     });
   },
   onShow() {
@@ -71,42 +73,29 @@ Page({
   save() {
     if (!patchState({ ready: true })) return;
     grantAdult();
-    if (readState().age === "preschool" && this.data.destination !== "adult") {
-      const destination = this.data.destination === "team" ? "team" : "kids";
-      const challenge = destination === "kids" && this.data.challenge
-        ? "?challenge=" + this.data.challenge : "";
-      wx.navigateTo({ url: `/pages/family-${destination}/family-${destination}${challenge}` });
-      return;
-    }
     wx.navigateTo({ url: "/pages/family-adult/family-adult" });
   },
   kids() {
-    this.setData({ destination: "kids" });
-    const s = readState();
-    if (!s.ready) {
-      this.setData({ mode: "gate", message: "第一次玩，请大人选择适龄活动。" });
-      return;
-    }
-    if (s.age !== "preschool") {
-      this.setData({
-        message:
-          "儿童屏幕游戏首版适合 3–6 岁。其他年龄请先由大人查看活动建议。",
-        mode: "gate",
-      });
-      return;
-    }
-    wx.navigateTo({ url: "/pages/family-kids/family-kids" });
+    this.preparePlay("kids");
   },
   team() {
-    this.setData({ destination: "team", challenge: "" });
-    if (!readState().ready || readState().age !== "preschool") {
-      this.setData({
-        mode: "gate",
-        message: "亲子小队首版面向 3–6 岁，请大人先选择年龄。",
-      });
-      return;
-    }
-    wx.navigateTo({ url: "/pages/family-team/family-team" });
+    this.preparePlay("team");
+  },
+  preparePlay(destination: "kids" | "team") {
+    this.setData({ destination, challenge: "" });
+    if (readState().playReady) this.openPlay();
+    else this.setData({ mode: "prepare" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+  },
+  confirmPlay() {
+    if (!["kids", "team"].includes(this.data.destination)) return;
+    if (patchState({ playReady: true })) this.openPlay();
+  },
+  openPlay() {
+    const destination = this.data.destination;
+    if (!["kids", "team"].includes(destination)) return;
+    const challenge = destination === "kids" && this.data.challenge
+      ? "?challenge=" + this.data.challenge : "";
+    wx.navigateTo({ url: `/pages/family-${destination}/family-${destination}${challenge}` });
   },
   back() {
     this.setData({ mode: "role", message: "", destination: "adult", challenge: "" });
@@ -115,7 +104,7 @@ Page({
     wx.showModal({
       title: "清除本机亲子记录？",
       content:
-        "将移除角色偏好、年龄段、收藏、情境进度、贴纸与休息计时。不影响其他应用，也不会删除旧一日实验室记录。",
+        "将移除角色偏好、年龄段、游戏准备确认、收藏、情境进度、贴纸与休息计时。不影响其他应用，也不会删除旧一日实验室记录。",
       success: (r) => {
         if (r.confirm && clearFamily()) {
           this.onShow();

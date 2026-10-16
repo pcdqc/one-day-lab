@@ -3,8 +3,6 @@ import {
   readState,
   patchState,
   needAdult,
-  sourceCards,
-  copySource,
   reviewed,
   goHome,
 } from "../../lib/family.ts";
@@ -30,7 +28,6 @@ Page({
     units: [] as Unit[],
     stories: [] as Story[],
     expanded: "",
-    sourceCards: [] as ReturnType<typeof sourceCards>,
     favorites: [] as string[],
     topics: ["全部主题"],
     topic: "全部主题",
@@ -46,6 +43,8 @@ Page({
     correct: false,
     firstRight: 0,
     attempted: false,
+    answerText: "",
+    answerReason: "",
     story: null as Story | null,
     run: null as StoryRun | null,
     scene: "",
@@ -68,7 +67,7 @@ Page({
     this.filterTools();
   },
   home() {
-    this.setData({ view: "home", expanded: "", pending: "" });
+    this.setData({ view: "home", expanded: "", pending: "" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
   exit() {
     goHome();
@@ -115,7 +114,6 @@ Page({
     if (u)
       this.setData({
         expanded: this.data.expanded === id ? "" : id,
-        sourceCards: sourceCards(u.sourceIds),
       });
   },
   favorite(e: WechatMiniprogram.TouchEvent) {
@@ -127,7 +125,13 @@ Page({
     });
     this.onShow();
   },
-  copySource,
+  evidence(e: WechatMiniprogram.TouchEvent) {
+    const { unit, story } = e.currentTarget.dataset;
+    if (unit && catalog.units.some(u => u.id === unit))
+      wx.navigateTo({ url: "/pages/family-evidence/family-evidence?unit=" + encodeURIComponent(unit) });
+    else if (story && catalog.stories.some(s => s.id === story))
+      wx.navigateTo({ url: "/pages/family-evidence/family-evidence?story=" + encodeURIComponent(story) });
+  },
   quiz() {
     const quiz = shuffled(this.data.units, Date.now()).slice(0, 4);
     this.setData({ view: "quiz", quiz, qi: 0, firstRight: 0, missed: [] });
@@ -136,7 +140,7 @@ Page({
   question() {
     const q = this.data.quiz[this.data.qi];
     if (!q) {
-      this.setData({ view: "quiz-end" });
+      this.setData({ view: "quiz-end" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
       return;
     }
     this.setData({
@@ -146,8 +150,9 @@ Page({
       feedback: "",
       correct: false,
       attempted: false,
-      sourceCards: sourceCards(q.sourceIds),
-    });
+      answerText: q.options.find(o => o.id === q.answer)?.text ?? "",
+      answerReason: q.options.find(o => o.id === q.answer)?.feedback ?? "",
+    }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
   answer(e: WechatMiniprogram.TouchEvent) {
     if (this.data.correct || !this.data.question) return;
@@ -166,7 +171,7 @@ Page({
       firstRight:
         this.data.firstRight + (!this.data.attempted && correct ? 1 : 0),
       attempted: true,
-    });
+    }, () => wx.pageScrollTo({ selector: "#quiz-feedback", duration: 0 }));
   },
   nextQuestion() {
     if (!this.data.correct) return;
@@ -188,7 +193,6 @@ Page({
       run,
       view: "story",
       pending: "",
-      sourceCards: sourceCards(story.sourceIds),
     });
     this.scene();
   },
@@ -239,10 +243,6 @@ Page({
     this.scene();
   },
   team() {
-    if (this.data.age !== "preschool") {
-      wx.showToast({ title: "亲子小队首版面向3–6岁", icon: "none" });
-      return;
-    }
     wx.navigateTo({ url: "/pages/family-team/family-team" });
   },
 });

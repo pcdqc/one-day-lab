@@ -62,12 +62,12 @@ Page({
   },
   onShow() {
     const s = readState();
-    if (!s.ready || s.age !== "preschool") {
+    if (!s.playReady) {
       const i = this.data.invite;
       const challenge = i
         ? `&challenge=${catalog.version}.${i.game}.${i.level}.${i.seed}`
         : "";
-      wx.reLaunch({ url: "/pages/family-home/family-home?gate=1&destination=kids" + challenge });
+      wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=kids" + challenge });
       return;
     }
     this.setData({ stickers: s.stickers });
