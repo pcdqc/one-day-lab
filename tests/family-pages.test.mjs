@@ -6,6 +6,12 @@ import { build } from "esbuild";
 import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const version = JSON.parse(readFileSync(new URL("../miniprogram/src/lib/family-publication.json", import.meta.url))).catalog.version;
+function completeCoop(team, event) {
+  if (team.data.task.id === "c1") {
+    for (const p of team.data.plates) team.moveSnack(event({ index: p.id, action: "give" }));
+    team.checkSnack();
+  } else team.choose(event({ index: team.data.task.answer }));
+}
 function harness(extraUnits = []) {
   const storage = new Map(),
     navigation = [];
@@ -220,7 +226,7 @@ test("family pages complete caregiver, child and cooperative paths offline witho
     for (let i = 0; i < 2; i++) {
       assert.equal(team.data.view, "handoff");
       team.start();
-      team.choose(event({ index: team.data.task.answer }));
+      completeCoop(team, event);
       team.next();
     }
     assert.equal(team.data.view, "done");
@@ -625,8 +631,7 @@ test("合作活动可直接选择，错误后换活动清空状态，双步骤�
       team.start();
       team.choose(event({index:-1})); team.choose(event({index:999}));
       assert.equal(team.data.correct,false);
-      if(team.data.task.id==="c1") assert.deepEqual(Array.from(team.data.options,o=>o.picture),["🍎🍎","🍎🍎🍎","🍎🍎🍎🍎"]);
-      team.choose(event({index:team.data.task.answer}));
+      completeCoop(team,event);
       assert.equal(team.data.correct,true);
       team.next(); team.next();
     }
@@ -634,7 +639,7 @@ test("合作活动可直接选择，错误后换活动清空状态，双步骤�
     assert.equal(storage.get("family-play:v1").budget.active,null);
   }
   assert.equal(storage.get("family-play:v1").stickers.filter(s=>s==="team").length,1);
-  team.select(event({id:"snack"})); team.start(); team.choose(event({index:0}));
+  team.select(event({id:"snack"})); team.start(); team.checkSnack();
   assert.equal(team.data.correct,false); assert.ok(team.data.feedback);
   team.menu(); assert.equal(storage.get("family-play:v1").budget.active,null);
   team.select(event({id:"motion"}));
@@ -643,16 +648,16 @@ test("合作活动可直接选择，错误后换活动清空状态，双步骤�
 });
 
 test("合作交接与反馈计时，换活动及边界点击不能绕过休息，后台暂停", async () => {
-  for(const action of ["start","choose","next","select","menu"]) {
+  for(const action of ["start","choose","next","select","menu","moveSnack","checkSnack","hintSnack","resetSnack"]) {
     const {page,event,storage,timers,render,viewport}=harness();
     const home=await page("home"); home.onLoad(); home.kids(); home.confirmPlay();
     const team=await page("team"); team.onShow(); team.select(event({id:"snack"}));
     assert.notEqual(storage.get("family-play:v1").budget.active,null);
-    if(action!=="start") { team.start(); team.choose(event({index:1})); }
+    if(action!=="start") { team.start(); completeCoop(team,event); }
     assert.notEqual(storage.get("family-play:v1").budget.active,null,"正确反馈仍计时");
     const s=storage.get("family-play:v1"); s.limit=5; s.budget={used:299999,active:Date.now()-2000,restUntil:0}; storage.set("family-play:v1",s);
     viewport.top=300;
-    team[action](event({id:"find",index:1})); render();
+    team[action](event({id:"find",index:1,action:"give"})); render();
     assert.equal(team.data.rest,true,action); assert.equal(viewport.top,0);
     team.select(event({id:"motion"})); team.start(); team.next();
     assert.equal(team.data.rest,true); assert.equal(storage.get("family-play:v1").stickers.length,0);
@@ -666,4 +671,40 @@ test("合作交接与反馈计时，换活动及边界点击不能绕过休息�
     team.home(); assert.equal(storage.get("family-play:v1").budget.active,null);
     team.onUnload(); assert.equal(timers.size,0);
   }
+});
+
+test("合作分点心保留数量、允许取回重试，提示不代答且不能绕过交接", async () => {
+  const {page,event,storage,render,viewport}=harness();
+  const home=await page("home"); home.onLoad(); home.kids(); home.confirmPlay();
+  const team=await page("team"); team.onShow(); team.select(event({id:"snack"}));
+  const counts=()=>Array.from(team.data.plates,p=>p.count);
+  const conserved=()=>assert.equal(team.data.remaining+counts().reduce((a,b)=>a+b,0),3);
+  const move=(index,action="give")=>{team.moveSnack(event({index,action})); conserved();};
+  move(0); team.checkSnack(); team.hintSnack(); team.resetSnack();
+  assert.deepEqual(counts(),[0,0,0]); assert.equal(team.data.snackHint,false);
+  team.start(); render(); viewport.top=90;
+  team.choose(event({index:1})); team.next();
+  assert.equal(team.data.correct,false,"旧数量答案不能跳过分配操作");
+  for(const index of [-1,3,0.5,"",null,undefined,"0x0"]) move(index);
+  move(0,"invalid"); move(0,"take"); assert.deepEqual(counts(),[0,0,0]);
+  team.checkSnack(); assert.match(team.data.feedback,/还有苹果/);
+  move("0"); move(0); move(1); assert.deepEqual(counts(),[2,1,0]);
+  move(2); assert.match(team.data.feedback,/篮子空/); assert.deepEqual(counts(),[2,1,0]);
+  team.checkSnack(); assert.equal(team.data.correct,false); assert.match(team.data.feedback,/空盘子/);
+  team.hintSnack(); assert.equal(team.data.snackHint,true); assert.deepEqual(counts(),[2,1,0]);
+  team.hintSnack(); assert.equal(team.data.snackHint,false);
+  move(0,"take"); assert.equal(team.data.remaining,1); assert.equal(team.data.feedback,"");
+  move(2); team.checkSnack(); assert.equal(team.data.correct,true); assert.deepEqual(counts(),[1,1,1]);
+  move(0,"take"); assert.deepEqual(counts(),[1,1,1],"成功后交接前不改答案");
+  assert.equal(storage.get("family-play:v1").stickers.length,0,"一步不代表合作已完成");
+  render(); assert.equal(viewport.top,90,"操作和反馈不抢滚动位置");
+  team.resetSnack(); assert.equal(team.data.correct,false); assert.deepEqual(counts(),[0,0,0]); conserved();
+  move(2); team.onHide(); team.onShow(); assert.deepEqual(counts(),[0,0,1],"前后台保留分配");
+  team.menu(); team.select(event({id:"snack"})); assert.deepEqual(counts(),[0,0,0]);
+  team.start(); completeCoop(team,event); team.next(); assert.equal(team.data.task.id,"c2");
+  assert.deepEqual(counts(),[]); team.resetSnack(); assert.equal(team.data.view,"handoff");
+  team.start(); team.choose(event({index:0})); team.next(); assert.equal(team.data.view,"done");
+  assert.deepEqual(Array.from(storage.get("family-play:v1").stickers),["team"]);
+  team.select(event({id:"motion"})); team.start(); team.moveSnack(event({index:0,action:"give"})); team.checkSnack();
+  assert.equal(team.data.correct,false); assert.equal(team.data.task.id,"c3"); team.onUnload();
 });

@@ -1,5 +1,5 @@
-<view class="family team">
-  <view class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
+<view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}}">
+  <view wx:if="{{view!=='play' || task.id!=='c1' || rest}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
   <block wx:if="{{rest}}">
     <view class="celebration">🌿</view><view class="headline">一起休息一下</view>
     <view class="body">放下手机，到生活里继续合作。约十分钟后再来。</view>
@@ -28,12 +28,32 @@
       <button class="primary" bindtap="start">准备好了 →</button>
     </block>
     <block wx:else>
+      <block wx:if="{{task.id==='c1'}}">
+        <view class="headline compact">{{task.title}}</view>
+        <view class="snack-instruction">点盘子放 🍎，每位朋友一份</view>
+        <view class="snack-basket" aria-label="篮子剩余{{remaining}}份">🧺 {{basket || '空了'}} <text>剩 {{remaining}} 份</text></view>
+        <view class="snack-plates">
+          <view wx:for="{{plates}}" wx:key="id" class="snack-place">
+            <button class="snack-plate {{correct?'served':''}}" disabled="{{correct}}" data-index="{{item.id}}" data-action="give" bindtap="moveSnack" aria-label="给第{{item.id+1}}位朋友放一份，盘中已有{{item.count}}份">
+              <view class="snack-face">{{item.face}}</view><view class="snack-food">{{item.apples || '＋'}}</view>
+            </button>
+            <button class="snack-take" disabled="{{!item.count || correct}}" data-index="{{item.id}}" data-action="take" bindtap="moveSnack" aria-label="从第{{item.id+1}}位朋友盘中取回一份">− 取回</button>
+          </view>
+        </view>
+        <view class="snack-tools"><button wx:if="{{!correct}}" bindtap="hintSnack">{{snackHint?'收起提示':'💡 看提示'}}</button><button bindtap="resetSnack">↻ 重新分</button></view>
+        <view wx:if="{{snackHint && !correct}}" class="snack-hint"><text wx:for="{{plates}}" wx:key="id">{{item.face}} → 🍎 </text></view>
+        <view wx:if="{{feedback}}" class="snack-feedback">{{feedback}}</view>
+        <button wx:if="{{!correct}}" class="primary snack-next" bindtap="checkSnack">分好了 ✓</button>
+        <button wx:else class="primary snack-next" bindtap="next">轮到大人跟着学 →</button>
+      </block>
+      <block wx:else>
       <view class="headline compact">{{task.title}}</view><view class="co-visual">{{task.visual}}</view>
       <view class="body">{{task.question}}</view>
       <view wx:if="{{task.offline}}" class="footnote">先放下手机一起做，再由你们确认。无需拍照或录音。</view>
-      <button wx:for="{{options}}" wx:key="index" class="answer team-answer" data-index="{{item.index}}" bindtap="choose" aria-label="{{item.label}}">{{item.picture || item.label}}</button>
+      <button wx:for="{{options}}" wx:key="index" class="answer team-answer" data-index="{{item.index}}" bindtap="choose" aria-label="{{item.label}}">{{item.label}}</button>
       <view wx:if="{{feedback}}" class="feedback">{{feedback}}</view>
       <button wx:if="{{correct}}" class="primary" bindtap="next">{{index===1?'完成这次合作':mission.id==='find'?'分享小发现':'交给下一位'}} →</button>
+      </block>
     </block>
   </block>
 </view>
