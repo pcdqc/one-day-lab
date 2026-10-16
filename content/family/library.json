@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 15,
-  "contentVersion": 10,
+  "revision": 16,
+  "contentVersion": 11,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -1613,7 +1613,7 @@
       "status": "candidate",
       "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文；未读研究章节。美国K–8学校科学学习综合不能直接外推到学前家庭手机活动；与其后实践书存在来源依赖，需按原研究去重。 2026-10-16进一步阅读官方在线第5章pp.129–138、148–151、159及前置版权说明；未读全章/全书，独立来源记录science-reasoning-2007只使用对应段落，不使书目本身取得主张资格。",
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文；首次元数据核对时尚未读研究章节，后续阅读范围见本条末尾。美国K–8学校科学学习综合不能直接外推到学前家庭手机活动；与其后实践书存在来源依赖，需按原研究去重。 2026-10-16进一步阅读官方在线第5章pp.129–138、148–151、159及前置版权说明；未读全章/全书，独立来源记录science-reasoning-2007只使用对应段落，不使书目本身取得主张资格。",
       "editionYear": "2007"
     },
     {
@@ -4662,11 +4662,11 @@
     },
     {
       "id": "scene-science-question",
-      "version": 1,
+      "version": 2,
       "title": "“更棒”要怎么看",
       "age": "primary",
       "topic": "科学探究",
-      "trigger": "想比较两种纸做的小桥，但“哪种更棒”没有说明比较什么。",
+      "trigger": "孩子想比较两种纸桥哪个更能承重，还没约定怎样观察和记录。",
       "roles": [
         "caregiver",
         "child"
@@ -6951,12 +6951,12 @@
     {
       "id": "q-science-question",
       "runtimeId": "q-science-question",
-      "version": 1,
+      "version": 2,
       "title": "“更棒”要怎么看",
       "age": "primary",
       "knowledgeId": "k48",
       "scenarioId": "scene-science-question",
-      "prompt": "8岁孩子想比两种纸桥“哪个更棒”。在相同搭法下，先约定看什么更便于比较？",
+      "prompt": "8岁孩子想比两种纸桥哪个更能承重。在相同搭法下，先约定看什么更便于比较？",
       "options": [
         {
           "id": "a",
