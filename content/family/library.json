@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 26,
+  "revision": 27,
   "contentVersion": 20,
   "status": "draft",
   "editor": "Codex",
@@ -146,11 +146,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/Helping-Your-Child-Overcome-Reading-Challenges/Diane-Tracey/9781462543809",
       "topic": "阅读",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "核对具体作品页元数据，未读全书。出版社列平装发售2021-12-09（不混用节选的2022版权年）；本批未读取完整样章或验证干预主张。",
+      "notes": "研究线读出版社官方第5章样章全部文字（印刷pp.57–69及未标页码的章末总结，PDF1–14页），主线复读pp.57–62、65–69及总结/版权页；https://www.guilford.com/excerpts/tracey2_ch5.pdf?t=1 。未读全书或底层原始研究，未视觉核验图示。内容混合作者建议、理论简化、见证与资源推荐，不能直接用作中文识字、视觉治疗或筛查依据；不新增知识。保留原平装版2021发售信息；样章版权2022不等于更改版次年份。未复制清单、训练材料或全文，公开节选不授予改编许可。AI阅读记录，非真人签收。",
       "publisher": "Guilford Press",
       "editionYear": 2021,
       "isbn": "9781462543809"
@@ -1594,11 +1594,11 @@
       ],
       "metadataUrl": "https://ilabs.uw.edu/scientist-crib-excerpt/",
       "topic": "婴幼儿学习与探索",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。华盛顿大学I-LABS作者所属机构书目页列HarperCollins New York 2000及三位作者；年份只对应该页记录。页面链接序言和第一章，本次未逐章阅读，仍仅元数据。研究综合不等于婴儿训练处方，不以早期表现预测一生。",
+      "notes": "研究线与主线均读作者所属UW I-LABS公开序言及第一章网页的全部可见节选：https://ilabs.uw.edu/scientist-crib-preface/ 和 https://ilabs.uw.edu/scientist-crib-chapter-one/ 。无印刷页码，第一章页截至No wonder they both smile；不声称完整纸本第一章或全书已读。保留机构书页2000年及三作者记录，未新增印次/ISBN推断。导论为研究综合的作者立场，不含可核验单项试验的完整方法与引文；未追读底层研究，不将科学家比喻变成训练处方。未取得开放改编许可，不复制叙述或长段翻译；不新增知识。AI阅读记录，非真人签收。",
       "editionYear": "2000"
     },
     {
