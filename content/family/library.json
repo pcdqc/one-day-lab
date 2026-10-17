@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 38,
-  "contentVersion": 29,
+  "revision": 40,
+  "contentVersion": 30,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -2437,6 +2437,18 @@
       "checkedAt": "2026-10-17",
       "access": "实际读p.1题录/摘要/许可、pp.2–5相关段落、p.6前半、pp.9–11结果/限制/讨论相关部分；非全文和原始数据审核。 主线实际读物理pp.3–5的方法与对象、p.9结果相关段、pp.10–11限制，确认无随机对照及校外迁移未验证；未审原始数据。",
       "dependsOn": []
+    },
+    {
+      "id": "reread-horst-2011",
+      "title": "重复故事与新名词识别实验（2011）",
+      "publisher": "Horst、Parsons与Bryan；Frontiers in Psychology",
+      "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2011.00017/full",
+      "evidence": "16名单语英国英语儿童的随机分组小实验；测新名词与物体对应。",
+      "locator": "Materials and Methods—Participants、Reading phase；Results—Immediate recall、Retention；Discussion。",
+      "boundary": "仅支持重复故事情境下特定词物指认与周内保持；未测换关注点、停顿话术、中文家庭或长期阅读效果。与指南/综述研究重叠未完全核清，不按独立复现相加。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线实读方法、结果、讨论与版权；主线2026-10-17另读Participants、测试材料/阅读程序、即时及延迟结果、讨论的替代解释与版权。未逐图核查、重算统计或读取原始数据；不复制故事/测试材料。",
+      "dependsOn": []
     }
   ],
   "knowledge": [
@@ -3329,14 +3341,14 @@
     },
     {
       "id": "k33",
-      "version": 1,
+      "version": 2,
       "title": "再读一本，换个小发现",
       "age": "preschool",
       "topic": "亲子共读",
       "claim": "同一本书可以重复读，并在不同次共读中关注不同内容。",
       "action": "这次听故事，下次看看一个词或一处画面，让孩子也来讲。",
       "boundary": "资料主要来自3–5岁；按孩子理解能力调整，可指图、口述或暂停，不把回答当能力测评。无需规定必须读几遍，也不要求每一页都回答问题。",
-      "evidence": "2022实践指南建议；2015共读综述提供效果边界，非独立重复验证",
+      "evidence": "2022实践指南建议；2015共读综述提供效果边界；2011年小样本英语新词实验仅补充重复情境下的词物记忆证据，非本条全部做法或中文家庭效果验证。",
       "supports": [
         {
           "sourceId": "preschool-literacy-2022",
@@ -3351,12 +3363,19 @@
           "summary": "理解与语言发展的结果不一致，字母相关技能和一般阅读成绩未显示可辨识效果。",
           "boundary": "这是共读干预范围的限制，不单独检验本条做法；与2022指南可能共享研究，不能按两个独立实验计数。",
           "relationship": "limits"
+        },
+        {
+          "locator": "Materials and Methods；Results—Immediate Recall、Retention；Discussion",
+          "relationship": "supports",
+          "summary": "小样本单语英语儿童实验中，控制目标词接触次数后，同故事重复在特定新名词指认和周内保持任务中优于不同故事。",
+          "boundary": "仅支持允许重复读这一窄范围；不验证不同次关注点、题目话术、中文家庭效果、最佳次数或长期阅读能力。",
+          "sourceId": "reread-horst-2011"
         }
       ],
       "verification": "source-checked",
-      "checkedBy": "Codex（AI资料核对，非真人签收）",
-      "checkedAt": "2026-10-16",
-      "note": "指南与综述已核对指定范围；未把书目候选或未读论文当作依据。原创场景和答案仍待独立真人审核。"
+      "checkedBy": "Codex（AI原文范围核对；非真人签收）",
+      "checkedAt": "2026-10-17",
+      "note": "指南与综述已核对指定范围；未把书目候选或未读论文当作依据。原创场景和答案仍待独立真人审核。新增论文只支持重复情境这一窄范围；不同次关注点、让孩子讲和控制停顿仍由指南与编辑转化支持。未核清与指南、综述的研究重叠，不按独立复现计数。"
     },
     {
       "id": "k34",
