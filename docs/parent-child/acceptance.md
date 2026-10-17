@@ -33,7 +33,7 @@
 
 ## 精确内容审核包
 
-`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev40/v30包包含100部候选书目（29部节选、0全文）、66来源、84知识主张、140场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
+`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev40/v30包包含100部候选书目（29部节选、0全文）、67来源、84知识主张、140场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
 
 与编辑者不同的具名真人须核对完整包及实际界面：来源是否支持具体主张，研究依赖是否重复计算，原创表达/素材权利，年龄与文化外推，以及风险和可退出边界。签收须明确内容版本和完整摘要；在真实声明到位前，不生成签名文件或填“通过”。内容、规则、页面或构建依赖改变摘要后，旧签收不得沿用。AI评审和绿色测试均不等于真人签收。
 
