@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 48,
-  "contentVersion": 36,
+  "revision": 49,
+  "contentVersion": 37,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -354,11 +354,11 @@
       "editionYear": 2015,
       "isbn": "9780399168833",
       "topic": "青少年发展",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2015平装版；青春期主题候选，不用于诊断或贴标签。"
+      "notes": "候选作品；Daniel J. Siegel，Tarcher 2015-08-04平装，ISBN9780399168833。实读官方Read Sample全部可提取网页节选：https://www.penguinrandomhouse.com/books/310868/brainstorm-by-daniel-j-siegel/ ，公开HTML的excerpt_text_list同ISBN值；从The Benefits and Challenges of Adolescence标题至脑部变化的风险与机会末段，随后为2015版权行。无可核验章号及印刷页码，非完整章/全书，未读底层研究。作者讨论约12—24岁及四种青春期特点，是作者范围与研究转述，不是分龄常模或本轮核验的原创试验；不能由此证明训练效果、神经改变或因果关系，也不能用于诊断或许可危险行为。同作者作品不构成独立复现。保持status=candidate、claimEligible=false；版权行保留权利、转载须书面许可，未取得产品改编权，未复制/翻译练习或台词，需人工审核。 实读者/访问归属为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线核对材料/字段，未另取正文。"
     },
     {
       "id": "candidate-020",
@@ -453,11 +453,11 @@
       "editionYear": 2016,
       "isbn": "9781250093639",
       "topic": "青少年自主与成年过渡",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2016平装版；作者经验与研究引用需分开，不泛化为所有家庭应撤去支持。"
+      "notes": "候选作品；How to Raise an Adult，Julie Lythcott-Haims。沿用基线Holt Paperbacks 2016、ISBN9781250093639，本轮未重新完整核验版本字段。官方https://us.macmillan.com/books/9781250093639/howtoraiseanadult/ 首次返回标题/页面摘要，继续读取时明确403 Forbidden；立即停止，没有更换路径、工具或镜像绕过。本轮未实读正文、章号或页码，不能把页面包装信息算节选。作者教育立场不等于独立效果证据，不能生成撤回必要照护的普遍建议或中国教育政策结论。保持metadata-only、status=candidate、claimEligible=false；未获正文及再利用许可，需人工审核。 实读者/访问归属为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线核对材料/字段，未另取正文。"
     },
     {
       "id": "candidate-026",
@@ -773,13 +773,14 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/all-grown-up-and-no-place-to-go/9780201483857/",
       "topic": "青春期与发展期待",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。与The Hurried Child不同作品；只核对官方书目及简介，不把青春期理论当每名青少年的固定阶段。",
+      "notes": "候选作品；All Grown Up and No Place to Go，David Elkind。官方美国Hachette页https://www.hachettebookgroup.com/titles/david-elkind/all-grown-up-and-no-place-to-go/9780201483857/ 核对1998-01-07修订平装、ISBN9780201483857、304页；当前publisher字段为Balance，不推断原始版权页厂牌。英国官网同ISBN页https://www.hachette.co.uk/titles/david-elkind/all-grown-up-and-no-place-to-go/9780201483857/ 日期一致；Read Excerpt点击返回同页，普通公开HTML确认链接为#module-whats-inside，没有取得可核验正文。实际仅读书目和宣传简介，无章号/印刷页，未读全书或底层研究；不把简介中的青春期理论或社会趋势解释当因果证据，也不推断适用于当代中国所有家庭。停止低收益检索；保持metadata-only、status=candidate、claimEligible=false。未取得正文再利用许可，需人工审核。 实读者/访问归属为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线核对材料/字段，未另取正文。",
       "publisher": "Balance",
-      "isbn": "9780201483857"
+      "isbn": "9780201483857",
+      "editionYear": 1998
     },
     {
       "id": "candidate-045",
@@ -929,11 +930,11 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/561788/under-pressure-by-lisa-damour-phd/",
       "topic": "女孩压力与支持",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接2020平装版；作者关注女孩的经验，不据书名或简介外推所有性别和文化背景。",
+      "notes": "候选作品；Under Pressure，Lisa Damour，Ballantine Books 2020-02-11平装，ISBN9780399180071。实读官方Read Sample全部可提取网页节选：https://www.penguinrandomhouse.com/books/561788/under-pressure-by-lisa-damour-phd/ ，公开HTML的excerpt_text_list同ISBN值；第1章Coming to Terms with Stress and Anxiety，含健康/过量压力及三类压力讨论，止于17岁Courtney反问如何接受父母争吵的对话，随后为2019版权行。样章在案例中途截断，未读作者后续回应、完整章、全书或底层研究；无印刷页码。研究转述与临床/学校经验不是本轮核验的原创试验，同作者其他书不算独立复现。美国女孩案例不形成跨性别、中国情境常模；不能据此要求孩子容忍危险/暴力或成人冲突，不采社交媒体延长病毒病程等医学因果论断，不将压力正常化替代诊疗或给家庭开固定挑战处方。保持status=candidate、claimEligible=false；版权行保留权利、转载须书面许可，未获产品改编权，未复制/翻译案例或台词，需人工审核。 实读者/访问归属为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线核对材料/字段，未另取正文。",
       "publisher": "Ballantine Books",
       "editionYear": 2020,
       "isbn": "9780399180071"
@@ -2530,6 +2531,30 @@
       "boundary": "原文较安静环境建议位于按个别需要调整、包含特殊需要的语境，且以孩子玩时显得不适、已尝试其他办法为条件。本题未设这些条件；安全陪同换位置是按一般游戏环境检查原则的编辑转化，不是原文对此情境的直接建议，也不声称适用于所有婴幼儿。 两来源同属ZERO TO THREE，不作为独立实验互证。",
       "checkedAt": "2026-10-17",
       "access": "研究会话及主线实际读取Look at your play space及Adapt play activities to meet your child’s needs中的Think about the environment段；后者包含特殊需要语境，未读链接原始研究。",
+      "dependsOn": []
+    },
+    {
+      "id": "interleave-rohrer-2007",
+      "title": "The shuffling of mathematics problems improves learning",
+      "publisher": "Doug Rohrer、Kelli Taylor；Instructional Science 35（2007）481–498",
+      "url": "https://scispace.com/pdf/the-shuffling-of-mathematics-problems-improves-learning-25hfx6b6ra.pdf",
+      "evidence": "原始实验论文正文公开副本；本候选主要采用实验2及作者限制。",
+      "locator": "印刷p.485问题—方法配对；pp.490–493实验2；p.494 Caveats；p.495 Practical implications。DOI:10.1007/s11251-007-9015-8。",
+      "boundary": "美国本科生、小样本且有失访；特定体积程序题、一周后测，不证明概念或远迁移、课堂/家庭效果。组间教程位置及同类题间隔也不同，不能把结果全归于辨别方法。",
+      "checkedAt": "2026-10-17",
+      "access": "实读p.481题录、p.485相关论述、pp.490–495方法/结果/讨论/限制；未审原始数据、底层引文或复用题图。副本DOI与USF机构记录一致。 实读者为研究线；主线实际抽核实验2印刷pp.490–494正文及p.495实践含遗漏课程处理，未专门重读p.485、视觉图表、原始数据或底层引文。",
+      "dependsOn": []
+    },
+    {
+      "id": "interleave-asu-guide",
+      "title": "Interleaving：何时混合练习",
+      "publisher": "Arizona State University / University College",
+      "url": "https://universitycollege.asu.edu/breakthrough-bites-videos/interleaving",
+      "evidence": "大学学习支持网页的实践建议，非独立实验。",
+      "locator": "How do I use Interleaving? 与 When do I use Interleaving?。",
+      "boundary": "只采用先有基本理解、再混合相关内容的建议。不采用疲劳、批判思维或参与度的广泛效果断言，也不采用30分钟/10分钟作为标准。",
+      "checkedAt": "2026-10-17",
+      "access": "实读网页行58–71；未看嵌入视频、未打开spaced retrieval外链。页面无逐条原研究引用，不推定独立验证。 研究线读58–71，主线实际读取How do I use/When do I use两节；未看视频或外链。",
       "dependsOn": []
     }
   ],
@@ -5110,6 +5135,37 @@
       ],
       "note": "原创模拟、非真实家庭记录。一个环境判断知识的两个条件分支，不拆分凑数。研究线读两指南；主线实际读游戏环境段，屏幕建议页超时后普通访问403停止，核对研究记录但未另得正文。原始实验受阻未采用，指南同机构不算独立效果互证。保持draft，非具名真人签收。",
       "checkedBy": "Codex（研究线原文核对、主线范围复核，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k88",
+      "version": 1,
+      "title": "混排已学题，也练选择方法",
+      "age": "adult",
+      "topic": "日常学习",
+      "claim": "复习几类已学的相关数学题时，可以混排题型，让练习包含判断该用哪种方法的机会。",
+      "action": "把已学题型交错安排，按每题条件选方法；题单夹有未学内容时先移出，学过后再考虑加入。",
+      "boundary": "限18岁以上大学生自愿安排日常数学复习，家人仅在本人邀请下协助。只混排已学且有基本理解的相关题型；未学内容先留待学习，不用混排替代讲解。不是频繁切换无关任务或规定题量、计时；可求助或暂停。不据练习流畅、单次对错判断能力，不保证提分、长期迁移或适用于所有学科。",
+      "evidence": "大学学习指导与小样本本科生实验提供参考；具体家庭整理与未学题分流为编辑转化，不是本题效果验证。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "interleave-rohrer-2007",
+          "relationship": "supports",
+          "locator": "印刷p.485；实验2 pp.490–493；p.494 Caveats；p.495遗漏课程时排除相应练习。",
+          "summary": "实验比较按题型成组与混排；作者提出混排需要把题目和方法相配，并建议不布置未教内容对应的题。",
+          "boundary": "选方法是作者解释，未单独隔离机制；本文不验证家庭话术、题量或任意学科。18+不是论文报告的精确年龄界限。"
+        },
+        {
+          "sourceId": "interleave-asu-guide",
+          "relationship": "supports",
+          "locator": "How do I use Interleaving? 与 When do I use Interleaving?。",
+          "summary": "建议在基本理解后混合相关概念或技能；初学阶段谨慎使用。",
+          "boundary": "机构建议，不是对本题两条件分支的实验；本人邀请家人协助及未学题另留是保守编辑设计。"
+        }
+      ],
+      "note": "新增判断是练习题型顺序及纳入范围；不是把k18间隔复习或k28反馈补学改写成大学年龄。第二题为未学内容，不是已学概念反复出错。主线分配正式ID。 研究线实读所列全文范围，主线抽核实验2方法/结果及Caveats和Practical implications、ASU两节实践范围，未专门复读p.485或视觉图表；无原始数据/底层引文核验。家庭场景原创，非真实记录；仍draft，无真人签收。",
+      "checkedBy": "Codex（AI原文范围复核，非真人签收）",
       "checkedAt": "2026-10-17"
     }
   ],
@@ -7986,6 +8042,46 @@
       ],
       "readiness": "edited",
       "note": "原创模拟题。判断条件：其他人仍在使用电视，成人可陪到安全替代空间；不是命令其他家人停用，也不让孩子独自离开。"
+    },
+    {
+      "id": "scene-adult-mix-known",
+      "version": 1,
+      "title": "已学几类题，怎样练选择方法",
+      "age": "adult",
+      "topic": "日常学习",
+      "trigger": "20岁大学生已会做三类相关数学题，想练习自己选方法，请家人帮忙整理练习。题单按题型分组，怎样调整？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "已学相关题仍按类连续；改变顺序以留出方法选择机会。",
+      "goal": "把已学题型交错安排，按每题条件选方法；题单夹有未学内容时先移出，学过后再考虑加入。",
+      "constraints": "限18岁以上大学生自愿安排日常数学复习，家人仅在本人邀请下协助。只混排已学且有基本理解的相关题型；未学内容先留待学习，不用混排替代讲解。不是频繁切换无关任务或规定题量、计时；可求助或暂停。不据练习流畅、单次对错判断能力，不保证提分、长期迁移或适用于所有学科。 本题已学且会做为给定条件，不用一次练习证明掌握；家人不代选每题方法或擅自增加作业。",
+      "knowledgeIds": [
+        "k88"
+      ],
+      "readiness": "edited",
+      "note": "child在schema中表示成年子女角色，不表示未成年人；原创20岁大学生模拟；三类是场景条件，不是最佳混排数量。第一分支改变已学题的顺序。"
+    },
+    {
+      "id": "scene-adult-mix-unlearned",
+      "version": 1,
+      "title": "混合题单里夹着未学内容",
+      "age": "adult",
+      "topic": "日常学习",
+      "trigger": "19岁大学生正混做两类已学数学题，题单还夹着一类未学内容。他请家人帮忙整理，先怎么处理？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "已混排题单夹有未学内容；保留已学范围，分流未学题。",
+      "goal": "把已学题型交错安排，按每题条件选方法；题单夹有未学内容时先移出，学过后再考虑加入。",
+      "constraints": "限18岁以上大学生自愿安排日常数学复习，家人仅在本人邀请下协助。只混排已学且有基本理解的相关题型；未学内容先留待学习，不用混排替代讲解。不是频繁切换无关任务或规定题量、计时；可求助或暂停。不据练习流畅、单次对错判断能力，不保证提分、长期迁移或适用于所有学科。 未学是尚未学习该内容，不是一次答错或忘记；仅整理自选复习题，不擅自删改教师布置的任务。",
+      "knowledgeIds": [
+        "k88"
+      ],
+      "readiness": "edited",
+      "note": "child在schema中表示成年子女角色，不表示未成年人；原创19岁大学生模拟；第二分支调整纳入范围，不以撤掉所有挑战或泛泛补学替代具体分流。"
     }
   ],
   "questions": [
@@ -12514,6 +12610,68 @@
       "boundary": "供成人线下陪伴约1–2岁孩子时参考，题设14和20个月是原创情境，不是能力门槛。只谈当下游戏环境，不诊断注意力，不承诺专注时长或长期发展收益。转头不等于电视造成问题；不想玩可以停。换位置须适合幼儿且成人持续在旁，不能让孩子独处，也不要求全家任何时候都禁用屏幕。",
       "readiness": "edited",
       "note": "原创模拟题。判断条件：其他人仍在使用电视，成人可陪到安全替代空间；不是命令其他家人停用，也不让孩子独自离开。"
+    },
+    {
+      "id": "q-adult-mix-known",
+      "runtimeId": "adult-mix-known",
+      "version": 1,
+      "title": "已学几类题，怎样练选择方法",
+      "age": "adult",
+      "knowledgeId": "k88",
+      "scenarioId": "scene-adult-mix-known",
+      "prompt": "20岁大学生已会做三类相关数学题，想练习自己选方法，请家人帮忙整理练习。题单按题型分组，怎样调整？",
+      "options": [
+        {
+          "id": "a",
+          "text": "把几类已学题交错排，每题先判断用哪种方法",
+          "feedback": "这让题目顺序不再直接提示下一题的方法；目的在于增加选择方法的机会，不保证混排后马上做得更顺。"
+        },
+        {
+          "id": "b",
+          "text": "保留分组，只增加每组同类题的数量",
+          "feedback": "增加同类题可以练熟操作，但本轮想练的是在不同方法间作选择，分组顺序仍给出了线索。"
+        },
+        {
+          "id": "c",
+          "text": "保留分组，把同一题型安排到不同天",
+          "feedback": "跨天复习可以另作安排；它改变时间分布，但没有解决这份题单连续提示同一方法的条件。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "限18岁以上大学生自愿安排日常数学复习，家人仅在本人邀请下协助。只混排已学且有基本理解的相关题型；未学内容先留待学习，不用混排替代讲解。不是频繁切换无关任务或规定题量、计时；可求助或暂停。不据练习流畅、单次对错判断能力，不保证提分、长期迁移或适用于所有学科。 本题已学且会做为给定条件，不用一次练习证明掌握；家人不代选每题方法或擅自增加作业。",
+      "readiness": "edited",
+      "note": "原创20岁大学生模拟；三类是场景条件，不是最佳混排数量。第一分支改变已学题的顺序。"
+    },
+    {
+      "id": "q-adult-mix-unlearned",
+      "runtimeId": "adult-mix-unlearned",
+      "version": 1,
+      "title": "混合题单里夹着未学内容",
+      "age": "adult",
+      "knowledgeId": "k88",
+      "scenarioId": "scene-adult-mix-unlearned",
+      "prompt": "19岁大学生正混做两类已学数学题，题单还夹着一类未学内容。他请家人帮忙整理，先怎么处理？",
+      "options": [
+        {
+          "id": "a",
+          "text": "保留所有题，让未学内容也靠反复尝试完成",
+          "feedback": "混排不能代替尚未接受的教学；把未学题硬塞进复习，不会自动提供所需概念和方法。"
+        },
+        {
+          "id": "b",
+          "text": "暂移出未学题，保留已学题混排；学过后再考虑加入",
+          "feedback": "按学习范围调整题单，保留本轮复习目标。未学不等于能力不足，也无需因此取消所有混合练习。"
+        },
+        {
+          "id": "c",
+          "text": "把全部题恢复成一类一组，数量和内容都不变",
+          "feedback": "仅改回分组仍保留未学内容，没有解决题设中的范围问题；已学题的混排也不必一起取消。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "限18岁以上大学生自愿安排日常数学复习，家人仅在本人邀请下协助。只混排已学且有基本理解的相关题型；未学内容先留待学习，不用混排替代讲解。不是频繁切换无关任务或规定题量、计时；可求助或暂停。不据练习流畅、单次对错判断能力，不保证提分、长期迁移或适用于所有学科。 未学是尚未学习该内容，不是一次答错或忘记；仅整理自选复习题，不擅自删改教师布置的任务。",
+      "readiness": "edited",
+      "note": "原创19岁大学生模拟；第二分支调整纳入范围，不以撤掉所有挑战或泛泛补学替代具体分流。"
     }
   ],
   "stories": [
