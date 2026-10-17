@@ -202,3 +202,5 @@ packages/family/src/story.mjs提供纯startStory/resolveStoryRound/availableCard
 ## 2026-10-17 v33共同养育条件场景
 
 基线b3aca65，统一importLibrary原子导入rev44/v33，新增k86、两场景/题及一来源记录，三书更新读取/版次记录。旧85知识、142场景/题、70来源、全部剧情/合作及另外97本书逐对象保持。新知识用本次实际原文范围核对，86条AI source-checked、真人0；没有替已有知识修改核对状态。沿用年龄工具箱、搜索、练习、内部依据和CMS五类表单，无新增权限、UI控件或后端。
+
+v33初评后按实际投影修正：共同边界写入两题boundary并同步场景constraints，原子导入rev45/v34；题/场景版本增量，知识/答案/来源不变。不改全库projectLibrary合同，验收标题与q.title一致。

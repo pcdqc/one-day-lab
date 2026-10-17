@@ -684,3 +684,7 @@ PR #50于2026-10-17 14:11:38（新加坡）合入main e4270cb0aaf4483cf92b063709
 基线main b3aca65f22b64e589b17f7d0597cc133ed046a24；PR #51补记已合入，PR CI39009063828成功（33s），精确main CI39009109661成功（27s）。一次原子导入rev44/v33，86知识/144场景/144题/71来源，100书/34节选/0全文。旧内容与97其他书逐对象保持，86条AI核对、真人0。
 
 npm run check96/96通过，类型/内容/构建通过，包953485 bytes；日志artifacts/caregiver-books-check.log。冻结family-review-v33-40f1b576.md及family-packet-v33-rev44.json，摘要40f1b576abf57a9100c9751070eb6bc556ce95395f7f6b2918753568d87f5bbe。精确独立新会话评审待记录。实际UI、有效预览、家庭/两机分享、人签和平台仍待验；保持UI安全停止，模型检查不冒充实际界面。
+
+独立会话01a14883-21eb-7352-8a0d-9e42d072a0ca固定4b6d031初评发现两项P2：关键知识边界未投影到两题；验收预期错用知识标题。来源、两书节选独立复读及54文件/审核全文相同均成立。主线确认projectLibrary按q.boundary和q.title投影，局部补两题边界并同步场景，避免修改全库投影；新原子导入rev45/v34，既有知识核对和其他内容保持。验收改为真实两张卡片标题，v33中间清单标替代。
+
+修复后完整check96/96通过，包954643 bytes，日志caregiver-books-final-check.log；两题投影均含成人阅读及威胁/暴力/持续恐惧/监护争议排除范围。冻结family-review-v34-1019eafb.md及family-packet-v34-rev45.json，摘要1019eafbc1e5ac1b96ec09e61db0f617ff2d5bd0d914609a00a256544ead3e08。精确修复复评待记录；实际界面和真人签收仍待验。
