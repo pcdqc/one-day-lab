@@ -12,6 +12,8 @@ function completeCoop(team, event) {
     team.checkSnack();
   } else if (team.data.task.id === "c4") {
     team.pickMotion(event({id:"clap"})); team.pickMotion(event({id:"wave"})); team.finishMotion();
+  } else if (["c5", "c6"].includes(team.data.task.id)) {
+    team.pickFind(event({id:"square"})); team.showFind(); team.confirmFind(event({outcome:"found"}));
   } else team.choose(event({ index: team.data.task.answer }));
 }
 function harness(extraUnits = []) {

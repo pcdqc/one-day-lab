@@ -14,18 +14,26 @@
     <view class="footnote">随时可以换活动；换活动后从第一步开始。</view>
   </block>
   <block wx:elif="{{view==='done'}}">
-    <view class="celebration">🙌 🌱</view><view class="headline">这次合作完成了！</view>
-    <view class="body">把刚才的玩法带到生活里，也可以再选一个。</view>
+    <view class="celebration">🙌 🌱</view><view class="headline">{{mission.id==='find'?'两轮尝试结束啦！':'这次合作完成了！'}}</view>
+    <view class="body">{{mission.id==='find'?'找到或没找到，都可以一起休息啦。':'把刚才的玩法带到生活里，也可以再选一个。'}}</view>
     <button class="primary" bindtap="menu">再选一个活动 →</button>
     <button class="answer" data-id="{{mission.id}}" bindtap="select">{{mission.title}} · 再玩一次</button>
   </block>
   <block wx:else>
     <view class="activity-bar"><text>{{mission.title}} · {{index+1}} / 2</text><button class="nav-button" bindtap="menu">换个活动</button></view>
     <block wx:if="{{view==='handoff'}}">
+      <block wx:if="{{mission.id==='find'}}">
+        <view class="celebration">{{findSelector==='孩子'?'🧒 → ☕':'☕ → 🧒'}}</view>
+        <view class="headline">{{index?'交换角色，再找一轮':'你来选，我来找'}}</view>
+        <view class="lead">{{findSelector}}选图形，{{findSeeker}}在身边找。</view>
+        <button class="primary" bindtap="start">{{findSelector}}来选 →</button>
+      </block>
+      <block wx:else>
       <view class="celebration">{{task.turn==='一起'?'🤝':task.turn==='孩子'?'🧒':'☕'}}</view>
       <view class="headline">{{task.turn==='一起'?'这一步，一起来':'现在轮到'+task.turn}}</view>
       <view class="lead">{{task.turn==='一起'?'一起看看，准备好就开始。':'把手机交给伙伴，准备好再开始。'}}</view>
       <button class="primary" bindtap="start">准备好了 →</button>
+      </block>
     </block>
     <block wx:else>
       <block wx:if="{{task.id==='c1'}}">
@@ -67,6 +75,37 @@
           <view wx:if="{{motionMoves.length===2}}" class="motion-note">先一起试，再由你们确认；无需拍照或录音。</view>
         </block>
         <block wx:else><view class="celebration">🙌 🚂</view><view class="feedback">{{feedback}}</view><button class="primary motion-primary" bindtap="next">完成这次合作 →</button><button class="secondary" bindtap="resetMotion">换两个动作，再玩一次</button></block>
+      </block>
+      <block wx:elif="{{task.id==='c5' || task.id==='c6'}}">
+        <view class="find-roles">{{findSelector==='孩子'?'🧒':'☕'}} {{findSelector}}选 → {{findSeeker==='孩子'?'🧒':'☕'}} {{findSeeker}}找</view>
+        <block wx:if="{{findPhase==='pick'}}">
+          <view class="headline compact">{{findSelector}}，选一个形状</view>
+          <view class="find-shapes">
+            <button wx:for="{{findShapes}}" wx:key="id" data-id="{{item.id}}" bindtap="pickFind" aria-label="选择{{item.label}}"><view>{{item.icon}}</view><text>{{item.label}}</text></button>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="find-target" aria-label="本轮目标：{{findTarget.label}}"><view>{{findTarget.icon}}</view><text>{{findTarget.label}}</text></view>
+          <block wx:if="{{findPhase==='search'}}">
+            <view class="headline compact">轮到{{findSeeker}}找一找</view>
+            <view class="find-instruction">放下手机，指给{{findSelector}}看。</view>
+            <view class="find-note">只找身边安全的物品，不用搬动或攀爬。</view>
+            <button class="primary find-primary" bindtap="showFind">👆 指给伙伴看了 →</button>
+            <button class="secondary find-primary" data-outcome="skip" bindtap="confirmFind">没找到，这轮先过 →</button>
+          </block>
+          <block wx:elif="{{findPhase==='confirm'}}">
+            <view class="headline compact">请{{findSelector}}一起看看</view>
+            <view class="find-instruction">它像这个形状吗？由你们确认。</view>
+            <button class="primary find-primary" data-outcome="found" bindtap="confirmFind">一起看过，找到了 ✓</button>
+            <button class="secondary find-primary" data-outcome="skip" bindtap="confirmFind">没找到也继续 →</button>
+          </block>
+          <block wx:else>
+            <view class="find-result">{{findFound?'🤝':'🌱'}} {{feedback}}</view>
+            <button class="primary find-primary" bindtap="next">{{index===0?'交换角色，下一轮':'结束这次尝试'}} →</button>
+          </block>
+        </block>
+        <view class="find-tools"><button wx:if="{{findPhase!=='pick'}}" bindtap="changeFind">↻ 换个目标</button><button bindtap="swapFind">⇄ 换人来选</button></view>
+        <view class="find-note">只由家人确认；手机不识别结果，不拍照、不录音。</view>
       </block>
       <block wx:else>
       <view class="headline compact">{{task.title}}</view><view class="co-visual">{{task.visual}}</view>

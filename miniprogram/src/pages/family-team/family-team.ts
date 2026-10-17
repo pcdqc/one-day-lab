@@ -30,56 +30,78 @@ function motionBoard() {
     motionCurrent: null as typeof motionChoices[number] | null,
   };
 }
+const findShapes = [
+  { id: "circle", icon: "○", label: "圆形" },
+  { id: "square", icon: "□", label: "方形" },
+  { id: "triangle", icon: "△", label: "三角形" },
+  { id: "rectangle", icon: "▭", label: "长方形" },
+];
+type FindRole = "孩子" | "大人";
+type FindPhase = "pick" | "search" | "confirm" | "result";
+function findBoard(selector: FindRole = "孩子") {
+  return {
+    findSelector: selector,
+    findSeeker: selector === "孩子" ? "大人" as const : "孩子" as const,
+    findPhase: "pick" as FindPhase,
+    findTarget: null as typeof findShapes[number] | null,
+    findFound: false,
+  };
+}
 Page({
   _timer: null as ReturnType<typeof setInterval> | null,
+  _visible: false,
   data: {
     missions, mission: missions[0], view: "menu", index: 0, rest: false,
     task: taskAt(missions[0], 0), options: optionsFor(taskAt(missions[0], 0)),
     feedback: "", correct: false,
     ...snackBoard(taskAt(missions[0], 0)),
     motionChoices, ...motionBoard(),
+    findShapes, ...findBoard(),
   },
   scene(values: Record<string, unknown>) {
     this.setData(values, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
   onShow() {
+    this._visible = false;
     if (!readState().playReady) {
       wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=team" });
       return;
     }
+    this._visible = true;
     this.clock();
     if (!this._timer) this._timer = setInterval(() => this.clock(), 1000);
   },
   onHide() {
+    this._visible = false;
     childBudget(false);
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
   },
   onUnload() { this.onHide(); },
   clock() {
-    const b = childBudget(["handoff", "play"].includes(this.data.view) && !this.data.rest);
+    const b = childBudget(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest);
     const rest = b.restUntil > Date.now();
     if (rest !== this.data.rest) {
-      this.scene({ rest, view: "menu", correct: false, feedback: "" });
+      this.scene({ rest, view: "menu", ...findBoard(), correct: false, feedback: "" });
     }
   },
   select(e: WechatMiniprogram.TouchEvent) {
     this.clock();
-    if (this.data.rest) return;
+    if (!this._visible || this.data.rest) return;
     const mission = missions.find(item => item.id === e.currentTarget.dataset.id);
     if (!mission) return;
     const task = taskAt(mission, 0);
-    this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), index: 0, view: "handoff", correct: false, feedback: "" });
+    this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(), index: 0, view: "handoff", correct: false, feedback: "" });
     childBudget(true);
   },
   start() {
     this.clock();
-    if (this.data.rest || this.data.view !== "handoff") return;
+    if (!this._visible || this.data.rest || this.data.view !== "handoff") return;
     this.scene({ view: "play" });
   },
   choose(e: WechatMiniprogram.TouchEvent) {
     this.clock();
-    if (this.data.correct || this.data.rest || this.data.view !== "play" || ["c1", "c4"].includes(this.data.task.id)) return;
+    if (this.data.correct || this.data.rest || this.data.view !== "play" || ["c1", "c4", "c5", "c6"].includes(this.data.task.id)) return;
     const index = Number(e.currentTarget.dataset.index);
     if (!Number.isInteger(index) || index < 0 || index >= this.data.task.options.length) return;
     const correct = index === this.data.task.answer;
@@ -151,9 +173,44 @@ Page({
     if (!this.motionActive() || this.data.correct || this.data.motionMoves.length !== 2) return;
     this.setData({ correct: true, feedback: this.data.task.feedback });
   },
+  findActive(phases: FindPhase[]) {
+    this.clock();
+    return this._visible && !this.data.rest && this.data.view === "play"
+      && this.data.mission.id === "find" && ["c5", "c6"].includes(this.data.task.id)
+      && phases.includes(this.data.findPhase);
+  },
+  pickFind(e: WechatMiniprogram.TouchEvent) {
+    if (!this.findActive(["pick"])) return;
+    const findTarget = findShapes.find(shape => shape.id === e.currentTarget.dataset.id);
+    if (!findTarget) return;
+    this.scene({ findTarget, findPhase: "search", correct: false, feedback: "" });
+  },
+  changeFind() {
+    if (!this.findActive(["search", "confirm", "result"])) return;
+    this.scene({ ...findBoard(this.data.findSelector), correct: false, feedback: "" });
+  },
+  swapFind() {
+    if (!this.findActive(["pick", "search", "confirm", "result"])) return;
+    this.scene({ ...findBoard(this.data.findSeeker), correct: false, feedback: "" });
+  },
+  showFind() {
+    if (!this.findActive(["search"]) || !this.data.findTarget) return;
+    this.scene({ findPhase: "confirm" });
+  },
+  confirmFind(e: WechatMiniprogram.TouchEvent) {
+    const found = e.currentTarget.dataset.outcome === "found";
+    if (!found && e.currentTarget.dataset.outcome !== "skip") return;
+    if (!this.findActive(found ? ["confirm"] : ["search", "confirm"]) || !this.data.findTarget) return;
+    // This records the family's report, never a claim of sensing an offline action.
+    this.scene({
+      findPhase: "result", findFound: found, correct: true,
+      feedback: found ? "你们确认找到了一个像的形状。" : "没找到也没关系，这轮先到这里。",
+    });
+  },
   next() {
     this.clock();
-    if (this.data.rest || this.data.view !== "play" || !this.data.correct) return;
+    if (!this._visible || this.data.rest || this.data.view !== "play" || !this.data.correct) return;
+    if (this.data.mission.id === "find" && this.data.findPhase !== "result") return;
     const index = this.data.index + 1;
     if (index >= this.data.mission.tasks.length) {
       addSticker("team");
@@ -162,12 +219,16 @@ Page({
       return;
     }
     const task = taskAt(this.data.mission, index);
-    this.scene({ index, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), correct: false, feedback: "", view: "handoff" });
+    this.scene({ index, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(this.data.findSeeker), correct: false, feedback: "", view: "handoff" });
   },
   menu() {
     this.clock();
     childBudget(false);
-    this.scene({ view: "menu", correct: false, feedback: "" });
+    this.scene({ view: "menu", ...findBoard(), correct: false, feedback: "" });
   },
-  home() { childBudget(false); goHome(); },
+  home() {
+    this.onHide();
+    this.setData({ view: "menu", ...findBoard(), correct: false, feedback: "" });
+    goHome();
+  },
 });
