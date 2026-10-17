@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 24,
-  "contentVersion": 18,
+  "revision": 25,
+  "contentVersion": 19,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -1715,10 +1715,10 @@
       "publisher": "IES / WWC",
       "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/18",
       "evidence": "有证据分级的实践指南",
-      "locator": "2013指南：建议1 pp.17–18；建议2 pp.25–33；建议3 pp.36–37",
+      "locator": "2013指南：建议1 pp.17–23；建议2 pp.25–33；建议3 pp.36–37",
       "boundary": "面向3–6岁教学；建议1 Moderate，建议2/3 Minimal；不能单独归因观察调整的效果，也不证明本应用效果。",
       "checkedAt": "2026-10-17",
-      "access": "实际读版权/范围及上述段落；本轮补读印刷pp.17–18、30、36–37。未逐篇复核基础研究，未复制活动模板。"
+      "access": "保留此前版权/范围与上述已读段落；2026-10-17补读印刷pp.19–23（PDF第25–29页），用于区分点数、比较、数字符号与数量变化。未逐篇复核基础研究，未复制活动模板。"
     },
     {
       "id": "math-family",
@@ -1729,7 +1729,7 @@
       "locator": "Number and Operations（Counting / Comparing / Problem-solving）；Identifying and Creating Patterns；View and Describe the World Mathematically；Observe and Build on What Your Child Knows；Recognizing, Naming, and Comparing Shapes；Measuring；Collecting and Organizing Information",
       "boundary": "以观察和实物活动为主，数字任务迁移需验证",
       "checkedAt": "2026-10-17",
-      "access": "实际阅读Introduction、来源说明、Counting、Comparing、Identifying Numerals、Patterns、Observe and Build on What Your Child Knows；保留此前其他段落记录。未看视频/附件。",
+      "access": "保留此前Introduction、来源说明、Counting、Comparing、Identifying Numerals、Patterns、Observe and Build on What Your Child Knows等已读记录；2026-10-17另逐段核对Number and Operations的Identifying Numerals和Problem-solving正文。未看视频/附件。",
       "dependsOn": [
         "math"
       ]
@@ -2146,19 +2146,78 @@
       "dependsOn": [
         "primary-writing-eef"
       ]
+    },
+    {
+      "id": "infant-attention-yu-smith-2016",
+      "title": "The Social Origins of Sustained Attention in One-Year-Old Human Infants",
+      "publisher": "Yu & Smith；Current Biology 26 (2016), 1235–1240；作者大学实验室公开PDF",
+      "url": "https://www.la.utexas.edu/users/dil/papers/2016_Yu_CurBio.pdf",
+      "evidence": "原始双人眼动观察研究；时间序列关联，非随机干预。",
+      "locator": "PDF物理pp.2–6：Results/Discussion（稿内pp.1–5）；物理pp.9–11：Supplemental Experimental Procedures。",
+      "access": "研究线：实际读上述正文和补充方法全部文字，以及图注；未观看补充视频、未分析原始数据、未逐项核验图中点线。PDF共12页，不把参考文献等同所引论文已读。 主线另经公开会议PDF复读稿内pp.1–5（https://www.mbe-erice.org/papers/2016-smith.pdf），未复读补充方法。",
+      "boundary": "36组11–13月亲子、实验室6分钟玩具互动；长时注意力训练和命名/等待独立作用未测。版权所有，不复制原图或视频。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "infant-babbling-goldstein-schwade-2008",
+      "title": "Social Feedback to Infants’ Babbling Facilitates Rapid Phonological Learning",
+      "publisher": "Goldstein & Schwade；Psychological Science 19 (2008), 515–523；Cornell实验室公开PDF",
+      "url": "https://bpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/0/5427/files/2022/01/2008-Goldstein-Schwade-Psych_Sci.pdf",
+      "evidence": "原始短时操纵实验；按先后进入回应/配对对照条件，仅回应组内两种语音形式随机分配，不是四组整体随机试验。",
+      "locator": "印刷pp.515–522（PDF物理pp.1–8）：引言、Method、Results、Discussion；设计pp.516–517，结果pp.518–520。",
+      "access": "研究线：实际读引言到Discussion结束及图注；未将参考文献列出的研究算作已读，未分析音频/原始数据，未从图像估读效果量。 主线复读pp.516–517方法、p.519结果及模仿比较；未复读全部引言讨论。",
+      "boundary": "最终60名约9.5月婴儿，另31名排除；仅短时发声形式，不是手势效果、最佳等待时长或长期语言结果。版权APS 2008，开放阅读非开放改编许可。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "toddler-language-roberts-kaiser-2015",
+      "title": "Early Intervention for Toddlers With Language Delays: A Randomized Controlled Trial",
+      "publisher": "Roberts & Kaiser；Pediatrics 135 (2015), 686–693；Northwestern站点公开PDF",
+      "url": "https://bpb-us-e1.wpmucdn.com/sites.northwestern.edu/dist/9/7273/files/2023/04/eiRCT.pdf",
+      "evidence": "原始随机对照试验：28次、3个月、多策略及专业指导的组合干预；不能分离扩展单项作用。",
+      "locator": "印刷pp.686–693（PDF物理pp.1–8）文字；Methods pp.687–689、Table 2 p.690、Table 3 p.691、Limitations p.692。",
+      "access": "研究线：实际读摘要、引言、Methods、Results、Discussion及Conclusions全部文字，表1–3文字；未读治疗手册、补充视频或后续随访。表3另用保留布局的文本提取核对列；PDF负号提取有误，表达结果区间与PubMed原始摘要交叉核对。 主线复核pp.687–688方法、p.690策略定义、p.691结果表及p.692限制；未读手册或后续随访。",
+      "boundary": "97名24–42月语言迟缓幼儿；干预45/对照52，后测45/43；评估未盲。只作临床样本及组合效果边界，不外推普通中文家庭或单句话术。版权AAP 2015，不复制量表、流程图或治疗材料。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "praise-control-skipper-2012",
+      "title": "Is no praise good praise? Effects of positive feedback on children’s and university students’ responses to subsequent failures",
+      "publisher": "Skipper & Douglas；British Journal of Educational Psychology；University of Kent作者稿",
+      "url": "https://kar.kent.ac.uk/28690/1/Skipper%20%26%20Douglas%20BJDP%202012.pdf",
+      "doi": "10.1111/j.2044-8279.2011.02028.x",
+      "evidence": "原始随机情境实验2项；自报反应，不是真实作业成绩试验",
+      "locator": "作者稿PDF pp.8–10（实验1），11–13（实验2），13–17（讨论）；全刊82(2):327–339，页码不混用",
+      "boundary": "儿童9–11岁；过程条件混合努力与方法表扬。未检验6–9岁家庭话术、失败后追加表扬或调整教学；未显著不等于等效。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线：公开Kent机构库作者稿，标注Uncorrected manuscript。实际读PDF pp.1–17正文；未逐项复核参考文献、未数字化图表。 主线复读作者稿pp.7–17的设计、结果和讨论。稿内部分统计、人数和量尺表述不一致，未核验最终版；不引用可疑精确数值。",
+      "dependsOn": []
+    },
+    {
+      "id": "strategy-value-schunk-rice-1987",
+      "title": "Enhancing Comprehension Skill and Self-Efficacy with Strategy Value Information",
+      "publisher": "Schunk & Rice；Journal of Reading Behavior 19(3):285–302；SAGE期刊全文",
+      "url": "https://journals.sagepub.com/doi/pdf/10.1080/10862968709547605",
+      "doi": "10.1080/10862968709547605",
+      "evidence": "原始随机分组阅读教学实验2项；短期后测",
+      "locator": "期刊pp.287–294（实验1）；294–297（实验2）；297–300（讨论），PDF pp.3–16",
+      "boundary": "四、五年级补救阅读样本，最小9岁7个月。所有组都接受策略教学；没有纯努力表扬对照，也未测试家庭一句话的效果。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线：通过网页工具成功读取期刊PDF正文pp.285–300及表1、2。直接下载403，采用工具可正常访问的公开期刊全文；未绕过访问控制。 主线复读期刊pp.287–288样本、294–300实验2及讨论，未读训练材料附件或追踪结局。",
+      "dependsOn": []
     }
   ],
   "knowledge": [
     {
       "id": "k01",
-      "version": 2,
+      "version": 3,
       "title": "跟随他的目光",
       "age": "baby",
       "topic": "互动",
       "claim": "先注意孩子正在看什么，再回应。",
       "action": "跟着孩子看一件东西，描述一句，再等一等。",
-      "boundary": "孩子转头或疲倦时可以结束，不要求回应。",
-      "evidence": "机构研究解读",
+      "boundary": "孩子转头或疲倦时可以结束，不要求回应；不以注视秒数考核，也不承诺训练注意力。",
+      "evidence": "机构研究解读；补充原始相关研究用于限定效果解释。",
       "verification": "source-checked",
       "supports": [
         {
@@ -2167,22 +2226,29 @@
           "summary": "注意孩子关注的对象，回应或命名，留出轮流时间，并观察结束信号。",
           "boundary": "同机构实践材料，不是本产品效果试验。",
           "relationship": "supports"
+        },
+        {
+          "sourceId": "infant-attention-yu-smith-2016",
+          "locator": "Results稿内pp.1–3；Discussion pp.4–5；补充Participants/Instructions and procedure",
+          "summary": "共享同一玩具的注视与婴儿较长注视相关；作者明确本研究核心为相关性，非长时训练。",
+          "boundary": "11–13月实验室玩具情境；未独立测命名、等待、疲倦结束或窗外看鸟的作用。",
+          "relationship": "limits"
         }
       ],
-      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "note": "保留既有直接实践来源；新增原始研究仅限定适龄、方法和效果归因，未证实本题话术。AI研究线及主线核对，不替代具名真人签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     },
     {
       "id": "k02",
-      "version": 2,
+      "version": 3,
       "title": "给对话留空位",
       "age": "baby",
       "topic": "互动",
       "claim": "声音和动作也可以成为轮流交流。",
       "action": "回应一次咿呀或手势，等孩子的下一次动作。",
-      "boundary": "按月龄和当前表现调整，不催答；不是语言发育筛查。",
-      "evidence": "机构实践建议",
+      "boundary": "按月龄和当前表现调整，不催答；不要求模仿相同音节，不设秒数或次数标准；不是语言发育筛查。",
+      "evidence": "机构实践建议；补充短时声音实验用于限定年龄、方式与结果。",
       "verification": "source-checked",
       "supports": [
         {
@@ -2191,9 +2257,16 @@
           "summary": "声音、手势和留出回应时间可用于分龄互动。",
           "boundary": "各月龄例子不同，不要求每个孩子出现相同回应。",
           "relationship": "supports"
+        },
+        {
+          "sourceId": "infant-babbling-goldstein-schwade-2008",
+          "locator": "Method pp.516–517；Results/Imitation pp.518–520",
+          "summary": "特定发声回应条件出现与成人语音结构相符的短时变化；实际音素匹配未高于打乱次序的比较。",
+          "boundary": "样本8月27天–10月14天；q-k02为6–9月，不能把结果覆盖整个题设月龄。未测手势，也未操纵最佳等待时长。",
+          "relationship": "limits"
         }
       ],
-      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "note": "保留既有直接实践来源；新增原始研究仅限定适龄、方法和效果归因，未证实本题话术。AI研究线及主线核对，不替代具名真人签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     },
@@ -2467,14 +2540,14 @@
     },
     {
       "id": "k13",
-      "version": 2,
+      "version": 3,
       "title": "把开头变小",
       "age": "primary",
       "topic": "学习",
       "claim": "先听孩子觉得哪里困难，再一起商量怎么帮助。",
-      "action": "先问卡在哪里；如果只是难以开始，可一起挑一个能做的小步骤。",
-      "boundary": "拆小步骤是编辑示例，不保证适合所有学习困难；先了解具体障碍。",
-      "evidence": "编辑转化建议",
+      "action": "先问卡在哪里；只是难以开始时，可一起挑一个能做的小步骤；仍卡住就回看具体困难，商量需要哪种帮助。",
+      "boundary": "拆小步骤和回看困难是编辑建议；不会做时仍需必要讲解或示范，不以固定尝试次数要求孩子坚持。",
+      "evidence": "机构实践建议及编辑转化，未直接验证家庭拆分作业的效果",
       "verification": "source-checked",
       "supports": [
         {
@@ -2485,20 +2558,20 @@
           "relationship": "supports"
         }
       ],
-      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "note": "本批未取得6–9岁家庭拆小步的直接试验证据；没有把表扬实验关联为拆小步依据。AI核对，不等于真人签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     },
     {
       "id": "k14",
-      "version": 2,
+      "version": 3,
       "title": "描述做了什么",
       "age": "primary",
       "topic": "反馈",
-      "claim": "回应时可以具体说出孩子做过的努力或行动。",
-      "action": "描述一个观察到的过程，不给能力定性。",
-      "boundary": "真诚具体，不要求每次表扬；不推断能力，也不承诺下次表现。",
-      "evidence": "机构实践建议",
+      "claim": "回应时可以具体说出观察到的做法和当次结果。",
+      "action": "描述孩子实际做了什么、发现了什么；反复卡住时先了解困难、商量帮助，不只重复夸努力。",
+      "boundary": "真诚具体，不必每次表扬，不给能力定性或虚构进步；描述行为不能替代孩子需要的讲解或示范。",
+      "evidence": "机构实践建议；原始实验限定年龄与效果归因，家庭用法是编辑转化",
       "verification": "source-checked",
       "supports": [
         {
@@ -2507,9 +2580,23 @@
           "summary": "关注孩子的努力和具体积极行为。",
           "boundary": "检查漏题的话术是编辑示例；没有该话术的独立效果试验。",
           "relationship": "supports"
+        },
+        {
+          "sourceId": "praise-control-skipper-2012",
+          "locator": "作者稿PDF pp.8–10、13–17",
+          "summary": "儿童过程表扬与仅客观结果信息组在第一次想象失败后未见显著差异，不支持必须附加表扬。",
+          "boundary": "未作等效检验，过程组混合努力与方法；不是本题话术测试，不能概括为沉默或只报分数最好。",
+          "relationship": "limits"
+        },
+        {
+          "sourceId": "strategy-value-schunk-rice-1987",
+          "locator": "期刊pp.295–300；实验2",
+          "summary": "在补救阅读训练中，方法用途说明与把成功联系到方法使用的反馈组合，短期后测优于各单一条件。",
+          "boundary": "只为方法相关信息提供间接依据；无努力表扬对照，样本年龄较大，不证明一句具体表扬有效。",
+          "relationship": "limits"
         }
       ],
-      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "note": "研究样本9岁以上、情境自报或补救阅读；均不直接验证本题6–9岁家庭话术，也不证明不加表扬等效。主线将两项新关联均记为limits。AI核对，不等于真人签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     },
@@ -3823,14 +3910,14 @@
     },
     {
       "id": "k59",
-      "version": 1,
+      "version": 2,
       "title": "先懂意思，再添一点",
       "age": "toddler",
       "topic": "日常语言",
       "claim": "孩子用词语交流时，听懂了可用短句回应并添一点信息；没听懂时先确认意思，再继续。",
       "action": "保留孩子原本想表达的对象或动作，补一个相关信息；对象不明时请他再说或指给你看。",
       "boundary": "2–3岁已有词语表达的日常交流，不是纠音或词数测试。大人也可能听错；可以指认，不以说完整句或复述作为获得帮助的条件。",
-      "evidence": "机构实践建议；具体家庭情境为原创编辑转化，非效果试验",
+      "evidence": "机构实践建议；补充原始组合干预试验用于限定效果归因，家庭话术为编辑转化。",
       "verification": "source-checked",
       "supports": [
         {
@@ -3839,9 +3926,16 @@
           "summary": "听懂孩子表达后可以用短句扩展；没听懂时先澄清。",
           "boundary": "2–3岁协会实践建议；指认替代和不强迫复述为编辑边界，非中文效果试验。",
           "relationship": "supports"
+        },
+        {
+          "sourceId": "toddler-language-roberts-kaiser-2015",
+          "locator": "Methods pp.687–689；Table 2 p.690；Table 3 p.691；Limitations p.692",
+          "summary": "语言扩展是六种策略之一；组合干预有小幅理解语言收益，主要表达语言结局未见组间显著差异。",
+          "boundary": "24–42月语言迟缓样本、专业指导28次；未拆分扩展作用，也未单独检验没听懂先澄清、指认或不要求复述。",
+          "relationship": "limits"
         }
       ],
-      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "note": "保留既有直接实践来源；新增原始研究仅限定适龄、方法和效果归因，未证实本题话术。AI研究线及主线核对，不替代具名真人签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     },
@@ -4130,12 +4224,74 @@
       "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k69",
+      "version": 1,
+      "title": "把数字和一组物品连起来",
+      "age": "preschool",
+      "topic": "数与数量",
+      "claim": "能说出一组物品有多少后，可以把这个数量与相应数字符号联系起来。",
+      "action": "把数过的一组物品与数字卡并排；也可反过来，照数字卡摆出相应数量，再一起核对。",
+      "boundary": "适合愿意参与、已能点数小集合的幼儿；不把认数字、会写数字与理解数量当成同一能力。可加圆点提示或回到实物，不要求限时。",
+      "evidence": "同源教学指南与家庭实践材料，非两次独立复现",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "建议1步骤4，印刷p.21；p.22数字与数量配对示例",
+          "summary": "把数词、数字符号与物体集合联系；不认符号时可加点图辅助。",
+          "boundary": "指南建议1的整体证据等级为Moderate，不代表本题、某一句话或家庭短活动单独达到该等级。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Number and Operations → Identifying Numerals",
+          "summary": "把数词、数字符号与物体集合联系；不认符号时可加点图辅助。",
+          "boundary": "摘编自同一指南体系的家庭实践材料，不算第二次独立效果验证。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k70",
+      "version": 1,
+      "title": "先看数量怎样变",
+      "age": "preschool",
+      "topic": "数与数量",
+      "claim": "探索简单增减时，可以用看得见的物品表示加入或拿走，再查看现在有多少。",
+      "action": "请孩子移动安全的大件物品，把加入、拿走和剩下分别说清；需要时逐个点数，不急着脱离实物。",
+      "boundary": "按已有理解选择小数量；这是家庭活动的编辑转化，不要求心算、限时或写算式。不能用一次结果判断数学能力，孩子可以暂停。",
+      "evidence": "同源教学指南与家庭实践材料，非两次独立复现",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "math",
+          "locator": "建议1步骤5，印刷pp.22–23：操作小集合、加入/移除后确定数量",
+          "summary": "用具体物体探索合并和移除，数出变化后的集合；再按表现调整难度。",
+          "boundary": "指南建议1的整体证据等级为Moderate，不代表本题、某一句话或家庭短活动单独达到该等级。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "math-family",
+          "locator": "Number and Operations → Problem-solving",
+          "summary": "用具体物体探索合并和移除，数出变化后的集合；再按表现调整难度。",
+          "boundary": "摘编自同一指南体系的家庭实践材料，不算第二次独立效果验证。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     }
   ],
   "scenarios": [
     {
       "id": "scene-k01",
-      "version": 2,
+      "version": 3,
       "title": "跟随他的目光",
       "age": "baby",
       "topic": "互动",
@@ -4145,7 +4301,7 @@
       ],
       "difficulty": "宝宝清醒放松，正看窗外的小鸟，又转头看你。没有急事，怎样接上这轮互动？",
       "goal": "跟着孩子看一件东西，描述一句，再等一等。",
-      "constraints": "孩子转头或疲倦时可以结束，不要求回应。",
+      "constraints": "孩子转头或疲倦时可以结束，不要求回应；不以注视秒数考核，也不承诺训练注意力。",
       "knowledgeIds": [
         "k01"
       ],
@@ -4154,7 +4310,7 @@
     },
     {
       "id": "scene-k02",
-      "version": 2,
+      "version": 3,
       "title": "给对话留空位",
       "age": "baby",
       "topic": "互动",
@@ -4164,7 +4320,7 @@
       ],
       "difficulty": "约6–9个月的宝宝清醒舒适，咿呀后停下来，仍看着你。怎样接上轮流交流？",
       "goal": "回应一次咿呀或手势，等孩子的下一次动作。",
-      "constraints": "按月龄和当前表现调整，不催答；不是语言发育筛查。",
+      "constraints": "按月龄和当前表现调整，不催答；不要求模仿相同音节，不设秒数或次数标准；不是语言发育筛查。",
       "knowledgeIds": [
         "k02"
       ],
@@ -4363,7 +4519,7 @@
     },
     {
       "id": "scene-k13",
-      "version": 2,
+      "version": 3,
       "title": "把开头变小",
       "age": "primary",
       "topic": "学习",
@@ -4373,7 +4529,7 @@
       ],
       "difficulty": "孩子说一页作业不知从哪开始，愿意与你一起看看。先怎样帮？",
       "goal": "先问卡在哪里；如果只是难以开始，可一起挑一个能做的小步骤。",
-      "constraints": "拆小步骤是编辑示例，不保证适合所有学习困难；先了解具体障碍。",
+      "constraints": "拆小步骤和回看困难是编辑建议；不会做时仍需必要讲解或示范，不以固定尝试次数要求孩子坚持。",
       "knowledgeIds": [
         "k13"
       ],
@@ -4382,7 +4538,7 @@
     },
     {
       "id": "scene-k14",
-      "version": 2,
+      "version": 3,
       "title": "描述做了什么",
       "age": "primary",
       "topic": "反馈",
@@ -4392,7 +4548,7 @@
       ],
       "difficulty": "孩子逐题检查后发现漏题，你想回应刚才的具体做法，怎样说？",
       "goal": "描述一个观察到的过程，不给能力定性。",
-      "constraints": "真诚具体，不要求每次表扬；不推断能力，也不承诺下次表现。",
+      "constraints": "真诚具体，不必每次表扬，不给能力定性或虚构进步；描述行为不能替代孩子需要的讲解或示范。",
       "knowledgeIds": [
         "k14"
       ],
@@ -6253,13 +6409,89 @@
       ],
       "readiness": "edited",
       "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-number-symbol-label",
+      "version": 1,
+      "title": "数对了，卡片还不认识",
+      "age": "preschool",
+      "topic": "数与数量",
+      "trigger": "孩子已经数出桌上有四块大积木，却不认识数字卡上的“4”。想把数量和这个符号联系起来，下一步怎么做？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "会点数并说出总量，还未建立总量与书写符号的联系。",
+      "goal": "把数过的一组物品与数字卡并排；也可反过来，照数字卡摆出相应数量，再一起核对。",
+      "constraints": "适合愿意参与、已能点数小集合的幼儿；不把认数字、会写数字与理解数量当成同一能力。可加圆点提示或回到实物，不要求限时。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "knowledgeIds": [
+        "k69"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
+    },
+    {
+      "id": "scene-number-symbol-build",
+      "version": 1,
+      "title": "看卡片，把数量摆出来",
+      "age": "preschool",
+      "topic": "数与数量",
+      "trigger": "孩子知道数字卡“3”表示三个，想给玩偶摆三块大积木，却一次拿来了五块。想让他核对摆出的数量，可以怎么做？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "已经理解符号含义，摆出的实物集合与目标数量不一致。",
+      "goal": "把数过的一组物品与数字卡并排；也可反过来，照数字卡摆出相应数量，再一起核对。",
+      "constraints": "适合愿意参与、已能点数小集合的幼儿；不把认数字、会写数字与理解数量当成同一能力。可加圆点提示或回到实物，不要求限时。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "knowledgeIds": [
+        "k69"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
+    },
+    {
+      "id": "scene-number-change-join",
+      "version": 1,
+      "title": "新来的和原来的，都算进去",
+      "age": "preschool",
+      "topic": "数与数量",
+      "trigger": "桌上原有三辆大玩具车，又来了两辆。孩子指着新来的两辆说“现在有两辆”。想让他理解“现在一共”，可以怎么试？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "把增加的部分误当变化后的总集合。",
+      "goal": "请孩子移动安全的大件物品，把加入、拿走和剩下分别说清；需要时逐个点数，不急着脱离实物。",
+      "constraints": "按已有理解选择小数量；这是家庭活动的编辑转化，不要求心算、限时或写算式。不能用一次结果判断数学能力，孩子可以暂停。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "knowledgeIds": [
+        "k70"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
+    },
+    {
+      "id": "scene-number-change-remove",
+      "version": 1,
+      "title": "拿走的与剩下的，问题不同",
+      "age": "preschool",
+      "topic": "数与数量",
+      "trigger": "原有五块大积木，孩子把两块放回盒子，桌上剩三块。问“桌上还剩多少”，他指着盒子里的两块回答。下一步怎么帮助更贴合？",
+      "roles": [
+        "caregiver"
+      ],
+      "difficulty": "数量能够点数，但把拿走的集合与当前问题所指的剩余集合混淆。",
+      "goal": "请孩子移动安全的大件物品，把加入、拿走和剩下分别说清；需要时逐个点数，不急着脱离实物。",
+      "constraints": "按已有理解选择小数量；这是家庭活动的编辑转化，不要求心算、限时或写算式。不能用一次结果判断数学能力，孩子可以暂停。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "knowledgeIds": [
+        "k70"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
     }
   ],
   "questions": [
     {
       "id": "q-k01",
       "runtimeId": "k01",
-      "version": 2,
+      "version": 3,
       "title": "跟随他的目光",
       "age": "baby",
       "knowledgeId": "k01",
@@ -6283,14 +6515,14 @@
         }
       ],
       "answer": "a",
-      "boundary": "孩子转头或疲倦时可以结束，不要求回应。",
+      "boundary": "孩子转头或疲倦时可以结束，不要求回应；不以注视秒数考核，也不承诺训练注意力。",
       "readiness": "edited",
       "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k02",
       "runtimeId": "k02",
-      "version": 2,
+      "version": 3,
       "title": "给对话留空位",
       "age": "baby",
       "knowledgeId": "k02",
@@ -6314,7 +6546,7 @@
         }
       ],
       "answer": "a",
-      "boundary": "按月龄和当前表现调整，不催答；不是语言发育筛查。",
+      "boundary": "按月龄和当前表现调整，不催答；不要求模仿相同音节，不设秒数或次数标准；不是语言发育筛查。",
       "readiness": "edited",
       "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
@@ -6631,7 +6863,7 @@
     {
       "id": "q-k13",
       "runtimeId": "k13",
-      "version": 2,
+      "version": 3,
       "title": "把开头变小",
       "age": "primary",
       "knowledgeId": "k13",
@@ -6655,14 +6887,14 @@
         }
       ],
       "answer": "a",
-      "boundary": "拆小步骤是编辑示例，不保证适合所有学习困难；先了解具体障碍。",
+      "boundary": "拆小步骤和回看困难是编辑建议；不会做时仍需必要讲解或示范，不以固定尝试次数要求孩子坚持。",
       "readiness": "edited",
       "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k14",
       "runtimeId": "k14",
-      "version": 2,
+      "version": 3,
       "title": "描述做了什么",
       "age": "primary",
       "knowledgeId": "k14",
@@ -6672,7 +6904,7 @@
         {
           "id": "a",
           "text": "你逐题检查，发现了漏掉的一题",
-          "feedback": "指出实际观察到的检查行为，不据此给能力定性。"
+          "feedback": "指出实际观察到的检查行为和当次发现，不给能力定性，也不必另外添加表扬。"
         },
         {
           "id": "b",
@@ -6686,7 +6918,7 @@
         }
       ],
       "answer": "a",
-      "boundary": "真诚具体，不要求每次表扬；不推断能力，也不承诺下次表现。",
+      "boundary": "真诚具体，不必每次表扬，不给能力定性或虚构进步；描述行为不能替代孩子需要的讲解或示范。",
       "readiness": "edited",
       "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
@@ -9603,6 +9835,130 @@
       "boundary": "题设10岁、已能表达完整意思；中文句子均为原创，未照搬英文主谓或大小写规则。合句、分句都不是唯一答案，家人可以示范但不替孩子决定所有措辞。",
       "readiness": "edited",
       "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-number-symbol-label",
+      "runtimeId": "number-symbol-label",
+      "version": 1,
+      "title": "数对了，卡片还不认识",
+      "age": "preschool",
+      "knowledgeId": "k69",
+      "scenarioId": "scene-number-symbol-label",
+      "prompt": "孩子已经数出桌上有四块大积木，却不认识数字卡上的“4”。想把数量和这个符号联系起来，下一步怎么做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "把“4”放在这组积木旁，添四个圆点一起核对",
+          "feedback": "将已知数量与符号并排，圆点让孩子有可用的核对线索。"
+        },
+        {
+          "id": "b",
+          "text": "先沿虚线描写几遍“4”",
+          "feedback": "描写可以练书写动作，但未直接说明这个符号代表多少。"
+        },
+        {
+          "id": "c",
+          "text": "先把一到十的数字歌唱一遍",
+          "feedback": "数词顺序有用途；此刻需要连接四件物品与数字“4”。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "适合愿意参与、已能点数小集合的幼儿；不把认数字、会写数字与理解数量当成同一能力。可加圆点提示或回到实物，不要求限时。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
+    },
+    {
+      "id": "q-number-symbol-build",
+      "runtimeId": "number-symbol-build",
+      "version": 1,
+      "title": "看卡片，把数量摆出来",
+      "age": "preschool",
+      "knowledgeId": "k69",
+      "scenarioId": "scene-number-symbol-build",
+      "prompt": "孩子知道数字卡“3”表示三个，想给玩偶摆三块大积木，却一次拿来了五块。想让他核对摆出的数量，可以怎么做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只把卡片“3”再读一遍",
+          "feedback": "再读符号可以提醒目标，但还需查看拿来的数量。"
+        },
+        {
+          "id": "b",
+          "text": "请他逐块数，按三个的目标留下，再核对卡片",
+          "feedback": "把目标符号与实际数量来回核对，允许自己调整多拿的物品。"
+        },
+        {
+          "id": "c",
+          "text": "换成卡片“5”，让现有积木与卡片相符",
+          "feedback": "这会改变原来想摆三块的目标，未处理按目标摆放的困难。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "适合愿意参与、已能点数小集合的幼儿；不把认数字、会写数字与理解数量当成同一能力。可加圆点提示或回到实物，不要求限时。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
+    },
+    {
+      "id": "q-number-change-join",
+      "runtimeId": "number-change-join",
+      "version": 1,
+      "title": "新来的和原来的，都算进去",
+      "age": "preschool",
+      "knowledgeId": "k70",
+      "scenarioId": "scene-number-change-join",
+      "prompt": "桌上原有三辆大玩具车，又来了两辆。孩子指着新来的两辆说“现在有两辆”。想让他理解“现在一共”，可以怎么试？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只请他把新来的两辆再数一遍",
+          "feedback": "这能确认新增部分，但还没有包含原来的车。"
+        },
+        {
+          "id": "b",
+          "text": "让他先背“三加二等于五”",
+          "feedback": "算式可以以后联系；此刻先看清哪些车都属于“现在一共”。"
+        },
+        {
+          "id": "c",
+          "text": "把原来的和新来的放在一起，逐辆数现在全部的车",
+          "feedback": "让变化后的整个集合可见，区分“来了几辆”和“现在有几辆”。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "按已有理解选择小数量；这是家庭活动的编辑转化，不要求心算、限时或写算式。不能用一次结果判断数学能力，孩子可以暂停。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
+    },
+    {
+      "id": "q-number-change-remove",
+      "runtimeId": "number-change-remove",
+      "version": 1,
+      "title": "拿走的与剩下的，问题不同",
+      "age": "preschool",
+      "knowledgeId": "k70",
+      "scenarioId": "scene-number-change-remove",
+      "prompt": "原有五块大积木，孩子把两块放回盒子，桌上剩三块。问“桌上还剩多少”，他指着盒子里的两块回答。下一步怎么帮助更贴合？",
+      "options": [
+        {
+          "id": "a",
+          "text": "指明这次问桌上还在的积木，请他数这一组",
+          "feedback": "先确定问题说的是哪一组，再查看拿走后留下多少。"
+        },
+        {
+          "id": "b",
+          "text": "让他再数一次盒子里的两块",
+          "feedback": "这回应的是拿走多少，与本次问剩下多少不同。"
+        },
+        {
+          "id": "c",
+          "text": "马上换成十块积木再试一题",
+          "feedback": "增加数量未解决所指集合的混淆，可先保留原活动核对。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "按已有理解选择小数量；这是家庭活动的编辑转化，不要求心算、限时或写算式。不能用一次结果判断数学能力，孩子可以暂停。 使用符合年龄标识、完整无小零件的大件材料并由成人陪同。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；AI来源核对不等于具名真人来源、权利或适龄签收，不承诺产品效果。"
     }
   ],
   "stories": [

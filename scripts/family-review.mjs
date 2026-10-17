@@ -32,8 +32,12 @@ for (const s of sources)
   lines.push(
     `### ${s.id} · ${s.title}`,
     `${s.publisher} · ${s.url}`,
+    `资料类型：${s.evidence}；资料核对日期：${s.checkedAt ?? '未记录'}`,
+    `实际阅读/访问范围：${s.access ?? '未记录；不能据此认定全文已读'}`,
     `定位：${s.locator}`,
     `边界：${s.boundary}`,
+    `已记录的来源依赖：${s.dependsOn?.length ? s.dependsOn.join(', ') : '无记录（不代表已证明独立）'}`,
+    `关联候选书目：${s.bookId ?? '未关联'}；来源条目与书目阅读范围分别核对，不自动获得签收资格。`,
     "",
   );
 lines.push("## 知识主张及逐项依据");
