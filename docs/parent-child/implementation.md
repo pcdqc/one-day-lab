@@ -204,3 +204,10 @@ packages/family/src/story.mjs提供纯startStory/resolveStoryRound/availableCard
 基线b3aca65，统一importLibrary原子导入rev44/v33，新增k86、两场景/题及一来源记录，三书更新读取/版次记录。旧85知识、142场景/题、70来源、全部剧情/合作及另外97本书逐对象保持。新知识用本次实际原文范围核对，86条AI source-checked、真人0；没有替已有知识修改核对状态。沿用年龄工具箱、搜索、练习、内部依据和CMS五类表单，无新增权限、UI控件或后端。
 
 v33初评后按实际投影修正：共同边界写入两题boundary并同步场景constraints，原子导入rev45/v34；题/场景版本增量，知识/答案/来源不变。不改全库projectLibrary合同，验收标题与q.title一致。
+
+
+## 火车原位试接反馈（2026-10-17）
+
+基于99c75f6，落实独立评审通过的train-attempt-plan.md，仅调整family-kids.wxml原火车尾槽和局部wxss。复用picked/correct，不改TS、引擎、权威库、题目/种子/邀请、预算或贴纸。错选原位显示当前形状与↻，正确才使用✓/实线框；没有新增点击入口或动画。
+
+复用页面测试桩，补三难度错A→错B→正确→下一题、错选后帮助/示范重播关闭/后台返回、成功后锁定、换游戏重开与贴纸去重的状态断言，不复制模板表达式或模拟视觉渲染。实际检查与包体记录在本地artifacts/train-attempt-implementation.md。真实UI安全停止保持，不能由状态测试或样式尺寸推算宣称布局通过；精确实现独立评审、儿童理解和真人签收由主线继续。

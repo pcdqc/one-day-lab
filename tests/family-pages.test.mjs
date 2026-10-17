@@ -318,6 +318,71 @@ test("示范使用当前任务且不代答；重播、退出、后台与休息�
   assert.equal(timers.size, 0);
 });
 
+test("火车三难度的试接选择在帮助、示范与后台保持，换选和下一题仍走原判定", async () => {
+  const { page, storage, event, timers } = harness();
+  const home = await page("home");
+  home.onLoad(); home.kids(); home.confirmPlay();
+  const kids = await page("kids");
+  kids.onLoad(); kids.onShow();
+  for (const level of [1, 2, 3]) {
+    kids.begin("train", level, 17);
+    for (let index = 0; index < 5; index++) {
+      assert.equal(kids.data.picked, "");
+      assert.equal(kids.data.correct, false);
+      const task = JSON.stringify(kids.data.task);
+      const stickers = JSON.stringify(storage.get("family-play:v1").stickers);
+      const wrong = kids.data.task.options.filter(value => value !== kids.data.task.answer);
+      kids.choose(event({ value: wrong[0] }));
+      assert.equal(kids.data.picked, wrong[0]);
+      assert.equal(kids.data.correct, false);
+      kids.help();
+      assert.equal(kids.data.picked, wrong[0]);
+      kids.next();
+      assert.equal(kids.data.index, index, "错选不推进");
+      if (index === 0) {
+        kids.demo(); const old = timers.get(kids._demoTimer);
+        old(); kids.demo(); old();
+        assert.equal(kids.data.demoStep, 0);
+        const tick = timers.get(kids._demoTimer);
+        tick(); tick();
+        kids.choose(event({ value: kids.data.task.answer }));
+        assert.equal(kids.data.picked, wrong[0], "示范及底层点击不覆盖孩子的尝试");
+        assert.equal(kids.data.correct, false);
+        kids.closeDemo(); old();
+        assert.equal(kids.data.picked, wrong[0]);
+        kids.onHide();
+        kids.choose(event({ value: kids.data.task.answer }));
+        kids.onShow();
+        assert.equal(kids.data.picked, wrong[0], "未到休息的前后台往返保留尝试");
+        assert.equal(kids.data.correct, false);
+      }
+      kids.choose(event({ value: wrong[1] }));
+      assert.equal(kids.data.picked, wrong[1]);
+      assert.equal(kids.data.correct, false);
+      assert.equal(JSON.stringify(kids.data.task), task, "尝试不改变参照、选项或答案");
+      assert.equal(JSON.stringify(storage.get("family-play:v1").stickers), stickers);
+      kids.choose(event({ value: kids.data.task.answer }));
+      assert.equal(kids.data.picked, kids.data.task.answer);
+      assert.equal(kids.data.correct, true);
+      kids.choose(event({ value: wrong[0] }));
+      assert.equal(kids.data.picked, kids.data.task.answer, "成功后仍锁定原结果");
+      kids.next();
+    }
+    assert.equal(kids.data.view, "done");
+    assert.deepEqual(storage.get("family-play:v1").stickers, ["train"]);
+    kids.menu(); kids.begin("train", level, 17);
+    kids.choose(event({ value: kids.data.task.options.find(value => value !== kids.data.task.answer) }));
+    kids.menu(); kids.begin("kitchen", level, 17);
+    assert.equal(kids.data.picked, "");
+    kids.menu(); kids.begin("garden", level, 17);
+    assert.equal(kids.data.picked, "");
+    kids.menu(); kids.begin("train", level, 17);
+    assert.equal(kids.data.index, 0); assert.equal(kids.data.picked, "");
+  }
+  kids.home(); kids.onUnload();
+  assert.equal(timers.size, 0);
+});
+
 test("点击准备支持所有入口，知识年龄不再锁住游戏，取消和旧状态迁移正确", async () => {
   for (const destination of ["kids", "team"]) {
     const { page, storage, navigation, event } = harness();
