@@ -276,3 +276,10 @@ API key迁移后复用干净codex/contrast-pilot工作树；远程main84ad881、
 两组只复用k29/junior和k30/teen的四道既有题。通过完整JSON与importLibrary导入rev59/v44，全部旧字段除revision/contentVersion逐对象保持；不新增知识、题数或来源，不改变旧题版本或核对记录。新文字是既有内容的编辑归纳，原知识source-checked不等于新增总结核对。
 
 可选contrastPilots进入真实投影、严格canonical/runtime校验、投影预估/关联预算、CMS只读与审核包。成人使用独立内存run/代次，首次与重选分开、答错仍可继续、揭示时机和所有离开路径受保护；不新增持久答题数据、网络、权限或通用课程引擎。检查、精确独立评审及合入结果见validation.md，真人验收清单见acceptance-contrast-pilot.md。UI/资源STOP及全部发布门槛保持，未重读外部来源或虚构真机/家庭证据。
+
+
+## 2026-10-17 v45家庭语言内容
+
+在main adf8853干净基线上建立codex/family-language，通过完整草稿与family:import单次导入rev60/v45，仅新增k97、两场景/题和home-language-leics。全部旧96知识、164场景/题、91来源、100书、两组对照、故事和合作逐对象保持，无页面、玩法、schema、依赖、权限或后台变化。97条记录为AI来源核对，0真人签收。
+
+实际before/after变化清单由CLI与纯API分别生成、逐字节一致（101205 bytes），只列本次新增；旧知识重置为空。共读语言不是新的儿童游戏或课程，也不自动变成第三组对照。检查、摘要与精确提交独立评审见validation.md；v44已合入事实随本次实际内容批次补记，历史冻结摘要和证据保留。
