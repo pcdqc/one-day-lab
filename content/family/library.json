@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 37,
-  "contentVersion": 28,
+  "revision": 38,
+  "contentVersion": 29,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -368,11 +368,11 @@
       "editionYear": 1976,
       "isbn": "9780674710016",
       "topic": "课程与学习结构",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。依据出版社1976修订版页面，不混用JSTOR电子版本的1977版权年；历史理论需与当前实证区分。"
+      "notes": "候选作品；复用固定b961957书目：Jerome Bruner，The Process of Education，Harvard University Press 1976修订版，ISBN9780674710016；不混同1977电子版版权年。2026-10-17访问官方https://www.hup.harvard.edu/books/9780674710016返回需JavaScript的人机验证，立即停止该书访问，未换路径、身份、工具或第三方副本绕过。实际只读到验证提示，未取得连续正文、章节定位或印刷页；未读全书，底层研究未核验。历史教育理论不能直接当作当前因果效果证据或年龄处方，未认定经典资格或科学共识。保持metadata-only、status=candidate、claimEligible=false；未取得正文再利用许可，后续需人工审核。 访问记录由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee产生，主线复核报告，不冒充重新取得或读过正文。"
     },
     {
       "id": "candidate-021",
@@ -502,11 +502,11 @@
       "editionYear": 2015,
       "isbn": "9780465084999",
       "topic": "自由游戏与自主学习",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2015平装版；自主学习立场与特定环境研究须分开，不直接转成停学建议。"
+      "notes": "候选作品；固定b961957核对Peter Gray，Basic Books 2015-02-10平装，ISBN9780465084999。先复用既有notes及book-evidence-play-next研究，未重复请求已检查的美国产品页。本轮补查作者书目https://www.petergray.org/blank-2及出版社澳洲同ISBN页https://www.hachette.com.au/peter-gray/free-to-learn，实际仅取得书目、介绍及推荐语，未读实质章节，无可记录的正文段落或印刷页。作者官网其他作品、博客及研究论文不替代本书；作者自主学习立场与原始研究须分开，底层研究未核验。未读全书，未认定经典资格或科学共识；没有据正文建立的年龄适用范围，不支持游戏效果、统一时长、停学或替代专业支持建议。保持status=candidate、claimEligible=false；无知识候选，公开介绍不构成正文转载或改编授权。 访问记录由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee产生，主线复核报告，不冒充重新取得或读过正文。"
     },
     {
       "id": "candidate-029",
@@ -536,11 +536,11 @@
       "editionYear": 1996,
       "isbn": "9780805210613",
       "topic": "蒙特梭利与学龄教育",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对1996平装版；方法介绍不能当作本小程序活动效果验证。"
+      "notes": "候选作品；Paula Polk Lillard，Montessori Today，Schocken 1996-01-30平装，ISBN9780805210613。先读既有notes和book-evidence-play-next记录，沿用主产品页文字样章变量为空的历史观察，未重复请求该入口。本轮补查https://penguinrandomhousehighereducation.com/book/?isbn=9780805210613：网页工具超时后对同一公开URL作一次普通HTTP请求成功，仅取得书目、简介、作者和推荐；有Look inside标记，但未取得或实读图像预览，不能断言所有预览不存在。没有本次实读正文、章号或印刷页；未读全书，底层研究未核验，方法介绍和学校经历不能当作本产品学习/合作效果证据或分龄标准。与031不同作品但同作者同流派不构成独立科学验证；保持status=candidate、claimEligible=false，未取得练习、案例、图表或翻译再利用许可。 访问记录由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee产生，主线复核报告，不冒充重新取得或读过正文。"
     },
     {
       "id": "candidate-031",
@@ -553,11 +553,11 @@
       "editionYear": 1988,
       "isbn": "9780805209204",
       "topic": "蒙特梭利与幼儿教育",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对1988平装版；与Montessori Today为不同作品，仍需后续内容覆盖去重。"
+      "notes": "候选作品；Paula Polk Lillard，Montessori: A Modern Approach，Schocken 1988-10-30平装，ISBN9780805209204。官方https://www.penguinrandomhouse.com/books/101544/montessori-a-modern-approach-by-paula-polk-lillard/及同ISBN高等教育页核对版本。普通公开HTML返回200，excerpt_text_list=[]；Look Inside按钮注明预览内页图像，但未取得或实读图像页，空文字样章不等于不存在图像试读。实际范围只有书目、简介、作者和推荐语，无实读正文段落、章号或印刷页；未读全书，底层研究未核验。未混用2011电子版或另一部Montessori from the Start。与030不同作品但同作者同流派不算独立效果证据，未认定经典资格或科学共识；保持metadata-only、status=candidate、claimEligible=false，不形成年龄或疗效处方，未取得再利用许可。 访问记录由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee产生，主线复核报告，不冒充重新取得或读过正文。"
     },
     {
       "id": "candidate-032",
@@ -736,11 +736,11 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/the-power-of-play/9780738211107/",
       "topic": "想象与自主游戏",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。副题Learning What Comes Naturally；仅出版社书目/简介，未核对正文引用的研究，不承诺游戏改善成绩。",
+      "notes": "候选作品；固定b961957复用David Elkind、The Power of Play: Learning What Comes Naturally，2007平装，ISBN9780738211107，当前出版社标签Balance。先读既有notes和book-evidence-play-next记录；已读过的NPR/VPM预出版导言及OverDrive动态外壳不重复访问，也不作为升级依据。本轮补查官方电子版页https://www.hachettebookgroup.com/titles/david-elkind/the-power-of-play/9780738211381/，只取得元数据和简介；该ISBN9780738211381是另一载体，不冒充平装版实读正文。本轮未读任何实质章节，无新增段落或印刷页；未读全书，底层研究未核验，不能确定具体年龄、时长、因果效果或安全边界，不承诺游戏改善成绩或心理健康。作者倡议、案例和原始研究不能混同，未认定经典资格或科学共识。保持status=candidate、claimEligible=false；无知识候选，未取得正文或案例再利用许可。 访问记录由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee产生，主线复核报告，不冒充重新取得或读过正文。",
       "publisher": "Balance",
       "editionYear": 2007,
       "isbn": "9780738211107"
@@ -2400,6 +2400,42 @@
       "boundary": "仅取日常安排、灵活性、优先事项及何时联系。与另一RCN文同机构；具体活动范围为原创，不等于法律权责或专业安全处方。",
       "checkedAt": "2026-10-17",
       "access": "研究会话01a147fe-a066-7e01-8f90-57a54f54d862实际阅读；实际读网页工具返回正文行8–116，采用行10–21；未打开医疗/安全链接。核实适龄横幅的普通请求403后停止。 主线复核研究记录与主张映射，未另行联网重读。",
+      "dependsOn": []
+    },
+    {
+      "id": "digital-ads-mediasmarts",
+      "title": "看起来不像广告的推广内容",
+      "publisher": "MediaSmarts；Matthew Johnson",
+      "url": "https://mediasmarts.ca/sites/default/files/2025-11/Lesson_Ads_That_Dont_Look_Like_Ads.pdf",
+      "evidence": "5–9年级媒体素养教案，非效果研究。",
+      "locator": "pp.1–2目标与误解；pp.5–7商业关系；p.9站外查阅。",
+      "boundary": "只取商业关系辨识；不采用法律披露义务或所有推荐都是广告等强断言。与信息筛选教材同源；场景、短题与中文反馈原创。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读官方20页PDF的pp.1–9及物理p.12文字；未读全包，未观看视频，未视觉核验图示。 主线实际读教案pp.1–9及物理p.12的文字，未看视频或复用讲义案例。",
+      "dependsOn": []
+    },
+    {
+      "id": "digital-source-sorting-ms",
+      "title": "先筛选来源，再精读内容",
+      "publisher": "MediaSmarts",
+      "url": "https://textbook.mediasmarts.ca/discoveringstudent/front-matter/lesson-information-sorting/",
+      "evidence": "4–6年级课程概述与学习目标，非效果试验。",
+      "locator": "课程概述；Learning Outcomes；Student-friendly outcomes。",
+      "boundary": "用于分龄实践和两步骤说明；与广告教案共享同机构教学路径，不算独立实验证据。教师章节安全验证后未继续，不假称完整教案已读。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读概述、年级、时长、学习目标及版权；未读整本教材或全部活动。 主线实际读概述、4–6年级标记及学习目标段，未打开已受阻的教师章节。",
+      "dependsOn": []
+    },
+    {
+      "id": "digital-lateral-mcgrew-2023",
+      "title": "跨学科网络来源判断课堂研究（2023）",
+      "publisher": "McGrew与Breakstone；AERA Open；ERIC公开副本",
+      "url": "https://files.eric.ed.gov/fulltext/EJ1405276.pdf",
+      "evidence": "九年级课堂前后测原始研究，非随机对照；本包只用于方法和限制。",
+      "locator": "pp.3–5方法说明、对象与课程；pp.9–11结果与限制；p.1许可。",
+      "boundary": "574名完成前后测者；不推断单条提示因果效果、9–14岁全龄适用或家庭迁移。未读底层引用研究和附录，不复用原题。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读p.1题录/摘要/许可、pp.2–5相关段落、p.6前半、pp.9–11结果/限制/讨论相关部分；非全文和原始数据审核。 主线实际读物理pp.3–5的方法与对象、p.9结果相关段、pp.10–11限制，确认无随机对照及校外迁移未验证；未审原始数据。",
       "dependsOn": []
     }
   ],
@@ -4825,6 +4861,61 @@
       ],
       "note": "原创家庭模拟，非真实记录或日程；保持draft，无真人签收。与k54给孩子真选择、k55解释理由的区别是：此处判断已交接的成人执行范围，不新增亲子选择或规则理由原则。 实际阅读者为01a147fe-a066-7e01-8f90-57a54f54d862；主线复核报告、答案及去重，不冒充独立原文重读。",
       "checkedBy": "Codex研究会话（AI来源核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k83",
+      "version": 1,
+      "title": "先辨认推荐背后的商业关系",
+      "age": "teen",
+      "topic": "数字信息判断",
+      "claim": "看起来像文章或日常分享的内容，也可能在推广商品；判断是否独立评价，要留意发布者与品牌的商业关系。",
+      "action": "先找明确的付费、赞助或合作说明；关系未知时再查公开背景，不仅凭版式、好评或没有标记就判定独立。",
+      "boundary": "限题设13–14岁家庭模拟，可由成人读出。商业关系不等于内容全假，没标记也不证明暗广或违法；无法核实时保留未知。不要求购买、登录、联系作者、提交儿童资料或提供个人上网记录。",
+      "evidence": "媒体素养实践教案；商业关系判断与中文条件分支为原创编辑转化，无本题效果研究。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "digital-ads-mediasmarts",
+          "relationship": "supports",
+          "locator": "pp.2、5–7、9",
+          "summary": "辨认推广关系，缺少说明时不武断定性。",
+          "boundary": "法律规则不移植；不复制案例，不以是否赞美商品作为唯一判断。"
+        }
+      ],
+      "note": "原创模拟，非真人经历或真实日程；保持draft。研究会话AI来源核对不是主线独立复读或具名真人签收。适龄设定不是9–14岁全范围验证。 主线已读三份公开原文的相关段落；具体阅读范围记录于来源access，未读全部教案或论文全文。",
+      "checkedBy": "Codex（研究与主线AI核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k84",
+      "version": 1,
+      "title": "查陌生来源，先到站外看一看",
+      "age": "junior",
+      "topic": "数字信息判断",
+      "claim": "判断陌生网文由谁发布，不能只靠该网站的自我介绍；可以通过可靠站外资料核对运营者及其相关背景。",
+      "action": "先在站外查发布者是谁、是否了解相关主题；背景得到核对后再精读文章，不把来源初步可信当成每句话都正确。",
+      "boundary": "限题设10–11岁、能理解材料的家庭模拟。成人可帮助挑选可靠外部资料；不让儿童独自进入陌生站点，不要求账号、下载、上传或个人信息。站外消息也需看来源；线索不足时保持未核实，不能按网页外观或一个机构名称保证真假。",
+      "evidence": "4–6年级实践概述加大学作者课堂研究的方法说明；短题、离线形式与停止条件为编辑设计，不能推出训练效果。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "digital-source-sorting-ms",
+          "relationship": "supports",
+          "locator": "概述与Learning Outcomes",
+          "summary": "来源筛选与内容精读是不同步骤。",
+          "boundary": "概述不是完整操作验证；本题无需使用其互动网站或评量表。"
+        },
+        {
+          "sourceId": "digital-lateral-mcgrew-2023",
+          "relationship": "supports",
+          "locator": "pp.3–4横向阅读及其条件；pp.10–11限制",
+          "summary": "用可靠站外资料了解发布者，再评估内容。",
+          "boundary": "原研究对象为九年级；方法转成10–11岁有成人协助的家庭模拟，不借课堂成绩变化保证本题有效。"
+        }
+      ],
+      "note": "原创模拟，非真实网站推荐、真人记录或真实日程。只是判断练习，不等于掌握开放网络检索技能；AI核对非真人签收。 主线已读三份公开原文的相关段落；具体阅读范围记录于来源access，未读全部教案或论文全文。",
+      "checkedBy": "Codex（研究与主线AI核对，非真人签收）",
       "checkedAt": "2026-10-17"
     }
   ],
@@ -7501,6 +7592,86 @@
       ],
       "readiness": "edited",
       "note": "原创模拟；不是真实家庭记录或日程。AI研究草稿，不等于具名真人签收。"
+    },
+    {
+      "id": "scene-digital-paid-article",
+      "version": 1,
+      "title": "像测评，也写明了付费制作",
+      "age": "teen",
+      "topic": "数字信息判断",
+      "trigger": "13岁的小安和家人看一张虚构网页：标题是“文具测评”，排版像新闻，但写明由该文具品牌付费制作。现在能判断什么？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：商业关系明确；行动：识别推广属性，不把版式当独立性。",
+      "goal": "先找明确的付费、赞助或合作说明；关系未知时再查公开背景，不仅凭版式、好评或没有标记就判定独立。",
+      "constraints": "原创13岁离线模拟，没有真实品牌或购买任务。这里只辨认已说明的商业关系，不作广告合规或产品质量结论。",
+      "knowledgeIds": [
+        "k83"
+      ],
+      "readiness": "edited",
+      "note": "原创离线模拟，非真人记录、真实网站推荐或真实日程；无账号、信息提交或外部互动，成人可辅助阅读。"
+    },
+    {
+      "id": "scene-digital-unknown-deal",
+      "version": 1,
+      "title": "没有合作说明，先保留未知",
+      "age": "teen",
+      "topic": "数字信息判断",
+      "trigger": "14岁的小安看一段虚构书包推荐：讲了很多优点，却没有合作说明。仅凭这些，怎样继续判断？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：商业关系未知；行动：查关系而不是直接分类，与第一题不同。",
+      "goal": "先找明确的付费、赞助或合作说明；关系未知时再查公开背景，不仅凭版式、好评或没有标记就判定独立。",
+      "constraints": "原创14岁模拟；可与成人一起看预备资料，不要求实际搜索、观看推荐视频或交出个人记录。没说明不等于违法，也不直接定性暗广。",
+      "knowledgeIds": [
+        "k83"
+      ],
+      "readiness": "edited",
+      "note": "原创离线模拟，非真人记录、真实网站推荐或真实日程；无账号、信息提交或外部互动，成人可辅助阅读。"
+    },
+    {
+      "id": "scene-digital-source-unknown",
+      "version": 1,
+      "title": "自称专业，还需要站外线索",
+      "age": "junior",
+      "topic": "数字信息判断",
+      "trigger": "10岁的小禾和家人查鸟类知识。一个陌生网站自称“专业自然团队”，页面精美，却没核实是谁运营。下一步更有用的是？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：发布者未核实；行动：从站外核查背景，而不是在原站内循环阅读。",
+      "goal": "先在站外查发布者是谁、是否了解相关主题；背景得到核对后再精读文章，不把来源初步可信当成每句话都正确。",
+      "constraints": "原创10岁家庭模拟；成人提供可读的站外资料，不要求儿童独自上网、下载或提交信息。站外资料也必须有可核查来源，不是任意评论。",
+      "knowledgeIds": [
+        "k84"
+      ],
+      "readiness": "edited",
+      "note": "原创离线模拟，非真人记录、真实网站推荐或真实日程；无账号、信息提交或外部互动，成人可辅助阅读。"
+    },
+    {
+      "id": "scene-digital-source-checked",
+      "version": 1,
+      "title": "背景核对后，再看文章说了什么",
+      "age": "junior",
+      "topic": "数字信息判断",
+      "trigger": "11岁的小禾已和家人通过图书馆资料核对：这篇鸟类文章来自相关自然博物馆的科普栏目。现在想知道它能否回答自己的问题，下一步呢？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：相关发布背景已核对；行动：转向内容，不无限查身份，也不把机构名当真伪保证。",
+      "goal": "先在站外查发布者是谁、是否了解相关主题；背景得到核对后再精读文章，不把来源初步可信当成每句话都正确。",
+      "constraints": "原创11岁模拟，图书馆和博物馆均未指定真实机构。外部核查充分是题设，不代表看到机构名称就可信；内容有新疑点时仍可进一步核实。",
+      "knowledgeIds": [
+        "k84"
+      ],
+      "readiness": "edited",
+      "note": "原创离线模拟，非真人记录、真实网站推荐或真实日程；无账号、信息提交或外部互动，成人可辅助阅读。"
     }
   ],
   "questions": [
@@ -11719,6 +11890,130 @@
       "boundary": "原创4岁非紧急场景；地点安排是自愿共同约定，不是推定妈妈对姨妈有一般法律权限。未给出出行安全、交通、监护或紧急处置建议，不把提出变更视为做错。",
       "readiness": "edited",
       "note": "超出已商定范围：先补充协商，与范围内可直接处理构成不同分支。"
+    },
+    {
+      "id": "q-digital-paid-article",
+      "runtimeId": "digital-paid-article",
+      "version": 1,
+      "title": "像测评，也写明了付费制作",
+      "age": "teen",
+      "knowledgeId": "k83",
+      "scenarioId": "scene-digital-paid-article",
+      "prompt": "13岁的小安和家人看一张虚构网页：标题是“文具测评”，排版像新闻，但写明由该文具品牌付费制作。现在能判断什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "属于商业推广，不能直接当独立测评",
+          "feedback": "明确的付费制作关系比新闻式排版更关键；但这不代表每句话都是假的。"
+        },
+        {
+          "id": "b",
+          "text": "像新闻排版，就是独立测评",
+          "feedback": "版式不能消除已经说明的商业关系。"
+        },
+        {
+          "id": "c",
+          "text": "既然收了钱，所有内容都不真实",
+          "feedback": "推广关系与具体说法真假需要分开判断。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "原创13岁离线模拟，没有真实品牌或购买任务。这里只辨认已说明的商业关系，不作广告合规或产品质量结论。",
+      "readiness": "edited",
+      "note": "条件：商业关系明确；行动：识别推广属性，不把版式当独立性。"
+    },
+    {
+      "id": "q-digital-unknown-deal",
+      "runtimeId": "digital-unknown-deal",
+      "version": 1,
+      "title": "没有合作说明，先保留未知",
+      "age": "teen",
+      "knowledgeId": "k83",
+      "scenarioId": "scene-digital-unknown-deal",
+      "prompt": "14岁的小安看一段虚构书包推荐：讲了很多优点，却没有合作说明。仅凭这些，怎样继续判断？",
+      "options": [
+        {
+          "id": "a",
+          "text": "没写广告，就认定没有合作",
+          "feedback": "缺少说明不能证明不存在商业关系。"
+        },
+        {
+          "id": "b",
+          "text": "全是好评，就认定一定收了钱",
+          "feedback": "喜欢商品也可能是真实感受，不能据此推定付费。"
+        },
+        {
+          "id": "c",
+          "text": "先保留未知，再查作者与品牌的公开关系",
+          "feedback": "补查合作说明和公开背景，仍查不到就保持未核实；不必登录或联系作者。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "原创14岁模拟；可与成人一起看预备资料，不要求实际搜索、观看推荐视频或交出个人记录。没说明不等于违法，也不直接定性暗广。",
+      "readiness": "edited",
+      "note": "条件：商业关系未知；行动：查关系而不是直接分类，与第一题不同。"
+    },
+    {
+      "id": "q-digital-source-unknown",
+      "runtimeId": "digital-source-unknown",
+      "version": 1,
+      "title": "自称专业，还需要站外线索",
+      "age": "junior",
+      "knowledgeId": "k84",
+      "scenarioId": "scene-digital-source-unknown",
+      "prompt": "10岁的小禾和家人查鸟类知识。一个陌生网站自称“专业自然团队”，页面精美，却没核实是谁运营。下一步更有用的是？",
+      "options": [
+        {
+          "id": "a",
+          "text": "再读几遍它的自我介绍",
+          "feedback": "这仍是网站自己提供的说法，不能完成站外核查。"
+        },
+        {
+          "id": "b",
+          "text": "到可靠站外资料查运营者和相关背景",
+          "feedback": "先弄清谁在发布、是否了解这一主题，而不是只信外观或自称。"
+        },
+        {
+          "id": "c",
+          "text": "看页面精不精美来决定可信度",
+          "feedback": "精美排版不证明发布者具备相关知识。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "原创10岁家庭模拟；成人提供可读的站外资料，不要求儿童独自上网、下载或提交信息。站外资料也必须有可核查来源，不是任意评论。",
+      "readiness": "edited",
+      "note": "条件：发布者未核实；行动：从站外核查背景，而不是在原站内循环阅读。"
+    },
+    {
+      "id": "q-digital-source-checked",
+      "runtimeId": "digital-source-checked",
+      "version": 1,
+      "title": "背景核对后，再看文章说了什么",
+      "age": "junior",
+      "knowledgeId": "k84",
+      "scenarioId": "scene-digital-source-checked",
+      "prompt": "11岁的小禾已和家人通过图书馆资料核对：这篇鸟类文章来自相关自然博物馆的科普栏目。现在想知道它能否回答自己的问题，下一步呢？",
+      "options": [
+        {
+          "id": "a",
+          "text": "精读相关段落，看它怎样支持结论",
+          "feedback": "背景已有可靠线索，可以转向具体内容；来源可信仍不等于每个说法自动正确。"
+        },
+        {
+          "id": "b",
+          "text": "既是博物馆发布，就直接采用所有结论",
+          "feedback": "仍要看文章具体讲什么、依据和适用范围。"
+        },
+        {
+          "id": "c",
+          "text": "继续只查机构介绍，不看文章",
+          "feedback": "题设背景已核对，若没有新疑点，下一步应检查文章是否回答当前问题。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "原创11岁模拟，图书馆和博物馆均未指定真实机构。外部核查充分是题设，不代表看到机构名称就可信；内容有新疑点时仍可进一步核实。",
+      "readiness": "edited",
+      "note": "条件：相关发布背景已核对；行动：转向内容，不无限查身份，也不把机构名当真伪保证。"
     }
   ],
   "stories": [

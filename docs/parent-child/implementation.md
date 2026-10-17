@@ -189,3 +189,5 @@ packages/family/src/story.mjs提供纯startStory/resolveStoryRound/availableCard
 成人scene使用统一解析；卡牌和继续事件携带不可见storySession/storyTurn，守卫视图、可见性、当局、回合与反馈阶段。开局/恢复进入/重开更新代号；隐藏/卸载拒绝旧事件，前台重新绑定代号。代号不存盘。restoreStory仍从同版本合法cardId日志重放，重新生成约定、数值和文案；不信任持久化playPlan或文字。反馈后退出重进沿用进入下一幕的行为，约定在下一幕重述，不重复执行出牌。全局内容版本变化使所有旧版剧情按原流程重新开始。
 
 实现验收详见acceptance-truck-plan-v28.md。本分支不更新主线status/validation/acceptance索引；模拟证据不能替代实际UI或真人体验。精确实现提交仍待主线独立新会话代码评审。
+
+主线在PR #46合入5d47a5d上整合游戏提交cecea30为1b2006f；之后原子导入数字信息k83/k84、四题、三来源及五书metadata记录，最终rev38/v29。游戏投影相对实施提交不变；新书记录不改变应用内容版本。全部旧82知识、136题/场景、63来源及合作保持，七旧剧情行为固定基线测试仍通过。当前审核包包含完整剧情变体，不只列默认场景；CMS以同源共享模块验证新结构，整库导入导出保留，尚无新增剧情编辑表单。
