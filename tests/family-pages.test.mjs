@@ -818,3 +818,57 @@ test("动作合作轮流编序列、可选跟做与自述确认，不识别或�
   team.select(event({id:'find'}));assert.equal(team.data.motionMoves.length,0);assert.equal(team.data.motionCurrent,null);
   team.onUnload();assert.equal(timers.size,0);
 });
+
+test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜索或先答题", async () => {
+  const {problemPaths}=await import('../miniprogram/src/pages/family-adult/problem-paths.ts');
+  const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
+  const {page,storage,event,render,navigation}=harness();
+  const home=await page('home');home.onLoad();home.adult();
+  assert.equal(new Set(problemPaths.map(p=>p.id)).size,problemPaths.length);
+  const adult=await page('adult');adult.onShow();
+  for(let i=0;i<adult.data.ages.length;i++){
+    adult.changeAge({detail:{value:i}});render();
+    assert.equal(adult.data.problems.length,3);
+    for(const problem of problemPaths.filter(p=>p.age===adult.data.age)){
+      assert.equal(new Set(problem.unitIds).size,problem.unitIds.length);
+      for(const id of problem.unitIds)assert.ok(publication.catalog.units.some(u=>u.id===id&&u.age===problem.age),`${problem.id}/${id} 必须存在且同龄`);
+      const before=JSON.stringify([...storage]);
+      adult.openProblem(event({id:problem.id}));render();
+      assert.equal(adult.data.view,'tools');assert.equal(adult.data.problemTitle,problem.title);
+      assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id).sort(),[...problem.unitIds].sort());
+      assert.ok(adult.data.toolUnits.every(u=>u.action&&u.boundary));
+      assert.equal(adult.data.question,null,'查方法无需开始测验');
+      const unit=adult.data.toolUnits[0];adult.evidence(event({unit:unit.id}));
+      assert.equal(navigation.at(-1),'/pages/family-evidence/family-evidence?unit='+encodeURIComponent(unit.id));
+      adult.onShow();assert.equal(adult.data.problemId,problem.id);
+      assert.equal(JSON.stringify([...storage]),before,'问题查找不保存搜索或个人数据');
+      adult.home();
+    }
+  }
+});
+
+test("问题导航清掉旧筛选，方法/练习返回保留范围，全部和切年龄可恢复", async () => {
+  const {page,storage,event,render}=harness();
+  const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onLoad({favorites:'1'});adult.onShow();
+  adult.searchTools({detail:{value:'不存在'}});adult.home();
+  adult.openProblem(event({id:'toddler-out'}));assert.equal(adult.data.view,'home','拒绝其他年龄入口');
+  adult.openProblem(event({id:'unknown'}));assert.equal(adult.data.view,'home');
+  adult.openProblem(event({id:'preschool-turns'}));render();
+  assert.equal(adult.data.onlyFavorites,false);assert.equal(adult.data.allFavoriteAges,false);
+  assert.equal(adult.data.searchQuery,'');assert.equal(adult.data.topic,'全部主题');
+  const ids=Array.from(adult.data.toolUnits,u=>u.id);
+  adult.practiceUnit(event({id:'k01'}));assert.equal(adult.data.view,'tools','范围外题不能进入');
+  adult.practiceUnit(event({id:ids[0]}));adult.back();adult.onShow();render();
+  assert.equal(adult.data.problemId,'preschool-turns');assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),ids);
+  adult.favorite(event({id:ids[0]}));adult.toggleLarge();
+  assert.equal(adult.data.problemId,'preschool-turns');assert.ok(adult.data.toolUnits[0].saved);
+  adult.allTools();render();assert.equal(adult.data.problemId,'');assert.equal(adult.data.problemTitle,'');
+  assert.ok(adult.data.toolCount>ids.length);assert.equal(adult.data.toolLimit,12);
+  adult.home();adult.openProblem(event({id:'preschool-reading'}));
+  adult.changeAge({detail:{value:1}});render();assert.equal(adult.data.problemId,'');
+  assert.equal(adult.data.view,'home');assert.equal(adult.data.problems[0].id,'toddler-out');
+  const fresh=await page('adult');fresh.onLoad({favorites:'1'});fresh.onShow();
+  assert.equal(fresh.data.problemId,'');assert.equal(fresh.data.allFavoriteAges,true);
+  assert.ok(fresh.data.toolUnits.some(u=>u.id===ids[0]),'新收藏入口仍跨年龄');
+});
