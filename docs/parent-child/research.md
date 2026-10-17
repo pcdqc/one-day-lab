@@ -273,3 +273,23 @@ ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用�
 | 077 Lifelong Kindergarten | MIT作者团队第2章Projects节选7页，主线全部复读。https://lcl.media.mit.edu/resources/readings/chapter2-excerpt.pdf?pdf=ch2-en | 作者经验、技术史和教育倡议。自定创作目标与预设谜题可继续研究；迭代修改邻近k28/k50/k51。2017正文与2018平装区分，不保证远迁移，不鼓励额外屏幕/设备购买。 |
 
 只保留链接、定位与原创短记录，不保存或分发原PDF、翻译章节、原案例/练习。公开可读不代表取得转载许可。节选研究不等于百书目标或真人权利签收完成。
+
+## 2026-10-17 小学写作支持与第二轮三书节选
+
+k65–k68/8原创场景与题经主线原文复核后导入rev24/v18，合计68知识/108场景/108题/42来源；68条AI来源核对不是真人签收。4个决策分别为读者/用途、已有材料整理或补材料、内容修改或文字校对、合句或分句，未以同义改写扩大数量。美国/英国英语课堂原则转为中文家庭提示，限定题设8岁或10岁及实际能力、意愿；无本产品效果验证。
+
+| 来源 | 本次核对位置与限制 |
+| --- | --- |
+| IES Teaching Elementary School Students to Be Effective Writers，2012/2018修订 | https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/WWC_Elem_Writing_PG_Dec182018.pdf 主线读印刷pp.12、14–15、20–21、30–31、53及官方PracticeGuide/17等级。建议2整体Strong、建议3整体Moderate，非本题/单一方法效果等级。研究线另读p.16部分规划条目等，未读全118页或底层实验。 |
+| EEF Improving Literacy in Key Stage 2第二版，2021 | https://d2tic4wvo1iusb.cloudfront.net/production/eef-guidance-reports/literacy-ks2/EEF-Improving-literacy-in-key-stage-2-report-Second-edition.pdf 核对pp.30–31写作过程/读者用途、p.37句子及pp.52–53文献57/59/60/79/80；依赖IES及相同论文。面向7–11岁英语课堂。 |
+| DfE The writing framework，2025 | https://assets.publishing.service.gov.uk/media/68bec95444fd43581bda1c86/The_writing_framework_092025.pdf 主线读pp.49–50、56–59、65；p.56图改自EEF，p.50重复引用相关合句研究。非强制指导，不采用英国课程进度或英语语法作中国标准。 |
+
+三份有关联指南不能算三次独立验证。只用目的、内容组织与修改原则，保留原等级适用范围；不移植缩写助记法、原练习、图或量表，不要求公开儿童作品，也不收集作品。来源读取遇网页超时/体积限制后正常读取官方PDF到内存定页，未绕过身份或付费控制；输出截断的部分不计完整阅读，所用句子构造另行定页补读。
+
+书目004、050、079新增节选记录，合计100候选/11节选/0全文，均candidate/claimEligible=false；不因此新增科学结论。研究者01a147fe-a066-7e01-8f90-57a54f54d862与主线复核范围分别记录：
+
+- 004 How To Talk So Kids Can Learn：Simon & Schuster官方Excerpt第1章标题至A Quick Reminder之前，主线复读文字；未核验漫画或全书。沟通案例/作者建议，与k08/k13/k21/k24重叠，本批不另造知识。https://www.simonandschuster.com/books/How-To-Talk-So-Kids-Can-Learn/Adele-Faber/The-How-To-Talk-Series/9780684824727
+- 050 Smart but Scattered第二版：Guilford官方第11章pp.177–181及187版权，主线复读；179页量表不采用项目或分数。2024平装/2025版权区分；提醒可达性只列待查研究，不能当认知改善或诊断。https://www.guilford.com/excerpts/dawson4_ch11.pdf?t=1
+- 079 Adding It Up：National Academies官方第4章pp.115–126，研究线完整读该范围及前置页i–ii；主线抽核115–119、124–126文字，未核图/全文。2001委员会研究综合及判断；关键词不能单独决定运算是待追读方向，邻近k16，优先补边界。https://www.nationalacademies.org/read/9822/chapter/6
+
+公开阅读不等于转载授权；只存短原创记录和定位，不复制原对话、案例、题目、图、量表或翻译章节。不把书目候选、节选数或历史委员会意见当当前科学共识。
