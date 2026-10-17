@@ -456,3 +456,13 @@ k16追加Fyfe等2015原始论文为limits，不新增知识或题目，不把它
 [Raising Children Network指南](https://raisingchildren.net.au/grown-ups/looking-after-yourself/communication-conflict/conflict-management-for-parents)的Protecting children when you’re resolving conflict节由研究线与主线实际读取。仅采用不让儿童承担成人分歧责任；不采用临床影响、法律或当地求助信息。相关2006免责实验只读摘要/元数据，4–6岁亦不匹配本题；正文不可得，未入来源、不报告效果。分享玩具方向因与现有条目重叠未采用。材料early-caregiver-next-v32.md/json，正式导入映射为k86。
 
 三书材料books-next-v32.md/json及books-next-prepared-v32.json：037 Simplicity Parenting（Ballantine2010平装）和056 When Parents Part（Vintage2016）研究会话实读官方第1章公开节选，主线核对记录、版次和字段，未另取正文。作者个案/研究转述不作独立证据，不采用家庭压力诊断类比、分离必然伤害或监护安排处方。088 Winnicott2021再版只有官方元数据，普通访问403后停止，仍metadata-only。全部candidate/claimEligible=false，无书目支持关系、无产品转载许可或真人签收。100书中34节选、0全文，不把网页节选当完整章或全书。
+
+## 2026-10-17 v35游戏环境与七书阅读记录
+
+新增k87及两题，题干缩为38/41字仍保留无人观看可关、共享空间可安全陪同换位置的不同条件。一个环境调整原则，不拆作两知识；按0–2岁导航中的约1–2岁成人线下照护场景，边界同步进入题目/场景，非婴幼儿独立屏幕活动。两来源同属ZERO TO THREE：Screen-Use Tips for Parents of Children Under Three采用Avoid background media；Tips on Playing with Babies and Toddlers采用Look at your play space及Think about the environment。研究线读两指南；主线实际复读第二页相关段，第一页面网页工具两次超时、普通请求403停止，未另取正文，只核对研究材料。原始实验入口403未采用，未报告实验样本或效应；较安静环境段的特殊需要上下文与家庭转化限制保留。记录early-interaction-next-v33.md/json及play-environment-prepared-v34.json。
+
+七书来自研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee的books-next-v33/v34材料，主线只核对记录/字段，未另取正文。029作者官网导言、032/055/083官方网页样章实读，新增四条excerpt；039 GWS补充选段与1991版未对齐，043只书目简介，062缺ISBN/年份，均仍metadata-only。版次/版权年份、实读范围、未读章节与无产品转载权分别记录；作者倡议、临床经验和故事不是独立实验，不采用诊断、代际归责或统一养育处方。共100候选/38节选/0全文，全部claimEligible=false。
+
+对精确99c75f6的86知识/144题做可见边界审查：57题与知识边界不同，但结合直接可见的supports/source边界后只发现k46两题缺安全优先限制；其余差异不自动认定缺陷。主线复核实际投影和方法入口，局部补两题及场景的保护优先句，知识/支持/答案均不改。证据boundary-projection-audit-v34.md；这是编辑安全边界，不冒称新增实验结论。
+
+v35独立内容初评补正：第二指南具体“换到较安静环境”段另以孩子玩时显得不适、已尝试其他办法为前提。主线复核此前实读段落，补入source与support边界，明确题设无这两条件，换房是按一般环境检查原则的编辑转化，并非原文对此情境直接建议。没有把“先试其他办法”强加为安全措施的通用门槛，也不改变题目答案或作效果承诺。两次原子导入rev48/v36恢复本条AI核对，仍不是人签。

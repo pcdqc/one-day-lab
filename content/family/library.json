@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 45,
-  "contentVersion": 34,
+  "revision": 48,
+  "contentVersion": 36,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -522,11 +522,11 @@
       "editionYear": 2008,
       "isbn": "9781565126053",
       "topic": "自然与离屏活动",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2008平装版；采访叙事和作者倡议需与研究分开，不把题名术语用于医学诊断。"
+      "notes": "候选作品；Richard Louv，Algonquin Books 2008-04-22扩充平装，ISBN9781565126053。出版社元数据与作者官网Purchase页同ISBN相互对应，但总页数分别列416/390，不补猜页码。已实读作者官网导言全部可见节选：https://richardlouv.com/books/last-child/excerpt ，自INTRODUCTION后父子讨论童年游戏的首段至More about the book之前的结尾；无印刷页码，未核对纸本导言完整性、未读全书或扩充实务部分。网页©2016是网站标记，不当书版年份。内容为个人回忆、采访/研究转述与自然活动倡议，不是本轮核验的原创研究；未追溯原始论文，不采纳自然活动治疗疾病、提高成绩或普遍促进发展的强断言，不把nature-deficit disorder作医学诊断。10岁对话及代际经验不能化为统一适龄/时长。保持status=candidate、claimEligible=false；公开作者节选无产品转载/改编授权，不复制或翻译叙事，需人工审核。 实读者为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee，主线核对研究材料和元数据字段，未另取正文。"
     },
     {
       "id": "candidate-030",
@@ -574,11 +574,11 @@
       "editionYear": 2021,
       "isbn": "9781524797737",
       "topic": "依恋与照护关系",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2021平装版；出版社效果表述不直接进入题目答案。"
+      "notes": "候选作品；Daniel J. Siegel、Tina Payne Bryson，Ballantine Books 2021-01-05平装，ISBN9781524797737。实读官方Read Sample全部可提取网页节选：https://www.penguinrandomhouse.com/books/562899/the-power-of-showing-up-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/ ，公开HTML的excerpt_text_list同ISBN值；第1章What It Means to Show Up，自章首至神经通路与韧性论述末段，随后为2020版权行，含What Showing Up Looks Like: The Four S’s。无印刷页码，非完整章/全书。样章明确面向父母、祖辈、教师等照护者，但没有祖辈专项效果试验。作者框架、研究转述及神经解释未回溯原研究，不能将最佳结果、跨文化普遍性或脑结构改变宣称当本轮验证；不作依恋诊断或养育者评分。与同作者已读作品不是独立复现。保持status=candidate、claimEligible=false；未复制/翻译台词、框架图或练习，转载须书面许可，未获产品使用权，需人工审核。 实读者为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee，主线核对研究材料和元数据字段，未另取正文。"
     },
     {
       "id": "candidate-033",
@@ -688,11 +688,11 @@
       ],
       "metadataUrl": "https://www.penguin.co.uk/books/13536/how-children-learn-by-john-holt/9780140136005",
       "topic": "儿童自主学习与观察",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接1991平装版；作者观察与教育立场需区别于因果研究；不因收录而建议退学或照搬美国在家教育制度。",
+      "notes": "候选作品；John Holt，Penguin 1991-03-28平装，ISBN9780140136005，官方页列320页；本版页面只读元数据，未提供本次可读样章。另实读Holt创办机构GWS的https://johnholtgws.squarespace.com/how-children-learn 中标为由John选取并曾刊于GWS32的全部不连续书内选段，自该说明后至More about John Holt之前；该页同时推介50周年版并摘录Deborah Meier前言，不能混作Holt正文或1991版证据。未核对GWS32原刊、选段章号/页码或与1991版对应，因此保守维持本记录metadata-only，另记补充选段已读，不冒称没有读过任何文字。选段涉及婴儿游戏、想象和成人信任，属作者教育立场及经验反思，非本轮核验的原创试验；习惯形成对称、学习能力、脑功能等概括未验证，不支持退学、取消教学或统一家庭处方。未读完整章/全书。保持status=candidate、claimEligible=false；未见开放再利用许可，不复制或翻译选段，需人工审核。 实读者为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee，主线核对研究材料和元数据字段，未另取正文。",
       "publisher": "Penguin",
       "editionYear": 1991,
       "isbn": "9780140136005"
@@ -756,13 +756,14 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/parenting-on-the-go/9780738217505/",
       "topic": "幼儿养育日常问题",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社页面核对作者、主题和ISBN；未记录未经本次确认的版次年份。",
+      "notes": "候选作品；David Elkind，Parenting on the Go: Birth to Six, A to Z，官方Hachette页https://www.hachettebookgroup.com/titles/david-elkind/parenting-on-the-go/9780738217505/ 核对2014-07-08平装、ISBN9780738217505、288页，页面当前publisher列Balance，保留此书目署名，不推断原始版权页厂牌。实际只读元数据、简介及评论，没有实读正文、章号或印刷页。有限官方/作者定向检索未找到可核验样章，停止低收益搜索；评论中提到The Power of Play/The Hurried Child不算本书节选。副标题出生至6岁为出版定位，不是年龄效果或达标验证。未读全书或底层研究，不能从宣传中的问题清单产生诊断、行为或游戏处方。保持metadata-only、status=candidate、claimEligible=false；未取得正文及改编/转载许可，需人工审核。 实读者为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee，主线核对研究材料和元数据字段，未另取正文。",
       "publisher": "Balance",
-      "isbn": "9780738217505"
+      "isbn": "9780738217505",
+      "editionYear": 2014
     },
     {
       "id": "candidate-044",
@@ -961,12 +962,14 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/552694/the-book-you-wish-your-parents-had-read-by-philippa-perry/",
       "topic": "照护者反思与亲子沟通",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。仅出版社标题作者/ISBN及简介；未完整读取正文，作者观点与临床经验需另配具体研究。",
-      "isbn": "9781984879554"
+      "notes": "候选作品；Philippa Perry，Penguin Life 2020-02-04版，ISBN9781984879554。实读官方Read Sample全部可提取网页节选：https://www.penguinrandomhouse.com/books/552694/the-book-you-wish-your-parents-had-read-by-philippa-perry/ ，公开HTML的excerpt_text_list同ISBN值；PART ONE Your Parenting Legacy，自部分标题至Rupture and repair首段末，随后为2020版权行。含The past comes back to bite us (and our children)、情绪来源练习及游乐架/代际照护案例；未读后续修复论述、完整部分或全书，无印刷页码。是作者临床经验、个案解释与建议，不是本轮核验的原创试验；近7岁、18个月、4岁等例子不形成分龄常模。不能断言成人所有强烈情绪都来自童年、归责祖辈或承诺练习能改善后代；不将案例攀爬处置当安全指导，不替代心理治疗。保持status=candidate、claimEligible=false；不复制或翻译案例、台词、练习，转载须书面许可，未获产品使用权，需人工审核。 实读者为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee，主线核对研究材料和元数据字段，未另取正文。",
+      "isbn": "9781984879554",
+      "publisher": "Penguin Life",
+      "editionYear": 2020
     },
     {
       "id": "candidate-056",
@@ -1067,11 +1070,12 @@
       ],
       "metadataUrl": "https://montessori-pierson.com/products/the-absorbent-mind-vol-1",
       "topic": "早期发展与自主活动",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Montessori-Pierson书目简介，未读讲座正文；不把作者发展观点直接当作普遍敏感期或本应用效果。"
+      "notes": "候选作品；Maria Montessori，出版社英语系列The Absorbent Mind vol.1，官方页https://montessori-pierson.com/products/the-absorbent-mind-vol-1 明确平装270页及Ahmedabad讲座背景。正文页面与公开Product结构化数据未给出可核对ISBN或出版年；sku=1是商品/卷序标识，不是ISBN，年份与ISBN继续留空，不借用其他出版社、语言或版次。实读范围仅商品简介和出版信息，未取得连续正文、目录、讲座或节选；首页短引语及其他理论介绍不替代本书阅读。保留metadata-only；历史教育理论和宣传中自主学习、神经科学相关表述未经原始研究核验，不推出普遍敏感期、发展常模或本应用效果。未读全书，未新增正式知识ID。保持status=candidate、claimEligible=false；未取得正文再利用权，不复制/翻译内容，需人工审核。 实读者为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee，主线核对研究材料和元数据字段，未另取正文。",
+      "publisher": "Montessori-Pierson Publishing Company"
     },
     {
       "id": "candidate-063",
@@ -1392,11 +1396,11 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/120564/positive-discipline-by-jane-nelsen-edd/",
       "topic": "尊重与养育边界",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH所列2006年Ballantine平装版；2026新版属于同一作品，不重复计数。作者简介中的系列合作者不混入本书作者。实践体系及出生顺序解释须分别核对，不采用宣传中的即时效果承诺。",
+      "notes": "候选作品；Jane Nelsen，Ballantine Books 2006-05-30平装，ISBN9780345487674，与2026版本仍计同一作品。实读官方Read Sample全部可提取网页节选：https://www.penguinrandomhouse.com/books/120564/positive-discipline-by-jane-nelsen-edd/ ，公开HTML的excerpt_text_list同ISBN值；第1章THE POSITIVE APPROACH，自章首经Significant Seven Perceptions and Skills至严格管教早餐案例末尾、版权行之前。无印刷页码，未读完整章/全书；只读文字，未视觉核验所引Table 1.1，也未读后续其他家庭方式的案例。作者理论、规范立场和说明性故事非本轮核验的原创试验；不采多数行为问题由所列能力不足造成或可消除的概括，不把社会变化解释当因果证据。3岁示例非年龄标准，故事中的惩罚/强迫进食不是建议，也不复制进产品。保持status=candidate、claimEligible=false；转载须书面许可，未复制/翻译清单、表格或台词，需人工审核。 实读者为研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee，主线核对研究材料和元数据字段，未另取正文。",
       "editionYear": "2006",
       "isbn": "9780345487674"
     },
@@ -2502,6 +2506,30 @@
       "boundary": "原文面向父母/伴侣，未限定2–3岁或检验中文题面；这里只取日常分歧中的成人责任边界，不采用医学影响、澳大利亚求助号码或法律建议。",
       "checkedAt": "2026-10-17",
       "access": "实际读取公开网页正文What is conflict?至How children are affected by parental conflict；采用Protecting children...节。未读链接研究或相关治疗资料；无页码，不把摘要当指南正文。",
+      "dependsOn": []
+    },
+    {
+      "id": "ztt-background-media",
+      "title": "Screen-Use Tips for Parents of Children Under Three",
+      "publisher": "ZERO TO THREE",
+      "url": "https://www.zerotothree.org/resource/screen-use-tips-for-parents-of-children-under-three/",
+      "evidence": "机构面向3岁以下照护者的实践建议；非本批已核查原始实验。",
+      "locator": "2024-10-25；Be aware of your child’s media usage／Avoid background media。",
+      "boundary": "仅采用游戏期间关闭背景电视的建议；不导入全文其他屏幕、睡眠或语言效果主张。 两来源同属ZERO TO THREE，不作为独立实验互证。",
+      "checkedAt": "2026-10-17",
+      "access": "研究会话01a147fe-a066-7e01-8f90-57a54f54d862实际读取Be aware of your child’s media usage中的Avoid background media段；主线核对研究记录，网页工具两次超时，普通公开请求403即停止，未重取。未实读链接研究，不称主线独立复读。",
+      "dependsOn": []
+    },
+    {
+      "id": "ztt-play-environment",
+      "title": "Tips on Playing with Babies and Toddlers",
+      "publisher": "ZERO TO THREE",
+      "url": "https://www.zerotothree.org/resource/tips-on-playing-with-babies-and-toddlers/",
+      "evidence": "机构游戏指导；环境检查为实践建议，非随机试验。",
+      "locator": "2016-04-18；Look at your play space；Adapt play activities to meet your child’s needs／Think about the environment。",
+      "boundary": "原文较安静环境建议位于按个别需要调整、包含特殊需要的语境，且以孩子玩时显得不适、已尝试其他办法为条件。本题未设这些条件；安全陪同换位置是按一般游戏环境检查原则的编辑转化，不是原文对此情境的直接建议，也不声称适用于所有婴幼儿。 两来源同属ZERO TO THREE，不作为独立实验互证。",
+      "checkedAt": "2026-10-17",
+      "access": "研究会话及主线实际读取Look at your play space及Adapt play activities to meet your child’s needs中的Think about the environment段；后者包含特殊需要语境，未读链接原始研究。",
       "dependsOn": []
     }
   ],
@@ -5052,6 +5080,37 @@
       "note": "原创模拟，非真实家庭记录或日程。年龄用于导航，不是语言能力门槛；第二题的表达仅为虚构条件，不推断所有幼儿都会自责。研究会话与主线实际读取机构指南Protecting children when you’re resolving conflict节，未读取链接研究全文。属于一般实践原则和原创条件转化，不是2–3岁干预效果验证；保持draft，未获具名真人签收。",
       "checkedBy": "Codex（AI原文范围复核，非真人签收）",
       "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k87",
+      "version": 2,
+      "title": "玩的时候，先看看背景电视",
+      "age": "baby",
+      "topic": "游戏环境",
+      "claim": "和孩子玩时，可以把背景电视纳入环境检查；是否有人在看，会影响成人怎样调整。",
+      "action": "无人观看且可以关闭时关掉电视；共享空间仍需使用时，可陪孩子到另一个安全、较安静的位置继续，按他的意愿决定是否玩。",
+      "boundary": "供成人线下陪伴约1–2岁孩子时参考，题设14和20个月是原创情境，不是能力门槛。只谈当下游戏环境，不诊断注意力，不承诺专注时长或长期发展收益。转头不等于电视造成问题；不想玩可以停。换位置须适合幼儿且成人持续在旁，不能让孩子独处，也不要求全家任何时候都禁用屏幕。",
+      "evidence": "依据ZERO TO THREE两篇机构实践指南，未完成原始实验正文核验；换空间的具体家庭安排为编辑转化。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "ztt-background-media",
+          "relationship": "supports",
+          "locator": "2024-10-25；Be aware of your child’s media usage／Avoid background media。",
+          "summary": "指南建议在孩子玩耍或无人观看时关闭电视。",
+          "boundary": "不能从建议推导某次转头的原因、效果大小或长期损害。"
+        },
+        {
+          "sourceId": "ztt-play-environment",
+          "relationship": "supports",
+          "locator": "2016-04-18；Look at your play space；Adapt play activities to meet your child’s needs／Think about the environment。",
+          "summary": "指南要求查看游戏空间的安全、噪声与其他干扰，并讨论按孩子需要调整环境。",
+          "boundary": "原文较安静环境建议位于按个别需要调整、包含特殊需要的语境，且以孩子玩时显得不适、已尝试其他办法为条件。本题未设这些条件；安全陪同换位置是按一般游戏环境检查原则的编辑转化，不是原文对此情境的直接建议，也不声称适用于所有婴幼儿。"
+        }
+      ],
+      "note": "原创模拟、非真实家庭记录。一个环境判断知识的两个条件分支，不拆分凑数。研究线读两指南；主线实际读游戏环境段，屏幕建议页超时后普通访问403停止，核对研究记录但未另得正文。原始实验受阻未采用，指南同机构不算独立效果互证。保持draft，非具名真人签收。",
+      "checkedBy": "Codex（研究线原文核对、主线范围复核，非真人签收）",
+      "checkedAt": "2026-10-17"
     }
   ],
   "scenarios": [
@@ -6272,7 +6331,7 @@
     },
     {
       "id": "scene-peer-solution-fit",
-      "version": 1,
+      "version": 2,
       "title": "总说分享，却没解决问题",
       "age": "preschool",
       "topic": "同伴相处",
@@ -6283,7 +6342,7 @@
       ],
       "difficulty": "把材料分享当成所有分歧的答案。",
       "goal": "辨认问题是玩法不同，再选择可行安排。",
-      "constraints": "无材料短缺；两人愿意协商，没有人被迫参与。",
+      "constraints": "无材料短缺；两人愿意协商，没有人被迫参与。 只在安全、双方能参与时协商；涉及伤害先由大人保护，不以继续协商代替求助。",
       "knowledgeIds": [
         "k46"
       ],
@@ -6292,7 +6351,7 @@
     },
     {
       "id": "scene-peer-solution-model",
-      "version": 1,
+      "version": 2,
       "title": "知道图卡名字，不会做",
       "age": "preschool",
       "topic": "同伴相处",
@@ -6303,7 +6362,7 @@
       ],
       "difficulty": "会说策略名称，但还没有具体操作经验。",
       "goal": "用一步示范把名称变成行动。",
-      "constraints": "成人在场，适龄大印章；不要求独立读图卡。",
+      "constraints": "成人在场，适龄大印章；不要求独立读图卡。 只在安全、双方能参与时协商；涉及伤害先由大人保护，不以继续协商代替求助。",
       "knowledgeIds": [
         "k46"
       ],
@@ -7887,6 +7946,46 @@
       ],
       "readiness": "edited",
       "note": "原创低强度家庭模拟，供成人阅读；不邀请幼儿重演争执或体验实验，不要求真实家庭信息。"
+    },
+    {
+      "id": "scene-baby-tv-unused",
+      "version": 1,
+      "title": "没有人在看时",
+      "age": "baby",
+      "topic": "游戏环境",
+      "trigger": "14个月孩子和你玩，电视开着却无人观看，你能关掉。想调整游戏环境，先做什么？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "电视无人观看，成人可以直接关闭。",
+      "goal": "无人观看且可以关闭时关掉电视；共享空间仍需使用时，可陪孩子到另一个安全、较安静的位置继续，按他的意愿决定是否玩。",
+      "constraints": "供成人线下陪伴约1–2岁孩子时参考，题设14和20个月是原创情境，不是能力门槛。只谈当下游戏环境，不诊断注意力，不承诺专注时长或长期发展收益。转头不等于电视造成问题；不想玩可以停。换位置须适合幼儿且成人持续在旁，不能让孩子独处，也不要求全家任何时候都禁用屏幕。",
+      "knowledgeIds": [
+        "k87"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟题。判断条件：电视无人观看，成人可直接关闭；不是考核孩子会不会抵抗分心。"
+    },
+    {
+      "id": "scene-baby-tv-shared",
+      "version": 1,
+      "title": "共享空间仍有人看时",
+      "age": "baby",
+      "topic": "游戏环境",
+      "trigger": "20个月孩子和你玩，家人仍需看电视；旁边房间安全安静，你能全程陪伴。怎样调整环境？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "电视仍有人使用，改选安全可陪伴的游戏地点。",
+      "goal": "无人观看且可以关闭时关掉电视；共享空间仍需使用时，可陪孩子到另一个安全、较安静的位置继续，按他的意愿决定是否玩。",
+      "constraints": "供成人线下陪伴约1–2岁孩子时参考，题设14和20个月是原创情境，不是能力门槛。只谈当下游戏环境，不诊断注意力，不承诺专注时长或长期发展收益。转头不等于电视造成问题；不想玩可以停。换位置须适合幼儿且成人持续在旁，不能让孩子独处，也不要求全家任何时候都禁用屏幕。",
+      "knowledgeIds": [
+        "k87"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟题。判断条件：其他人仍在使用电视，成人可陪到安全替代空间；不是命令其他家人停用，也不让孩子独自离开。"
     }
   ],
   "questions": [
@@ -9815,7 +9914,7 @@
     {
       "id": "q-peer-solution-fit",
       "runtimeId": "q-peer-solution-fit",
-      "version": 1,
+      "version": 2,
       "title": "总说分享，却没解决问题",
       "age": "preschool",
       "knowledgeId": "k46",
@@ -9839,14 +9938,14 @@
         }
       ],
       "answer": "b",
-      "boundary": "办法须双方愿意；可以各玩各的，不强求每次一起玩。",
+      "boundary": "办法须双方愿意；可以各玩各的，不强求每次一起玩。 只在安全、双方能参与时协商；涉及伤害先由大人保护，不以继续协商代替求助。",
       "readiness": "edited",
       "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
     },
     {
       "id": "q-peer-solution-model",
       "runtimeId": "q-peer-solution-model",
-      "version": 1,
+      "version": 2,
       "title": "知道图卡名字，不会做",
       "age": "preschool",
       "knowledgeId": "k46",
@@ -9870,7 +9969,7 @@
         }
       ],
       "answer": "a",
-      "boundary": "只用适龄安全大件；可示范、重试或退出，不以背词判定掌握。",
+      "boundary": "只用适龄安全大件；可示范、重试或退出，不以背词判定掌握。 只在安全、双方能参与时协商；涉及伤害先由大人保护，不以继续协商代替求助。",
       "readiness": "edited",
       "note": "答案仅针对题干已给条件；原创编辑转化，仍需具名真人审核，不据作答判断养育能力。"
     },
@@ -12353,6 +12452,68 @@
       "boundary": "题面给养育者阅读，按被照护孩子2–3岁归档，不供幼儿独立屏幕答题。仅普通、低强度日常意见不合；不处理威胁、暴力、持续恐惧或监护争议。孩子仍可表达自己的需要和偏好；不要求马上平静或承诺分歧已经解决。 原创近3岁模拟，题设孩子已主动问出这句话，且能听简短回应；不把沉默、哭泣或普通争执诊断为自责或心理问题。不要求孩子安慰成人。",
       "readiness": "edited",
       "note": "条件：孩子已经误以为成人分歧是自己不乖造成；行动：直接澄清责任，并说明成人继续处理，不靠选择谁对来安抚。"
+    },
+    {
+      "id": "q-baby-tv-unused",
+      "runtimeId": "baby-tv-unused",
+      "version": 1,
+      "title": "没有人在看时",
+      "age": "baby",
+      "knowledgeId": "k87",
+      "scenarioId": "scene-baby-tv-unused",
+      "prompt": "14个月孩子和你玩，电视开着却无人观看，你能关掉。想调整游戏环境，先做什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "关掉电视，再陪他按兴趣继续玩",
+          "feedback": "无人观看且可以关闭，先去掉这项背景媒体即可；不必等孩子表现出困难才调整。"
+        },
+        {
+          "id": "b",
+          "text": "先把电视静音，继续保留正在变换的画面",
+          "feedback": "静音能减少声音，却仍保留屏幕画面；题设可以直接关闭，无需只处理其中一部分。"
+        },
+        {
+          "id": "c",
+          "text": "保留节目，先用玩具吸引他一直看向你",
+          "feedback": "可以邀请孩子玩，但不必让他通过持续看向成人来抵消环境变化；成人可以先关掉闲置电视。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "供成人线下陪伴约1–2岁孩子时参考，题设14和20个月是原创情境，不是能力门槛。只谈当下游戏环境，不诊断注意力，不承诺专注时长或长期发展收益。转头不等于电视造成问题；不想玩可以停。换位置须适合幼儿且成人持续在旁，不能让孩子独处，也不要求全家任何时候都禁用屏幕。",
+      "readiness": "edited",
+      "note": "原创模拟题。判断条件：电视无人观看，成人可直接关闭；不是考核孩子会不会抵抗分心。"
+    },
+    {
+      "id": "q-baby-tv-shared",
+      "runtimeId": "baby-tv-shared",
+      "version": 1,
+      "title": "共享空间仍有人看时",
+      "age": "baby",
+      "knowledgeId": "k87",
+      "scenarioId": "scene-baby-tv-shared",
+      "prompt": "20个月孩子和你玩，家人仍需看电视；旁边房间安全安静，你能全程陪伴。怎样调整环境？",
+      "options": [
+        {
+          "id": "a",
+          "text": "仍在原处，加大说话声音和玩具声音来吸引他",
+          "feedback": "增加声音可能使环境更复杂；题设已有可安全陪伴的较安静位置，不需要相互盖过。"
+        },
+        {
+          "id": "b",
+          "text": "陪他带上适龄玩具到旁边房间，看他是否还想玩",
+          "feedback": "这是根据共享空间限制调整地点的做法，成人仍承担照护；换了环境也不要求他一定继续或更专注。"
+        },
+        {
+          "id": "c",
+          "text": "先留在原处，反复提醒他只看玩具再继续",
+          "feedback": "这把调整环境变成了要求幼儿控制目光。题设可以换地点；几次转头也不能据此诊断问题。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "供成人线下陪伴约1–2岁孩子时参考，题设14和20个月是原创情境，不是能力门槛。只谈当下游戏环境，不诊断注意力，不承诺专注时长或长期发展收益。转头不等于电视造成问题；不想玩可以停。换位置须适合幼儿且成人持续在旁，不能让孩子独处，也不要求全家任何时候都禁用屏幕。",
+      "readiness": "edited",
+      "note": "原创模拟题。判断条件：其他人仍在使用电视，成人可陪到安全替代空间；不是命令其他家人停用，也不让孩子独自离开。"
     }
   ],
   "stories": [

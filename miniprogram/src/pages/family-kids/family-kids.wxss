@@ -164,3 +164,10 @@
 .garden-game .picture-options { margin: 12px 0; }
 .garden-game .feedback { padding: 6px 10px; margin: 8px 0; font-size: 18px; line-height: 1.4; }
 .garden-game .primary, .garden-game .helper-row .secondary { min-height: 64px; }
+
+/* Only the answer slot: keep the inherited 32px shape and 1.55em content height.
+   Reserve the existing line's lower space for a separate, non-interactive mark. */
+.train-attempt-slot { position: relative; }
+.train-attempt-slot .train-attempt-shape { display: block; line-height: 1; padding-bottom: .55em; }
+.train-attempt-slot .train-attempt-mark { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 18px; line-height: 1; }
+.train-attempt-slot.train-attempt-done { border-style: solid; }
