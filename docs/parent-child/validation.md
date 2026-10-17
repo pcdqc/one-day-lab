@@ -792,3 +792,8 @@ PR #61 head7b3c66fe461f6144a2fe6bf7e5a65f65d1b43735，CI39014319414以33秒通�
 npm run check退出0，101测试、内容/类型/构建通过，包1094627 bytes，日志artifacts/video-kitchen-check.log。另复用真实页面方法与模板指向表达式，目标1–10共75帧核对添加/送出/成功次序、盘子与correct不变、静态view无tap绑定；脚本和结果kitchen-demo-binding-check.mjs/json。没有真实渲染/触摸或儿童体验，不能据此声称界面已验。
 
 摘要6350cfd1cf8b4d1d2164c0a3932d3c402d96bb5d3a79744480ccb8adf2e6d190、54文件；冻结family-review-v42-6350cfd1.md（707612 bytes）与family-packet-v42-rev57.json。实际原文范围video-parent-read-v42.md，原子输入video-kitchen-import.json。独立新会话01a148ce-1f82-7330-b243-d4fdadd85507已完成精确提交评审，无P0/P1/P2。评审核对模板指向/未改TS生命周期与答案隔离，实际读来源采用段；内存重放导入、旧对象/投影及54文件/707612字节冻结正文均一致。报告artifacts/video-kitchen-independent-review.md，主线已完整读取。验收acceptance-v42.md；无新预览/UI/真机/真人证据，发布门槛保留。
+
+
+### v42合入补记
+
+PR #62 headcbdcae6，CI39014655967以32秒通过，2026-10-17 15:43:46新加坡时间合入main4a680830a73fa25aad346f43295814765ded7a0d。相对已审765431b只新增验收/研究/下一批规划文档；应用及54文件摘要保持6350cfd1…，本地fetch后核对PR与main内容一致。精确main CI39014715955已通过。新研发复用干净的既有CMS工作树/Users/johnsig/github/one-day-lab-cms-review-queue、codex/library-changes，保持家庭主工作树及冻结包稳定，不触碰本机AppID。
