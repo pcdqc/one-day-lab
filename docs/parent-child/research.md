@@ -361,3 +361,7 @@ k77/k78新增4道原创成人情境，按当前76条对照后保留二维图与�
 三部候选书049/080/081新增节选记录，合计100候选/21节选/0全文，仍candidate/claimEligible=false。两线均读同一指定文字范围：049 [Guilford官方样章](https://www.guilford.com/excerpts/hoffman2_ch1.pdf?t=1)印刷11–15页，止于Attachment: A Lasting Legacy前；080 [National Academies第5章](https://www.nationalacademies.org/read/9745/chapter/7)印刷215–217页Play as a Teaching Strategy导入至下一子节前；081 [Simon & Schuster官方节选](https://www.simonandschuster.com/books/The-Emotional-Life-of-the-Toddler/Alicia-F-Lieberman/9781476792033)第1章开头至good-enough段末，网页无页码。分别为作者依恋框架、2001历史研究综合和2017作者个人综合，未追读底层实验，不作诊断或因果效果证明。
 
 081网页工具可读，但研究线普通HTTP曾403，未改请求身份或绕过；080普通公开HTTP可读，未操作UI。只保存短原创记录与定位，不复制图表、原实验刺激、案例、量表或整章，不认定公开阅读等于转载许可。素材与去重记录见infant-next-batch.md/json、book-evidence-following3.md/json和主线抽核记录。
+
+同批后续书目051/052/100实际节选核验，权威库再导入rev32，应用仍v23、内容投影不变；100候选/24节选/0全文。研究线与主线范围分开保留：051 [Guilford样章](https://www.guilford.com/excerpts/guare_ch1.pdf?t=1)印刷31–33页历史作业案例及父亲反思至下一小标题前，两线均读；2012发行/2013版权、与050同团队，非独立实验，不作执行技能诊断或高风险失败建议。052 [PRH样章](https://www.penguinrandomhouse.com/books/709943/the-emotional-lives-of-teenagers-by-lisa-damour-phd/)第1章公开节选研究线实读，主线抽核开头和末段/版权、哈希一致；2024平装/2023版权，作者叙述和二手研究，退伍军人样本不能当青少年沟通实验或情绪诊断。100 [National Academies第2章](https://www.nationalacademies.org/read/25388/chapter/5)研究线读印刷68–75页自我引导一节至结论标题前，主线抽核68–74页相关正文/调查年龄及限制；2019研究综合，框内16–24岁调查未读方法，不能直接套应用分龄或将文化脑活动相关性当群体本性。
+
+三书均candidate/claimEligible=false，没有新建它们对知识的支持关系，不把作者观点或二手研究计为新核验原始实验。051网页工具可读但研究线普通HTTP403，未绕过；052为普通公开响应的excerpt_text_list，未执行网页脚本；公开阅读不等于复制案例、量表、图表或书籍翻译的许可。记录见book-evidence-adolescent-next.md/json。

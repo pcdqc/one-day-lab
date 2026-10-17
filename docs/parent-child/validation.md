@@ -593,3 +593,5 @@ PR #39已于2026-10-17 13:05:59（新加坡）合入main 3d453a7b07dc4c5f066f473
 基线3d453a7。rev31/v23，78知识/128场景/128题/57来源，100候选书/21节选/0全文；摘要46d302541bcc47fdd1f374b32bde08d43dc70b97df7baee168a3812c46ad1b74。旧76知识/124场景/124题/53来源和剧情/合作逐项深比较相同，原映射保持。新增原始论文与三份实践材料由两线分别读指定范围，见research.md；来源核对记录78条，真人0。
 
 npm run check 77/77通过，构建846015 bytes；日志artifacts/infant-books-full-check.log。冻结包family-review-v23-46d30254.md与family-packet-v23-rev31.json。仅内容变更，复用已评审CMS及游戏逻辑证据；精确新会话独立评审与PR/CI待记录。实际新增文案UI、大字、小程序/两机分享仍待验证，未恢复或绕过UI限制；不是可用性或学习效果验证。
+
+后续三书核对记录导入rev32，contentVersion保持v23；application projection相对ca42fb8不变。最终仍78知识/128题/57来源，书目100/24节选/0全文。新摘要a453dbd570fbdbfa380ceb7ce7f0156b158ef85ad88743549dc49251c5a151bf，冻结family-review-v23-a453dbd5.md及family-packet-v23-rev32.json。最终完整检查77/77通过，包846015 bytes；日志infant-books-final-check.log。该增量待同一独立评审会话按最终提交复核，先前rev31包仅作历史证据，不用它签收当前库。
