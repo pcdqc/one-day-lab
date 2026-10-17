@@ -25,4 +25,5 @@ export const problemPaths = [
   { id: "adult-contact", age: "adult", title: "异地联系，怎样安排", unitIds: ["adult-contact-start", "adult-contact-shift"] },
   { id: "adult-recall", age: "adult", title: "复习怎样查遗漏", unitIds: ["k27"] },
   { id: "adult-review", age: "adult", title: "练习失误怎么复盘", unitIds: ["k28"] },
+  { id: "adult-information", age: "adult", title: "家人转发的消息怎么核对", unitIds: ["notice-original-full", "notice-scope-mismatch", "notice-correction-update"] },
 ];

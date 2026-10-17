@@ -542,3 +542,14 @@ k94限已自愿开始的熟悉家人视频通话：声音/连接正常且远端�
 两情境分别判断：想接触普通话时，是否因此暂停外婆熟悉的客家话交流；成人不熟悉书上英文时，是否仍可用普通话谈看得懂的画面。后者是看图交流，不冒充准确翻译。16/19月为编辑题设，不是常模；不规定家庭必须多语言、一人一种、逐句翻译或时长，无跟读和能力评定。与k01注意对象、k02轮流、k33重复共读、k35释义、k59扩展/澄清、k77图物对应逐项去重，不通过换方言或换书继续计数。
 
 访问限制另记：RCN raising-bilingual-children-tips、HeadStart benefits-being-bilingual / dual-language-learners-toolkit、美国教育部language-enpdf-99181.pdf分别403，整资源STOP，未换通道重试或用于新来源。ASHA转接页面未采用；早先摘要不作为可独立核验的留存正文。历史UI、书目及NHS justonenorfolk服装页STOP继续保持；Leicestershire的这份不同机构/不同主题PDF正常公开读取，不是对被阻资源的替代访问。详细候选与去重见artifacts/language-research.md；AI来源评审不替代真人来源、权利和适龄签收。
+
+
+## 2026-10-17 v46家庭转发原文核对
+
+新增k98一个知识单元、三种不同决策，不将同一原则拆成三条理论：已知发布者但截图不全时回看完整原文；已有原文时纠正局部维修扩大为整馆关闭；同一通知已有明确更正时更新自己传播的旧时间。与k84发布者背景核对、k92引用归属、k81照护交接、k80任务要求逐项去重。成人导航不作为年龄干预证据；普通场馆与日期为原创模拟，不是真实消息。
+
+采用MediaSmarts / Matthew Johnson 2024 [Break the Fake: Verifying information online](https://mediasmarts.ca/sites/default/files/lesson-plans/lesson_break_the_fake_verifying_information_online.pdf)。web工具于20:08:26.341 SGT返回13页417行文字，主线读完所返文字；采用物理第3页L90–103、第7/8页L222–243及264–269追溯原文，第11页L362–369遗漏/更正，第13页L400–407家庭传播受众。原教案Grades 6–9，成人家庭短题及回到原群说明更正为编辑实施，不是资料已检验的成人训练。未采用原文一分钟查真伪、新闻检索都真实、来源不可靠即假等强断言；同机构资料不算独立复现。
+
+之后普通下载403，整资源STOP，未取副本。实际只核对同次留存工具文字，未取得PDF文件或检视图示/视频/联机练习。原始工具记录verification-mediasmarts-original-tool.json SHA41b62d822129823c46acda8103b884df8af4577e4e79a77c47638e40d1147cbf，机械提取417行文字SHA00454a80b77c304f19b43e60afcb2fe43b57c396e548673f875ed23c39ccc730。独立新会话01a149ca-0978-7312-a42e-50bd8beffef2核对原会话指定callId与留存hash一致，并实际读采用段落及上下文；精确输入bdfe9dfd6a6b70aa86fba1d1f57d7aca1660edaa790267298bc29a821bef3ffc无P0/P1/P2，第三题实施边界与去重成立。AI评审不是真人签收。
+
+原拟旧图片方向排除：AFP How to do a reverse image search（doc.afp.com.36RH9NT）仅有搜索摘要、普通请求403，没有原文阅读证据，不入来源。Web Literacy for College Students 2nd Ed主页403，整本资源STOP，不追章节/镜像/原版副本。历史UI、书目、RCN/HeadStart/教育部和NHS justonenorfolk资源STOP保持；研究细节见artifacts/verification-research.md和verification-source-review.md，不以搜索结果冒充正文研究。

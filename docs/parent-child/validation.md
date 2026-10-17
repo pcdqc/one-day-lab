@@ -878,3 +878,18 @@ npm run check已通过141/141、内容/类型/构建；真实包645888 bytes，1
 ### v45精确实现独立评审
 
 独立本地新会话01a149b1-994c-7710-817c-45954874bbd4对精确595cf4ac661180be6e96b97e7bfbb67d2d6832a1评审无可复现P0/P1/P2。实际重放importLibrary与HEAD逐字一致，验证所有旧行保持、CLI/API报告101205 bytes一致且resetRelativeToBase为空、58文件manifest/生成投影/742169-byte完整审核包一致；只读内存重构全部32个dist产物与645888-byte实际包逐字节匹配。复用141项全量证据，未无变化重跑全仓。主线完整读取language-code-review.md；AI评审不是真人签收。其后仅补通用验收入口、已执行合同状态及本段证据，不改manifest输入；PR/CI待完成。
+
+
+### v45实际合入与本地交付补记
+
+PR #68于2026-10-17 20:03:00 SGT合入main3ac7d7dc0109cf29531a85dd0531723bcc69ee82，PR CI39030901366（51秒）及精确main CI39031008112均success。精确已审应用595cf4a、后续089b73e仅文档；141项检查、58文件d39a512f摘要及742169-byte审核包有效。主工作树更新至该main后生成166题、645888-byte包，实际miniprogram/dist32文件与已审分支逐字一致。
+
+一次备份脚本最初误用根目录dist，只留存了旧内容投影，没有在更新前复制真实miniprogram/dist；0文件比较不作证据。已修正实际目录核对，并由冻结adf8853版本化源码重建v44的32文件638669-byte副本，明确标记为重建件，未冒称原件；历史源码/审核包和AppID WIP未读出或提交。详见本机family-gamehouse-v45-delivery.md与pre-v45-main-build/reconstruction.json。
+
+## 2026-10-17 v46原文核对候选
+
+main3ac7d7d基线单次原子导入rev61/v46，98知识、169场景/题、93来源、100候选书/49节选/0全文；仅新增1知识3场景3题1来源，旧对象及两组对照/故事/合作保持。成人直接问题入口24→25，仅列三条新增runtime ID。CLI/API实际变化报告各124450 bytes逐字一致、resetRelativeToBase=[]，导入前后快照保留verification-before.json及verification-import.json。
+
+独立来源评审01a149ca-0978-7312-a42e-50bd8beffef2对精确输入bdfe9dfd6a6b70aa86fba1d1f57d7aca1660edaa790267298bc29a821bef3ffc无P0/P1/P2；实读留存文字、核对真实原工具返回与提取SHA，不冒称下载PDF或再次实时访问。403资源及UI STOP保持；仓库检查、构建摘要、精确实现评审及PR/CI待完成，不将来源评审当运行验证或真人签收。
+
+完整npm run check通过141/141、内容/类型/构建；成人新增入口经真实Page方法验证三题精确范围、同龄与方法卡/依据返回，实际共享产物回归覆盖169题。真实包656900 bytes，58文件摘要fdee91cbca2eaaefacf24ac7477b965be603e456905dd2f4f24c39ec6b08081b；family-packet-v46-rev61.json及family-review-v46-fdee91cb.md（756933 bytes）冻结且unsigned。日志verification-check.log；未运行真实UI/真机，精确实现独立评审与PR/CI待完成。
