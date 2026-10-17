@@ -654,3 +654,7 @@ PR #47于2026-10-17 13:55:56（新加坡）合入main 574eca84730e1ef5312d2d1807
 ## 2026-10-17 v30重复共读依据
 
 基线574eca8；两次原子导入后rev40/v30，只追加1来源及k33窄范围依据/备注/核对记录，k33主张、行动和两题不变。83条其他知识、原140题/场景、66原来源、书目和全部游戏逐对象保持。npm run check86/86通过，构建928328 bytes，日志artifacts/reading-evidence-check.log；冻结family-review-v30-c2784188.md与family-packet-v30-rev40.json，摘要c27841882c2d74be7c215175bd492655e7f75ea156401b20bee9f847b91fcbe3。精确独立评审待记录。UI、真机和真人签收待验，没有恢复或绕过UI安全停止。
+
+独立内容新会话01a1486f-da31-7a62-a4ef-0cf22bd90081固定e08186b初评发现通用验收来源数漏更新；修复后精确97bcfc19cafb287822cde63ad678c799b279a473复评无P0/P1/P2。独立读原文相关范围、内存重放两阶段导入、53文件及总摘要匹配；复用86项检查。报告reading-evidence-independent-review.md。后续只有方案及证据文档，不改应用/内容摘要。
+
+CMS剧情文案方案独立新会话01a14870-9e3e-70d1-bade-c988f99e25a8初评要求明确局部错误诊断；补纯文本结构化诊断、完整库门禁和旧编辑身份保护后，精确78b8fa5c8bf849aebb89d13bac2ae0ced7c49f7b复评无方案阻断。报告story-cms-plan-independent-review.md。独立工作区按该方案实施，尚不能称已实现或真实表单通过。
