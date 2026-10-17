@@ -797,3 +797,8 @@ npm run check退出0，101测试、内容/类型/构建通过，包1094627 bytes
 ### v42合入补记
 
 PR #62 headcbdcae6，CI39014655967以32秒通过，2026-10-17 15:43:46新加坡时间合入main4a680830a73fa25aad346f43295814765ded7a0d。相对已审765431b只新增验收/研究/下一批规划文档；应用及54文件摘要保持6350cfd1…，本地fetch后核对PR与main内容一致。精确main CI39014715955已通过。新研发复用干净的既有CMS工作树/Users/johnsig/github/one-day-lab-cms-review-queue、codex/library-changes，保持家庭主工作树及冻结包稳定，不触碰本机AppID。
+
+
+### 变化清单方案初评与修订
+
+独立Astra会话01a148d3-6fe1-7250-b8da-92709321ca0f评审设计57f0f9a发现2项P2：逐来源展开关联缺少工作/输出边界，默认npm横幅破坏JSON输出。作者已补固定输入结构/投影预估、跨种子累计工作/结果/报告预算及提前拒绝，不静默截断，CMS比较失败不影响编辑/导出；公开命令改静默npm并覆盖实际入口检查。来源重置与当前记录仍分开，方案复评前不实施。报告artifacts/library-change-plan-review.md在家庭主工作树。
