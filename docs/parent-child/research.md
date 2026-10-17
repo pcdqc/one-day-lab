@@ -349,3 +349,19 @@ rev28/v21新增4知识/8原创情境，区分理解监控与修补、文字支�
 - 016《Thirty Million Words》：研究线读[出版社样章](https://www.penguinrandomhouse.com/books/316983/thirty-million-words-by-dana-suskind-md/)第1章Connections至末节，主线抽核开头、末节及第2章边界。临床叙述与二手研究不是控制实验，不采用词数KPI、三岁截止或阶层判断，也不忽视手语/可及沟通。2015精装元数据与样章电子版ISBN区分，无印刷页码。
 
 PRH样章是普通公开HTTP响应中excerpt_text_list的JSON字符串，主线按实际ISBN读取而未执行远端脚本或操作UI；抽核哈希与研究线一致，准确定位在book-evidence-next3-prh-locators.md。三书只保留简短原创阅读记录，不复制现成案例、量表、活动、图表或章节；不把研究线阅读写成主线全文复读。
+
+## 2026-10-17 婴幼儿图物联系与日常离返
+
+k77/k78新增4道原创成人情境，按当前76条对照后保留二维图与真实对象联系、照护者离开/回来告知两个不同核心；不是图文排版、提取故事或提供照护资源的换名。图物题设15/18个月，离返题设9/11个月，不把0–2岁的导航标签当全部适龄。始终成人负责照护、可停、无达标次数；不新增婴儿独立屏幕活动。
+
+- Ganea、Pickard、DeLoache（2008），[作者实验室公开原论文](https://www.languageandlearninglab.com/wp-content/uploads/Transfer-between-picture-books-and-the-real-world-by-very-young-children.pdf)：研究线读印刷46–63页文字；主线复核50–51、53、55–58、60–62相关样本、方法、结果、讨论，未检视插图或完整复读。实验1分析96名、实验2为69名，组称15/18月龄；只有实验2明确随机。短时图→物/物→图迁移，实验1照片总体未显著优于另两组；不能称照片总是最好。固定测试顺序、参与排除与样本限制保留，非中文家庭活动或长期收益试验，两实验同团队不算独立复现。
+- [ZERO TO THREE早期读写实践材料](https://www.zerotothree.org/wp-content/uploads/2024/09/early_literacy_PDF.pdf)：研究线读三页文字，主线复核第2页末的指图命名、联系生活建议。不采用其广泛发展效果宣称，具体并排材料及月龄属编辑转化；未建立与上述研究的直接引用依赖。
+- [CDC九个月页](https://www.cdc.gov/act-early/milestones/9-months.html)More Parenting Tips中的告别/返回条目和[UNICEF日常分离解释页](https://www.unicef.org/parenting/child-care/managing-child-separation-anxiety)中的非言语回应、先熟悉接替者、平静简短告别：两线实读所用正文。只作日常陪伴，不移入诊断、睡眠、安抚物、延长分离训练或保证平静；两机构建议相似不算两次效果验证。
+
+三部候选书049/080/081新增节选记录，合计100候选/21节选/0全文，仍candidate/claimEligible=false。两线均读同一指定文字范围：049 [Guilford官方样章](https://www.guilford.com/excerpts/hoffman2_ch1.pdf?t=1)印刷11–15页，止于Attachment: A Lasting Legacy前；080 [National Academies第5章](https://www.nationalacademies.org/read/9745/chapter/7)印刷215–217页Play as a Teaching Strategy导入至下一子节前；081 [Simon & Schuster官方节选](https://www.simonandschuster.com/books/The-Emotional-Life-of-the-Toddler/Alicia-F-Lieberman/9781476792033)第1章开头至good-enough段末，网页无页码。分别为作者依恋框架、2001历史研究综合和2017作者个人综合，未追读底层实验，不作诊断或因果效果证明。
+
+081网页工具可读，但研究线普通HTTP曾403，未改请求身份或绕过；080普通公开HTTP可读，未操作UI。只保存短原创记录与定位，不复制图表、原实验刺激、案例、量表或整章，不认定公开阅读等于转载许可。素材与去重记录见infant-next-batch.md/json、book-evidence-following3.md/json和主线抽核记录。
+
+同批后续书目051/052/100实际节选核验，权威库再导入rev32，应用仍v23、内容投影不变；100候选/24节选/0全文。研究线与主线范围分开保留：051 [Guilford样章](https://www.guilford.com/excerpts/guare_ch1.pdf?t=1)印刷31–33页历史作业案例及父亲反思至下一小标题前，两线均读；2012发行/2013版权、与050同团队，非独立实验，不作执行技能诊断或高风险失败建议。052 [PRH样章](https://www.penguinrandomhouse.com/books/709943/the-emotional-lives-of-teenagers-by-lisa-damour-phd/)第1章公开节选研究线实读，主线抽核开头和末段/版权、哈希一致；2024平装/2023版权，作者叙述和二手研究，退伍军人样本不能当青少年沟通实验或情绪诊断。100 [National Academies第2章](https://www.nationalacademies.org/read/25388/chapter/5)研究线读印刷68–75页自我引导一节至结论标题前，主线抽核68–74页相关正文/调查年龄及限制；2019研究综合，框内16–24岁调查未读方法，不能直接套应用分龄或将文化脑活动相关性当群体本性。
+
+三书均candidate/claimEligible=false，没有新建它们对知识的支持关系，不把作者观点或二手研究计为新核验原始实验。051网页工具可读但研究线普通HTTP403，未绕过；052为普通公开响应的excerpt_text_list，未执行网页脚本；公开阅读不等于复制案例、量表、图表或书籍翻译的许可。记录见book-evidence-adolescent-next.md/json。
