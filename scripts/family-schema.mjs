@@ -195,6 +195,7 @@ export function validateFamily(data, sources) {
     );
     if (c.id === "c1") fail(c.offline === false && /^[1-5]$/.test(c.options?.[c.answer] ?? ""), "分点心需1–5份屏幕分配任务");
     if (c.id === "c4") fail(c.offline === true && c.options?.length === 1 && c.answer === 0, "动作合作需单项现实体验确认");
+    if (["c5", "c6"].includes(c.id)) fail(c.offline === true && c.options?.length === 1 && c.answer === 0, "找一找需单项家庭自述确认，不能改为屏幕评分");
   }
   for (const id of ["c1", "c2", "c3", "c4", "c5", "c6"])
     fail(coids.has(id), `合作活动缺少固定任务 ${id}`);

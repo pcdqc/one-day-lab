@@ -242,3 +242,22 @@ ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用�
 原文链接与逐条定位落在权威库supports及sources中。k09限定4岁且先安全；k10限安全可交流的共同解题；k11区分点数/总数和配对；k12简化重复单位而非减少展示次数。k23增加基础知识和反馈核对；k25/k26改用NC State大学支持资料，限定成年大学生/本人意愿，不外推全部成年关系；k27明确间隔后移开答案并核对；k28收窄为反馈查缺补学。IES6a/6b Low、7 Strong，数学1 Moderate、2/3 Minimal，均是指南分级，不是单题效果。安全及伦理限制、具体盘子/形状/话术为原创编辑转化。
 
 仅新增college-family-ncsu一份来源：https://parents.ncsu.edu/support/conversation-calendar/ 。共享来源不计独立验证；未读取ICPS原论文/整本书，也未逐篇读指南基础研究。全部九组保留ID并改写题干、情境、选项及反馈，原子导入rev21/v16。56知识均有AI核对记录、84题/场景均edited、31来源；真人签收仍未完成，100候选书目/4节选/0全文保持。
+
+## 2026-10-17 婴幼儿与成年大学生内容扩展
+
+两条独立研究会话01a147fe-a066-7e01-8f90-57a54f54d862、01a147fe-af09-7bc1-bdb6-baadb42b98ee只写独有候选artifact；主线逐项复读核心正文、查重和编辑后统一导入rev22/v17。新增k57–k64八条知识、16个有不同判断条件的原创情境/题目；合计64知识、100场景/题目、39来源。64条source-checked都是AI资料核对，真人签收0。
+
+| 主张 | 实际读取的来源与定位 | 证据及边界 |
+| --- | --- | --- |
+| k57藏找线索 | [Harvard 6–18个月PDF](https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-6-to-18-month-olds.pdf)页脚2 Hiding games及兴趣说明；[ZERO TO THREE 2004实践册](https://www.zerotothree.org/wp-content/uploads/2022/04/The-Power-of-Play.pdf)物理p3 Watch and Wait | 机构活动建议，恢复局部可见线索为编辑实施；题设12/16个月，不作记忆测验；布只遮玩具，成人持有，不触脸身或睡眠区 |
+| k58假装含义 | 上述实践册物理pp8–9；[Harvard 18–36个月PDF](https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-18-to-36-month-olds.pdf)页脚5 Imaginary play | 机构实践建议、关联资源体系，不能算独立实验；区分物品假装用途与成人接角色，不重包k36故事重演 |
+| k59语言扩展 | [ASHA 2–3岁](https://www.asha.org/public/developmental-milestones/communication-milestones-2-to-3-years/)导言和What can I do to help前3条 | 只用短句、扩展、澄清；未读引文研究，不迁移英语里程碑或作诊断；意思明/不明需要不同回应 |
+| k60并排玩 | [ZERO TO THREE](https://www.zerotothree.org/resource/parallel-play/)定义、Arrange the Environment、Avoid Forcing Interaction及FAQ | 2026-08-17机构实践文章，未读Parten原研究；不采分享必须到固定年龄的绝对推论；区分材料空间充足与空间不足 |
+| k61返家安排 | [NC State署名家长博客](https://parents.ncsu.edu/home-for-summer-break/)2026-04-27正文第2–7段 | 家长实践意见，非效果实验；共同需要与变更协商，不照搬旧门禁；家务题明确18–21点课程与19点用厨房，消除“下课后也来得及”的歧义 |
+| k62联系约定 | [Cornell](https://scl.cornell.edu/sub/sub/sub/sub/families/first-year-families/transition-time-conversations)Communication；[Oregon](https://families.uoregon.edu/conversations)Create a Communication Pact | 两校同类建议，不是两次实验；只谈非紧急频率/方式，区分初订与持续冲突后的改约 |
+| k63分享范围 | [Wake Forest Betsy Chapman](https://parents.wfu.edu/2024/06/on-respecting-your-students-privacy-2/)Respecting your student’s privacy中群组、可能识别、征询段 | 顾问实践意见，不用FERPA法律或医疗例子；由一人扩大到群组的同意范围是编辑转化，不把去姓名当充分保护 |
+| k64交往需要 | [NC State对话日历](https://parents.ncsu.edu/support/conversation-calendar/)August室友与新朋友两节；[Wake Forest 2012顾问文章](https://parents.wfu.edu/2012/01/students-looking-for-their-niche/)署名后3段 | 不推荐过期活动，不设朋友数量常模；区分本人满意的小圈子与主动寻找同好，不把孤独或持续困扰一概正常化 |
+
+原ef与college-family-ncsu扩展阅读记录，其余新增8来源。主线只复读表中实际定位，研究线更广的筛选阅读单独记录，不能声称通读所有指南/论文。大学内容题设18+，美国机构意见需结合国内实际条件；全部话术、道具和安排原创，不搬照片、清单、原题或整套课程。来源版权没有因公开可读而消失，真人权利审核仍待完成。
+
+候选candidate-035《民主主义与教育》补充英文原作[Project Gutenberg eBook852](https://www.gutenberg.org/ebooks/852)第12章III、IV及Summary节选阅读，未读全章/全书或中文译本；观点是学习者形成想法、在活动中试用，成人参与提供条件，活动本身不保证有效。这是历史教育哲学，不是现代效果研究，未加入答案supports。Gutenberg仅标美国公共领域，不外推现代译本权利。书目100，节选阅读5部、全文0；规模研究目标仍未完成。
