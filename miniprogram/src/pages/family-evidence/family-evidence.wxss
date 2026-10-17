@@ -1,3 +1,4 @@
 .evidence-page .paper{padding:14px;margin:12px 0}.evidence-unit{margin:16px 0 32px}.evidence-source .section-heading{margin-top:0}.source-meta{font-size:16px;line-height:1.6;margin-top:10px;overflow-wrap:anywhere}.large .source-meta{font-size:20px}.evidence-page .body{overflow-wrap:anywhere;line-height:1.55}
 .evidence-page .unit-title{margin:6px 0 12px}.answer-key{font-weight:750;margin:10px 0;line-height:1.5}
+.evidence-page .answer-toggle{margin-top:16px}
 .evidence-page .source-details-toggle{width:100%;min-height:48px;background:#e5efe9;border:1px solid #b8d1c1;padding:12px;font-size:16px;text-align:center}.evidence-page.large .source-details-toggle{font-size:20px}.source-details{border-top:1px solid #d6dfd7;margin-top:12px;padding-top:2px}

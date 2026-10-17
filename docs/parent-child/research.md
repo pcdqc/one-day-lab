@@ -190,3 +190,36 @@ ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用�
 - [CDC: How to Use Time-In](https://www.cdc.gov/parenting-toddlers/responding-to-behavior/time-in.html)，实际阅读Overview、步骤和When to use；结合[资源介绍](https://www.cdc.gov/parenting-toddlers/about/index.html)的2–4岁对象及方法说明。安慰时可以征求触碰意愿、用靠近陪伴支持，不保证马上平静；紧急保护不等待同意。与既有k08情绪支持及CDC关联资料存在依赖，不作为独立复现。原题草案仍需处理年龄和具体情境条件。
 
 父线编辑判断：第一轮选项包含明显错误或绝对化表述，不符合真实取舍目标，已退回精炼。第二轮“必须立即走”却提供拍照/搬积木等选择有时间条件矛盾，暂不采用；触碰议题可优先补充k08边界而非同义扩知识条。下一批优先“有余裕的提前预告/已知计划变更”两个可判定场景，重写三个均可理解的选项并逐项说明条件。只做原创概述，不复制机构案例、图片或图书正文；未承诺改善合作/依恋/情绪调节效果。来源/权利签收仍单独完成。
+
+## 2026-10-17 既有k01–k08并行来源复核（未导入候选）
+
+两条只读研究线分别核对k01–k04与k05–k08，以下为AI研究回报及待处理项；主线尚未逐项复核这一轮全部原文，不能据此提升权威库核对状态，更不是真人签收。冻结v13/rev18保持56知识/84场景/84题/28来源；本节不新增条目或计数。优先完善旧内容的实际支持关系，再扩题。
+
+| 条目 | 实际阅读范围（研究线回报） | 下一批最小处理 |
+| --- | --- | --- |
+| k01 | Harvard《5 Steps》PDF第1–2页，步骤1–5 | 主张、动作、结束边界可支持；将定位收紧到具体步骤 |
+| k02 | UNICEF baby-tips的1–6月、6–9月、9–12月、1–2岁段 | 补月龄调整及非发育筛查边界，不把所有方法用于整个0–2岁范围 |
+| k03 | UNICEF 1–2岁放入/取出活动，早期月份安全探索段 | 收紧题设至能进行该活动的约1–2岁；无小零件/看护须补安全来源，不能为缺引用直接删除合理安全措施；区分编辑转化 |
+| k04 | Harvard serve-and-return指南的照护者压力与支持段 | 压力与支持主张可支持；可信照护者轮换是编辑建议，非来源唯一结论 |
+| k05 | CDC giving-directions正文，取得注意、一次一个具体指令及能力边界段 | 可支持现有主张；可明确先取得注意再说下一步 |
+| k06 | 同一CDC giving-directions正文的具体选择与安全指令段 | 紧急/不安全时成人给出具体安全指令，不把安全责任交给幼儿 |
+| k07 | CDC structure-rules正文的简单可预测流程及适龄段 | 流程原则可支持；“画两三步图示”需补Head Start已读可视提示来源，或明确为编辑示例，不冒充CDC直接建议 |
+| k08 | CDC emotion-coaching正文的互动时机、描述情绪、边界与下一步段 | 强烈失控时先安全/陪伴，平静且可互动时再引导，不保证立即平静 |
+
+来源定位：[Harvard五步骤PDF](https://developingchild.harvard.edu/wp-content/uploads/2024/10/HCDC_ServeReturn_for_Parents_Caregivers_2019.pdf)、[Harvard指南](https://developingchild.harvard.edu/resource-guides/guide-serve-and-return/)、[UNICEF分龄建议](https://www.unicef.org/parenting/child-development/baby-tips)、[CDC具体指令](https://www.cdc.gov/parenting-toddlers/communication/giving-directions.html)、[CDC规则与流程](https://www.cdc.gov/parenting-toddlers/structure-rules/)、[CDC情绪引导](https://www.cdc.gov/parenting-toddlers/noticing-and-naming/emotion-coaching.html)。
+
+研究线报告既有k05/k06两个CDC旧地址重定向至同一具体指令页面，下一批须统一规范链接并记录依赖，不能算两份独立验证。CDC资料面向2–4岁，Harvard为机构研究解读及实践材料，UNICEF为机构建议；均不能证明本应用点击或某句示范话术的效果。后续主线逐项核对原文、修改权威库和投影、生成新摘要，再独立评审；当前手机功能候选继续可验，新内容摘要不沿用旧签收。
+
+## 2026-10-17 16条既有内容来源补核与修订入库
+
+新会话01a147e0-eff3-7752-9f62-662287d90357核对k01–k08，新会话01a147e1-0083-7b72-b98c-773fd910e4a0核对k13–k20；主线另读下列正文后统一修改。上一节“未导入”是研究时点，本批已完成相应整合。库20/v15，数量56/84/84不变，来源记录30；AI核对47条、未核对9条，不是47条真人签收。未增书目阅读统计。
+
+- Harvard指南导言及5 Steps PDF两页：支持回应/轮流/结束信号与照护者支持；k04轮换明确为有可信者愿意接替条件下的编辑建议。UNICEF baby-tips只采互动相关月龄段，k02明确6–9月题设，k03放入取出限约1–2岁并按能力调整；不采用喂养、脑发育比例或必然反应说法。
+- [CPSC Think Toy Safety](https://www.cpsc.gov/s3fs-public/pdfs/blk_pdf_281.pdf)实际读p.1购买/维护/看护及p.2小零件/婴儿玩具；仅补k03材料安全，不转述美国法规为中国认证。
+- CDC三个规范正文页实际阅读指令/选择、流程/变化、情绪引导/时机/纠正等段；同一指令页的两个来源ID为兼容保留并记录依赖，不算独立研究。k08允许纠正感受描述，失控时先安全与陪伴；不整页照搬后果管理建议。
+- [NCPMI家庭视觉流程指南](https://www.challengingbehavior.org/docs/Routine_cards_home.pdf)网页工具超时后正常下载官方PDF，实际读pp.1–4及权利声明；不复制模板/图片，不采用以屏幕或食物交换完成任务的示例。补k07图示来源，三步仅本题示例。
+- [UNICEF positive正文](https://www.unicef.org/asia-pacific/place-for-parents/positive-parenting)实际读定义、具体行为/努力、日常安排案例及共同规则建议；k13/14/20收窄主张，拆任务/回看日期明确编辑选择。未核验链接研究，不采宽泛效果宣传。青少年报告另读p.10定义及p.26–28相关段，k17明确10–19岁范围和9岁外推限制；共同安排另有positive实践来源，不算两次实验。
+- [IES学习指南](https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/20072004.pdf)主线下载后读取p.3、pp.5–6、21–22、27–28，研究线还读p.7；指南直接关注3–12年级。k15不再把回忆等同理解；5b Strong与6b Low分别标注；k18间隔Moderate、提取Strong，短期日程是编辑例子，不规定统一间隔。保留此前2/3/7阅读记录，未读全部63页或逐篇核对基础研究。
+- IES家庭数学文字中的数量增减、图示记录支持k16的原理；购物题画法是编辑应用，保留2–8岁来源外推边界。[APA ICPS介绍](https://www.apa.org/topics/children/cognitive-problem-solving)实际读Findings及应用/文献表，未读1980/1982原论文或相关书；k19加偶发/无欺凌威胁条件，保留求助边界。
+
+全部题设、选项和反馈为原创家庭模拟。优先把取舍条件写清，再解释其他做法何时适用，不用羞辱或明显荒谬选项凑题量；不认为因此已获家庭认可。共享来源的其他关联题与剧情不随元数据更新自动升核对状态。仍待核对k09–k12、k23、k25–k28；正式来源/权利/适龄签收仍需具名真人对新摘要完成。
