@@ -734,3 +734,14 @@ PR #55于2026-10-17 14:49:19（新加坡）合入main fa12f9ca33a5ea015556843b59
 代码独立会话01a148a4-d637-73c1-9adb-b58ff6ba748f固定95e96fa无P0/P1/P2，并逐文件核对可复用至56b467d。独立运行新旧引擎45组兼容与基线夹具；8个JS与24个静态构建文件逐字节匹配，实际dist三难度15题及分享编码38运行通过。新54文件摘要和634018字节冻结正文匹配，复用主线101项最终检查。wx:key沿用原字符串数组属性写法未证明提供唯一身份，但未发现本次具体功能错误，不列阻断；真实微信节点/换题显示仍待验，不凭静态分析保证渲染。报告artifacts/train-phase-code-independent-review.md。其后仅证据文档，最终应用/内容摘要保持；没有正式发布或UI安全停止解除。
 
 PR #56于2026-10-17 15:02:06（新加坡）合入main d368afaa9b70f75d6e56dd2a6eec6e0c5074abbf；PR head1d642c767071b8ccedc4ebc40299b6ce494dbdc7，PR CI39012079907通过（32s），精确main CI39012126001通过（34s）。合并树与PR head相同；56b467d后仅文档，最终rev52/v38摘要3d6dd3590d2e39e3f5de03abc69751a4fc6932778b3fb355a59c18dd3e1bc6a0保持。连接中断经普通重试恢复，没有更改认证、权限或放宽TLS校验。本合并后补记提交独立文档PR，保留本机AppID修改，不留未提交交付记录。实际UI、家庭/两机、具名签收与平台仍未完成。
+
+
+## 2026-10-17 v39等面积与疑似欺凌批次
+
+前轮PR #57文档补记已合入8b40aecf2a54c014e34ef9767300819c61cf4a91，PR CI39012222235及精确main CI39012268930通过。v38应用及审核摘要不变。
+
+本批精确内容b962e838b6a7547e3d29f1b5fdd3c1cfc5c00c23，rev53/v39：91知识、154题/场景、85来源、100书/46节选/0全文。npm run check退出0，101项测试通过，内容/类型/构建通过，包1047252 bytes；日志artifacts/half-bullying-check.log。逐对象核对旧89知识150题78来源、剧情合作、其余92书不变。四题题干41/45/41/46字，答案A/B/A/B。
+
+摘要ae8992edaecadc25b5acb19afcd2777ff01af319820bbeace92029ea0a29069a，54清单文件；冻结family-review-v39-ae8992ed.md（668176 bytes）、family-packet-v39-rev53.json。导入输入half-bullying-books-import.json，原文实际范围见两份parent-read记录。独立只读新会话01a148b2-9618-7cf3-b015-101ec1191507已完成精确b962e838评审，无P0/P1/P2。评审者实际读取七来源采用段，导入从base重放与head逐字节相同，54文件及668176 bytes审核正文均匹配，旧内容保持及新边界投影通过；书目仅核研究记录映射，不冒称重新阅读。报告artifacts/half-bullying-independent-review.md，主线已完整读取。
+
+UI安全STOP保持，未操作任何UI、未产新二维码、未做真机/家庭/真实分享。验收清单acceptance-v39.md；真人来源/权利/适龄签收及平台门槛不变。
