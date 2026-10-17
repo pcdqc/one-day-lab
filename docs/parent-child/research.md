@@ -553,3 +553,14 @@ k94限已自愿开始的熟悉家人视频通话：声音/连接正常且远端�
 之后普通下载403，整资源STOP，未取副本。实际只核对同次留存工具文字，未取得PDF文件或检视图示/视频/联机练习。原始工具记录verification-mediasmarts-original-tool.json SHA41b62d822129823c46acda8103b884df8af4577e4e79a77c47638e40d1147cbf，机械提取417行文字SHA00454a80b77c304f19b43e60afcb2fe43b57c396e548673f875ed23c39ccc730。独立新会话01a149ca-0978-7312-a42e-50bd8beffef2核对原会话指定callId与留存hash一致，并实际读采用段落及上下文；精确输入bdfe9dfd6a6b70aa86fba1d1f57d7aca1660edaa790267298bc29a821bef3ffc无P0/P1/P2，第三题实施边界与去重成立。AI评审不是真人签收。
 
 原拟旧图片方向排除：AFP How to do a reverse image search（doc.afp.com.36RH9NT）仅有搜索摘要、普通请求403，没有原文阅读证据，不入来源。Web Literacy for College Students 2nd Ed主页403，整本资源STOP，不追章节/镜像/原版副本。历史UI、书目、RCN/HeadStart/教育部和NHS justonenorfolk资源STOP保持；研究细节见artifacts/verification-research.md和verification-source-review.md，不以搜索结果冒充正文研究。
+
+
+## 2026-10-17 v47来源阅读范围表述
+
+family-evidence.wxml展开直接展示source.access；dressing-guide-rcn、home-language-leics、information-original-ms三段原含内部角色、工具时间/哈希。逐条改写646→231字符，减少64.2%，不通过截断或通用正则隐藏内容，不增加字段或改页面。各自实际阅读行/页范围、未读视频/实验/新版、留存核对不等于实时访问和来源独立性限制保留；来源locator/boundary/evidence/URL/依赖及全部知识/题目边界逐字段保持。只量化字符，不宣称真实阅读速度、可用性或小屏效果。
+
+完整旧字段仍在main5174aee基线、artifacts/source-scope-before.json；机器审计对应本文件v43穿衣、v45家庭语言、v46信息核对各段，原始SHA与实际访问/未读记录不删。单独精确候选输入source-scope-review-input.json SHA8e485e1a498735b02350d4a64b6406ca2ca276b042fdbbfd2a1cbe3a3dc9c52c，由独立新会话01a14a0a-2261-7151-8770-f793078ca92a评审无P0/P1/P2，支持进入单独核对更新。
+
+该会话实读穿衣留存L7–128及历史评审并重核122行哈希；家庭语言四页提取文字及既有评审、目视已有第2页PNG，只核PDF哈希、未重提取/渲染；信息核对读取既有评审和L0–37、74–109、214–273、334–416，核417行连续与原始工具文件哈希。未重验网页/新版、未重读全部13页或底层实验，相关原会话归属核对复用此前独立评审。主线逐条核对旧新说明及完整报告后，按已保存修订单独更新k95–k98的AI核对者说明。不是新增研究来源、阅读全文或真人签收。
+
+所有既有UI/资源STOP保持；本批没有联网访问或用副本补取受阻资源。主张依据仍限原实践资料及已记编辑转化，不将文字精简说成新增科学验证。

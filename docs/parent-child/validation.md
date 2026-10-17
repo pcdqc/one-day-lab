@@ -898,3 +898,20 @@ main3ac7d7d基线单次原子导入rev61/v46，98知识、169场景/题、93来�
 ### v46精确实现独立评审
 
 本地独立新会话01a149cf-087d-7ba1-8735-fec5da1f045e对精确7187c446871ae19f850a22fb336f28c574b1be46无可复现P0/P1/P2。重放正式导入输出与HEAD逐字一致，确认所有旧行/核对状态保持及三题C/A/B匹配；定向检查七年龄25入口的精确集合，三卡/依据/练习往返、跨龄拒绝及成人门槛通过。CLI/API报告124450 bytes、58文件manifest、756933-byte完整审核包和656900-byte实际32产物均逐字节匹配。复用141项全量证据，仅补必要定向/内存诊断；主线完整读取verification-code-review.md。随后仅记录本段证据与状态，不改manifest输入。PR/CI待完成；AI评审不是真人签收。
+
+
+### v46实际合入与保存补记
+
+PR #69于2026-10-17 20:29:33 SGT合入main5174aee3c2b2448e6d95866b301a0443bb9e7be4，精确已审应用7187c44、后续b2c2b68仅文档。PR CI39032580733 pass/39秒，main CI39032731393 completed/success（回执updatedAt20:30:25 SGT）；一次PR观察连接EOF后核对同一原run成功，未重跑CI。141项检查与58文件fdee91cb冻结材料保留。
+
+更新主工作树前，确实复制原v45 miniprogram/dist32文件645888 bytes并与上一轮逐文件哈希匹配，存pre-v46-main-build；之后main生成v46的32文件656900 bytes与已审分支一致，通用审核包与冻结756933-byte包一致。AppID WIP未读出或提交。详见本机family-gamehouse-v46-delivery.md；不将v44旧备份失误后的重建件冒充原件。
+
+## 2026-10-17 v47来源阅读范围精简候选
+
+正式两次导入rev62/v47→rev63/v47。三份source.access 646→231字符（64.2%），第一次实际使k95–k98待核对并清空核对者/日期，第二次在精确来源语义评审后单独恢复AI记录。完整主张、支持、来源locator/边界、题目和数量均保持；是来源说明精简，不是新增研究或人体效果。
+
+独立新会话01a14a0a-2261-7151-8770-f793078ca92a对输入8e485e1a498735b02350d4a64b6406ca2ca276b042fdbbfd2a1cbe3a3dc9c52c无P0/P1/P2，并核对既有留存材料/限制；报告source-scope-source-review.md，实际读取范围见research.md。原始留存与旧字段未删，未联网或重读受阻资源。CLI/API各105112 bytes报告逐字一致，resetRelativeToBase为四条、currentNeedsReviewCount为0；两个导入输入和rev62真实中间快照保留。
+
+仓库检查、构建摘要、精确实现独立评审和PR/CI待完成。没有实际小屏/大字或真机结果，所有STOP与真人发布门槛保持。
+
+完整npm run check通过141/141、内容/类型/构建；实际包656237 bytes。额外只读诊断直接加载dist，169题315张来源卡的access/locator/boundary/title/url均与正式投影一致；九张受影响卡无机器哈希，实际Page展开/收起/返回通过（source-scope-runtime.log），未渲染真实微信UI。58文件摘要e65a03157aea209e65bea4d6d6291fc003305e1ad2215850ef236054d900b0c1；family-packet-v47-rev63.json与family-review-v47-e65a0315.md（756280 bytes）冻结，仍unsigned；精确实现评审及PR/CI待完成。
