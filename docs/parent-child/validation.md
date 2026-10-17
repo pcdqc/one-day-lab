@@ -609,3 +609,5 @@ PR #40于2026-10-17 13:12:40（新加坡）合入main d9b3203927dd12f87f68128968
 npm run check日志artifacts/clarity-books-check.log：77/77、0失败，类型/内容检查和构建完成，包846243 bytes。外层日志汇总脚本末尾误用zsh只读变量status报错，发生在完整npm检查返回后，不隐去该包装错误；没有重复已完成测试。冻结包family-review-v24-b13169cc.md、packet-v24-rev33.json，摘要b13169cc845d38f84219289571e37ee83f936ee6d89b987546b9dfdb7c5a31a2。
 
 新会话01a1484d-35a5-7333-b305-3bf662bb0965正在对精确提交独立只读评审。当前无实际UI、新预览、家庭或两台真机证据；UI限制未解除且未绕过。验收步骤acceptance-v24.md，发布门槛不变。
+
+独立新会话01a1484d-35a5-7333-b305-3bf662bb0965固定3085376ec3b80a5b3a25803bceb79755b4d59c1e完成只读评审：无P0/P1/P2阻断；原子版本、映射、答案、备注不投影、三书阅读记录及两项研究原文均核对，冻结哈希一致，复用77项检查。报告artifacts/clarity-learning-independent-review.md。后续decb159及本次仅文档，不改变应用/内容摘要；PR #42待远程检查与合入。
