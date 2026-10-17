@@ -792,3 +792,23 @@ PR #61 head7b3c66fe461f6144a2fe6bf7e5a65f65d1b43735，CI39014319414以33秒通�
 npm run check退出0，101测试、内容/类型/构建通过，包1094627 bytes，日志artifacts/video-kitchen-check.log。另复用真实页面方法与模板指向表达式，目标1–10共75帧核对添加/送出/成功次序、盘子与correct不变、静态view无tap绑定；脚本和结果kitchen-demo-binding-check.mjs/json。没有真实渲染/触摸或儿童体验，不能据此声称界面已验。
 
 摘要6350cfd1cf8b4d1d2164c0a3932d3c402d96bb5d3a79744480ccb8adf2e6d190、54文件；冻结family-review-v42-6350cfd1.md（707612 bytes）与family-packet-v42-rev57.json。实际原文范围video-parent-read-v42.md，原子输入video-kitchen-import.json。独立新会话01a148ce-1f82-7330-b243-d4fdadd85507已完成精确提交评审，无P0/P1/P2。评审核对模板指向/未改TS生命周期与答案隔离，实际读来源采用段；内存重放导入、旧对象/投影及54文件/707612字节冻结正文均一致。报告artifacts/video-kitchen-independent-review.md，主线已完整读取。验收acceptance-v42.md；无新预览/UI/真机/真人证据，发布门槛保留。
+
+
+### v42合入补记
+
+PR #62 headcbdcae6，CI39014655967以32秒通过，2026-10-17 15:43:46新加坡时间合入main4a680830a73fa25aad346f43295814765ded7a0d。相对已审765431b只新增验收/研究/下一批规划文档；应用及54文件摘要保持6350cfd1…，本地fetch后核对PR与main内容一致。精确main CI39014715955已通过。新研发复用干净的既有CMS工作树/Users/johnsig/github/one-day-lab-cms-review-queue、codex/library-changes，保持家庭主工作树及冻结包稳定，不触碰本机AppID。
+
+
+### 变化清单方案初评与修订
+
+独立Astra会话01a148d3-6fe1-7250-b8da-92709321ca0f评审设计57f0f9a发现2项P2：逐来源展开关联缺少工作/输出边界，默认npm横幅破坏JSON输出。作者已补固定输入结构/投影预估、跨种子累计工作/结果/报告预算及提前拒绝，不静默截断，CMS比较失败不影响编辑/导出；公开命令改静默npm并覆盖实际入口检查。来源重置与当前记录仍分开，方案复评前不实施。报告artifacts/library-change-plan-review.md在家庭主工作树。
+
+## 2026-10-17 内容变化工具候选（rev57/v42未变）
+
+独立方案会话01a148d3-6fe1-7250-b8da-92709321ca0f对4c8eaea复评无新增P0/P1/P2，累计预算及silent入口两项初审发现已在合同关闭。实现后的`npm run check`通过：124/124测试、内容校验、类型检查、构建，手机包仍1094627 bytes。纯比较/实际npm CLI测试18项及CMS新增5项包含容量拒绝、两侧依赖/核对语义、完整安全输出、基线/迟到导入/未保存输入/导航代次/超限后保存导出；原101项继续通过。模型DOM没有实际浏览器渲染。
+
+实际历史rev54→55准确只列两书变化、投影不变；rev55→56准确列k93两题、无旧知识重置。待审穿衣研究副本（尚未导入）同revision比较准确列2知识4题及1来源，4题完整上下文、reset空，API与实际silent npm报告一致，143579 bytes。结果仅代表结构与关联导航，不批准候选来源或题目。证据在主家庭工作树artifacts/library-change-history-evidence.json、library-change-dressing-cli-report.json、library-changes-check.log。
+
+本工具新冻结摘要09c7015e8606a11c74e91e259977d8bb05428bd6c19970bc4530a56d2846d72b；内容保持rev57/v42但维护工具变更使旧摘要不再覆盖全部实现。审核包family-review-v42-changes-09c7015e.md（707612 bytes），清单family-packet-v42-changes.json。应用投影与既有手机包未改，旧来源阅读和页面逻辑证据可按范围复用；不能沿用精确签收。代码独立评审、PR和CI待完成，真实CMS布局、焦点/键盘和性能仍未验；UI STOP及所有真人/真机/平台门槛保持。
+
+内容变化工具精确实现7b26adf88250e743bba1394d4a6cc5e6f7c5e398由独立Astra会话01a148e2-aed2-7621-a5e7-be7c142b0e4d评审，相对4a680830未发现可复现P0/P1/P2；评审者实跑39/39定向回归，并逐项重算58个manifest文件与汇总摘要一致。报告artifacts/library-changes-code-review.md已由主线完整阅读。以上结论不批准尚未导入的穿衣研究，也不替代实际界面、来源真人核对或正式发布。

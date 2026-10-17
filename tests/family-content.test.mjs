@@ -52,8 +52,12 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
     "content/family/library.json",
     "scripts/family-library.mjs",
     "scripts/family-import.mjs",
+    "scripts/family-changes.mjs",
+    "scripts/family-changes-budget.mjs",
+    "scripts/family-changes-cli.mjs",
     "tools/family-cms/app.js",
     "tools/family-cms/story-editor.mjs",
+    "tools/family-cms/changes-view.mjs",
     "packages/family/src/index.ts",
     "packages/family/src/story.mjs",
     "packages/family/src/story.d.mts",
@@ -112,6 +116,15 @@ test("CMS serves only local allowlisted files and has no remote mutation API", a
     assert.match(editor.headers.get("content-type"), /javascript/);
     assert.equal(await editor.text(), readFileSync(new URL("../tools/family-cms/story-editor.mjs", import.meta.url), "utf8"));
     assert.equal((await fetch(url + "/story-editor.mjs", { method: "POST", body: "{}" })).status, 404);
+    for (const [route, path] of [['/family-changes.mjs', 'scripts/family-changes.mjs'], ['/family-changes-budget.mjs', 'scripts/family-changes-budget.mjs'], ['/changes-view.mjs', 'tools/family-cms/changes-view.mjs']]) {
+      const module = await fetch(url + route);
+      assert.equal(module.status, 200);
+      assert.match(module.headers.get('content-type'), /javascript/);
+      assert.equal(module.headers.get('cache-control'), 'no-store');
+      assert.equal(await module.text(), readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+      assert.equal((await fetch(url + route, {method: 'POST', body: '{}'})).status, 404);
+    }
+    assert.equal((await fetch(url + '/family-changes-cli.mjs')).status, 404);
     assert.equal((await fetch(url + "/project.config.json")).status, 404);
     assert.equal(
       (await fetch(url + "/catalog.json", { method: "POST", body: "{}" }))

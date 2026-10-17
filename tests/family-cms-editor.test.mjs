@@ -6,6 +6,8 @@ import * as libraryApi from '../scripts/family-library.mjs';
 import * as reviewApi from '../tools/family-cms/review-queue.mjs';
 import * as coverageApi from '../tools/family-cms/coverage.mjs';
 import * as storyApi from '../tools/family-cms/story-editor.mjs';
+import * as changesApi from '../scripts/family-changes.mjs';
+import * as changesViewApi from '../tools/family-cms/changes-view.mjs';
 const canonical=JSON.parse(readFileSync(new URL('../content/family/library.json',import.meta.url)));
 // In-memory DOM data model: exercises real event handlers, not browser rendering.
 class Element {
@@ -34,8 +36,8 @@ async function cms() {
   confirm:message=>{confirmCalls.push(message);return accept;},window:{addEventListener(){}},
  });
  const code=readFileSync(new URL('../tools/family-cms/app.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
- Object.assign(context,libraryApi,reviewApi,coverageApi,storyApi);
- const state=vm.runInContext(code+'\n({openRow,ready,state:()=>({library,kind,selected,draftRow,dirty,unexported,storyCursor,storyEpoch})})',context);
+ Object.assign(context,libraryApi,reviewApi,coverageApi,storyApi,changesApi,changesViewApi);
+ const state=vm.runInContext(code+'\n({openRow,ready,state:()=>({library,kind,selected,draftRow,dirty,unexported,storyCursor,storyEpoch,comparisonBase,comparisonBaseOrigin,changeEpoch,changeReport})})',context);
  return {$,state:state.state,open:state.openRow,finish:async()=>{finishFetch();await state.ready;},confirmCalls,setConfirm:v=>{accept=v;},blobs};
 }
 const fileEvent = text => ({target:{files:[{size:1000,text}],value:'draft.json'}});
@@ -306,4 +308,82 @@ test('旧错误定位链接在同ID整库替换后失效，当前关联导航不
  oldError();oldSubmit({preventDefault(){}});oldCancel();oldLink();assert.deepEqual(plain(h.state()),before);
  save(h);h.$('#links').children[0].onclick();assert.equal(h.state().kind,'knowledge');assert.equal(h.state().draftRow.note,'新库中的关联记录');
  fieldValue(h,'note','基于新库继续编辑');save(h);assert.equal(storyOf(h).rounds[3].variants.find(v=>v.when==='turns').options.find(c=>c.id==='guide').feedback,'新编辑仍保留');
+});
+
+function expandChanges(h) {
+ h.$('#changes').open=true; h.$('#changes').ontoggle();
+ function visit(parent) { for (const child of parent.children) { if (child.tagName==='details') { child.open=true;child.ontoggle?.(); } if(child.children)visit(child); } }
+ visit(h.$('#changes-body'));
+ return h.$('#changes-body').all();
+}
+const changeText=h=>h.$('#changes-body').all().map(n=>n.textContent).join('\n');
+test('变化基线取首次接受的库，迟到启动、取消及无效导入不替换；成功再导入累积比较',async()=>{
+ const h=await cms();assert.match(h.$('#changes-notice').textContent,/未保存表单/);assert.equal(h.state().comparisonBase,null);
+ const first=edited(' 首次文件');await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(first)));
+ const base=h.state().comparisonBase,report=h.state().changeReport,epoch=h.state().changeEpoch;
+ assert.notEqual(base,h.state().library);assert.equal(report.sameSnapshot,true);assert.match(h.state().comparisonBaseOrigin,/首次导入/);
+ await h.finish();assert.equal(h.state().comparisonBase,base);assert.equal(h.state().changeReport,report);
+ h.setConfirm(false);await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(canonical)));
+ h.setConfirm(true);await h.$('#import').onchange(fileEvent(async()=>'{'));
+ assert.equal(h.state().changeEpoch,epoch);assert.equal(h.state().changeReport,report);
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(canonical)));
+ assert.equal(h.state().comparisonBase,base);assert.equal(h.state().changeEpoch,epoch+1);
+ assert.equal(h.state().changeReport.sameSnapshot,false);assert.match(h.$('#changes-summary').textContent,/整库替换/);
+ assert.equal(h.state().changeReport.collections.books.rows[0].fields.find(f=>f.field==='notes').before,first.books[0].notes);
+ const report2=h.state().changeReport;await exported(h);assert.equal(h.state().changeReport,report2);assert.equal(h.state().unexported,false);
+ const fresh=await cms();await fresh.finish();assert.equal(fresh.state().changeReport.sameSnapshot,true);
+});
+test('变化面板只看已保存值，展开不收集表单、不改变筛选和焦点；字段纯文本且完整',async()=>{
+ const h=await cms();await h.finish();const base=h.state().comparisonBase;
+ const evil='<img src=x onerror="alert(1)">\n完整原文';
+ h.open('books',h.state().library.books[0]);fieldValue(h,'notes',canonical.books[0].notes+evil);save(h);
+ const saved=h.state().changeReport;assert.equal(saved.projection.changed,false);
+ fieldValue(h,'notes','尚未保存，不能读入报告');h.$('#search').value='保留过滤';
+ const draft=plain(h.state().draftRow),state=h.state(),focused=h.$('#itemTitle').focused;
+ const nodes=expandChanges(h);
+ assert.equal(h.state().changeReport,saved);assert.equal(h.state().comparisonBase,base);assert.deepEqual(plain(h.state().draftRow),draft);
+ assert.equal(h.state().dirty,true);assert.equal(h.state().unexported,state.unexported);assert.equal(h.$('#search').value,'保留过滤');assert.equal(h.$('#itemTitle').focused,focused);
+ assert.match(h.$('#changes-notice').textContent,/有未保存输入/);assert.ok(nodes.some(n=>n.tagName==='pre'&&n.textContent.endsWith(evil)));
+ assert.equal(nodes.some(n=>n.tagName==='img'||n.tagName==='script'),false);assert.doesNotMatch(changeText(h),/尚未保存，不能读入报告/);
+ assert.equal(h.$('#fields').all().find(n=>n.name==='notes').value,'尚未保存，不能读入报告');
+});
+test('变化导航沿用未保存确认，旧按钮和旧延迟展开回调在整库替换后无效',async()=>{
+ const h=await cms();await h.finish();const k=h.state().library.knowledge[0];
+ h.open('knowledge',k);fieldValue(h,'boundary',k.boundary+' 本轮边界修改。');save(h);
+ h.$('#changes').open=true;h.$('#changes').ontoggle();
+ const oldLazy=h.$('#changes-body').children.find(n=>n.tagName==='details');
+ const nodes=expandChanges(h),button=nodes.find(n=>n.tagName==='button'&&n.textContent===`查看当前知识：${k.id}`);assert.ok(button);
+ h.open('books',h.state().library.books[0]);fieldValue(h,'notes','保留草稿');h.setConfirm(false);
+ const before=h.state();button.onclick();assert.equal(h.state().draftRow,before.draftRow);assert.equal(h.state().kind,'books');assert.equal(h.state().dirty,true);
+ h.setConfirm(true);button.onclick();assert.equal(h.state().selected,k.id);assert.equal(h.state().dirty,false);
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(canonical)));h.open('books',h.state().library.books[0]);
+ const replaced=h.state(),childCount=oldLazy.children.length;button.onclick();oldLazy.open=true;oldLazy.ontoggle();
+ assert.equal(h.state().draftRow,replaced.draftRow);assert.equal(oldLazy.children.length,childCount);
+});
+test('剧情输入、切分支及取消不更新已保存比较；保存成功才增加代次',async()=>{
+ const h=await cms();await h.finish();h.open('books',h.state().library.books[0]);fieldValue(h,'notes',canonical.books[0].notes+' 保留变化');save(h);
+ const epoch=h.state().changeEpoch,report=h.state().changeReport;h.open('stories',storyOf(h));
+ textEdit(h,sceneName('scene'),'供模型回归的新场景文字');round(h,1);expandChanges(h);
+ assert.equal(h.state().changeReport,report);assert.equal(h.state().changeEpoch,epoch);assert.match(h.$('#changes-notice').textContent,/有未保存/);
+ h.$('#story-cancel').onclick();assert.equal(h.state().changeReport,report);assert.equal(h.state().dirty,false);
+ textEdit(h,sceneName('scene'),'已保存的剧情场景变化');save(h);
+ assert.equal(h.state().changeEpoch,epoch+1);assert.equal(h.state().changeReport.collections.stories.rows.length,1);
+ assert.equal(h.state().changeReport.collections.books.rows.length,1);
+ const saved=h.state().changeReport; textEdit(h,sceneName('scene'),'');save(h);
+ assert.equal(h.state().changeReport,saved);assert.equal(h.state().changeEpoch,epoch+1);assert.equal(h.state().dirty,true);
+});
+test('比较容量失败独立于成功导入保存，清除旧报告但保留基线、完整导出和编辑能力',async()=>{
+ const h=await cms();await h.finish();h.open('books',h.state().library.books[0]);fieldValue(h,'notes',canonical.books[0].notes+' 先前变化');save(h);
+ const button=expandChanges(h).find(n=>n.tagName==='button'),base=h.state().comparisonBase;
+ const large=structuredClone(canonical);
+ while(large.sources.length<=changesApi.COMPARE_LIMITS.sources)large.sources.push({...large.sources[0],id:`capacity-source-${large.sources.length}`});
+ assert.deepEqual(libraryApi.validateLibrary(large),[]);
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(large)));
+ assert.equal(h.state().changeReport,null);assert.equal(h.state().comparisonBase,base);assert.equal(h.state().dirty,false);assert.equal(h.state().unexported,true);
+ assert.match(h.$('#status').textContent,/整库已载入/);assert.match(h.$('#changes-summary').textContent,/无法比较/);assert.match(changeText(h),/超出比较容量/);
+ assert.equal(h.$('#changes-body').all().some(n=>n.tagName==='button'),false);button.onclick();assert.equal(h.state().selected,'');
+ h.open('books',h.state().library.books[0]);fieldValue(h,'notes',large.books[0].notes+' 超限后仍可保存');save(h);
+ assert.equal(h.state().dirty,false);assert.match(h.$('#status').textContent,/已保存到页面草稿/);assert.equal(h.state().changeReport,null);
+ const result=await exported(h);assert.equal(result.sources.length,large.sources.length);assert.match(result.books[0].notes,/超限后仍可保存/);assert.equal(h.state().comparisonBase,base);
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(canonical)));assert.equal(h.state().changeReport.sameSnapshot,true);
 });
