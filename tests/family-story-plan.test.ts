@@ -9,7 +9,7 @@ const baseline = JSON.parse(readFileSync(new URL("./fixtures/family-story-v27.js
 const truck: Story = library.stories.find((s: Story) => s.id === "truck");
 const hash = (x: unknown) => createHash("sha256").update(JSON.stringify(x)).digest("hex");
 
-test("八局每个合法前缀重放可信；七局完整行为与基线相同，八局分值不变", () => {
+test("八局每个合法前缀重放可信；除已审窗边收尾句外七局保持基线，八局分值不变", () => {
   let prefixes = 0;
   for (const story of library.stories as Story[]) {
     const behavior: unknown[] = [], numbers: unknown[] = [];
@@ -17,7 +17,13 @@ test("八局每个合法前缀重放可信；七局完整行为与基线相同�
     function visit(run: StoryRun) {
       prefixes++;
       const cards = availableCards(story, run);
-      const round = run.turn < 4 ? resolveStoryRound(story, run) : undefined;
+      const round = run.turn < 4 ? structuredClone(resolveStoryRound(story, run)) : undefined;
+      if (story.id === "window" && run.turn === 3) {
+        assert.equal(round!.scene, "这次互动到了收尾的时候，他转过身。");
+        // Normalize only this reviewed text delta to keep the original full
+        // behavior baseline checking every other field and every legal path.
+        round!.scene = "你还想陪他玩，他却转过身。";
+      }
       behavior.push({ run: { ...run, version: 0 }, round, cards, ending: run.turn === 4 ? storyEnding(run) : null });
       numbers.push({ path: run.log.map(x => x.cardId), turn: run.turn, time: run.time,
         space: run.space, progress: run.progress, last: run.last });
@@ -33,7 +39,13 @@ test("八局每个合法前缀重放可信；七局完整行为与基线相同�
     assert.equal(numbers.length, previous.prefixCount);
     assert.equal(hash(numbers), previous.numbersHash, `${story.id} 分值/冷却轨迹不变`);
     if (story.id !== "truck") {
-      assert.equal(hash(story), previous.contentHash, `${story.id} 内容不变`);
+      const originalText = structuredClone(story);
+      if (story.id === "window") {
+        const finalRound = originalText.rounds[3];
+        assert.ok("scene" in finalRound);
+        finalRound.scene = "你还想陪他玩，他却转过身。";
+      }
+      assert.equal(hash(originalText), previous.contentHash, `${story.id} 除已审单句外内容不变`);
       assert.equal(hash(behavior), previous.behaviorHash, `${story.id} 全部前缀行为不变`);
     }
   }

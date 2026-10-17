@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 53,
-  "contentVersion": 39,
+  "revision": 55,
+  "contentVersion": 40,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -605,11 +605,11 @@
       ],
       "metadataUrl": "https://www.cp.com.cn/book/620a39f1-6.html",
       "topic": "儿童观察与中国教育史",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-and-contents",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。核对第1版及目录；网页附带好奇心试读未作主张证据分析。历史个案研究不能当普遍发展常模。",
+      "notes": "候选作品《儿童心理之研究》，陈鹤琴。官方https://www.cp.com.cn/book/620a39f1-6.html核对商务印书馆2021年2月第1版、当前本印2023年12月第2印，ISBN9787100192262、平装549页；著者字段显示数字，作者由同页作者简介/编辑说明核对。基线只有元数据/目录并明确好奇心试读待分析，本轮实读同商品页“精彩试读”下“好奇心与年岁”全部三段，自开头说明到末句；无印刷页码，不能称第十一章全章或全书已读。首段明确译引Kilpatrick的Fundamentals of Child Study；尚未核原英文版、译引起止及1920年代原版与本版对校，不把试读中的历史综合描述当陈鹤琴独立实验。3—4、7—8、12—13岁等兴趣概括不作为现代发展常模、智力评分或家庭任务分龄依据；本页关于长子观察的介绍也不等于本轮读过其完整个案资料。保持status=candidate、claimEligible=false；未读其余章节、原始研究、纸书版权页或图像，未取得现代版编排、文字转载/翻译/改编权，不因原作年代推断可自由使用，需具名人工内容审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；主线只核对研究记录、版次映射及限制，未重新阅读书正文或PDF页图。",
       "publisher": "商务印书馆",
       "editionYear": 2021,
       "isbn": "9787100192262"
@@ -722,11 +722,11 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/david-elkind/the-hurried-child-25th-anniversary-edition/9780738210827/",
       "topic": "儿童生活节奏与压力",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。25周年版；页面可能沿用预售模板，本记录仅用明确On Sale字段。历史媒介环境不直接外推当下中国家庭。",
+      "notes": "候选作品The Hurried Child（25周年版），David Elkind。官方美国书页https://www.hachettebookgroup.com/titles/david-elkind/the-hurried-child-25th-anniversary-edition/9780738210827/核对2006-12-26平装Special Edition、ISBN9780738210827、288页，当前Publisher标签Balance；未核纸书版权页厂牌。实读仅书目、出版简介和作者介绍。美国公开HTML200未发现节选内容/入口；同ISBN英国官网有Read Excerpt，但实际为#module-whats-inside页内锚点，跟随仍仅同一简介，普通HTML200未取得实质章节。有限检索后结束，不把按钮或宣传算正文。未读章、全书及原研究，无正文页码；历史美国媒介环境和教育评论不能直接外推当前中国家庭、统一儿童节奏或效果。保持metadata-only、status=candidate、claimEligible=false；未取得正文、翻译或产品改编权，需具名人工内容审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "publisher": "Balance",
       "editionYear": 2006,
       "isbn": "9780738210827"
@@ -820,11 +820,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/12-Principles-for-Raising-a-Child-with-ADHD/Russell-Barkley/9781462542550",
       "topic": "注意困难家庭支持",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。仅核对2020平装版元数据。专业范围书目待研究，不用于自行诊断、治疗或给所有活泼儿童贴标签。",
+      "notes": "候选作品12 Principles for Raising a Child with ADHD，Russell A. Barkley。官方https://www.guilford.com/books/12-Principles-for-Raising-a-Child-with-ADHD/Russell-Barkley/9781462542550核对The Guilford Press 2020-10-11平装、ISBN9781462542550、205页。该商品直接sample chapter链接https://www.guilford.com/excerpts/barkley27_ch2.pdf?t=1；实读网页工具提取的全部9页文字层（印刷33—41页），Principle 2从章首至章末和版权声明；未读全书或其他原则。PDF题名/作者匹配，版权©2021而商品出版日为2020，未查纸书版权页/具体印次，不把版权年改作出版年，也不冒称内部ISBN已核。随后同PDF普通请求为页图核验返回HTTP403，当即整书STOP，未换工具/路径/身份或副本再试；未取得或看过页图。文字包含作者关于接纳/支持的临床解释及30%经验概括，没有本轮原论文、样本方法或独立复现核验。该比例及“执行年龄”不得用于计算某儿童能力、规定作业分钟数、驾驶资格或诊断；不采纳态度决定全部痛苦、改变观点必然改善冲突等强因果概括，也不采用阻断车内通信的具体操作。4—18岁只来自出版受众定位，非效力常模；本轮不提供诊断/治疗建议。保持status=candidate、claimEligible=false；PDF明确禁止未经书面许可的转载、翻译等，未取得产品再利用权，未取配套工具，需具名人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；主线只核对研究记录、版次映射及限制，未重新阅读书正文或PDF页图。",
       "publisher": "The Guilford Press",
       "editionYear": 2020,
       "isbn": "9781462542550"
@@ -1289,13 +1289,14 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/seymour-a-papert/mindstorms/9781541675124/",
       "topic": "建造式学习与计算思维",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Hachette/Basic Books所列2020修订平装元数据；未读正文，不将新版年份写成理论诞生年份。不据此承诺增加屏幕使用有益。",
+      "notes": "候选作品Mindstorms: Children, Computers, and Powerful Ideas，Seymour A. Papert。官方https://www.hachettebookgroup.com/titles/seymour-a-papert/mindstorms/9781541675124/核对Basic Books 2020-10-06修订平装、ISBN9781541675124、288页。实读书目、出版简介和作者介绍；简介附Mitchel Resnick介绍但本轮未核版权页/贡献者职务，不将其加为主作者。普通公开HTML200未发现可读节选。两次定向检索只见出版目录及其他作品评论/文章，没有取得本版明确正文，不混入The Children's Machine、Logo文章或同名玩具材料。未读实质章节、全书或原研究，无正文页码；2020版日期不是理论诞生年，作者计算教育主张不能证明屏幕时间增加、编程或本产品改善认知/社交。保持metadata-only、status=candidate、claimEligible=false；未取得正文、图表、代码例子或翻译改编许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "isbn": "9781541675124",
-      "editionYear": "2020"
+      "editionYear": "2020",
+      "publisher": "Basic Books"
     },
     {
       "id": "candidate-077",
@@ -1434,13 +1435,14 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/po-bronson/nurtureshock/9780446504133/?lens=grand-central-publishing-division",
       "topic": "养育常见观念与研究解读",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Hachette/Twelve平装版书目，2011年版本不同于2009电子版。本书为新闻写作与研究综合候选；具体结论须追溯原研究、后续复现和适用条件，不把反常识叙事视为共识。",
+      "notes": "候选作品NurtureShock: New Thinking About Children，Po Bronson、Ashley Merryman。官方https://www.hachettebookgroup.com/titles/po-bronson/nurtureshock/9780446504133/?lens=grand-central-publishing-division核对Twelve 2011-01-05平装、ISBN9780446504133、352页。实际只读书目、简介、作者介绍和推荐，普通公开HTML200未发现节选；三次有限定向检索未取得与本版对应的官方正文。检索出现2009年媒体文字节选和另ISBN9780446504126有声选段线索，未打开/收听，未把搜索摘要或不同版本当2011平装正文。未读章节、全书、版权页或所引原研究。新闻写作和反常识叙事不能当科学共识；不据宣传中的比例、语言学习或儿童行为概括建立发展标准、干预处方或归责家长。保持metadata-only、status=candidate、claimEligible=false；未取得正文及翻译/产品改编权，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "editionYear": "2011",
-      "isbn": "9780446504133"
+      "isbn": "9780446504133",
+      "publisher": "Twelve"
     },
     {
       "id": "candidate-086",
@@ -1546,13 +1548,14 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/john-holt/how-children-fail/9780201484021/",
       "topic": "学习困难与课堂观察",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Hachette平装版元数据；商品1995版本与简介所述1982修订历史不混用。与How Children Learn是不同作品；课堂观察与教育批评不直接证明因果，也不作为放弃必要学习支持的依据。",
+      "notes": "候选作品How Children Fail，John Holt。美国官方https://www.hachettebookgroup.com/titles/john-holt/how-children-fail/9780201484021/核对1995-09-04平装ISBN9780201484021、320页，当前Publisher标签Balance；简介中的1982修订史不替代商品年，未核1995版权页厂牌。另实读Holt创办机构GWS的https://www.johnholtgws.com/shop/p/how-children-fail下More Info/Selections全部两处不连续选段：考试后遗忘的短句，以及学校选择/Anna案例至作者后期社区学习观点的末段；含省略号，无章号、印刷页码，不是完整章/全书。该机构页面列1964原版、1982修订和Perseus 1995，公开HTML平装链接为ISBN-10 0201484021，与基线ISBN-13对应；据此记录网页选段excerpt，但未做逐页纸书对校，不声称具体印次及修订文字边界已核实。内容是作者课堂经验、教育批评和立场变化，不是独立干预试验；不把短句当全部学生规律，不据此建议退学、撤销测评或必要支持，也不推导中国教育政策。与How Children Learn不算独立重复验证。保持status=candidate、claimEligible=false；未核原研究/全书或取得选段翻译、台词、改编再利用权，需具名人工内容审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "editionYear": "1995",
-      "isbn": "9780201484021"
+      "isbn": "9780201484021",
+      "publisher": "Balance"
     },
     {
       "id": "candidate-093",
@@ -2685,6 +2688,30 @@
       "boundary": "采用不责怪孩子、家校协作、后续回看和不强迫面对伤害者和好的建议。未查该页所引干预研究，不把“同伴调解无效”扩大成所有专业支持都无效；不移植美国法律条款。",
       "checkedAt": "2026-10-17",
       "access": "已读支持、跟进及同伴调解相关正文；不采用处分、治疗或法律相关段落。 研究线与主线分别实际读取上述采用范围；未读取底层试验或法律文件，不将五页算五次独立验证。",
+      "dependsOn": []
+    },
+    {
+      "id": "citation-cuhksz",
+      "title": "引文指南：原话、转述与出处",
+      "publisher": "香港中文大学（深圳）图书馆",
+      "url": "https://library.cuhk.edu.cn/zh-hans/citation-guides",
+      "evidence": "大学图书馆写作指导，非教育效果试验",
+      "locator": "何时需要引用？行188–193；引文格式行202–204；中文写作提示行229。",
+      "boundary": "采用短原话用引号、转述属于引用及格式应问授课老师的原则；不把该校页面当所有课程的统一格式，不采用本页标准版本、AI政策或版权规定作本题依据。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读中文引用方式和格式提示正文；未打开格式手册、相关标准、AI或版权外链。 研究线及主线分别实际读取定位范围；未读所链规范或案例原作品，不作效果、法律或课程许可判断。",
+      "dependsOn": []
+    },
+    {
+      "id": "citation-harvard",
+      "title": "转述与直接引用：保留原意和来源",
+      "publisher": "Harvard College Writing Program",
+      "url": "https://usingsources.fas.harvard.edu/summarizing-paraphrasing-and-quoting",
+      "evidence": "大学写作项目指导，非本题效果证据",
+      "locator": "When and how to paraphrase，行68–73；When and how much to quote，行85–97，尤其行87、97。",
+      "boundary": "原话和转述均需引用来源，引用形式依课程/学科；不把美国学校纪律规定移植到中国，也不据指南承诺成绩或查重结果。",
+      "checkedAt": "2026-10-17",
+      "access": "已读指定解释段落；未核验页面所用Milgram/O’Brien例子的原作品，不复制其例文或将示例实验当本题研究。 研究线及主线分别实际读取定位范围；未读所链规范或案例原作品，不作效果、法律或课程许可判断。",
       "dependsOn": []
     }
   ],
@@ -5416,6 +5443,37 @@
         }
       ],
       "note": "不是给k09安全优先、k21倾听或k45/46冲突边界换年龄：新增了需了解的重复/力量线索，以及事实未明与已有持续伤害线索时的家校核实和保护责任。两分支同属一条，不拆成普通倾听、一般求助新知识。情境原创，非真实记录；主线实际复读五页对应正文，无真人签收。",
+      "checkedBy": "Codex（AI原文范围复核，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k92",
+      "version": 1,
+      "title": "标清原话范围，转述也留出处",
+      "age": "adult",
+      "topic": "日常学习",
+      "claim": "课程短文中，段内短引文要让读者分清哪些是原话；用自己的话转述他人观点，也仍要注明来源。",
+      "action": "想保留短段原话时，标清原话范围并保留出处；准确转述时，用自己的表达并标出处，不把换了说法当成观点已由自己提出。",
+      "boundary": "限18岁以上大学生自愿邀请家人、且课程允许这类交流的短文检查；本人保留写作和提交责任。题设来源已实际读过，原话/观点及用途已确认；准确标出处不代替核对内容。具体引号、文内标注、页码或段落定位和文末书目按课程要求，不确定就请教。不讨论长引文或翻译排版，不作版权许可、学术不端认定或成绩/查重保证。",
+      "evidence": "中文大学图书馆与大学写作指南支持引用原则；两道家庭检查题为原创编辑转化，未验证学习效果。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "citation-cuhksz",
+          "relationship": "supports",
+          "locator": "何时需要引用？行188–193；引文格式行202–204；中文写作提示行229。",
+          "summary": "区分原话引用与用自己的话解释他人观点，并提醒具体引文格式需向授课老师确认。",
+          "boundary": "只支持来源与表达范围的标记原则，不设统一APA、MLA或国标格式；题设20岁及家人检查标记为编辑条件，非年龄实验。"
+        },
+        {
+          "sourceId": "citation-harvard",
+          "relationship": "supports",
+          "locator": "When and how to paraphrase，行68–73；When and how much to quote，行85–97，尤其行87、97。",
+          "summary": "转述应准确表达原意、使用自己的话并引用来源；直接引用也要按所用格式给出出处。",
+          "boundary": "指南不是对这两道中文家庭题的干预研究。只讨论已读、已确认用途的短文字资料，不以补标注证明文章整体可靠或已满足所有作业要求。"
+        }
+      ],
+      "note": "新增判断是借用文字/观点时区分原话范围与来源归属；不同于k67一般标点校对、k68重组自己的句子、k84判断发布者可信或k66写前用自己的话记材料。两题成人均20岁，按使用来源的条件分支，不换年龄复写。原创模拟，非真实课程或家庭记录；研究线与主线分别实读采用的指南段落；无真人签收。",
       "checkedBy": "Codex（AI原文范围复核，非真人签收）",
       "checkedAt": "2026-10-17"
     }
@@ -8455,6 +8513,46 @@
       ],
       "readiness": "edited",
       "note": "条件B：已有反复、力量差距和难以自行制止的线索；行动转向成人联络学校商量保护与回看，不等待孩子再次独自尝试。 原创家庭模拟，非真实学校事件或日程。"
+    },
+    {
+      "id": "scene-adult-quote-range",
+      "version": 1,
+      "title": "已有出处，还要标清哪些是原话",
+      "age": "adult",
+      "topic": "日常学习",
+      "trigger": "20岁大学生请家人看课程短文：一句短引文已标出处，却没区分原话范围。想保留原话，怎样改？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "分清原话范围标记与观点来源标注的不同作用",
+      "goal": "想保留短段原话时，标清原话范围并保留出处；准确转述时，用自己的表达并标出处，不把换了说法当成观点已由自己提出。",
+      "constraints": "限18岁以上大学生自愿邀请家人、且课程允许这类交流的短文检查；本人保留写作和提交责任。题设来源已实际读过，原话/观点及用途已确认；准确标出处不代替核对内容。具体引号、文内标注、页码或段落定位和文末书目按课程要求，不确定就请教。不讨论长引文或翻译排版，不作版权许可、学术不端认定或成绩/查重保证。 本题是嵌在正文中的短句直接引用，采用课程允许的引号方式，非另起段的长引文。原文准确性、出处和引用用途已确认，当前补的是范围标记。",
+      "knowledgeIds": [
+        "k92"
+      ],
+      "readiness": "edited",
+      "note": "条件A：逐字原话、已有出处、希望保留原话，但范围未标；行动是补引号/范围标记并保留出处。 child在此表示已成年的大学生家庭成员；原创模拟，非真实作业。"
+    },
+    {
+      "id": "scene-adult-paraphrase-source",
+      "version": 1,
+      "title": "已经改写，观点出处仍要交代",
+      "age": "adult",
+      "topic": "日常学习",
+      "trigger": "20岁大学生请家人看课程短文：已准确转述某作者观点，没留出处，觉得改写后就不用标。怎样提醒？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "分清原话范围标记与观点来源标注的不同作用",
+      "goal": "想保留短段原话时，标清原话范围并保留出处；准确转述时，用自己的表达并标出处，不把换了说法当成观点已由自己提出。",
+      "constraints": "限18岁以上大学生自愿邀请家人、且课程允许这类交流的短文检查；本人保留写作和提交责任。题设来源已实际读过，原话/观点及用途已确认；准确标出处不代替核对内容。具体引号、文内标注、页码或段落定位和文末书目按课程要求，不确定就请教。不讨论长引文或翻译排版，不作版权许可、学术不端认定或成绩/查重保证。 题设已确认是该作者的特定观点，非一般常识或学生独立提出的观点；准确转述为给定条件，不用换几个词冒充转述。当前补的是来源，不把转述错误标作原话。",
+      "knowledgeIds": [
+        "k92"
+      ],
+      "readiness": "edited",
+      "note": "条件B：已经准确转述、未标来源；行动是补出处并保留转述，与A补原话范围不同。 child在此表示已成年的大学生家庭成员；原创模拟，非真实作业。"
     }
   ],
   "questions": [
@@ -13231,6 +13329,68 @@
       "boundary": "供6–9岁孩子的照护者阅读，非孩子独立诊断题。伤害、重复风险和力量差距是了解线索，不是法律定性清单；一次事件也要认真对待，不等再发生才帮助。若正在受伤或有紧迫危险，先保护并寻求适当帮助，不等核实。可听孩子担忧，不逼完整复述或当面对质；不要求自行和好。联系学校按实际渠道，不预设岗位、处分或时限，不保证一次沟通解决。 高年级多人、反复且说停无效共同构成本题需成人跟进的线索，非单凭年级或人数定性。不要要求受伤害孩子先与对方握手、道歉或承担对等责任才提供保护。",
       "readiness": "edited",
       "note": "条件B：已有反复、力量差距和难以自行制止的线索；行动转向成人联络学校商量保护与回看，不等待孩子再次独自尝试。"
+    },
+    {
+      "id": "q-adult-quote-range",
+      "runtimeId": "adult-quote-range",
+      "version": 1,
+      "title": "已有出处，还要标清哪些是原话",
+      "age": "adult",
+      "knowledgeId": "k92",
+      "scenarioId": "scene-adult-quote-range",
+      "prompt": "20岁大学生请家人看课程短文：一句短引文已标出处，却没区分原话范围。想保留原话，怎样改？",
+      "options": [
+        {
+          "id": "a",
+          "text": "按课程格式给这句原话加引号，保留出处标注",
+          "feedback": "出处说明来自哪里，引号区分哪些字句是原话；二者回答不同问题，已有出处不等于已标清原话范围。"
+        },
+        {
+          "id": "b",
+          "text": "既然已有出处，就不再区分哪些字句是原话",
+          "feedback": "读者仍可能分不清原作者的字句和学生自己的表达；来源标注不能代替标清原话范围。"
+        },
+        {
+          "id": "c",
+          "text": "只换几个近义词，继续把改过的句子标作逐字原话",
+          "feedback": "改了字词就不能仍把它当作逐字原话；本题想保留原话，应核对文字并按课程格式标出范围。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "限18岁以上大学生自愿邀请家人、且课程允许这类交流的短文检查；本人保留写作和提交责任。题设来源已实际读过，原话/观点及用途已确认；准确标出处不代替核对内容。具体引号、文内标注、页码或段落定位和文末书目按课程要求，不确定就请教。不讨论长引文或翻译排版，不作版权许可、学术不端认定或成绩/查重保证。 本题是嵌在正文中的短句直接引用，采用课程允许的引号方式，非另起段的长引文。原文准确性、出处和引用用途已确认，当前补的是范围标记。",
+      "readiness": "edited",
+      "note": "条件A：逐字原话、已有出处、希望保留原话，但范围未标；行动是补引号/范围标记并保留出处。"
+    },
+    {
+      "id": "q-adult-paraphrase-source",
+      "runtimeId": "adult-paraphrase-source",
+      "version": 1,
+      "title": "已经改写，观点出处仍要交代",
+      "age": "adult",
+      "knowledgeId": "k92",
+      "scenarioId": "scene-adult-paraphrase-source",
+      "prompt": "20岁大学生请家人看课程短文：已准确转述某作者观点，没留出处，觉得改写后就不用标。怎样提醒？",
+      "options": [
+        {
+          "id": "a",
+          "text": "既然用自己的话写，就只保留自己的署名",
+          "feedback": "自己的表达方式不改变观点来自该作者的事实；署自己的名字不能代替说明所借观点的来源。"
+        },
+        {
+          "id": "b",
+          "text": "按课程格式补出处，保留转述，不把改写句标作原话",
+          "feedback": "转述可以保留自己的表达，同时交代观点来源；不必为了有出处把准确转述改回逐字摘录。"
+        },
+        {
+          "id": "c",
+          "text": "给改写后的句子加引号，就不必再标来源",
+          "feedback": "引号不能代替出处，而且题设是自己的准确转述，不应让读者以为这是原作者的逐字表述。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "限18岁以上大学生自愿邀请家人、且课程允许这类交流的短文检查；本人保留写作和提交责任。题设来源已实际读过，原话/观点及用途已确认；准确标出处不代替核对内容。具体引号、文内标注、页码或段落定位和文末书目按课程要求，不确定就请教。不讨论长引文或翻译排版，不作版权许可、学术不端认定或成绩/查重保证。 题设已确认是该作者的特定观点，非一般常识或学生独立提出的观点；准确转述为给定条件，不用换几个词冒充转述。当前补的是来源，不把转述错误标作原话。",
+      "readiness": "edited",
+      "note": "条件B：已经准确转述、未标来源；行动是补出处并保留转述，与A补原话范围不同。"
     }
   ],
   "stories": [
@@ -13369,7 +13529,7 @@
           ]
         },
         {
-          "scene": "你还想陪他玩，他却转过身。",
+          "scene": "这次互动到了收尾的时候，他转过身。",
           "openScene": "这次先跟随他转身的信号，准备结束互动。",
           "tightScene": "不再要求回应，先照顾他想停下的需要。",
           "options": [
