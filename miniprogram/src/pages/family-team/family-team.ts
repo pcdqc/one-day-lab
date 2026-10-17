@@ -50,6 +50,7 @@ function findBoard(selector: FindRole = "孩子") {
 Page({
   _timer: null as ReturnType<typeof setInterval> | null,
   _visible: false,
+  _clockRun: 0,
   data: {
     missions, mission: missions[0], view: "menu", index: 0, rest: false,
     task: taskAt(missions[0], 0), options: optionsFor(taskAt(missions[0], 0)),
@@ -69,10 +70,16 @@ Page({
     }
     this._visible = true;
     this.clock();
-    if (!this._timer) this._timer = setInterval(() => this.clock(), 1000);
+    if (!this._timer) {
+      const run = this._clockRun;
+      this._timer = setInterval(() => {
+        if (this._visible && run === this._clockRun) this.clock();
+      }, 1000);
+    }
   },
   onHide() {
     this._visible = false;
+    this._clockRun++;
     // Hiding can itself exhaust the budget. Clear the scene now so an entire
     // rest period spent in the background cannot leave an old report alive.
     this.clock();
@@ -88,8 +95,9 @@ Page({
     }
   },
   select(e: WechatMiniprogram.TouchEvent) {
+    if (!this._visible) return;
     this.clock();
-    if (!this._visible || this.data.rest) return;
+    if (this.data.rest) return;
     const mission = missions.find(item => item.id === e.currentTarget.dataset.id);
     if (!mission) return;
     const task = taskAt(mission, 0);
@@ -97,11 +105,13 @@ Page({
     childBudget(true);
   },
   start() {
+    if (!this._visible) return;
     this.clock();
-    if (!this._visible || this.data.rest || this.data.view !== "handoff") return;
+    if (this.data.rest || this.data.view !== "handoff") return;
     this.scene({ view: "play" });
   },
   choose(e: WechatMiniprogram.TouchEvent) {
+    if (!this._visible) return;
     this.clock();
     if (this.data.correct || this.data.rest || this.data.view !== "play" || ["c1", "c4", "c5", "c6"].includes(this.data.task.id)) return;
     const index = Number(e.currentTarget.dataset.index);
@@ -110,6 +120,7 @@ Page({
     this.setData({ correct, feedback: correct ? this.data.task.feedback : "一起看看上面的参照，再试一次。也可以换个活动。" });
   },
   snackActive() {
+    if (!this._visible) return false;
     this.clock();
     return !this.data.rest && this.data.view === "play" && this.data.task.id === "c1";
   },
@@ -143,6 +154,7 @@ Page({
     this.setData({ ...snackBoard(this.data.task), correct: false, feedback: "" });
   },
   motionActive() {
+    if (!this._visible) return false;
     this.clock();
     return !this.data.rest && this.data.view === "play" && this.data.task.id === "c4";
   },
@@ -176,8 +188,9 @@ Page({
     this.setData({ correct: true, feedback: this.data.task.feedback });
   },
   findActive(phases: FindPhase[]) {
+    if (!this._visible) return false;
     this.clock();
-    return this._visible && !this.data.rest && this.data.view === "play"
+    return !this.data.rest && this.data.view === "play"
       && this.data.mission.id === "find" && ["c5", "c6"].includes(this.data.task.id)
       && phases.includes(this.data.findPhase);
   },
@@ -210,8 +223,9 @@ Page({
     });
   },
   next() {
+    if (!this._visible) return;
     this.clock();
-    if (!this._visible || this.data.rest || this.data.view !== "play" || !this.data.correct) return;
+    if (this.data.rest || this.data.view !== "play" || !this.data.correct) return;
     if (this.data.mission.id === "find" && this.data.findPhase !== "result") return;
     const index = this.data.index + 1;
     if (index >= this.data.mission.tasks.length) {
@@ -224,6 +238,7 @@ Page({
     this.scene({ index, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(this.data.findSeeker), correct: false, feedback: "", view: "handoff" });
   },
   menu() {
+    if (!this._visible) return;
     this.clock();
     childBudget(false);
     this.scene({ view: "menu", ...findBoard(), correct: false, feedback: "" });
