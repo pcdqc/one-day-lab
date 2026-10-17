@@ -770,3 +770,12 @@ PR #59（https://github.com/pcdqc/one-day-lab/pull/59）head0534df45f2085e107617
 本补记不解除UI安全停止，不产生预览二维码、真机或家庭证据。目标保持active，规模和发布验收未完成；下一批差异内容研究已继续，候选不计入已交付数量。
 
 冻结之后主线为核对034译述署名，另实际读官网108–112三段及书目/作者段（turn209view0，artifacts/book034-parent-followup.md）。只确认官网确标写Kilpatrick/Fundamentals of Child Study，未核英文原书作者对应与译引边界，不能升级为原著署名已核。rev55的“主线未重读”描述导入/冻结时范围，此次补读在其后，后续再编辑034时应合并记录。未访问047或任何STOP书；本补读不改变历史冻结或产品证据。
+
+
+## 2026-10-17 v41比赛机会内容检查
+
+前轮PR #60文档补记合入cb76840df97210a3063a5f42aa2a3ef59feafab8，PR CI39013475939及main CI39013540725通过，v40应用与摘要不变。
+
+本批精确fd1a6f223496ee76b69e6aa2486e0a4e04904619，相对cb76840d仅新增k93及两题/场景/来源；rev56/v41，93知识158题89来源。npm run check退出0，101项测试、内容/类型/构建均通过，包1080668 bytes，日志artifacts/fair-game-check.log。原92知识156题/场景87来源、全部书/剧情/合作逐对象保持；题干50/52字，答案B/A，完整边界及来源支持进入投影。
+
+摘要e941e5ae4272033fc1cdcb692c5febec9df52494ce17a2bb2523c3f324561574，54文件；冻结family-review-v41-e941e5ae.md（697366 bytes）、family-packet-v41-rev56.json。导入输入fair-game-import.json；来源实读范围fair-game-parent-read-next.md。独立只读会话01a148c9-4f96-7f41-bab1-e641f5847bc2已完成精确提交评审，无P0/P1/P2；实际读两官方页面采用段，复核答案前提/近邻、旧对象保持、导入逐字节重放、边界投影及54文件/697366字节冻结正文一致。报告artifacts/fair-game-independent-review.md，主线已完整读取。当前没有UI、预览、真机/家庭/分享新证据，真人签收和平台门槛保留。
