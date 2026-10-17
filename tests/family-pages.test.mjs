@@ -752,12 +752,13 @@ test("合作分点心保留数量、允许取回重试，提示不代答且不�
 });
 
 test("工具箱搜索覆盖未展开条目，组合筛选可恢复且不保存搜索词", async () => {
+  const teenCount=JSON.parse(readFileSync(new URL('../content/family/library.json',import.meta.url))).questions.filter(q=>q.age==='teen').length;
   const {page,storage,event,render}=harness();
   const home=await page('home');home.onLoad();home.adult();
   const state=storage.get('family-play:v1');state.age='teen';state.favorites=['k01','q-teen-pause'];storage.set('family-play:v1',state);
   const adult=await page('adult');adult.onShow();adult.tools();
   assert.equal(adult.data.toolUnits.length,12);
-  assert.equal(adult.data.toolCount,14);
+  assert.equal(adult.data.toolCount,teenCount);
   assert.ok(!adult.data.toolUnits.some(u=>u.id==='q-teen-pause'),'目标初始未渲染');
   const before=JSON.stringify([...storage]);
   adult.searchTools({detail:{value:'  关系   压力  '}});
@@ -775,9 +776,13 @@ test("工具箱搜索覆盖未展开条目，组合筛选可恢复且不保存�
   adult.filterTopic({detail:{value:0}});
   adult.searchTools({detail:{value:'不存在的关键词'}});assert.equal(adult.data.toolCount,0);
   adult.clearSearch();assert.equal(adult.data.toolUnits.length,12);
-  adult.moreTools();assert.equal(adult.data.toolUnits.length,14);
+  while(adult.data.toolUnits.length<teenCount){
+    const previous=adult.data.toolUnits.length;adult.moreTools();
+    assert.ok(adult.data.toolUnits.length>previous,'分页必须推进');
+  }
+  assert.equal(adult.data.toolUnits.length,teenCount);
   const limit=adult.data.toolLimit;adult.moreTools();assert.equal(adult.data.toolLimit,limit);
-  adult.onShow();assert.equal(adult.data.toolUnits.length,14);
+  adult.onShow();assert.equal(adult.data.toolUnits.length,teenCount);
   adult.filterFavorites();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),['q-teen-pause']);
   assert.equal(adult.data.toolLimit,12);
   adult.searchTools({detail:{value:'z'.repeat(80)}});assert.equal(adult.data.searchQuery.length,40);
