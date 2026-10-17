@@ -292,3 +292,12 @@ API key迁移后复用干净codex/contrast-pilot工作树；远程main84ad881、
 成人problem-paths.ts沿既有静态导航增加adult-information，明确只映射三个新增runtime ID；25入口，不用泛关键词拉入其他年龄或主题，不新增自动判断或搜索服务。现有真实Page测试遍历每个入口并断言同龄、精确题目集合、方法卡/依据往返及不落个人数据；adult预期5改为6，其余入口保持。UI STOP下未渲染实际微信页面。
 
 实际批次CLI与纯API各生成124450 bytes变化报告并逐字一致，旧知识重置为空；本批原始留存文字独立来源评审见research.md，仓库检查、摘要和精确实现独立评审另见validation.md。
+
+
+## 2026-10-17 v47精简来源阅读说明
+
+在main5174aee干净基线上只改三份source.access，沿既有family-evidence数据绑定显示，未改TS/WXML、schema、依赖、权限或后台。第一份完整草稿通过family:import导入rev62/v47，实际清除k95–k98旧核对；随后依据留存来源语义评审，第二份草稿只填四条AI核对记录，导入rev63、应用版本仍v47。没有跳过重置或把改字当作自动完成来源复核。
+
+全部169题的题文/版本/选项/答案/依据支持和边界、其他90份来源、全部locator/来源边界/URL/依赖、100书、8故事6合作及两组对照逐对象保持。数量仍98知识169场景/题93来源；本批只减少阅读负担，不计新增知识或研究量。前后真实应用投影catalog除全局版本外一致，sources仅三段access不同。
+
+实际CLI/API变化报告105112 bytes逐字一致。resetRelativeToBase列k95/k96/k97/k98，表示从基线推算应重核；currentNeedsReviewCount=0表示本次已单独记录重核，两者不矛盾。新source说明进入真实应用投影，版本47仍沿既有旧剧情/邀请兼容策略，旧签收不沿用。检查、摘要与精确实现评审见validation.md。
