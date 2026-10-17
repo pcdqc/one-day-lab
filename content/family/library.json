@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 33,
-  "contentVersion": 24,
+  "revision": 34,
+  "contentVersion": 25,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -2329,6 +2329,30 @@
       "checkedAt": "2026-10-17",
       "access": "研究线实读全文；采用How can I help support my child?中的Comfort your child when they are afraid、Introduce any new caregiver gradually、Make goodbyes quick and positive。 主线复核本批使用段落；未追读底层研究。 只转述建议与链接；不复制儿童照片、话术或整页。",
       "dependsOn": []
+    },
+    {
+      "id": "eef-collaboration",
+      "title": "Collaborative learning approaches",
+      "publisher": "Education Endowment Foundation",
+      "url": "https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/collaborative-learning-approaches",
+      "evidence": "机构综合及实施建议；整体证据稳健性low，不是本条分工动作的试验。",
+      "locator": "Key findings 2–3；Closing the disadvantage gap；How could you implement in your setting?",
+      "boundary": "小学/中学多种方案综合；不把平均月数、组人数或整体效果转移到中文家庭短活动。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线及主线实读所列官方正文；未读212项底层研究。原创概述，不复制图像或脚本；不代替真人签收。",
+      "dependsOn": []
+    },
+    {
+      "id": "thinking-together-lesson2",
+      "title": "Lesson 2: Agreeing the Ground Rules",
+      "publisher": "Thinking Together, University of Cambridge（官方提供教学材料）",
+      "url": "https://thinkingtogether.educ.cam.ac.uk/resources/downloads/Lesson2.pdf",
+      "evidence": "教师实践材料；同项目规则的实施说明，非效果试验。",
+      "locator": "印刷pp.47–49，尤其p.49 Teachers’ notes及操作角色安排",
+      "boundary": "小学课堂材料；没有该建议的单独样本、随机比较或效果量，不外推成家庭学习收益。",
+      "checkedAt": "2026-10-17",
+      "access": "AI实读物理pp.1–3正文；未检视物理pp.4–5图卡，未读关联图书；不复制整课、图卡或原话。",
+      "dependsOn": []
     }
   ],
   "knowledge": [
@@ -4644,6 +4668,37 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17",
       "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
+    },
+    {
+      "id": "k79",
+      "version": 1,
+      "title": "分工时，也给每个人留思考任务",
+      "age": "junior",
+      "topic": "学习合作中的参与分配",
+      "claim": "一起学习时，可以分开记录和操作，也要让每个人有提出想法、说明或核对理由的机会。",
+      "action": "先说清共同要弄懂什么，再安排谁先试、谁追问或核对；需要时交换或调整，不把其他人固定为只抄写的助手。",
+      "boundary": "限题设10–11岁、已懂所选内容且愿意参与的同伴学习；不覆盖9–12岁所有能力。若只是完成制作成品，按专长分工也可合理。机会不等于强迫发言、均分时间或当众考试；可用简图、指认或先与一人讨论。角色轮换是可选编辑做法，未被本批证据单独验证。",
+      "evidence": "两套机构实践材料支持参与安排；无本批实读原始效果试验，不承诺提分。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "eef-collaboration",
+          "relationship": "supports",
+          "locator": "Key findings 2–3；Closing the disadvantage gap；How could you implement in your setting?",
+          "summary": "合作任务应让所有成员参与思考；不能只由熟练者解题，其他人没有贡献。",
+          "boundary": "支持安排方向；具体角色、轮换和中文话术是原创转化，不是单项因果结论。"
+        },
+        {
+          "sourceId": "thinking-together-lesson2",
+          "relationship": "supports",
+          "locator": "印刷p.49 Teachers’ notes及Rules for working together at the computer",
+          "summary": "邀请成员贡献，在行动前共同讨论，并使操作角色安排不妨碍讨论。",
+          "boundary": "电脑操作转为纸面记录/摆放，是编辑迁移；不复制课程或声称已验证家庭实施。"
+        }
+      ],
+      "note": "研究线与主线已读所列官方建议；具体纸面任务、角色与话术为原创转化。非原始效果试验，仍待具名真人来源、权利及适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     }
   ],
   "scenarios": [
@@ -7155,6 +7210,46 @@
       ],
       "readiness": "edited",
       "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
+    },
+    {
+      "id": "scene-coop-role-plan",
+      "version": 1,
+      "title": "分好工，是否就一起学了",
+      "age": "junior",
+      "topic": "学习合作中的参与分配",
+      "trigger": "三个10岁孩子一起复习学过的面积题，约定目标是每个人都能参与比较两种算法。开始前，他们提议：计算最快的人想全部解法，另两人只誊写和装饰。还没开始做，怎样调整更符合这次目标？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "是开始前的任务安排，不是检查谁已经掌握。",
+      "goal": "先说清共同要弄懂什么，再安排谁先试、谁追问或核对；需要时交换或调整，不把其他人固定为只抄写的助手。",
+      "constraints": "三人愿意合作且已有基础；此次目标是共同学习，不是限时制作成品。不比较谁聪明，不要求平均发言时长或固定轮换次数；不会的概念仍需讲解。",
+      "knowledgeIds": [
+        "k79"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选，非审批。判断点是开始前的任务安排，不是检查谁已经掌握。"
+    },
+    {
+      "id": "scene-coop-role-repair",
+      "version": 1,
+      "title": "原来的分工让一人插不上话",
+      "age": "junior",
+      "topic": "学习合作中的参与分配",
+      "trigger": "两个11岁孩子正合作解一道已学过的纸面路线题，约好一人提出走法、一人检查条件。负责检查的孩子几次想指图说明，但同伴边说边替他把检查也做完。他表示还想参与。成人此刻怎样帮助更合适？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "是执行中被代做时恢复参与，不是重新分配题量、轮到谁拿笔或当众测验。",
+      "goal": "先说清共同要弄懂什么，再安排谁先试、谁追问或核对；需要时交换或调整，不把其他人固定为只抄写的助手。",
+      "constraints": "孩子明确愿意继续且没有冲突或紧急情况；不根据沉默推断不会或不努力。需要时可先和成人说、画或指，不强迫公开完整解释；此题不测长期掌握。",
+      "knowledgeIds": [
+        "k79"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选，非审批。判断点是执行中被代做时恢复参与，不是重新分配题量、轮到谁拿笔或当众测验。"
     }
   ],
   "questions": [
@@ -11125,6 +11220,68 @@
       "boundary": "仅按题设9–11个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。不是训练分离、延长独处或让孩子独自哭。必要照护始终有人负责，不要求挥手、停止哭或拥抱；不能凭一次告别判断依恋，也不承诺一句话即可平静。突发情况先保障安全，不适用长期失联或重大失落。 没有新伤害或身体不适线索的日常重逢；只回应当下，不解释哭泣病因、不做依恋分类。 若孩子不想被抱，可在旁陪伴；不强行触碰，不要求当场完成互动。",
       "readiness": "edited",
       "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。 可重选；看孩子现在是否主动向你发出靠近信号。"
+    },
+    {
+      "id": "q-coop-role-plan",
+      "runtimeId": "coop-role-plan",
+      "version": 1,
+      "title": "分好工，是否就一起学了",
+      "age": "junior",
+      "knowledgeId": "k79",
+      "scenarioId": "scene-coop-role-plan",
+      "prompt": "三个10岁孩子一起复习学过的面积题，约定目标是每个人都能参与比较两种算法。开始前，他们提议：计算最快的人想全部解法，另两人只誊写和装饰。还没开始做，怎样调整更符合这次目标？",
+      "options": [
+        {
+          "id": "a",
+          "text": "保留记录分工，再安排大家各提出一步或一个问题，一起核对，下一题可换角色",
+          "feedback": "记录可以分工，思考也要有参与位置；提出问题、核对一步同样是贡献，不必人人同时做全部事情。换角色只是可选办法。"
+        },
+        {
+          "id": "b",
+          "text": "照原分工，最后由算得快的人统一讲一遍，另外两人先把版面做好",
+          "feedback": "统一讲解可以有用，但这份安排仍把过程中的思考交给一人，没有给另外两人提出、追问或核对的机会。"
+        },
+        {
+          "id": "c",
+          "text": "取消所有分工，要求每个人独自重做全部题，暂时不交流",
+          "feedback": "独立练习可另有用途，但不必为避免包办而取消本次合作；操作分工和共同思考可以同时保留。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "三人愿意合作且已有基础；此次目标是共同学习，不是限时制作成品。不比较谁聪明，不要求平均发言时长或固定轮换次数；不会的概念仍需讲解。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选，非审批。判断点是开始前的任务安排，不是检查谁已经掌握。"
+    },
+    {
+      "id": "q-coop-role-repair",
+      "runtimeId": "coop-role-repair",
+      "version": 1,
+      "title": "原来的分工让一人插不上话",
+      "age": "junior",
+      "knowledgeId": "k79",
+      "scenarioId": "scene-coop-role-repair",
+      "prompt": "两个11岁孩子正合作解一道已学过的纸面路线题，约好一人提出走法、一人检查条件。负责检查的孩子几次想指图说明，但同伴边说边替他把检查也做完。他表示还想参与。成人此刻怎样帮助更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "只把笔交给负责检查的人，让原来的人继续说完全部判断",
+          "feedback": "换了拿笔的人，却没有把检查和说明的机会交还给他；操作权与思考参与不是一回事。"
+        },
+        {
+          "id": "b",
+          "text": "先停一下，让检查者指一处条件说说发现，另一人等他说完再补充；卡住再给提示",
+          "feedback": "这修复了已经偏离的角色分工，让想参与的人完成一个实际判断；可以指图或简短表达，无需突然独自讲完整解法。"
+        },
+        {
+          "id": "c",
+          "text": "等整题做完，再让检查者把同伴的检查过程照着念一遍",
+          "feedback": "复述可以另作练习，但把参与推迟到全部判断完成之后，仍没有解决眼前想检查却被代做的问题。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "孩子明确愿意继续且没有冲突或紧急情况；不根据沉默推断不会或不努力。需要时可先和成人说、画或指，不强迫公开完整解释；此题不测长期掌握。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选，非审批。判断点是执行中被代做时恢复参与，不是重新分配题量、轮到谁拿笔或当众测验。"
     }
   ],
   "stories": [
@@ -11144,8 +11301,8 @@
       "rounds": [
         {
           "scene": "宝宝望着窗外，轻轻拍窗沿。",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "openScene": "可以先跟着他的视线看，不急着要求回应。",
+          "tightScene": "留意他的动作，也允许他只是看看。",
           "options": [
             {
               "id": "listen",
@@ -11154,7 +11311,7 @@
               "cost": 2,
               "space": 2,
               "progress": 0,
-              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "feedback": "你跟随他的视线观察，没有急着把注意拉回自己。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
               "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
             },
@@ -11165,7 +11322,7 @@
               "cost": 2,
               "space": 1,
               "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "feedback": "你用一个词回应眼前所见，接下来留一点等待时间。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             },
@@ -11176,7 +11333,7 @@
               "cost": 1,
               "space": -1,
               "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "feedback": "你调整了位置让他能看清，再观察他是否还愿意看。",
               "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             }
@@ -11184,8 +11341,8 @@
         },
         {
           "scene": "一只小鸟飞走，他转过来看你。",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "openScene": "他转过来看你，可以留一点回应时间。",
+          "tightScene": "转头也是信号，不必等他说话。",
           "options": [
             {
               "id": "listen",
@@ -11194,7 +11351,7 @@
               "cost": 2,
               "space": 2,
               "progress": 0,
-              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "feedback": "你留了等待时间，声音、动作或没有继续回应都可以被注意到。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
               "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
             },
@@ -11205,7 +11362,7 @@
               "cost": 2,
               "space": 1,
               "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "feedback": "你回应了他刚才的动作，再留意他下一步的反应。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             },
@@ -11216,7 +11373,7 @@
               "cost": 1,
               "space": -1,
               "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "feedback": "你指出鸟飞走的方向，不要求他必须跟着指。",
               "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             }
@@ -11224,8 +11381,8 @@
         },
         {
           "scene": "他又看向窗外，也开始揉眼睛。",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "openScene": "揉眼睛可能是在提醒你停一停，先观察当下需要。",
+          "tightScene": "留意揉眼睛的信号，不为完成互动继续催促。",
           "options": [
             {
               "id": "listen",
@@ -11234,9 +11391,9 @@
               "cost": 2,
               "space": 2,
               "progress": 0,
-              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
+              "feedback": "你先留意揉眼睛和转身等信号，准备按需要停下。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+              "lowTimeFeedback": "余裕不多，也可以结束这次互动，先照顾他当下的需要。"
             },
             {
               "id": "guide",
@@ -11245,7 +11402,7 @@
               "cost": 2,
               "space": 1,
               "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "feedback": "你简短回应这次发现，不追加新的互动要求。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             },
@@ -11256,7 +11413,7 @@
               "cost": 1,
               "space": -1,
               "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "feedback": "你带他离开窗边，转向照顾休息需要。",
               "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             }
@@ -11264,8 +11421,8 @@
         },
         {
           "scene": "你还想陪他玩，他却转过身。",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "openScene": "这次先跟随他转身的信号，准备结束互动。",
+          "tightScene": "不再要求回应，先照顾他想停下的需要。",
           "options": [
             {
               "id": "listen",
@@ -11274,9 +11431,9 @@
               "cost": 2,
               "space": 2,
               "progress": 1,
-              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
+              "feedback": "你接受了停下的信号，这次互动到这里就可以。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+              "lowTimeFeedback": "余裕不多，也可以结束这次互动，先照顾他当下的需要。"
             },
             {
               "id": "guide",
@@ -11285,7 +11442,7 @@
               "cost": 2,
               "space": 1,
               "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
+              "feedback": "你用轻轻的告别收尾，不要求他再回应一次。",
               "lowSpaceFeedback": "你留了一个重新交流的机会。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             },
@@ -11296,7 +11453,7 @@
               "cost": 1,
               "space": -1,
               "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
+              "feedback": "你结束了游戏，把注意放回他当下的需要。",
               "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
               "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
             }
