@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 30,
-  "contentVersion": 22,
+  "revision": 31,
+  "contentVersion": 23,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -853,11 +853,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/Raising-a-Secure-Child/Hoffman-Cooper-Powell/9781462527632",
       "topic": "依恋与关系支持",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。前三人为主作者，Christine M. Benton以with署名；Daniel J. Siegel为序言作者，不计为本书主作者。未核对Circle of Security的效果研究。",
+      "notes": "研究线阅读记录：已读 Guilford 官方样章 https://www.guilford.com/excerpts/hoffman2_ch1.pdf?t=1 ，第1章开头，印刷页11–15（PDF第1–5页），止于页15“依恋的持久影响”小标题之前；未计该标题及后续内容。作者以依恋框架、照护与探索案例解释成人陪伴；本次未核验 Circle of Security 效果研究，不能据案例诊断儿童依恋或保证长期效果，也不能直接作为攀爬等活动安全依据。前三人为主作者，Christine M. Benton为with署名，序言作者不计入主作者。仅节选已读，非全书已读；继续 candidate、claimEligible=false，不认定经典或科学共识，未获产品转载或图表使用许可。 主线已另行读取同一指定范围文字；未阅读全书或追溯底层实验。",
       "publisher": "The Guilford Press",
       "editionYear": 2017,
       "isbn": "9781462527632"
@@ -1340,11 +1340,11 @@
       ],
       "metadataUrl": "https://www.nationalacademies.org/publications/9745",
       "topic": "学前学习与课程质量",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies官方报告元数据与简介，机构作者依其建议引文；未读研究章节。2001年美国学前教育综述须核对时效、场景及中国家庭适用边界。",
+      "notes": "研究线阅读记录：已读 National Academies 官方正文 https://www.nationalacademies.org/read/9745/chapter/7 ，2001年第5章，游戏作为教学策略小节的导入，起于该小节标题，止于“游戏中的认知与语言活动”下一子标题之前；印刷页215–217。本文为美国学前教育研究综合，介绍游戏形式、成人参与及当时研究定义和证据不足；未回溯原始研究，不能当作当前综述或普遍因果，不能将年龄描述变成发展筛查表，也不能直接外推中国家庭2–3岁活动。仅节选已读，非全书已读；继续 candidate、claimEligible=false，不认定经典或科学共识，未获产品转载许可。 主线已另行读取同一指定范围文字；未阅读全书或追溯底层实验。",
       "editionYear": "2001"
     },
     {
@@ -1355,11 +1355,11 @@
       ],
       "metadataUrl": "https://www.simonandschuster.com/books/The-Emotional-Life-of-the-Toddler/Alicia-F-Lieberman/9781476792033",
       "topic": "幼儿情绪与照护关系",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Simon & Schuster作品页书目与简介，ISBN对应2017年平装更新版，不与1993年原版混用。临床观察和养育解释需与当前证据分开；不能凭书名诊断幼儿情绪问题。",
+      "notes": "研究线阅读记录：已读 Simon & Schuster 官方书页 https://www.simonandschuster.com/books/The-Emotional-Life-of-the-Toddler/Alicia-F-Lieberman/9781476792033 的 Excerpt：第1章开头，至讨论Winnicott“足够好的母亲”的段落结束，止于下一段开始讨论儿童初学走路之前。网页无印刷页码，仅上述片段已读，不声称完整章。2017年更新版，不混用1993年原版；内容是作者临床观察、理论和研究的个人综合，讨论1–3岁关系、安全感及个体与家庭差异，不能作情绪诊断、因果证明或逐龄标准。网页工具成功返回正文，普通HTTP另一次请求403，未绕过。非全书已读；继续 candidate、claimEligible=false，不认定经典或科学共识，未获产品转载许可。 主线已另行读取同一指定范围文字；未阅读全书或追溯底层实验。",
       "editionYear": "2017",
       "isbn": "9781476792033"
     },
@@ -2280,6 +2280,54 @@
       "boundary": "页面说明资源面向2–4岁；本批限定28与34个月且愿意让成人加入的儿童。 不采用页面关于自尊、注意力、语言或关系改善的广泛效果表述；未读这些表述背后的原始研究。 属于Essentials for Parenting Toddlers and Preschoolers，与既有directions/choices/emotions同一实践资源体系；无逐项原研究依赖可核，不算新的独立效果试验。旧praise.html重定向到此页，不能计作两份资料。",
       "checkedAt": "2026-10-17",
       "access": "已读从Overview至Reflection的正文；候选只采用Imitate and describe的首段。 研究线与主线均核对本批所用正文；未追读底层实验。仅转述动作建议；场景、选项和反馈原创。",
+      "dependsOn": []
+    },
+    {
+      "id": "infant-picture-transfer-study",
+      "title": "Transfer between Picture Books and the Real World by Very Young Children",
+      "publisher": "Ganea、Pickard、DeLoache；Journal of Cognition and Development；作者实验室公开PDF",
+      "url": "https://www.languageandlearninglab.com/wp-content/uploads/Transfer-between-picture-books-and-the-real-world-by-very-young-children.pdf",
+      "evidence": "2008原始短时迁移实验；实验2明确随机，实验1不补称随机。",
+      "locator": "实读印刷46–63页正文文字（PDF物理1–18页）；方法50–53、56–58，结果55–56、60–61，讨论61–63。未检视图像，不据图读数；未逐篇追读参考文献。",
+      "boundary": "以白人中产家庭为主；有参与排除、固定测试顺序。非长期家庭干预，未测试并排指认话术，不证明中文词汇或阅读收益。 同论文、同研究团队的两实验；不是两项独立团队复现。与本批实践指南的具体引用依赖未建立。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线读印刷46–63页文字；主线复核50–51、53、55–58、60–62的相关样本、方法、结果和讨论，未检视图或完整复读。实验1 n96（15.3–16.0/17.9–19.2月），实验2 n69（14.5–16.9/17.8–19.5月）；分别排除37+3与14+3。 ©Taylor & Francis；只存书目信息与简短转述，不转载图表、实验书页或原文段落。",
+      "dependsOn": []
+    },
+    {
+      "id": "infant-early-literacy-guide",
+      "title": "Early Literacy — Critical Competencies",
+      "publisher": "ZERO TO THREE",
+      "url": "https://www.zerotothree.org/wp-content/uploads/2024/09/early_literacy_PDF.pdf",
+      "evidence": "机构实践建议；不是原始效果实验。",
+      "locator": "p.2 Early Literacy Experiences Promote Brain Development → Support babies and toddlers by",
+      "boundary": "实践材料未给该建议的实验样本；不采用神经发展、长期喜爱阅读等广泛效果表述。 与既有ZERO TO THREE来源属同机构体系；该PDF无逐项研究引用，不能推定它独立验证或直接源于2008实验。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线实读全部3页文字；采用物理第2页末尾两条实践建议。 主线复核本批使用段落；未追读底层研究。 只作定位与简短转述，不复制版面、照片、图画。",
+      "dependsOn": []
+    },
+    {
+      "id": "infant-goodbye-nine-month-guide",
+      "title": "Milestones by 9 Months — Tips and activities",
+      "publisher": "CDC / NCBDDD",
+      "url": "https://www.cdc.gov/act-early/milestones/9-months.html",
+      "evidence": "机构实践建议；不是原始效果实验。",
+      "locator": "以Say a quick and cheerful goodbye开头的项目，结尾为回来时告知；无印刷页码。",
+      "boundary": "不是离开时长、哭泣处置或依恋干预试验；不采用自我平静效果断言，不依据里程碑清单判定本题儿童发展。 同CDC里程碑体系，与k75的2岁页面不是两次效果验证。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线实读网页正文；仅采用More Parenting Tips and Activities中离开前告别、回来时招呼的一条。 主线复核本批使用段落；未追读底层研究。 简短转述；不复制图片、视频或清单，不把政府来源等同产品签收。",
+      "dependsOn": []
+    },
+    {
+      "id": "infant-everyday-reunion-guide",
+      "title": "How to manage your child’s separation anxiety",
+      "publisher": "UNICEF Parenting",
+      "url": "https://www.unicef.org/parenting/child-care/managing-child-separation-anxiety",
+      "evidence": "机构实践建议；不是原始效果实验。",
+      "locator": "实读全文；采用How can I help support my child?中的Comfort your child when they are afraid、Introduce any new caregiver gradually、Make goodbyes quick and positive。",
+      "boundary": "只取日常照护安排；不采用渐进分离训练或安抚物建议，不谈治疗、睡眠或心理诊断。 实践解释页未列逐项原始研究，不能把与CDC相同建议当独立效果复现。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线实读全文；采用How can I help support my child?中的Comfort your child when they are afraid、Introduce any new caregiver gradually、Make goodbyes quick and positive。 主线复核本批使用段落；未追读底层研究。 只转述建议与链接；不复制儿童照片、话术或整页。",
       "dependsOn": []
     }
   ],
@@ -4534,6 +4582,68 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17",
       "note": "原创家庭模拟，非真人经历或真实日程；保持draft。成人近旁照看，材料按年龄与当前能力选用并保持完整；不催做、不以表现诊断或评定能力。可重试、求助或暂停，不保证一次游戏或一句话产生发展效果。"
+    },
+    {
+      "id": "k77",
+      "version": 1,
+      "title": "把图里的东西和眼前物品连起来",
+      "age": "baby",
+      "topic": "图像与实物联系",
+      "claim": "想把图里的物品与眼前东西联系起来时，可以先选外观相近的一对，由成人指认、说出同一个名称。",
+      "action": "围绕一件安全、熟悉的物品，对照它与清楚的图片；孩子暂时没接上时一起看，不把认得图自动当成已经认得真实物品。",
+      "boundary": "仅按题设15–18个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。这是具体图物联系的玩法，不是所有共读都应选照片，更不要求停读卡通或幻想故事。熟悉物品、同时摆放与指认是编辑转化，研究使用新名称与短时后测。可只看或指，不要求开口、不反复测验。",
+      "evidence": "原始短时实验用于限定图物迁移条件；机构实践建议支持联系生活经验；家庭脚本未验证。",
+      "supports": [
+        {
+          "sourceId": "infant-picture-transfer-study",
+          "relationship": "supports",
+          "locator": "实读印刷46–63页正文文字（PDF物理1–18页）；方法50–53、56–58，结果55–56、60–61，讨论61–63。未检视图像，不据图读数；未逐篇追读参考文献。",
+          "summary": "图物迁移可能受图像与实际对象的外观关系影响。",
+          "boundary": "选择熟悉安全物品、同时对照与具体中文说法；这些安排未被该研究单独检验。 以白人中产家庭为主；有参与排除、固定测试顺序。非长期家庭干预，未测试并排指认话术，不证明中文词汇或阅读收益。"
+        },
+        {
+          "sourceId": "infant-early-literacy-guide",
+          "relationship": "supports",
+          "locator": "p.2 Early Literacy Experiences Promote Brain Development → Support babies and toddlers by",
+          "summary": "指图命名并联系生活经验。",
+          "boundary": "材料、月龄题设及不作测验是本批设计。 实践材料未给该建议的实验样本；不采用神经发展、长期喜爱阅读等广泛效果表述。"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
+    },
+    {
+      "id": "k78",
+      "version": 1,
+      "title": "离开和回来，都让孩子知道",
+      "age": "baby",
+      "topic": "照护交接中的回应",
+      "claim": "已有熟悉且能照护孩子的成人接替时，离开前可以简短、平静告别；回来时主动招呼，再按孩子的信号接上互动。",
+      "action": "先确认接替照护，再让孩子知道你要离开；回来后让他看到或听到你，并回应靠近、伸手等信号。",
+      "boundary": "仅按题设9–11个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。不是训练分离、延长独处或让孩子独自哭。必要照护始终有人负责，不要求挥手、停止哭或拥抱；不能凭一次告别判断依恋，也不承诺一句话即可平静。突发情况先保障安全，不适用长期失联或重大失落。",
+      "evidence": "两份机构日常实践建议，无本批原始分离／重逢实验；脚本与条件为原创编辑设计。",
+      "supports": [
+        {
+          "sourceId": "infant-goodbye-nine-month-guide",
+          "relationship": "supports",
+          "locator": "以Say a quick and cheerful goodbye开头的项目，结尾为回来时告知；无印刷页码。",
+          "summary": "离开前明确告别、返回时招呼。",
+          "boundary": "确认接替、具体语句、非紧急家庭条件；未采纳自我平静效果断言。 不是离开时长、哭泣处置或依恋干预试验；不采用自我平静效果断言，不依据里程碑清单判定本题儿童发展。"
+        },
+        {
+          "sourceId": "infant-everyday-reunion-guide",
+          "relationship": "supports",
+          "locator": "实读全文；采用How can I help support my child?中的Comfort your child when they are afraid、Introduce any new caregiver gradually、Make goodbyes quick and positive。",
+          "summary": "温和回应非言语不安、先熟悉照护者、平静简短告别。",
+          "boundary": "返回时按伸手信号抱一抱的具体情境；不采用分离练习安排。 只取日常照护安排；不采用渐进分离训练或安抚物建议，不谈治疗、睡眠或心理诊断。"
+        }
+      ],
+      "verification": "source-checked",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
     }
   ],
   "scenarios": [
@@ -6965,6 +7075,86 @@
       ],
       "readiness": "edited",
       "note": "原创家庭模拟，非真人经历或真实日程；保持draft。成人近旁照看，材料按年龄与当前能力选用并保持完整；不催做、不以表现诊断或评定能力。可重试、求助或暂停，不保证一次游戏或一句话产生发展效果。"
+    },
+    {
+      "id": "scene-k77",
+      "version": 1,
+      "title": "先选哪一幅来联系眼前玩具",
+      "age": "baby",
+      "topic": "图像与实物联系",
+      "trigger": "15个月的孩子清醒、愿意和你看图。你想一起看看眼前完整的大玩具车和图片里的车。你手边已有两幅可用的清楚图片：一幅外形接近这辆车，另一幅是带翅膀的夸张卡通车。怎样开始更贴合这次目的？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "在明确的真实物品指认目的下选择合适图像，不比较所有绘本的好坏。",
+      "goal": "围绕一件安全、熟悉的物品，对照它与清楚的图片；孩子暂时没接上时一起看，不把认得图自动当成已经认得真实物品。",
+      "constraints": "仅按题设15–18个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。这是具体图物联系的玩法，不是所有共读都应选照片，更不要求停读卡通或幻想故事。熟悉物品、同时摆放与指认是编辑转化，研究使用新名称与短时后测。可只看或指，不要求开口、不反复测验。 使用现有合法图片，不要求拍摄或上传；玩具须适龄完整无小零件。图片由成人持有，无额外零件，不让孩子啃咬散纸。 孩子转开或不想看时结束，不为完成配对把他拉回。",
+      "knowledgeIds": [
+        "k77"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
+    },
+    {
+      "id": "scene-infant-bridge-without-testing",
+      "version": 1,
+      "title": "指过图片，不等于每次都会指实物",
+      "age": "baby",
+      "topic": "图像与实物联系",
+      "trigger": "18个月的孩子刚听你说“球”时指了图片里的球。眼前也有一只适龄的大球，你再提到球，他仍指着图，没有指实物。他还愿意一起看。接下来怎样回应？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "面对图物对应未显现时提供直接联系，而不是据一次指认判定掌握或坚持测验。",
+      "goal": "围绕一件安全、熟悉的物品，对照它与清楚的图片；孩子暂时没接上时一起看，不把认得图自动当成已经认得真实物品。",
+      "constraints": "仅按题设15–18个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。这是具体图物联系的玩法，不是所有共读都应选照片，更不要求停读卡通或幻想故事。熟悉物品、同时摆放与指认是编辑转化，研究使用新名称与短时后测。可只看或指，不要求开口、不反复测验。 只围绕同一类熟悉物品；不能把孩子未指实物解释为不理解图片或语言异常。 不愿继续就收起材料，之后可自然再遇见，不安排达标次数。",
+      "knowledgeIds": [
+        "k77"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
+    },
+    {
+      "id": "scene-k78",
+      "version": 1,
+      "title": "有人接替后，仍做一个简短告别",
+      "age": "baby",
+      "topic": "照护交接中的回应",
+      "trigger": "9个月的宝宝正和经常照护他的另一位家人玩。对方已明确接替，你要出门办一件普通小事，稍后回来，宝宝目前很放松。准备离开时怎样做？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "普通短暂离开时，选择可辨认的告别，而不是趁分心消失。",
+      "goal": "先确认接替照护，再让孩子知道你要离开；回来后让他看到或听到你，并回应靠近、伸手等信号。",
+      "constraints": "仅按题设9–11个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。不是训练分离、延长独处或让孩子独自哭。必要照护始终有人负责，不要求挥手、停止哭或拥抱；不能凭一次告别判断依恋，也不承诺一句话即可平静。突发情况先保障安全，不适用长期失联或重大失落。 仅限可信、熟悉且有能力的成人实际接替；不留宝宝独处，不把“待会儿”设成训练时长或无法兑现的具体承诺。 照护尚未确认或情况不安全时，暂停离开安排，先处理实际需要。",
+      "knowledgeIds": [
+        "k78"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
+    },
+    {
+      "id": "scene-infant-reunion-with-reach",
+      "version": 1,
+      "title": "回来时，先接上这次相见",
+      "age": "baby",
+      "topic": "照护交接中的回应",
+      "trigger": "11个月的宝宝由熟悉家人照护。你回来时，他看见你，伸手想靠近，又哭了起来。家人已经完成照护交接，没有其他紧急事。此刻怎样回应？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "重逢时回应孩子的当前信号，不把安静表现作为得到回应的门槛。",
+      "goal": "先确认接替照护，再让孩子知道你要离开；回来后让他看到或听到你，并回应靠近、伸手等信号。",
+      "constraints": "仅按题设9–11个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。不是训练分离、延长独处或让孩子独自哭。必要照护始终有人负责，不要求挥手、停止哭或拥抱；不能凭一次告别判断依恋，也不承诺一句话即可平静。突发情况先保障安全，不适用长期失联或重大失落。 没有新伤害或身体不适线索的日常重逢；只回应当下，不解释哭泣病因、不做依恋分类。 若孩子不想被抱，可在旁陪伴；不强行触碰，不要求当场完成互动。",
+      "knowledgeIds": [
+        "k78"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。"
     }
   ],
   "questions": [
@@ -10811,6 +11001,130 @@
       "boundary": "面向2–3岁养育者，题设月龄为原创示例，非统一能力门槛；成人近旁，按当前能力与意愿选择。不是要求每次都模仿；不模仿危险、伤害或孩子不喜欢被复制的行为。孩子拒绝加入或想独玩时停下；不要求同步、轮次、动作完全一致或发展收益。 用适龄完整画材并近旁看护；不要求画出可辨认物体，不评判画形水平。 任一方想停可以结束；孩子不喜欢被模仿时直接停，不必追问理由。",
       "readiness": "edited",
       "note": "原创家庭模拟，非真人经历或真实日程；保持draft。成人近旁照看，材料按年龄与当前能力选用并保持完整；不催做、不以表现诊断或评定能力。可重试、求助或暂停，不保证一次游戏或一句话产生发展效果。 可重选；区分一起跟做与临时增加成人的作品目标。"
+    },
+    {
+      "id": "q-k77",
+      "runtimeId": "k77",
+      "version": 1,
+      "title": "先选哪一幅来联系眼前玩具",
+      "age": "baby",
+      "knowledgeId": "k77",
+      "scenarioId": "scene-k77",
+      "prompt": "15个月的孩子清醒、愿意和你看图。你想一起看看眼前完整的大玩具车和图片里的车。你手边已有两幅可用的清楚图片：一幅外形接近这辆车，另一幅是带翅膀的夸张卡通车。怎样开始更贴合这次目的？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先把外形接近的车图放在玩具旁，指给他看并说“车”",
+          "feedback": "这次是在联系图片与眼前物品，外观相近可减少额外差别。并排摆放和这句话是编辑做法，不是一次见效的实验方案。"
+        },
+        {
+          "id": "b",
+          "text": "先展示夸张卡通车，让他从不同样子里猜出都是车",
+          "feedback": "卡通也可以读、可以玩；但眼下目的只是建立这一对图物联系，不必先要求他跨过额外的外形差别。"
+        },
+        {
+          "id": "c",
+          "text": "把两幅图和玩具都摆好，先让他找相同点再介绍",
+          "feedback": "自由看看可以；这次不需要以先完成比较题为条件，成人可以直接帮助建立图物联系。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "仅按题设15–18个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。这是具体图物联系的玩法，不是所有共读都应选照片，更不要求停读卡通或幻想故事。熟悉物品、同时摆放与指认是编辑转化，研究使用新名称与短时后测。可只看或指，不要求开口、不反复测验。 使用现有合法图片，不要求拍摄或上传；玩具须适龄完整无小零件。图片由成人持有，无额外零件，不让孩子啃咬散纸。 孩子转开或不想看时结束，不为完成配对把他拉回。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。 可重选；先看此次是联系真实物品，还是欣赏幻想故事。"
+    },
+    {
+      "id": "q-infant-bridge-without-testing",
+      "runtimeId": "infant-bridge-without-testing",
+      "version": 1,
+      "title": "指过图片，不等于每次都会指实物",
+      "age": "baby",
+      "knowledgeId": "k77",
+      "scenarioId": "scene-infant-bridge-without-testing",
+      "prompt": "18个月的孩子刚听你说“球”时指了图片里的球。眼前也有一只适龄的大球，你再提到球，他仍指着图，没有指实物。他还愿意一起看。接下来怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "既然刚才指对图片，就先记作已经掌握所有球的名称",
+          "feedback": "一次图片指认不能说明他在每个真实情境都会对应，也不能据此给掌握程度作结论。"
+        },
+        {
+          "id": "b",
+          "text": "把图片收起来，继续问眼前哪个是球，直到他指到实物",
+          "feedback": "这会把一起看变成连续测验；没有指实物可能有多种原因，不需要以答对结束。"
+        },
+        {
+          "id": "c",
+          "text": "指着图和眼前的球分别说“球”，一起看看，也允许他只看",
+          "feedback": "成人把这次的图物联系展示出来，不以回答证明能力。这是家庭支架，不能宣称能确保学会或诊断问题。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "仅按题设15–18个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。这是具体图物联系的玩法，不是所有共读都应选照片，更不要求停读卡通或幻想故事。熟悉物品、同时摆放与指认是编辑转化，研究使用新名称与短时后测。可只看或指，不要求开口、不反复测验。 只围绕同一类熟悉物品；不能把孩子未指实物解释为不理解图片或语言异常。 不愿继续就收起材料，之后可自然再遇见，不安排达标次数。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。 可重选；区分提供线索与把一次表现当结论。"
+    },
+    {
+      "id": "q-k78",
+      "runtimeId": "k78",
+      "version": 1,
+      "title": "有人接替后，仍做一个简短告别",
+      "age": "baby",
+      "knowledgeId": "k78",
+      "scenarioId": "scene-k78",
+      "prompt": "9个月的宝宝正和经常照护他的另一位家人玩。对方已明确接替，你要出门办一件普通小事，稍后回来，宝宝目前很放松。准备离开时怎样做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "趁他盯着玩具，轻轻离开，免得注意到你走了",
+          "feedback": "这种做法出于避免打断的考虑，但这次已有安全交接，可以给一个简短告别，让离开这件事有明确回应。"
+        },
+        {
+          "id": "b",
+          "text": "靠近说一句“我出去一下，待会儿回来”，平静告别后由家人继续陪伴",
+          "feedback": "既确认了有人照护，也让宝宝知道你要离开；不需要他挥手回应，更不保证他一定不哭。"
+        },
+        {
+          "id": "c",
+          "text": "先反复示范挥手，等他做出一样的动作再离开",
+          "feedback": "挥手可以在别的时候玩；告别不以学会动作或回应成人作为条件。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "仅按题设9–11个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。不是训练分离、延长独处或让孩子独自哭。必要照护始终有人负责，不要求挥手、停止哭或拥抱；不能凭一次告别判断依恋，也不承诺一句话即可平静。突发情况先保障安全，不适用长期失联或重大失落。 仅限可信、熟悉且有能力的成人实际接替；不留宝宝独处，不把“待会儿”设成训练时长或无法兑现的具体承诺。 照护尚未确认或情况不安全时，暂停离开安排，先处理实际需要。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。 可重选；先确认照护已接替，再考虑如何让宝宝知道变化。"
+    },
+    {
+      "id": "q-infant-reunion-with-reach",
+      "runtimeId": "infant-reunion-with-reach",
+      "version": 1,
+      "title": "回来时，先接上这次相见",
+      "age": "baby",
+      "knowledgeId": "k78",
+      "scenarioId": "scene-infant-reunion-with-reach",
+      "prompt": "11个月的宝宝由熟悉家人照护。你回来时，他看见你，伸手想靠近，又哭了起来。家人已经完成照护交接，没有其他紧急事。此刻怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让他知道“我回来啦”，按他伸手的意思抱近或靠近陪一会儿",
+          "feedback": "这把返回的告知与眼前信号连在一起。回应不以他先平静为条件，也不能由这次哭推断离开期间发生了什么。"
+        },
+        {
+          "id": "b",
+          "text": "先站在旁边等他停止哭，再招呼他，作为独立表现的肯定",
+          "feedback": "这次无需考核独立或把平静作为回应条件；照护者可以直接回应伸手与靠近的需要。"
+        },
+        {
+          "id": "c",
+          "text": "先请家人拿玩具把注意力转走，等他忘了你回来再接近",
+          "feedback": "玩具也可能有用，但此刻他正主动找你；无需避开这次相见，可以先给予可辨认的回应。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "仅按题设9–11个月及当前兴趣/能力选择，不覆盖0–2岁整段；供成人线下陪伴使用。不是训练分离、延长独处或让孩子独自哭。必要照护始终有人负责，不要求挥手、停止哭或拥抱；不能凭一次告别判断依恋，也不承诺一句话即可平静。突发情况先保障安全，不适用长期失联或重大失落。 没有新伤害或身体不适线索的日常重逢；只回应当下，不解释哭泣病因、不做依恋分类。 若孩子不想被抱，可在旁陪伴；不强行触碰，不要求当场完成互动。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；全部draft。按题设月龄、当前兴趣与能力使用，不代表0–2岁全范围都适用，不是诊断、发育筛查或训练效果测试；不要求正确次数，可重试、求助或暂停。 可重选；看孩子现在是否主动向你发出靠近信号。"
     }
   ],
   "stories": [
