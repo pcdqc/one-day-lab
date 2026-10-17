@@ -186,3 +186,23 @@ test("换目标、换角色、换活动和重进累计已用预算；未准备�
   storage.set(key, { playReady: false }); p.onShow(); enter(p);
   assert.equal(p.data.view, "menu"); assert.equal(p._timer, null);
 });
+
+test("切后台的结算触发休息后立即清场，跨完整休息期返回不恢复旧报告", async () => {
+  for (const phase of ["pick", "search", "confirm", "result"]) {
+    const { page: p, storage, advance } = await harness();
+    reach(p, "result"); p.next(); p.start();
+    if (phase !== "pick") p.pickFind(event({ id: "square" }));
+    if (["confirm", "result"].includes(phase)) p.showFind();
+    if (phase === "result") p.confirmFind(event({ outcome: "found" }));
+    advance(299_000); p.clock(); advance(1000); p.onHide();
+    assert.ok(storage.get(key).budget.restUntil > 0);
+    assert.equal(p.data.rest, true, phase);
+    assert.equal(p.data.view, "menu"); assert.equal(p.data.findTarget, null);
+    assert.equal(p.data.correct, false); assert.equal(p.data.findPhase, "pick");
+    advance(600_001); p.onShow(); p.next();
+    assert.equal(p.data.rest, false); assert.equal(p.data.view, "menu");
+    assert.deepEqual(storage.get(key).stickers, []);
+    enter(p); assert.equal(p.data.task.id, "c5"); assert.equal(p.data.findTarget, null);
+    p.onUnload();
+  }
+});

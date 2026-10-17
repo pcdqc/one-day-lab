@@ -73,7 +73,9 @@ Page({
   },
   onHide() {
     this._visible = false;
-    childBudget(false);
+    // Hiding can itself exhaust the budget. Clear the scene now so an entire
+    // rest period spent in the background cannot leave an old report alive.
+    this.clock();
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
   },
