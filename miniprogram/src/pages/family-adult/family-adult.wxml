@@ -1,18 +1,27 @@
 <view class="family adult-page {{large?'large':''}}"><view class="topbar"><button class="nav-button" bindtap="{{view==='home'?'exit':'back'}}">← {{view==='home'?'首页':((view==='quiz'||view==='quiz-end')&&quizOrigin==='tools'?'工具箱':'学习屋')}}</button><button class="font-toggle" bindtap="toggleLarge">Aa {{large?'标准字':'大字'}}</button></view>
- <block wx:if="{{view==='home'}}"><view class="hero small"><view class="adult-welcome"><image wx:if="{{avatar}}" class="welcome-avatar" src="{{avatar}}" mode="aspectFill" binderror="avatarError"/><view><view class="eyeline">大人的学习屋</view><view class="footnote">每次只练一件事</view></view></view><view class="headline">今天想练什么？</view></view><picker value="{{ageIndex}}" range="{{ages}}" range-key="label" bindchange="changeAge"><view class="picker-button">当前阶段：{{ageLabel}}　切换 ▾</view></picker>
- <button class="primary" bindtap="quiz">⚡ 快问快练 · 4 题 →</button><button class="secondary" bindtap="tools">🧰 知识工具箱 · {{units.length}} 个情境 →</button>
+ <block wx:if="{{view==='home'}}"><view class="hero small"><view class="adult-welcome"><image wx:if="{{avatar}}" class="welcome-avatar" src="{{avatar}}" mode="aspectFill" binderror="avatarError"/><view><view class="eyeline">大人的学习屋</view><view class="footnote">每次只练一件事</view></view></view><view class="headline">今天遇到什么？</view></view><picker value="{{ageIndex}}" range="{{ages}}" range-key="label" bindchange="changeAge"><view class="picker-button">{{ageLabel}} · 切换阶段 ▾</view></picker>
+ <view class="problem-paths"><button wx:for="{{problems}}" wx:key="id" class="problem-link" data-id="{{item.id}}" bindtap="openProblem"><text class="problem-name">{{item.title}}</text><text class="problem-arrow">→</text></button></view>
+ <button class="all-problems" bindtap="allTools">搜索全部 {{units.length}} 个情境 →</button>
+ <view class="section-heading">想练一练</view><button class="secondary" bindtap="quiz">快问快练 · 4 题 →</button>
  <view class="section-heading">🎭 回应卡牌剧场</view><button wx:for="{{stories}}" wx:key="id" class="story-link" data-id="{{item.id}}" bindtap="openStory"><view class="story-title">{{item.title}}</view><view class="secondary-text">{{item.goal}}</view><view class="link-label">4 回合 · 开始或继续 →</view></button>
 <button class="secondary" bindtap="team">🤝 和孩子一起玩 →</button><view class="footnote">方法供讨论和尝试，不能保证每个孩子反应相同。</view></block>
  <block wx:elif="{{view==='tools'}}">
-  <view class="toolbox-title">找一个生活里的情境</view>
-  <view class="tool-search"><input class="tool-input" value="{{searchQuery}}" bindinput="searchTools" maxlength="40" confirm-type="search" placeholder="搜关键词，如家务、朋友" aria-label="搜索情境关键词"/><button wx:if="{{searchQuery}}" class="clear-search" bindtap="clearSearch">清空</button></view>
+  <view class="toolbox-title">{{problemTitle||'找一个生活里的情境'}}</view>
+  <button wx:if="{{problemId}}" class="all-problems" bindtap="allTools" aria-label="查看当前年龄全部情境">查看全部情境 →</button>
+  <block wx:if="{{!problemId}}"><view class="tool-search"><input class="tool-input" value="{{searchQuery}}" bindinput="searchTools" maxlength="40" confirm-type="search" placeholder="搜关键词，如家务、朋友" aria-label="搜索情境关键词"/><button wx:if="{{searchQuery}}" class="clear-search" bindtap="clearSearch">清空</button></view>
   <view class="tool-filters"><picker value="{{topicIndex}}" range="{{topics}}" bindchange="filterTopic"><view class="picker-button">{{topic}} ▾</view></picker><button class="favorite-filter {{onlyFavorites?'active':''}}" bindtap="filterFavorites">{{onlyFavorites?'★ 收藏中':'☆ 收藏'}}</button></view>
-  <view class="tool-count">{{allFavoriteAges&&onlyFavorites?'各年龄收藏':ageLabel}} · 找到 {{toolCount}} 个情境</view>
-  <view wx:if="{{!toolCount}}" class="tool-empty"><view class="section-heading">{{searchQuery?'还没找到匹配的情境':'这里还没有情境'}}</view><view class="body">{{searchQuery?'试试更短的关键词，或切换主题和收藏筛选。':'可以切换主题，或取消只看收藏。'}}</view></view>
+  </block><view class="tool-count">{{allFavoriteAges&&onlyFavorites?'各年龄收藏':ageLabel}} · 找到 {{toolCount}} 个情境</view>
+  <view wx:if="{{!toolCount}}" class="tool-empty"><view class="section-heading">{{searchQuery?'还没找到匹配的情境':'这里还没有情境'}}</view><view class="body">{{searchQuery?'试试更短的关键词，或切换主题和收藏筛选。':'可以切换主题、取消只看收藏，或查看全部情境。'}}</view></view>
   <view wx:for="{{toolUnits}}" wx:key="id" class="tool-card">
-   <button class="tool-practice" data-id="{{item.id}}" bindtap="practiceUnit"><view class="tool-info"><view class="tool-tag">{{item.topic}} · {{item.ageLabel}}{{item.saved?' · ★':''}}</view><view class="tool-title">{{item.title}}</view></view><text class="tool-go">练习 →</text></button>
+   <view wx:if="{{problemId}}" class="problem-method">
+    <view class="tool-title">{{item.title}}</view><view class="body">可以这样试：{{item.action}}</view><view class="boundary">{{item.boundary}}</view>
+    <button class="source-button" data-unit="{{item.id}}" bindtap="evidence">为什么这样做？查看依据 →</button>
+    <view class="method-actions"><button class="tool-expand" data-id="{{item.id}}" bindtap="practiceUnit">练一题 →</button><button class="tool-expand" data-id="{{item.id}}" bindtap="favorite">{{item.saved?'★ 已收藏':'☆ 收藏'}}</button></view>
+   </view>
+   <block wx:else><button class="tool-practice" data-id="{{item.id}}" bindtap="practiceUnit"><view class="tool-info"><view class="tool-tag">{{item.topic}} · {{item.ageLabel}}{{item.saved?' · ★':''}}</view><view class="tool-title">{{item.title}}</view></view><text class="tool-go">练习 →</text></button>
    <button class="tool-expand" data-id="{{item.id}}" bindtap="expand">{{expanded===item.id?'收起方法 ▴':'看看方法与依据 ▾'}}</button>
    <view wx:if="{{expanded===item.id}}" class="tool-detail"><view class="body">{{item.question}}</view><view class="body">{{item.claim}}</view><view class="body">可以这样试：{{item.action}}</view><view class="boundary">{{item.boundary}}</view><view class="body">证据：{{item.evidence}}</view><button class="source-button" data-unit="{{item.id}}" bindtap="evidence">查看理论与依据 →</button><button class="text-button" data-id="{{item.id}}" bindtap="favorite">{{item.saved?'★ 已收藏 · 取消':'☆ 收藏这个方法'}}</button></view>
+   </block>
   </view>
   <button wx:if="{{toolUnits.length<toolCount}}" class="secondary" bindtap="moreTools">再看一些 · 已显示 {{toolUnits.length}} / {{toolCount}}</button>
  </block>

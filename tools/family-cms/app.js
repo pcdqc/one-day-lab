@@ -1,4 +1,5 @@
 import { validateLibrary, libraryStats, versionedRow } from '/family-library.mjs';
+import { questionReviewQueue, questionReviewStats } from '/review-queue.mjs';
 const $ = s => document.querySelector(s);
 const labels = { books: '书目', knowledge: '知识', scenarios: '场景', questions: '题目', sources: '来源' };
 let library, kind = 'knowledge', selected = '', draftRow = null, dirty = false, unexported = false, page = 1;
@@ -35,15 +36,17 @@ function field(name, label, value, type = 'text', choices) {
     return box;
 }
 function gap(row, type = kind) { return type === 'books' ? !['excerpt', 'full-text'].includes(row.access) : type === 'knowledge' ? row.verification !== 'source-checked' : ['scenarios', 'questions'].includes(type) ? row.readiness !== 'edited' : false; }
-function renderSummary() { const s = libraryStats(library); $('#summary').textContent = `候选作品 ${s.books}/100（读过节选或全文 ${s.excerpts}） · 知识 ${s.knowledge}/2000–3000（记录核对 ${s.sourceChecked}） · 场景 ${s.scenarios}/1000（已编辑 ${s.editedScenarios}） · 题目 ${s.questions}/5000（已编辑 ${s.editedQuestions}） · 小程序可访问 ${s.appQuestions} · 本库未签收。迁移条目、候选书目不代表质量目标已完成。`; }
+function renderSummary() { const s = libraryStats(library), review = questionReviewStats(library); $('#summary').textContent = `候选作品 ${s.books}/100（读过节选或全文 ${s.excerpts}） · 知识 ${s.knowledge}/2000–3000（记录核对 ${s.sourceChecked}） · 场景 ${s.scenarios}/1000（已编辑 ${s.editedScenarios}） · 题目 ${s.questions}/5000（编辑完成 ${review.edited}；关联知识待来源核对 ${review.needsKnowledgeVerification}） · 小程序可访问 ${s.appQuestions} · 本库未签收。题目编辑和记录来源核对均不等于真人签收；本统计不判断证据真伪、权利或是否可发布。`; }
 function renderList() {
     const q = $('#search').value.trim().toLowerCase(), age = $('#age').value, topic = $('#topic').value.trim(), stage = $('#stage').value;
-    const rows = library[kind].filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!age || r.age === age) && (!topic || (r.topic ?? '').includes(topic)) && (!stage || (stage === 'gap' ? gap(r) : !gap(r))));
+    const review = new Map(questionReviewQueue(library).map(item => [item.questionId, item]));
+    const rows = library[kind].filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!age || r.age === age) && (!topic || (r.topic ?? '').includes(topic)) && (!stage || (stage === 'knowledge-gap' ? kind === 'questions' && review.get(r.id)?.needsKnowledgeVerification : stage === 'gap' ? gap(r) : !gap(r))));
     const pages = Math.max(1, Math.ceil(rows.length / size));
     page = Math.min(page, pages);
     $('#list').replaceChildren();
     for (const r of rows.slice((page - 1) * size, page * size)) {
-        const b = el('button', `${r.id} · ${r.title}`);
+        const suffix = kind === 'questions' && review.get(r.id)?.needsKnowledgeVerification ? ' · 关联知识待来源核对' : '';
+        const b = el('button', `${r.id} · ${r.title}${suffix}`);
         b.className = r.id === selected ? 'selected' : '';
         b.onclick = () => openRow(kind, r);
         $('#list').append(b);
@@ -69,12 +72,32 @@ function renderLinks(r) {
     if (kind === 'questions') {
         link('knowledge', r.knowledgeId);
         link('scenarios', r.scenarioId);
+        const item = questionReviewQueue(library).find(candidate => candidate.questionId === r.id);
+        for (const sourceId of item?.sourceIds ?? [])
+            link('sources', sourceId);
     }
     if (kind === 'sources' && r.bookId)
         link('books', r.bookId);
     if (kind === 'books')
         for (const s of library.sources.filter(s => s.bookId === r.id))
             link('sources', s.id);
+}
+function renderReview(r) {
+    const box = $('#review');
+    if (kind !== 'questions') {
+        box.hidden = true;
+        return;
+    }
+    const item = questionReviewQueue(library).find(candidate => candidate.questionId === r.id);
+    if (!item) {
+        box.hidden = true;
+        return;
+    }
+    const edited = item.questionReadiness === 'edited' ? '已编辑' : '待编辑';
+    const checked = item.knowledgeVerification === 'source-checked';
+    box.hidden = false;
+    box.className = `review-status${checked ? ' checked' : ''}`;
+    box.textContent = `题目编辑进度：${edited}。关联知识来源核对记录：${checked ? '已记录' : item.knowledgeVerification === 'missing' ? '关联知识缺失' : '待核对'}。可从下方打开关联知识和具体来源。编辑或来源核对记录不等于真人签收；此处不判断证据真伪、权利或是否可发布。`;
 }
 function renderComplex(r) {
     const root = $('#complex');
@@ -134,6 +157,7 @@ function openRow(type, r, isNew = false) {
         }
         $('#fields').append(box);
     }
+    renderReview(r);
     renderLinks(r);
     renderComplex(r);
     renderList();

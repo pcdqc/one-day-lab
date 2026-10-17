@@ -1,0 +1,25 @@
+// Editorial navigation over existing questions, not a frequency ranking or new advice.
+// Keep IDs explicit: a broad keyword must not silently pull unrelated advice into a problem.
+export const problemPaths = [
+  { id: "baby-talk", age: "baby", title: "怎么陪宝宝互动", unitIds: ["k01", "k02"] },
+  { id: "baby-explore", age: "baby", title: "总在重复摆弄东西", unitIds: ["k03"] },
+  { id: "baby-care", age: "baby", title: "照护太累，想找支援", unitIds: ["k04"] },
+  { id: "toddler-out", age: "toddler", title: "出门要求跟不上", unitIds: ["k05", "k06"] },
+  { id: "toddler-bed", age: "toddler", title: "睡前总加新要求", unitIds: ["k07"] },
+  { id: "toddler-feelings", age: "toddler", title: "收起玩具后很难过", unitIds: ["k08"] },
+  { id: "preschool-feelings", age: "preschool", title: "生气时怎么回应", unitIds: ["k09", "q-peer-calm-first", "q-peer-return-talk"] },
+  { id: "preschool-turns", age: "preschool", title: "轮流玩，总有争执", unitIds: ["k10", "q-peer-turn-signal", "q-peer-turn-wait", "q-peer-solution-fit", "q-peer-solution-model"] },
+  { id: "preschool-reading", age: "preschool", title: "一起读书怎么聊", unitIds: ["q-reread-request", "q-reread-interrupt", "q-reading-silent", "q-reading-guess", "q-word-hesitate", "q-word-daily-use", "q-retell-order", "q-retell-new-ending"] },
+  { id: "primary-start", age: "primary", title: "作业卡住，怎么帮", unitIds: ["k13", "k16", "q-diagram-labels"] },
+  { id: "primary-explain", age: "primary", title: "学过了，却讲不清", unitIds: ["k15", "q-diagram-relevant"] },
+  { id: "primary-science", age: "primary", title: "一起做小探究", unitIds: ["q-science-question", "q-science-explore", "q-science-record-now", "q-science-observe-guess"] },
+  { id: "junior-plan", age: "junior", title: "计划和规则有分歧", unitIds: ["k17", "k20"] },
+  { id: "junior-study", age: "junior", title: "复习时想不起来", unitIds: ["k18", "q-guided-blank", "q-guided-words"] },
+  { id: "junior-friends", age: "junior", title: "和朋友闹矛盾", unitIds: ["k19"] },
+  { id: "teen-listen", age: "teen", title: "孩子想说，怎么听", unitIds: ["k21", "k24", "q-teen-pause"] },
+  { id: "teen-agree", age: "teen", title: "约定怎样一起商量", unitIds: ["k22", "q-teen-real-choice", "q-teen-alternative", "q-teen-reason", "q-teen-unclear", "q-teen-guilt"] },
+  { id: "teen-study", age: "teen", title: "看懂了却不会用", unitIds: ["k23", "q-example-start", "q-example-fade", "q-explain-reason", "q-explain-uncertain"] },
+  { id: "adult-support", age: "adult", title: "想帮忙，先问什么", unitIds: ["k25", "k26"] },
+  { id: "adult-recall", age: "adult", title: "复习怎样查遗漏", unitIds: ["k27"] },
+  { id: "adult-review", age: "adult", title: "练习失误怎么复盘", unitIds: ["k28"] },
+];

@@ -181,3 +181,12 @@ ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用�
 - [Soenens等（2007）](https://selfdeterminationtheory.org/SDT/documents/2007_SoenensVansteenkisteLens_DP.pdf)，DOI 10.1037/0012-1649.43.3.633：实际读摘要p.633、pp.641–642研究3方法/结果、pp.643–644讨论及限制。研究3为比利时153名14–16岁学生、女生70%，自述、横断面；可区分感受到的自主支持与独立要求，但不能据相关模型推断因果、忽略反向关系或共同方法问题。未复算统计、未读完整14页；不将另外两个大学样本当作12–18岁直接证据。2008综述已引用此文，依赖关系写入CMS，不能算两份独立复现。
 
 权利和转化：只做简短原创概述，不复制原文、量表、插图、案例或商业课程。明确“先听再问”“可接受选项”“十分钟后回来”等为编辑示范，不伪装成实验验证的话术或统一年龄标准。时间、家务及社团安排均为题设条件。用行为补救替代内疚/关系威胁，不凭一次话语诊断家庭；有紧迫危险先处理，不以表达能力或是否听话换取必要帮助。所有内容仍draft，独立AI审查不替代具名真人来源/权利/适龄签收。
+
+## 2026-10-17 并行研究：幼儿活动转换与安慰方式（未入库）
+
+研究线只读核对Head Start与CDC公开正文，主线另打开原站复核；未将研究候选计入56知识/84场景/84题，百书阅读统计不变。当前结论是候选选题，未完成人工内容签收。
+
+- [Head Start: Support Transitions for Infants and Toddlers](https://headstart.gov/transitions/article/support-transitions-infants-toddlers)，实际阅读Individualizing Transitions、When Transitions Are Challenging及Coming and Going。可支持活动转换前提供可理解的预告、临时计划变化尽早说明及具体下一步；五分钟/两分钟是资料示例，不是统一时长要求。机构实践资料，包含教学情境和案例，不是本应用效果试验。与现有k07固定流程相邻，新增需明确正在进行活动结束/计划变更的真实条件。
+- [CDC: How to Use Time-In](https://www.cdc.gov/parenting-toddlers/responding-to-behavior/time-in.html)，实际阅读Overview、步骤和When to use；结合[资源介绍](https://www.cdc.gov/parenting-toddlers/about/index.html)的2–4岁对象及方法说明。安慰时可以征求触碰意愿、用靠近陪伴支持，不保证马上平静；紧急保护不等待同意。与既有k08情绪支持及CDC关联资料存在依赖，不作为独立复现。原题草案仍需处理年龄和具体情境条件。
+
+父线编辑判断：第一轮选项包含明显错误或绝对化表述，不符合真实取舍目标，已退回精炼。第二轮“必须立即走”却提供拍照/搬积木等选择有时间条件矛盾，暂不采用；触碰议题可优先补充k08边界而非同义扩知识条。下一批优先“有余裕的提前预告/已知计划变更”两个可判定场景，重写三个均可理解的选项并逐项说明条件。只做原创概述，不复制机构案例、图片或图书正文；未承诺改善合作/依恋/情绪调节效果。来源/权利签收仍单独完成。
