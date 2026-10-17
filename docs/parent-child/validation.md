@@ -839,3 +839,10 @@ npm run check通过141/141（含新增schema/预算/导入、CMS只读生命周�
 family:packet与family:review已实际生成，58文件摘要8da5d7c854f7642e1dcdb1c1da2227f108d23544d2579482a68cf41f1d801102；family-packet-v44-rev59.json、family-review-v44-8da5d7c8.md（732004 bytes）保存在复用工作树artifacts。逐项确认审核包包含权威condition/action/summary、完整原题boundary和真实来源定位；明确新增总结待核对，不继承source-checked或真人签收。精确提交独立代码/文案评审、必要修复复评及PR/CI合入待完成。
 
 实际验收步骤见acceptance-contrast-pilot.md。UI及资源STOP、不同具名真人精确来源/权利/适龄签收、有效新预览、家庭/iOS/Android/分享和平台发布条件仍未通过；不正式发布。
+
+
+独立本地CLI全新会话01a1492f-89b8-7ad1-81f9-2194b423931f对f14a10d初评发现两项P2：三处历史标识误改、实际共享构建回归未纳入提交；主线已在2cfc585恢复历史前缀、0e3838a补实际产物完整对照路径。独立同会话对最终精确0e3838a667bde2116cd2f7262b28fccf4d916337复评，两项关闭，无未解决P0/P1/P2，报告contrast-independent-review.md与contrast-independent-rereview.md已由主线完整读取。
+
+评审者核对原149289 bytes历史validation前缀逐字保持、58个manifest Git blob保持、内存原子导入与正式库逐字节相同、API/CLI变化报告一致、完整审核包732004 bytes逐字节一致；定向成人10项、CMS/预算4项、schema映射2项及实际构建1项通过。最终全量141项检查在主线执行，独立评审复用其日志，未伪称重新运行全仓。评审不授权正式发布。
+
+next-batches有限构建实验只在忽略artifacts生成副本：同一v44快照基线1137604 bytes，UTF-8797433（减少29.9%）、UTF-8加压缩638669（减少43.9%），两种各2项实际离线共享构建测试通过。证据capacity-v44-experiment.json及对应build/test日志；正式构建参数未改。尚待完整模块/中文/来源/分享与剧情等价核对及精确评审后决定采用；不是微信兼容或5000题容量证明。
