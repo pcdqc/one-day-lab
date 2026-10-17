@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 52,
-  "contentVersion": 38,
+  "revision": 53,
+  "contentVersion": 39,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -422,11 +422,11 @@
       "editionYear": 2011,
       "isbn": "9781439126165",
       "topic": "情绪沟通",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2011电子版；John Gottman为主作者，Joan Declaire标为With，Daniel Goleman仅序言作者。网页节选未作本批证据分析。"
+      "notes": "候选作品；John Gottman主著、Joan Declaire标With、Daniel Goleman仅前言署名。官方https://www.simonandschuster.com/books/Raising-An-Emotionally-Intelligent-Child/John-Gottman/9781439126165核对Simon & Schuster 2011-09-20电子版、ISBN9781439126165、240页。分段实读网页Excerpt全部文字：第1章Emotion Coaching: The Key to Raising Emotionally Intelligent Kids，从三个家庭情境至引向第2章的末段、1997版权行；无印刷页码，未读全书。样章含作者对119家庭两项研究、其中1986年56对已婚夫妇及4—5岁孩子的观察随访叙述，也提到另组130对新婚夫妇；不混作单一试验样本或本轮原论文核验。实验室任务和生理测量不等于随机教养干预；未核验原论文、统计控制或独立复现，不采免疫离婚伤害、减少疾病/暴力、父亲影响更极端等强因果和普适说法。历史美国统计不当当前中国事实，不按家庭结构贴风险标签或归责父母。未读后续方法章；保持status=candidate、claimEligible=false。版权保留，未取得台词/步骤改编或转载许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
     },
     {
       "id": "candidate-024",
@@ -488,11 +488,11 @@
       "editionYear": 2006,
       "isbn": "9781416531838",
       "topic": "动机与养育关系",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2006电子版；作者观点不能等同“所有奖励都有害”的普适因果结论。"
+      "notes": "候选作品；Alfie Kohn，Unconditional Parenting，官方https://www.simonandschuster.com/books/Unconditional-Parenting/Alfie-Kohn/9781416531838核对Atria Books 2006-03-28电子版、ISBN9781416531838、272页。实际只读书目、出版简介与作者介绍，未取得本版正文、章号或印刷页。两轮作者官网定向检索出现其他文章、读者留言及非官方转载线索，均不作为本版已读证据；有限核查后停止，不扩检凑数。未读全书、所引原研究；宣传中的奖励/暂停等概括不能当作所有奖励有害或应停止专业支持的因果结论。保持metadata-only、status=candidate、claimEligible=false；未取得正文及改编/翻译许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
     },
     {
       "id": "candidate-028",
@@ -674,11 +674,11 @@
       ],
       "metadataUrl": "https://www.goodinside.com/book/",
       "topic": "养育沟通与情绪",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。作者官方书页仅核对标题作者及主题；未补猜版次、ISBN或年份，未认定畅销等于经典或方法有效。"
+      "notes": "候选作品Good Inside，沿用既有Becky Kennedy署名；本轮官方https://www.goodinside.com/book/网页工具无可提取正文，普通公开HTML请求200但仅见Book页面标题、导航、页脚和站点版权，未实际读到书籍正文或新增版次信息。两次HarperCollins官网定向检索无结果，有限核查结束；不把站点壳、营销入口或空检索算节选。未补猜ISBN、出版年、出版社，不声称本轮重新核实书内署名。保持metadata-only、status=candidate、claimEligible=false；未读全书、原研究或版权页，未获得翻译/改编/转载权，需独立具名人工内容审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
     },
     {
       "id": "candidate-039",
@@ -791,11 +791,11 @@
       ],
       "metadataUrl": "https://alankazdin.com/portfolio-items/parenting-defiant-child/?portfolioCats=49",
       "topic": "家庭行为支持",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。作者官方页署名Alan Kazdin with Carlo Rotella；网页更新时间不当出版年份。未核对正文或干预适应证，不将书名词汇用于诊断儿童。"
+      "notes": "候选作品The Kazdin Method for Parenting the Defiant Child；官方https://alankazdin.com/portfolio-items/parenting-defiant-child/?portfolioCats=49核对Alan Kazdin with Carlo Rotella。实际只读作者书籍介绍、方法宣传、推荐与作者简介；未见明确章号、版次或书内节选标识，不能因文字较长或使用第一人称而升级正文。网页2017-07-27为站点时间，不当出版年。有限检索仅取得作者目录及非出版社书目/转载等线索，未追入替代复制品；未补ISBN、出版年、出版社。未验证所称各年龄/各种问题有效、一两个月起效或长期效果，不把奖励方法自述当独立干预证据或诊断建议。保持metadata-only、status=candidate、claimEligible=false；未读全书及原研究，未获得步骤、表格、台词再利用权，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
     },
     {
       "id": "candidate-046",
@@ -838,11 +838,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/Bright-Kids-Who-Cant-Keep-Up/Braaten-Willoughby/9781609184728",
       "topic": "学习节奏与支持",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。出版社说明面向5–18岁相关困难；仅核对书目/简介，不把做事慢等同处理速度障碍。",
+      "notes": "候选作品；Ellen Braaten、Brian Willoughby，Bright Kids Who Can't Keep Up，The Guilford Press 2014-07-18平装、ISBN9781609184728、207页。官方https://www.guilford.com/books/Bright-Kids-Who-Cant-Keep-Up/Braaten-Willoughby/9781609184728直接sample chapter指向https://www.guilford.com/excerpts/braaten3.pdf?t=1，题名/作者/2014版权一致。实读网页工具提取的连续PDF文字层：第1章开头、Dennis案例及处理速度说明，印刷3—6页全部，另读7页开头至介绍全书第一部分的段落开头；PDF共18页，未读完样章/完整章/全书。图像核验的普通同URL请求出现TLS EOF及超时，未取得可见页图，不冒称视觉核验或已读后续表格；无403/429或绕过。内容为作者临床教育说明及案例，非本轮核验的原创试验；书页5—18岁为受众定位，不是常模，不能由慢推断智力/懒惰，也不能自行诊断处理速度问题。2014诊断名词须按当前标准另核，未追溯原研究或大陆适用性。保持status=candidate、claimEligible=false；PDF保留版权，未读取/复制配套工具、量表或台词，未取得产品再利用权，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "publisher": "The Guilford Press",
       "editionYear": 2014,
       "isbn": "9781609184728"
@@ -1417,12 +1417,13 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/69658/parent-effectiveness-training-by-dr-thomas-gordon-nobel-peace-prize-nominee/",
       "topic": "倾听与家庭冲突协商",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH作品页元数据；简介称UPDATED 2019 EDITION，商品日期为2000-10-31，尚未核对版权页，因此本版年份留空。课程方法、作者观点与独立干预研究须分开；不采纳最有效或立即见效的宣传。",
-      "isbn": "9780609806937"
+      "notes": "候选作品Parent Effectiveness Training，Thomas Gordon。官方https://www.penguinrandomhouse.com/books/69658/parent-effectiveness-training-by-dr-thomas-gordon-nobel-peace-prize-nominee/商品详情核对Harmony平装ISBN9780609806937、2000-10-31、384页；简介仍称UPDATED 2019 EDITION，未核版权页，因此editionYear继续留空。实读该公开页面excerpt_text_list中同ISBN条目的全部节选：开头对本书表达方式的说明，家长问答、主动倾听介绍、青少年/家长案例及三类冲突处理倾向，至协商解决冲突的结尾与权利声明；无章号或印刷页码，不声称完整章或全书。作者观点及自报个案不等于独立对照试验；不采纳孩子必然改变、某类家长使孩子最困扰等归责与普适因果说法。未读后续操作章和原始研究，不能据此制作课程步骤或专业建议。保持status=candidate、claimEligible=false；官方节选明确需出版社书面许可方可转载，未取得翻译/改编/产品使用权，需具名人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
+      "isbn": "9780609806937",
+      "publisher": "Harmony"
     },
     {
       "id": "candidate-085",
@@ -1449,13 +1450,14 @@
       ],
       "metadataUrl": "https://mitpress.mit.edu/9780262013598/why-we-cooperate/",
       "topic": "儿童合作与共享意图",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press硬壳版元数据；Dweck、Silk、Skyrms、Spelke为回应讨论贡献者，不混成主著者。儿童实验和物种比较的解释仍需正文与当前研究核对，不直接证明家庭合作游戏有效；2026平装不另计。",
+      "notes": "候选作品；Michael Tomasello，Why We Cooperate，官方https://mitpress.mit.edu/9780262013598/why-we-cooperate/核对The MIT Press 2009-08-28硬壳、ISBN9780262013598、232页。2009电子版和2026平装为同作品其他载体，不替换当前版；Dweck、Silk、Skyrms、Spelke为回应贡献者，非主著者。实际只读书目、简介、推荐与作者介绍；两轮出版社定向检索未取得本版可读正文，结果中的另一部Origins of Human Communication样章未混用，也未另开第五本任务。无正文页码，未读完整章/全书、回应篇及所引实验原论文。简介对幼儿/类人猿合作和天性的概括不能当年龄常模、奖励无效或家庭合作游戏有效的证据。保持metadata-only、status=candidate、claimEligible=false；未取得正文或改编/翻译许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "editionYear": "2009",
-      "isbn": "9780262013598"
+      "isbn": "9780262013598",
+      "publisher": "The MIT Press"
     },
     {
       "id": "candidate-087",
@@ -1511,13 +1513,14 @@
       ],
       "metadataUrl": "https://mitpress.mit.edu/9780262515207/origins-of-human-communication/",
       "topic": "共同注意与沟通起源",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press 2010平装版元数据，2008硬壳是同一作品。演化与共享意图理论不是家庭沟通处方；与同作者语言获得及合作作品分开计作品，但不因此算独立重复验证。",
+      "notes": "候选作品Origins of Human Communication，Michael Tomasello。官方https://mitpress.mit.edu/9780262515207/origins-of-human-communication/初次可读书目与简介：The MIT Press/Bradford Books，2010-08-13平装ISBN9780262515207、408页；2008硬壳为同作品不同载体。后续普通同URL请求返回HTTP403，当即STOP整本书，不再获取样章、换路径/工具/身份或查替代复制品。本轮未取得任何书内正文，页面附加材料标题及检索摘要不计阅读；保持metadata-only、status=candidate、claimEligible=false。共同注意、共享意图与演化解释仅为本书研究主题，非家庭沟通干预效果或年龄常模；未读全书、原研究及版权页，未取得改编/翻译许可。与同作者其他作品不计独立重复验证，后续仍需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "editionYear": "2010",
-      "isbn": "9780262515207"
+      "isbn": "9780262515207",
+      "publisher": "The MIT Press"
     },
     {
       "id": "candidate-091",
@@ -2596,6 +2599,92 @@
       "boundary": "具体例子处于幼儿语言说明中，只借用成人说清自身行为的表达原则；12–17岁适用范围另由UNICEF分龄指导限定。同机构页面不算独立效果复现。",
       "checkedAt": "2026-10-17",
       "access": "已读上述正文及更新/版权字段（更新2023-03-16，改编自2022年杂志）。 主线实际重读上述指定正文及署名/日期字段，未核查整页其他主张、底层研究、视频或链接；无新增受阻请求。",
+      "dependsOn": []
+    },
+    {
+      "id": "half-whole-ncetm",
+      "title": "分数准备：整体、等分与不等分",
+      "publisher": "National Centre for Excellence in the Teaching of Mathematics（NCETM）",
+      "url": "https://www.ncetm.org.uk/classroom-resources/primm-301-preparing-for-fractions-the-part-whole-relationship/",
+      "evidence": "英国Year 3教师教学要点；非干预效果研究",
+      "locator": "Introduction及Teaching points 1–3，网页行57、63、66–70。",
+      "boundary": "支持先界定整体并辨别等分/不等分；只实际读该网页要点，未读所链Teacher Guide。英国Year 3不等同中国年龄达标线。",
+      "checkedAt": "2026-10-17",
+      "access": "已读网页简介、学段和Teaching points正文；未读取其Teacher Guide或Representations下载。 研究线和主线分别实读上述网页正文范围；主线未取PDF、课件、视频或大陆课标，不把目录/摘要当正文。",
+      "dependsOn": []
+    },
+    {
+      "id": "half-shape-ncetm",
+      "title": "单位分数：形状不同也可能等分",
+      "publisher": "National Centre for Excellence in the Teaching of Mathematics（NCETM）",
+      "url": "https://www.ncetm.org.uk/classroom-resources/cp-year-3-unit-8-unit-fractions/",
+      "evidence": "英国Year 3课程学习目标；不是试验或家庭活动效果证据",
+      "locator": "Learning outcomes 1–8、12、17，网页行69–80、85；Year 3标注行57。",
+      "boundary": "目标明确包括辨认外观不同的相等部分，以及用分数描述整体的一个相等部分。网页未给本题8格设计或效果数据；与另一个NCETM页同一体系，不是独立复现。",
+      "checkedAt": "2026-10-17",
+      "access": "已读网页具体学习目标及课程说明；未读所链PowerPoint、教学视频或完整教学指南。 研究线和主线分别实读上述网页正文范围；主线未取PDF、课件、视频或大陆课标，不把目录/摘要当正文。",
+      "dependsOn": []
+    },
+    {
+      "id": "bullying-unicef-child",
+      "title": "孩子说起欺凌：理解线索并提供支持",
+      "publisher": "联合国儿童基金会驻华办事处",
+      "url": "https://www.unicef.cn/how-to-talk-to-your-children-about-bullying",
+      "evidence": "面向家长的机构实践指导，非本题效果研究",
+      "locator": "了解基本情况／欺凌的概念，行49–54；应对欺凌／如果孩子遭到欺凌或威胁，行97–104。",
+      "boundary": "采用行为模式、力量差异、支持孩子和联系老师的指导；不采用性别概括、心理诊断或保证情况一定变好的说法。页面未给6–9岁专属效果数据。",
+      "checkedAt": "2026-10-17",
+      "access": "已读指定中文正文；未核查所链公约、统计或底层研究。 研究线与主线分别实际读取上述采用范围；未读取底层试验或法律文件，不将五页算五次独立验证。",
+      "dependsOn": []
+    },
+    {
+      "id": "bullying-unicef-school",
+      "title": "与学校沟通欺凌相关担忧",
+      "publisher": "联合国儿童基金会驻华办事处",
+      "url": "https://www.unicef.cn/how-to-talk-to-your-childs-school-about-bullying",
+      "evidence": "面向家长的学校协作建议，与另一UNICEF页同一体系",
+      "locator": "应对欺凌／如果孩子遭到欺凌，我该如何与校方配合，行63–69。",
+      "boundary": "支持了解学校实际响应及支持渠道、向校方反映；不据此断言每校都有辅导员或相同流程，不推断中国法律义务、处分标准或处理期限。",
+      "checkedAt": "2026-10-17",
+      "access": "首读超时，常规重读成功，实际读行43–69；未采用预防课程成效或法律段落作证据。 研究线与主线分别实际读取上述采用范围；未读取底层试验或法律文件，不将五页算五次独立验证。",
+      "dependsOn": []
+    },
+    {
+      "id": "bullying-definition",
+      "title": "欺凌线索：力量差距与重复风险",
+      "publisher": "StopBullying.gov（美国政府反欺凌网站）",
+      "url": "https://www.stopbullying.gov/bullying/what-is-bullying",
+      "evidence": "学龄儿童概念说明，非诊断工具或大陆法律定义",
+      "locator": "What Is Bullying，行15–20。",
+      "boundary": "该页包含反复发生或可能反复发生、现实或感受到的力量差距；仅作了解线索的参考。不把美国定义当中国法律认定标准，不用几项勾选完成定性。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读定义段落与例子；不采用页末12–18岁/高中调查数据证明本题年龄效果。 研究线与主线分别实际读取上述采用范围；未读取底层试验或法律文件，不将五页算五次独立验证。",
+      "dependsOn": []
+    },
+    {
+      "id": "bullying-respond",
+      "title": "先保护，再分别了解发生了什么",
+      "publisher": "StopBullying.gov（美国政府反欺凌网站）",
+      "url": "https://www.stopbullying.gov/prevention/on-the-spot",
+      "evidence": "成人应对指导，非本题干预试验",
+      "locator": "Stop Bullying on the Spot，行22–35；Find Out What Happened，行44–52；Determine if it's Bullying，行53–63。",
+      "boundary": "采用安全优先、分别了解、多方核实及不当场强迫和好的原则。成人核实不等于家长自行盘问其他儿童；不照搬美国执法或学校调查规定。",
+      "checkedAt": "2026-10-17",
+      "access": "已读上述正文；未采用对介入效果的概括或美国法律/执法列表。 研究线与主线分别实际读取上述采用范围；未读取底层试验或法律文件，不将五页算五次独立验证。",
+      "dependsOn": [
+        "bullying-definition"
+      ]
+    },
+    {
+      "id": "bullying-support",
+      "title": "支持受伤害孩子并持续跟进",
+      "publisher": "StopBullying.gov（美国政府反欺凌网站）",
+      "url": "https://www.stopbullying.gov/prevention/support-the-children-involved",
+      "evidence": "成人支持指导，与其他StopBullying页同一体系",
+      "locator": "Support Children Who are Bullied，行24–39；Avoid strategies…中同伴调解段，行66。页面复核日期2026-05-19。",
+      "boundary": "采用不责怪孩子、家校协作、后续回看和不强迫面对伤害者和好的建议。未查该页所引干预研究，不把“同伴调解无效”扩大成所有专业支持都无效；不移植美国法律条款。",
+      "checkedAt": "2026-10-17",
+      "access": "已读支持、跟进及同伴调解相关正文；不采用处分、治疗或法律相关段落。 研究线与主线分别实际读取上述采用范围；未读取底层试验或法律文件，不将五页算五次独立验证。",
       "dependsOn": []
     }
   ],
@@ -5244,6 +5333,89 @@
         }
       ],
       "note": "新增的是成人自己误怪孩子后的责任承担与承诺落实，不是孩子犯错后的教养、一般倾听或暂停。全部情境原创模拟，非真实家庭日程；不复制来源案例、图片或台词。edited只指题文已整理，无真人签收。 研究线与主线分别实际读取所列三处指导正文；主线仅将这一新增条目标AI来源核对，不是效果验证或人签。",
+      "checkedBy": "Codex（AI原文范围复核，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k90",
+      "version": 1,
+      "title": "分成一半，看面积不只看形状",
+      "age": "primary",
+      "topic": "家庭数学",
+      "claim": "把同一平面图形分成两半，要看两部分面积是否相等；形状相同不是必要条件。",
+      "action": "先确认同一整体完整分成两份，再用同样大的方格核对面积；不相等就调整分法，已经相等则不必为了同形重画。",
+      "boundary": "供养育者陪同已接触“一半”、能数同样大小方格的8–9岁孩子尝试；不要求所有6–9岁孩子达到。限同一平面整体完整分成两份，无遗漏、重叠，按面积比较，方格均同样大且完整。不凭外形或份数判断；不是体积、重量或实际分餐公平的判断。可示范或暂停，不用一次作答评定能力，不替代学校教学。",
+      "evidence": "基础数学关系与NCETM具体教学目标；8格家庭情境为原创编辑转化，未验证学习效果。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "half-whole-ncetm",
+          "relationship": "supports",
+          "locator": "Introduction及Teaching points 1–3，网页行57、63、66–70。",
+          "summary": "教学要点先界定整体，再区分相等和不相等的部分、比较部分相对大小。",
+          "boundary": "网页教学要点支持概念范围，不证明某一种家庭话术有效；本题只讨论平面面积，不迁移到所有“公平分配”。"
+        },
+        {
+          "sourceId": "half-shape-ncetm",
+          "relationship": "supports",
+          "locator": "Learning outcomes 1–8、12、17，网页行69–80、85；Year 3标注行57。",
+          "summary": "学习目标包含识别外观不同的相等部分，并用分数表达整体的相等部分。",
+          "boundary": "来源为英国Year 3课程目标，不是中国8–9岁实验。方格数核对、3与5或4与4及选项均为编辑设计；不是原文测验，也不是标准年龄进度。"
+        }
+      ],
+      "note": "新增的是一半需要等面积、等面积不要求同形这一数学判断，不是把k16图示、k37辨形或k40统一长度单位换年龄复写。两条件必须保留在同一知识，不将等分与不同形拆成两条。原创模拟，非真实家庭日程；尚无真人签收。 主线复读两页对应教学要点及学习目标；不声称大陆课程对齐或家庭教学效果。",
+      "checkedBy": "Codex（AI原文范围复核，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k91",
+      "version": 1,
+      "title": "疑似欺凌，由成人核实并跟进保护",
+      "age": "primary",
+      "topic": "同伴安全与支持",
+      "claim": "了解疑似欺凌，要留意伤害是否反复或可能持续、双方力量是否不对等，不能直接套用双方自行让步、和好的办法。",
+      "action": "情况未明时，先单独听孩子说并与老师核实相关线索；已有反复、难以制止的伤害线索时，支持孩子、联系学校商量保护并持续回看，不让孩子独自解决。",
+      "boundary": "供6–9岁孩子的照护者阅读，非孩子独立诊断题。伤害、重复风险和力量差距是了解线索，不是法律定性清单；一次事件也要认真对待，不等再发生才帮助。若正在受伤或有紧迫危险，先保护并寻求适当帮助，不等核实。可听孩子担忧，不逼完整复述或当面对质；不要求自行和好。联系学校按实际渠道，不预设岗位、处分或时限，不保证一次沟通解决。",
+      "evidence": "UNICEF中国与StopBullying.gov成人指导；两道8岁家庭情境为原创编辑转化，不是欺凌判定工具或效果试验。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "bullying-unicef-child",
+          "relationship": "supports",
+          "locator": "了解基本情况／欺凌的概念，行49–54；应对欺凌／如果孩子遭到欺凌或威胁，行97–104。",
+          "summary": "描述反复伤害与力量差异，建议平静倾听、说明不是孩子的错，并与老师或校方沟通。",
+          "boundary": "不把孩子先证明对方恶意或凑齐特征当作帮助前提；不以是否内向、成绩或普通情绪变化判定受欺凌。"
+        },
+        {
+          "sourceId": "bullying-unicef-school",
+          "relationship": "supports",
+          "locator": "应对欺凌／如果孩子遭到欺凌，我该如何与校方配合，行63–69。",
+          "summary": "家长可以了解学校响应及支持方式，向相关人员反映孩子遭遇，并让学校参与处理。",
+          "boundary": "具体联系人和做法要问学校；没有要求家长自行给事件法律定性，也不承诺必然得到某项处分或结论。"
+        },
+        {
+          "sourceId": "bullying-definition",
+          "relationship": "supports",
+          "locator": "What Is Bullying，行15–20。",
+          "summary": "力量差距不只指身体强弱，也可涉及同伴地位；重复风险包括已经反复发生或可能再发生。",
+          "boundary": "来源是美国学龄儿童教育说明，非大陆法律定义；体格、年龄、人数或一次争执任何单一线索都不能独立作出定性。"
+        },
+        {
+          "sourceId": "bullying-respond",
+          "relationship": "supports",
+          "locator": "Stop Bullying on the Spot，行22–35；Find Out What Happened，行44–52；Determine if it's Bullying，行53–63。",
+          "summary": "保护在先；了解事实时分别倾听、向多方核实，留意以往经历、力量差距和再次发生的担忧，不当场强迫和好。",
+          "boundary": "本题已安全到家，才讨论后续；若风险仍在，不能先完成询问。分别了解不授权家长擅自盘问其他儿童，宜与学校协作。"
+        },
+        {
+          "sourceId": "bullying-support",
+          "relationship": "supports",
+          "locator": "Support Children Who are Bullied，行24–39；Avoid strategies…中同伴调解段，行66。页面复核日期2026-05-19。",
+          "summary": "支持孩子、共同制定保护安排并跟进；不把力量不对等的伤害当成双方责任相等的普通分歧，强迫面对面和好不是必要步骤。",
+          "boundary": "这里只采用成人责任与支持原则，不断言某项具体安排必然有效；同伴协商不替代保护，也不排除有适当保障的专业支持。"
+        }
+      ],
+      "note": "不是给k09安全优先、k21倾听或k45/46冲突边界换年龄：新增了需了解的重复/力量线索，以及事实未明与已有持续伤害线索时的家校核实和保护责任。两分支同属一条，不拆成普通倾听、一般求助新知识。情境原创，非真实记录；主线实际复读五页对应正文，无真人签收。",
       "checkedBy": "Codex（AI原文范围复核，非真人签收）",
       "checkedAt": "2026-10-17"
     }
@@ -8201,6 +8373,88 @@
       ],
       "readiness": "edited",
       "note": "条件B：道歉已完成、改法已明确，同类线索再次出现但原因未知；下一步是兑现承诺而非重复一句道歉。与A是阶段及事实确定性不同，不是年龄替换。 原创家庭模拟，非真实日程。"
+    },
+    {
+      "id": "scene-half-adjust",
+      "version": 1,
+      "title": "分成两块，还不一定各是一半",
+      "age": "primary",
+      "topic": "家庭数学",
+      "trigger": "9岁孩子把8格纸图分成3格和5格，说各是一半；每格同样大。想验证分法，怎样陪他做？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "区分等面积与同形，按已知条件调整或保留分法",
+      "goal": "先确认同一整体完整分成两份，再用同样大的方格核对面积；不相等就调整分法，已经相等则不必为了同形重画。",
+      "constraints": "供养育者陪同已接触“一半”、能数同样大小方格的8–9岁孩子尝试；不要求所有6–9岁孩子达到。限同一平面整体完整分成两份，无遗漏、重叠，按面积比较，方格均同样大且完整。不凭外形或份数判断；不是体积、重量或实际分餐公平的判断。可示范或暂停，不用一次作答评定能力，不替代学校教学。 本题两块恰好覆盖原8格；只是完整格之间的分界，成人可用画线调整，不要求孩子用剪刀。4格来自本题8格，不是每个整体一半都要4格。",
+      "knowledgeIds": [
+        "k90"
+      ],
+      "readiness": "edited",
+      "note": "条件A：两份已覆盖整体，但面积不同；行动是核对后调整分法，不是给已有分法直接贴分数标签。 原创家庭模拟，非真实日程。"
+    },
+    {
+      "id": "scene-half-keep",
+      "version": 1,
+      "title": "两块形状不同，也可以各是一半",
+      "age": "primary",
+      "topic": "家庭数学",
+      "trigger": "9岁孩子把8格纸图分成各4格的两块，每格同样大；因形状不同，想改成同形才算一半。怎样回应？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "区分等面积与同形，按已知条件调整或保留分法",
+      "goal": "先确认同一整体完整分成两份，再用同样大的方格核对面积；不相等就调整分法，已经相等则不必为了同形重画。",
+      "constraints": "供养育者陪同已接触“一半”、能数同样大小方格的8–9岁孩子尝试；不要求所有6–9岁孩子达到。限同一平面整体完整分成两份，无遗漏、重叠，按面积比较，方格均同样大且完整。不凭外形或份数判断；不是体积、重量或实际分餐公平的判断。可示范或暂停，不用一次作答评定能力，不替代学校教学。 本题两块恰好覆盖原8格且每块含4个完整同大方格；不只是看起来差不多。外形不同不影响这次面积相等；可自愿另试分法，不将“无需重画”变成禁止探索。",
+      "knowledgeIds": [
+        "k90"
+      ],
+      "readiness": "edited",
+      "note": "条件B：两份已经等面积，只是外形不同；行动是核对并保留有效分法，不因同形要求否定它。 原创家庭模拟，非真实日程。"
+    },
+    {
+      "id": "scene-bullying-clarify",
+      "version": 1,
+      "title": "听到一件事，先怎样了解",
+      "age": "primary",
+      "topic": "同伴安全与支持",
+      "trigger": "8岁孩子已安全在家，说今天被同学推了一下；经过和以往情况未明。家长接下来怎样了解？",
+      "roles": [
+        "parent",
+        "child",
+        "teacher"
+      ],
+      "difficulty": "按信息与风险线索选择核实或保护跟进，避免强迫孩子自行和好",
+      "goal": "情况未明时，先单独听孩子说并与老师核实相关线索；已有反复、难以制止的伤害线索时，支持孩子、联系学校商量保护并持续回看，不让孩子独自解决。",
+      "constraints": "供6–9岁孩子的照护者阅读，非孩子独立诊断题。伤害、重复风险和力量差距是了解线索，不是法律定性清单；一次事件也要认真对待，不等再发生才帮助。若正在受伤或有紧迫危险，先保护并寻求适当帮助，不等核实。可听孩子担忧，不逼完整复述或当面对质；不要求自行和好。联系学校按实际渠道，不预设岗位、处分或时限，不保证一次沟通解决。 此题不判定这次推搡是否构成欺凌，也不假定孩子说错；听取报告与继续核实可同时进行。对学校说明已知事实和担忧，不公开传播对其他孩子的定性。",
+      "knowledgeIds": [
+        "k91"
+      ],
+      "readiness": "edited",
+      "note": "条件A：报告有限，历史和力量关系尚不明；行动是非责备地分别了解、由成人与学校核实，不立即否认或定性。 原创家庭模拟，非真实学校事件或日程。"
+    },
+    {
+      "id": "scene-bullying-protect",
+      "version": 1,
+      "title": "反复被堵住，不能只让孩子和好",
+      "age": "primary",
+      "topic": "同伴安全与支持",
+      "trigger": "8岁孩子多次被高年级几人堵住取笑，说停也无效；现已安全到家，家长尚未联系学校。下一步怎样做？",
+      "roles": [
+        "parent",
+        "child",
+        "teacher"
+      ],
+      "difficulty": "按信息与风险线索选择核实或保护跟进，避免强迫孩子自行和好",
+      "goal": "情况未明时，先单独听孩子说并与老师核实相关线索；已有反复、难以制止的伤害线索时，支持孩子、联系学校商量保护并持续回看，不让孩子独自解决。",
+      "constraints": "供6–9岁孩子的照护者阅读，非孩子独立诊断题。伤害、重复风险和力量差距是了解线索，不是法律定性清单；一次事件也要认真对待，不等再发生才帮助。若正在受伤或有紧迫危险，先保护并寻求适当帮助，不等核实。可听孩子担忧，不逼完整复述或当面对质；不要求自行和好。联系学校按实际渠道，不预设岗位、处分或时限，不保证一次沟通解决。 高年级多人、反复且说停无效共同构成本题需成人跟进的线索，非单凭年级或人数定性。不要要求受伤害孩子先与对方握手、道歉或承担对等责任才提供保护。",
+      "knowledgeIds": [
+        "k91"
+      ],
+      "readiness": "edited",
+      "note": "条件B：已有反复、力量差距和难以自行制止的线索；行动转向成人联络学校商量保护与回看，不等待孩子再次独自尝试。 原创家庭模拟，非真实学校事件或日程。"
     }
   ],
   "questions": [
@@ -12853,6 +13107,130 @@
       "boundary": "本题供养育者阅读，按被照护孩子12–17岁归档；仅普通日常误会，双方安全且能交流。未核实的事情不先认定是谁做错；孩子可暂不谈，不必立即原谅、安慰成人或拥抱。道歉不替代停止持续伤害或必要保护，不保证一次奏效或改善关系。 本题尚不知谁挪动了书，不预设成人或孩子再次犯错；先核实是成人上次自愿作出的具体承诺，查柜子不是通用规定。",
       "readiness": "edited",
       "note": "条件B：道歉已完成、改法已明确，同类线索再次出现但原因未知；下一步是兑现承诺而非重复一句道歉。与A是阶段及事实确定性不同，不是年龄替换。"
+    },
+    {
+      "id": "q-half-adjust",
+      "runtimeId": "half-adjust",
+      "version": 1,
+      "title": "分成两块，还不一定各是一半",
+      "age": "primary",
+      "knowledgeId": "k90",
+      "scenarioId": "scene-half-adjust",
+      "prompt": "9岁孩子把8格纸图分成3格和5格，说各是一半；每格同样大。想验证分法，怎样陪他做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "一起数两部分的格数，发现不等，再调整成各4格",
+          "feedback": "两份的面积要相等；同样大小的完整方格能用来核对。这次3格和5格不相等，不能因为有两份就各叫一半。"
+        },
+        {
+          "id": "b",
+          "text": "确认一共两块，就把两块都标成“一半”",
+          "feedback": "只看分成几块，漏掉了每份大小相等的条件。"
+        },
+        {
+          "id": "c",
+          "text": "把5格的那块翻转一下，两块就都算一半",
+          "feedback": "翻转没有改变占了几格，不能让3格与5格变成面积相等。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "供养育者陪同已接触“一半”、能数同样大小方格的8–9岁孩子尝试；不要求所有6–9岁孩子达到。限同一平面整体完整分成两份，无遗漏、重叠，按面积比较，方格均同样大且完整。不凭外形或份数判断；不是体积、重量或实际分餐公平的判断。可示范或暂停，不用一次作答评定能力，不替代学校教学。 本题两块恰好覆盖原8格；只是完整格之间的分界，成人可用画线调整，不要求孩子用剪刀。4格来自本题8格，不是每个整体一半都要4格。",
+      "readiness": "edited",
+      "note": "条件A：两份已覆盖整体，但面积不同；行动是核对后调整分法，不是给已有分法直接贴分数标签。"
+    },
+    {
+      "id": "q-half-keep",
+      "runtimeId": "half-keep",
+      "version": 1,
+      "title": "两块形状不同，也可以各是一半",
+      "age": "primary",
+      "knowledgeId": "k90",
+      "scenarioId": "scene-half-keep",
+      "prompt": "9岁孩子把8格纸图分成各4格的两块，每格同样大；因形状不同，想改成同形才算一半。怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "必须重新分成形状一样的两块，才能各叫一半",
+          "feedback": "同形可以是一些等分办法，但不是判断一半的必要条件；本题已有等面积的两份。"
+        },
+        {
+          "id": "b",
+          "text": "先核对两块各4格、合成原图；不必只因异形重画",
+          "feedback": "同样大的4格与4格面积相等，且完整组成同一8格整体，所以各是一半。孩子仍可自愿探索另一种分法。"
+        },
+        {
+          "id": "c",
+          "text": "各取一块放进不同大小的图里，再数各占几格",
+          "feedback": "这换了比较的整体，没有回应原8格整体已完整等分、只是形状不同的问题。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "供养育者陪同已接触“一半”、能数同样大小方格的8–9岁孩子尝试；不要求所有6–9岁孩子达到。限同一平面整体完整分成两份，无遗漏、重叠，按面积比较，方格均同样大且完整。不凭外形或份数判断；不是体积、重量或实际分餐公平的判断。可示范或暂停，不用一次作答评定能力，不替代学校教学。 本题两块恰好覆盖原8格且每块含4个完整同大方格；不只是看起来差不多。外形不同不影响这次面积相等；可自愿另试分法，不将“无需重画”变成禁止探索。",
+      "readiness": "edited",
+      "note": "条件B：两份已经等面积，只是外形不同；行动是核对并保留有效分法，不因同形要求否定它。"
+    },
+    {
+      "id": "q-bullying-clarify",
+      "runtimeId": "bullying-clarify",
+      "version": 1,
+      "title": "听到一件事，先怎样了解",
+      "age": "primary",
+      "knowledgeId": "k91",
+      "scenarioId": "scene-bullying-clarify",
+      "prompt": "8岁孩子已安全在家，说今天被同学推了一下；经过和以往情况未明。家长接下来怎样了解？",
+      "options": [
+        {
+          "id": "a",
+          "text": "单独听孩子说，了解以前是否发生、是否担心再来，再与老师核实",
+          "feedback": "认真接住孩子的报告，同时补充行为经过、重复风险和力量差距等线索；不用先给事件贴标签才提供帮助。"
+        },
+        {
+          "id": "b",
+          "text": "既然只听说这一次，就当普通玩闹，不再了解",
+          "feedback": "家长目前只知道一次，不代表没有以往经历或再次发生的风险；也不能因此忽略这次伤害。"
+        },
+        {
+          "id": "c",
+          "text": "把两个孩子约到一起，当面对质，先决定谁道歉",
+          "feedback": "这会把了解事实与当场归责、和好绑在一起；应分别了解，不以孩子对质作为获得帮助的条件。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "供6–9岁孩子的照护者阅读，非孩子独立诊断题。伤害、重复风险和力量差距是了解线索，不是法律定性清单；一次事件也要认真对待，不等再发生才帮助。若正在受伤或有紧迫危险，先保护并寻求适当帮助，不等核实。可听孩子担忧，不逼完整复述或当面对质；不要求自行和好。联系学校按实际渠道，不预设岗位、处分或时限，不保证一次沟通解决。 此题不判定这次推搡是否构成欺凌，也不假定孩子说错；听取报告与继续核实可同时进行。对学校说明已知事实和担忧，不公开传播对其他孩子的定性。",
+      "readiness": "edited",
+      "note": "条件A：报告有限，历史和力量关系尚不明；行动是非责备地分别了解、由成人与学校核实，不立即否认或定性。"
+    },
+    {
+      "id": "q-bullying-protect",
+      "runtimeId": "bullying-protect",
+      "version": 1,
+      "title": "反复被堵住，不能只让孩子和好",
+      "age": "primary",
+      "knowledgeId": "k91",
+      "scenarioId": "scene-bullying-protect",
+      "prompt": "8岁孩子多次被高年级几人堵住取笑，说停也无效；现已安全到家，家长尚未联系学校。下一步怎样做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "让孩子明天自己去和好，解决不了再找大人",
+          "feedback": "已有反复且难以制止的伤害线索，不能把成人介入排在孩子独自解决之后。"
+        },
+        {
+          "id": "b",
+          "text": "说明不是他的错，联系老师商量保护办法，并继续跟进",
+          "feedback": "把支持和保护责任接到成人与学校这一层；同时听孩子的担忧、核实情况，不把一次联系当成处理完毕。"
+        },
+        {
+          "id": "c",
+          "text": "先教一句拒绝的话，等同样的事再发生才联系学校",
+          "feedback": "孩子已经说停却无效；再教话术不能替代成人及时联系学校、商量保护，也不应要求再受一次伤害才跟进。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "供6–9岁孩子的照护者阅读，非孩子独立诊断题。伤害、重复风险和力量差距是了解线索，不是法律定性清单；一次事件也要认真对待，不等再发生才帮助。若正在受伤或有紧迫危险，先保护并寻求适当帮助，不等核实。可听孩子担忧，不逼完整复述或当面对质；不要求自行和好。联系学校按实际渠道，不预设岗位、处分或时限，不保证一次沟通解决。 高年级多人、反复且说停无效共同构成本题需成人跟进的线索，非单凭年级或人数定性。不要要求受伤害孩子先与对方握手、道歉或承担对等责任才提供保护。",
+      "readiness": "edited",
+      "note": "条件B：已有反复、力量差距和难以自行制止的线索；行动转向成人联络学校商量保护与回看，不等待孩子再次独自尝试。"
     }
   ],
   "stories": [
