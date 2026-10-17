@@ -301,3 +301,14 @@ API key迁移后复用干净codex/contrast-pilot工作树；远程main84ad881、
 全部169题的题文/版本/选项/答案/依据支持和边界、其他90份来源、全部locator/来源边界/URL/依赖、100书、8故事6合作及两组对照逐对象保持。数量仍98知识169场景/题93来源；本批只减少阅读负担，不计新增知识或研究量。前后真实应用投影catalog除全局版本外一致，sources仅三段access不同。
 
 实际CLI/API变化报告105112 bytes逐字一致。resetRelativeToBase列k95/k96/k97/k98，表示从基线推算应重核；currentNeedsReviewCount=0表示本次已单独记录重核，两者不矛盾。新source说明进入真实应用投影，版本47仍沿既有旧剧情/邀请兼容策略，旧签收不沿用。检查、摘要与精确实现评审见validation.md。
+
+
+## 2026-10-17 v48复用邀约/身体界限原则
+
+基线main2b17c33，经精确内容复评后，两次family:import：rev64/v48实际重置k45，affection-reset.json保存清空记录；再于保存修订单独记录复用既有依据的AI核对，导入rev65/v48。k45版本2、旧q-peer-stop-tickle及场景版本2，原q-peer-decline完整保留；新增greeting-refuse-hug一题/场景，正式来源表93行逐对象保持。98知识170场景/题，无新科学原则或来源计数，100书/剧情/合作/两组对照保持。
+
+k45主题调整为“邀请与身体界限”，以同时覆盖原同伴和亲属分支；原claim保持，行动和ParentTalk支持范围区分自愿邀约、非必要接触与必要照护责任。停止题保留原“先停/不等一轮/不要求解释”判断，并加笑与明确停止并存的条件，不另计覆盖。problemPaths仅新增preschool-touch，两runtime ID为greeting-refuse-hug与原q-peer-stop-tickle；26入口。无新引擎/联网/数据/权限或页面结构变更。
+
+CLI/API实际报告110298 bytes逐字一致，resetRelativeToBase=[k45]、currentNeedsReviewCount=0是两步复核的不同口径。旧169题中仅该停止题改文、其余168题逐对象保持，旧98知识中仅k45修改，全部source/书/故事/合作/对照保持。初稿新k99/重复来源/第三迁移题从未导入；实际输入只有affection-revised-import.json和affection-verification-import.json。检查与精确实现评审见validation.md。
+
+这里“原q-peer-decline保持”指题目和场景对象未变；其运行时主题、行动、依据说明随k45统一投影更新，并非声称整张学习卡逐字段不变。

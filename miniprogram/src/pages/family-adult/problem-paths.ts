@@ -11,6 +11,7 @@ export const problemPaths = [
   { id: "preschool-feelings", age: "preschool", title: "生气时怎么回应", unitIds: ["k09", "q-peer-calm-first", "q-peer-return-talk"] },
   { id: "preschool-turns", age: "preschool", title: "轮流玩，总有争执", unitIds: ["k10", "q-peer-turn-signal", "q-peer-turn-wait", "q-peer-solution-fit", "q-peer-solution-model"] },
   { id: "preschool-reading", age: "preschool", title: "一起读书怎么聊", unitIds: ["q-reread-request", "q-reread-interrupt", "q-reading-silent", "q-reading-guess", "q-word-hesitate", "q-word-daily-use", "q-retell-order", "q-retell-new-ending"] },
+  { id: "preschool-touch", age: "preschool", title: "拥抱玩闹，说不怎么办", unitIds: ["greeting-refuse-hug", "q-peer-stop-tickle"] },
   { id: "primary-start", age: "primary", title: "作业卡住，怎么帮", unitIds: ["k13", "k16", "q-diagram-labels"] },
   { id: "primary-explain", age: "primary", title: "学过了，却讲不清", unitIds: ["k15", "q-diagram-relevant"] },
   { id: "primary-science", age: "primary", title: "一起做小探究", unitIds: ["q-science-question", "q-science-explore", "q-science-record-now", "q-science-observe-guess"] },
