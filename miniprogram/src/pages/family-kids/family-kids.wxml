@@ -13,7 +13,17 @@
  </block>
  <block wx:elif="{{view==='game'}}"><view class="progress-label">{{name}}　{{index+1}} / 5</view><view class="journey"><text wx:for="{{[0,1,2,3,4]}}" wx:for-index="step" wx:key="*this" class="journey-dot {{index>item || index===item && correct?'done':''}}">{{index>item || index===item && correct?'✿':'○'}}</text></view>
  <block wx:if="{{game==='kitchen'}}"><view class="kid-instruction">每个圆点，一份点心</view><view class="customers {{hint?'paired':''}}"><view wx:for="{{task.visual}}" wx:for-index="slot" wx:key="index" class="customer-slot"><text class="customer">●</text><text wx:if="{{hint}}" class="paired-fruit">{{slot<count?task.symbol:'○'}}</text></view></view><view wx:if="{{hint && count>task.target}}" class="extra-hint">多了 {{count-task.target}} 个，点盘里的点心取回 ↶</view><view class="kitchen-workspace"><view class="kitchen-stage"><view class="chef">🐻</view><view class="plate"><button wx:for="{{plate}}" wx:key="index" class="fruit-small" bindtap="remove">{{item}}</button><text wx:if="{{!count}}" class="plate-empty">＋</text></view></view><button class="fruit-button" bindtap="add">{{task.symbol}} <text>＋</text></button></view><view class="lead">点水果放进去 · 点盘里的水果拿回来</view><button wx:if="{{!correct}}" class="primary" bindtap="serve">送点心 →</button></block>
- <block wx:elif="{{game==='train'}}"><view class="kid-instruction">下一节，接哪个？</view><view class="train-stage"><view class="engine">🚂</view><view wx:for="{{task.visual}}" wx:key="index" class="carriage shape-{{item}}">{{item}}</view><view class="carriage missing train-attempt-slot {{picked && correct?'train-attempt-done':''}}"><block wx:if="{{picked}}"><text class="train-attempt-shape">{{picked}}</text><text class="train-attempt-mark">{{correct?'✓':'↻'}}</text></block><block wx:else>?</block></view></view><view class="picture-options"><button wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose" class="picture-option {{picked===item?(correct?'choice-right':'choice-retry'):''}}">{{item}}<text wx:if="{{picked===item}}" class="choice-mark">{{correct?'✓':'↻'}}</text></button></view><view wx:if="{{hint}}" class="visual-hint">{{task.visual}} → {{task.answer}}</view></block>
+ <block wx:elif="{{game==='train'}}">
+  <view class="kid-instruction">空的一节，放哪个？</view>
+  <view class="train-stage"><view class="engine">🚂</view>
+   <block wx:for="{{task.visual}}" wx:for-index="slot" wx:key="index">
+    <view wx:if="{{slot===task.gapIndex}}" class="carriage missing train-attempt-slot {{picked && correct?'train-attempt-done':''}}"><block wx:if="{{picked}}"><text class="train-attempt-shape">{{picked}}</text><text class="train-attempt-mark">{{correct?'✓':'↻'}}</text></block><block wx:else>?</block></view>
+    <view wx:else class="carriage shape-{{item}}">{{item}}</view>
+   </block>
+  </view>
+  <view class="picture-options"><button wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose" class="picture-option {{picked===item?(correct?'choice-right':'choice-retry'):''}}">{{item}}<text wx:if="{{picked===item}}" class="choice-mark">{{correct?'✓':'↻'}}</text></button></view>
+  <view wx:if="{{hint}}" class="visual-hint train-reference"><text wx:for="{{task.visual}}" wx:for-index="slot" wx:key="index" class="{{slot===task.gapIndex?'train-reference-answer':''}}">{{slot===task.gapIndex?task.answer:item}}</text></view>
+ </block>
  <block wx:else><view class="kid-instruction">看一看，找一样的字</view><view class="reference"><text class="reference-picture">{{task.symbol}}</text><text class="reference-link">{{correct?'🌼':'→'}}</text><text class="reference-word {{hint?'pulse':''}}">{{task.reference}}</text></view><view class="picture-options"><button wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose" class="picture-option {{picked===item?(correct?'choice-right':'choice-retry'):''}}">{{item}}<text wx:if="{{picked===item}}" class="choice-mark">{{correct?'✓':'↻'}}</text></button></view></block>
  <view wx:if="{{feedback}}" class="feedback {{correct?'success':''}}">{{correct?'✓':'↻'}} {{feedback}}</view><button wx:if="{{correct}}" class="primary" bindtap="next">{{index===4?'收下小发现':'再来一个'}} →</button><view wx:else class="helper-row"><button class="secondary" bindtap="demo">☝ 看示范</button><button class="secondary" bindtap="help">💡 帮帮我</button></view><button class="text-button" bindtap="home">🌿 我想休息了</button></block>
  <block wx:elif="{{view==='maker'}}">
@@ -46,7 +56,7 @@
     <view class="demo-action">{{demoFinished?'✓ → 🐻':'☝ → 🍽'}}</view>
    </block>
    <block wx:elif="{{game==='train'}}">
-    <view class="demo-pattern"><text wx:for="{{task.visual}}" wx:key="index">{{item}}</text><text class="demo-gap">{{demoFinished?task.answer:'?'}}</text></view>
+    <view class="demo-pattern"><text wx:for="{{task.visual}}" wx:for-index="slot" wx:key="index" class="{{slot===task.gapIndex?'demo-gap':''}}">{{slot===task.gapIndex?(demoFinished?task.answer:'?'):item}}</text></view>
     <view class="demo-options"><view wx:for="{{task.options}}" wx:key="*this" class="demo-option {{demoStep>0 && item===task.answer?'demo-focus':''}}">{{item}}<text wx:if="{{demoStep===1 && item===task.answer}}" class="demo-pointer">☝</text></view></view>
     <view class="demo-action">{{demoFinished?'✓ 🚂 →':'☝ ↑'}}</view>
    </block>

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   startStory,
@@ -12,6 +13,7 @@ import {
   parseInvite,
   tickBudget,
   GAMES,
+  type Game,
   type Story,
   type StoryRun,
 } from "../packages/family/src/index.ts";
@@ -98,6 +100,68 @@ test("child puzzles have deterministic solvable tasks, varied patterns and stric
   ])
     assert.equal(parseInvite(raw, 1), null);
 });
+test("火车固定五题覆盖各相位，独立有限组族中只有一个可填形状", () => {
+  const shapes = ["●", "▲", "■"], families: string[][] = [];
+  for (const a of shapes) for (const b of shapes) if (a !== b) {
+    families.push([a, b], [a, a, b], [a, b, a], [b, a, a]);
+    for (const c of shapes) if (c !== a && c !== b) families.push([a, b, c]);
+  }
+  assert.equal(families.length, 30);
+  for (const level of [1, 2, 3]) for (const seed of [...Array.from({ length: 64 }, (_, i) => i + 1), 99999999, 999999999]) {
+    const tasks = makeTasks("train", level, seed), p = level === 1 ? 2 : 3;
+    assert.deepEqual(tasks, makeTasks("train", level, seed));
+    assert.deepEqual(tasks.map(t => t.gapIndex), level === 1 ? [4, 3, 2, 3, 4] : [6, 4, 5, 3, 5]);
+    const phases = new Set<number>();
+    for (const task of tasks) {
+      const gap = task.gapIndex;
+      assert.ok(typeof gap === "number" && Number.isInteger(gap));
+      assert.ok(gap >= p && gap <= 2 * p);
+      assert.equal(task.visual.length, 2 * p + 1);
+      assert.equal(task.visual.filter(value => value === "").length, 1);
+      assert.equal(task.visual[gap], "");
+      assert.ok(task.visual.slice(0, p).every(value => shapes.includes(value)));
+      assert.equal(task.options.filter(value => value === task.answer).length, 1);
+      assert.equal(new Set(task.options).size, 3);
+      // Enumerate completions against independent repeating families, not the generator's gap formula.
+      const completions = shapes.filter(candidate => families.some(family => task.visual.every((value, slot) =>
+        (slot === gap ? candidate : value) === family[slot % family.length])));
+      assert.deepEqual(completions, [task.answer]);
+      phases.add(gap % p);
+    }
+    assert.equal(phases.size, p);
+    assert.equal(tasks.filter(t => t.answer !== t.visual[0]).length, level === 3 ? 3 : 2);
+  }
+  const expected = [
+    ["●▲●▲?", "■●■?■", "▲■?■▲", "●▲●?●", "■●■●?"],
+    ["●●▲●●▲?", "■■●■?●■", "▲▲■▲▲?▲", "●●▲?●▲●", "■■●■■?■"],
+    ["●▲■●▲■?", "■●▲■?▲■", "▲■●▲■?▲", "●▲■?▲■●", "■●▲■●?■"],
+  ];
+  for (const level of [1, 2, 3]) assert.deepEqual(makeTasks("train", level, 17).map(t => t.visual.map(value => value || "?").join("")), expected[level - 1]);
+});
+
+test("v37基线夹具锁定其他游戏完整对象及火车形状和选项随机顺序", () => {
+  const fixture = JSON.parse(readFileSync(new URL("./fixtures/family-train-v37.json", import.meta.url), "utf8")) as {
+    baseline: string; cases: { game: Game; level: number; seed: number; sha256: string }[];
+  };
+  assert.equal(fixture.baseline, "fa12f9ca33a5ea015556843b59a84f7187c23e8e");
+  for (const sample of fixture.cases) {
+    const tasks = makeTasks(sample.game, sample.level, sample.seed);
+    const compared = sample.game === "train" ? tasks.map(t => ({ group: t.visual.slice(0, sample.level === 1 ? 2 : 3), options: t.options })) : tasks;
+    assert.equal(createHash("sha256").update(JSON.stringify(compared)).digest("hex"), sample.sha256, `${sample.game}/${sample.level}/${sample.seed}`);
+    if (sample.game !== "train") assert.ok(tasks.every(t => !Object.prototype.hasOwnProperty.call(t, "gapIndex")));
+  }
+});
+
+test("生成器新版本同题严格隔离旧版，现有四段邀请协议不变", () => {
+  const oldVersion = 37, nextVersion = 38;
+  for (const level of [1, 2, 3]) for (const seed of [1, 999999999]) {
+    const code = `${nextVersion}.train.${level}.${seed}`;
+    assert.deepEqual(parseInvite(code, nextVersion), { game: "train", level, seed });
+    assert.equal(parseInvite(code, oldVersion), null);
+    assert.equal(parseInvite(`${oldVersion}.train.${level}.${seed}`, nextVersion), null);
+  }
+});
+
 test("child rest budget survives page changes, pauses in background and ends after rest", () => {
   let b = { used: 0, active: 1000, restUntil: 0 };
   b = tickBudget(b, 6000, 10_000) as typeof b;

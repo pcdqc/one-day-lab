@@ -1,0 +1,276 @@
+{
+  "baseline": "fa12f9ca33a5ea015556843b59a84f7187c23e8e",
+  "contract": "厨房/花园完整任务；火车每题首组及选项顺序，均来自未修改的基线生成器",
+  "cases": [
+    {
+      "game": "kitchen",
+      "level": 1,
+      "seed": 1,
+      "sha256": "ed724d4c7f6dadffe3594f38de38917a1df623491c9a36ad594e6316bf3fe631"
+    },
+    {
+      "game": "kitchen",
+      "level": 1,
+      "seed": 17,
+      "sha256": "674692b0fa271a4ef400831c4d1bb301ee98ce4ff6549534c0ea575829411068"
+    },
+    {
+      "game": "kitchen",
+      "level": 1,
+      "seed": 999,
+      "sha256": "1c09c03fd508c3061619249e7ef1df52328679d4f914c99a3c51fd8260039f4a"
+    },
+    {
+      "game": "kitchen",
+      "level": 1,
+      "seed": 99999999,
+      "sha256": "ef9eab548a6bb8eb4319fda8cc47b13848777826d712ee6b4cba247accbb98d8"
+    },
+    {
+      "game": "kitchen",
+      "level": 1,
+      "seed": 999999999,
+      "sha256": "196db35e78e24d1225715770b4fd559f7004341e6d8e0186b521a93c68f32bd9"
+    },
+    {
+      "game": "kitchen",
+      "level": 2,
+      "seed": 1,
+      "sha256": "07642dda267a0cdc39c20a82cc4c2a243c49a8012e55316ad0fe8cc8e4d164bd"
+    },
+    {
+      "game": "kitchen",
+      "level": 2,
+      "seed": 17,
+      "sha256": "7bbc0a1eaad301979f8357d231e540956df38d59a7bf0fcdbdd51c4039606943"
+    },
+    {
+      "game": "kitchen",
+      "level": 2,
+      "seed": 999,
+      "sha256": "4f67e7b03a8b8312d932151532d9f337c7903102c21525374b30f837c528da07"
+    },
+    {
+      "game": "kitchen",
+      "level": 2,
+      "seed": 99999999,
+      "sha256": "2abb20c0b29a2fdee73e88fc21b929b0d9e28b8ff1c7661da962e65bf728697d"
+    },
+    {
+      "game": "kitchen",
+      "level": 2,
+      "seed": 999999999,
+      "sha256": "a212f6e2f593063f5cc03999855a386c48302efddefd148facbd6c9f31fa0cd7"
+    },
+    {
+      "game": "kitchen",
+      "level": 3,
+      "seed": 1,
+      "sha256": "e1fac5b36e9122742c26979e51e898a5ef0a6b8aab783fefde1e0e59ab4efc26"
+    },
+    {
+      "game": "kitchen",
+      "level": 3,
+      "seed": 17,
+      "sha256": "7a71ff78e5a57db0b17f330d9fb8d4fade8a1ce90be07eb1715fa62a016b730b"
+    },
+    {
+      "game": "kitchen",
+      "level": 3,
+      "seed": 999,
+      "sha256": "4396e7f3653a7607591de4aa8ec755280063727adc2466bb3f34983dafc0f005"
+    },
+    {
+      "game": "kitchen",
+      "level": 3,
+      "seed": 99999999,
+      "sha256": "eb16598e3f7dde417aba840f294a5423612728ca12353ccd4308ee0fc6c27ea1"
+    },
+    {
+      "game": "kitchen",
+      "level": 3,
+      "seed": 999999999,
+      "sha256": "634883e08267e5d87d5c940aa4197ff04f94311e7ab3e745c7c31e8c8f45f7fe"
+    },
+    {
+      "game": "train",
+      "level": 1,
+      "seed": 1,
+      "sha256": "d53062002e4bb5743369d65310baea39133f109564a8908f6f7d85988700c850"
+    },
+    {
+      "game": "train",
+      "level": 1,
+      "seed": 17,
+      "sha256": "852923125e1425bd52c8ba55de468a8e062a60d06aee8a2cf463524bf485487c"
+    },
+    {
+      "game": "train",
+      "level": 1,
+      "seed": 999,
+      "sha256": "92532860349bf45a1eeb1bc02da4c3f267d9e2b1628224883d4c9e750555d00f"
+    },
+    {
+      "game": "train",
+      "level": 1,
+      "seed": 99999999,
+      "sha256": "db905be5147bc454c6bca81ba49310e354a2f831c31141237027c10482346548"
+    },
+    {
+      "game": "train",
+      "level": 1,
+      "seed": 999999999,
+      "sha256": "ebf68d5ccaeee3215f282d7a8c7cd3b3ebfcd8b51fa4c0ba6735eba6b9fdd4eb"
+    },
+    {
+      "game": "train",
+      "level": 2,
+      "seed": 1,
+      "sha256": "c1b5a903fd0db58572ddecf8b9f1e7a741df435cae173e85f1d4ac51630a733f"
+    },
+    {
+      "game": "train",
+      "level": 2,
+      "seed": 17,
+      "sha256": "7e077a03bd1772ed678cb3581ce5dc098db94413461b9c3ea5b3bd9d385c7e22"
+    },
+    {
+      "game": "train",
+      "level": 2,
+      "seed": 999,
+      "sha256": "01654d30b111cb365450ec3acb058c223422d305ca6b58ab0b62d1922180122d"
+    },
+    {
+      "game": "train",
+      "level": 2,
+      "seed": 99999999,
+      "sha256": "405074765ff3683daf8bb2cd3953ca1e9363403457d3f3ebd7cceadeed222f08"
+    },
+    {
+      "game": "train",
+      "level": 2,
+      "seed": 999999999,
+      "sha256": "5036d89b8c11161b8aa6d182f2649fe7d2f6329bb2f878508369be8db72c46d2"
+    },
+    {
+      "game": "train",
+      "level": 3,
+      "seed": 1,
+      "sha256": "17179143546b265d0dddcb85ed7206f6edbd969b46f1c5f36c3112dfdb9f2c0d"
+    },
+    {
+      "game": "train",
+      "level": 3,
+      "seed": 17,
+      "sha256": "55c7b0d6275ffb598ffbb186da1d5d276ec77ca4796adaa5a632e8861c64bb8c"
+    },
+    {
+      "game": "train",
+      "level": 3,
+      "seed": 999,
+      "sha256": "43d77f487bc3871e96fe3bd8dd99a0c6db7540d8a9f320c804e2a35e02884849"
+    },
+    {
+      "game": "train",
+      "level": 3,
+      "seed": 99999999,
+      "sha256": "68e3bbc9d94d8cd7e72c1794f3e70b9b82372246fd1af8ca1135714301220ad2"
+    },
+    {
+      "game": "train",
+      "level": 3,
+      "seed": 999999999,
+      "sha256": "968be6dce3e2ee2d3385728cdb2ab3cb8c756d161978aad47dc128c4c012febd"
+    },
+    {
+      "game": "garden",
+      "level": 1,
+      "seed": 1,
+      "sha256": "535aec4dd3f5127d5e291de3a99d832783d0dd7e5f1dddde21a06d93bdb774cd"
+    },
+    {
+      "game": "garden",
+      "level": 1,
+      "seed": 17,
+      "sha256": "90e185d071373e24e9f536def7de13b7f46af62701e08aca80d2728b19c43b95"
+    },
+    {
+      "game": "garden",
+      "level": 1,
+      "seed": 999,
+      "sha256": "33acc976c9f90042d9b4e3c4e43b01bbbac1a23da64b0790be874e37f4a178e6"
+    },
+    {
+      "game": "garden",
+      "level": 1,
+      "seed": 99999999,
+      "sha256": "5b96f32f5b0341a921e4739f089488f67ffe2ab3940ce00eda0a70942d94695a"
+    },
+    {
+      "game": "garden",
+      "level": 1,
+      "seed": 999999999,
+      "sha256": "d88e1b01be74cb19ad7fe4c777cfb2f69d21488347246aa7d43206822e172755"
+    },
+    {
+      "game": "garden",
+      "level": 2,
+      "seed": 1,
+      "sha256": "535aec4dd3f5127d5e291de3a99d832783d0dd7e5f1dddde21a06d93bdb774cd"
+    },
+    {
+      "game": "garden",
+      "level": 2,
+      "seed": 17,
+      "sha256": "90e185d071373e24e9f536def7de13b7f46af62701e08aca80d2728b19c43b95"
+    },
+    {
+      "game": "garden",
+      "level": 2,
+      "seed": 999,
+      "sha256": "33acc976c9f90042d9b4e3c4e43b01bbbac1a23da64b0790be874e37f4a178e6"
+    },
+    {
+      "game": "garden",
+      "level": 2,
+      "seed": 99999999,
+      "sha256": "5b96f32f5b0341a921e4739f089488f67ffe2ab3940ce00eda0a70942d94695a"
+    },
+    {
+      "game": "garden",
+      "level": 2,
+      "seed": 999999999,
+      "sha256": "d88e1b01be74cb19ad7fe4c777cfb2f69d21488347246aa7d43206822e172755"
+    },
+    {
+      "game": "garden",
+      "level": 3,
+      "seed": 1,
+      "sha256": "535aec4dd3f5127d5e291de3a99d832783d0dd7e5f1dddde21a06d93bdb774cd"
+    },
+    {
+      "game": "garden",
+      "level": 3,
+      "seed": 17,
+      "sha256": "90e185d071373e24e9f536def7de13b7f46af62701e08aca80d2728b19c43b95"
+    },
+    {
+      "game": "garden",
+      "level": 3,
+      "seed": 999,
+      "sha256": "33acc976c9f90042d9b4e3c4e43b01bbbac1a23da64b0790be874e37f4a178e6"
+    },
+    {
+      "game": "garden",
+      "level": 3,
+      "seed": 99999999,
+      "sha256": "5b96f32f5b0341a921e4739f089488f67ffe2ab3940ce00eda0a70942d94695a"
+    },
+    {
+      "game": "garden",
+      "level": 3,
+      "seed": 999999999,
+      "sha256": "d88e1b01be74cb19ad7fe4c777cfb2f69d21488347246aa7d43206822e172755"
+    }
+  ]
+}

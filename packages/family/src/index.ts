@@ -148,6 +148,7 @@ export interface Task {
   game: Game;
   target: number;
   visual: string[];
+  gapIndex?: number; // train only: one empty slot in the complete visual sequence
   options: string[];
   answer: string;
   reference: string;
@@ -190,18 +191,21 @@ export function makeTasks(game: Game, level: number, seed: number): Task[] {
       const pattern = patterns[safeLevel - 1].map(
         (v) => shapes[(shapes.indexOf(v) + shift) % 3],
       );
-      const length = pattern.length * 2;
+      // First puzzle continues the train; later puzzles cover the whole group.
+      // This schedule consumes no RNG calls, preserving shape/option ordering.
+      const gapIndex = (pattern.length === 2 ? [4, 3, 2, 3, 4] : [6, 4, 5, 3, 5])[i];
       const visual = Array.from(
-        { length },
-        (_, n) => pattern[n % pattern.length],
+        { length: pattern.length * 2 + 1 },
+        (_, n) => n === gapIndex ? "" : pattern[n % pattern.length],
       );
       return {
         id: `t${i}`,
         game,
         target: 0,
         visual,
+        gapIndex,
         options: shuffled(["●", "▲", "■"], seed + i),
-        answer: pattern[0],
+        answer: pattern[gapIndex % pattern.length],
         reference: "",
         symbol: "🚂",
       };
