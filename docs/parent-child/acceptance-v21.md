@@ -1,6 +1,6 @@
 # v21：阅读理解与游戏恢复验收
 
-2026-10-17；rev29/v21，审核摘要024bf9c5ec9f248b2f9a72d890c2000ff9c8a47af533c73d52243e9aa47c6a8c。74知识、120场景/题、51来源；100候选书/15节选/0全文。完整审核包artifacts/family-review-v21-024bf9c5.md及未签收摘要family-packet-v21-rev29.json。本清单列待验事项，不是通过记录；精确最终提交/评审见validation.md。
+2026-10-17；rev29/v21，最终应用/内容提交b22adfe22b27a046ffa7743e735312751c9a63f4，审核摘要024bf9c5ec9f248b2f9a72d890c2000ff9c8a47af533c73d52243e9aa47c6a8c。74知识、120场景/题、51来源；100候选书/15节选/0全文。完整审核包artifacts/family-review-v21-024bf9c5.md及未签收摘要family-packet-v21-rev29.json。本清单列待验事项，不是通过记录；精确最终提交/评审见validation.md。
 
 实际小程序UI、新预览以及本批真机前后台时序尚未验证；工具网址限制尚未解除，没有绕过或沿用旧二维码。v18写作八题、v20数字四题和CMS取消未保存编辑后的UI缺口仍保留，可与本批一同核对。
 
