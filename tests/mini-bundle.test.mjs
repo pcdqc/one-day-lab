@@ -81,6 +81,15 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   home.kids(); home.confirmPlay();
   const kids = page('kids'); kids.onLoad(); kids.onShow(); kids.begin('train', 1, 17);
   assert.equal(kids.data.task.game, 'train');
+  assert.equal(kids.data.task.gapIndex, 4);
+  kids.choose({currentTarget:{dataset:{value:kids.data.task.answer}}}); kids.next();
+  assert.equal(kids.data.task.gapIndex, 3);
+  assert.equal(kids.data.task.visual.length, 5);
+  assert.equal(kids.data.task.visual[3], '');
+  kids.help(); kids.demo(); kids.closeDemo();
+  kids.choose({currentTarget:{dataset:{value:kids.data.task.answer}}});
+  assert.equal(kids.data.correct, true);
+  kids.onHide();
   const team = page('team'); team.onShow();
   team.select({ currentTarget: { dataset: { id: 'snack' } } }); team.start();
   for (let index = 0; index < 3; index++) team.moveSnack({ currentTarget: { dataset: { index, action: 'give' } } });

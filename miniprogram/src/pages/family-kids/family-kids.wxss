@@ -171,3 +171,8 @@
 .train-attempt-slot .train-attempt-shape { display: block; line-height: 1; padding-bottom: .55em; }
 .train-attempt-slot .train-attempt-mark { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 18px; line-height: 1; }
 .train-attempt-slot.train-attempt-done { border-style: solid; }
+
+/* Read-only help fills the same gap; it never changes the player's attempt. */
+.train-reference { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.train-reference text { min-width: 27px; }
+.train-reference .train-reference-answer { outline: 2px solid #526f85; border-radius: 4px; }

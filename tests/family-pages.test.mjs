@@ -19,7 +19,7 @@ function completeCoop(team, event) {
     team.pickFind(event({id:"square"})); team.showFind(); team.confirmFind(event({outcome:"found"}));
   } else team.choose(event({ index: team.data.task.answer }));
 }
-function harness(extraUnits = []) {
+function harness(extraUnits = [], contentVersion) {
   const storage = new Map(),
     navigation = [];
   let current;
@@ -64,9 +64,10 @@ function harness(extraUnits = []) {
       format: "cjs",
       write: false,
       define: { __FAMILY_REVIEWED__: "false" },
-      plugins: extraUnits.length ? [{ name: "test-only-expanded-publication", setup(b) {
+      plugins: extraUnits.length || contentVersion !== undefined ? [{ name: "test-only-expanded-publication", setup(b) {
         b.onLoad({ filter: /family-publication\.json$/ }, ({ path }) => {
           const publication = JSON.parse(readFileSync(path, "utf8"));
+          if (contentVersion !== undefined) publication.catalog.version = contentVersion; // Test-only integration version; never writes canonical data.
           publication.catalog.units.push(...extraUnits.map(id => ({ ...publication.catalog.units[0], id })));
           return { contents: JSON.stringify(publication), loader: "json" };
         });
@@ -329,6 +330,9 @@ test("火车三难度的试接选择在帮助、示范与后台保持，换选�
     for (let index = 0; index < 5; index++) {
       assert.equal(kids.data.picked, "");
       assert.equal(kids.data.correct, false);
+      assert.equal(kids.data.task.gapIndex, (level === 1 ? [4, 3, 2, 3, 4] : [6, 4, 5, 3, 5])[index]);
+      assert.equal(kids.data.task.visual[kids.data.task.gapIndex], "");
+      assert.equal(kids.data.task.visual.length, level === 1 ? 5 : 7);
       const task = JSON.stringify(kids.data.task);
       const stickers = JSON.stringify(storage.get("family-play:v1").stickers);
       const wrong = kids.data.task.options.filter(value => value !== kids.data.task.answer);
@@ -339,7 +343,7 @@ test("火车三难度的试接选择在帮助、示范与后台保持，换选�
       assert.equal(kids.data.picked, wrong[0]);
       kids.next();
       assert.equal(kids.data.index, index, "错选不推进");
-      if (index === 0) {
+      {
         kids.demo(); const old = timers.get(kids._demoTimer);
         old(); kids.demo(); old();
         assert.equal(kids.data.demoStep, 0);
@@ -381,6 +385,36 @@ test("火车三难度的试接选择在帮助、示范与后台保持，换选�
   }
   kids.home(); kids.onUnload();
   assert.equal(timers.size, 0);
+});
+
+test("新内容版本火车同题经过首次准备和再次分享保持全题，旧版邀请明确失效", async () => {
+  const nextVersion = 38, oldVersion = 37;
+  const query = url => Object.fromEntries(new URL(url, "https://test.invalid").searchParams);
+  for (const level of [1, 2, 3]) {
+    const sender = harness([], nextVersion), receiver = harness([], nextVersion);
+    const home = await sender.page("home"); home.onLoad(); home.kids(); home.confirmPlay();
+    const first = await sender.page("kids"); first.onLoad(); first.onShow(); first.begin("train", level, 17);
+    for (let i = 0; i < 5; i++) { first.choose(sender.event({ value: first.data.task.answer })); first.next(); }
+    const invite = first.onShareAppMessage().path;
+    assert.equal(invite, `/pages/family-kids/family-kids?challenge=${nextVersion}.train.${level}.17`);
+    first.onHide();
+    const waiting = await receiver.page("kids"); waiting.onLoad(query(invite)); waiting.onShow();
+    const preparation = query(receiver.navigation.at(-1));
+    assert.equal(preparation.challenge, `${nextVersion}.train.${level}.17`);
+    const setup = await receiver.page("home"); setup.onLoad(preparation); setup.confirmPlay();
+    const forwarded = query(receiver.navigation.at(-1));
+    assert.equal(forwarded.challenge, preparation.challenge);
+    const second = await receiver.page("kids"); second.onLoad(forwarded); second.onShow(); second.invited();
+    assert.equal(JSON.stringify(second.data.tasks), JSON.stringify(first.data.tasks));
+    for (let i = 0; i < 5; i++) { second.choose(receiver.event({ value: second.data.task.answer })); second.next(); }
+    assert.equal(second.onShareAppMessage().path, invite); second.onHide();
+    const expired = await receiver.page("kids"); expired.onLoad({ challenge: `${oldVersion}.train.${level}.17` }); expired.onShow();
+    assert.equal(expired.data.invite, null); assert.match(expired.data.inviteMessage, /已失效/);
+    expired.start(receiver.event({ game: "train" })); assert.equal(expired.data.view, "game"); expired.onHide();
+    // The parser contract is unchanged; this does not execute a legacy generator or prove external delivery history.
+    const older = harness([], oldVersion), oldPage = await older.page("kids"); oldPage.onLoad(query(invite));
+    assert.equal(oldPage.data.invite, null); assert.match(oldPage.data.inviteMessage, /已失效/);
+  }
 });
 
 test("点击准备支持所有入口，知识年龄不再锁住游戏，取消和旧状态迁移正确", async () => {

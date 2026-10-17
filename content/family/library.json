@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 49,
-  "contentVersion": 37,
+  "revision": 52,
+  "contentVersion": 38,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -319,11 +319,11 @@
       "editionYear": 2016,
       "isbn": "9780345548061",
       "topic": "情绪与边界",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2016平装版；神经科学解释与效果宣传须另外核查。"
+      "notes": "候选作品；Daniel J. Siegel、Tina Payne Bryson，No-Drama Discipline。官方https://www.penguinrandomhouse.com/books/228322/no-drama-discipline-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780345548061/核对Bantam 2016-07-12平装、ISBN9780345548061、288页。实读公开HTML同ISBN样章字段的全部可提取文字，但正文首行另标9780345548047|excerpt，末尾版权年2014；未逐版核验，不能冒充当前2016平装版已读，保守保持metadata-only。补充实读范围：第1章ReTHINKING Discipline，从章首经三个提问、能力与意愿区分至Spanking and the Brain末段及版权行；图像未核验，无印刷页码，非完整章/全书。作者案例、脑科学解释与研究转述未追溯原研究；4岁/9岁等举例非发展常模，不采“行为失控证明安全依恋”或据不打人判断亲子纽带的概括，不据皮质醇/脑细胞说法作诊断或保证效果。与同作者其他作品不算独立验证。保持status=candidate、claimEligible=false；样章保留权利，转载须书面许可，未取得产品使用权，不复制台词/练习/插图，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
     },
     {
       "id": "candidate-018",
@@ -337,11 +337,11 @@
       "editionYear": 2018,
       "isbn": "9780399594670",
       "topic": "情绪调节与探索",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2018电子版；不是以脑部术语评判孩子。"
+      "notes": "候选作品；Daniel J. Siegel、Tina Payne Bryson，The Yes Brain，Bantam 2018-01-09电子版，ISBN9780399594670、208页。官方https://www.penguinrandomhouse.com/books/538550/the-yes-brain-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780399594670/标题显示另一个平装ISBN，但当前Product Details、公开结构化数据的电子版条目与样章字段均对应9780399594670；未改成2019平装。实读该ISBN字段全部网页文字节选：第1章The Yes Brain: An Introduction，从章首至倡议家庭提供接纳性互动的段落，随后2018版权行；包括非放任的小节。无印刷页码，未读完整章、全书、图像或底层研究。作者框架及神经解释不等于原创干预试验；现场正反词语练习不是受控实验，不能证明脑区生长、家庭方法效果或把孩子分类/评分；3岁示例不是常模，不消除必要边界或否定儿童拒绝权。同作者作品不算独立复现。保持status=candidate、claimEligible=false；转载须书面许可，未复制/翻译练习、台词，未获产品改编权，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
     },
     {
       "id": "candidate-019",
@@ -639,11 +639,11 @@
       ],
       "metadataUrl": "https://www.cp.com.cn/book/838a417f-2.html",
       "topic": "教育哲学史与儿童观",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。所链接全两册2017年第1版合计一部作品，不按卷或译本重复计数。哲学/虚构教育叙事，不是实验研究；时代性别及教育观念需批判性核查。",
+      "notes": "候选作品；让-雅克·卢梭，《爱弥儿（全两册）（权威全译本）》，商务印书馆2017年3月第1版第1印，ISBN9787100115483，896页，两册仍计一作品。官方https://www.cp.com.cn/book/838a417f-2.html实读元数据、作者介绍及内容简介，未读正文/版权页/译者序。该页著者字段显示数字、译者为空，作者由简介核对；官网搜索索引摘要有李平沤译线索，但打开对应官网列表仍为空，未将索引或零售记录冒充本版版权页确认。未核对所据法文底本、译文完整性及原译对应，不能把其他译本/原文已读范围迁入本记录。哲学与教育小说不是实验研究，宣传中的权威/影响力不代表现代共识；不按叙事阶段制定儿童发展标准，性别及历史局限仍需批判性阅读。保持metadata-only、status=candidate、claimEligible=false；未取得本译文再利用权，不因原作年代推断现代翻译或编排可自由复制，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "publisher": "商务印书馆",
       "editionYear": 2017,
       "isbn": "9787100115483"
@@ -1039,13 +1039,14 @@
       ],
       "metadataUrl": "https://mitpress.mit.edu/9780262517713/thought-and-language/",
       "topic": "语言与社会学习",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press索引的修订扩展版；Alex Kozulin为前言作者，不重复计作品。理论与当前干预效果需另行核实。",
+      "notes": "候选作品；Lev S. Vygotsky，Thought and Language，The MIT Press修订扩展平装，2012-07-06、ISBN9780262517713、392页。官方https://mitpress.mit.edu/9780262517713/thought-and-language/及其链接的同ISBN PRH页https://www.penguinrandomhouse.com/books/655892/thought-and-language-revised-and-expanded-edition-by-lev-s-vygotsky-foreword-by-alex-kozulin/9780262517713/实读书目和简介；PRH公开HTML200、excerpt_text_list为空，Look Inside标记不等于已读图像预览。简介说明1962英译及1986由Alex Kozulin编辑的沿革、2012增加前言等；这是出版社介绍，不是本轮俄文原本/英译对校。Eugenia Hanfmann、Gertrude Vakar为简介所述原英译译者，Kozulin为编辑及前言作者，不混成主作者。未读实质章节、全书、图像或原研究，无正文页码；未核对大陆中文译版与该英译版关系。历史理论不能直接证明语言训练或本产品效果。保持status=candidate、claimEligible=false，未获翻译/正文再利用权，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "isbn": "9780262517713",
-      "editionYear": "2012"
+      "editionYear": "2012",
+      "publisher": "The MIT Press"
     },
     {
       "id": "candidate-061",
@@ -1055,13 +1056,14 @@
       ],
       "metadataUrl": "https://www.simonandschuster.com/books/Experience-And-Education/John-Dewey/9780684838281",
       "topic": "经验与教育哲学",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Free Press版本元数据；与《民主主义与教育》为不同作品。教育哲学论述不等于家庭干预效果试验。",
+      "notes": "候选作品；John Dewey，Experience and Education，官方https://www.simonandschuster.com/books/Experience-And-Education/John-Dewey/9780684838281核对Free Press 1997-07-01平装、ISBN9780684838281、96页。实际只读书目、作者介绍和出版简介；页面Table of Contents下为评论导航，不是本书目录或正文。直接链接的电子版https://www.simonandschuster.com/books/Experience-And-Education/John-Dewey/9781416587279列2007-11-01、ISBN9781416587279，亦未提供本轮可读章节；不混用电子版日期，不操作购买或登录。未读正文、章号、印刷页、全书或原研究，未核对中国大陆译本。教育哲学不等于干预效果试验，与Democracy and Education不同作品；不由简介推导自由游戏、取消指导或任何家庭方式普遍有效。保持metadata-only、status=candidate、claimEligible=false；未取得本版正文及翻译再利用许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "isbn": "9780684838281",
-      "editionYear": "1997"
+      "editionYear": "1997",
+      "publisher": "Free Press"
     },
     {
       "id": "candidate-062",
@@ -1270,13 +1272,14 @@
       ],
       "metadataUrl": "https://www.cambridge.org/highereducation/books/situated-learning/6915ABD21C8E4619F750A4D4ACA616CD",
       "topic": "情境学习与参与",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Cambridge平装版元数据；数字版不另计作品。未读正文；学徒制场景不能无条件外推家庭活动。",
+      "notes": "候选作品；Jean Lave、Etienne Wenger，Situated Learning: Legitimate Peripheral Participation，Cambridge University Press 1991-09-27平装，ISBN9780521423748，官网列138页；硬壳及2012数字版不另计。书目https://www.cambridge.org/highereducation/books/situated-learning/6915ABD21C8E4619F750A4D4ACA616CD与官方样章https://assets.cambridge.org/97805214/23748/excerpt/9780521423748_excerpt.pdf页眉ISBN、题名、作者一致。PDF文字抽取只有页眉，后以内存渲染逐页实读全部10个PDF页：第1页章标题、第2页空白、其余为第1章Legitimate Peripheral Participation印刷29—36页。含概念缘起、学徒制与情境学习区分、参与和权力关系；36页末句未完，未读后续页、完整章/全书或所引田野原研究。属理论论证及经验研究转述，不是家庭干预试验；不将合法边缘参与简化成旁观、线性技能等级或机械做中学，不将特定学徒制等同中国亲子活动，不支持产品有效性。未核对大陆译本。保持status=candidate、claimEligible=false；PDF页脚标出版社版权，未见开放改编许可，未保存或复制正文/图像进产品，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "isbn": "9780521423748",
-      "editionYear": "1991"
+      "editionYear": "1991",
+      "publisher": "Cambridge University Press"
     },
     {
       "id": "candidate-076",
@@ -1381,13 +1384,14 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/60402/between-parent-and-child-revised-and-updated-by-dr-haim-g-ginott-edited-by-dr-alice-ginott-and-dr-h-wallace-goddard/",
       "topic": "家庭沟通与回应",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH修订版作品元数据；Alice Ginott与H. Wallace Goddard为编辑，不列为原作作者。对话理念和示例不能直接当成沟通训练效果试验；本次未读正文。",
+      "notes": "候选作品；Haim G. Ginott，Between Parent and Child: Revised and Updated，Harmony 2003-07-22平装、ISBN9780609809884、256页；Alice Ginott与H. Wallace Goddard为编辑修订者，不增列为原作作者。实读官方https://www.penguinrandomhouse.com/books/60402/between-parent-and-child-revised-and-updated-by-dr-haim-g-ginott-edited-by-dr-alice-ginott-and-dr-h-wallace-goddard/公开HTML同ISBN字段全部网页文字节选，从The Code of Communication: Parent-Child Conversations至批评/说教造成沟通距离的小节末段，随后2003版权行；无可核验章号/印刷页码，非完整章/全书。内容是作者沟通理念及案例说明，未核验原研究；不能预设每个孩子的话都有隐藏动机、读心推断依恋状态，或把示范后情绪改变视为训练有效证据。5—12岁等案例年龄非适龄常模，未验证中国家庭适用性。保持status=candidate、claimEligible=false；转载须书面许可，未复制或翻译案例台词，未取得产品使用权，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "editionYear": "2003",
-      "isbn": "9780609809884"
+      "isbn": "9780609809884",
+      "publisher": "Harmony"
     },
     {
       "id": "candidate-083",
@@ -1572,13 +1576,14 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/537466/the-awakened-family-by-shefali-tsabary-phd/",
       "topic": "养育者觉察与家庭关系",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH 2017平装版元数据与简介；对应用户此前提到的家庭觉醒方向，中文版本仍待版权页核对。心理学与哲学融合的作者理念不等于实证干预，拒绝消除所有焦虑或冲突等宣传式效果；未读正文。",
+      "notes": "候选作品；Shefali Tsabary，The Awakened Family，官方https://www.penguinrandomhouse.com/books/537466/the-awakened-family-by-shefali-tsabary-phd/核对Penguin Books 2017-05-30平装、ISBN9780399563973、368页。公开HTML200，excerpt_text_list为空；页面有Look Inside标记，但本轮未取得或实读图像预览，不能断言所有样章不存在。本轮实际核对元数据；简介全文补读时网页工具及普通公开请求均超时，停止追查。未读正文、章号、印刷页、全书或底层研究，保持metadata-only；不以宣传、作者心理学/哲学理念或畅销情况认定实证疗效，不承诺消除焦虑/冲突，不归责照护者或代替专业支持。中文版本仍未核对，不混用译本。有限核查后停止，不为凑节选数追逐其他入口。保持status=candidate、claimEligible=false；未取得正文或再利用许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
       "editionYear": "2017",
-      "isbn": "9780399563973"
+      "isbn": "9780399563973",
+      "publisher": "Penguin Books"
     },
     {
       "id": "candidate-095",
@@ -2555,6 +2560,42 @@
       "boundary": "只采用先有基本理解、再混合相关内容的建议。不采用疲劳、批判思维或参与度的广泛效果断言，也不采用30分钟/10分钟作为标准。",
       "checkedAt": "2026-10-17",
       "access": "实读网页行58–71；未看嵌入视频、未打开spaced retrieval外链。页面无逐条原研究引用，不推定独立验证。 研究线读58–71，主线实际读取How do I use/When do I use两节；未看视频或外链。",
+      "dependsOn": []
+    },
+    {
+      "id": "parent-apology-unicef",
+      "title": "12–17岁积极养育：父母也会犯错",
+      "publisher": "联合国儿童基金会驻华办事处",
+      "url": "https://www.unicef.cn/parenting-site/2023parenting",
+      "evidence": "机构养育实践指导，非本题干预研究",
+      "locator": "12–17岁积极养育指南／核心信息9（网页行329、354）。",
+      "boundary": "仅采用父母犯错后道歉、改正的建议。该分龄段为12–17岁，不把18岁自动纳入；未提供这两道家庭题的效果证据。",
+      "checkedAt": "2026-10-17",
+      "access": "已读指定中文正文；不代表核验整页全部主张或底层研究。 主线实际重读上述指定正文及署名/日期字段，未核查整页其他主张、底层研究、视频或链接；无新增受阻请求。",
+      "dependsOn": []
+    },
+    {
+      "id": "parent-apology-aap",
+      "title": "父母犯错后道歉，并兑现改法",
+      "publisher": "American Academy of Pediatrics / HealthyChildren.org",
+      "url": "https://www.healthychildren.org/English/family-life/family-dynamics/communication-discipline/Pages/Disciplining-Your-Child.aspx",
+      "evidence": "机构家长指导，非独立实验",
+      "locator": "Learn from mistakes—including your own，第二段（行76）；文章更新2018-11-05。",
+      "boundary": "采用冷静后道歉、说明以后怎样处理并履行承诺的建议；未核查其余惩戒建议或所链研究。不能据此保证原谅或改善关系，不要求拥抱。",
+      "checkedAt": "2026-10-17",
+      "access": "已读该节两段及文章署名、更新日期；只采用第二段相关动作。 主线实际重读上述指定正文及署名/日期字段，未核查整页其他主张、底层研究、视频或链接；无新增受阻请求。",
+      "dependsOn": []
+    },
+    {
+      "id": "parent-apology-words",
+      "title": "道歉时说明自己做错了什么",
+      "publisher": "American Academy of Pediatrics / HealthyChildren.org",
+      "url": "https://www.healthychildren.org/English/family-life/family-dynamics/communication-discipline/Pages/Components-of-Good-Communication.aspx",
+      "evidence": "机构沟通指导，与另一AAP页面同一出版体系",
+      "locator": "Using words to express emotions，行54–55；Tips to model healthy communication for your child，行64–70。",
+      "boundary": "具体例子处于幼儿语言说明中，只借用成人说清自身行为的表达原则；12–17岁适用范围另由UNICEF分龄指导限定。同机构页面不算独立效果复现。",
+      "checkedAt": "2026-10-17",
+      "access": "已读上述正文及更新/版权字段（更新2023-03-16，改编自2022年杂志）。 主线实际重读上述指定正文及署名/日期字段，未核查整页其他主张、底层研究、视频或链接；无新增受阻请求。",
       "dependsOn": []
     }
   ],
@@ -5165,6 +5206,44 @@
         }
       ],
       "note": "新增判断是练习题型顺序及纳入范围；不是把k18间隔复习或k28反馈补学改写成大学年龄。第二题为未学内容，不是已学概念反复出错。主线分配正式ID。 研究线实读所列全文范围，主线抽核实验2方法/结果及Caveats和Practical implications、ASU两节实践范围，未专门复读p.485或视觉图表；无原始数据/底层引文核验。家庭场景原创，非真实记录；仍draft，无真人签收。",
+      "checkedBy": "Codex（AI原文范围复核，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k89",
+      "version": 1,
+      "title": "道歉说清错处，改法落实到行动",
+      "age": "teen",
+      "topic": "家庭沟通",
+      "claim": "确认自己误怪孩子后，可以承认具体错误并道歉；已说出的改法，需要在后续行动中落实。",
+      "action": "先说明自己错怪了哪件事并道歉，再说清可执行的改法；同类情况再次出现时，照说好的做，而不只重复道歉。",
+      "boundary": "本题供养育者阅读，按被照护孩子12–17岁归档；仅普通日常误会，双方安全且能交流。未核实的事情不先认定是谁做错；孩子可暂不谈，不必立即原谅、安慰成人或拥抱。道歉不替代停止持续伤害或必要保护，不保证一次奏效或改善关系。",
+      "evidence": "联合国儿童基金会分龄建议与AAP家长指导；两道中文误会情境为原创编辑转化，非效果试验。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "parent-apology-unicef",
+          "relationship": "supports",
+          "locator": "12–17岁积极养育指南／核心信息9（网页行329、354）。",
+          "summary": "12–17岁指南明确提醒父母承认自己也会犯错，并道歉、改正。",
+          "boundary": "一般实践建议；并未专门比较误怪、核实或兑现承诺的两条件题。不保证信任、成绩或心理健康改善。"
+        },
+        {
+          "sourceId": "parent-apology-aap",
+          "relationship": "supports",
+          "locator": "Learn from mistakes—including your own，第二段（行76）；文章更新2018-11-05。",
+          "summary": "成人处理失当后，冷静下来道歉，说明未来怎样处理，并遵守说出的承诺。",
+          "boundary": "机构指导，不是本题实验。查找图书、核对成人自己的收纳位置，是将改法落实到行为的编辑例子，不是规定的道歉步骤或时限。"
+        },
+        {
+          "sourceId": "parent-apology-words",
+          "relationship": "supports",
+          "locator": "Using words to express emotions，行54–55；Tips to model healthy communication for your child，行64–70。",
+          "summary": "建议示范说清缘由的道歉，指出具体行为，避免把自己的情绪归咎于孩子。",
+          "boundary": "原段具体语言例子偏幼儿；这里只用作成人表达原则，不能作为青少年专属效果证据。两篇AAP文章不是两项独立研究。"
+        }
+      ],
+      "note": "新增的是成人自己误怪孩子后的责任承担与承诺落实，不是孩子犯错后的教养、一般倾听或暂停。全部情境原创模拟，非真实家庭日程；不复制来源案例、图片或台词。edited只指题文已整理，无真人签收。 研究线与主线分别实际读取所列三处指导正文；主线仅将这一新增条目标AI来源核对，不是效果验证或人签。",
       "checkedBy": "Codex（AI原文范围复核，非真人签收）",
       "checkedAt": "2026-10-17"
     }
@@ -8082,6 +8161,46 @@
       ],
       "readiness": "edited",
       "note": "child在schema中表示成年子女角色，不表示未成年人；原创19岁大学生模拟；第二分支调整纳入范围，不以撤掉所有挑战或泛泛补学替代具体分流。"
+    },
+    {
+      "id": "scene-parent-apology-own",
+      "version": 1,
+      "title": "已经确认是自己错怪了",
+      "age": "teen",
+      "topic": "家庭沟通",
+      "trigger": "爸爸刚责怪14岁孩子弄丢书，随后发现是自己收进柜子。双方能平静说话，此刻怎样回应？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "区分承认错误与后续履行改法",
+      "goal": "先说明自己错怪了哪件事并道歉，再说清可执行的改法；同类情况再次出现时，照说好的做，而不只重复道歉。",
+      "constraints": "本题供养育者阅读，按被照护孩子12–17岁归档；仅普通日常误会，双方安全且能交流。未核实的事情不先认定是谁做错；孩子可暂不谈，不必立即原谅、安慰成人或拥抱。道歉不替代停止持续伤害或必要保护，不保证一次奏效或改善关系。 本题已经确认书是成人收起的，不靠猜测分配责任；选择的是此刻承认错误的回应，后续仍可说明并实行改法。",
+      "knowledgeIds": [
+        "k89"
+      ],
+      "readiness": "edited",
+      "note": "条件A：成人错误已确认、尚未道歉；下一步是具体承认并道歉。14岁为原创设定，非研究样本。 原创家庭模拟，非真实日程。"
+    },
+    {
+      "id": "scene-parent-apology-act",
+      "version": 1,
+      "title": "说好的改法，下一次怎样做",
+      "age": "teen",
+      "topic": "家庭沟通",
+      "trigger": "爸爸曾因找不到书误怪14岁孩子，已道歉并说下次先核实。这次又找不到书，原因未明，先做什么？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "区分承认错误与后续履行改法",
+      "goal": "先说明自己错怪了哪件事并道歉，再说清可执行的改法；同类情况再次出现时，照说好的做，而不只重复道歉。",
+      "constraints": "本题供养育者阅读，按被照护孩子12–17岁归档；仅普通日常误会，双方安全且能交流。未核实的事情不先认定是谁做错；孩子可暂不谈，不必立即原谅、安慰成人或拥抱。道歉不替代停止持续伤害或必要保护，不保证一次奏效或改善关系。 本题尚不知谁挪动了书，不预设成人或孩子再次犯错；先核实是成人上次自愿作出的具体承诺，查柜子不是通用规定。",
+      "knowledgeIds": [
+        "k89"
+      ],
+      "readiness": "edited",
+      "note": "条件B：道歉已完成、改法已明确，同类线索再次出现但原因未知；下一步是兑现承诺而非重复一句道歉。与A是阶段及事实确定性不同，不是年龄替换。 原创家庭模拟，非真实日程。"
     }
   ],
   "questions": [
@@ -12672,6 +12791,68 @@
       "boundary": "限18岁以上大学生自愿安排日常数学复习，家人仅在本人邀请下协助。只混排已学且有基本理解的相关题型；未学内容先留待学习，不用混排替代讲解。不是频繁切换无关任务或规定题量、计时；可求助或暂停。不据练习流畅、单次对错判断能力，不保证提分、长期迁移或适用于所有学科。 未学是尚未学习该内容，不是一次答错或忘记；仅整理自选复习题，不擅自删改教师布置的任务。",
       "readiness": "edited",
       "note": "原创19岁大学生模拟；第二分支调整纳入范围，不以撤掉所有挑战或泛泛补学替代具体分流。"
+    },
+    {
+      "id": "q-parent-apology-own",
+      "runtimeId": "parent-apology-own",
+      "version": 1,
+      "title": "已经确认是自己错怪了",
+      "age": "teen",
+      "knowledgeId": "k89",
+      "scenarioId": "scene-parent-apology-own",
+      "prompt": "爸爸刚责怪14岁孩子弄丢书，随后发现是自己收进柜子。双方能平静说话，此刻怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "说清是自己收的、刚才错怪了孩子，并道歉",
+          "feedback": "事实已清楚，成人可以把自己的错误说具体；无需先让孩子解释或证明体谅。"
+        },
+        {
+          "id": "b",
+          "text": "把书放回去，只说“找到就好”，不提刚才的责怪",
+          "feedback": "找回书处理了物品的位置，但没有承认对孩子作出的错误指责。"
+        },
+        {
+          "id": "c",
+          "text": "说“对不起，但你应该提醒我放过哪里”",
+          "feedback": "题设没有孩子负责提醒的约定；这句话又把成人此次误怪转成孩子没有提醒的问题。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "本题供养育者阅读，按被照护孩子12–17岁归档；仅普通日常误会，双方安全且能交流。未核实的事情不先认定是谁做错；孩子可暂不谈，不必立即原谅、安慰成人或拥抱。道歉不替代停止持续伤害或必要保护，不保证一次奏效或改善关系。 本题已经确认书是成人收起的，不靠猜测分配责任；选择的是此刻承认错误的回应，后续仍可说明并实行改法。",
+      "readiness": "edited",
+      "note": "条件A：成人错误已确认、尚未道歉；下一步是具体承认并道歉。14岁为原创设定，非研究样本。"
+    },
+    {
+      "id": "q-parent-apology-act",
+      "runtimeId": "parent-apology-act",
+      "version": 1,
+      "title": "说好的改法，下一次怎样做",
+      "age": "teen",
+      "knowledgeId": "k89",
+      "scenarioId": "scene-parent-apology-act",
+      "prompt": "爸爸曾因找不到书误怪14岁孩子，已道歉并说下次先核实。这次又找不到书，原因未明，先做什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先说“对不起”，再断定又是孩子拿走的",
+          "feedback": "加上一句道歉没有落实先核实的承诺，事情仍未弄清就再次作出了指责。"
+        },
+        {
+          "id": "b",
+          "text": "先查自己放书的位置，再询问孩子是否见过",
+          "feedback": "把先核实的承诺变成眼前行动；询问用于了解情况，不预先要求孩子认错。"
+        },
+        {
+          "id": "c",
+          "text": "提醒孩子以后保管好书，这次不再追究",
+          "feedback": "看似结束争执，仍在未核实时把保管失误归给孩子；也没有落实成人说过的改法。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "本题供养育者阅读，按被照护孩子12–17岁归档；仅普通日常误会，双方安全且能交流。未核实的事情不先认定是谁做错；孩子可暂不谈，不必立即原谅、安慰成人或拥抱。道歉不替代停止持续伤害或必要保护，不保证一次奏效或改善关系。 本题尚不知谁挪动了书，不预设成人或孩子再次犯错；先核实是成人上次自愿作出的具体承诺，查柜子不是通用规定。",
+      "readiness": "edited",
+      "note": "条件B：道歉已完成、改法已明确，同类线索再次出现但原因未知；下一步是兑现承诺而非重复一句道歉。与A是阶段及事实确定性不同，不是年龄替换。"
     }
   ],
   "stories": [
