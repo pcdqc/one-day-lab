@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 23,
-  "contentVersion": 17,
+  "revision": 24,
+  "contentVersion": 18,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -99,11 +99,11 @@
       ],
       "metadataUrl": "https://www.simonandschuster.com/books/How-To-Talk-So-Kids-Can-Learn/Adele-Faber/The-How-To-Talk-Series/9780684824727",
       "topic": "学习沟通",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "已读出版社公开节选 Chapter 1 的主体叙事，从 How to Deal with Feelings That Interfere with Learning 标题到 A Quick Reminder 之前；未读后续问答、未核验漫画、未读全书。来源为 metadataUrl 的 Excerpt 区域。叙事案例与沟通建议，不是干预试验；含六年级课堂与9岁孩子回顾案例，不能承诺学习效果。与 k08/k13/k21/k24 高度重叠。公开节选并非开放许可，不复制对话、漫画或练习。详见 docs/parent-child/research.md。"
     },
     {
       "id": "candidate-005",
@@ -872,11 +872,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/Smart-but-Scattered/Dawson-Guare-Guare/9781462554591",
       "topic": "儿童执行功能与日常支持",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。第2版；作者名单按该版记录，不与旧版混用；不将执行功能练习直接等同诊断或治疗。",
+      "notes": "已读出版社第2版 Chapter 11 Enhancing Working Memory 节选印刷页177–181（PDF第1–5页）；179页为量表，仅查看，不采用评分或诊断。正文 https://www.guilford.com/excerpts/dawson4_ch11.pdf?t=1 。实务建议与案例，未追溯底层研究，不能据此声称提升工作记忆或治疗效果。官方适读范围4–13岁不是研究样本；6–12岁任务提醒方向待查证，与k07相邻。平装出版日2024-11-11、节选版权2025，保留editionYear=2024。仅购书者个人复制许可不等于产品使用许可。详见 docs/parent-child/research.md；未读全书。",
       "publisher": "The Guilford Press",
       "editionYear": 2024,
       "isbn": "9781462554591"
@@ -1324,11 +1324,11 @@
       ],
       "metadataUrl": "https://www.nationalacademies.org/read/9822",
       "topic": "数学理解与熟练性",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies前置书目信息，机构作者；Jeremy Kilpatrick、Jane Swafford、Bradford Findell为编辑。未读论证章节；不能将学校数学综述直接当成学龄前小游戏效果。",
+      "notes": "已读官方在线第4章 The Strands of Mathematical Proficiency 印刷页115–126文字；该章115–156未全读，未读全书；图片中的公式/图示未完整核验，不据此复用题目。正文 https://www.nationalacademies.org/read/9822/chapter/6 。另核对前置页i–ii机构作者、编辑和版权。2001年委员会研究综合及专业判断，不是单项试验；pre-K–8背景不能直接证明家庭游戏效果。数量关系方向与k16/k31相邻，概念与程序互补与k30/k32相邻；需查证更新及底层研究。版权所有，免费在线阅读非开放许可。详见 docs/parent-child/research.md。",
       "isbn": "0-309-06995-5",
       "editionYear": "2001"
     },
@@ -2107,6 +2107,45 @@
       "access": "实际读署名、3段正文及后续活动通知；只采用宿舍之外寻找合适交往机会的建议，不推荐2012年活动，不复制通知。",
       "boundary": "美国大学语境，题设限定18+；不保证参加活动能交到朋友，国内活动与无障碍条件需本地核实。与同作者其他文章不算独立实验。",
       "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "primary-writing-ies",
+      "title": "Teaching Elementary School Students to Be Effective Writers",
+      "publisher": "IES / What Works Clearinghouse；Graham等，2012，2018年10月修订",
+      "url": "https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/WWC_Elem_Writing_PG_Dec182018.pdf",
+      "evidence": "循证实践指南兼专家实施判断；建议2整体Strong，建议3整体Moderate，非单个家庭做法的效果等级。",
+      "locator": "印刷pp.12–15、p.16表3规划条目、pp.20–21、30–31；p.53证据说明；官方PracticeGuide/17等级与年级元数据",
+      "access": "实际读版权/目录及上述页段；另读pp.34–36、p.37部分反馈内容、p.22用于筛选，未声称读完118页或原始实验。连续提取时工具截断，p.16只计已读规划等展示条目；网页抓取超时后从官方URL读入内存定页，印刷p.1对应PDF物理p.7。",
+      "boundary": "主要面向美国1–6年级英语课堂，家庭中文应用为编辑外推；未复制助记法、英文案例、教材、量表或插图。指南公共领域声明已读，不代表引文作品全部无版权。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "primary-writing-eef",
+      "title": "Improving Literacy in Key Stage 2（第二版）",
+      "publisher": "Education Endowment Foundation，2021-11-26",
+      "url": "https://d2tic4wvo1iusb.cloudfront.net/production/eef-guidance-reports/literacy-ks2/EEF-Improving-literacy-in-key-stage-2-report-Second-edition.pdf",
+      "evidence": "研究综合形成的教学指南，兼有示例和专家实施建议；不将建议解释为单题实验。",
+      "locator": "印刷/物理pp.28–31；p.37 Sentence construction；pp.52–53参考文献57/59/60/79/80",
+      "access": "实际读官方介绍页年龄/版本、PDF目录、pp.28–31、36–37、52–53；仅采用规划、目的读者、修改与校对、句子构造。网页工具因PDF体积拒绝，正常下载到内存读取，未读全部报告或引文论文。",
+      "boundary": "主要面向英国7–11岁英语课堂。第57/59/60/79/80条均含IES指南或其相关证据，非独立复现；不照搬英语字音、大小写、时态、拼写或年级达标要求。",
+      "checkedAt": "2026-10-17",
+      "dependsOn": [
+        "primary-writing-ies"
+      ]
+    },
+    {
+      "id": "primary-writing-dfe",
+      "title": "The writing framework",
+      "publisher": "英国Department for Education；封面July 2025，所读文件为092025路径",
+      "url": "https://assets.publishing.service.gov.uk/media/68bec95444fd43581bda1c86/The_writing_framework_092025.pdf",
+      "evidence": "非强制性教学指导，结合研究、课堂观察、教师经验及专家贡献；不是原始实验。",
+      "locator": "pp.4–5范围；pp.48–50句子与口头构句；pp.56–60写作过程；p.65目的与读者",
+      "access": "实际读目录、导言pp.4–5及上述正文页；PDF物理页与印刷页一致。未读150页全文、附录练习或其所引原论文。",
+      "boundary": "英国小学英语教学。p.56图示明确改自EEF，p.50引Saddler/Graham2005亦与EEF重叠，不能算额外独立验证。只用表达过程原则，不将英国课程、英语语法或年龄进度移作中国标准。",
+      "checkedAt": "2026-10-17",
+      "dependsOn": [
+        "primary-writing-eef"
+      ]
     }
   ],
   "knowledge": [
@@ -3937,6 +3976,158 @@
         }
       ],
       "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k65",
+      "version": 1,
+      "title": "先想写给谁、想做什么",
+      "age": "junior",
+      "topic": "写作用途与读者",
+      "claim": "写作前可以先明确想让读者知道什么或做什么，再选择需要的信息和说明方式。",
+      "action": "先说这篇是邀请、介绍还是讲故事，再想读者已经知道什么、还缺哪些信息。",
+      "boundary": "题设10岁、愿意交流且已有基本写句能力；用途可以混合，读者也可以是自己，不强迫公开作品。美国和英国英语课堂原则转为中文家庭练习，未验证本题效果。",
+      "evidence": "IES建议2整体Strong；EEF与DfE为有关联的指南佐证，不能把整体等级转给本题。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "primary-writing-ies",
+          "locator": "印刷pp.20–21，建议2b第1、2项",
+          "summary": "写作用途与形式相联系；按读者调整表达。",
+          "boundary": "建议2a/2b合并评级，未证明单一提示独立有效。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-eef",
+          "locator": "p.31 Purpose and audience",
+          "summary": "根据目的、读者调整写作形式。",
+          "boundary": "此段脚注59/60直接依赖IES，不是另一实验。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-dfe",
+          "locator": "p.65 Establishing the audience for and purpose of writing",
+          "summary": "写作之初明确目的与读者，以此选择表达形式。",
+          "boundary": "教学指导；不采用英国课程达标要求。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k66",
+      "version": 1,
+      "title": "有材料先整理，缺材料先补充",
+      "age": "primary",
+      "topic": "写前准备",
+      "claim": "写前准备可以包括收集有关内容和安排表达顺序；已有材料与缺少材料，需要不同的帮助。",
+      "action": "已有经历或笔记时先口述、排列要点；对主题不了解时先阅读或讨论，再用自己的话留下要点。",
+      "boundary": "题设8岁、能理解所选短文并愿意尝试；可口述或画图，不要求长提纲，不以字数衡量准备质量。可随写作返回补充，不把流程当固定步骤。",
+      "evidence": "IES写作过程指南与EEF/DfE教学实施建议；中文家庭支架是编辑转化。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "primary-writing-ies",
+          "locator": "印刷p.14 Planning；pp.15–16规划策略",
+          "summary": "规划包括生成、收集和组织想法；材料可随写作调整。",
+          "boundary": "不复制策略缩写或整套教学，不能宣称短提纲必然提高表现。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-eef",
+          "locator": "p.30 Planning/Drafting",
+          "summary": "先激活知识、收集信息，再组织要点。",
+          "boundary": "脚注57包含IES，相关综合不是独立验证。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-dfe",
+          "locator": "pp.57–58题材准备与Planning",
+          "summary": "可先建立内容知识，按任务和能力用简要或图示计划。",
+          "boundary": "此处为教学实施；家庭帮助可缩小，不能代写。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k67",
+      "version": 1,
+      "title": "改内容和查文字，分清当前问题",
+      "age": "junior",
+      "topic": "写作修改与校对",
+      "claim": "内容修改关注意思是否完整清楚，文字校对关注错字、标点等问题；可以按当前草稿的问题选择下一步。",
+      "action": "先看草稿是否表达了想说的内容；缺少关键意思时补改内容，内容已清楚时再针对文字错误检查。",
+      "boundary": "题设10岁且愿意回看草稿；不是要求每篇必须完整走一遍流程，阶段可往返。表层错误若妨碍理解也可及时处理，不把所有意见一次塞给孩子。",
+      "evidence": "IES建议2中的过程区分；EEF/DfE相关指南支持，无本题独立实验。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "primary-writing-ies",
+          "locator": "印刷p.14 Revising/Editing",
+          "summary": "内容变化用于澄清意思；校对处理书写语言规范。",
+          "boundary": "英文规范细节不迁移，中文错字/标点为编辑例子。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-eef",
+          "locator": "p.30 Revising/Editing",
+          "summary": "内容回看与准确性检查有不同关注点。",
+          "boundary": "与IES有来源依赖，不能分别计效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-dfe",
+          "locator": "pp.58–59 Revising/Editing",
+          "summary": "区分改进内容与纠正文字，并按能力提供帮助。",
+          "boundary": "不移植英国年级要求或要求每次都完成全部阶段。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k68",
+      "version": 1,
+      "title": "句子可合可分，先看意思",
+      "age": "junior",
+      "topic": "句子表达",
+      "claim": "调整句子时，可以合并重复的信息，也可以把挤在一起的意思分开；选择以读者能否清楚理解为准。",
+      "action": "先口头读一读、试不同说法，再检查重要信息、人物和先后是否保留，不把更长当作更好。",
+      "boundary": "题设10岁、已能表达完整意思；中文句子均为原创，未照搬英文主谓或大小写规则。合句、分句都不是唯一答案，家人可以示范但不替孩子决定所有措辞。",
+      "evidence": "IES建议3整体Moderate；EEF与DfE句子教学建议，中文应用未直接验证。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "primary-writing-ies",
+          "locator": "印刷pp.30–31；句子构造及表7合句",
+          "summary": "注意意思与句子构造；可把连缀想法分开，也可合句并比较不同表达。",
+          "boundary": "建议3包含多种教学，不把全部证据归给合句；原文为英语。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-eef",
+          "locator": "p.37 Sentence construction；p.53文献79/80",
+          "summary": "句子合并或扩展须服务表达与效果。",
+          "boundary": "引用IES与Saddler/Graham2005，非独立实验复现。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "primary-writing-dfe",
+          "locator": "pp.49–50 Oral composition及句子活动",
+          "summary": "可口头试句；短句、扩展和合句各有用途。",
+          "boundary": "英语教学指导；未读被引原论文，不转用具体语法结构。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     }
@@ -5910,6 +6101,158 @@
       ],
       "readiness": "edited",
       "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-purpose",
+      "version": 1,
+      "title": "先确定这张小卡的用途",
+      "age": "junior",
+      "topic": "写作用途与读者",
+      "trigger": "10岁孩子想写一张小卡，邀请家人周六来看自己摆的积木展。他已确定想请大家来，但还没写正文。家人怎样帮他先选要写的内容？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "目的已明确为邀请，选择能支持读者行动的信息，而非先写完整经历。",
+      "goal": "先说这篇是邀请、介绍还是讲故事，再想读者已经知道什么、还缺哪些信息。",
+      "constraints": "题设10岁、愿意交流且已有基本写句能力；用途可以混合，读者也可以是自己，不强迫公开作品。美国和英国英语课堂原则转为中文家庭练习，未验证本题效果。",
+      "knowledgeIds": [
+        "k65"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-audience",
+      "version": 1,
+      "title": "换了读者，还缺哪些解释",
+      "age": "junior",
+      "topic": "写作用途与读者",
+      "trigger": "10岁孩子写了自创桌游说明，熟悉游戏的同学能看懂“进补给格拿补给牌”。现在想给没玩过的家人看；家人不认识这两种名称。怎样修改更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "用途仍是说明玩法，但读者缺背景；要补必要含义而不是只改变语气。",
+      "goal": "先说这篇是邀请、介绍还是讲故事，再想读者已经知道什么、还缺哪些信息。",
+      "constraints": "题设10岁、愿意交流且已有基本写句能力；用途可以混合，读者也可以是自己，不强迫公开作品。美国和英国英语课堂原则转为中文家庭练习，未验证本题效果。",
+      "knowledgeIds": [
+        "k65"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-order",
+      "version": 1,
+      "title": "经历都有，顺序还乱",
+      "age": "primary",
+      "topic": "写前准备",
+      "trigger": "8岁孩子想写一次拼图经历，已经说清“发现少一块、一起寻找、在盒盖下找到”三件事，也写成了几张小纸条，但摆放顺序乱了。家人先怎样帮？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "已有内容，困难是组织顺序；不需要先搜新题材或代写开头。",
+      "goal": "已有经历或笔记时先口述、排列要点；对主题不了解时先阅读或讨论，再用自己的话留下要点。",
+      "constraints": "题设8岁、能理解所选短文并愿意尝试；可口述或画图，不要求长提纲，不以字数衡量准备质量。可随写作返回补充，不把流程当固定步骤。",
+      "knowledgeIds": [
+        "k66"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-material",
+      "version": 1,
+      "title": "只有题目，还缺内容",
+      "age": "primary",
+      "topic": "写前准备",
+      "trigger": "8岁孩子主动想写一段企鹅怎样照顾幼鸟的介绍，但除了题目还说不出相关内容。手边有他能读懂的科普短文，家人也能陪读。先怎样准备？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "缺的是主题内容而非排序；先取得可理解材料，再整理要点。",
+      "goal": "已有经历或笔记时先口述、排列要点；对主题不了解时先阅读或讨论，再用自己的话留下要点。",
+      "constraints": "题设8岁、能理解所选短文并愿意尝试；可口述或画图，不要求长提纲，不以字数衡量准备质量。可随写作返回补充，不把流程当固定步骤。",
+      "knowledgeIds": [
+        "k66"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-revise",
+      "version": 1,
+      "title": "故事中间少了一件事",
+      "age": "junior",
+      "topic": "写作修改与校对",
+      "trigger": "10岁孩子的虚构故事写着“我捡到一枚纽扣”，下一句就是“后来我和小禾成了朋友”。他愿意修改，家人读后不清楚这两件事怎样相连，字词和标点暂未发现问题。先改哪里？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "读者缺关键事件联系，属于内容修改；校对和誊抄不能补出意思。",
+      "goal": "先看草稿是否表达了想说的内容；缺少关键意思时补改内容，内容已清楚时再针对文字错误检查。",
+      "constraints": "题设10岁且愿意回看草稿；不是要求每篇必须完整走一遍流程，阶段可往返。表层错误若妨碍理解也可及时处理，不把所有意见一次塞给孩子。",
+      "knowledgeIds": [
+        "k67"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-proofread",
+      "version": 1,
+      "title": "意思清楚了，再查哪些字句",
+      "age": "junior",
+      "topic": "写作修改与校对",
+      "trigger": "10岁孩子和家人已一起读过一段虚构小故事，确认经过完整、顺序清楚。孩子想做最后一次文字检查；目前发现两个错字和几处漏句号。怎样做更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "内容已满足当前目标，下一步是针对已发现的表层问题校对，而非扩大内容。",
+      "goal": "先看草稿是否表达了想说的内容；缺少关键意思时补改内容，内容已清楚时再针对文字错误检查。",
+      "constraints": "题设10岁且愿意回看草稿；不是要求每篇必须完整走一遍流程，阶段可往返。表层错误若妨碍理解也可及时处理，不把所有意见一次塞给孩子。",
+      "knowledgeIds": [
+        "k67"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-combine",
+      "version": 1,
+      "title": "几个短句里，谁被反复写了",
+      "age": "junior",
+      "topic": "句子表达",
+      "trigger": "10岁孩子写下“纸船是蓝色的。纸船很小。纸船漂走了。”他觉得重复，想试着换一种说法，又想保留这些信息。家人怎样陪他改？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "同一对象的信息分散重复，适合尝试合句并核对信息保留。",
+      "goal": "先口头读一读、试不同说法，再检查重要信息、人物和先后是否保留，不把更长当作更好。",
+      "constraints": "题设10岁、已能表达完整意思；中文句子均为原创，未照搬英文主谓或大小写规则。合句、分句都不是唯一答案，家人可以示范但不替孩子决定所有措辞。",
+      "knowledgeIds": [
+        "k68"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-primary-write-split",
+      "version": 1,
+      "title": "一长串里挤了几个人的动作",
+      "age": "junior",
+      "topic": "句子表达",
+      "trigger": "10岁孩子写了“门开了我拿起书包弟弟还在找钥匙妈妈在门外等”，希望读者看清每个人在做什么。家人读到后面分不清停顿，孩子愿意再试。怎样调整更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "多个对象和动作连缀，需分清意义单位；不把越长越好当目标。",
+      "goal": "先口头读一读、试不同说法，再检查重要信息、人物和先后是否保留，不把更长当作更好。",
+      "constraints": "题设10岁、已能表达完整意思；中文句子均为原创，未照搬英文主谓或大小写规则。合句、分句都不是唯一答案，家人可以示范但不替孩子决定所有措辞。",
+      "knowledgeIds": [
+        "k68"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
     }
   ],
   "questions": [
@@ -9012,6 +9355,254 @@
       "boundary": "限18+大学生的普通社交差异；不能把所有孤独说成没事，也不把安静当缺陷。有排斥、威胁或持续困扰时，本题不能代替进一步支持。",
       "readiness": "edited",
       "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-purpose",
+      "runtimeId": "primary-write-purpose",
+      "version": 1,
+      "title": "先确定这张小卡的用途",
+      "age": "junior",
+      "knowledgeId": "k65",
+      "scenarioId": "scene-primary-write-purpose",
+      "prompt": "10岁孩子想写一张小卡，邀请家人周六来看自己摆的积木展。他已确定想请大家来，但还没写正文。家人怎样帮他先选要写的内容？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先挑几个形容积木漂亮的词，写出吸引人的开头",
+          "feedback": "生动描写可以吸引读者，但邀请还需要让人知道何时、在哪里看，不能只顾开头好看。"
+        },
+        {
+          "id": "b",
+          "text": "先问读者要来参观需知道什么，再列时间、地点和看点",
+          "feedback": "根据邀请目的选择信息，再由孩子组织语言；不是每种文章都必须写相同的要素。"
+        },
+        {
+          "id": "c",
+          "text": "先按搭建顺序写下全部经过，再从中挑一段作邀请",
+          "feedback": "搭建经过适合记录故事；当前目的是邀请，可以先围绕来访所需信息准备。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "题设10岁、愿意交流且已有基本写句能力；用途可以混合，读者也可以是自己，不强迫公开作品。美国和英国英语课堂原则转为中文家庭练习，未验证本题效果。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-audience",
+      "runtimeId": "primary-write-audience",
+      "version": 1,
+      "title": "换了读者，还缺哪些解释",
+      "age": "junior",
+      "knowledgeId": "k65",
+      "scenarioId": "scene-primary-write-audience",
+      "prompt": "10岁孩子写了自创桌游说明，熟悉游戏的同学能看懂“进补给格拿补给牌”。现在想给没玩过的家人看；家人不认识这两种名称。怎样修改更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先写清补给格和补给牌分别是什么，再请家人看看是否明白",
+          "feedback": "面对不熟悉玩法的读者，要补上原先省略的背景；反馈可帮助发现仍不清楚的地方。"
+        },
+        {
+          "id": "b",
+          "text": "保留原说明，把语气改得更正式一些",
+          "feedback": "语气可以适应读者，但正式措辞本身不能解释这些自创名称。"
+        },
+        {
+          "id": "c",
+          "text": "先增加获胜时的精彩描写，让家人更想玩",
+          "feedback": "有趣的描写可以增加吸引力；这里读者卡在名称含义，仍需先补清。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "题设10岁、愿意交流且已有基本写句能力；用途可以混合，读者也可以是自己，不强迫公开作品。美国和英国英语课堂原则转为中文家庭练习，未验证本题效果。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-order",
+      "runtimeId": "primary-write-order",
+      "version": 1,
+      "title": "经历都有，顺序还乱",
+      "age": "primary",
+      "knowledgeId": "k66",
+      "scenarioId": "scene-primary-write-order",
+      "prompt": "8岁孩子想写一次拼图经历，已经说清“发现少一块、一起寻找、在盒盖下找到”三件事，也写成了几张小纸条，但摆放顺序乱了。家人先怎样帮？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先找一篇拼图范文，让他照着开头往下写",
+          "feedback": "范文可展示写法，但他已有自己的经历；先照开头写，未解决现有材料如何组织。"
+        },
+        {
+          "id": "b",
+          "text": "先把每张纸条扩写成一段，再最后调整顺序",
+          "feedback": "这种做法有时可行，但会先增加写字量；当前可先利用已有小纸条理清顺序。"
+        },
+        {
+          "id": "c",
+          "text": "请他边讲边摆纸条，按事情经过排好，再开始写",
+          "feedback": "把已有材料组织起来，先处理顺序问题；纸条只是本题可用支架，不必每次都制作。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "题设8岁、能理解所选短文并愿意尝试；可口述或画图，不要求长提纲，不以字数衡量准备质量。可随写作返回补充，不把流程当固定步骤。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-material",
+      "runtimeId": "primary-write-material",
+      "version": 1,
+      "title": "只有题目，还缺内容",
+      "age": "primary",
+      "knowledgeId": "k66",
+      "scenarioId": "scene-primary-write-material",
+      "prompt": "8岁孩子主动想写一段企鹅怎样照顾幼鸟的介绍，但除了题目还说不出相关内容。手边有他能读懂的科普短文，家人也能陪读。先怎样准备？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先给一张完整的段落提纲，让他马上填满每个空",
+          "feedback": "提纲可帮助组织已有内容；此刻还缺相关知识，先要求填满容易变成猜写。"
+        },
+        {
+          "id": "b",
+          "text": "先读短文或一起讨论，确认意思后用自己的话记几个要点",
+          "feedback": "有了可理解的材料再组织介绍，不需要先写很长；不确定之处可以回查材料。"
+        },
+        {
+          "id": "c",
+          "text": "先让他把题目扩成一个漂亮的开头，再继续想下文",
+          "feedback": "开头可稍后调整，但不能替代当前欠缺的主题内容。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "题设8岁、能理解所选短文并愿意尝试；可口述或画图，不要求长提纲，不以字数衡量准备质量。可随写作返回补充，不把流程当固定步骤。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-revise",
+      "runtimeId": "primary-write-revise",
+      "version": 1,
+      "title": "故事中间少了一件事",
+      "age": "junior",
+      "knowledgeId": "k67",
+      "scenarioId": "scene-primary-write-revise",
+      "prompt": "10岁孩子的虚构故事写着“我捡到一枚纽扣”，下一句就是“后来我和小禾成了朋友”。他愿意修改，家人读后不清楚这两件事怎样相连，字词和标点暂未发现问题。先改哪里？",
+      "options": [
+        {
+          "id": "a",
+          "text": "请孩子想一想中间发生了什么，把关键经过补清",
+          "feedback": "补上能连接两件事的内容，回应读者的理解困难；具体情节仍由孩子创作。"
+        },
+        {
+          "id": "b",
+          "text": "先逐字检查并誊写整齐，看看读起来会不会更顺",
+          "feedback": "整洁与校对有用，但本题没有发现这类问题，仍不能说明怎样成为朋友。"
+        },
+        {
+          "id": "c",
+          "text": "先把“纽扣”描写得更漂亮，让开头更生动",
+          "feedback": "细节可丰富故事，但若只美化纽扣，读者仍不知道两人为何成为朋友。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "题设10岁且愿意回看草稿；不是要求每篇必须完整走一遍流程，阶段可往返。表层错误若妨碍理解也可及时处理，不把所有意见一次塞给孩子。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-proofread",
+      "runtimeId": "primary-write-proofread",
+      "version": 1,
+      "title": "意思清楚了，再查哪些字句",
+      "age": "junior",
+      "knowledgeId": "k67",
+      "scenarioId": "scene-primary-write-proofread",
+      "prompt": "10岁孩子和家人已一起读过一段虚构小故事，确认经过完整、顺序清楚。孩子想做最后一次文字检查；目前发现两个错字和几处漏句号。怎样做更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先再增加一段新情节，最后一并检查",
+          "feedback": "若有内容需要可以增写；当前经过已完整，新增情节不是解决错字和句号的必要步骤。"
+        },
+        {
+          "id": "b",
+          "text": "先重新写一版完全不同的开头，再看看哪版更好",
+          "feedback": "比较不同开头可以是写作练习，但本次目标是检查已有文字，不必为此重写开头。"
+        },
+        {
+          "id": "c",
+          "text": "先逐句读，找出漏句号的位置，再核对那两个字",
+          "feedback": "针对当前问题检查即可；不确定的字可查字典或请教，无需把整篇全部重写。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "题设10岁且愿意回看草稿；不是要求每篇必须完整走一遍流程，阶段可往返。表层错误若妨碍理解也可及时处理，不把所有意见一次塞给孩子。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-combine",
+      "runtimeId": "primary-write-combine",
+      "version": 1,
+      "title": "几个短句里，谁被反复写了",
+      "age": "junior",
+      "knowledgeId": "k68",
+      "scenarioId": "scene-primary-write-combine",
+      "prompt": "10岁孩子写下“纸船是蓝色的。纸船很小。纸船漂走了。”他觉得重复，想试着换一种说法，又想保留这些信息。家人怎样陪他改？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先要求每句各加两个形容词，让整段更丰富",
+          "feedback": "加词可用于补细节，但这里想减少重复；增加词数未必使意思更清楚。"
+        },
+        {
+          "id": "b",
+          "text": "先让他口头试几种合句，检查颜色、大小和动作是否都还在",
+          "feedback": "合句后比较表达并保留重要意思；例如可用“小小的蓝色纸船漂走了”，不要求只有这一种答案。"
+        },
+        {
+          "id": "c",
+          "text": "先把句子缩到最短，只保留“纸船漂走了”",
+          "feedback": "删减可使表达简洁，但本题孩子想保留颜色和大小，不能只按最短来选。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "题设10岁、已能表达完整意思；中文句子均为原创，未照搬英文主谓或大小写规则。合句、分句都不是唯一答案，家人可以示范但不替孩子决定所有措辞。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-primary-write-split",
+      "runtimeId": "primary-write-split",
+      "version": 1,
+      "title": "一长串里挤了几个人的动作",
+      "age": "junior",
+      "knowledgeId": "k68",
+      "scenarioId": "scene-primary-write-split",
+      "prompt": "10岁孩子写了“门开了我拿起书包弟弟还在找钥匙妈妈在门外等”，希望读者看清每个人在做什么。家人读到后面分不清停顿，孩子愿意再试。怎样调整更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "请他先说清谁做什么，再试着分成几句，读一遍看看是否清楚",
+          "feedback": "按意思分句并核对人物和动作，可改善这处表达；分几句没有唯一规定。"
+        },
+        {
+          "id": "b",
+          "text": "先补几个“然后”，仍保持整段为一句话",
+          "feedback": "连接词要符合真实关系；这里多个人的动作未必依次发生，只加“然后”可能改变原意。"
+        },
+        {
+          "id": "c",
+          "text": "先删去弟弟和妈妈，只保留自己的动作",
+          "feedback": "删减适合不需要的信息；本题想保留每个人在做什么，应先尝试组织清楚。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "题设10岁、已能表达完整意思；中文句子均为原创，未照搬英文主谓或大小写规则。合句、分句都不是唯一答案，家人可以示范但不替孩子决定所有措辞。",
+      "readiness": "edited",
+      "note": "原创家庭模拟，非真人经历或真实日程；主线逐项核对指南及编辑边界，AI核对不等于具名真人来源、权利或适龄签收。"
     }
   ],
   "stories": [
