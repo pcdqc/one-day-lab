@@ -24,6 +24,8 @@ Page({
   _timer: null as ReturnType<typeof setInterval> | null,
   _demoTimer: null as ReturnType<typeof setInterval> | null,
   _makerTimer: null as ReturnType<typeof setInterval> | null,
+  _visible: false,
+  _clockRun: 0,
   _makerRun: 0,
   _demoRun: 0,
   data: {
@@ -68,6 +70,7 @@ Page({
     });
   },
   onShow() {
+    this._visible = false;
     const s = readState();
     if (!s.playReady) {
       const i = this.data.invite;
@@ -77,14 +80,24 @@ Page({
       wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=kids" + challenge });
       return;
     }
+    this._visible = true;
     this.setData({ stickers: s.stickers });
     this.clock();
-    if (!this._timer) this._timer = setInterval(() => this.clock(), 1000);
+    if (!this._timer) {
+      const run = this._clockRun;
+      this._timer = setInterval(() => {
+        if (this._visible && run === this._clockRun) this.clock();
+      }, 1000);
+    }
   },
   onHide() {
+    const wasVisible = this._visible;
+    this._visible = false;
+    this._clockRun++;
     this.stopMaker();
     this.closeDemo();
-    childBudget(false);
+    // Account for the final foreground interval before preserving the scene.
+    if (wasVisible) this.clock();
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
   },
@@ -92,7 +105,7 @@ Page({
     this.onHide();
   },
   clock() {
-    const b = childBudget(this.data.view === "game" || this.data.view === "maker");
+    const b = childBudget(this._visible && (this.data.view === "game" || this.data.view === "maker"));
     if (b.restUntil > Date.now()) {
       this.stopMaker();
       this.closeDemo();
@@ -100,10 +113,16 @@ Page({
     }
     else if (this.data.view === "rest") this.showView("menu");
   },
+  active(view: "game" | "maker") {
+    if (!this._visible) return false;
+    this.clock();
+    return this.data.view === view;
+  },
   showView(view: "menu" | "rest") {
     if (this.data.view !== view) this.setData({ view }, scrollStart);
   },
   selectLevel(e: WechatMiniprogram.TouchEvent) {
+    if (!this._visible || this.data.view !== "menu") return;
     const n = Number(e.currentTarget.dataset.value);
     if ([1, 2, 3].includes(n)) this.setData({ level: n });
   },
@@ -119,6 +138,7 @@ Page({
     }
   },
   begin(game: Game, level: number, seed: number) {
+    if (!this._visible) return;
     this.stopMaker();
     if (childBudget(false).restUntil > Date.now()) {
       this.showView("rest");
@@ -141,7 +161,10 @@ Page({
     this.closeDemo();
     const task = this.data.tasks[this.data.index];
     if (!task) {
-      childBudget(false);
+      if (childBudget(false).restUntil > Date.now()) {
+        this.showView("rest");
+        return;
+      }
       addSticker(this.data.game);
       this.setData({ view: "done", stickers: readState().stickers }, scrollStart);
       return;
@@ -159,7 +182,7 @@ Page({
   },
   add() {
     if (
-      this.data.view !== "game" ||
+      !this.active("game") ||
       this.data.demo ||
       this.data.correct ||
       this.data.game !== "kitchen" ||
@@ -174,7 +197,7 @@ Page({
     });
   },
   remove() {
-    if (this.data.view !== "game" ||
+    if (!this.active("game") ||
       this.data.demo || this.data.correct || this.data.count <= 0)
       return;
     const count = this.data.count - 1;
@@ -185,7 +208,7 @@ Page({
     });
   },
   serve() {
-    if (this.data.view !== "game" ||
+    if (!this.active("game") ||
       this.data.demo || this.data.correct || !this.data.task)
       return;
     const correct = this.data.count === this.data.task.target;
@@ -198,7 +221,7 @@ Page({
     });
   },
   choose(e: WechatMiniprogram.TouchEvent) {
-    if (this.data.view !== "game" ||
+    if (!this.active("game") ||
       this.data.demo || this.data.correct || !this.data.task)
       return;
     const correct = e.currentTarget.dataset.value === this.data.task.answer;
@@ -212,9 +235,11 @@ Page({
     });
   },
   help() {
+    if (!this.active("game") || this.data.demo || this.data.correct) return;
     this.setData({ hint: true });
   },
   openMaker() {
+    if (!this._visible) return;
     this.stopMaker();
     this.closeDemo();
     if (childBudget(false).restUntil > Date.now()) {
@@ -226,26 +251,24 @@ Page({
   },
   makerAdd(e: WechatMiniprogram.TouchEvent) {
     const value = e.currentTarget.dataset.value;
-    if (this.data.view !== "maker" || this.data.demo ||
+    if (!this.active("maker") || this.data.demo ||
       !["●", "▲", "■"].includes(value) || this.data.makerPattern.length >= 3) return;
     this.stopMaker();
     this.setData({ makerPattern: [...this.data.makerPattern, value], makerGroups: [], makerCount: 0 });
   },
   makerUndo() {
-    if (this.data.view !== "maker" || this.data.demo || !this.data.makerPattern.length) return;
+    if (!this.active("maker") || this.data.demo || !this.data.makerPattern.length) return;
     this.stopMaker();
     this.setData({ makerPattern: this.data.makerPattern.slice(0, -1), makerGroups: [], makerCount: 0 });
   },
   makerReset() {
-    if (this.data.view !== "maker" || this.data.demo) return;
+    if (!this.active("maker") || this.data.demo) return;
     this.stopMaker();
     this.setData({ makerPattern: [], makerGroups: [], makerCount: 0 });
   },
   runMaker() {
-    if (this.data.view !== "maker" || this.data.demo || this.data.makerPattern.length < 2) return;
+    if (!this.active("maker") || this.data.demo || this.data.makerPattern.length < 2) return;
     this.stopMaker();
-    this.clock();
-    if (this.data.view !== "maker") return;
     this.setData({ makerCount: 0, makerGroups: [], makerPlaying: true });
     // A cancelled callback must not append to a later run or edited pattern.
     const run = this._makerRun;
@@ -254,9 +277,7 @@ Page({
     }, 650);
   },
   advanceMaker() {
-    if (this.data.view !== "maker" || !this.data.makerPlaying || this.data.demo) return;
-    this.clock();
-    if (this.data.view !== "maker") return;
+    if (!this.active("maker") || !this.data.makerPlaying || this.data.demo) return;
     const pattern = this.data.makerPattern;
     const count = Math.min(this.data.makerCount + 1, pattern.length * 3);
     const groups = Array.from({ length: Math.ceil(count / pattern.length) }, (_, i) =>
@@ -272,6 +293,8 @@ Page({
   },
   // Demonstrate on a separate stage: never change the child's answer or reward.
   demo() {
+    if (!this._visible) return;
+    this.clock();
     if (this.data.view === "maker") {
       this.stopMaker();
       this.closeDemo();
@@ -287,6 +310,8 @@ Page({
     this._demoTimer = setInterval(() => { if (run === this._demoRun) this.advanceDemo(); }, 900);
   },
   advanceDemo() {
+    if (!this._visible) return;
+    this.clock();
     if (this.data.demo && this.data.view === "maker") {
       const step = Math.min(this.data.demoStep + 1, 3);
       this.setData({ demoStep: step, demoFinished: step === 3 });
@@ -320,12 +345,13 @@ Page({
   },
   holdDemo() {},
   next() {
-    if (this.data.view !== "game" ||
+    if (!this.active("game") ||
       this.data.demo || !this.data.correct) return;
     this.setData({ index: this.data.index + 1 });
     this.task();
   },
   menu() {
+    if (!this._visible) return;
     this.stopMaker();
     this.closeDemo();
     childBudget(false);
@@ -333,15 +359,13 @@ Page({
     this.clock();
   },
   home() {
-    this.stopMaker();
-    this.closeDemo();
-    childBudget(false);
+    if (!this._visible) return;
+    this.onHide();
     goHome();
   },
   parent() {
-    this.stopMaker();
-    this.closeDemo();
-    childBudget(false);
+    if (!this._visible) return;
+    this.onHide();
     wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
   },
   share() {
