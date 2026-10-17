@@ -1,3 +1,5 @@
+import { startStory, resolveStoryRound, availableCards, playCard } from "../packages/family/src/story.mjs";
+
 export function validateFamily(data, sources) {
   const errors = [];
   const fail = (ok, msg) => {
@@ -134,44 +136,69 @@ export function validateFamily(data, sources) {
       Array.isArray(s.rounds) && s.rounds.length === 4,
       `${s.id} 需要四回合`,
     );
+    const storyErrorStart = errors.length;
+    const object = x => x && typeof x === "object" && !Array.isArray(x);
+    const keys = (x, allowed) => object(x) && Object.keys(x).every(k => allowed.includes(k));
+    fail(keys(s, ["id", "age", "title", "goal", "unitIds", "sourceIds", "rounds", "playPlanValues"]), `${s.id} 未知剧情字段`);
+    const declared = Object.hasOwn(s, "playPlanValues");
+    if (declared) fail(Array.isArray(s.playPlanValues) && s.playPlanValues.length === 2 &&
+      new Set(s.playPlanValues).size === 2 && s.playPlanValues.every(v => ["shared", "turns"].includes(v)), `${s.id} 约定声明无效`);
+    const validPlan = v => declared && Array.isArray(s.playPlanValues) && s.playPlanValues.includes(v) && ["shared", "turns"].includes(v);
+    const identities = new Map(), styles = new Map();
     for (const r of Array.isArray(s.rounds) ? s.rounds : []) {
-      fail(
-        r && text(r.scene, 80) && text(r.openScene) && text(r.tightScene),
-        `${s.id} 缺少场景线索`,
-      );
-      if (!r) continue;
-      fail(
-        Array.isArray(r.options) &&
-          r.options.length === 3 &&
-          new Set(r.options.map((c) => c?.style)).size === 3 &&
-          new Set(r.options.map((c) => c?.id)).size === 3,
-        `${s.id} 每回合三种独立策略`,
-      );
-      for (const c of Array.isArray(r.options) ? r.options : []) {
-        fail(
-          c &&
-            ["listen", "guide", "help"].includes(c.style) &&
-            text(c.id, 20) &&
-            text(c.label, 30),
-          `${s.id} 卡牌无效`,
-        );
-        if (!c) continue;
-        fail(
-          Number.isInteger(c.cost) &&
-            c.cost >= 1 &&
-            c.cost <= 3 &&
-            Number.isInteger(c.space) &&
-            Math.abs(c.space) <= 2 &&
-            Number.isInteger(c.progress) &&
-            c.progress >= 0 &&
-            c.progress <= 2,
-          `${s.id} 转移超出规则`,
-        );
-        for (const k of ["feedback", "lowSpaceFeedback", "lowTimeFeedback"])
-          fail(text(c[k]), `${s.id} 缺少反馈`);
+      if (!object(r)) { errors.push(`${s.id} 回合无效`); continue; }
+      const conditional = Object.hasOwn(r, "variants");
+      if (conditional) {
+        fail(keys(r, ["variants"]), `${s.id} 变体回合不可混用默认字段`);
+        fail(declared && Array.isArray(r.variants) && r.variants.length === 2, `${s.id} 变体需完整有限约定`);
+        if (Array.isArray(r.variants)) fail(new Set(r.variants.map(v => v?.when)).size === r.variants.length, `${s.id} 变体条件重复`);
+      }
+      const variants = conditional ? (Array.isArray(r.variants) ? r.variants : []) : [r];
+      let roundNumbers;
+      for (const v of variants) {
+        fail(keys(v, ["scene", "openScene", "tightScene", "options", ...(conditional ? ["when"] : [])]), `${s.id} 回合含未知字段`);
+        if (!object(v)) continue;
+        if (conditional) fail(validPlan(v.when), `${s.id} 变体条件引用无效`);
+        fail(text(v.scene, 80) && text(v.openScene) && text(v.tightScene), `${s.id} 缺少场景线索`);
+        if (declared) fail([v.openScene, v.tightScene].every(t => typeof t === "string" &&
+          typeof v.scene === "string" && (v.scene + " " + t).length <= 60), `${s.id} 可见剧情超过60字`);
+        const options = Array.isArray(v.options) ? v.options : [];
+        fail(options.length === 3 && new Set(options.map(c => c?.style)).size === 3 &&
+          new Set(options.map(c => c?.id)).size === 3, `${s.id} 每回合三种独立策略`);
+        for (const c of options) {
+          fail(keys(c, ["id", "style", "label", "cost", "space", "progress", "feedback", "lowSpaceFeedback", "lowTimeFeedback", "setPlayPlan"]), `${s.id} 卡牌含未知字段`);
+          if (!object(c)) continue;
+          fail(["listen", "guide", "help"].includes(c.style) && text(c.id, 20) && text(c.label, declared ? 12 : 30), `${s.id} 卡牌无效`);
+          if (declared && identities.has(c.id)) fail(identities.get(c.id) === c.style, `${s.id} 卡牌ID与风格映射不稳定`);
+          if (declared && styles.has(c.style)) fail(styles.get(c.style) === c.id, `${s.id} 风格的卡牌ID不稳定`);
+          identities.set(c.id, c.style);
+          styles.set(c.style, c.id);
+          fail(Number.isInteger(c.cost) && c.cost >= 1 && c.cost <= 3 &&
+            Number.isInteger(c.space) && Math.abs(c.space) <= 2 &&
+            Number.isInteger(c.progress) && c.progress >= 0 && c.progress <= 2, `${s.id} 转移超出规则`);
+          if (Object.hasOwn(c, "setPlayPlan")) fail(validPlan(c.setPlayPlan), `${s.id} 约定赋值引用无效`);
+          for (const k of ["feedback", "lowSpaceFeedback", "lowTimeFeedback"]) fail(text(c[k]), `${s.id} 缺少反馈`);
+        }
+        const numbers = JSON.stringify(options.map(c => [c?.id, c?.style, c?.cost, c?.space, c?.progress]).sort());
+        if (roundNumbers !== undefined) fail(numbers === roundNumbers, `${s.id} 变体卡牌标识或分值不一致`);
+        roundNumbers = numbers;
       }
     }
+    // Run the same resolver/transitions as the app, only after structural validation.
+    if (errors.length === storyErrorStart && Array.isArray(s.rounds) && s.rounds.length === 4) {
+      try {
+        const visit = run => {
+          if (run.turn === 4) return;
+          resolveStoryRound(s, run);
+          const cards = availableCards(s, run);
+          if (cards.length < 2) throw Error("可用回应不足两张");
+          for (const card of cards) visit(playCard(s, run, card.id));
+        };
+        visit(startStory(s, data.version));
+      } catch (e) { errors.push(`${s.id} 可达路径无效：${e.message}`); }
+    }
   }
+
   fail(Array.isArray(data.coop) && data.coop.length === 6, "合作需六个任务");
   const coids = new Set();
   for (const c of Array.isArray(data.coop) ? data.coop : []) {

@@ -1,0 +1,62 @@
+{
+  "base": "10d53eea7f869ec5d98a99c2c28a21fc71ef911c",
+  "description": "固定实施前真实引擎穷举的全部前缀摘要；版本归零用于跨内容版本行为对照。",
+  "stories": [
+    {
+      "id": "window",
+      "prefixCount": 46,
+      "contentHash": "3935f844ace50041941622f9be4b4ba6f5ddce00d8c4ef5ebd3ad7b8e971264b",
+      "behaviorHash": "3f41f2b8f1e196b2e4a989f6c96aaa5447e9f59bc041d1de7a6fab31ebe4ca27",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    },
+    {
+      "id": "shoes",
+      "prefixCount": 46,
+      "contentHash": "c5144785feea5fb1def4db3d00524ce208df5e301039f0b7cf17a7506c6f38ff",
+      "behaviorHash": "cad8bbef0f780c372f3692af1d6ca03404d8f7be672d474e912b272577255d8b",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    },
+    {
+      "id": "blocks",
+      "prefixCount": 46,
+      "contentHash": "c2f27f9681c05a678895a084fb87e05dc68adc43f83a99694d1fb6eb9b425853",
+      "behaviorHash": "6cba7a26f9ca82677ec956f731b1ead668fa11b71a56b4082768069b000f8a31",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    },
+    {
+      "id": "truck",
+      "prefixCount": 46,
+      "contentHash": "b48e23ded83396de007e047105394ff7ff852a7b0a249e54304656be2b1fa7eb",
+      "behaviorHash": "caf008520bfec33996138f1745763bd0e455e2c929806d83ffa6e79b063f1724",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    },
+    {
+      "id": "homework",
+      "prefixCount": 46,
+      "contentHash": "35fbdde99cfe1468c159914b88467065bfca3ba1868f600ccd2c0e9a30bc231a",
+      "behaviorHash": "5d4dc4115a64039ed66d137500e58b76eec177176ebf4f0b998c47ca9054c992",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    },
+    {
+      "id": "weekend",
+      "prefixCount": 46,
+      "contentHash": "619c363f60175f0e77ee0908fdb7a0a65777fa67e55a453ed5165cb701c8c9af",
+      "behaviorHash": "b002aebe547dafb4d2b6657d3e407a697ddf0eef8931ce03f149edb74de9a3a4",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    },
+    {
+      "id": "door",
+      "prefixCount": 46,
+      "contentHash": "a72a5fbc8ac4241bbfc3740273b7d34e485fe4a7f69c16362ec097748fc1ae55",
+      "behaviorHash": "a11a81349b070512ec4376975cbb736dba10bfb3933ef890df829751fb2814de",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    },
+    {
+      "id": "campus",
+      "prefixCount": 46,
+      "contentHash": "99b7a9ed03a8b8b0cda74e8100d0d817f1a22e120f6f898b176371e3acb2a430",
+      "behaviorHash": "cf7e3c233dc9fb084275b7cd679ff74218456142db816e49481a7a4e022e9cf1",
+      "numbersHash": "ef1f470d34b154f7f694162f17b2d991f5d6e15a9456a858c7f11541fbc65a17"
+    }
+  ]
+}

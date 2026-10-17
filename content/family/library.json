@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 36,
-  "contentVersion": 27,
+  "revision": 37,
+  "contentVersion": 28,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -12266,164 +12266,265 @@
       "rounds": [
         {
           "scene": "两个孩子都抓着卡车，暂时没有推搡。",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "openScene": "先听两人的需要，还没有约好玩法。",
+          "tightScene": "还没有约好玩法，不把沉默当同意。",
           "options": [
             {
               "id": "listen",
               "style": "listen",
-              "label": "分别听听两人想怎么玩",
+              "label": "分别听想怎么玩",
               "cost": 2,
               "space": 2,
               "progress": 0,
-              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+              "feedback": "这次你听到：一人想运积木，一人想铺路，还没有约好玩法。",
+              "lowSpaceFeedback": "这次你听到：一人想运积木，一人想铺路，还没有约好玩法。",
+              "lowTimeFeedback": "这次你听到：一人想运积木，一人想铺路，还没有约好玩法。"
             },
             {
               "id": "guide",
               "style": "guide",
-              "label": "先说明不能伤害的边界",
+              "label": "先说明安全边界",
               "cost": 2,
               "space": 1,
               "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+              "feedback": "你先说明不推搡、不抢拉；这次两人停下来，还需要商量玩法。",
+              "lowSpaceFeedback": "你先说明不推搡、不抢拉；这次两人停下来，还需要商量玩法。",
+              "lowTimeFeedback": "你先说明不推搡、不抢拉；这次两人停下来，还需要商量玩法。"
             },
             {
               "id": "help",
               "style": "help",
-              "label": "问是否愿意先把车放桌上",
+              "label": "问能否先把车放下",
               "cost": 1,
               "space": -1,
               "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
-              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+              "feedback": "这次两人愿意先把车放桌上，再说各自想怎么玩。",
+              "lowSpaceFeedback": "这次两人愿意先把车放桌上，再说各自想怎么玩。",
+              "lowTimeFeedback": "这次两人愿意先把车放桌上，再说各自想怎么玩。"
             }
           ]
         },
         {
           "scene": "一个想运积木，一个想铺马路。",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
+          "openScene": "两人愿意商量一个先试的玩法。",
+          "tightScene": "先听清回应，再确认是否愿意试。",
           "options": [
             {
               "id": "listen",
               "style": "listen",
-              "label": "问能不能想出第三种玩法",
+              "label": "请两人提共同玩法",
               "cost": 2,
               "space": 2,
               "progress": 0,
-              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+              "feedback": "这次两人提议一人铺路、一人运料，都愿意先试共同运料。",
+              "lowSpaceFeedback": "这次两人提议一人铺路、一人运料，都愿意先试共同运料。",
+              "lowTimeFeedback": "这次两人提议一人铺路、一人运料，都愿意先试共同运料。",
+              "setPlayPlan": "shared"
             },
             {
               "id": "guide",
               "style": "guide",
-              "label": "提议一起修一条运输路线",
+              "label": "提议分工运料",
               "cost": 2,
               "space": 1,
               "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+              "feedback": "这次两人都愿意试一人铺路、一人运料，约好共同运料。",
+              "lowSpaceFeedback": "这次两人都愿意试一人铺路、一人运料，约好共同运料。",
+              "lowTimeFeedback": "这次两人都愿意试一人铺路、一人运料，约好共同运料。",
+              "setPlayPlan": "shared"
             },
             {
               "id": "help",
               "style": "help",
-              "label": "帮忙拿来可搭马路的材料",
+              "label": "协助约定一人一趟",
               "cost": 1,
               "space": -1,
               "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
-              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+              "feedback": "这次两人都愿意一人运一趟后交车，约好轮流使用。",
+              "lowSpaceFeedback": "这次两人都愿意一人运一趟后交车，约好轮流使用。",
+              "lowTimeFeedback": "这次两人都愿意一人运一趟后交车，约好轮流使用。",
+              "setPlayPlan": "turns"
             }
           ]
         },
         {
-          "scene": "轮到换人，一个孩子还不想停。",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
-          "options": [
+          "variants": [
             {
-              "id": "listen",
-              "style": "listen",
-              "label": "问还需要完成哪一步",
-              "cost": 2,
-              "space": 2,
-              "progress": 0,
-              "feedback": "你多留了一点倾听空间；眼前任务还需要下一步。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+              "when": "shared",
+              "scene": "约好共同运料。运料的还想运一车，铺路的想换着开。",
+              "openScene": "先听清想换角色的需要。",
+              "tightScene": "约定可以再商量，不要求谁一直让步。",
+              "options": [
+                {
+                  "id": "listen",
+                  "style": "listen",
+                  "label": "问各自还想做什么",
+                  "cost": 2,
+                  "space": 2,
+                  "progress": 0,
+                  "feedback": "这次两人商量先运完这一车再互换角色，仍按共同运料分工。",
+                  "lowSpaceFeedback": "这次两人商量先运完这一车再互换角色，仍按共同运料分工。",
+                  "lowTimeFeedback": "这次两人商量先运完这一车再互换角色，仍按共同运料分工。"
+                },
+                {
+                  "id": "guide",
+                  "style": "guide",
+                  "label": "商量改成一人一趟",
+                  "cost": 2,
+                  "space": 1,
+                  "progress": 1,
+                  "feedback": "这次两人都愿意改为一人运一趟后交车，新约定是轮流使用。",
+                  "lowSpaceFeedback": "这次两人都愿意改为一人运一趟后交车，新约定是轮流使用。",
+                  "lowTimeFeedback": "这次两人都愿意改为一人运一趟后交车，新约定是轮流使用。",
+                  "setPlayPlan": "turns"
+                },
+                {
+                  "id": "help",
+                  "style": "help",
+                  "label": "按约定帮忙备料",
+                  "cost": 1,
+                  "space": -1,
+                  "progress": 2,
+                  "feedback": "这次两人愿意运完这一车后互换分工；你只帮备料，仍是共同运料。",
+                  "lowSpaceFeedback": "这次两人愿意运完这一车后互换分工；你只帮备料，仍是共同运料。",
+                  "lowTimeFeedback": "这次两人愿意运完这一车后互换分工；你只帮备料，仍是共同运料。"
+                }
+              ]
             },
             {
-              "id": "guide",
-              "style": "guide",
-              "label": "重说双方约好的交接动作",
-              "cost": 2,
-              "space": 1,
-              "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
-            },
-            {
-              "id": "help",
-              "style": "help",
-              "label": "询问是否一起完成最后一趟",
-              "cost": 1,
-              "space": -1,
-              "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
-              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+              "when": "turns",
+              "scene": "约好轮流使用。到了交车时，一个孩子还差最后一趟。",
+              "openScene": "先商量这一趟与交接。",
+              "tightScene": "不能把还差一趟变成一直延后。",
+              "options": [
+                {
+                  "id": "listen",
+                  "style": "listen",
+                  "label": "问还差哪一步",
+                  "cost": 2,
+                  "space": 2,
+                  "progress": 0,
+                  "feedback": "这次两人商量好只完成最后这一趟就交车，仍按轮流使用。",
+                  "lowSpaceFeedback": "这次两人商量好只完成最后这一趟就交车，仍按轮流使用。",
+                  "lowTimeFeedback": "这次两人商量好只完成最后这一趟就交车，仍按轮流使用。"
+                },
+                {
+                  "id": "guide",
+                  "style": "guide",
+                  "label": "商量改成分工运料",
+                  "cost": 2,
+                  "space": 1,
+                  "progress": 1,
+                  "feedback": "这次两人都愿意改为一人铺路、一人运料，新约定是共同运料。",
+                  "lowSpaceFeedback": "这次两人都愿意改为一人铺路、一人运料，新约定是共同运料。",
+                  "lowTimeFeedback": "这次两人都愿意改为一人铺路、一人运料，新约定是共同运料。",
+                  "setPlayPlan": "shared"
+                },
+                {
+                  "id": "help",
+                  "style": "help",
+                  "label": "协助一趟后交车",
+                  "cost": 1,
+                  "space": -1,
+                  "progress": 2,
+                  "feedback": "这次两人愿意一起完成最后这一趟并交车，你按轮流约定帮忙。",
+                  "lowSpaceFeedback": "这次两人愿意一起完成最后这一趟并交车，你按轮流约定帮忙。",
+                  "lowTimeFeedback": "这次两人愿意一起完成最后这一趟并交车，你按轮流约定帮忙。"
+                }
+              ]
             }
           ]
         },
         {
-          "scene": "两人终于都玩到了，下次怎么开始？",
-          "openScene": "对方愿意多说一点，你可以接着商量。",
-          "tightScene": "对方回应很少，先别把沉默当同意。",
-          "options": [
+          "variants": [
             {
-              "id": "listen",
-              "style": "listen",
-              "label": "请他们各提一个办法",
-              "cost": 2,
-              "space": 2,
-              "progress": 1,
-              "feedback": "你留出了回应的时间，也一起确认了一个很小的下一步。眼前的事情向前走了一点。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "余裕不多了，先保留关系并调整计划。"
+              "when": "shared",
+              "scene": "按共同运料的约定，两人接好了分工。现在准备收尾。",
+              "openScene": "回看这次分工怎样接上。",
+              "tightScene": "各自可以说说还想怎样调整。",
+              "options": [
+                {
+                  "id": "listen",
+                  "style": "listen",
+                  "label": "各说一个分工办法",
+                  "cost": 2,
+                  "space": 2,
+                  "progress": 1,
+                  "feedback": "这次两人回看共同运料，各说了下次分工想保留的办法；这局到这里收尾。",
+                  "lowSpaceFeedback": "这次两人回看共同运料，各说了下次分工想保留的办法；这局到这里收尾。",
+                  "lowTimeFeedback": "这次两人回看共同运料，各说了下次分工想保留的办法；这局到这里收尾。"
+                },
+                {
+                  "id": "guide",
+                  "style": "guide",
+                  "label": "画下可行分工",
+                  "cost": 2,
+                  "space": 1,
+                  "progress": 1,
+                  "feedback": "你和两人画下共同运料时可行的分工，供下次开始前再商量。",
+                  "lowSpaceFeedback": "你和两人画下共同运料时可行的分工，供下次开始前再商量。",
+                  "lowTimeFeedback": "你和两人画下共同运料时可行的分工，供下次开始前再商量。"
+                },
+                {
+                  "id": "help",
+                  "style": "help",
+                  "label": "一起收好材料",
+                  "cost": 1,
+                  "space": -1,
+                  "progress": 2,
+                  "feedback": "你按两人愿意接受的范围协助收材料，共同运料的这一局结束了。",
+                  "lowSpaceFeedback": "你按两人愿意接受的范围协助收材料，共同运料的这一局结束了。",
+                  "lowTimeFeedback": "你按两人愿意接受的范围协助收材料，共同运料的这一局结束了。"
+                }
+              ]
             },
             {
-              "id": "guide",
-              "style": "guide",
-              "label": "把今天可行的规则画下来",
-              "cost": 2,
-              "space": 1,
-              "progress": 1,
-              "feedback": "你把事情拆小了；这仍需要时间和对方参与。",
-              "lowSpaceFeedback": "你留了一个重新交流的机会。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
-            },
-            {
-              "id": "help",
-              "style": "help",
-              "label": "帮他们收好共同用过的材料",
-              "cost": 1,
-              "space": -1,
-              "progress": 2,
-              "feedback": "事情向前推进了一步；下一次记得把机会交还给对方。",
-              "lowSpaceFeedback": "对方暂时不想接受更多帮助，你先停下来确认意愿。",
-              "lowTimeFeedback": "你缩小了当前目标，准备下一步。"
+              "when": "turns",
+              "scene": "按轮流使用的约定，两人都接过了车。现在准备收尾。",
+              "openScene": "回看这一趟怎样交接。",
+              "tightScene": "各自可以说说交接时的需要。",
+              "options": [
+                {
+                  "id": "listen",
+                  "style": "listen",
+                  "label": "各说一个交接办法",
+                  "cost": 2,
+                  "space": 2,
+                  "progress": 1,
+                  "feedback": "这次两人回看轮流使用，各说了下次交车想保留的办法；这局到这里收尾。",
+                  "lowSpaceFeedback": "这次两人回看轮流使用，各说了下次交车想保留的办法；这局到这里收尾。",
+                  "lowTimeFeedback": "这次两人回看轮流使用，各说了下次交车想保留的办法；这局到这里收尾。"
+                },
+                {
+                  "id": "guide",
+                  "style": "guide",
+                  "label": "画下可行交接",
+                  "cost": 2,
+                  "space": 1,
+                  "progress": 1,
+                  "feedback": "你和两人画下一趟后交车的办法，供下次开始前再商量。",
+                  "lowSpaceFeedback": "你和两人画下一趟后交车的办法，供下次开始前再商量。",
+                  "lowTimeFeedback": "你和两人画下一趟后交车的办法，供下次开始前再商量。"
+                },
+                {
+                  "id": "help",
+                  "style": "help",
+                  "label": "一起收好卡车",
+                  "cost": 1,
+                  "space": -1,
+                  "progress": 2,
+                  "feedback": "你按两人愿意接受的范围协助收好卡车，轮流使用的这一局结束了。",
+                  "lowSpaceFeedback": "你按两人愿意接受的范围协助收好卡车，轮流使用的这一局结束了。",
+                  "lowTimeFeedback": "你按两人愿意接受的范围协助收好卡车，轮流使用的这一局结束了。"
+                }
+              ]
             }
           ]
         }
+      ],
+      "playPlanValues": [
+        "shared",
+        "turns"
       ]
     },
     {

@@ -11,6 +11,7 @@ import {
 import {
   shuffled,
   startStory,
+  resolveStoryRound,
   restoreStory,
   availableCards,
   playCard,
@@ -20,7 +21,10 @@ import {
   type Story,
   type Card,
 } from "../../../../packages/family/src/index.ts";
+// Page-local event generation, never persisted or used as a person identifier.
+let storySessionSerial = 0;
 Page({
+  storyVisible: false,
   data: {
     reviewed,
     large: false,
@@ -62,6 +66,8 @@ Page({
     story: null as Story | null,
     run: null as StoryRun | null,
     scene: "",
+    storySession: 0,
+    storyTurn: 0,
     cards: [] as Card[],
     pending: "",
     ending: { title: "", text: "" },
@@ -71,7 +77,9 @@ Page({
     if (q.favorites === "1") this.setData({ view: "tools", onlyFavorites: true, allFavoriteAges: true });
   },
   onShow() {
-    if (!needAdult()) return;
+    if (!needAdult()) { this.storyVisible = false; return; }
+    this.storyVisible = true;
+    this.setData({ storySession: ++storySessionSerial });
     const s = readState();
     this.setData({
       large: s.large,
@@ -89,12 +97,14 @@ Page({
     });
     this.filterTools();
   },
+  onHide() { this.storyVisible = false; },
+  onUnload() { this.storyVisible = false; },
   toggleLarge() {
     if (patchState({ large: !readState().large })) this.onShow();
   },
   avatarError() { this.setData({ avatar: "" }); },
   home() {
-    this.setData({ view: "home", expanded: "", pending: "" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+    this.setData({ view: "home", expanded: "", pending: "", storySession: ++storySessionSerial }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
   back() {
     if ((this.data.view === "quiz" || this.data.view === "quiz-end") && this.data.quizOrigin === "tools") {
@@ -103,6 +113,7 @@ Page({
     } else this.home();
   },
   exit() {
+    this.storyVisible = false;
     goHome();
   },
   changeAge(e: WechatMiniprogram.PickerChange) {
@@ -278,6 +289,7 @@ Page({
     this.setData({
       story,
       run,
+      storySession: ++storySessionSerial,
       view: "story",
       pending: "",
     });
@@ -290,19 +302,27 @@ Page({
       this.setData({ view: "story-end", ending: storyEnding(run) });
       return;
     }
-    const r = story.rounds[run.turn];
+    const r = resolveStoryRound(story, run);
     this.setData({
       scene:
         r.scene +
         (run.turn > 0
           ? " " + (run.space >= 3 ? r.openScene : r.tightScene)
           : ""),
+      storyTurn: run.turn,
       cards: availableCards(story, run),
       pending: "",
     });
   },
+  storyEvent(e: WechatMiniprogram.TouchEvent, feedback: boolean) {
+    const { run, view, storySession, storyTurn, pending } = this.data;
+    return this.storyVisible && view === "story" && !!run &&
+      Number(e.currentTarget.dataset.session) === storySession &&
+      Number(e.currentTarget.dataset.turn) === storyTurn &&
+      Boolean(pending) === feedback && run.turn === storyTurn + (feedback ? 1 : 0);
+  },
   card(e: WechatMiniprogram.TouchEvent) {
-    if (this.data.pending || !this.data.story || !this.data.run) return;
+    if (!this.storyEvent(e, false) || !this.data.story || !this.data.run) return;
     try {
       const run = playCard(
         this.data.story,
@@ -319,14 +339,15 @@ Page({
       wx.showToast({ title: "请选当前可用的回应", icon: "none" });
     }
   },
-  nextScene() {
+  nextScene(e: WechatMiniprogram.TouchEvent) {
+    if (!this.storyEvent(e, true)) return;
     this.scene();
   },
   restart() {
-    if (!this.data.story) return;
+    if (!this.storyVisible || this.data.view !== "story-end" || !this.data.story) return;
     const run = startStory(this.data.story, catalog.version);
     patchState({ stories: { ...readState().stories, [run.storyId]: run } });
-    this.setData({ run, view: "story" });
+    this.setData({ run, view: "story", storySession: ++storySessionSerial });
     this.scene();
   },
   team() {
