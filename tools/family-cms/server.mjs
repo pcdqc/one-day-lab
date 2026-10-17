@@ -9,6 +9,7 @@ const routes = {
   "/review-queue.mjs": ["tools/family-cms/review-queue.mjs", "text/javascript; charset=utf-8"],
   "/coverage.mjs": ["tools/family-cms/coverage.mjs", "text/javascript; charset=utf-8"],
   "/style.css": ["tools/family-cms/style.css", "text/css; charset=utf-8"],
+  "/packages/family/src/story.mjs": ["packages/family/src/story.mjs", "text/javascript; charset=utf-8"],
   "/schema.mjs": [
     "scripts/family-schema.mjs",
     "text/javascript; charset=utf-8",

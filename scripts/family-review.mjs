@@ -70,17 +70,15 @@ for (const s of catalog.stories) {
     s.goal,
     `来源：${s.sourceIds.join(", ")}；知识：${s.unitIds.join(", ")}`,
   );
-  s.rounds.forEach((r, i) => {
-    lines.push(
-      `#### 回合${i + 1}`,
-      r.scene,
-      `空间充足：${r.openScene}`,
-      `沟通空间不足：${r.tightScene}`,
-    );
-    for (const c of r.options)
-      lines.push(
-        `- ${c.label}（${c.style}）：消耗${c.cost}，空间${c.space}，推进${c.progress}。${c.feedback} 低空间：${c.lowSpaceFeedback} 低余裕：${c.lowTimeFeedback}`,
+  if (s.playPlanValues) lines.push(`有限约定：${s.playPlanValues.join(" / ")}；初始未建立，由合法日志重放。`);
+  s.rounds.forEach((round, i) => {
+    for (const r of round.variants ?? [round]) {
+      lines.push(`#### 回合${i + 1}${r.when ? " / 约定=" + r.when : ""}`,
+        r.scene, `空间充足：${r.openScene}`, `沟通空间不足：${r.tightScene}`);
+      for (const c of r.options) lines.push(
+        `- ${c.label}（${c.style}）：消耗${c.cost}，空间${c.space}，推进${c.progress}。${c.feedback} 低空间：${c.lowSpaceFeedback} 低余裕：${c.lowTimeFeedback}${c.setPlayPlan ? "；本次模拟约定=" + c.setPlayPlan : ""}`,
       );
+    }
   });
   lines.push("");
 }

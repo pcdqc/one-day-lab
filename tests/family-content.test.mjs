@@ -54,6 +54,8 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
     "scripts/family-import.mjs",
     "tools/family-cms/app.js",
     "packages/family/src/index.ts",
+    "packages/family/src/story.mjs",
+    "packages/family/src/story.d.mts",
     "scripts/build.mjs",
     "scripts/mini-bundle.mjs",
     "miniprogram/src/lib/avatar.ts",
@@ -97,6 +99,13 @@ test("CMS serves only local allowlisted files and has no remote mutation API", a
     assert.ok(
       res.headers.get("content-security-policy").includes("script-src 'self'"),
     );
+    const schemaText = await (await fetch(url + "/family-schema.mjs")).text();
+    const dependency = schemaText.match(/from "([^"]+story.mjs)"/)?.[1];
+    assert.ok(dependency, "CMS校验须读取与运行时同一纯规则");
+    const rules = await fetch(new URL(dependency, url + "/family-schema.mjs"));
+    assert.equal(rules.status, 200);
+    assert.match(rules.headers.get("content-type"), /javascript/);
+    assert.equal(await rules.text(), readFileSync(new URL("../packages/family/src/story.mjs", import.meta.url), "utf8"));
     assert.equal((await fetch(url + "/project.config.json")).status, 404);
     assert.equal(
       (await fetch(url + "/catalog.json", { method: "POST", body: "{}" }))

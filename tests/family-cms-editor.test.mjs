@@ -116,3 +116,15 @@ test('CMS修改来源使直接及依赖它的知识待核对，日期与书目�
  const book=h.state().library.books[0];h.open('books',book);fieldValue(h,'notes',book.notes+' 编辑备注');save(h);
  assert.deepEqual(libraryApi.validateLibrary(await exported(h)),[]);
 });
+
+test('CMS整库导入导出保留剧情有限状态，普通编辑不丢变体，非法状态保留原草稿',async()=>{
+ const h=await cms();await h.finish();
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(canonical)));
+ assert.deepEqual((await exported(h)).stories,canonical.stories);
+ h.open('books',h.state().library.books[0]);fieldValue(h,'notes',canonical.books[0].notes+' CMS往返夹具');save(h);
+ const before=await exported(h);assert.deepEqual(before.stories,canonical.stories);
+ const invalid=structuredClone(before);invalid.stories.find(s=>s.id==='truck').rounds[2].variants[0].when='invalid';
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(invalid)));
+ assert.deepEqual((await exported(h)).stories,canonical.stories);
+ assert.equal(h.state().library.books[0].notes,before.books[0].notes);
+});

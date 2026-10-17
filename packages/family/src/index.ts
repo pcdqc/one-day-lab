@@ -1,3 +1,5 @@
+import { startStory, resolveStoryRound, availableCards, playCard } from "./story.mjs";
+export { startStory, resolveStoryRound, availableCards, playCard };
 export type Age =
   | "baby"
   | "toddler"
@@ -30,6 +32,7 @@ export interface Unit {
   answer: string;
   supports?: { sourceId: string; locator: string; relationship: string; summary: string; boundary: string }[];
 }
+export type PlayPlan = "shared" | "turns";
 export interface Card {
   id: string;
   style: string;
@@ -40,13 +43,15 @@ export interface Card {
   feedback: string;
   lowSpaceFeedback: string;
   lowTimeFeedback: string;
+  setPlayPlan?: PlayPlan;
 }
-export interface Round {
+export interface RoundContent {
   scene: string;
   openScene: string;
   tightScene: string;
   options: Card[];
 }
+export type Round = RoundContent | { variants: (RoundContent & { when: PlayPlan })[] };
 export interface Story {
   id: string;
   age: Age;
@@ -55,6 +60,7 @@ export interface Story {
   unitIds: string[];
   sourceIds: string[];
   rounds: Round[];
+  playPlanValues?: PlayPlan[];
 }
 export interface StoryRun {
   storyId: string;
@@ -64,6 +70,7 @@ export interface StoryRun {
   space: number;
   progress: number;
   last: string;
+  playPlan?: PlayPlan;
   log: { cardId: string; label: string; feedback: string }[];
 }
 export const GAMES: Game[] = ["kitchen", "train", "garden"];
@@ -76,48 +83,6 @@ export const AGES: Age[] = [
   "teen",
   "adult",
 ];
-export function startStory(story: Story, version: number): StoryRun {
-  return {
-    storyId: story.id,
-    version,
-    turn: 0,
-    time: 8,
-    space: 2,
-    progress: 0,
-    last: "",
-    log: [],
-  };
-}
-export function availableCards(story: Story, run: StoryRun): Card[] {
-  return (story.rounds[run.turn]?.options ?? []).filter(
-    (c) => c.style !== run.last,
-  );
-}
-export function playCard(story: Story, run: StoryRun, id: string): StoryRun {
-  if (run.storyId !== story.id || run.turn >= story.rounds.length)
-    throw Error("本局已结束");
-  const card = availableCards(story, run).find((c) => c.id === id);
-  if (!card) throw Error("请选当前可用的回应");
-  let progress = card.progress;
-  let feedback = card.feedback;
-  if (card.style === "help" && run.space <= 1) {
-    progress = 1;
-    feedback = card.lowSpaceFeedback;
-  }
-  if (card.style === "listen" && run.time <= 2) {
-    progress = 0;
-    feedback = card.lowTimeFeedback;
-  }
-  return {
-    ...run,
-    turn: run.turn + 1,
-    time: Math.max(0, run.time - card.cost),
-    space: Math.max(0, Math.min(8, run.space + card.space)),
-    progress: run.progress + progress,
-    last: card.style,
-    log: [...run.log, { cardId: card.id, label: card.label, feedback }],
-  };
-}
 export function storyEnding(run: StoryRun): { title: string; text: string } {
   if (run.progress >= 5)
     return {

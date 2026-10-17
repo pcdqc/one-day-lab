@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import {
   startStory,
+  resolveStoryRound,
   playCard,
   availableCards,
   restoreStory,
@@ -50,11 +51,12 @@ test("family stories have reachable tradeoffs, four-step termination and replay-
     const saved = { ...ends[0], space: 999, progress: 999 };
     assert.deepEqual(restoreStory(story, catalog.version, saved), ends[0]);
     assert.equal(restoreStory(story, catalog.version + 1, saved), null);
-    const finalListen = { ...initial, turn: 3, time: 4 };
-    assert.equal(playCard(story, finalListen, "listen").progress, 1);
+    let finalListen = initial;
+    for (const id of ["help", "guide", "help"]) finalListen = playCard(story, finalListen, id);
+    assert.equal(playCard(story, finalListen, "listen").progress, finalListen.progress + 1);
     assert.equal(
       playCard(story, { ...finalListen, time: 2 }, "listen").progress,
-      0,
+      finalListen.progress,
     );
     const lowSpace = { ...initial, space: 0 };
     assert.equal(playCard(story, lowSpace, "help").progress, 1);
@@ -119,8 +121,8 @@ test("story resume uses stable card IDs when edited labels collide and rejects a
   const story = structuredClone(
     catalog.stories.find((s: Story) => s.id === "shoes"),
   ) as Story;
-  const listen = story.rounds[0].options.find((c) => c.id === "listen")!;
-  const help = story.rounds[0].options.find((c) => c.id === "help")!;
+  const listen = resolveStoryRound(story, startStory(story, catalog.version)).options.find((c) => c.id === "listen")!;
+  const help = resolveStoryRound(story, startStory(story, catalog.version)).options.find((c) => c.id === "help")!;
   help.label = listen.label;
   const chosen = playCard(story, startStory(story, catalog.version), "help");
   assert.equal(chosen.log[0].cardId, "help");

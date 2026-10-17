@@ -150,3 +150,69 @@ test('CLI导入与CMS共用核对失效规则，外部整库不能给新主张�
   assert.deepEqual(validateLibrary(current),[]);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('小卡车有限变体严格校验，坏数据原子拒绝，合法往返保留完整分支',()=>{
+ const truck=x=>x.stories.find(s=>s.id==='truck');
+ const cases=[
+  s=>s.playPlanValues=['shared','unknown'],
+  s=>s.playPlanValues=['shared','shared'],
+  s=>s.playPlanValues=null,
+  s=>delete s.playPlanValues,
+  s=>s.rounds[1].options[0].setPlayPlan='unknown',
+  s=>s.rounds[1].options[0].setState={x:'shared'},
+  s=>s.rounds[2].variants[0].when={playPlan:'shared'},
+  s=>s.rounds[2].variants[0].when='unknown',
+  s=>s.rounds[2].variants[1].when='shared',
+  s=>s.rounds[2].variants.pop(),
+  s=>s.rounds[2].variants=null,
+  s=>s.rounds[2].scene='不允许隐式回落',
+  s=>s.rounds[2].variants[0].options.pop(),
+  s=>s.rounds[2].variants[0].options[0].id='other',
+  s=>s.rounds[2].variants.forEach(v=>v.options[0].id='other'),
+  s=>s.rounds[2].variants[0].options[0].cost=9,
+  s=>s.rounds[2].variants[0].options[0].cost=1,
+  s=>s.rounds[2].variants[0].options[0].lowTimeFeedback='',
+  s=>s.rounds[2].variants[0].options[0].style='help',
+  s=>s.rounds[2].variants[0].options[0].next='arbitrary-node',
+  s=>s.rounds[2].variants[0].options[0].label='长'.repeat(13),
+  s=>s.rounds[2].variants[0].openScene='长'.repeat(61),
+  s=>s.rounds[1].options.forEach(c=>delete c.setPlayPlan),
+  s=>s.rounds[0]={variants:structuredClone(s.rounds[2].variants)},
+ ];
+ const dir=fs.mkdtempSync(join(tmpdir(),'family-story-import-')),target=join(dir,'library.json'),input=join(dir,'draft.json');
+ const original=JSON.stringify(library);
+ try{
+  fs.writeFileSync(target,original);
+  for(const mutate of cases){
+   const draft=structuredClone(library);mutate(truck(draft));
+   assert.ok(validateLibrary(draft).length,mutate.toString());
+   fs.writeFileSync(input,JSON.stringify(draft));assert.throws(()=>importLibrary(input,target));
+   assert.equal(fs.readFileSync(target,'utf8'),original);
+  }
+  const draft=structuredClone(library);
+  truck(draft).rounds[2].variants[0].options[0].feedback+=' 本次为原创模拟。';
+  fs.writeFileSync(input,JSON.stringify(draft));const saved=importLibrary(input,target);
+  assert.equal(saved.revision,library.revision+1);assert.equal(saved.contentVersion,library.contentVersion+1);
+  assert.deepEqual(truck(saved),truck(draft));
+  assert.deepEqual(projectLibrary(saved).catalog.stories.find(s=>s.id==='truck'),truck(saved));
+  for(const key of ['knowledge','questions','scenarios','books','sources','coop'])assert.deepEqual(saved[key],library[key]);
+  assert.deepEqual(saved.stories.filter(s=>s.id!=='truck'),library.stories.filter(s=>s.id!=='truck'));
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('旧无状态剧情可逐回合使用不同卡牌ID，整库导入与合法日志重放保持兼容',async()=>{
+ const {startStory,availableCards,playCard,restoreStory}=await import('../packages/family/src/index.ts');
+ const draft=structuredClone(library),shoes=draft.stories.find(s=>s.id==='shoes');
+ shoes.rounds.forEach((r,i)=>r.options.forEach(c=>c.id=`r${i+1}-${c.id}`));
+ assert.deepEqual(validateLibrary(draft),[]);
+ const dir=fs.mkdtempSync(join(tmpdir(),'family-legacy-card-')),target=join(dir,'library.json'),input=join(dir,'draft.json');
+ try{
+  fs.writeFileSync(target,JSON.stringify(library));fs.writeFileSync(input,JSON.stringify(draft));
+  const saved=importLibrary(input,target);const story=projectLibrary(saved).catalog.stories.find(s=>s.id==='shoes');
+  assert.deepEqual(story,shoes);
+  let prefixes=0;
+  function walk(run){prefixes++;assert.deepEqual(restoreStory(story,saved.contentVersion,run),run);
+   for(const c of availableCards(story,run))walk(playCard(story,run,c.id));}
+  walk(startStory(story,saved.contentVersion));assert.equal(prefixes,46);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

@@ -6,6 +6,9 @@ import { build } from "esbuild";
 import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const version = JSON.parse(readFileSync(new URL("../miniprogram/src/lib/family-publication.json", import.meta.url))).catalog.version;
+function storyEvent(page, id) {
+  return { currentTarget: { dataset: { id, session: page.data.storySession, turn: page.data.storyTurn } } };
+}
 function completeCoop(team, event) {
   if (team.data.task.id === "c1") {
     for (const p of team.data.plates) team.moveSnack(event({ index: p.id, action: "give" }));
@@ -171,9 +174,9 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   assert.equal(adult.data.firstRight, 0);
   adult.home();
   adult.openStory(event({ id: "blocks" }));
-  adult.card(event({ id: adult.data.cards[0].id }));
+  adult.card(storyEvent(adult, adult.data.cards[0].id));
   const turn = adult.data.run.turn;
-  adult.card(event({ id: adult.data.cards[0].id }));
+  adult.card(storyEvent(adult, adult.data.cards[0].id));
   assert.equal(
     adult.data.run.turn,
     turn,
@@ -184,8 +187,8 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   resumed.openStory(event({ id: "blocks" }));
   assert.equal(resumed.data.run.turn, 1);
   for (let i = 1; i < 4; i++) {
-    resumed.card(event({ id: resumed.data.cards[0].id }));
-    resumed.nextScene();
+    resumed.card(storyEvent(resumed, resumed.data.cards[0].id));
+    resumed.nextScene(storyEvent(resumed));
   }
   assert.equal(resumed.data.view, "story-end");
   assert.equal(resumed.data.run.log.length, 4);
@@ -387,7 +390,7 @@ test("知识答案明确，内部依据往返保留答案及剧情，错误资�
   assert.deepEqual([...evidence.data.units[0].sources.map(s=>s.id)].sort(), [...adult.data.question.sourceIds].sort());
   evidence.back(); adult.onShow();
   for (const key of ["qi", "picked", "pickedText", "correct", "feedback", "question"]) assert.deepEqual(structuredClone(adult.data[key]), snapshot[key]);
-  adult.home(); adult.openStory(event({id:"blocks"})); adult.card(event({id:adult.data.cards[0].id}));
+  adult.home(); adult.openStory(event({id:"blocks"})); adult.card(storyEvent(adult,adult.data.cards[0].id));
   const run = structuredClone(adult.data.run), feedback = adult.data.pending;
   adult.evidence(event({story:adult.data.story.id}));
   evidence.onLoad({story:adult.data.story.id}); evidence.onShow();
@@ -934,14 +937,92 @@ test("剧情收尾尊重宝宝停止信号，完成台词不被分数结局否�
         assert.match(adult.data.scene, /转过身/);
         assert.doesNotMatch(adult.data.scene, /愿意多说|接着商量/);
       }
-      adult.card(event({ id: path[i] }));
+      adult.card(storyEvent(adult,path[i]));
       if (id === "window" && i === 3) assert.match(adult.data.pending, /结束了游戏/);
-      adult.nextScene();
+      adult.nextScene(storyEvent(adult));
     }
     assert.equal(adult.data.view, "story-end");
     assert.doesNotMatch(adult.data.ending.text, /没全做完/);
     const resumed = await page("adult"); resumed.onShow(); resumed.openStory(event({ id }));
     assert.equal(resumed.data.view, "story-end");
     assert.equal(resumed.data.ending.text, adult.data.ending.text);
+  }
+});
+
+test("小卡车页面解析真实约定、改约及低余裕反馈，退出恢复不重复执行", async () => {
+  for (const [path, plan] of [
+    [["guide","listen","help","listen"],"shared"],
+    [["guide","help","listen","help"],"turns"],
+    [["guide","listen","guide","help"],"turns"],
+    [["guide","help","guide","help"],"shared"],
+    [["guide","listen","guide","listen"],"turns"],
+  ]) {
+    const {page,event,storage}=harness();
+    const home=await page('home');home.onLoad();home.adult();
+    const adult=await page('adult');adult.onShow();adult.openStory(event({id:'truck'}));
+    for(let i=0;i<4;i++) {
+      if(i===2) {
+        const before=JSON.stringify(adult.data.run), old=storyEvent(adult,path[i]);
+        adult.home();adult.openStory(event({id:'truck'}));
+        adult.card(old);assert.equal(JSON.stringify(adult.data.run),before,'重进后旧事件无效');
+        assert.match(adult.data.scene,adult.data.run.playPlan==='shared'?/共同运料/:/轮流使用/);
+      }
+      if(i===3) {
+        assert.equal(adult.data.run.playPlan,plan);
+        assert.match(adult.data.scene,plan==='shared'?/共同运料.*分工/:/轮流使用.*接过/);
+      }
+      const selected=adult.data.cards.find(c=>c.id===path[i]);assert.ok(selected);
+      adult.card(storyEvent(adult,path[i]));
+      assert.equal(adult.data.run.log.at(-1).label,selected.label);
+      assert.equal(adult.data.run.log.at(-1).feedback,adult.data.pending);
+      if(i===1) {
+        assert.match(adult.data.pending,/愿意/);
+        const state=storage.get('family-play:v1');state.stories.truck.playPlan='forged';
+        const before=JSON.stringify(adult.data.run),old=storyEvent(adult);
+        adult.home();adult.openStory(event({id:'truck'}));
+        assert.equal(JSON.stringify(adult.data.run),before,'恢复忽略伪造约定，重放合法日志');
+        assert.equal(adult.data.pending,'','沿用反馈退出后进入下一幕的行为');
+        adult.nextScene(old);assert.equal(JSON.stringify(adult.data.run),before);
+      } else adult.nextScene(storyEvent(adult));
+    }
+    assert.equal(adult.data.view,'story-end');assert.equal(adult.data.run.log.length,4);
+    assert.match(adult.data.run.log.at(-1).feedback,plan==='shared'?/共同运料/:/轮流使用|交车/);
+    const old=storyEvent(adult,'guide');adult.restart();adult.card(old);
+    assert.equal(adult.data.run.turn,0);assert.equal(adult.data.run.playPlan,undefined);
+    adult.home();const state=storage.get('family-play:v1');state.stories.truck.version--;
+    adult.openStory(event({id:'truck'}));assert.equal(adult.data.run.turn,0);
+  }
+});
+
+test("剧情事件校验本局、回合、视图与阶段：跨回合同ID、重复、离开、后台和重开均不可越过反馈", async () => {
+  const {page,event}=harness();const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();adult.openStory(event({id:'truck'}));
+  const unchanged=action=>{const before=JSON.stringify(adult.data);action();assert.equal(JSON.stringify(adult.data),before);};
+  unchanged(()=>adult.card(event({id:'guide'})));
+  unchanged(()=>adult.nextScene(storyEvent(adult)));
+  const first=storyEvent(adult,'guide');adult.card(first);
+  unchanged(()=>adult.card(first));
+  const firstNext=storyEvent(adult);adult.nextScene(firstNext);
+  unchanged(()=>adult.nextScene(firstNext));
+  const oldHelp=storyEvent(adult,'help');
+  adult.card(storyEvent(adult,'listen'));const secondNext=storyEvent(adult);adult.nextScene(secondNext);
+  assert.ok(adult.data.cards.some(c=>c.id==='help'),'旧ID在第三轮也可用，必须靠事件身份拒绝');
+  unchanged(()=>adult.card(oldHelp));
+  adult.card(storyEvent(adult,'help'));
+  unchanged(()=>adult.nextScene(secondNext));
+  const staleContinue=storyEvent(adult);adult.home();
+  unchanged(()=>adult.card(oldHelp));unchanged(()=>adult.nextScene(staleContinue));
+  adult.openStory(event({id:'truck'}));
+  unchanged(()=>adult.nextScene(staleContinue));
+  const hidden=storyEvent(adult,'guide');adult.onHide();unchanged(()=>adult.card(hidden));
+  adult.onShow();unchanged(()=>adult.card(hidden));
+  const valid=storyEvent(adult,'guide');adult.card(valid);const lastNext=storyEvent(adult);adult.nextScene(lastNext);
+  assert.equal(adult.data.view,'story-end');unchanged(()=>adult.card(valid));
+  adult.restart();unchanged(()=>adult.nextScene(lastNext));unchanged(()=>adult.card(first));
+  const unloaded=storyEvent(adult,'guide');adult.onUnload();unchanged(()=>adult.card(unloaded));
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  for(const handler of ['card','nextScene']) {
+    const tag=markup.match(new RegExp('<button[^>]*bindtap="'+handler+'"[^>]*>'))?.[0];assert.ok(tag);
+    assert.match(tag,/data-session="{{storySession}}"/);assert.match(tag,/data-turn="{{storyTurn}}"/);
   }
 });
