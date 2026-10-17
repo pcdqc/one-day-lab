@@ -318,3 +318,13 @@ k13保留先了解困难，将小步骤明确为编辑建议，并提醒不会�
 独立评审后修正：Goldstein与Schwade的音素匹配均值并非“未高于”，应写实际与打乱次序的差异未达统计显著，且不等于已证明相同。主线按p.519更正k02限制性依据，rev26/v20；不改变该论文无法证明本题话术效果的结论。旧研究草稿中的简化说法不得再作为当前权威内容；以修复后的库和审核包为准。
 
 本批并行书目核读补记：candidate-007《Helping Your Child Overcome Reading Challenges》研究线读Guilford官方第5章14页节选，主线复读印刷57–62、65–69及总结/版权页；其中作者建议、理论简化和家长见证不能直接转作中文阅读或视觉治疗依据，未采纳训练/筛查清单，未追读底层研究。candidate-096《The Scientist in the Crib》研究线与主线均读UW I-LABS序言与第一章公开网页节选全文，不声称完整纸本第一章或全书已读；作者导论没有足够单项试验信息，不新增家庭原则。两项仅改access/checkedAt/notes，保持candidate/claimEligible=false；rev27/v20，100候选/13节选/0全文，应用发布投影与rev26完全一致。候选080后段遇429后停止，不计为本批新增阅读记录；书目不因未充分阅读而获得证据资格。
+
+## 2026-10-17 小学阅读理解：k71–k74
+
+rev28/v21新增4知识/8原创情境，区分理解监控与修补、文字支持的推断、主要意思与细节、说明性文本关系。已与原70条对照：不是再次添加合书提取、幼儿词义解释、角色复述或写作修改的同义条目。短文自创，可由成人朗读，材料保持可见，不测识字速度或要求术语。
+
+- [IES 2010 K–3指南](https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/readingcomp_pg_092810.pdf)：研究线实际读印刷pp.8–22，主线复核pp.11–13、17–23。建议1整体Strong、建议2Moderate；监控/澄清/修补仅在多策略组合中评估，未隔离单个作用，不能给中文提示或本应用转授该等级。
+- [REL推断家庭材料](https://ies.ed.gov/ncee/rel/reading-comprehension-k-3/pdf/FCA_Inferencing.pdf)全文3页与[监控/澄清提示](https://ies.ed.gov/ncee/rel/reading-comprehension-k-3/pdf/Mod3_Monitoring_Prompts.pdf)全文2页，两线均实读。它们来自同一指南工具包，不是两次独立实验；保留“有线索的可能”和“仍不知道”的区别是编辑边界，未复制练习句。
+- [Williams等2016 CATS作者公开全文](https://www.researchgate.net/publication/297595241_Close_Analysis_of_Texts_With_Structure_CATS_An_Intervention_to_Teach_Reading_Comprehension_to_At-Risk_Second_Graders)：研究线读在线先行版方法/结果/讨论指定页段pp.4–6、8–13；主线复核参与者、课程、结果及主旨位置讨论pp.4–6、9–12，不声称完整独立复读。16班258名二年级儿童，班级随机，50节组合课程；对自然文本结构题与内容教学组的差异未达显著，不能推所有迁移更优或家庭短活动有效。2010指南引用该团队早期研究，2016是后续项目，非独立团队复现，也不在2010指南之中。训练段落首句提供明确主旨；主旨句可在别处或不明示属于作者讨论，题目中的首句比较是编辑转化，不伪称该实验测试了这一单独方法。
+
+只收入原创概述、定位与题目，没有再发行论文、教材图或测量工具。候选材料artifacts/primary-reading-batch.md/json及主线导入记录保留；新增条目AI来源核对，不代表真人权利、适龄签收或教育效果验证。

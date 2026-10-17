@@ -91,12 +91,13 @@ Page({
     }
   },
   onHide() {
+    const wasVisible = this._visible;
     this._visible = false;
     this._clockRun++;
     this.stopMaker();
     this.closeDemo();
     // Account for the final foreground interval before preserving the scene.
-    this.clock();
+    if (wasVisible) this.clock();
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
   },
@@ -358,10 +359,12 @@ Page({
     this.clock();
   },
   home() {
+    if (!this._visible) return;
     this.onHide();
     goHome();
   },
   parent() {
+    if (!this._visible) return;
     this.onHide();
     wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
   },

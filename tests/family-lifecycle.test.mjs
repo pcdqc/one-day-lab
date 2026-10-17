@@ -20,6 +20,7 @@ async function harness(name = "kids") {
     pageScrollTo: () => {}, showToast: () => {},
     reLaunch: ({ url }) => navigation.push(url),
   };
+  async function load(name) {
   vm.runInNewContext((await bundles.get(name)).outputFiles[0].text, {
     wx,
     Date: class extends Date { static now() { return now; } },
@@ -30,7 +31,10 @@ async function harness(name = "kids") {
     } }; },
   });
   page.onShow();
-  return { page, storage, timers, navigation, advance: ms => { now += ms; } };
+  return page;
+  }
+  const initial = await load(name);
+  return { page: initial, load, storage, timers, navigation, advance: ms => { now += ms; } };
 }
 function answer(p) {
   if (p.data.game === "kitchen") {
@@ -123,5 +127,24 @@ test("合作点心、选择和动作流程拒绝后台事件，返回后仍可�
     if (phase === "motion") { p.finishMotion(); p.next(); assert.equal(p.data.view,"done"); }
     else if (phase === "choice") { p.choose(event({index:p.data.task.answer})); assert.equal(p.data.correct,true); }
     else { p.moveSnack(event({index:0,action:"take"})); assert.equal(p.data.plates[0].count,0); }
+  }
+});
+
+test("旧页重复隐藏、卸载或退出不干扰新页的预算与导航", async () => {
+  for (const [oldName,newName] of [["kids","team"],["team","kids"]]) {
+    for (const action of ["onHide","onUnload","home",...(oldName==="kids"?["parent"]:[])]) {
+      const {page:old,load,storage,navigation,advance}=await harness(oldName);
+      const start = p => { if(p.begin) p.begin("kitchen",1,17); else { p.select(event({id:"snack"}));p.start(); } };
+      start(old); advance(1000); old.onHide();
+      const current=await load(newName); start(current); advance(200);
+      const before=JSON.stringify(storage.get(key).budget);
+      old[action]();
+      assert.equal(JSON.stringify(storage.get(key).budget),before,`${oldName}/${action}`);
+      assert.equal(navigation.length,0);
+      advance(800); current.clock();
+      assert.equal(storage.get(key).budget.used,2000);
+      current.home(); assert.equal(navigation.length,1,"前台正常退出仍可用");
+      assert.equal(storage.get(key).budget.active,null);
+    }
   }
 });

@@ -78,11 +78,12 @@ Page({
     }
   },
   onHide() {
+    const wasVisible = this._visible;
     this._visible = false;
     this._clockRun++;
     // Hiding can itself exhaust the budget. Clear the scene now so an entire
     // rest period spent in the background cannot leave an old report alive.
-    this.clock();
+    if (wasVisible) this.clock();
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
   },
@@ -244,6 +245,7 @@ Page({
     this.scene({ view: "menu", ...findBoard(), correct: false, feedback: "" });
   },
   home() {
+    if (!this._visible) return;
     this.onHide();
     this.setData({ view: "menu", ...findBoard(), correct: false, feedback: "" });
     goHome();
