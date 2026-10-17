@@ -1,5 +1,6 @@
 import { validateLibrary, libraryStats, versionedRow } from '/family-library.mjs';
 import { questionReviewQueue, questionReviewStats } from '/review-queue.mjs';
+import { contentCoverage } from '/coverage.mjs';
 const $ = s => document.querySelector(s);
 const labels = { books: '书目', knowledge: '知识', scenarios: '场景', questions: '题目', sources: '来源' };
 let library, kind = 'knowledge', selected = '', draftRow = null, dirty = false, unexported = false, page = 1;
@@ -36,7 +37,59 @@ function field(name, label, value, type = 'text', choices) {
     return box;
 }
 function gap(row, type = kind) { return type === 'books' ? !['excerpt', 'full-text'].includes(row.access) : type === 'knowledge' ? row.verification !== 'source-checked' : ['scenarios', 'questions'].includes(type) ? row.readiness !== 'edited' : false; }
-function renderSummary() { const s = libraryStats(library), review = questionReviewStats(library); $('#summary').textContent = `候选作品 ${s.books}/100（读过节选或全文 ${s.excerpts}） · 知识 ${s.knowledge}/2000–3000（记录核对 ${s.sourceChecked}） · 场景 ${s.scenarios}/1000（已编辑 ${s.editedScenarios}） · 题目 ${s.questions}/5000（编辑完成 ${review.edited}；关联知识待来源核对 ${review.needsKnowledgeVerification}） · 小程序可访问 ${s.appQuestions} · 本库未签收。题目编辑和记录来源核对均不等于真人签收；本统计不判断证据真伪、权利或是否可发布。`; }
+function renderSummary() { const s = libraryStats(library), review = questionReviewStats(library); $('#summary').textContent = `候选作品 ${s.books}/100（读过节选或全文 ${s.excerpts}） · 知识 ${s.knowledge}/2000–3000（记录核对 ${s.sourceChecked}） · 场景 ${s.scenarios}/1000（已编辑 ${s.editedScenarios}） · 题目 ${s.questions}/5000（编辑完成 ${review.edited}；关联知识待来源核对 ${review.needsKnowledgeVerification}） · 小程序可访问 ${s.appQuestions} · 本库未签收。题目编辑和记录来源核对均不等于真人签收；本统计不判断证据真伪、权利或是否可发布。`; renderCoverage(); }
+function coverageLink(type, id) {
+    const row = library[type].find(item => item.id === id);
+    const button = el('button', `${labels[type]}：${row?.title ?? id}`);
+    button.type = 'button';
+    button.disabled = !row;
+    button.onclick = () => openRow(type, row);
+    return button;
+}
+function renderCoverage() {
+    const coverage = contentCoverage(library), root = $('#coverage-body');
+    root.replaceChildren(el('p', '按当前页面已保存的整库草稿统计，未保存编辑不计入。可访问题数指此草稿投影到小程序后的数量，不代表已发布；多题关联同一知识不会增加知识数。待来源核对仅按已有记录字段统计。'));
+    const scroll = el('div'), table = el('table'), head = el('thead'), header = el('tr'), body = el('tbody');
+    scroll.className = 'coverage-table';
+    table.append(el('caption', '各年龄内容数量'));
+    for (const title of ['年龄', '知识', '场景', '题目', '可访问题', '待来源核对知识', '关联待核对知识的题目']) {
+        const cell = el('th', title); cell.scope = 'col'; header.append(cell);
+    }
+    head.append(header);
+    for (const row of coverage.byAge) {
+        const tr = el('tr'), title = el('th', row.label); title.scope = 'row'; tr.append(title);
+        for (const key of ['knowledge', 'scenarios', 'questions', 'appQuestions', 'needsVerification', 'questionsNeedingVerification']) tr.append(el('td', row[key]));
+        body.append(tr);
+    }
+    table.append(head, body); scroll.append(table); root.append(scroll);
+    root.append(el('p', '以下只统计标为“支持”且来源存在的关系；同一知识重复引用同一来源只计一次，限制与相反证据不计为支持。同来源多题不算独立证据，多来源也不自动代表强证据。本视图不判断证据真伪、教育效果或签收结论。'));
+    function group(title) {
+        const details = el('details'), list = el('ul');
+        details.append(el('summary', title), list); root.append(details); return list;
+    }
+    const singles = group(`单一支持来源的知识（${coverage.singleSourceKnowledge.length}）`);
+    for (const row of coverage.singleSourceKnowledge) {
+        const li = el('li');
+        li.append(coverageLink('knowledge', row.knowledgeId), coverageLink('sources', row.sourceIds[0]), el('span', `关联 ${row.questionIds.length} 题${row.missingSourceIds.length ? '；另有缺失来源，请检查下方关系缺口' : ''}`));
+        singles.append(li);
+    }
+    if (!coverage.singleSourceKnowledge.length) singles.append(el('li', '暂无单一支持来源的知识；不代表证据充分。'));
+    const usage = group(`来源使用集中度（${coverage.sourceRows.length} 份来源）`);
+    usage.before(el('p', `占比按“来源—知识”去重支持关系计算，共 ${coverage.supportLinks} 条；关联题数单列，不作为权重或证据份数。来源之间的依赖未合并为独立证据。`));
+    for (const row of coverage.sourceRows) {
+        const li = el('li');
+        li.append(coverageLink('sources', row.sourceId), el('span', `支持 ${row.knowledgeIds.length} 条知识 · 关联 ${row.questionIds.length} 题 · 关系占比 ${(row.share * 100).toFixed(1)}%`));
+        usage.append(li);
+    }
+    if (coverage.supportGaps.length) {
+        const gaps = group(`支持关系缺口（${coverage.supportGaps.length} 条知识）`);
+        for (const row of coverage.supportGaps) {
+            const li = el('li');
+            li.append(coverageLink('knowledge', row.knowledgeId), el('span', [!row.sourceIds.length ? '无可定位的支持来源' : '', row.missingSourceIds.length ? `缺失来源：${row.missingSourceIds.join('、')}` : ''].filter(Boolean).join('；')));
+            gaps.append(li);
+        }
+    }
+}
 function renderList() {
     const q = $('#search').value.trim().toLowerCase(), age = $('#age').value, topic = $('#topic').value.trim(), stage = $('#stage').value;
     const review = new Map(questionReviewQueue(library).map(item => [item.questionId, item]));
