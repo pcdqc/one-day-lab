@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 22,
+  "revision": 23,
   "contentVersion": 17,
   "status": "draft",
   "editor": "Codex",
@@ -164,11 +164,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/The-Lost-Art-of-Listening/Nichols-Straus/9781462542741/prior-editions",
       "topic": "倾听",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "核对具体作品页元数据，未读全书。第三版平装；核对前版目录信息，不将其重复计为多部作品。",
+      "notes": "2026-10-17由metadata-only更新为excerpt候选。实际读Guilford官方第三版第1章样章的印刷pp.9–15（PDF物理1–7页），另核对p.28版权：https://www.guilford.com/excerpts/nichols_ch1.pdf?t=1 。未读完20页样章/整章/370页全书。作品页再次核对2021平装、ISBN9781462542741。正文是关系解释及经验案例，非本轮核验的独立试验；以成人关系案例为主，无统一儿童研究年龄。待研究：安静不等于理解（与k21高度相邻）；自己的相似故事可能转移焦点（需直接证据）；积极经历也需要倾听（需分龄核对，与k08/k14区分）。版权限制复制/翻译/传播；仅原创短概述，不保存PDF或复制案例/练习，未获转载许可。书目保持candidate/claimEligible=false，详细阅读证据和重复判断见docs/parent-child/research.md；非真人签收。",
       "publisher": "Guilford Press",
       "editionYear": 2021,
       "isbn": "9781462542741"
@@ -282,11 +282,11 @@
       "editionYear": 2017,
       "isbn": "9781250132253",
       "topic": "探索与养育关系",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2017版；页面含导言节选，本批未完成该节选的证据分析，不以简介推出“指导都有害”。"
+      "notes": "2026-10-17由metadata-only更新为excerpt候选。实际读Macmillan作品页Read Excerpt提供的Introduction: The Parent Paradoxes，从导言首段至The Child Garden末段及版权：https://us.macmillan.com/books/9781250132253/thegardenerandthecarpenter/ 。网页无印刷页码；仅称读完网页导言节选，未核对印刷导言是否完整，未读全书或后续实验章节。商品为2017平装，节选©2016 Alison Gopnik。正文为规范性立场、比喻和研究问题，书介/评论不作证据。待研究：关系不只按孩子成果评价（邻近k56）；安全环境与探索并存（重复k03/k48）；预定成果任务与游戏价值的区别（需实证，不能定时长或否定一切指导）。跨发展阶段，无统一实验年龄；同作者其他书不算独立复现。只记链接/短概述，不复制或翻译正文、案例、图片；未获转载授权。保持candidate/claimEligible=false，详见docs/parent-child/research.md；非真人签收。"
     },
     {
       "id": "candidate-016",
@@ -1292,11 +1292,11 @@
       ],
       "metadataUrl": "https://mitpress.mit.edu/9780262536134/lifelong-kindergarten/",
       "topic": "创造性项目与游戏",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。MIT Press平装版元数据；Ken Robinson为前言作者。未读正文，实践理念与案例不等于本应用已验证效果。",
+      "notes": "2026-10-17由metadata-only更新为excerpt候选。实际完整阅读MIT作者团队LCL公开第2章Projects节选7页：https://lcl.media.mit.edu/resources/readings/chapter2-excerpt.pdf?pdf=ch2-en 。按PDF物理页定位：1–3页前部Makers of Things；3–5页前部Learning-through-Making；5–7页Fluency及子节。只读此节选，未读整章/全书/基础论文。PDF标MIT Press2017；保留既有2018平装元数据，不声称读过2018全文。正文为作者经验、技术史和教育倡议，无统一实验年龄或本轮核验的对照效果。待研究：预设谜题与自定作品目标不同；制作中的初版/试用/修改（邻近k28/k50/k51）；工具语法与表达不同（与第一项可合并）。不外推0–3岁，不承诺远迁移或建议加屏幕/买设备。每页限制未获作者许可的复制/分发；只保留短原创记录，不保存PDF或复刻实例。保持candidate/claimEligible=false，详见docs/parent-child/research.md；非真人签收。",
       "isbn": "9780262536134",
       "editionYear": "2018"
     },
