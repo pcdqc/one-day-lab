@@ -1,8 +1,8 @@
 # 内部候选体验与真人验收
 
-2026-10-17。本文为跨版本通用验收说明；当前交付、开发版本及界面缺口以[status.md](status.md)为准。当前草稿rev63/v47及v18–v47新增文案、v44两组对照的实际UI与新预览尚待补核；v17既有试玩记录不能当新版本内容签收。尚未正式发布。精确应用提交、检查、独立评审和实际界面验证范围见 [validation.md](validation.md) 文末；该文件未记录通过的项，不能因本说明列出了步骤就视为通过。
+2026-10-17。本文为跨版本通用验收说明；当前交付、开发版本及界面缺口以[status.md](status.md)为准。当前草稿rev65/v48及v18–v48新增文案、v44两组对照的实际UI与新预览尚待补核；v17既有试玩记录不能当新版本内容签收。尚未正式发布。精确应用提交、检查、独立评审和实际界面验证范围见 [validation.md](validation.md) 文末；该文件未记录通过的项，不能因本说明列出了步骤就视为通过。
 
-用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，本轮说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
+用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，本轮邀约与停止条件见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
 
 ## 开始体验
 
@@ -33,7 +33,7 @@
 
 ## 精确内容审核包
 
-`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev63/v47包包含100部候选书目（49部节选、0全文）、93来源、98知识主张、169场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
+`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev65/v48包包含100部候选书目（49部节选、0全文）、93来源、98知识主张、170场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
 
 与编辑者不同的具名真人须核对完整包及实际界面：来源是否支持具体主张，研究依赖是否重复计算，原创表达/素材权利，年龄与文化外推，以及风险和可退出边界。签收须明确内容版本和完整摘要；在真实声明到位前，不生成签名文件或填“通过”。内容、规则、页面或构建依赖改变摘要后，旧签收不得沿用。AI评审和绿色测试均不等于真人签收。
 
