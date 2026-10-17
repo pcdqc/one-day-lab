@@ -18,7 +18,7 @@ export const problemPaths = [
   { id: "junior-friends", age: "junior", title: "和朋友闹矛盾", unitIds: ["k19"] },
   { id: "teen-listen", age: "teen", title: "孩子想说，怎么听", unitIds: ["k21", "k24", "q-teen-pause"] },
   { id: "teen-agree", age: "teen", title: "约定怎样一起商量", unitIds: ["k22", "q-teen-real-choice", "q-teen-alternative", "q-teen-reason", "q-teen-unclear", "q-teen-guilt"] },
-  { id: "teen-study", age: "teen", title: "看懂了，还是不会用", unitIds: ["k23", "q-example-start", "q-example-fade", "q-explain-reason", "q-explain-uncertain"] },
+  { id: "teen-study", age: "teen", title: "看懂了却不会用", unitIds: ["k23", "q-example-start", "q-example-fade", "q-explain-reason", "q-explain-uncertain"] },
   { id: "adult-support", age: "adult", title: "想帮忙，先问什么", unitIds: ["k25", "k26"] },
   { id: "adult-recall", age: "adult", title: "复习怎样查遗漏", unitIds: ["k27"] },
   { id: "adult-review", age: "adult", title: "练习失误怎么复盘", unitIds: ["k28"] },
