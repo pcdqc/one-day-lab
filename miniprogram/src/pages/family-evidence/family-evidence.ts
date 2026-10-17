@@ -11,7 +11,7 @@ function explain(id: string) {
     return [{ ...source, expanded: false, claimLocator: support.locator, claimSummary: support.summary, claimBoundary: support.boundary,
       relationshipLabel: ({ supports: "支持这项主张", limits: "限制适用范围", contradicts: "相反证据" } as Record<string,string>)[support.relationship] ?? "相关资料" }];
   });
-  return { ...unit, answerText: answer?.text ?? "", answerReason: answer?.feedback ?? "", sources };
+  return { ...unit, answerExpanded: false, answerText: answer?.text ?? "", answerReason: answer?.feedback ?? "", sources };
 }
 
 Page({
@@ -36,6 +36,10 @@ Page({
     this.setData({ units: this.data.units.map(u => u.id !== unit ? u : {
       ...u, sources: u.sources.map(s => s.id !== source ? s : { ...s, expanded: !s.expanded }),
     }) });
+  },
+  toggleAnswer(e: WechatMiniprogram.BaseEvent) {
+    const { unit } = e.currentTarget.dataset;
+    this.setData({ units: this.data.units.map(u => u.id === unit ? { ...u, answerExpanded: !u.answerExpanded } : u) });
   },
   back() {
     wx.navigateBack({ fail: goHome });

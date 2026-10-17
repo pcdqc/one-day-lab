@@ -397,7 +397,7 @@ test("知识答案明确，内部依据往返保留答案及剧情，错误资�
 });
 
 
-test("依据出处按条目展开，往返保持，重新载入收起且所有边界常显", async () => {
+test("依据例题和出处分别按条目展开，往返保持，重新载入收起且所有边界常显", async () => {
   const { page, event } = harness();
   const home = await page("home"); home.onLoad(); home.adult();
   const evidence = await page("evidence"); evidence.onLoad({story:"door"}); evidence.onShow();
@@ -406,6 +406,14 @@ test("依据出处按条目展开，往返保持，重新载入收起且所有�
   assert.ok(before.filter(u => u.sources.some(s => s.id === source.id)).length > 1, "用例必须含跨题共享来源");
   assert.ok(source.claimLocator && source.access && source.locator);
   assert.ok(before.every(u => u.sources.every(s => !s.expanded)));
+  assert.ok(before.every(u => !u.answerExpanded));
+  evidence.toggleAnswer(event({unit:unit.id})); evidence.onShow();
+  for (const u of evidence.data.units) assert.equal(u.answerExpanded, u.id === unit.id);
+  evidence.toggleAnswer(event({unit:"missing"}));
+  assert.equal(evidence.data.units[0].answerExpanded, true);
+  assert.ok(evidence.data.units.every(u => u.sources.every(s => !s.expanded)), "展开答案不展开出处");
+  evidence.toggleAnswer(event({unit:unit.id}));
+  assert.deepEqual(structuredClone(evidence.data.units), before, "收起例题不修改正文");
   evidence.toggleSource(event({unit:unit.id, source:source.id})); evidence.onShow();
   for (const u of evidence.data.units) for (const s of u.sources) {
     assert.equal(s.expanded, u.id === unit.id && s.id === source.id, "相同来源在另一情境中不跟着展开");
@@ -417,14 +425,19 @@ test("依据出处按条目展开，往返保持，重新载入收起且所有�
   evidence.toggleSource(event({unit:unit.id, source:source.id}));
   assert.deepEqual(structuredClone(evidence.data.units), before, "展开收起不改正文与边界");
   evidence.toggleSource(event({unit:unit.id, source:source.id}));
+  evidence.toggleAnswer(event({unit:unit.id}));
   evidence.onLoad({unit:unit.id});
+  assert.equal(evidence.data.units[0].answerExpanded, false);
   assert.ok(evidence.data.units[0].sources.every(s => !s.expanded));
   const template = readFileSync(join(root, "miniprogram/src/pages/family-evidence/family-evidence.wxml"), "utf8");
   const detail = template.match(/<view wx:if="\{\{source.expanded\}\}"[\s\S]*?<\/view>\s*<\/view>/)?.[0];
+  const answerDetail = template.match(/<view wx:if="\{\{unit.answerExpanded\}\}"[^\n]+/)?.[0];
+  assert.ok(answerDetail);
   assert.ok(detail, "出处详情有独立展开容器");
   for (const field of ["unit.boundary", "source.claimBoundary", "source.boundary"]) {
     assert.ok(template.includes(`{{${field}}}`));
     assert.ok(!detail.includes(`{{${field}}}`), `${field}不能折叠`);
+    assert.ok(!answerDetail.includes(`{{${field}}}`), `${field}不受例题开关影响`);
   }
 });
 

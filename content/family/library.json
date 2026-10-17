@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 18,
-  "contentVersion": 13,
+  "revision": 20,
+  "contentVersion": 15,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -1670,11 +1670,11 @@
       "title": "回应与轮流互动",
       "publisher": "Harvard Center on the Developing Child",
       "url": "https://developingchild.harvard.edu/resource-guides/guide-serve-and-return/",
-      "evidence": "机构研究解读",
-      "locator": "Responsive back-and-forth exchanges",
-      "boundary": "支持成人回应，不证明屏幕点击的效果",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "evidence": "机构研究解读及同机构实践材料",
+      "locator": "指南导言：照护者压力与支持；所链接5 Steps PDF pp.1–2步骤1–5",
+      "boundary": "同机构资源体系，不算独立效果复现；支持回应与照护者支持原则，不证明本应用、固定话术或轮换安排效果。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读取指南导言及所链接5 Steps PDF全部两页；未读所链接全部研究。"
     },
     {
       "id": "infant",
@@ -1682,10 +1682,10 @@
       "publisher": "UNICEF",
       "url": "https://www.unicef.org/parenting/child-development/baby-tips",
       "evidence": "机构实践建议",
-      "locator": "1–6 months; 1–2 years",
-      "boundary": "仅采用互动建议，不转述医疗与喂养段落",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "1–6 months、6–9 months、9–12 months、1–2 years互动建议",
+      "boundary": "分月龄实践建议，不保证孩子按时回应；放入取出建议位于1–2岁段，不能外推整个0–2岁。",
+      "checkedAt": "2026-10-17",
+      "access": "实际阅读上述月龄段的互动和探索文字；不采用喂养、医疗、发育达标或脑发育百分比说法。"
     },
     {
       "id": "ef",
@@ -1728,8 +1728,8 @@
       "evidence": "机构实践资源",
       "locator": "Number and Operations（Counting / Comparing / Problem-solving）；Identifying and Creating Patterns；View and Describe the World Mathematically；Observe and Build on What Your Child Knows；Recognizing, Naming, and Comparing Shapes；Measuring；Collecting and Organizing Information",
       "boundary": "以观察和实物活动为主，数字任务迁移需验证",
-      "checkedAt": "2026-10-16",
-      "access": "已实际读页面Introduction及Geometry, Patterns, Measurement, and Data Analysis各文字小节；未观看所嵌视频或逐份读取活动附件。其他范围保留此前公开页面核验。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读Introduction、来源说明、Number and Operations / Problem-solving及Collecting and Organizing Information；保留此前其他文字段阅读记录，未看视频或附件。",
       "dependsOn": [
         "math"
       ]
@@ -1738,12 +1738,12 @@
       "id": "directions",
       "title": "一次一个清晰指令",
       "publisher": "CDC",
-      "url": "https://www.cdc.gov/parenting-toddlers/directions/parenting-skills.html",
+      "url": "https://www.cdc.gov/parenting-toddlers/communication/giving-directions.html",
       "evidence": "机构实践建议",
-      "locator": "Give one direction at a time",
-      "boundary": "面向幼儿；不把未完成一律理解为故意",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "Steps for giving directions：Step 1、Step 2",
+      "boundary": "面向2–4岁；directions与choices是同一文档的不同定位，不是两份独立佐证。安全与协助责任由成人承担。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读取Tips、Steps 1–2及后续步骤以识别边界；只采用具体适龄指令和有限选择，不照搬整页后果管理。"
     },
     {
       "id": "choices",
@@ -1751,21 +1751,24 @@
       "publisher": "CDC",
       "url": "https://www.cdc.gov/parenting-toddlers/communication/giving-directions.html",
       "evidence": "机构实践建议",
-      "locator": "Limited choices",
-      "boundary": "安全责任由大人承担",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "Encourage positive choices；安全指令段；Step 2有限选择",
+      "boundary": "面向2–4岁；directions与choices是同一文档的不同定位，不是两份独立佐证。安全与协助责任由成人承担。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读取Tips、Steps 1–2及后续步骤以识别边界；只采用具体适龄指令和有限选择，不照搬整页后果管理。",
+      "dependsOn": [
+        "directions"
+      ]
     },
     {
       "id": "routines",
       "title": "可预测的日常流程",
       "publisher": "CDC",
-      "url": "https://www.cdc.gov/parenting-toddlers/structure-rules/structure.html",
+      "url": "https://www.cdc.gov/parenting-toddlers/structure-rules/",
       "evidence": "机构实践建议",
-      "locator": "Routines and rules",
-      "boundary": "不代表每个家庭需同一作息",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "Create consistent routines；Communicate changes effectively；Example family routines",
+      "boundary": "面向2–4岁；流程按能力和家庭情况调整，不规定两三步图示或保证配合。",
+      "checkedAt": "2026-10-17",
+      "access": "实际阅读Key points、建立流程、说明变化及详细/概括流程示例；不把页面示例时间当统一作息。"
     },
     {
       "id": "emotions",
@@ -1773,10 +1776,10 @@
       "publisher": "CDC",
       "url": "https://www.cdc.gov/parenting-toddlers/noticing-and-naming/emotion-coaching.html",
       "evidence": "机构实践建议",
-      "locator": "Practice emotion coaching; Key points",
-      "boundary": "先确保安全；强烈失控时不急着讲道理",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "Practice emotion coaching；Steps 1、3–5；Reflecting your child’s emotions；Pause and calm your emotions",
+      "boundary": "面向2–4岁；强烈失控先安全与陪伴，双方平静且可互动再引导；不保证一句话平静。共享来源更新不代表所有关联题已复核。",
+      "checkedAt": "2026-10-17",
+      "access": "实际阅读上述正文段落；没有观看视频或逐项采用图卡。"
     },
     {
       "id": "positive",
@@ -1784,10 +1787,10 @@
       "publisher": "UNICEF",
       "url": "https://www.unicef.org/asia-pacific/place-for-parents/positive-parenting",
       "evidence": "机构实践建议",
-      "locator": "Guiding children with care",
-      "boundary": "一般建议，不能保证一句话改变行为",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "What is positive parenting?；90% on a test；routine案例；Praise the good；Involve them in making rules",
+      "boundary": "支持尊重、倾听、具体回应和共同规则；拆任务、回看日期为本项目编辑方法，不能当成来源直接验证。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读正文定义、相关案例和实践建议；未逐篇核验链接研究，不采用长期效果宣传作为产品证据。"
     },
     {
       "id": "teen",
@@ -1797,8 +1800,8 @@
       "evidence": "项目实施指导；不是单句话术效果试验",
       "locator": "Programming Guidance for Parenting of Adolescents，p.26及pp.27–28正面管教段落",
       "boundary": "按青少年发展与家庭情境调整。仅采用倾听、参与及解释期待原则，不照搬惩罚示例或疾病项目结果；成年关系只作编辑参考，不是效果验证。",
-      "checkedAt": "2026-10-16",
-      "access": "实际读取版权/署名页、p.26尊重沟通及pp.27–28正面管教建议；未读全报告或逐篇核验其基础研究。"
+      "checkedAt": "2026-10-17",
+      "access": "实际读取版权/署名页、p.26尊重沟通及pp.27–28正面管教建议；未读全报告或逐篇核验其基础研究。本批另核对p.10的10–19岁定义。"
     },
     {
       "id": "study",
@@ -1806,10 +1809,10 @@
       "publisher": "IES / WWC",
       "url": "https://ies.ed.gov/ncee/wwc/practiceguide/1",
       "evidence": "有证据分级的实践指南",
-      "locator": "Recommendations 1–7；本批重点为2（pp.9–11）、3（pp.13–14）、7（pp.29–31）",
-      "boundary": "课堂学习建议，不等于本应用学习效果",
-      "checkedAt": "2026-10-16",
-      "access": "已核对公开建议页及指南第2、3、7项正文与相关证据说明；其他建议保留此前页面核对范围",
+      "locator": "Recommendations 1（pp.5–7）、5b（pp.21–22）、6b（pp.27–28）；保留此前2、3、7定位",
+      "boundary": "指南直接关注美国3–12年级。建议1为Moderate、5b为Strong、6b为Low（2007年指南分级）；不等于所有年龄或本应用效果。",
+      "checkedAt": "2026-10-17",
+      "access": "本批实际读p.3范围、pp.5–7、21–22、27–28；此前读2、3、7正文。未读完整63页或逐篇核验基础研究。",
       "dependsOn": [
         "worked-algebra-1985",
         "words-pictures-1992",
@@ -1822,10 +1825,10 @@
       "publisher": "APA / Shure & Spivack",
       "url": "https://www.apa.org/topics/children/cognitive-problem-solving",
       "evidence": "研究介绍",
-      "locator": "Cited Research; alternative solutions",
-      "boundary": "整体项目效果不可归因于单道原创题",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "Findings：多种解决办法及后果；Significance、Practical Application与文献表",
+      "boundary": "早期干预及随访研究介绍不等于9–12岁单题试验；不复制ICPS课程，不能归因本应用效果。",
+      "checkedAt": "2026-10-17",
+      "access": "实际阅读APA机构研究介绍正文及文献表；未读所引1980/1982原论文或8–12岁书籍。"
     },
     {
       "id": "screen",
@@ -1983,12 +1986,34 @@
       "access": "实际读取摘要、研究3方法/结果、讨论和限制页段；研究3为比利时153名14–16岁学生、女生70%。未逐项复算统计或阅读全部14页。",
       "boundary": "样本与测量有限，存在共同方法与反向关系可能；不能直接外推中国12–18岁家庭或宣称临床/教育效果。2008综述引用此文，不算两份独立验证。",
       "checkedAt": "2026-10-16"
+    },
+    {
+      "id": "toy-safety-cpsc",
+      "title": "按年龄选择玩具与安全看护",
+      "publisher": "U.S. Consumer Product Safety Commission",
+      "url": "https://www.cpsc.gov/s3fs-public/pdfs/blk_pdf_281.pdf",
+      "evidence": "官方消费者安全建议",
+      "locator": "Think Toy Safety p.1购买/看护/维护；p.2 Small Parts及Infant Toys",
+      "access": "实际读上述两页段落；不复制插图，不将美国法规转述为中国产品认证。",
+      "boundary": "只支持材料和看护条件，不证明活动的发展效果；大件仍须检查完好、年龄标识与其他危险。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "visual-routines-ncpmi",
+      "title": "用图示说明日常流程",
+      "publisher": "National Center for Pyramid Model Innovations（2020）",
+      "url": "https://www.challengingbehavior.org/docs/Routine_cards_home.pdf",
+      "evidence": "机构家庭实践指南，非独立效果实验",
+      "locator": "Visual Supports for Routines, Schedules, and Transitions：p.2制作、p.3使用、p.4自制图卡",
+      "access": "实际读取pp.1–4及权利声明；未逐项审核后续模板，不复制卡片或图片。",
+      "boundary": "按家庭情况选择和解释图示，不规定固定步数，不保证马上配合；不采用以屏幕或食物交换完成任务的例子。",
+      "checkedAt": "2026-10-17"
     }
   ],
   "knowledge": [
     {
       "id": "k01",
-      "version": 1,
+      "version": 2,
       "title": "跟随他的目光",
       "age": "baby",
       "topic": "互动",
@@ -1996,171 +2021,201 @@
       "action": "跟着孩子看一件东西，描述一句，再等一等。",
       "boundary": "孩子转头或疲倦时可以结束，不要求回应。",
       "evidence": "机构研究解读",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "serve",
-          "locator": "Responsive back-and-forth exchanges",
-          "relationship": "supports",
-          "summary": "先注意孩子正在看什么，再回应。",
-          "boundary": "孩子转头或疲倦时可以结束，不要求回应。"
+          "locator": "所链接5 Steps PDF pp.1–2，步骤1–5",
+          "summary": "注意孩子关注的对象，回应或命名，留出轮流时间，并观察结束信号。",
+          "boundary": "同机构实践材料，不是本产品效果试验。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k02",
-      "version": 1,
+      "version": 2,
       "title": "给对话留空位",
       "age": "baby",
       "topic": "互动",
       "claim": "声音和动作也可以成为轮流交流。",
       "action": "回应一次咿呀或手势，等孩子的下一次动作。",
-      "boundary": "这是互动练习，不是语言发育筛查。",
+      "boundary": "按月龄和当前表现调整，不催答；不是语言发育筛查。",
       "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "infant",
-          "locator": "1–6 months; 1–2 years",
-          "relationship": "supports",
-          "summary": "声音和动作也可以成为轮流交流。",
-          "boundary": "这是互动练习，不是语言发育筛查。"
+          "locator": "1–6月模仿声音/手势；6–9月等待；9–12月手势；1–2岁回应表达",
+          "summary": "声音、手势和留出回应时间可用于分龄互动。",
+          "boundary": "各月龄例子不同，不要求每个孩子出现相同回应。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k03",
-      "version": 1,
+      "version": 3,
       "title": "安全地自己试",
       "age": "baby",
       "topic": "探索",
-      "claim": "在安全环境里，让孩子摸索物品的用法。",
-      "action": "提供适龄且无小零件的安全物品，陪在旁边。",
-      "boundary": "物品安全和看护由大人负责；不用小物件。",
-      "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "claim": "约1–2岁、已能尝试放入和取出的孩子，可以在安全看护下探索物品。",
+      "action": "选符合年龄标识、无小零件的完整大件玩具和安全容器，陪在旁边让孩子放入、取出。",
+      "boundary": "约1–2岁且已能放入取出时尝试；大件不等于安全，看护不能替代物品检查。",
+      "evidence": "分龄实践建议 + 玩具安全建议，非效果复现",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "infant",
-          "locator": "1–6 months; 1–2 years",
-          "relationship": "supports",
-          "summary": "在安全环境里，让孩子摸索物品的用法。",
-          "boundary": "物品安全和看护由大人负责；不用小物件。"
+          "locator": "1–2 year old toddler tips：放入/取出、观察与协助",
+          "summary": "为幼儿提供放入、取出物品和自行尝试的机会。",
+          "boundary": "仅采用1–2岁探索方向；具体材料另核对安全，不照搬石头例子。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "toy-safety-cpsc",
+          "locator": "p.1购买/看护/维护；p.2 Small Parts、Infant Toys",
+          "summary": "按年龄和能力选择、检查玩具，避开小零件并适当看护。",
+          "boundary": "支持安全条件，不验证发展效果或中国合规认证。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k04",
-      "version": 1,
+      "version": 2,
       "title": "大人也需要支援",
       "age": "baby",
       "topic": "照护",
-      "claim": "照护者压力会影响持续回应，求助可以是照护的一部分。",
-      "action": "和可信照护者商量一次可执行的轮换。",
-      "boundary": "这是支持建议；不据互动次数评价父母。",
+      "claim": "压力可能让照护者难以持续回应，照护者自身也需要支持。",
+      "action": "若有可信且能照护孩子的人，可商量并确认接替，再安排休息。",
+      "boundary": "轮换是编辑建议，不是唯一办法；没有支援不等于照护失败，不用互动次数评价父母。",
       "evidence": "机构研究解读",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "serve",
-          "locator": "Responsive back-and-forth exchanges",
-          "relationship": "supports",
-          "summary": "照护者压力会影响持续回应，求助可以是照护的一部分。",
-          "boundary": "这是支持建议；不据互动次数评价父母。"
+          "locator": "指南导言第2段：压力、照护者福祉和支持",
+          "summary": "压力会使持续回应更困难；支持照护者也是支持照护能力。",
+          "boundary": "不直接检验本题轮换安排，不要求每个家庭都有接替者。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k05",
-      "version": 1,
+      "version": 2,
       "title": "一次说一件事",
       "age": "toddler",
       "topic": "日常",
       "claim": "把要求说成一个眼前能做的动作。",
-      "action": "蹲到容易交流的位置，只说下一步。",
+      "action": "靠近孩子，先取得注意，再用平静、具体的话只说下一步。",
       "boundary": "先判断是否听懂、会做、需要协助。",
       "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "directions",
-          "locator": "Give one direction at a time",
-          "relationship": "supports",
-          "summary": "把要求说成一个眼前能做的动作。",
-          "boundary": "先判断是否听懂、会做、需要协助。"
+          "locator": "Steps for giving directions：Step 1、Step 2及one direction at a time",
+          "summary": "先取得注意，给出符合年龄与能力的一项具体指令。",
+          "boundary": "不会做不等于故意不听；不以一次配合判断效果。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k06",
-      "version": 1,
+      "version": 2,
       "title": "给两个可行选择",
       "age": "toddler",
       "topic": "自主",
-      "claim": "在大人确定的边界里，孩子能选实现方式。",
+      "claim": "在安全、可选择的事情上，大人可以给出两个都能接受的选项。",
       "action": "给出两个都能接受的选项，再留时间选择。",
-      "boundary": "危险和必要保护不能交给幼儿独自决定。",
+      "boundary": "出现危险时，大人直接保护并给出具体安全指令，不等孩子作选择。",
       "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "choices",
-          "locator": "Limited choices",
-          "relationship": "supports",
-          "summary": "在大人确定的边界里，孩子能选实现方式。",
-          "boundary": "危险和必要保护不能交给幼儿独自决定。"
+          "locator": "Encourage positive choices；安全指令段；Step 2：Offer choices when possible",
+          "summary": "在可选择的行为上用简单语言提供有限选项。",
+          "boundary": "与directions是同一文档；不把安全责任交给幼儿。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k07",
-      "version": 1,
+      "version": 2,
       "title": "让下一步看得见",
       "age": "toddler",
       "topic": "日常",
       "claim": "稳定的顺序能帮助孩子预期接下来发生什么。",
-      "action": "画两三步常用流程，允许家庭情况变化。",
-      "boundary": "流程是帮助，不是必须精确到分钟。",
-      "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "action": "把常用流程画成孩子能理解的图示，边指边说明下一步；需要改变时提前说明。",
+      "boundary": "步骤多少按理解和家庭情况调整；图示不用精确到分钟，也不保证立即配合。",
+      "evidence": "两份实践指南分别支持流程与图示，非独立效果复现",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "routines",
-          "locator": "Routines and rules",
-          "relationship": "supports",
-          "summary": "稳定的顺序能帮助孩子预期接下来发生什么。",
-          "boundary": "流程是帮助，不是必须精确到分钟。"
+          "locator": "Create consistent routines；Communicate changes effectively；Example family routines",
+          "summary": "保持可预测的日常顺序，并说明必要变化。",
+          "boundary": "不规定图示或固定步数，时长按家庭调整。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "visual-routines-ncpmi",
+          "locator": "p.2 Making a Visual Schedule；p.3 How to Use；p.4自制图卡",
+          "summary": "按家庭流程排列图示，并解释和示范如何了解下一步。",
+          "boundary": "本题图示是编辑示例，不复制模板，不承诺立刻配合。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k08",
-      "version": 1,
+      "version": 2,
       "title": "先接住感受",
       "age": "toddler",
       "topic": "情绪",
-      "claim": "安全后，用简单语言说出看到的感受。",
-      "action": "描述感受，再说可以做的下一件事。",
-      "boundary": "强烈失控时先陪伴与安全，平静后再谈。",
+      "claim": "孩子仍能与你交流时，可以先听一听，再用简单语言试着说出感受。",
+      "action": "先倾听并描述可能的感受，允许孩子纠正；再按需要说明行为边界和下一步。",
+      "boundary": "强烈失控先安全、靠近陪伴，双方平静且能互动再引导；不要求马上平静，也不必每次说话。",
       "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "emotions",
-          "locator": "Practice emotion coaching; Key points",
-          "relationship": "supports",
-          "summary": "安全后，用简单语言说出看到的感受。",
-          "boundary": "强烈失控时先陪伴与安全，平静后再谈。"
+          "locator": "Practice emotion coaching；Steps 1、3–5；Words aren’t needed all the time；Don’t worry about getting it wrong",
+          "summary": "根据互动状态倾听、试着描述情绪，并允许修正。",
+          "boundary": "强烈失控先确保安全；不强迫表达或保证平静。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k09",
@@ -2259,73 +2314,79 @@
     },
     {
       "id": "k13",
-      "version": 1,
+      "version": 2,
       "title": "把开头变小",
       "age": "primary",
       "topic": "学习",
-      "claim": "共同找到任务里现在能开始的一小步。",
-      "action": "先问卡在哪里，再商量一个小步骤。",
-      "boundary": "编辑转化建议，不保证适合所有学习困难。",
+      "claim": "先听孩子觉得哪里困难，再一起商量怎么帮助。",
+      "action": "先问卡在哪里；如果只是难以开始，可一起挑一个能做的小步骤。",
+      "boundary": "拆小步骤是编辑示例，不保证适合所有学习困难；先了解具体障碍。",
       "evidence": "编辑转化建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "positive",
-          "locator": "Guiding children with care",
-          "relationship": "supports",
-          "summary": "共同找到任务里现在能开始的一小步。",
-          "boundary": "编辑转化建议，不保证适合所有学习困难。"
+          "locator": "What is positive parenting?：倾听、认真对待感受与尊重指导",
+          "summary": "先倾听，再提供尊重孩子处境的帮助。",
+          "boundary": "来源未直接验证任务拆分；作业小步骤为编辑转化。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k14",
-      "version": 1,
+      "version": 2,
       "title": "描述做了什么",
       "age": "primary",
       "topic": "反馈",
-      "claim": "具体反馈帮助孩子看见可重复的做法。",
+      "claim": "回应时可以具体说出孩子做过的努力或行动。",
       "action": "描述一个观察到的过程，不给能力定性。",
-      "boundary": "真诚具体，不要求每次都表扬。",
+      "boundary": "真诚具体，不要求每次表扬；不推断能力，也不承诺下次表现。",
       "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "positive",
-          "locator": "Guiding children with care",
-          "relationship": "supports",
-          "summary": "具体反馈帮助孩子看见可重复的做法。",
-          "boundary": "真诚具体，不要求每次都表扬。"
+          "locator": "A child brings home a 90% on a test；Praise the good",
+          "summary": "关注孩子的努力和具体积极行为。",
+          "boundary": "检查漏题的话术是编辑示例；没有该话术的独立效果试验。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k15",
-      "version": 1,
+      "version": 2,
       "title": "合上书想一想",
       "age": "primary",
       "topic": "学习",
       "claim": "学习后尝试回忆，再核对和修正。",
       "action": "用自己的话讲一句，然后找哪里漏了。",
-      "boundary": "回忆困难时可给线索；不能只做无反馈测试。",
-      "evidence": "有证据分级的实践指南",
-      "verification": "needs-review",
+      "boundary": "可给线索并核对；当场说出不代表长期掌握。指南主要面向3–12年级，低龄用法需成人调整。",
+      "evidence": "IES指南：5b Strong、6b Low；家庭任务为编辑转化",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "study",
-          "locator": "Spacing; quizzing; explanatory questions",
-          "relationship": "supports",
-          "summary": "学习后尝试回忆，再核对和修正。",
-          "boundary": "回忆困难时可给线索；不能只做无反馈测试。"
+          "locator": "5b pp.21–22：主动提取/正确答案反馈；6b pp.27–28：识别待补内容",
+          "summary": "回忆已学材料后核对，发现还需学习的部分。",
+          "boundary": "两个建议证据等级不同；回忆不是全面理解测评，不能当产品效果。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k16",
-      "version": 2,
+      "version": 3,
       "title": "把问题摆出来",
       "age": "primary",
       "topic": "数学",
@@ -2333,105 +2394,122 @@
       "action": "让孩子选择画图或摆安全物品表示。",
       "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
       "evidence": "机构实践资源；原创小学活动建议，不是本活动的干预效果证据",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "math-family",
-          "locator": "家庭资源 Number and Operations / Problem-solving；View and Describe the World Mathematically",
-          "relationship": "supports",
-          "summary": "用图或实物帮助表达数量关系。",
-          "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。"
+          "locator": "Number and Operations / Problem-solving；Collecting and Organizing Information",
+          "summary": "用实物表示数量变化，用图示记录数量。",
+          "boundary": "原资源2–8岁；购物题作图为原创小学编辑应用，未验证6–9岁效果。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k17",
-      "version": 1,
+      "version": 2,
       "title": "共同订一个计划",
       "age": "junior",
       "topic": "自主",
-      "claim": "让孩子参与计划，并约定何时回看。",
-      "action": "写下目标、可用时间和一次回看时间。",
-      "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。",
+      "claim": "让孩子参与安排，并一起说明需要兼顾的限制。",
+      "action": "听孩子提出计划，一起明确任务和可用时间；也可约个回看时间。",
+      "boundary": "青少年指南面向10–19岁，9岁用法需另作调整；回看时间是编辑方法，不是固定要求。",
       "evidence": "编辑转化建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "teen",
-          "locator": "Respectful communication and autonomy",
-          "relationship": "supports",
-          "summary": "让孩子参与计划，并约定何时回看。",
-          "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。"
+          "locator": "p.26尊重沟通；pp.27–28参与期待与共同规划",
+          "summary": "听取观点，邀请孩子参与安排和明确期待。",
+          "boundary": "原报告10–19岁；不验证固定目标/时间/回看三步骤。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "positive",
+          "locator": "A parent wants to help a child with their routine",
+          "summary": "通过讨论需要和想做的事共同安排流程。",
+          "boundary": "同机构实践建议，不是第二项独立效果试验。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k18",
-      "version": 1,
+      "version": 2,
       "title": "复习分几次",
       "age": "junior",
       "topic": "学习",
-      "claim": "把复习分散安排，给遗忘后的回忆留机会。",
-      "action": "把同一知识安排在不同天回顾。",
-      "boundary": "没有适用于所有学科和人的唯一间隔。",
-      "evidence": "有证据分级的实践指南",
-      "verification": "needs-review",
+      "claim": "把同一内容安排在不同时间回顾，不必等到完全忘记。",
+      "action": "把回顾分散安排，每次先尝试回忆，再核对和补充。",
+      "boundary": "没有唯一间隔；分几天是本题编辑安排，不是指南规定，也不保证小测成绩。",
+      "evidence": "IES指南：间隔复习Moderate、主动提取Strong",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "study",
-          "locator": "Spacing; quizzing; explanatory questions",
-          "relationship": "supports",
-          "summary": "把复习分散安排，给遗忘后的回忆留机会。",
-          "boundary": "没有适用于所有学科和人的唯一间隔。"
+          "locator": "建议1 pp.5–7；5b pp.21–22",
+          "summary": "分散回顾已学内容，结合主动回忆和正确答案反馈。",
+          "boundary": "原指南强调较长期回顾；不能据此规定所有家庭的短期日程。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k19",
-      "version": 1,
+      "version": 2,
       "title": "把后果想进去",
       "age": "junior",
       "topic": "社交",
       "claim": "提出办法后，想一想自己和他人的后果。",
       "action": "问“如果这样回复，接下来可能怎样？”",
       "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。",
-      "evidence": "研究介绍",
-      "verification": "needs-review",
+      "evidence": "APA对ICPS研究的介绍，未读原论文",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "icps",
-          "locator": "Cited Research; alternative solutions",
-          "relationship": "supports",
-          "summary": "提出办法后，想一想自己和他人的后果。",
-          "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。"
+          "locator": "Findings第1、3段：生成多种办法与考虑后果",
+          "summary": "讨论不同回应及其可能后果。",
+          "boundary": "主要从学前/低年级开始的项目研究，不是本题9–12岁效果验证。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k20",
-      "version": 1,
+      "version": 2,
       "title": "规则也可以回看",
       "age": "junior",
       "topic": "日常",
-      "claim": "说明规则理由，并约定可调整的条件。",
-      "action": "先听需求，再把边界写成双方看得懂的话。",
-      "boundary": "协商不代表所有要求都能答应。",
+      "claim": "说明规则理由，听取孩子意见，再把约定说清楚。",
+      "action": "先听需求并说明边界；一起写清约定，也可安排回看时间。",
+      "boundary": "协商不代表都能答应；回看日期是可选编辑方法，不规定统一屏幕时长。",
       "evidence": "机构实践建议",
-      "verification": "needs-review",
+      "verification": "source-checked",
       "supports": [
         {
           "sourceId": "positive",
-          "locator": "Guiding children with care",
-          "relationship": "supports",
-          "summary": "说明规则理由，并约定可调整的条件。",
-          "boundary": "协商不代表所有要求都能答应。"
+          "locator": "What is positive parenting?；Involve them in making rules",
+          "summary": "解释规则理由，让孩子参与制定清楚的家庭约定。",
+          "boundary": "回看日期为编辑转化；不证明本题设备规则的效果。",
+          "relationship": "supports"
         }
       ],
-      "note": ""
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     },
     {
       "id": "k21",
@@ -3522,155 +3600,155 @@
   "scenarios": [
     {
       "id": "scene-k01",
-      "version": 1,
+      "version": 2,
       "title": "跟随他的目光",
       "age": "baby",
       "topic": "互动",
-      "trigger": "宝宝盯着窗外的小鸟，你先做什么？",
+      "trigger": "宝宝清醒放松，正看窗外的小鸟，又转头看你。没有急事，怎样接上这轮互动？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "宝宝盯着窗外的小鸟，你先做什么？",
+      "difficulty": "宝宝清醒放松，正看窗外的小鸟，又转头看你。没有急事，怎样接上这轮互动？",
       "goal": "跟着孩子看一件东西，描述一句，再等一等。",
       "constraints": "孩子转头或疲倦时可以结束，不要求回应。",
       "knowledgeIds": [
         "k01"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k02",
-      "version": 1,
+      "version": 2,
       "title": "给对话留空位",
       "age": "baby",
       "topic": "互动",
-      "trigger": "宝宝咿呀一声后停下来，你怎么接？",
+      "trigger": "约6–9个月的宝宝清醒舒适，咿呀后停下来，仍看着你。怎样接上轮流交流？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "宝宝咿呀一声后停下来，你怎么接？",
+      "difficulty": "约6–9个月的宝宝清醒舒适，咿呀后停下来，仍看着你。怎样接上轮流交流？",
       "goal": "回应一次咿呀或手势，等孩子的下一次动作。",
-      "constraints": "这是互动练习，不是语言发育筛查。",
+      "constraints": "按月龄和当前表现调整，不催答；不是语言发育筛查。",
       "knowledgeIds": [
         "k02"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k03",
-      "version": 1,
+      "version": 3,
       "title": "安全地自己试",
       "age": "baby",
       "topic": "探索",
-      "trigger": "宝宝把大积木放进盒子又拿出来。",
+      "trigger": "约1–2岁孩子正投入地把适龄、无小零件的大积木放入安全盒子再取出。你在旁看护，他没有求助，也不用收拾。先怎么做？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "宝宝把大积木放进盒子又拿出来。",
-      "goal": "提供适龄且无小零件的安全物品，陪在旁边。",
-      "constraints": "物品安全和看护由大人负责；不用小物件。",
+      "difficulty": "约1–2岁孩子正投入地把适龄、无小零件的大积木放入安全盒子再取出。你在旁看护，他没有求助，也不用收拾。先怎么做？",
+      "goal": "选符合年龄标识、无小零件的完整大件玩具和安全容器，陪在旁边让孩子放入、取出。",
+      "constraints": "约1–2岁且已能放入取出时尝试；大件不等于安全，看护不能替代物品检查。",
       "knowledgeIds": [
         "k03"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k04",
-      "version": 1,
+      "version": 2,
       "title": "大人也需要支援",
       "age": "baby",
       "topic": "照护",
-      "trigger": "你很疲惫，难以专注陪玩。",
+      "trigger": "你已疲惫得难以专注看护。可信且能照护宝宝的人现在愿意接替，也没有必须由你完成的事。先怎么安排？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "你很疲惫，难以专注陪玩。",
-      "goal": "和可信照护者商量一次可执行的轮换。",
-      "constraints": "这是支持建议；不据互动次数评价父母。",
+      "difficulty": "你已疲惫得难以专注看护。可信且能照护宝宝的人现在愿意接替，也没有必须由你完成的事。先怎么安排？",
+      "goal": "若有可信且能照护孩子的人，可商量并确认接替，再安排休息。",
+      "constraints": "轮换是编辑建议，不是唯一办法；没有支援不等于照护失败，不用互动次数评价父母。",
       "knowledgeIds": [
         "k04"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k05",
-      "version": 1,
+      "version": 2,
       "title": "一次说一件事",
       "age": "toddler",
       "topic": "日常",
-      "trigger": "出门前，孩子没跟上连续四个要求。",
+      "trigger": "出门前四个连续要求让孩子没跟上。你已取得他的注意，他听得懂、会拿鞋，也不赶时间。下一句怎么说？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "出门前，孩子没跟上连续四个要求。",
-      "goal": "蹲到容易交流的位置，只说下一步。",
+      "difficulty": "出门前四个连续要求让孩子没跟上。你已取得他的注意，他听得懂、会拿鞋，也不赶时间。下一句怎么说？",
+      "goal": "靠近孩子，先取得注意，再用平静、具体的话只说下一步。",
       "constraints": "先判断是否听懂、会做、需要协助。",
       "knowledgeIds": [
         "k05"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k06",
-      "version": 1,
+      "version": 2,
       "title": "给两个可行选择",
       "age": "toddler",
       "topic": "自主",
-      "trigger": "今天需要穿鞋，哪种选择更具体？",
+      "trigger": "行程已定，红蓝两双鞋都合脚、适合活动，也有时间选择。怎样让孩子决定穿哪双？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "今天需要穿鞋，哪种选择更具体？",
+      "difficulty": "行程已定，红蓝两双鞋都合脚、适合活动，也有时间选择。怎样让孩子决定穿哪双？",
       "goal": "给出两个都能接受的选项，再留时间选择。",
-      "constraints": "危险和必要保护不能交给幼儿独自决定。",
+      "constraints": "出现危险时，大人直接保护并给出具体安全指令，不等孩子作选择。",
       "knowledgeIds": [
         "k06"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k07",
-      "version": 1,
+      "version": 2,
       "title": "让下一步看得见",
       "age": "toddler",
       "topic": "日常",
-      "trigger": "睡前总在临时增加要求，可以先试什么？",
+      "trigger": "孩子常问睡前“接下来呢”。今晚已商量好洗漱、故事、休息，三张图他也认得。开始前怎样说明顺序？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "睡前总在临时增加要求，可以先试什么？",
-      "goal": "画两三步常用流程，允许家庭情况变化。",
-      "constraints": "流程是帮助，不是必须精确到分钟。",
+      "difficulty": "孩子常问睡前“接下来呢”。今晚已商量好洗漱、故事、休息，三张图他也认得。开始前怎样说明顺序？",
+      "goal": "把常用流程画成孩子能理解的图示，边指边说明下一步；需要改变时提前说明。",
+      "constraints": "步骤多少按理解和家庭情况调整；图示不用精确到分钟，也不保证立即配合。",
       "knowledgeIds": [
         "k07"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k08",
-      "version": 1,
+      "version": 2,
       "title": "先接住感受",
       "age": "toddler",
       "topic": "情绪",
-      "trigger": "玩具收走后孩子难过，但还能与你交流。",
+      "trigger": "玩具收好后，孩子说“还没玩够”，难过但能交流。你也平静，已说明不能延后。怎样先回应感受？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "玩具收走后孩子难过，但还能与你交流。",
-      "goal": "描述感受，再说可以做的下一件事。",
-      "constraints": "强烈失控时先陪伴与安全，平静后再谈。",
+      "difficulty": "玩具收好后，孩子说“还没玩够”，难过但能交流。你也平静，已说明不能延后。怎样先回应感受？",
+      "goal": "先倾听并描述可能的感受，允许孩子纠正；再按需要说明行为边界和下一步。",
+      "constraints": "强烈失控先安全、靠近陪伴，双方平静且能互动再引导；不要求马上平静，也不必每次说话。",
       "knowledgeIds": [
         "k08"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k09",
@@ -3750,155 +3828,155 @@
     },
     {
       "id": "scene-k13",
-      "version": 1,
+      "version": 2,
       "title": "把开头变小",
       "age": "primary",
       "topic": "学习",
-      "trigger": "孩子对一页作业发愁，你先怎么帮？",
+      "trigger": "孩子说一页作业不知从哪开始，愿意与你一起看看。先怎样帮？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "孩子对一页作业发愁，你先怎么帮？",
-      "goal": "先问卡在哪里，再商量一个小步骤。",
-      "constraints": "编辑转化建议，不保证适合所有学习困难。",
+      "difficulty": "孩子说一页作业不知从哪开始，愿意与你一起看看。先怎样帮？",
+      "goal": "先问卡在哪里；如果只是难以开始，可一起挑一个能做的小步骤。",
+      "constraints": "拆小步骤是编辑示例，不保证适合所有学习困难；先了解具体障碍。",
       "knowledgeIds": [
         "k13"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k14",
-      "version": 1,
+      "version": 2,
       "title": "描述做了什么",
       "age": "primary",
       "topic": "反馈",
-      "trigger": "孩子检查后找到了漏题，怎样回应？",
+      "trigger": "孩子逐题检查后发现漏题，你想回应刚才的具体做法，怎样说？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "孩子检查后找到了漏题，怎样回应？",
+      "difficulty": "孩子逐题检查后发现漏题，你想回应刚才的具体做法，怎样说？",
       "goal": "描述一个观察到的过程，不给能力定性。",
-      "constraints": "真诚具体，不要求每次都表扬。",
+      "constraints": "真诚具体，不要求每次表扬；不推断能力，也不承诺下次表现。",
       "knowledgeIds": [
         "k14"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k15",
-      "version": 1,
+      "version": 2,
       "title": "合上书想一想",
       "age": "primary",
       "topic": "学习",
-      "trigger": "刚读完一小段知识，怎样检查理解？",
+      "trigger": "刚读完一小段、词义已理解，怎样练习回忆并核对要点？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "刚读完一小段知识，怎样检查理解？",
+      "difficulty": "刚读完一小段、词义已理解，怎样练习回忆并核对要点？",
       "goal": "用自己的话讲一句，然后找哪里漏了。",
-      "constraints": "回忆困难时可给线索；不能只做无反馈测试。",
+      "constraints": "可给线索并核对；当场说出不代表长期掌握。指南主要面向3–12年级，低龄用法需成人调整。",
       "knowledgeIds": [
         "k15"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k16",
-      "version": 1,
+      "version": 2,
       "title": "把问题摆出来",
       "age": "primary",
       "topic": "数学",
-      "trigger": "购物题看不明白，可以先怎么试？",
+      "trigger": "一道购物题涉及物品数量增减，孩子想先表示数量关系，可以怎么试？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "购物题看不明白，可以先怎么试？",
+      "difficulty": "一道购物题涉及物品数量增减，孩子想先表示数量关系，可以怎么试？",
       "goal": "让孩子选择画图或摆安全物品表示。",
       "constraints": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
       "knowledgeIds": [
         "k16"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k17",
-      "version": 1,
+      "version": 2,
       "title": "共同订一个计划",
       "age": "junior",
       "topic": "自主",
-      "trigger": "周末任务与玩耍冲突，怎样开始商量？",
+      "trigger": "孩子愿意一起安排周末，任务和玩耍时间有冲突。怎样开始商量？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "周末任务与玩耍冲突，怎样开始商量？",
-      "goal": "写下目标、可用时间和一次回看时间。",
-      "constraints": "由青少年支持原则作编辑转化，须结合孩子能力。",
+      "difficulty": "孩子愿意一起安排周末，任务和玩耍时间有冲突。怎样开始商量？",
+      "goal": "听孩子提出计划，一起明确任务和可用时间；也可约个回看时间。",
+      "constraints": "青少年指南面向10–19岁，9岁用法需另作调整；回看时间是编辑方法，不是固定要求。",
       "knowledgeIds": [
         "k17"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k18",
-      "version": 1,
+      "version": 2,
       "title": "复习分几次",
       "age": "junior",
       "topic": "学习",
-      "trigger": "下周有小测，哪种安排更值得试？",
+      "trigger": "下周有小测，已学内容这几天都有回顾时间。哪种安排结合了间隔与回忆核对？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "下周有小测，哪种安排更值得试？",
-      "goal": "把同一知识安排在不同天回顾。",
-      "constraints": "没有适用于所有学科和人的唯一间隔。",
+      "difficulty": "下周有小测，已学内容这几天都有回顾时间。哪种安排结合了间隔与回忆核对？",
+      "goal": "把回顾分散安排，每次先尝试回忆，再核对和补充。",
+      "constraints": "没有唯一间隔；分几天是本题编辑安排，不是指南规定，也不保证小测成绩。",
       "knowledgeIds": [
         "k18"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k19",
-      "version": 1,
+      "version": 2,
       "title": "把后果想进去",
       "age": "junior",
       "topic": "社交",
-      "trigger": "朋友临时爽约，孩子想立刻绝交。",
+      "trigger": "朋友偶尔临时爽约，暂无欺凌或威胁。孩子生气、想绝交，也愿意和你谈谈。先怎么帮？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "朋友临时爽约，孩子想立刻绝交。",
+      "difficulty": "朋友偶尔临时爽约，暂无欺凌或威胁。孩子生气、想绝交，也愿意和你谈谈。先怎么帮？",
       "goal": "问“如果这样回复，接下来可能怎样？”",
       "constraints": "冲突持续或涉及欺凌时，需要可信成人协助。",
       "knowledgeIds": [
         "k19"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k20",
-      "version": 1,
+      "version": 2,
       "title": "规则也可以回看",
       "age": "junior",
       "topic": "日常",
-      "trigger": "家庭设备规则总有争执，可以怎样讨论？",
+      "trigger": "家庭设备规则总有争执，大家愿意坐下商量。怎样让理由和约定更清楚？",
       "roles": [
         "caregiver"
       ],
-      "difficulty": "家庭设备规则总有争执，可以怎样讨论？",
-      "goal": "先听需求，再把边界写成双方看得懂的话。",
-      "constraints": "协商不代表所有要求都能答应。",
+      "difficulty": "家庭设备规则总有争执，大家愿意坐下商量。怎样让理由和约定更清楚？",
+      "goal": "先听需求并说明边界；一起写清约定，也可安排回看时间。",
+      "constraints": "协商不代表都能答应；回看日期是可选编辑方法，不规定统一屏幕时长。",
       "knowledgeIds": [
         "k20"
       ],
-      "readiness": "migrated",
-      "note": "由旧问答迁移，待逐条改写为更具体的日常场景；不计入新增场景产量。"
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "scene-k21",
@@ -5180,250 +5258,250 @@
     {
       "id": "q-k01",
       "runtimeId": "k01",
-      "version": 1,
+      "version": 2,
       "title": "跟随他的目光",
       "age": "baby",
       "knowledgeId": "k01",
       "scenarioId": "scene-k01",
-      "prompt": "宝宝盯着窗外的小鸟，你先做什么？",
+      "prompt": "宝宝清醒放松，正看窗外的小鸟，又转头看你。没有急事，怎样接上这轮互动？",
       "options": [
         {
           "id": "a",
-          "text": "指向小鸟，停一会儿等回应",
-          "feedback": "先注意孩子正在看什么，再回应。"
+          "text": "一起看小鸟，回应一句，再等一等",
+          "feedback": "这接住了宝宝正在关注的东西，也留出了回应的机会；不要求他一定出声。"
         },
         {
           "id": "b",
-          "text": "拿出识字卡开始讲解",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：先注意孩子正在看什么，再回应。"
+          "text": "指给他看窗边另一件有趣的东西",
+          "feedback": "介绍新东西可以留到他转移兴趣时。此刻他仍关注小鸟，先接上这一轮更贴合。"
         },
         {
           "id": "c",
-          "text": "不断提问让他回答",
-          "feedback": "试着换一个角度：跟着孩子看一件东西，描述一句，再等一等。"
+          "text": "拿来熟悉的玩具，邀请他一起玩",
+          "feedback": "换玩具也是一种互动选择；当前没有需要转换活动的线索，可以先回应他的目光。"
         }
       ],
       "answer": "a",
       "boundary": "孩子转头或疲倦时可以结束，不要求回应。",
-      "readiness": "migrated",
-      "note": ""
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k02",
       "runtimeId": "k02",
-      "version": 1,
+      "version": 2,
       "title": "给对话留空位",
       "age": "baby",
       "knowledgeId": "k02",
       "scenarioId": "scene-k02",
-      "prompt": "宝宝咿呀一声后停下来，你怎么接？",
+      "prompt": "约6–9个月的宝宝清醒舒适，咿呀后停下来，仍看着你。怎样接上轮流交流？",
       "options": [
         {
           "id": "a",
-          "text": "回应一个声音，再留空位",
-          "feedback": "声音和动作也可以成为轮流交流。"
+          "text": "回应一个声音，然后停下来等一等",
+          "feedback": "先回应，再留空位，符合这次轮流交流的目的；表情或动作也可以是回应。"
         },
         {
           "id": "b",
-          "text": "连续说满一分钟",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：声音和动作也可以成为轮流交流。"
+          "text": "接着把正在看的东西多介绍几句",
+          "feedback": "描述身边事物可以用于日常交流；这次想给宝宝一轮回应机会，可以先少说一点、停一停。"
         },
         {
           "id": "c",
-          "text": "立即纠正发音",
-          "feedback": "试着换一个角度：回应一次咿呀或手势，等孩子的下一次动作。"
+          "text": "轻声唱完一首熟悉的短歌",
+          "feedback": "唱歌也可以是共同活动；但此刻要接宝宝刚发出的声音，回应后等待更贴合这一轮。"
         }
       ],
       "answer": "a",
-      "boundary": "这是互动练习，不是语言发育筛查。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "按月龄和当前表现调整，不催答；不是语言发育筛查。",
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k03",
       "runtimeId": "k03",
-      "version": 1,
+      "version": 3,
       "title": "安全地自己试",
       "age": "baby",
       "knowledgeId": "k03",
       "scenarioId": "scene-k03",
-      "prompt": "宝宝把大积木放进盒子又拿出来。",
+      "prompt": "约1–2岁孩子正投入地把适龄、无小零件的大积木放入安全盒子再取出。你在旁看护，他没有求助，也不用收拾。先怎么做？",
       "options": [
         {
           "id": "a",
-          "text": "陪着看，必要时帮一点",
-          "feedback": "在安全环境里，让孩子摸索物品的用法。"
+          "text": "继续看护，让他试，需要时再帮",
+          "feedback": "材料和看护条件已具备，孩子也还在探索，可以给他继续尝试的空间。"
         },
         {
           "id": "b",
-          "text": "立刻教他唯一正确玩法",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：在安全环境里，让孩子摸索物品的用法。"
+          "text": "示范怎样叠高，再邀请他照着试",
+          "feedback": "叠高可以作为另一种玩法；此刻他仍投入放入和取出，不必急着更换任务。"
         },
         {
           "id": "c",
-          "text": "改为看积木教学视频",
-          "feedback": "试着换一个角度：提供适龄且无小零件的安全物品，陪在旁边。"
+          "text": "和他一起把积木归位，结束这一轮",
+          "feedback": "需要结束活动或孩子已失去兴趣时，可以一起收拾；题设中还没有这些条件。"
         }
       ],
       "answer": "a",
-      "boundary": "物品安全和看护由大人负责；不用小物件。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "约1–2岁且已能放入取出时尝试；大件不等于安全，看护不能替代物品检查。",
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k04",
       "runtimeId": "k04",
-      "version": 1,
+      "version": 2,
       "title": "大人也需要支援",
       "age": "baby",
       "knowledgeId": "k04",
       "scenarioId": "scene-k04",
-      "prompt": "你很疲惫，难以专注陪玩。",
+      "prompt": "你已疲惫得难以专注看护。可信且能照护宝宝的人现在愿意接替，也没有必须由你完成的事。先怎么安排？",
       "options": [
         {
           "id": "a",
-          "text": "请可信照护者接替，自己休息",
-          "feedback": "照护者压力会影响持续回应，求助可以是照护的一部分。"
+          "text": "交代当前需要，确认接手后去休息",
+          "feedback": "当前需要的是让你获得休息，同时保持照护连续；确认对方接手后再离开。"
         },
         {
           "id": "b",
-          "text": "强撑着完成全部互动任务",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：照护者压力会影响持续回应，求助可以是照护的一部分。"
+          "text": "请对方做家务，自己继续看护",
+          "feedback": "分担家务也能减轻负担；但你现在已经难以专注看护，直接安排接替更切合眼前需要。"
         },
         {
           "id": "c",
-          "text": "把互动次数当考核目标",
-          "feedback": "试着换一个角度：和可信照护者商量一次可执行的轮换。"
+          "text": "先陪完原定游戏，再请对方接替",
+          "feedback": "状态允许时，可以协商交接时间；这次不必为完成原定游戏推迟已经可用的休息。"
         }
       ],
       "answer": "a",
-      "boundary": "这是支持建议；不据互动次数评价父母。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "轮换是编辑建议，不是唯一办法；没有支援不等于照护失败，不用互动次数评价父母。",
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k05",
       "runtimeId": "k05",
-      "version": 1,
+      "version": 2,
       "title": "一次说一件事",
       "age": "toddler",
       "knowledgeId": "k05",
       "scenarioId": "scene-k05",
-      "prompt": "出门前，孩子没跟上连续四个要求。",
+      "prompt": "出门前四个连续要求让孩子没跟上。你已取得他的注意，他听得懂、会拿鞋，也不赶时间。下一句怎么说？",
       "options": [
         {
           "id": "a",
-          "text": "先说“把鞋拿过来”",
-          "feedback": "把要求说成一个眼前能做的动作。"
+          "text": "“请把鞋拿过来。”",
+          "feedback": "先给出一件眼前能做的事；之后再根据他的反应说明下一步或提供协助。"
         },
         {
           "id": "b",
-          "text": "把四个要求再快速说一遍",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：把要求说成一个眼前能做的动作。"
+          "text": "“我们再一起听一遍全部出门步骤。”",
+          "feedback": "平静时回顾完整流程有用途；刚才连续要求没跟上，此刻先缩成一步更贴合。"
         },
         {
           "id": "c",
-          "text": "直接说“快点做好一切”",
-          "feedback": "试着换一个角度：蹲到容易交流的位置，只说下一步。"
+          "text": "“我先替你把鞋和外套都拿来。”",
+          "feedback": "赶时间或孩子需要帮助时可以代劳；题设中他会拿鞋，也有时间先尝试这一小步。"
         }
       ],
       "answer": "a",
       "boundary": "先判断是否听懂、会做、需要协助。",
-      "readiness": "migrated",
-      "note": ""
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k06",
       "runtimeId": "k06",
-      "version": 1,
+      "version": 2,
       "title": "给两个可行选择",
       "age": "toddler",
       "knowledgeId": "k06",
       "scenarioId": "scene-k06",
-      "prompt": "今天需要穿鞋，哪种选择更具体？",
+      "prompt": "行程已定，红蓝两双鞋都合脚、适合活动，也有时间选择。怎样让孩子决定穿哪双？",
       "options": [
         {
           "id": "a",
-          "text": "选红鞋还是蓝鞋",
-          "feedback": "在大人确定的边界里，孩子能选实现方式。"
+          "text": "“今天穿红鞋还是蓝鞋？”",
+          "feedback": "两个选项都已由大人确认可行，把这次具体选择留给孩子。"
         },
         {
           "id": "b",
-          "text": "穿不穿都由你决定",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：在大人确定的边界里，孩子能选实现方式。"
+          "text": "“我先替你选红鞋，我们开始穿吧。”",
+          "feedback": "赶时间或孩子请你帮选时可以直接协助；此刻有余裕，也正准备让他参与选择。"
         },
         {
           "id": "c",
-          "text": "从十双鞋里马上挑好",
-          "feedback": "试着换一个角度：给出两个都能接受的选项，再留时间选择。"
+          "text": "“我们先再讨论一次今天去哪儿。”",
+          "feedback": "行程未定时可以先商量安排；题设中的行程已明确，当前要决定的是两双合适鞋中的一双。"
         }
       ],
       "answer": "a",
-      "boundary": "危险和必要保护不能交给幼儿独自决定。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "出现危险时，大人直接保护并给出具体安全指令，不等孩子作选择。",
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k07",
       "runtimeId": "k07",
-      "version": 1,
+      "version": 2,
       "title": "让下一步看得见",
       "age": "toddler",
       "knowledgeId": "k07",
       "scenarioId": "scene-k07",
-      "prompt": "睡前总在临时增加要求，可以先试什么？",
+      "prompt": "孩子常问睡前“接下来呢”。今晚已商量好洗漱、故事、休息，三张图他也认得。开始前怎样说明顺序？",
       "options": [
         {
           "id": "a",
-          "text": "一起看洗漱—故事—休息的图示",
-          "feedback": "稳定的顺序能帮助孩子预期接下来发生什么。"
+          "text": "一起看三张图，依次说明今晚安排",
+          "feedback": "把已商量好的顺序放在开始前说明，贴合这次了解整段流程的目的；三步只是本题示例。"
         },
         {
           "id": "b",
-          "text": "每天临时换流程保持新鲜",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：稳定的顺序能帮助孩子预期接下来发生什么。"
+          "text": "先开始洗漱，到每一步时再提醒",
+          "feedback": "逐步提醒可以在执行时继续使用；但单靠做到哪说到哪，还没有回应当前想预先知道整段顺序的需要。"
         },
         {
           "id": "c",
-          "text": "只在催促时说明下一步",
-          "feedback": "试着换一个角度：画两三步常用流程，允许家庭情况变化。"
+          "text": "先重新商量，把今晚流程缩短一些",
+          "feedback": "孩子疲倦或流程过长时可以调整；题设中的安排已商量好，当前缺的是提前说明顺序。"
         }
       ],
       "answer": "a",
-      "boundary": "流程是帮助，不是必须精确到分钟。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "步骤多少按理解和家庭情况调整；图示不用精确到分钟，也不保证立即配合。",
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k08",
       "runtimeId": "k08",
-      "version": 1,
+      "version": 2,
       "title": "先接住感受",
       "age": "toddler",
       "knowledgeId": "k08",
       "scenarioId": "scene-k08",
-      "prompt": "玩具收走后孩子难过，但还能与你交流。",
+      "prompt": "玩具收好后，孩子说“还没玩够”，难过但能交流。你也平静，已说明不能延后。怎样先回应感受？",
       "options": [
         {
           "id": "a",
-          "text": "说“你还想玩，有点舍不得”",
-          "feedback": "安全后，用简单语言说出看到的感受。"
+          "text": "“你好像还想玩，有点舍不得？”",
+          "feedback": "试着描述感受，并给孩子纠正的空间；理解他的难过不等于改变已经明确的安排。"
         },
         {
           "id": "b",
-          "text": "立即列举不难过的理由",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：安全后，用简单语言说出看到的感受。"
+          "text": "“我再给你讲讲今天为什么要收。”",
+          "feedback": "解释安排有用途；但理由刚才已经说过，此刻先听见他的舍不得，更贴合题设中的需要。"
         },
         {
           "id": "c",
-          "text": "把哭当成故意捣乱",
-          "feedback": "试着换一个角度：描述感受，再说可以做的下一件事。"
+          "text": "“我们先安排好下次什么时候玩。”",
+          "feedback": "下次怎么玩可以稍后商量；先回应眼前的感受，再进入解决办法，不必立刻把难过处理掉。"
         }
       ],
       "answer": "a",
-      "boundary": "强烈失控时先陪伴与安全，平静后再谈。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "强烈失控先安全、靠近陪伴，双方平静且能互动再引导；不要求马上平静，也不必每次说话。",
+      "readiness": "edited",
+      "note": "原创编辑情境；反馈仅针对当前条件，不把其他行为判为普遍错误。AI核对非真人签收。"
     },
     {
       "id": "q-k09",
@@ -5552,250 +5630,250 @@
     {
       "id": "q-k13",
       "runtimeId": "k13",
-      "version": 1,
+      "version": 2,
       "title": "把开头变小",
       "age": "primary",
       "knowledgeId": "k13",
       "scenarioId": "scene-k13",
-      "prompt": "孩子对一页作业发愁，你先怎么帮？",
+      "prompt": "孩子说一页作业不知从哪开始，愿意与你一起看看。先怎样帮？",
       "options": [
         {
           "id": "a",
-          "text": "一起找第一道看得懂的题",
-          "feedback": "共同找到任务里现在能开始的一小步。"
+          "text": "问清卡点，一起挑能开始的一步",
+          "feedback": "先弄清困难，再选择支持方式；拆小步只是可试方法。"
         },
         {
           "id": "b",
-          "text": "立即替他完成整页",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：共同找到任务里现在能开始的一小步。"
+          "text": "先示范整页作业的解法",
+          "feedback": "示范适用于具体解法不会时，先了解卡点才知道是否需要。"
         },
         {
           "id": "c",
-          "text": "只说“认真一点”",
-          "feedback": "试着换一个角度：先问卡在哪里，再商量一个小步骤。"
+          "text": "先安排做完后的检查时间",
+          "feedback": "检查安排可稍后商量，眼前需要先找到开始的办法。"
         }
       ],
       "answer": "a",
-      "boundary": "编辑转化建议，不保证适合所有学习困难。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "拆小步骤是编辑示例，不保证适合所有学习困难；先了解具体障碍。",
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k14",
       "runtimeId": "k14",
-      "version": 1,
+      "version": 2,
       "title": "描述做了什么",
       "age": "primary",
       "knowledgeId": "k14",
       "scenarioId": "scene-k14",
-      "prompt": "孩子检查后找到了漏题，怎样回应？",
+      "prompt": "孩子逐题检查后发现漏题，你想回应刚才的具体做法，怎样说？",
       "options": [
         {
           "id": "a",
-          "text": "“你逐题检查，发现了漏掉的一题”",
-          "feedback": "具体反馈帮助孩子看见可重复的做法。"
+          "text": "你逐题检查，发现了漏掉的一题",
+          "feedback": "指出实际观察到的检查行为，不据此给能力定性。"
         },
         {
           "id": "b",
-          "text": "“你天生最聪明”",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：具体反馈帮助孩子看见可重复的做法。"
+          "text": "这次作业的整洁度不错",
+          "feedback": "整洁度也是可观察内容，但没有回应这次检查发现。"
         },
         {
           "id": "c",
-          "text": "只比较他和其他同学的速度",
-          "feedback": "试着换一个角度：描述一个观察到的过程，不给能力定性。"
+          "text": "我们明天继续按计划做吧",
+          "feedback": "计划可另谈，此刻可先回应已经做过的检查。"
         }
       ],
       "answer": "a",
-      "boundary": "真诚具体，不要求每次都表扬。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "真诚具体，不要求每次表扬；不推断能力，也不承诺下次表现。",
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k15",
       "runtimeId": "k15",
-      "version": 1,
+      "version": 2,
       "title": "合上书想一想",
       "age": "primary",
       "knowledgeId": "k15",
       "scenarioId": "scene-k15",
-      "prompt": "刚读完一小段知识，怎样检查理解？",
+      "prompt": "刚读完一小段、词义已理解，怎样练习回忆并核对要点？",
       "options": [
         {
           "id": "a",
           "text": "合上书说要点，再对照补充",
-          "feedback": "学习后尝试回忆，再核对和修正。"
+          "feedback": "先尝试提取，再核对；当场回忆不代表长期掌握。"
         },
         {
           "id": "b",
-          "text": "只看熟悉感就判断已学会",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：学习后尝试回忆，再核对和修正。"
+          "text": "打开书逐句朗读要点",
+          "feedback": "朗读可帮助熟悉内容，但此时仍有原文提示，未尝试回忆。"
         },
         {
           "id": "c",
-          "text": "把同一段快速浏览十遍",
-          "feedback": "试着换一个角度：用自己的话讲一句，然后找哪里漏了。"
+          "text": "照着书把要点抄一遍",
+          "feedback": "抄写可留下记录，但不是本题要练的脱离材料回忆。"
         }
       ],
       "answer": "a",
-      "boundary": "回忆困难时可给线索；不能只做无反馈测试。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "可给线索并核对；当场说出不代表长期掌握。指南主要面向3–12年级，低龄用法需成人调整。",
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k16",
       "runtimeId": "k16",
-      "version": 2,
+      "version": 3,
       "title": "把问题摆出来",
       "age": "primary",
       "knowledgeId": "k16",
       "scenarioId": "scene-k16",
-      "prompt": "购物题看不明白，可以先怎么试？",
+      "prompt": "一道购物题涉及物品数量增减，孩子想先表示数量关系，可以怎么试？",
       "options": [
         {
           "id": "a",
-          "text": "画出物品和数量再解释",
-          "feedback": "用图或实物帮助表达数量关系。"
+          "text": "画出物品和数量，再解释变化",
+          "feedback": "图或实物可用于表达数量关系；具体画法是编辑建议。"
         },
         {
           "id": "b",
-          "text": "直接记住答案数字",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：用图或实物帮助表达数量关系。"
+          "text": "先把题目里的物品名字抄下",
+          "feedback": "名字有助于认清对象，但还需表示数量及增减关系。"
         },
         {
           "id": "c",
-          "text": "只要求更快地算",
-          "feedback": "试着换一个角度：让孩子选择画图或摆安全物品表示。"
+          "text": "先商量答案要写在哪个位置",
+          "feedback": "书写位置可以稍后处理，还未帮助表达数量关系。"
         }
       ],
       "answer": "a",
       "boundary": "原资源导言面向2–8岁；此处为小学基础活动的编辑建议，未验证本活动对6–9岁的效果，不替代学校课程。",
-      "readiness": "migrated",
-      "note": ""
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k17",
       "runtimeId": "k17",
-      "version": 1,
+      "version": 2,
       "title": "共同订一个计划",
       "age": "junior",
       "knowledgeId": "k17",
       "scenarioId": "scene-k17",
-      "prompt": "周末任务与玩耍冲突，怎样开始商量？",
+      "prompt": "孩子愿意一起安排周末，任务和玩耍时间有冲突。怎样开始商量？",
       "options": [
         {
           "id": "a",
           "text": "让孩子先提计划，再讨论限制",
-          "feedback": "让孩子参与计划，并约定何时回看。"
+          "feedback": "先听想法并说明限制，参与不意味着责任消失。"
         },
         {
           "id": "b",
-          "text": "大人排满全部时段",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：让孩子参与计划，并约定何时回看。"
+          "text": "大人先排好，再让孩子照着做",
+          "feedback": "成人可以提供框架，但直接要求照做会省去这次共同商量。"
         },
         {
           "id": "c",
-          "text": "完全不谈期限与责任",
-          "feedback": "试着换一个角度：写下目标、可用时间和一次回看时间。"
+          "text": "先只决定玩耍项目，任务稍后再说",
+          "feedback": "挑项目可参与，但本题已知冲突，还需要兼顾任务。"
         }
       ],
       "answer": "a",
-      "boundary": "由青少年支持原则作编辑转化，须结合孩子能力。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "青少年指南面向10–19岁，9岁用法需另作调整；回看时间是编辑方法，不是固定要求。",
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k18",
       "runtimeId": "k18",
-      "version": 1,
+      "version": 2,
       "title": "复习分几次",
       "age": "junior",
       "knowledgeId": "k18",
       "scenarioId": "scene-k18",
-      "prompt": "下周有小测，哪种安排更值得试？",
+      "prompt": "下周有小测，已学内容这几天都有回顾时间。哪种安排结合了间隔与回忆核对？",
       "options": [
         {
           "id": "a",
-          "text": "分几天短复习，每次先回忆",
-          "feedback": "把复习分散安排，给遗忘后的回忆留机会。"
+          "text": "分几天回顾，每次先回忆再核对",
+          "feedback": "结合分散回顾与反馈；具体天数为编辑安排，不保证成绩。"
         },
         {
           "id": "b",
-          "text": "只在最后一晚连续看很久",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：把复习分散安排，给遗忘后的回忆留机会。"
+          "text": "分几天只照着笔记朗读",
+          "feedback": "安排了间隔，但还缺主动回忆和核对过程。"
         },
         {
           "id": "c",
-          "text": "只重读一次就不再碰",
-          "feedback": "试着换一个角度：把同一知识安排在不同天回顾。"
+          "text": "集中一天回忆，再核对全部内容",
+          "feedback": "有回忆和核对，但没有利用多次分散回顾的机会。"
         }
       ],
       "answer": "a",
-      "boundary": "没有适用于所有学科和人的唯一间隔。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "没有唯一间隔；分几天是本题编辑安排，不是指南规定，也不保证小测成绩。",
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k19",
       "runtimeId": "k19",
-      "version": 1,
+      "version": 2,
       "title": "把后果想进去",
       "age": "junior",
       "knowledgeId": "k19",
       "scenarioId": "scene-k19",
-      "prompt": "朋友临时爽约，孩子想立刻绝交。",
+      "prompt": "朋友偶尔临时爽约，暂无欺凌或威胁。孩子生气、想绝交，也愿意和你谈谈。先怎么帮？",
       "options": [
         {
           "id": "a",
           "text": "先听感受，再想不同回应会怎样",
-          "feedback": "提出办法后，想一想自己和他人的后果。"
+          "feedback": "先听，再帮助比较可能回应；不替孩子决定关系。"
         },
         {
           "id": "b",
-          "text": "立即替孩子发责备消息",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：提出办法后，想一想自己和他人的后果。"
+          "text": "先建议改天再约，不讨论其他办法",
+          "feedback": "改天再约是一种办法，可与其他选择和后果一起讨论。"
         },
         {
           "id": "c",
-          "text": "直接说这件事不值得生气",
-          "feedback": "试着换一个角度：问“如果这样回复，接下来可能怎样？”"
+          "text": "先讲自己遇过的爽约经历",
+          "feedback": "自己的经历可作参考，但应先了解孩子此次感受和想法。"
         }
       ],
       "answer": "a",
       "boundary": "冲突持续或涉及欺凌时，需要可信成人协助。",
-      "readiness": "migrated",
-      "note": ""
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k20",
       "runtimeId": "k20",
-      "version": 1,
+      "version": 2,
       "title": "规则也可以回看",
       "age": "junior",
       "knowledgeId": "k20",
       "scenarioId": "scene-k20",
-      "prompt": "家庭设备规则总有争执，可以怎样讨论？",
+      "prompt": "家庭设备规则总有争执，大家愿意坐下商量。怎样让理由和约定更清楚？",
       "options": [
         {
           "id": "a",
-          "text": "一起写清时间、结束动作和回看日期",
-          "feedback": "说明规则理由，并约定可调整的条件。"
+          "text": "说明理由，听取意见，再写清约定",
+          "feedback": "围绕家庭需要把规则说清；回看时间可另作约定。"
         },
         {
           "id": "b",
-          "text": "每次临时按大人心情调整",
-          "feedback": "可以理解你想尽快解决；这一步还需要考虑：说明规则理由，并约定可调整的条件。"
+          "text": "先只决定一个新的结束时间",
+          "feedback": "时间是约定的一部分，也需要解释理由并听取意见。"
         },
         {
           "id": "c",
-          "text": "只比较别人家允许多久",
-          "feedback": "试着换一个角度：先听需求，再把边界写成双方看得懂的话。"
+          "text": "先收集其他家庭允许多久",
+          "feedback": "他家可作参考，但不能代替对本家需要和边界的讨论。"
         }
       ],
       "answer": "a",
-      "boundary": "协商不代表所有要求都能答应。",
-      "readiness": "migrated",
-      "note": ""
+      "boundary": "协商不代表都能答应；回看日期是可选编辑方法，不规定统一屏幕时长。",
+      "readiness": "edited",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。"
     },
     {
       "id": "q-k21",

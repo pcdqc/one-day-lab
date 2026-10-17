@@ -5,10 +5,11 @@
  <view wx:if="{{story}}" class="boundary">这些资料支持下面的方法原则；剧情、人物反应和数值是原创模拟，不是研究预测。</view>
  <view wx:for="{{units}}" wx:key="id" wx:for-item="unit" class="evidence-unit">
   <view class="tag">{{unit.topic}}</view><view class="section-heading unit-title">{{unit.title}}</view>
-  <view class="paper"><view class="eyeline">本题答案</view><view class="body">{{unit.question}}</view><view class="answer-key">{{unit.answerText}}</view><view class="body">{{unit.answerReason}}</view></view>
   <view class="section-heading">背后的原理</view><view class="body">{{unit.claim}}</view>
   <view class="boundary">适用边界：{{unit.boundary}}</view>
   <view class="section-heading">生活里怎么用</view><view class="body">{{unit.action}}</view>
+  <button class="source-details-toggle answer-toggle" data-unit="{{unit.id}}" bindtap="toggleAnswer" aria-expanded="{{unit.answerExpanded}}">{{unit.answerExpanded?'收起例题与答案 ▴':'看看例题与答案 ▾'}}</button>
+  <view wx:if="{{unit.answerExpanded}}" class="paper"><view class="eyeline">例题与明确答案</view><view class="body">{{unit.question}}</view><view class="answer-key">{{unit.answerText}}</view><view class="body">{{unit.answerReason}}</view></view>
   <view class="section-heading">依据来自哪里</view><view class="body">{{unit.evidence}}</view>
   <view wx:for="{{unit.sources}}" wx:key="id" wx:for-item="source" class="paper evidence-source">
    <view class="section-heading">{{source.title}}</view><view class="body">{{source.publisher}}</view>
@@ -22,5 +23,5 @@
    </view>
   </view>
  </view>
- <button wx:if="{{units.length}}" class="secondary" bindtap="back">返回刚才的练习</button>
+ <button wx:if="{{units.length}}" class="secondary" bindtap="back">返回上一页</button>
 </view>
