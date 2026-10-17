@@ -7,8 +7,8 @@
 <label>管理内容<select id="kind"><option value="books">候选书目</option><option value="knowledge" selected>知识主张</option><option value="scenarios">日常场景</option><option value="questions">原创题目</option><option value="sources">具体来源</option></select></label>
 <label>年龄<select id="age"><option value="">全部年龄</option></select></label>
 <label>主题<input id="topic" placeholder="按主题关键字筛选"></label><label>搜索<input id="search" placeholder="标题、正文或稳定ID"></label>
-<label>进度<select id="stage"><option value="">全部</option><option value="gap">待核对 / 待编辑</option><option value="done">已核对 / 已编辑</option></select></label>
+<label>进度<select id="stage"><option value="">全部</option><option value="gap">待核对 / 待编辑</option><option value="done">已核对 / 已编辑</option><option value="knowledge-gap">题目关联知识待来源核对</option></select></label>
 <button id="new">新增条目 ＋</button><p id="count"></p><nav id="list" aria-label="内容条目"></nav><div class="row"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
 </aside><section><div id="empty">选择条目，查看关联和编辑内容。先建立来源与知识，再关联场景和题目。</div>
-<form id="editor" hidden><div class="row"><h2 id="itemTitle"></h2><span class="badge">草稿 / 未签收</span></div><p id="meta"></p><div id="links" class="links"></div><div id="fields"></div><div id="complex"></div><button type="submit">校验并保存当前草稿</button><p>保存仅在当前页面。导出整库后导入仓库；关闭前请导出。新增题目需有场景、知识和具体来源。重复文字会被拒绝，近义重复仍需人工审核。</p></form>
+<form id="editor" hidden><div class="row"><h2 id="itemTitle"></h2><span class="badge">草稿 / 未签收</span></div><p id="meta"></p><div id="review" class="review-status" hidden></div><div id="links" class="links"></div><div id="fields"></div><div id="complex"></div><button type="submit">校验并保存当前草稿</button><p>保存仅在当前页面。导出整库后导入仓库；关闭前请导出。新增题目需有场景、知识和具体来源。重复文字会被拒绝，近义重复仍需人工审核。</p></form>
 </section></main><script type="module" src="/app.js"></script></body></html>

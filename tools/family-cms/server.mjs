@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const routes = {
   "/": ["tools/family-cms/index.html", "text/html; charset=utf-8"],
   "/app.js": ["tools/family-cms/app.js", "text/javascript; charset=utf-8"],
+  "/review-queue.mjs": ["tools/family-cms/review-queue.mjs", "text/javascript; charset=utf-8"],
   "/style.css": ["tools/family-cms/style.css", "text/css; charset=utf-8"],
   "/schema.mjs": [
     "scripts/family-schema.mjs",
