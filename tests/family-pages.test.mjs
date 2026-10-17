@@ -384,7 +384,7 @@ test("知识答案明确，内部依据往返保留答案及剧情，错误资�
   assert.equal(evidence.data.units[0].claim, adult.data.question.claim);
   assert.deepEqual([...evidence.data.units[0].sources.map(s=>s.id)].sort(), [...adult.data.question.sourceIds].sort());
   evidence.back(); adult.onShow();
-  for (const key of ["qi", "picked", "correct", "feedback", "question"]) assert.deepEqual(structuredClone(adult.data[key]), snapshot[key]);
+  for (const key of ["qi", "picked", "pickedText", "correct", "feedback", "question"]) assert.deepEqual(structuredClone(adult.data[key]), snapshot[key]);
   adult.home(); adult.openStory(event({id:"blocks"})); adult.card(event({id:adult.data.cards[0].id}));
   const run = structuredClone(adult.data.run), feedback = adult.data.pending;
   adult.evidence(event({story:adult.data.story.id}));
@@ -528,7 +528,7 @@ test("工具箱能练指定情境，错选/依据往返保留题目，返回保�
   assert.equal(adult.data.age,'preschool','跨年龄收藏练习不暗改用户偏好');
   adult.answer(event({id:'b'})); render();
   assert.equal(adult.data.correct,false); assert.equal(adult.data.attempted,true);
-  adult.nextQuestion(); assert.equal(adult.data.qi,0);
+  adult.retryQuestion(); assert.equal(viewport.selector,"#quiz-options"); assert.equal(adult.data.qi,0);
   adult.evidence(event({unit:'q-guided-blank'})); assert.match(navigation.at(-1),/unit=q-guided-blank/);
   adult.onShow(); assert.equal(adult.data.picked,'b'); assert.equal(adult.data.question.id,'q-guided-blank');
   adult.answer(event({id:'a'})); adult.nextQuestion(); render();
@@ -541,6 +541,31 @@ test("工具箱能练指定情境，错选/依据往返保留题目，返回保�
   assert.equal(adult.data.quizOrigin,'home'); assert.equal(adult.data.quiz.length,4);
   assert.ok(adult.data.quiz.every(q=>q.age==='preschool'));
   adult.back(); assert.equal(adult.data.view,'home'); assert.equal(viewport.top,0);
+});
+
+test("错选后可继续或重选，退出后迟到操作无效", async () => {
+  const {page,event,render,viewport}=harness();
+  const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();adult.quiz();render();
+  adult.nextQuestion();assert.equal(adult.data.qi,0);
+  const first=adult.data.question;
+  const wrong=first.options.find(o=>o.id!==first.answer);
+  adult.answer(event({id:wrong.id}));render();
+  assert.equal(adult.data.pickedText,wrong.text);
+  adult.retryQuestion();assert.equal(viewport.selector,'#quiz-options');
+  assert.equal(adult.data.attempted,true);assert.equal(adult.data.firstRight,0);
+  adult.nextQuestion();render();assert.equal(adult.data.qi,1);assert.equal(adult.data.pickedText,'');
+  adult.nextQuestion();assert.equal(adult.data.qi,1,'连续继续不跳过未答题');
+  adult.answer(event({id:adult.data.question.options.find(o=>o.id!==adult.data.question.answer).id}));
+  adult.answer(event({id:adult.data.question.answer}));assert.equal(adult.data.firstRight,0);
+  adult.nextQuestion();assert.equal(adult.data.qi,2);
+  adult.answer(event({id:adult.data.question.answer}));assert.equal(adult.data.firstRight,1);
+  adult.back();const snapshot=structuredClone(adult.data);
+  adult.nextQuestion();adult.retryQuestion();adult.answer(event({id:'a'}));
+  assert.deepEqual(structuredClone(adult.data),snapshot);
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  assert.match(markup,/wx:if="{{picked}}" class="primary" bindtap="nextQuestion"/);
+  assert.match(markup,/你的选择：{{pickedText}}/);assert.match(markup,/bindtap="retryQuestion"/);
 });
 
 test("自由搭建可编辑重复单位，有限开车且旧回调不会改写新作品", async () => {

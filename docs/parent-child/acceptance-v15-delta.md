@@ -4,7 +4,7 @@
 
 ## 固定候选
 
-应用提交：93d0f5fbe45456a961b2805a5563fbfe77d508db；内容v15/rev20。完整审核摘要：abc20b018f304ec32cbd017bd355a83d15541533baf705da55230027487d7745。完整材料：artifacts/family-review.md、artifacts/family-packet.json。51项检查、独立代码评审及指定模拟器路径通过，不代替以下真人验收。11:32内部预览有效至今天11:57（新加坡）；过期需要新码，不能继续声称有效。
+应用提交：93d0f5fbe45456a961b2805a5563fbfe77d508db；内容v15/rev20。完整审核摘要：abc20b018f304ec32cbd017bd355a83d15541533baf705da55230027487d7745。完整材料：artifacts/family-review-v15-abc20b01.md、artifacts/family-packet-v15-abc20b01.json。51项检查、独立代码评审及指定模拟器路径通过，不代替以下真人验收。11:32内部预览有效至今天11:57（新加坡）；过期需要新码，不能继续声称有效。
 
 ## 这次变了什么
 

@@ -52,6 +52,7 @@ Page({
     question: null as Unit | null,
     options: [] as Unit["options"],
     picked: "",
+    pickedText: "",
     feedback: "",
     correct: false,
     firstRight: 0,
@@ -227,6 +228,7 @@ Page({
       question: q,
       options: shuffled(q.options, Date.now() + this.data.qi),
       picked: "",
+      pickedText: "",
       feedback: "",
       correct: false,
       attempted: false,
@@ -235,7 +237,7 @@ Page({
     }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
   answer(e: WechatMiniprogram.TouchEvent) {
-    if (this.data.correct || !this.data.question) return;
+    if (this.data.view !== "quiz" || this.data.correct || !this.data.question) return;
     const id = e.currentTarget.dataset.id;
     const o = this.data.question.options.find((o) => o.id === id);
     if (!o) return;
@@ -246,6 +248,7 @@ Page({
           ? [...this.data.missed, this.data.question.id]
           : this.data.missed,
       picked: id,
+      pickedText: o.text,
       feedback: o.feedback,
       correct,
       firstRight:
@@ -253,8 +256,12 @@ Page({
       attempted: true,
     }, () => wx.pageScrollTo({ selector: "#quiz-feedback", duration: 0 }));
   },
+  retryQuestion() {
+    if (this.data.view !== "quiz" || !this.data.picked || this.data.correct) return;
+    wx.pageScrollTo({ selector: "#quiz-options", duration: 0 });
+  },
   nextQuestion() {
-    if (!this.data.correct) return;
+    if (this.data.view !== "quiz" || !this.data.attempted) return;
     this.setData({ qi: this.data.qi + 1 });
     this.question();
   },
