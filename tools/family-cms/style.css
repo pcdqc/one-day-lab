@@ -205,3 +205,10 @@ summary { cursor: pointer; font-weight: 600; }
 .coverage-table table { border-collapse: collapse; width: 100%; }
 .coverage-table th, .coverage-table td { padding: 8px 12px; border-bottom: 1px solid #dedbc9; text-align: left; white-space: nowrap; }
 .coverage-table caption { text-align: left; font-weight: 600; }
+
+.story-navigation { display: flex; gap: 20px; flex-wrap: wrap; }
+.story-navigation label { flex: 1; min-width: 180px; }
+#complex small { display: block; font-weight: 400; }
+.story-errors button { display: block; background: #8e2d17; margin: 8px 0; text-align: left; }
+.story-field-error textarea { border: 2px solid #8e2d17; }
+#story-cancel { margin: 12px; background: #61796a; }

@@ -4,8 +4,10 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { loadLibrary } from '../scripts/family-content.mjs';
-import { validateLibrary, projectLibrary, migrateLibrary, libraryStats, versionedRow } from '../scripts/family-library.mjs';
+import { validateLibrary, projectLibrary, migrateLibrary, libraryStats, versionedRow, publicationIdentity, resetChangedSourceChecks } from '../scripts/family-library.mjs';
 import { importLibrary } from '../scripts/family-import.mjs';
+import { patchStoryText, storyTargets, storyContent } from '../tools/family-cms/story-editor.mjs';
+import { startStory, availableCards, resolveStoryRound, playCard } from '../packages/family/src/story.mjs';
 const library = loadLibrary();
 test('四类内容关联有效，旧题标识/剧情/发布版本保留，候选阅读不虚增核验进度', () => {
     assert.deepEqual(validateLibrary(library), []);
@@ -215,4 +217,49 @@ test('旧无状态剧情可逐回合使用不同卡牌ID，整库导入与合法
    for(const c of availableCards(story,run))walk(playCard(story,run,c.id));}
   walk(startStory(story,saved.contentVersion));assert.equal(prefixes,46);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('CMS白名单文案经临时原子导入升发布版本，核对与规则轨迹保持，同内容再导入仅升revision',()=>{
+ const draft=structuredClone(library);
+ // Edit every permitted text for one ordinary story and both conditional branches.
+ for(const id of ['shoes','truck']) {
+  const index=draft.stories.findIndex(s=>s.id===id);
+  for(const t of storyTargets(draft.stories[index])) {
+   const c=storyContent(draft.stories[index],t);
+   draft.stories[index]=patchStoryText(draft.stories[index],t,{
+    scene:`${id}第${t.roundIndex+1}轮${t.when??'普通'}场景`,openScene:'空间足够时',tightScene:'空间不足时',
+    options:c.options.map(card=>({id:card.id,label:`新${card.id}`,feedback:`${t.when}普通反馈${card.id}`,lowSpaceFeedback:`${t.when}低空间${card.id}`,lowTimeFeedback:`${t.when}低余裕${card.id}`})),
+   });
+  }
+ }
+ assert.deepEqual(validateLibrary(draft),[]);
+ assert.notEqual(publicationIdentity(draft),publicationIdentity(library));
+ assert.equal(resetChangedSourceChecks(draft,library).size,0);
+ const dir=fs.mkdtempSync(join(tmpdir(),'family-cms-text-')),target=join(dir,'library.json'),input=join(dir,'draft.json');
+ try {
+  fs.writeFileSync(target,JSON.stringify(library));fs.writeFileSync(input,JSON.stringify(draft));
+  const saved=importLibrary(input,target);
+  assert.equal(saved.revision,library.revision+1);assert.equal(saved.contentVersion,library.contentVersion+1);
+  for(const key of ['knowledge','questions','scenarios','books','sources','coop']) assert.equal(JSON.stringify(saved[key]),JSON.stringify(library[key]));
+  assert.deepEqual(saved.stories,draft.stories);assert.ok(saved.stories.every(s=>!Object.hasOwn(s,'version')));
+  const projected=projectLibrary(saved).catalog;
+  for(const [id,paths] of [['shoes',[['guide','listen','help','listen']]],['truck',[['guide','listen','guide','help'],['guide','help','guide','help']]]]) {
+   const before=library.stories.find(s=>s.id===id),after=projected.stories.find(s=>s.id===id);
+   for(const path of paths) {
+    let oldRun=startStory(before,library.contentVersion),newRun=startStory(after,library.contentVersion);
+    for(const cardId of path) {
+     assert.deepEqual(availableCards(before,oldRun).map(c=>c.id),availableCards(after,newRun).map(c=>c.id));
+     const oldRound=resolveStoryRound(before,oldRun),newRound=resolveStoryRound(after,newRun);
+     assert.notEqual(newRound.scene,oldRound.scene);
+     const c=newRound.options.find(c=>c.id===cardId);
+     const expectedFeedback=c.style==='help'&&newRun.space<=1?c.lowSpaceFeedback:c.style==='listen'&&newRun.time<=2?c.lowTimeFeedback:c.feedback;
+     oldRun=playCard(before,oldRun,cardId);newRun=playCard(after,newRun,cardId);
+     const state=({log,...rest})=>({...rest,cardIds:log.map(c=>c.cardId)});
+     assert.deepEqual(state(newRun),state(oldRun));assert.equal(newRun.log.at(-1).feedback,expectedFeedback);assert.equal(newRun.log.at(-1).label,c.label);
+    }
+   }
+  }
+  fs.writeFileSync(input,JSON.stringify(saved));const repeated=importLibrary(input,target);
+  assert.equal(repeated.revision,saved.revision+1);assert.equal(repeated.contentVersion,saved.contentVersion);assert.deepEqual(repeated.stories,saved.stories);
+ } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });

@@ -1,10 +1,12 @@
 import { validateLibrary, libraryStats, versionedRow, resetChangedSourceChecks } from '/family-library.mjs';
 import { questionReviewQueue, questionReviewStats } from '/review-queue.mjs';
 import { contentCoverage } from '/coverage.mjs';
+import { sceneFields, cardFields, textLabels, planLabel, storyTargets, storyContent, patchStoryText, diagnoseStoryText, cardRuleSummary } from '/story-editor.mjs';
 const $ = s => document.querySelector(s);
-const labels = { books: '书目', knowledge: '知识', scenarios: '场景', questions: '题目', sources: '来源' };
+const labels = { books: '书目', knowledge: '知识', scenarios: '场景', questions: '题目', sources: '来源', stories: '剧情文案' };
 let library, kind = 'knowledge', selected = '', draftRow = null, dirty = false, unexported = false, page = 1;
 let imported = false, importRun = 0;
+let storyEpoch = 0, storyCursor = null, storyInputs = [], storyIssues = [];
 const size = 20;
 const el = (tag, text) => { const n = document.createElement(tag); if (text !== undefined)
     n.textContent = text; return n; };
@@ -44,7 +46,9 @@ function coverageLink(type, id) {
     const button = el('button', `${labels[type]}：${row?.title ?? id}`);
     button.type = 'button';
     button.disabled = !row;
+    const sourceLibrary = library;
     button.onclick = () => {
+        if (library !== sourceLibrary) return;
         if (!openRow(type, row)) return;
         $('#coverage').open = false;
         $('#itemTitle').scrollIntoView({ block: 'start' });
@@ -110,7 +114,8 @@ function renderList() {
         const suffix = kind === 'questions' && review.get(r.id)?.needsKnowledgeVerification ? ' · 关联知识待来源核对' : '';
         const b = el('button', `${r.id} · ${r.title}${suffix}`);
         b.className = r.id === selected ? 'selected' : '';
-        b.onclick = () => openRow(kind, r);
+        const sourceLibrary = library, listKind = kind;
+        b.onclick = () => { if (library === sourceLibrary && kind === listKind) openRow(listKind, r); };
         $('#list').append(b);
     }
     $('#count').textContent = `${rows.length} / ${library[kind].length} 条`;
@@ -119,7 +124,7 @@ function renderList() {
     $('#next').disabled = page === pages;
 }
 function link(type, id) { const row = library[type].find(r => r.id === id); if (!row)
-    return; const b = el('button', `${labels[type]}：${row.title}`); b.type = 'button'; b.onclick = () => openRow(type, row); $('#links').append(b); }
+    return; const b = el('button', `${labels[type]}：${row.title}`), sourceLibrary = library, epoch = storyEpoch; b.type = 'button'; b.onclick = () => { if (library === sourceLibrary && epoch === storyEpoch) openRow(type, row); }; $('#links').append(b); }
 function renderLinks(r) {
     $('#links').replaceChildren();
     if (kind === 'knowledge') {
@@ -137,6 +142,10 @@ function renderLinks(r) {
         const item = questionReviewQueue(library).find(candidate => candidate.questionId === r.id);
         for (const sourceId of item?.sourceIds ?? [])
             link('sources', sourceId);
+    }
+    if (kind === 'stories') {
+        for (const id of r.unitIds) link('knowledge', id);
+        for (const id of r.sourceIds) link('sources', id);
     }
     if (kind === 'sources' && r.bookId)
         link('books', r.bookId);
@@ -193,6 +202,184 @@ function renderComplex(r) {
         root.append(field('answer', '本题答案', r.answer, 'select', r.options.map(o => [o.id, o.id])));
     }
 }
+function resetStoryEditor() {
+    storyEpoch++;
+    storyCursor = null;
+    storyInputs = [];
+    storyIssues = [];
+    $('#story-cancel').onclick = null;
+}
+function renderMode() {
+    const story = kind === 'stories';
+    $('#topic-filter').hidden = story;
+    $('#stage-filter').hidden = story;
+    $('#new').hidden = story;
+    $('#save').hidden = false;
+    $('#save').textContent = story ? '校验并保存本剧情草稿' : '校验并保存当前草稿';
+    $('#story-cancel').hidden = !story;
+    if (story) { $('#topic').value = ''; $('#stage').value = ''; }
+}
+function collectStoryText() {
+    if (!storyCursor) throw Error('编辑目标已失效，请重新选择');
+    const patch = { options: [] };
+    for (const { rawValue, field, cardId } of storyInputs) {
+        if (cardId === undefined) patch[field] = rawValue();
+        else {
+            let card = patch.options.find(c => c.id === cardId);
+            if (!card) { card = { id: cardId }; patch.options.push(card); }
+            card[field] = rawValue();
+        }
+    }
+    draftRow = patchStoryText(draftRow, storyCursor, patch);
+    dirty = JSON.stringify(draftRow) !== JSON.stringify(library.stories.find(s => s.id === selected));
+}
+function renderStoryEditor(target) {
+    const token = ++storyEpoch;
+    const current = () => token === storyEpoch && kind === 'stories' && selected === draftRow?.id;
+    const root = $('#complex');
+    root.replaceChildren();
+    renderLinks(draftRow);
+    storyInputs = [];
+    $('#editor').onsubmit = e => { e.preventDefault(); if (current()) saveStory(); };
+    $('#story-cancel').onclick = () => {
+        if (!current()) return;
+        collectStoryText();
+        if (dirty && !confirm('放弃本剧情所有回合和条件变体的未保存文本？将恢复页面中最后保存的本剧情，其他已保存修改不受影响。')) return;
+        draftRow = structuredClone(library.stories.find(s => s.id === selected));
+        dirty = false;
+        storyIssues = [];
+        renderStoryEditor(storyCursor);
+        say('已恢复页面中最后保存的本剧情；尚未导出的其他修改保持。');
+    };
+    let targets, content;
+    try {
+        targets = storyTargets(draftRow);
+        content = storyContent(draftRow, target ?? targets[0]);
+        storyCursor = target ?? targets[0];
+    } catch (error) {
+        storyCursor = null;
+        $('#save').hidden = true;
+        $('#story-cancel').hidden = true;
+        $('#editor').onsubmit = e => e.preventDefault();
+        root.append(el('p', `当前剧情仅供查看：${error.message}。请使用对应版本的整库校验流程，原数据保留。`));
+        return;
+    }
+    $('#save').hidden = false;
+    const original = library.stories.find(s => s.id === selected);
+    const changed = t => JSON.stringify(storyContent(draftRow, t)) !== JSON.stringify(storyContent(original, t));
+    root.append(el('p', `年龄 ${library.ages.find(a => a.id === draftRow.age)?.label ?? draftRow.age} · 目标：${draftRow.goal}`));
+    root.append(el('p', `只读约定声明：${draftRow.playPlanValues?.map(planLabel).join('、') ?? '无'}。本次模拟中的同意须由反馈说清，提议不等于已同意。结构有效不等于文案语义一致，修改后仍须人工审核。`));
+    const nav = el('div'); nav.className = 'story-navigation';
+    const roundBox = field('story-round', '回合', String(storyCursor.roundIndex), 'select', draftRow.rounds.map((r, i) => [String(i), `第 ${i + 1} 轮`]));
+    const roundSelect = roundBox.querySelector('select');
+    const variants = targets.filter(t => t.roundIndex === storyCursor.roundIndex);
+    let variantSelect;
+    const refreshMarkers = () => {
+        for (const option of roundSelect.children) {
+            const i = Number(option.value);
+            option.textContent = `第 ${i + 1} 轮${targets.some(t => t.roundIndex === i && changed(t)) ? ' · 未保存' : ''}`;
+        }
+        if (variantSelect) for (const option of variantSelect.children)
+            option.textContent = `${planLabel(option.value)}${variants.some(t => t.when === option.value && changed(t)) ? ' · 未保存' : ''}`;
+    };
+    function move(next) {
+        if (!current()) return;
+        try { collectStoryText(); renderStoryEditor(next); }
+        catch (error) { say(error.message, true); }
+    }
+    roundSelect.onchange = () => {
+        if (!current()) return;
+        const choices = targets.filter(t => t.roundIndex === Number(roundSelect.value));
+        const next = choices.find(t => t.when === storyCursor.when) ?? choices[0];
+        if (!next) { say('回合已失效，请重新选择', true); return; }
+        move(next);
+    };
+    nav.append(roundBox);
+    if (storyCursor.when !== null) {
+        const variantBox = field('story-variant', '条件变体', storyCursor.when, 'select', variants.map(t => [t.when, planLabel(t.when)]));
+        variantSelect = variantBox.querySelector('select');
+        variantSelect.onchange = () => {
+            if (!current()) return;
+            const next = variants.find(t => t.when === variantSelect.value);
+            if (!next) { say('条件已失效，请重新选择', true); return; }
+            move(next);
+        };
+        nav.append(variantBox);
+    }
+    root.append(nav, el('p', `正在编辑：第 ${storyCursor.roundIndex + 1} 轮 → ${planLabel(storyCursor.when)}`));
+    const issueRoot = el('div'); issueRoot.className = 'story-errors'; root.append(issueRoot);
+    for (const issue of storyIssues) {
+        const button = el('button', `${draftRow.title} → 第 ${issue.roundIndex + 1} 轮 → ${planLabel(issue.when)}${issue.cardId ? ` → 卡牌 ${issue.cardId}` : ''} → ${textLabels[issue.field]}：${issue.message}`);
+        button.type = 'button';
+        button.onclick = () => {
+            if (!current()) return;
+            collectStoryText();
+            renderStoryEditor({ storyId: issue.storyId, roundIndex: issue.roundIndex, when: issue.when });
+            const input = storyInputs.find(item => item.field === issue.field && item.cardId === issue.cardId)?.input;
+            input?.focus();
+            input?.scrollIntoView({ block: 'center' });
+        };
+        issueRoot.append(button);
+    }
+    function addText(parent, fieldName, value, hint, cardId) {
+        const box = field(`story-${cardId === undefined ? 'scene' : 'card-' + cardId}-${fieldName}`, textLabels[fieldName], value, 'area');
+        const input = box.querySelector('textarea'), count = el('small');
+        // Native textareas normalize line endings. Do not rewrite untouched raw text.
+        const renderedValue = input.value, rawValue = () => input.value === renderedValue ? value : input.value;
+        const limit = fieldName === 'scene' ? 80 : fieldName === 'label' ? (draftRow.playPlanValues ? 12 : 30) : 500;
+        const updateCount = () => {
+            const scene = storyInputs.find(item => item.field === 'scene' && item.cardId === undefined)?.rawValue() ?? content.scene;
+            count.textContent = `原始长度 ${rawValue().length}/${limit}${draftRow.playPlanValues && ['openScene', 'tightScene'].includes(fieldName) ? ` · 场景＋空格＋本字段 ${(scene + ' ' + rawValue()).length}/60` : ''}`;
+        };
+        if (storyIssues.some(issue => issue.roundIndex === storyCursor.roundIndex && issue.when === storyCursor.when && issue.cardId === cardId && issue.field === fieldName)) {
+            box.className = 'story-field-error';
+            input.setAttribute('aria-invalid', 'true');
+        }
+        storyInputs.push({ input, field: fieldName, cardId, updateCount, rawValue });
+        input.oninput = () => {
+            if (!current()) return;
+            try {
+                collectStoryText();
+                refreshMarkers();
+                for (const item of storyInputs) item.updateCount();
+            } catch (error) { say(error.message, true); }
+        };
+        box.append(count, el('small', hint));
+        parent.append(box);
+        updateCount();
+    }
+    for (const fieldName of sceneFields) addText(root, fieldName, content[fieldName], fieldName === 'scene' ? '场景原文，不自动截断或去除首尾空白。' : `${storyCursor.roundIndex === 0 ? '第1轮在游戏中不显示附加文案。' : '从第2轮起显示。'}${fieldName === 'openScene' ? '空间≥3' : '空间＜3'}时追加。`);
+    for (const card of content.options) {
+        const box = el('div'); box.className = 'option';
+        box.append(el('h3', `卡牌 ${card.id}`), el('p', cardRuleSummary(card)));
+        for (const fieldName of cardFields) addText(box, fieldName, card[fieldName], fieldName === 'label' ? '卡牌上显示的文字。' : fieldName === 'feedback' ? '默认反馈；符合以下条件时被对应反馈替换。' : fieldName === 'lowSpaceFeedback' ? (card.style === 'help' ? 'help 且出牌前空间≤1时替换普通反馈。' : '当前风格不会调用低空间反馈；字段仍原样保留、可编辑。') : (card.style === 'listen' ? 'listen 且出牌前余裕≤2时替换普通反馈。' : '当前风格不会调用低余裕反馈；字段仍原样保留、可编辑。'), card.id);
+        root.append(box);
+    }
+    refreshMarkers();
+}
+function saveStory() {
+    try {
+        collectStoryText();
+        storyIssues = diagnoseStoryText(draftRow);
+        const candidate = structuredClone(library);
+        if (candidate.stories.filter(s => s.id === selected).length !== 1) throw Error('编辑目标已失效，请重新选择');
+        candidate.stories = candidate.stories.map(s => s.id === selected ? structuredClone(draftRow) : s);
+        const errors = validateLibrary(candidate);
+        if (errors.length || storyIssues.length) {
+            renderStoryEditor(storyCursor);
+            say([...storyIssues.map(issue => `${draftRow.title} → 第 ${issue.roundIndex + 1} 轮 → ${planLabel(issue.when)}${issue.cardId ? ` → 卡牌 ${issue.cardId}` : ''} → ${textLabels[issue.field]}：${issue.message}`), ...errors].join('\n'), true);
+            return;
+        }
+        const changed = JSON.stringify(draftRow) !== JSON.stringify(library.stories.find(s => s.id === selected));
+        if (changed) { library = candidate; unexported = true; }
+        dirty = false;
+        renderStoryEditor(storyCursor);
+        renderList();
+        renderSummary();
+        say(changed ? '已保存本剧情到页面草稿；请导出整库后再导入仓库。未签收或发布，结构校验不判断文案语义一致性。' : '本剧情文案未变化；此前尚未导出的修改保持。');
+    } catch (error) { say(`未保存，原库和输入保留：${error.message}`, true); }
+}
+
 function openRow(type, r, isNew = false) {
     if (dirty && !confirm('当前编辑未保存，放弃后切换？'))
         return;
@@ -201,7 +388,10 @@ function openRow(type, r, isNew = false) {
             $('#' + id).value = '';
         page = 1;
     }
+    resetStoryEditor();
     kind = type;
+    renderMode();
+    $('#editor').onsubmit = saveRow;
     $('#kind').value = kind;
     selected = isNew ? '' : r.id;
     draftRow = structuredClone(r);
@@ -211,7 +401,7 @@ function openRow(type, r, isNew = false) {
     $('#itemTitle').textContent = isNew ? `新增${labels[kind]}` : r.title;
     $('#meta').textContent = `稳定ID ${r.id} · 内容库修订 ${library.revision}${r.runtimeId ? ` · 兼容标识 ${r.runtimeId}` : ''}`;
     $('#fields').replaceChildren();
-    for (const [name, label, type] of fields[kind]) {
+    for (const [name, label, type] of fields[kind] ?? []) {
         const box = field(name, label, r[name], type);
         if (kind === 'questions' && name === 'knowledgeId' && !isNew) {
             box.querySelector('select').disabled = true;
@@ -220,14 +410,14 @@ function openRow(type, r, isNew = false) {
         $('#fields').append(box);
     }
     renderReview(r);
-    renderLinks(r);
-    renderComplex(r);
+    if (kind === 'stories') renderStoryEditor();
+    else { renderLinks(r); renderComplex(r); }
     renderList();
     return true;
 }
 function readRow() {
     const form = new FormData($('#editor'));
-    for (const [name, , type] of fields[kind]) {
+    for (const [name, , type] of fields[kind] ?? []) {
         if (kind === 'questions' && name === 'knowledgeId' && selected) continue;
         const val = String(form.get(name) ?? '').trim();
         draftRow[name] = type === 'lines' ? val.split('\n').map(s => s.trim()).filter(Boolean) : val;
@@ -240,9 +430,10 @@ function readRow() {
     }
     return draftRow;
 }
-$('#editor').oninput = () => { dirty = true; };
-$('#editor').onsubmit = e => {
+$('#editor').oninput = () => { if (kind !== 'stories') dirty = true; };
+function saveRow(e) {
     e.preventDefault();
+    if (kind === 'stories') return;
     readRow();
     const candidate = structuredClone(library);
     let row = structuredClone(draftRow);
@@ -263,8 +454,10 @@ $('#editor').onsubmit = e => {
     renderSummary();
     say('已保存到页面草稿；请导出整库后再导入仓库。未签收或发布。' +
         (affectedChecks.size ? ` ${affectedChecks.size}条关联知识已转为待来源核对；重新核对后再填写核对者、日期并标记。` : ''));
-};
+}
+$('#editor').onsubmit = saveRow;
 $('#new').onclick = () => {
+    if (kind === 'stories') { say('剧情文案仅支持编辑已有故事。', true); return; }
     if (!library) { say('内容库尚未载入，可稍后再试或导入整库。', true); return; }
     const id = `${kind.slice(0, 3)}-${crypto.randomUUID().slice(0, 8)}`, age = $('#age').value || 'preschool';
     const row = { id, title: '', version: 1, age, topic: '', note: '' };
@@ -281,7 +474,7 @@ $('#new').onclick = () => {
 $('#kind').onchange = () => { if (dirty && !confirm('当前编辑未保存，放弃后切换？')) {
     $('#kind').value = kind;
     return;
-} kind = $('#kind').value; selected = ''; dirty = false; $('#editor').hidden = true; $('#empty').hidden = false; $('#age').value = ''; $('#topic').value = ''; $('#search').value = ''; $('#stage').value = ''; page = 1; renderList(); };
+} resetStoryEditor(); draftRow = null; kind = $('#kind').value; renderMode(); selected = ''; dirty = false; $('#editor').hidden = true; $('#empty').hidden = false; $('#age').value = ''; $('#topic').value = ''; $('#search').value = ''; $('#stage').value = ''; page = 1; renderList(); };
 for (const name of ['age', 'topic', 'search', 'stage'])
     $('#' + name).oninput = () => { page = 1; renderList(); };
 $('#prev').onclick = () => { page--; renderList(); };
@@ -306,6 +499,9 @@ $('#export').onclick = () => {
     say('已导出整库。运行 npm run family:import -- 文件路径，完成校验后一次导入；再检查修改和独立评审。');
 };
 function replaceLibrary(candidate, fromImport) {
+    resetStoryEditor();
+    draftRow = null;
+    renderMode();
     library = candidate;
     selected = '';
     dirty = false;
