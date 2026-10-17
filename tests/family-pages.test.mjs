@@ -912,3 +912,31 @@ test("问题导航清掉旧筛选，方法/练习返回保留范围，全部和�
   assert.equal(fresh.data.problemId,'');assert.equal(fresh.data.allFavoriteAges,true);
   assert.ok(fresh.data.toolUnits.some(u=>u.id===ids[0]),'新收藏入口仍跨年龄');
 });
+
+test("剧情收尾尊重宝宝停止信号，完成台词不被分数结局否定", async () => {
+  for (const [id, age, path] of [
+    ["window", 0, ["listen", "guide", "listen", "help"]],
+    ["truck", 2, ["listen", "guide", "listen", "guide"]],
+    ["homework", 3, ["listen", "guide", "listen", "guide"]],
+  ]) {
+    const { page, event } = harness();
+    const home = await page("home"); home.onLoad(); home.adult();
+    const adult = await page("adult"); adult.onShow();
+    adult.changeAge({ detail: { value: age } });
+    adult.openStory(event({ id }));
+    for (let i = 0; i < path.length; i++) {
+      if (id === "window" && i === 3) {
+        assert.match(adult.data.scene, /转过身/);
+        assert.doesNotMatch(adult.data.scene, /愿意多说|接着商量/);
+      }
+      adult.card(event({ id: path[i] }));
+      if (id === "window" && i === 3) assert.match(adult.data.pending, /结束了游戏/);
+      adult.nextScene();
+    }
+    assert.equal(adult.data.view, "story-end");
+    assert.doesNotMatch(adult.data.ending.text, /没全做完/);
+    const resumed = await page("adult"); resumed.onShow(); resumed.openStory(event({ id }));
+    assert.equal(resumed.data.view, "story-end");
+    assert.equal(resumed.data.ending.text, adult.data.ending.text);
+  }
+});

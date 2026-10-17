@@ -126,8 +126,8 @@ export function storyEnding(run: StoryRun): { title: string; text: string } {
     };
   if (run.space >= 4)
     return {
-      title: "留住了继续商量的空间",
-      text: "事情还没全做完，你们留出了沟通的机会。调整计划也是一种选择。",
+      title: "留出了回应的空间",
+      text: "这一路你更重视留出回应时间。回看最后的信号，再决定继续、调整安排，还是结束活动。",
     };
   return {
     title: "先停一停，换条路线",
