@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 40,
-  "contentVersion": 30,
+  "revision": 41,
+  "contentVersion": 31,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -114,11 +114,14 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/200276/the-whole-brain-child-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780553907254/",
       "topic": "情绪与养育",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "候选作品；Daniel J. Siegel、Tina Payne Bryson，Delacorte Press 2011-10-04电子版，ISBN9780553907254。已读官方Read Sample：https://www.penguinrandomhouse.com/books/200276/the-whole-brain-child-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780553907254/ ，公开HTML中excerpt_text_list的同ISBN值。第1章Parenting with the Brain in Mind公开文字全部已读，包括事故后亲子叙事及What Is Integration and Why Does It Matter?的开头，止于经验与神经可塑性讨论后的2011版权行；无印刷页码，未读完整章或全书。作者案例、理论简化及实践解释不是本轮核验的独立试验，未追溯底层研究；左右脑、脑层次及整合表述未作独立神经科学核验，不能据此诊断儿童、处置创伤或承诺效果。2岁个案不构成分龄证据，开篇健康陈述不采为产品建议。保持status=candidate、claimEligible=false；未复制或翻译案例、台词和图表，转载须书面许可，未获产品使用权，需人工审核。 实读者为独立研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核材料和版本，未另行读取正文。",
+      "publisher": "Delacorte Press",
+      "editionYear": 2011,
+      "isbn": "9780553907254"
     },
     {
       "id": "candidate-006",
@@ -129,11 +132,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/Grandparents-as-Parents/Toledo-Brown/9781462509157/authors",
       "topic": "祖辈养育",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "核对具体作品页元数据，未读全书。第二版平装；美国亲属照护背景下的法律/福利内容不能直接移植至中国。",
+      "notes": "候选作品；Sylvie de Toledo、Deborah Edler Brown，Guilford第二版平装，2013-05-21，ISBN9781462509157。已读官方Introduction样章全部可提取文字，印刷pp.1–6即PDF物理1–6页：https://www.guilford.com/excerpts/detoledo.pdf?t=1 ，含A Note to Professionals Who Work with Grandparents、How to Read This Book及末页身份修改/版权说明；未读后续实务章节或全书，未视觉核验图像。正文为家庭丧失背景、主要照护祖辈的实践经验和手册定位，不是效果试验，没有统一儿童样本年龄。美国替代性亲属照护不能混同一般祖辈帮忙，2013人口数字、法律福利及临床概括未经当前核验，不移作中国事实或处方。书中多数姓名和识别特征经修改，不当作真实人物认证。保持status=candidate、claimEligible=false；未复制案例、表格或练习，出版社保留复制/传播等权利，公开试读不等于转载许可，需人工审核。 实读者为独立研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核材料和版本，未另行读取正文。",
       "publisher": "Guilford Press",
       "editionYear": 2013,
       "isbn": "9781462509157"
@@ -1211,11 +1214,11 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/44330/mindset-by-carol-s-dweck-phd/9781400062751/",
       "topic": "动机、失败与反馈",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH所列硬装版元数据；网页更新简介不等于该版正文或新试验。未读样章；不能推出努力必然成功或给儿童贴固定/成长标签。",
+      "notes": "候选作品；Carol S. Dweck，2006-02-28精装版，ISBN9781400062751。已读官方Read Sample：https://www.penguinrandomhouse.com/books/44330/mindset-by-carol-s-dweck-phd/9781400062751/ ，公开HTML中excerpt_text_list的同ISBN值。主要核查第1章THE MINDSETS开头、WHY DO PEOPLE DIFFER?及WHAT DOES ALL THIS MEAN FOR YOU? THE TWO MINDSETS前部，连续读至讨论潜能无法预先确定的段落；另见随后名人经历例子段及2006版权行。无印刷页码，未读剩余样章、整章或全书；后续补读请求发生TLS连接中断，不将未读部分补算。作者研究回顾、个人经历及概念解释未提供本轮核验的完整试验方法；未追溯原研究、复现或当前综述。10岁个案和成人例子不能作统一年龄效果，不推出努力必然成功，不给孩子贴固定/成长标签；更新商品简介不能冒充2006版新增正文。保持status=candidate、claimEligible=false；不复制/翻译故事、测评或练习，转载须书面许可，未获产品使用权，需人工审核。 实读者为独立研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核材料和版本，未另行读取正文。",
       "isbn": "9781400062751",
       "editionYear": "2006"
     },
@@ -2448,6 +2451,30 @@
       "boundary": "仅支持重复故事情境下特定词物指认与周内保持；未测换关注点、停顿话术、中文家庭或长期阅读效果。与指南/综述研究重叠未完全核清，不按独立复现相加。",
       "checkedAt": "2026-10-17",
       "access": "研究线实读方法、结果、讨论与版权；主线2026-10-17另读Participants、测试材料/阅读程序、即时及延迟结果、讨论的替代解释与版权。未逐图核查、重算统计或读取原始数据；不复制故事/测试材料。",
+      "dependsOn": []
+    },
+    {
+      "id": "reminders-redshaw-2018",
+      "title": "儿童对难记的未来行动使用外部提醒的发展",
+      "publisher": "Redshaw、Vandersee、Bulley、Gilbert；Child Development 89(6), 2099–2108 (2018)",
+      "url": "https://www.adambulley.org/wp-content/uploads/2022/11/Development-of-Childrens-Use-of-External-Reminders-for-Hard-to-Remember-Intentions-1.pdf",
+      "evidence": "63名6.90–12.97岁儿童的原始实验；DOI 10.1111/cdev.13040。",
+      "locator": "印刷pp.2102–2103方法；2103–2106结果；2106–2107讨论。",
+      "boundary": "短延迟平板任务，阶段顺序固定；不证明家庭纸条的措辞或摆放效果，不设9岁能力门槛。",
+      "checkedAt": "2026-10-17",
+      "access": "研究会话实读印刷2099–2107相关正文；主线另读2102–2103方法/样本及2103–2107结果和讨论相关段落，另核版权。均未审原始数据、参考文献全文或图像，不复制实验界面。",
+      "dependsOn": []
+    },
+    {
+      "id": "reminders-edb-parent-notes",
+      "title": "小学生家长资源：简短、清楚的提醒",
+      "publisher": "香港特别行政区教育局（EDB）",
+      "url": "https://www.edb.gov.hk/attachment/en/student-parents/parents-related/parent_education/resource_package/item5/item5_notes_for_parents_eng.pdf",
+      "evidence": "Parent Education Resource Package for Primary Schools家长实践讲义，非效果研究。",
+      "locator": "物理p.1第3节清楚指令；物理p.3第5节Ways to remind children。",
+      "boundary": "只取简短提醒与文字便条建议；不采用整套管教、脑模型或文字普遍优于口头的效果断言。",
+      "checkedAt": "2026-10-17",
+      "access": "研究会话取得5页提取文本并重点核对第3/5节；主线另读物理p.1第3节和p.3第5节正文。未看视频、图像或核验课程效果，不采用其他管教或脑模型段落。",
       "dependsOn": []
     }
   ],
@@ -4935,6 +4962,37 @@
       ],
       "note": "原创模拟，非真实网站推荐、真人记录或真实日程。只是判断练习，不等于掌握开放网络检索技能；AI核对非真人签收。 主线已读三份公开原文的相关段落；具体阅读范围记录于来源access，未读全部教案或论文全文。",
       "checkedBy": "Codex（研究与主线AI核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k85",
+      "version": 1,
+      "title": "给稍后要做的事留个提醒",
+      "age": "junior",
+      "topic": "学习与日常合作",
+      "claim": "记得一项约定，还需要到时想起去做；可以把稍后要做的事留在外部提醒中。",
+      "action": "一起检查提醒：看见后能否知道要做什么，到做事时能否遇到它；含糊就补清动作，看不到就调整位置。",
+      "boundary": "用于9–12岁低风险、已商量好的日常小事，成人可协助读写。先确认孩子理解且能做；不把忘记当作故意或能力诊断，不要求所有事情都设提醒。家庭纸条方案是编辑转化，尚无本题效果验证。",
+      "evidence": "儿童短延迟实验支持研究外部提醒的使用；官方家长讲义提供实践建议。题目区分提醒内容与出现位置，非实验直接结论。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "reminders-redshaw-2018",
+          "relationship": "supports",
+          "locator": "印刷pp.2102–2103方法、2105–2107结果与讨论",
+          "summary": "儿童在示范后可自选外部提示来表示稍后行动；知道任务难，不必然自动转成提醒策略。",
+          "boundary": "未比较本题文字或家庭位置；固定阶段顺序、短延迟限制因果与场景迁移。"
+        },
+        {
+          "sourceId": "reminders-edb-parent-notes",
+          "relationship": "supports",
+          "locator": "物理p.1第3节、p.3第5节",
+          "summary": "以清楚表达和简短文字提醒作为家长可用的实践办法。",
+          "boundary": "实践指导，不是干预研究；不能宣称本题做法提高记忆或学习成绩。"
+        }
+      ],
+      "note": "原创离线模拟，非真人经历或真实日程；两题按9岁与11岁设定，不等于整个年龄段已验证。保持draft；研究线与主线分别核对所述原文范围，仍不是具名真人签收。",
+      "checkedBy": "Codex（AI原文范围复核，非真人签收）",
       "checkedAt": "2026-10-17"
     }
   ],
@@ -7691,6 +7749,46 @@
       ],
       "readiness": "edited",
       "note": "原创离线模拟，非真人记录、真实网站推荐或真实日程；无账号、信息提交或外部互动，成人可辅助阅读。"
+    },
+    {
+      "id": "scene-reminder-unclear-action",
+      "version": 1,
+      "title": "纸条上的“别忘了”指什么",
+      "age": "junior",
+      "topic": "学习与日常合作",
+      "trigger": "9岁小予约好拼完把盒子放回客厅架子。她贴了“别忘了”，看到时却不知道指哪件事。先怎样改？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：提醒可见但动作不明确；行动：补清内容，不先增加数量或改变位置。",
+      "goal": "一起检查提醒：看见后能否知道要做什么，到做事时能否遇到它；含糊就补清动作，看不到就调整位置。",
+      "constraints": "原创9岁模拟。孩子原先理解归还约定，当前困难是提示含糊；成人可协助读写，不评价记忆能力。",
+      "knowledgeIds": [
+        "k85"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，成人可辅助阅读；不提交儿童资料，不要求实施外部任务。"
+    },
+    {
+      "id": "scene-reminder-hidden-location",
+      "version": 1,
+      "title": "写清了，却放在看不到的地方",
+      "age": "junior",
+      "topic": "学习与日常合作",
+      "trigger": "11岁小宁约好画完归还画板。提醒已写清动作，却夹在今天不再打开的棋谱里。先调整什么？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：动作明确但届时遇不到提示；行动：调整出现位置，不重复改写已清楚的内容。",
+      "goal": "一起检查提醒：看见后能否知道要做什么，到做事时能否遇到它；含糊就补清动作，看不到就调整位置。",
+      "constraints": "原创11岁模拟。提醒已清楚、孩子愿意且能归还画板；只调整安全可见的位置，不阻挡通道，不要求闹钟或账号。",
+      "knowledgeIds": [
+        "k85"
+      ],
+      "readiness": "edited",
+      "note": "原创家庭模拟，成人可辅助阅读；不提交儿童资料，不要求实施外部任务。"
     }
   ],
   "questions": [
@@ -12033,6 +12131,68 @@
       "boundary": "原创11岁模拟，图书馆和博物馆均未指定真实机构。外部核查充分是题设，不代表看到机构名称就可信；内容有新疑点时仍可进一步核实。",
       "readiness": "edited",
       "note": "条件：相关发布背景已核对；行动：转向内容，不无限查身份，也不把机构名当真伪保证。"
+    },
+    {
+      "id": "q-reminder-unclear-action",
+      "runtimeId": "reminder-unclear-action",
+      "version": 1,
+      "title": "纸条上的“别忘了”指什么",
+      "age": "junior",
+      "knowledgeId": "k85",
+      "scenarioId": "scene-reminder-unclear-action",
+      "prompt": "9岁小予约好拼完把盒子放回客厅架子。她贴了“别忘了”，看到时却不知道指哪件事。先怎样改？",
+      "options": [
+        {
+          "id": "a",
+          "text": "把“别忘了”写得更大",
+          "feedback": "她能看到纸条，卡住的是纸条没有说清要做哪件事。"
+        },
+        {
+          "id": "b",
+          "text": "一起改成“拼完，把拼图盒放回客厅架子”",
+          "feedback": "把已商量的动作写清，之后看到纸条才有具体事情可想起。"
+        },
+        {
+          "id": "c",
+          "text": "再贴几张同样的“别忘了”",
+          "feedback": "增加相同纸条不能补上缺少的动作信息。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "原创9岁模拟。孩子原先理解归还约定，当前困难是提示含糊；成人可协助读写，不评价记忆能力。",
+      "readiness": "edited",
+      "note": "条件：提醒可见但动作不明确；行动：补清内容，不先增加数量或改变位置。"
+    },
+    {
+      "id": "q-reminder-hidden-location",
+      "runtimeId": "reminder-hidden-location",
+      "version": 1,
+      "title": "写清了，却放在看不到的地方",
+      "age": "junior",
+      "knowledgeId": "k85",
+      "scenarioId": "scene-reminder-hidden-location",
+      "prompt": "11岁小宁约好画完归还画板。提醒已写清动作，却夹在今天不再打开的棋谱里。先调整什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "放到收笔时能看到、又不碍事的位置",
+          "feedback": "动作已经清楚，现在要让提醒在需要行动时有机会被看到；放置也要不妨碍正常使用。"
+        },
+        {
+          "id": "b",
+          "text": "继续补写归还画板的详细说明",
+          "feedback": "卡片内容已经够清楚，再详细也解决不了到时看不到的问题。"
+        },
+        {
+          "id": "c",
+          "text": "把卡片放回棋谱，让他努力记住卡片在哪",
+          "feedback": "这又多了一件要靠记忆完成的事，没有解决题设中的提示位置问题。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "原创11岁模拟。提醒已清楚、孩子愿意且能归还画板；只调整安全可见的位置，不阻挡通道，不要求闹钟或账号。",
+      "readiness": "edited",
+      "note": "条件：动作明确但届时遇不到提示；行动：调整出现位置，不重复改写已清楚的内容。"
     }
   ],
   "stories": [
