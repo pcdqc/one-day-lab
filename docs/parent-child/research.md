@@ -448,3 +448,11 @@ k33新增Horst、Parsons与Bryan（2011）原始实验，保留主张、行动�
 k16追加Fyfe等2015原始论文为limits，不新增知识或题目，不把它当自由画图/自主选实物/购物题效果证明。研究线实读实验1方法、结果、讨论和总讨论；主线另核样本、设计、教学、评分/结果及总讨论相关范围。筛选特定等值题无先验解题成功的7–9岁儿童，分析63人，单次有讲解反馈的个别教学；比较组合表征顺序，不能隔离一句话、图示或操作的效果。总体迁移得分低，单纯实物与符号差异未显著也不等于二者等效。Design与Results提取文本的分组人数不一致，保留疑点、不引用各组N或重算效应；未读原始数据、完整实验2/3、附录或逐图核验。
 
 原实践来源继续支持表达用途，新增研究只限制外推；未核实网页完整引用链，不按独立复现相加。保留原主张、行动和题目答案，知识边界同步到q-k16和scene-k16，明确摆对不代表能迁移、不验证6岁家庭效果。原子导入后重新核对k16并单独记录AI核对，非真人签收。不复制期刊图、试题或脚本，公开托管不等于转载许可。材料primary-evidence-next-v30.md/json和math-evidence-prepared-v31.json。
+
+## 2026-10-17 v33共同养育责任与三书记录
+
+新增k86与两个原创条件场景：成人准备让幼儿裁决谁对时收回要求；孩子已经表达自责时澄清责任。按受照护幼儿2–3岁导航，题面只供成人；不将一般实践指南外推成本年龄干预效果，不处理暴力、持续恐惧或监护争议。研究逐条对照85知识，主线复核k08/44/46/47/54/56/61/81/82相邻主张，未把既有“不让孩子传话”改写凑新题。
+
+[Raising Children Network指南](https://raisingchildren.net.au/grown-ups/looking-after-yourself/communication-conflict/conflict-management-for-parents)的Protecting children when you’re resolving conflict节由研究线与主线实际读取。仅采用不让儿童承担成人分歧责任；不采用临床影响、法律或当地求助信息。相关2006免责实验只读摘要/元数据，4–6岁亦不匹配本题；正文不可得，未入来源、不报告效果。分享玩具方向因与现有条目重叠未采用。材料early-caregiver-next-v32.md/json，正式导入映射为k86。
+
+三书材料books-next-v32.md/json及books-next-prepared-v32.json：037 Simplicity Parenting（Ballantine2010平装）和056 When Parents Part（Vintage2016）研究会话实读官方第1章公开节选，主线核对记录、版次和字段，未另取正文。作者个案/研究转述不作独立证据，不采用家庭压力诊断类比、分离必然伤害或监护安排处方。088 Winnicott2021再版只有官方元数据，普通访问403后停止，仍metadata-only。全部candidate/claimEligible=false，无书目支持关系、无产品转载许可或真人签收。100书中34节选、0全文，不把网页节选当完整章或全书。
