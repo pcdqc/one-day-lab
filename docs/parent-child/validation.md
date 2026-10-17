@@ -745,3 +745,19 @@ PR #56于2026-10-17 15:02:06（新加坡）合入main d368afaa9b70f75d6e56dd2a6e
 摘要ae8992edaecadc25b5acb19afcd2777ff01af319820bbeace92029ea0a29069a，54清单文件；冻结family-review-v39-ae8992ed.md（668176 bytes）、family-packet-v39-rev53.json。导入输入half-bullying-books-import.json，原文实际范围见两份parent-read记录。独立只读新会话01a148b2-9618-7cf3-b015-101ec1191507已完成精确b962e838评审，无P0/P1/P2。评审者实际读取七来源采用段，导入从base重放与head逐字节相同，54文件及668176 bytes审核正文均匹配，旧内容保持及新边界投影通过；书目仅核研究记录映射，不冒称重新阅读。报告artifacts/half-bullying-independent-review.md，主线已完整读取。
 
 UI安全STOP保持，未操作任何UI、未产新二维码、未做真机/家庭/真实分享。验收清单acceptance-v39.md；真人来源/权利/适龄签收及平台门槛不变。
+
+
+### v39合入补记
+
+PR #58（https://github.com/pcdqc/one-day-lab/pull/58）以head02544a9a1858f187b72dab3fa9b2f3453557e80a完成31秒CI39012864020，2026-10-17 15:15:01新加坡时间合入main88549091fe1616965427f3c9e4b9ec3b4dec8d49；精确main CI39012929057已通过。本地已fetch并核对内容相同，真实AppID本机改动仍未触碰。head相对精确已审b962e838仅验收/研究/状态文档，54文件摘要及应用内容未变。
+
+## 2026-10-17 v40原话出处与窗边收尾
+
+精确0c9071ae849a40db58dbe29549c0c4fb1828222c，base88549091，rev54/v40：92知识、156题/场景、87来源、100书/47节选/0全文。新增k92及两题/来源、四书记录；window第四回合仅scene改为中性收尾句，状态/规则/反馈不变。现有穷举测试先断言新句，再只归一该字段与原v27固定摘要比较，不批量更新历史fixture；其他字段/全部轨迹继续受约束。
+
+npm run check退出0，101测试通过，内容/类型/构建均过，包1063470 bytes，日志artifacts/citation-window-check.log。逐对象核对旧91知识154题/场景85来源及其他96书、coop保持；全部stories仅上述一个字段不同。摘要ee4bc7e68563d5eb36936612a94819d3f3184d09e3fa66dfe443b8e212a10d3e，54文件；冻结family-review-v40-ee4bc7e6.md正文683081 bytes与family-packet-v40-rev54.json。来源主线实际读范围citation-parent-read-v40.md；独立新会话01a148b7-dcf2-73e3-b483-7a2005d38eb4完成精确0c9071ae评审，无P0/P1/P2。评审实际读两指南、验证导入重放/投影/旧内容保持、8局368前缀/192全路径及3项定向测试；新句严格断言后仅归一该字段，没有掩盖其他回归。报告citation-window-independent-review.md，主线已完整读取。
+
+此前体验研究固定8b40aec内存穷举8局368前缀/192全路径，单句修正兼容window全部12前三回合前缀/24全路径；未当UI证据。正式本批测试继续覆盖恢复、篡改派生状态与旧版本拒绝。验收见acceptance-v40.md，UI安全STOP、真人签收、家庭/两机/分享和平台核实仍未完成。
+
+
+随后两书记录以6035f6268a3cacc5279b22b84d703e370f3ff8ae原子导入rev55，应用仍v40，projectLibrary与已审rev54逐对象相同，代码/测试未变。新增034/047节选范围，当前49节选/0全文；047在文字读取后页图请求403整书STOP，主线只核研究材料，未取该书。再次101项check通过、包1063470 bytes，日志citation-window-final-check.log。最终摘要7dc3a1ee0ce458236c6bf5d6c9d2520bdace7a7f10e577a2c93114393daf3bbc，54文件、正文685710 bytes；冻结family-review-v40-7dc3a1ee.md及family-packet-v40-rev55.json。原rev54材料保留为历史，不能用于当前签收。同一独立会话完成精确6035f626复评，无新增P0/P1/P2：两书映射、导入逐字节重放、投影保持和54文件新冻结均通过；原代码/内容结论继续适用。未访问任何书籍外部资源，047整书STOP保留。主线已完整读取追加报告。
