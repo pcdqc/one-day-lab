@@ -11,7 +11,7 @@ export async function bundleMiniProgram({ entryPoints, outbase, outdir, define }
     chunkNames: "shared/[name]-[hash]",
     platform: "browser",
     target: "es2018",
-    minify: false,
+    charset: "utf8", minify: true,
     write: false,
     metafile: true,
     logLevel: "silent",
@@ -22,7 +22,7 @@ export async function bundleMiniProgram({ entryPoints, outbase, outdir, define }
   }
   const files = await Promise.all(result.outputFiles.map(async file => {
     const converted = await transform(file.text, {
-      format: "cjs", target: "es2018", minify: false,
+      format: "cjs", target: "es2018", charset: "utf8", minify: true,
       sourcefile: file.path,
     });
     return { path: file.path, contents: converted.code };

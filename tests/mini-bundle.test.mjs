@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const source = join(root, 'miniprogram/src');
+const publication = JSON.parse(readFileSync(join(source, 'lib/family-publication.json'), 'utf8'));
 const routes = JSON.parse(readFileSync(join(source, 'app.json'), 'utf8')).pages;
 
 test('实际共用构建只包含一份题库，并在同步模块加载器中完成离线页面往返', async () => {
@@ -74,6 +75,17 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   const evidence = page('evidence'); evidence.onLoad({ unit: question.id }); evidence.onShow();
   assert.equal(evidence.data.units[0].answerText, adult.data.answerText);
   assert.ok(evidence.data.units[0].sources.length);
+  for (const unit of publication.catalog.units) {
+    evidence.onLoad({ unit: unit.id });
+    const actual = evidence.data.units[0];
+    for (const field of ['title', 'question', 'claim', 'action', 'boundary', 'locator', 'evidence', 'options', 'supports'])
+      assert.equal(JSON.stringify(actual[field]), JSON.stringify(unit[field]), `${unit.id} ${field}中文与依据语义保留`);
+    assert.deepEqual(Array.from(actual.sources, s => s.id), unit.supports.map(s => s.sourceId));
+    for (const card of actual.sources) {
+      const original = publication.sources.find(s => s.id === card.id);
+      assert.equal(card.title, original.title); assert.equal(card.url, original.url); assert.equal(card.boundary, original.boundary);
+    }
+  }
   evidence.back(); assert.equal(navigation.at(-1), 'back');
   assert.equal(adult.data.question.id, question.id);
   // Exercise the actual split CommonJS output, not a separately bundled page fixture.
@@ -100,6 +112,17 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   adult.contrastBack(control()); assert.equal(adult.data.view, 'tools');
   const mine = page('mine'); mine.onShow();
   assert.equal(mine.data.state.age, adult.data.age);
+  adult.home();
+  const story = adult.data.stories[0]; adult.openStory(event({ id: story.id }));
+  for (let turn = 0; turn < 4; turn++) {
+    const card = adult.data.cards[0];
+    const storyControl = () => event({ id: card.id, session: adult.data.storySession, turn: adult.data.storyTurn });
+    adult.card(storyControl()); adult.nextScene(storyControl());
+  }
+  assert.equal(adult.data.view, 'story-end');
+  const completed = JSON.stringify(adult.data.run);
+  adult.home(); adult.openStory(event({ id: story.id }));
+  assert.equal(adult.data.view, 'story-end'); assert.equal(JSON.stringify(adult.data.run), completed, '实际包剧情重放保持');
   home.kids(); home.confirmPlay();
   const kids = page('kids'); kids.onLoad(); kids.onShow(); kids.begin('train', 1, 17);
   assert.equal(kids.data.task.game, 'train');
@@ -111,6 +134,11 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   kids.help(); kids.demo(); kids.closeDemo();
   kids.choose({currentTarget:{dataset:{value:kids.data.task.answer}}});
   assert.equal(kids.data.correct, true);
+  const challenge = kids.onShareAppMessage().path.split('challenge=')[1];
+  assert.equal(challenge, `${publication.catalog.version}.train.1.17`);
+  kids.onLoad({ challenge }); assert.equal(kids.data.invite.seed, 17);
+  kids.onLoad({ challenge: `${publication.catalog.version - 1}.train.1.17` });
+  assert.equal(kids.data.invite, null); assert.match(kids.data.inviteMessage, /已失效/);
   kids.onHide();
   const team = page('team'); team.onShow();
   team.select({ currentTarget: { dataset: { id: 'snack' } } }); team.start();
