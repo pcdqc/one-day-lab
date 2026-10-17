@@ -12,7 +12,7 @@
   <view class="footnote">🌼 已收集 {{stickers.length}} 种探索贴纸 · 所有游戏都能玩</view>
  </block>
  <block wx:elif="{{view==='game'}}"><view class="progress-label">{{name}}　{{index+1}} / 5</view><view class="journey"><text wx:for="{{[0,1,2,3,4]}}" wx:for-index="step" wx:key="*this" class="journey-dot {{index>item || index===item && correct?'done':''}}">{{index>item || index===item && correct?'✿':'○'}}</text></view>
- <block wx:if="{{game==='kitchen'}}"><view class="kid-instruction">每个圆点，一份点心</view><view class="customers {{hint?'paired':''}}"><view wx:for="{{task.visual}}" wx:for-index="slot" wx:key="index" class="customer-slot"><text class="customer">●</text><text wx:if="{{hint}}" class="paired-fruit">{{slot<count?task.symbol:'○'}}</text></view></view><view wx:if="{{hint && count>task.target}}" class="extra-hint">多了 {{count-task.target}} 个，点盘里的点心取回 ↶</view><view class="kitchen-workspace"><view class="kitchen-stage"><view class="chef">🐻</view><view class="plate"><button wx:for="{{plate}}" wx:key="index" class="fruit-small" bindtap="remove">{{item}}</button><text wx:if="{{!count}}" class="plate-empty">＋</text></view></view><button class="fruit-button" bindtap="add">{{task.symbol}} <text>＋</text></button></view><view class="lead">点水果放进去 · 点盘里的水果拿回来</view><button wx:if="{{!correct}}" class="primary" bindtap="serve">送点心 →</button></block>
+ <block wx:if="{{game==='kitchen'}}"><view class="kid-instruction">每个圆点，一份点心</view><view class="customers {{hint?'paired':''}}"><view wx:for="{{task.visual}}" wx:for-index="slot" wx:key="index" class="customer-slot"><text class="customer">●</text><text wx:if="{{hint}}" class="paired-fruit">{{slot<count?task.symbol:'○'}}</text></view></view><view wx:if="{{hint && count>task.target}}" class="extra-hint">多了 {{count-task.target}} 个，点盘里的点心取回 ↶</view><view class="kitchen-workspace"><view class="kitchen-stage"><view class="chef">🐻</view><view class="plate"><button wx:for="{{plate}}" wx:key="index" class="fruit-small" bindtap="remove">{{item}}</button><text wx:if="{{!count}}" class="plate-empty">＋</text></view></view><button class="fruit-button" bindtap="add">{{task.symbol}} <text>＋</text></button></view><view class="lead">点水果放进去 · 点盘里的水果拿回来</view><button wx:if="{{!correct}}" class="primary" bindtap="serve">🍽 送点心 →</button></block>
  <block wx:elif="{{game==='train'}}">
   <view class="kid-instruction">空的一节，放哪个？</view>
   <view class="train-stage"><view class="engine">🚂</view>
@@ -51,9 +51,10 @@
     <view class="demo-dots"><text wx:for="{{task.visual}}" wx:key="index">●</text></view>
     <view class="demo-kitchen">
      <view class="demo-dish {{demoFinished?'delivered':''}}"><text wx:for="{{demoPlate}}" wx:key="index">{{item}}</text><text wx:if="{{!demoCount}}">○</text></view>
-     <view class="demo-source {{!demoFinished?'demo-focus':''}}">{{task.symbol}}<text class="demo-pointer" wx:if="{{!demoFinished}}">☝</text></view>
+     <view class="demo-source {{demoCount<task.target?'demo-focus':''}}">{{task.symbol}}<text class="demo-pointer" wx:if="{{demoCount<task.target}}">☝</text></view>
     </view>
-    <view class="demo-action">{{demoFinished?'✓ → 🐻':'☝ → 🍽'}}</view>
+    <view class="primary demo-send {{demoCount===task.target && !demoFinished?'demo-focus':''}}">🍽 送点心 →<text class="demo-pointer" wx:if="{{demoCount===task.target && !demoFinished}}">☝</text></view>
+    <view class="demo-action">{{demoFinished?'✓ → 🐻':demoCount===task.target?'🍽 → 🐻':'☝ → 🍽'}}</view>
    </block>
    <block wx:elif="{{game==='train'}}">
     <view class="demo-pattern"><text wx:for="{{task.visual}}" wx:for-index="slot" wx:key="index" class="{{slot===task.gapIndex?'demo-gap':''}}">{{slot===task.gapIndex?(demoFinished?task.answer:'?'):item}}</text></view>

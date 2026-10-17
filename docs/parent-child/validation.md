@@ -779,3 +779,16 @@ PR #59（https://github.com/pcdqc/one-day-lab/pull/59）head0534df45f2085e107617
 本批精确fd1a6f223496ee76b69e6aa2486e0a4e04904619，相对cb76840d仅新增k93及两题/场景/来源；rev56/v41，93知识158题89来源。npm run check退出0，101项测试、内容/类型/构建均通过，包1080668 bytes，日志artifacts/fair-game-check.log。原92知识156题/场景87来源、全部书/剧情/合作逐对象保持；题干50/52字，答案B/A，完整边界及来源支持进入投影。
 
 摘要e941e5ae4272033fc1cdcb692c5febec9df52494ce17a2bb2523c3f324561574，54文件；冻结family-review-v41-e941e5ae.md（697366 bytes）、family-packet-v41-rev56.json。导入输入fair-game-import.json；来源实读范围fair-game-parent-read-next.md。独立只读会话01a148c9-4f96-7f41-bab1-e641f5847bc2已完成精确提交评审，无P0/P1/P2；实际读两官方页面采用段，复核答案前提/近邻、旧对象保持、导入逐字节重放、边界投影及54文件/697366字节冻结正文一致。报告artifacts/fair-game-independent-review.md，主线已完整读取。当前没有UI、预览、真机/家庭/分享新证据，真人签收和平台门槛保留。
+
+
+### v41交付补记
+
+PR #61 head7b3c66fe461f6144a2fe6bf7e5a65f65d1b43735，CI39014319414以33秒通过，2026-10-17 15:38:25新加坡时间合入8775a65b1a629463555ad753a2354197c0c735ab，精确main CI39014383432通过。相对已审fd1a6f22只加文档，应用与e941e5ae摘要不变；本地fetch后核对PR与main内容一致。
+
+## 2026-10-17 v42厨房示范与实时通话
+
+精确765431b4b4986ce592230498d248cfefee94e55e，base8775a65b，rev57/v42：94知识160题/场景90来源，书仍100候选/49节选/0全文。新增k94两题一来源；厨房仅WXML/WXSS修够数阶段指向静态送出，再到成功。原TS/计时/任务生成/判定未变，旧93知识158题89来源、全部书/剧情/合作逐对象保持。
+
+npm run check退出0，101测试、内容/类型/构建通过，包1094627 bytes，日志artifacts/video-kitchen-check.log。另复用真实页面方法与模板指向表达式，目标1–10共75帧核对添加/送出/成功次序、盘子与correct不变、静态view无tap绑定；脚本和结果kitchen-demo-binding-check.mjs/json。没有真实渲染/触摸或儿童体验，不能据此声称界面已验。
+
+摘要6350cfd1cf8b4d1d2164c0a3932d3c402d96bb5d3a79744480ccb8adf2e6d190、54文件；冻结family-review-v42-6350cfd1.md（707612 bytes）与family-packet-v42-rev57.json。实际原文范围video-parent-read-v42.md，原子输入video-kitchen-import.json。独立新会话01a148ce-1f82-7330-b243-d4fdadd85507已完成精确提交评审，无P0/P1/P2。评审核对模板指向/未改TS生命周期与答案隔离，实际读来源采用段；内存重放导入、旧对象/投影及54文件/707612字节冻结正文均一致。报告artifacts/video-kitchen-independent-review.md，主线已完整读取。验收acceptance-v42.md；无新预览/UI/真机/真人证据，发布门槛保留。
