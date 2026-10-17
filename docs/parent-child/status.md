@@ -50,4 +50,4 @@
 后置：实时跨设备协作、更大年龄儿童专用游戏、授权配音、长期课程与复习计划、多人CMS、云同步。未因赶上线默默删除，也不为这些范围抢先引入权限、账号和运维。
 
 
-下一实施批次的精确合同见[library-change-design.md](library-change-design.md)，独立方案评审前不开始产品实现。CLI与CMS比较不会改库或批准内容；v42冻结候选保持不变。
+下一实施批次的精确合同见[library-change-design.md](library-change-design.md)，方案复评通过后已完成CLI与CMS比较候选、124项检查通过；不会改库或批准内容，正式内容仍rev57/v42。新工具摘要09c7015e8606a11c74e91e259977d8bb05428bd6c19970bc4530a56d2846d72b，独立代码评审及合入待完成，验收路径见acceptance-library-changes.md。

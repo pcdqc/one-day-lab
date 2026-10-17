@@ -20,7 +20,8 @@
     "family:cms": "node tools/family-cms/server.mjs",
     "family:packet": "node scripts/family-content.mjs packet",
     "family:import": "node scripts/family-content.mjs import",
-    "family:review": "node scripts/family-review.mjs"
+    "family:review": "node scripts/family-review.mjs",
+    "family:changes": "node scripts/family-changes-cli.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
