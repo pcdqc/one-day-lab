@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 32,
-  "contentVersion": 23,
+  "revision": 33,
+  "contentVersion": 24,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -265,11 +265,11 @@
       "editionYear": 2019,
       "isbn": "9780735222526",
       "topic": "自主与学习动机",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。核对2019平装版；控制感相关主张仍需定位正文及原研究。"
+      "notes": "已读PRH官方Read Sample：https://www.penguinrandomhouse.com/books/549564/the-self-driven-child-by-william-stixrud-phd-and-ned-johnson/9780735222526/ 。公开HTML变量excerpt_text_list的9780735222526值；第1章公开节选，自章标题至三类压力中第三项末尾、版权行之前，网页无印刷页码，非完整章。2019平装ISBN9780735222526，样章版权2018。作者案例、观点与人类/动物研究转述；未回溯原研究，不可据比喻作神经损伤诊断或把控制感视为普遍减压保证，不可据动物研究让儿童承受压力。青少年与更小儿童混合案例，不是统一分龄方案。非全书已读；继续candidate、claimEligible=false，不认定经典或科学共识，未获产品转载许可。"
     },
     {
       "id": "candidate-015",
@@ -1195,11 +1195,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/Self-Determination-Theory/Ryan-Deci/9781462538966/authors",
       "topic": "自主、胜任与关系需要",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Guilford平装版元数据；与2017硬装合为一部，未打开搜索返回的节选PDF。框架转成建议仍需具体章节与研究，不等于无限选择。",
+      "notes": "已读Guilford官方样章 https://www.guilford.com/excerpts/ryan.pdf?t=1 ：第1章理论正文两段，印刷页10–13从人类需要标题至社会情境小节结束；另页17–18学校与学习小节，止于工作动机标题前。非出版简介或前言。2018平装ISBN9781462538966，样章版权2017。理论共同提出者的定义、论证与研究综合，未回溯底层论文；自主强调自愿认同，不等于独立或无限选择，结构支持可以并存。跨年龄论述不是中国学龄家庭专项试验，不能用于诊断或保证学习效果。非全书已读；继续candidate、claimEligible=false，不认定经典或新增科学共识资格，未获转载许可。",
       "isbn": "9781462538966",
       "editionYear": "2018"
     },
@@ -1624,11 +1624,11 @@
       ],
       "metadataUrl": "https://www.nationalacademies.org/publications/11882",
       "topic": "科学活动与课堂实践",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies元数据，机构作者依建议引文，所录为平装ISBN。简介明确基于Taking Science to School；独立作品但不是另一份独立验证。课堂案例须与因果试验区分，转成家庭活动前还需核对正文、安全和适龄边界。",
+      "notes": "已读National Academies官方附录C：https://www.nationalacademies.org/read/11882/chapter/13 ，印刷页179–180。实际查看该页链接的官方179.gif与180.gif扫描页，完整读完附录C正文及延伸书目，非仅目录。2008，ISBN0-309-10614-1。内容为课堂科学讨论形式及可能机制的实践综合；基于candidate-097，不是独立效果验证，未读所列延伸文献。K–8课堂情境不能直接外推中国家庭、幼儿或所有青少年；不能保证小组讨论天然有效。非全书已读；继续candidate、claimEligible=false，不认定经典或科学共识，未获页面、图表或产品转载许可。",
       "editionYear": "2008",
       "isbn": "0-309-10614-1"
     },
@@ -2823,7 +2823,7 @@
           "relationship": "supports"
         }
       ],
-      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。",
+      "note": "本批AI逐段来源核对及原创情境修订；不是具名真人来源、权利或适龄签收，不承诺产品效果。 2026-10-17交错练习研究边界：题型混排不等于间隔复习；两项课堂数学试验不能规定本条复习间隔。见docs/parent-child/research.md交错练习备忘，不增列直接支持。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     },
@@ -3091,7 +3091,7 @@
           "relationship": "supports"
         }
       ],
-      "note": "AI逐段核对与原创改写；不代替具名真人来源、权利、适龄签收，不承诺产品效果。",
+      "note": "AI逐段核对与原创改写；不代替具名真人来源、权利、适龄签收，不承诺产品效果。 2026-10-17交错练习研究边界：试验包含纠错不等于随机比较有无反馈；不能由儿童课堂结果证明成年反馈机制。见研究备忘，不增列直接支持。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-17"
     },
@@ -3155,7 +3155,7 @@
       "verification": "source-checked",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-16",
-      "note": "本批已核对下列公开资料范围；家庭情境和选项为原创编辑转化，仍待独立真人审核。"
+      "note": "本批已核对下列公开资料范围；家庭情境和选项为原创编辑转化，仍待独立真人审核。 2026-10-17交错练习研究边界：例题与练习交替不同于题型混排，不能据后者建议新手跳过示范或混练尚未学过的题。见研究备忘，不增列直接支持。"
     },
     {
       "id": "k31",
@@ -6504,11 +6504,11 @@
     },
     {
       "id": "scene-adult-contact-start",
-      "version": 1,
+      "version": 2,
       "title": "想联系，也有不同作息",
       "age": "adult",
       "topic": "异地联系",
-      "trigger": "19岁大学生刚住校，家人有轮班，双方都想保持联系。学生白天常在课上，家人有时只能短聊；还没有约定联系办法。先谈什么更合适？",
+      "trigger": "19岁大学生刚住校，家人有轮班，双方都想保持联系，也希望假期前能深入聊一次。学生白天常在课上，家人有时只能短聊；还没有约定联系办法。先谈什么更合适？",
       "roles": [
         "parent"
       ],
@@ -8091,7 +8091,7 @@
     {
       "id": "q-example-start",
       "runtimeId": "q-example-start",
-      "version": 1,
+      "version": 2,
       "title": "视频看懂，动笔卡住",
       "age": "teen",
       "knowledgeId": "k30",
@@ -8106,7 +8106,7 @@
         {
           "id": "b",
           "text": "先做完一整页，再集中看解析",
-          "feedback": "初学时每题都卡住，可能需要更及时、具体的示范。"
+          "feedback": "眼前还不会起步，先做完一整页再看解析，会把这个卡点留到后面；可以先试一道，卡住再核对。"
         },
         {
           "id": "c",
@@ -10075,12 +10075,12 @@
     {
       "id": "q-adult-contact-start",
       "runtimeId": "adult-contact-start",
-      "version": 1,
+      "version": 2,
       "title": "想联系，也有不同作息",
       "age": "adult",
       "knowledgeId": "k62",
       "scenarioId": "scene-adult-contact-start",
-      "prompt": "19岁大学生刚住校，家人有轮班，双方都想保持联系。学生白天常在课上，家人有时只能短聊；还没有约定联系办法。先谈什么更合适？",
+      "prompt": "19岁大学生刚住校，家人有轮班，双方都想保持联系，也希望假期前能深入聊一次。学生白天常在课上，家人有时只能短聊；还没有约定联系办法。先谈什么更合适？",
       "options": [
         {
           "id": "a",
@@ -10090,7 +10090,7 @@
         {
           "id": "b",
           "text": "先只用文字报近况，等假期见面再详细聊",
-          "feedback": "文字适合短聊；双方若也想深入交流，可以另约合适时间，不必一直等假期。"
+          "feedback": "文字可以报近况，但本题双方还希望假期前深入聊一次；直接等到假期会漏掉这项需要。"
         },
         {
           "id": "c",
