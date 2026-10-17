@@ -1,5 +1,5 @@
-<view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}}">
-  <view wx:if="{{view!=='play' || task.id!=='c1' || rest}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
+<view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}} {{view==='play' && task.id==='c4' && !rest?'motion-play':''}}">
+  <view wx:if="{{view!=='play' || (task.id!=='c1' && task.id!=='c4') || rest}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
   <block wx:if="{{rest}}">
     <view class="celebration">🌿</view><view class="headline">一起休息一下</view>
     <view class="body">放下手机，到生活里继续合作。约十分钟后再来。</view>
@@ -45,6 +45,28 @@
         <view wx:if="{{feedback}}" class="snack-feedback">{{feedback}}</view>
         <button wx:if="{{!correct}}" class="primary snack-next" bindtap="checkSnack">分好了 ✓</button>
         <button wx:else class="primary snack-next" bindtap="next">轮到大人跟着学 →</button>
+      </block>
+      <block wx:elif="{{task.id==='c4'}}">
+        <view class="headline compact">{{task.title}}</view>
+        <block wx:if="{{!correct}}">
+          <block wx:if="{{motionMoves.length<2}}">
+            <view class="motion-turn">{{motionMoves.length?'🧒 轮到孩子选一个':'☕ 大人先选一个'}}</view>
+            <view class="motion-pair"><view>☕ <text>{{motionMoves[0].icon || '？'}}</text></view><view>🧒 <text>{{motionMoves[1].icon || '？'}}</text></view></view>
+            <view class="motion-choices"><button wx:for="{{motionChoices}}" wx:key="id" data-id="{{item.id}}" bindtap="pickMotion" aria-label="选择{{item.label}}"><view>{{item.icon}}</view><text>{{item.label}}</text></button></view>
+          </block>
+          <block wx:else>
+            <view class="motion-turn">{{motionStep<0?'一人一个动作，重复两遍':motionStep<4?'轮流带着做 · 第'+(motionStep+1)+'步':'提示走完啦，可以再来一遍'}}</view>
+            <view class="motion-pattern"><view wx:for="{{motionPattern}}" wx:key="position" class="motion-car {{motionStep===item.position?'motion-current':''}}"><text>{{item.icon}}</text><view>{{item.position+1}}</view></view></view>
+            <view wx:if="{{motionCurrent}}" class="motion-cue" aria-label="第{{motionStep+1}}步，{{motionCurrent.label}}"><view>{{motionCurrent.icon}}</view><text>{{motionCurrent.label}}</text></view>
+            <button wx:if="{{motionStep>=0 && motionStep<4}}" class="primary motion-primary" bindtap="stepMotion">{{motionStep===3?'这一轮提示结束':'下一个动作'}} →</button>
+            <button wx:else class="primary motion-primary" bindtap="startMotion">{{motionStep===4?'再跟做一遍':'看图跟着做'}} →</button>
+          </block>
+          <view class="motion-tools"><button wx:if="{{motionMoves.length}}" bindtap="undoMotion">↶ 换最后一个</button><button wx:if="{{motionMoves.length}}" bindtap="resetMotion">↻ 重新编</button></view>
+          <view class="motion-note">坐着也能玩。动作不舒服就换一个，或只看图。跟做提示可以跳过。</view>
+          <button wx:if="{{motionMoves.length===2}}" class="secondary motion-confirm" bindtap="finishMotion">{{task.options[0]}} ✓</button>
+          <view wx:if="{{motionMoves.length===2}}" class="motion-note">先一起试，再由你们确认；无需拍照或录音。</view>
+        </block>
+        <block wx:else><view class="celebration">🙌 🚂</view><view class="feedback">{{feedback}}</view><button class="primary motion-primary" bindtap="next">完成这次合作 →</button><button class="secondary" bindtap="resetMotion">换两个动作，再玩一次</button></block>
       </block>
       <block wx:else>
       <view class="headline compact">{{task.title}}</view><view class="co-visual">{{task.visual}}</view>

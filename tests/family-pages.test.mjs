@@ -10,6 +10,8 @@ function completeCoop(team, event) {
   if (team.data.task.id === "c1") {
     for (const p of team.data.plates) team.moveSnack(event({ index: p.id, action: "give" }));
     team.checkSnack();
+  } else if (team.data.task.id === "c4") {
+    team.pickMotion(event({id:"clap"})); team.pickMotion(event({id:"wave"})); team.finishMotion();
   } else team.choose(event({ index: team.data.task.answer }));
 }
 function harness(extraUnits = []) {
@@ -648,7 +650,7 @@ test("合作活动可直接选择，错误后换活动清空状态，双步骤�
 });
 
 test("合作交接与反馈计时，换活动及边界点击不能绕过休息，后台暂停", async () => {
-  for(const action of ["start","choose","next","select","menu","moveSnack","checkSnack","hintSnack","resetSnack"]) {
+  for(const action of ["start","choose","next","select","menu","moveSnack","checkSnack","hintSnack","resetSnack","pickMotion","undoMotion","resetMotion","startMotion","stepMotion","finishMotion"]) {
     const {page,event,storage,timers,render,viewport}=harness();
     const home=await page("home"); home.onLoad(); home.kids(); home.confirmPlay();
     const team=await page("team"); team.onShow(); team.select(event({id:"snack"}));
@@ -766,4 +768,53 @@ test("工具箱按需追加不重复且收藏更新保留搜索和当前展开",
   assert.equal(new Set(adult.data.toolUnits.map(u=>u.id)).size,31);
   adult.searchTools({detail:{value:'不匹配'}});assert.equal(adult.data.expanded,'');
   assert.equal(adult.data.toolLimit,12);
+});
+
+test("动作合作轮流编序列、可选跟做与自述确认，不识别或代做现实动作", async () => {
+  const {page,storage,event,timers}=harness();
+  const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
+  const team=await page('team');team.onShow();team.select(event({id:'motion'}));
+  team.pickMotion(event({id:'clap'}));team.finishMotion();assert.equal(team.data.motionMoves.length,0);
+  team.start();team.choose(event({index:team.data.task.answer}));team.next();
+  assert.equal(team.data.task.id,'c4');assert.equal(team.data.view,'handoff');
+  team.pickMotion(event({id:'clap'}));assert.equal(team.data.motionMoves.length,0);
+  team.start();team.choose(event({index:0}));team.finishMotion();team.startMotion();team.stepMotion();
+  assert.equal(team.data.correct,false);assert.equal(team.data.motionStep,-1,'未编好不能开始提示或确认');
+  team.pickMotion(event({id:'invalid'}));assert.equal(team.data.motionMoves.length,0);
+  const moves=Array.from(team.data.motionChoices,x=>x.id);
+  for(const a of moves) for(const b of moves) {
+    team.resetMotion();team.pickMotion(event({id:a}));team.finishMotion();assert.equal(team.data.correct,false);
+    team.pickMotion(event({id:b}));team.pickMotion(event({id:'clap'}));
+    assert.deepEqual(Array.from(team.data.motionMoves,x=>x.id),[a,b]);
+    assert.deepEqual(Array.from(team.data.motionPattern,x=>x.id),[a,b,a,b]);
+    assert.equal(new Set(team.data.motionPattern.map(x=>x.position)).size,4);
+    team.startMotion();assert.equal(team.data.motionCurrent.id,a);
+    const snapshot=JSON.stringify(team.data.motionPattern);
+    team.onHide();assert.equal(timers.size,0);team.onShow();assert.equal(team.data.motionStep,0);
+    assert.equal(timers.size,1,'只有原有休息预算时钟，没有跟做自动定时器');
+    for(let i=1;i<4;i++){team.stepMotion();assert.equal(team.data.motionCurrent.id,[a,b,a,b][i]);}
+    team.stepMotion();assert.equal(team.data.motionStep,4);assert.equal(team.data.motionCurrent,null);
+    assert.equal(team.data.correct,false,'看完提示不代表现实动作完成');
+    team.stepMotion();assert.equal(team.data.motionStep,4);assert.equal(JSON.stringify(team.data.motionPattern),snapshot);
+    team.startMotion();assert.equal(team.data.motionStep,0);
+  }
+  team.undoMotion();assert.equal(team.data.motionMoves.length,1);assert.equal(team.data.motionStep,-1);
+  assert.equal(team.data.motionCurrent,null);assert.equal(team.data.motionPattern.length,0);
+  team.pickMotion(event({id:'wave'}));
+  const before=JSON.stringify(storage.get('family-play:v1').stickers);
+  team.finishMotion();assert.equal(team.data.correct,true,'可跳过跟做提示，自述确认');
+  assert.equal(JSON.stringify(storage.get('family-play:v1').stickers),before,'确认未自动发贴纸');
+  const chosen=JSON.stringify(team.data.motionMoves);team.pickMotion(event({id:'clap'}));team.undoMotion();team.startMotion();team.stepMotion();
+  assert.equal(JSON.stringify(team.data.motionMoves),chosen,'确认后只有明确重编才能修改');
+  team.resetMotion();assert.equal(team.data.correct,false);assert.equal(team.data.motionMoves.length,0);
+  team.pickMotion(event({id:'clap'}));team.pickMotion(event({id:'wave'}));team.startMotion();
+  const state=storage.get('family-play:v1');state.limit=5;state.budget={used:299999,active:Date.now()-2000,restUntil:0};storage.set('family-play:v1',state);
+  team.stepMotion();assert.equal(team.data.rest,true);assert.equal(team.data.view,'menu');assert.equal(team.data.correct,false);
+  team.finishMotion();team.next();assert.equal(JSON.stringify(storage.get('family-play:v1').stickers),before);
+  const rested=storage.get('family-play:v1');rested.budget={used:0,active:null,restUntil:0};storage.set('family-play:v1',rested);
+  team.clock();team.select(event({id:'motion'}));assert.equal(team.data.motionMoves.length,0);
+  team.start();completeCoop(team,event);team.next();team.start();completeCoop(team,event);team.next();
+  assert.equal(team.data.view,'done');assert.equal(storage.get('family-play:v1').stickers.filter(s=>s==='team').length,1);
+  team.select(event({id:'find'}));assert.equal(team.data.motionMoves.length,0);assert.equal(team.data.motionCurrent,null);
+  team.onUnload();assert.equal(timers.size,0);
 });
