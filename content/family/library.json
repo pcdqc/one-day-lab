@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 34,
-  "contentVersion": 25,
+  "revision": 36,
+  "contentVersion": 27,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -52,11 +52,11 @@
       ],
       "metadataUrl": "https://www.simonandschuster.com/books/How-to-Talk-So-Kids-Will-Listen-Listen-So-Kids-Will-Talk/Adele-Faber/The-How-To-Talk-Series/9781451663884",
       "topic": "沟通",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "候选作品；核对Adele Faber、Elaine Mazlish，Scribner 2012-02-07平装版，ISBN9781451663884。官方书页 https://www.simonandschuster.com/books/How-to-Talk-So-Kids-Will-Listen-Listen-So-Kids-Will-Talk/Adele-Faber/The-How-To-Talk-Series/9781451663884 的Excerpt区已实读第1章Helping Children Deal with Their Feelings / PART I公开文字，自章首至情绪支持方法小结及指向后续对照页的过渡句，止于©1980 Adele Faber版权行；无印刷页码，未读整章或全书。1980是样章版权标记，不冒充2012新增内容。作者以个人经历、对话及练习说明倾听和理解感受，非原始对照研究；底层研究未核验，不承诺普遍有效或构成科学共识。同系列不同作品不算独立科学验证。status=candidate、claimEligible=false保持；不复制或翻译案例台词、练习、图像，公开可读不等于再利用授权，后续须人工内容及权利审核。 阅读记录来自研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核版本与记录，未另行重读样章。"
     },
     {
       "id": "candidate-002",
@@ -67,11 +67,11 @@
       ],
       "metadataUrl": "https://www.simonandschuster.com/books/How-to-Talk-so-Little-Kids-Will-Listen/Joanna-Faber/The-How-To-Talk-Series/9781501131653",
       "topic": "幼儿沟通",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "候选作品；核对Joanna Faber、Julie King，Scribner 2017-01-10精装版，ISBN9781501131653；官方书页 https://www.simonandschuster.com/books/How-to-Talk-so-Little-Kids-Will-Listen/Joanna-Faber/The-How-To-Talk-Series/9781501131653 。副标题面向2—7岁，属出版定位而非效果或发育达标证据。纸书及其直接链接的电子书页（ISBN9781501131660）未显示Excerpt正文；作者官网书页为介绍和推荐语，未取得本版实质章节。仅核对元数据与访问范围，未读全书，不因序言、宣传或同系列内容升级。与001、003为不同作品，但共同作者和方法传承不构成独立科学验证；底层研究未核验，status=candidate、claimEligible=false保持，需人工审核及另行确认使用权。 阅读记录来自研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核版本与记录，未另行重读样章。"
     },
     {
       "id": "candidate-003",
@@ -82,11 +82,11 @@
       ],
       "metadataUrl": "https://www.simonandschuster.com/books/How-to-Talk-When-Kids-Wont-Listen/Joanna-Faber/The-How-To-Talk-Series/9781982134143",
       "topic": "沟通",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "仅核对出版者/机构页面的标题作者或目录元数据，未读全书，未认定为科学共识或已完成经典书目审核。"
+      "notes": "候选作品；核对Joanna Faber、Julie King，Scribner 2021-08-03平装版，ISBN9781982134143；官方书页 https://www.simonandschuster.com/books/How-to-Talk-When-Kids-Wont-Listen/Joanna-Faber/The-How-To-Talk-Series/9781982134143 。本版及直接链接的电子书页（ISBN9781982134167）未显示Excerpt正文。另查看作者官网公开有声书附件的封面、版权页和开头工具/练习文字；版权页明确为2022英国Lagom版，纸书ISBN9781788707138、电子书9781788707145，不能冒充当前美国版正文证据，未据此升级。附件定位：https://how-to-talk.com/pdf4httwkwl/ 。未读本版实质章节或全书，未复制练习、台词、图像或翻译。同系列方法延续不算独立科学验证；底层研究未核验，status=candidate、claimEligible=false保持，公开附件不等于再利用授权，需人工审核。 阅读记录来自研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核版本与记录，未另行重读样章。"
     },
     {
       "id": "candidate-004",
@@ -1309,11 +1309,11 @@
       ],
       "metadataUrl": "https://www.nationalacademies.org/publications/9824",
       "topic": "早期发展综合研究",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies官方报告元数据，机构作者依其建议引文；未读章节。2000年的综述须结合更新研究，不传播早期决定一生的脑科学说法。",
+      "notes": "候选作品；仅实读官方2000年版第9章部分正文，未读全书，未认定经典资格或科学共识。正文：https://www.nationalacademies.org/read/9824/chapter/14 。核心范围为印刷页244—247的Encouraging Exploration and Learning小节，止于下一文化价值小节前；另读226—227页导论及239—244页合作互动讨论。该历史综述讨论回应儿童线索、适量支持、共读周围的语言互动及文化和资源限制；不是具体家庭做法的因果效果保证。所引底层研究未逐项核验，未作当前医学或诊断建议，不传播早期决定一生或统一年龄达标要求。仅access升级建议；status=candidate、claimEligible=false保持，需人工内容及权利审核。公开可读不等于开放转载许可，不复制正文、案例或量表。 研究线实际获取上述正文；主线本次访问遇429后未重试，改从研究会话已返回的历史官方正文工具输出抽核印刷244–247页相关段落，并非本次重新联网读取或全章复读。",
       "editionYear": "2000"
     },
     {
@@ -1546,11 +1546,11 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/595354/jim-treleases-read-aloud-handbook-by-edited-and-revised-by-cyndi-giorgis/",
       "topic": "亲子朗读与阅读环境",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。PRH 2019平装元数据同时署名Trelease与Giorgis，Giorgis负责编辑修订。与早版The Read-Aloud Handbook合计一部；作者倡议与具体共读实验分开，英语读物情境不能直接化成汉字或年龄达标要求。",
+      "notes": "候选作品；核对2019年第8版，ISBN9780143133797，Trelease原著、Giorgis编辑修订，与旧版合计一部。官方PRH书页https://www.penguinrandomhouse.com/books/595354/jim-treleases-read-aloud-handbook-by-edited-and-revised-by-cyndi-giorgis/普通公开HTML中excerpt_text_list=[]，没有该版可读样章；同ISBN官方零售页亦未提供Excerpt正文。搜索发现的2013年第7版ISBN9780143121602序言不能替代2019版实质样章，未据此升级。未读全书，未认定经典资格或科学共识，底层研究未核验；英语共读倡议不能直接作为汉字或年龄达标要求。保持status=candidate、claimEligible=false，需人工审核及另行确认内容使用权。",
       "editionYear": "2019",
       "isbn": "9780143133797"
     },
@@ -1640,11 +1640,11 @@
       ],
       "metadataUrl": "https://www.nationalacademies.org/publications/6023",
       "topic": "早期阅读支持与学习差异",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies报告元数据与简介，机构作者依建议引文；Snow、Burns、Griffin为编辑。未读完整章节，1998年美国阅读研究须补查更新；英语拼读建议不可直接套给汉语，不提供筛查诊断或预防效果保证。",
+      "notes": "候选作品；1998年National Research Council报告，Snow、Burns、Griffin为编辑；未读全书，未认定经典资格或科学共识。官方第5章https://www.nationalacademies.org/read/6023/chapter/10的正文页面加载失败，旧版139页整页链接也重定向到相同错误。仅看到官方Chapter Skim在137—171页范围自动抽选的零散文字（包括139、145页家庭互动/共读片段），不是连续正文或完整段落核验，不作为excerpt升级依据。PDF入口要求登录或访客邮件登记，未提交信息或绕过。1998年美国英语阅读背景须补查更新，不能直接套为汉字学习标准、筛查诊断或预防效果保证；底层研究未核验。保持status=candidate、claimEligible=false，公开片段不代表转载授权。",
       "editionYear": "1998"
     },
     {
@@ -2352,6 +2352,54 @@
       "boundary": "小学课堂材料；没有该建议的单独样本、随机比较或效果量，不外推成家庭学习收益。",
       "checkedAt": "2026-10-17",
       "access": "AI实读物理pp.1–3正文；未检视物理pp.4–5图卡，未读关联图书；不复制整课、图卡或原话。",
+      "dependsOn": []
+    },
+    {
+      "id": "homework-guidance-us2005",
+      "title": "Helping Your Child with Homework",
+      "publisher": "U.S. Department of Education, Office of Communications and Outreach",
+      "url": "https://files.eric.ed.gov/fulltext/ED498937.pdf",
+      "evidence": "2005政府家长实践册；没有本条单项效果试验。",
+      "locator": "ERIC版p.16 Talk about the Assignments前两项；p.18 Tell the Teacher about Your Concerns",
+      "boundary": "小学至初中家长资源；不采用旧政策、时长、联系方式或广泛学习效果断言。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线实读指定范围；主线抽核ERIC版p.1年龄、p.2公有领域说明及pp.16、18任务澄清条目。未读完整册子或底层研究；中文条件与话术原创，不代表真人签收。",
+      "dependsOn": []
+    },
+    {
+      "id": "homework-clarify-nemours",
+      "title": "4 Ways to Make Homework Easier",
+      "publisher": "Nemours KidsHealth",
+      "url": "https://kidshealth.org/en/teens/homework.html",
+      "evidence": "青少年实践建议；2023年8月审核，非效果研究。",
+      "locator": "1. Create a Homework Plan：Understand the assignment；Start as soon as you can",
+      "boundary": "面向青少年，尤其高中；13–14岁适龄以另一小学至初中来源为主。不采用固定时长或必然收益。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线实读四节正文及审核信息；主线抽核第1节两段任务要求/及时查看建议。未读外链/音频，网页版权保留；与家长版同机构，不计独立复现。",
+      "dependsOn": []
+    },
+    {
+      "id": "caregiver-daily-rcn",
+      "title": "照护者之间的日常信息沟通",
+      "publisher": "Raising Children Network (Australia)",
+      "url": "https://raisingchildren.net.au/grown-ups/work-child-care/centre-based-family-day-care/building-relationships-with-carers",
+      "evidence": "机构实践指导；非单项效果研究。",
+      "locator": "Tips for communicating with early childhood educators and carers；Things that educators will want to know about your child中日常情况与作息变化。",
+      "boundary": "原文为家庭与早教照护者；迁移至祖辈交接及确认消息是编辑转化。与另一RCN文同机构，不能算独立效果证据；不用于医疗、法律或监护身份判断。",
+      "checkedAt": "2026-10-17",
+      "access": "研究会话01a147fe-a066-7e01-8f90-57a54f54d862实际阅读；实际读网页工具返回正文行8–67，采用行41–54；未读底层研究。普通请求核实页首年龄信息返回403即停止，年龄横幅未核验。 主线复核研究记录与主张映射，未另行联网重读。",
+      "dependsOn": []
+    },
+    {
+      "id": "caregiver-flex-rcn",
+      "title": "向接替照护者说明安排与灵活范围",
+      "publisher": "Raising Children Network (Australia)",
+      "url": "https://raisingchildren.net.au/grown-ups/work-child-care/nannies-and-babysitters/babysitters-checklist",
+      "evidence": "机构实践指导；非单项效果研究。",
+      "locator": "Rules and routines for your child；Rules and expectations for the babysitter，网页行10–21。",
+      "boundary": "仅取日常安排、灵活性、优先事项及何时联系。与另一RCN文同机构；具体活动范围为原创，不等于法律权责或专业安全处方。",
+      "checkedAt": "2026-10-17",
+      "access": "研究会话01a147fe-a066-7e01-8f90-57a54f54d862实际阅读；实际读网页工具返回正文行8–116，采用行10–21；未打开医疗/安全链接。核实适龄横幅的普通请求403后停止。 主线复核研究记录与主张映射，未另行联网重读。",
       "dependsOn": []
     }
   ],
@@ -4698,6 +4746,85 @@
       ],
       "note": "研究线与主线已读所列官方建议；具体纸面任务、角色与话术为原创转化。非原始效果试验，仍待具名真人来源、权利及适龄签收。",
       "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k80",
+      "version": 1,
+      "title": "先弄清要求，再决定怎样做",
+      "age": "teen",
+      "topic": "学习任务要求澄清",
+      "claim": "不知道作业要完成什么时，可以先回看任务说明；关键要求仍不清楚时再向老师核实，不把猜测当成要求。",
+      "action": "一起找出说明中已经明确的内容和仍待确认的一处；有答案就按说明理解，没有就带着具体疑问澄清，再选择做法。",
+      "boundary": "限题设13–14岁初中生的普通学习任务；并非要求每次开工都联系老师或完整复述。老师明确留给学生选择的部分，不另求统一答案；概念不会与要求缺失需分别处理。按学校可用渠道与时间联系，不保证即时回复；家长可协助，不以独自求助为获得帮助的条件。",
+      "evidence": "政府家长实践册＋机构青少年建议；具体家庭判断为编辑转化，无单项因果效果证据。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "homework-guidance-us2005",
+          "relationship": "supports",
+          "locator": "ERIC版p.16 Talk about the Assignments前两项；p.18联系教师情形",
+          "summary": "分清要做什么与怎样完成；回看说明，仍不懂时寻求澄清。",
+          "boundary": "先查已有说明、区分明确与缺失条件为原创操作化；没有该步骤的独立效果试验。"
+        },
+        {
+          "sourceId": "homework-clarify-nemours",
+          "relationship": "supports",
+          "locator": "第1节Understand the assignment；Start as soon as you can",
+          "summary": "记录要求，必要时询问教师，不依赖事后记忆猜测。",
+          "boundary": "支持提问方向，不保证特定渠道可用、教师即时回复或本题学习收益。"
+        }
+      ],
+      "note": "原创家庭模拟原则，非真实日程；研究线及主线已核对所列正文。机构实践建议不作因果效果保证；全部draft，仍待具名真人来源、权利、适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k81",
+      "version": 1,
+      "title": "交接时，补上今天的变化",
+      "age": "preschool",
+      "topic": "照护交接",
+      "claim": "接替成人知道平常安排，不等于知道今天的变化；交接时可以补充会影响接下来照护的新信息。",
+      "action": "把已确认的变化直接告诉接替成人；影响后续安排的信息还不确定时，先向知情成人核实，不用平常情况补成今天的事实。",
+      "boundary": "仅设照护4岁儿童的非紧急日常交接，双方已同意且能继续照护。确认消息与话术为编辑转化，不要求全天日志、实时汇报或孩子承担传话责任；不据片段判断儿童或成人是否可靠。不涉及医疗、法律权责或监护身份。",
+      "evidence": "机构日常沟通指导；祖辈家庭场景与已确认/未确认分支为原创编辑转化，未验证本题效果。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "caregiver-daily-rcn",
+          "relationship": "supports",
+          "locator": "Tips for communicating...与Things that educators will want to know...，特别是作息改变项目。",
+          "summary": "分享当天情况和变化。",
+          "boundary": "不直接检验祖辈交接或确认流程，不要求采集所有细节；具体四点式表格、时长或记录系统均未建议。"
+        }
+      ],
+      "note": "原创家庭模拟，非真实记录或日程；研究草案。AI阅读不等于真人来源、权利或适龄签收。主线另有任务澄清候选正在整合，本条只保留照护当天信息的传递，不将一般求助或读懂任务要求再计一次。 实际阅读者为01a147fe-a066-7e01-8f90-57a54f54d862；主线复核报告、答案及去重，不冒充独立原文重读。",
+      "checkedBy": "Codex研究会话（AI来源核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k82",
+      "version": 1,
+      "title": "先说清哪些做法可以不同",
+      "age": "preschool",
+      "topic": "照护协作",
+      "claim": "照护者可以事先商定哪些安排需要保持、哪些细节可以灵活处理；做法不同未必超出共同约定。",
+      "action": "交接前把可调整范围和需要再联系的情况说清；范围内可按当下情况处理，想超出范围时先和相关成人重新商量。",
+      "boundary": "仅设照护4岁儿童的非紧急日常安排，预设成人平等知情且已同意题中约定。范围不能靠身份单方推定；不同意可以继续协商，不强迫祖辈提供照护。不把医疗、安全或法定责任处理成可自由选择的细节。",
+      "evidence": "机构实践建议；以共同约定判断范围的题目为原创编辑转化，不是已验证的冲突干预。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "caregiver-flex-rcn",
+          "relationship": "supports",
+          "locator": "Rules and routines for your child；Rules and expectations for the babysitter，行10–21。",
+          "summary": "说明可灵活部分与何时联系。",
+          "boundary": "不证明一律一致或一律灵活更好；成人共同商定、具体活动和范围比较为保守编辑设计。"
+        }
+      ],
+      "note": "原创家庭模拟，非真实记录或日程；保持draft，无真人签收。与k54给孩子真选择、k55解释理由的区别是：此处判断已交接的成人执行范围，不新增亲子选择或规则理由原则。 实际阅读者为01a147fe-a066-7e01-8f90-57a54f54d862；主线复核报告、答案及去重，不冒充独立原文重读。",
+      "checkedBy": "Codex研究会话（AI来源核对，非真人签收）",
       "checkedAt": "2026-10-17"
     }
   ],
@@ -7250,6 +7377,130 @@
       ],
       "readiness": "edited",
       "note": "原创模拟，非真实家庭/学校记录或日程；draft候选，非审批。判断点是执行中被代做时恢复参与，不是重新分配题量、轮到谁拿笔或当众测验。"
+    },
+    {
+      "id": "scene-assignment-readable",
+      "version": 1,
+      "title": "先看任务单，再安排制作",
+      "age": "teen",
+      "topic": "学习任务要求澄清",
+      "trigger": "13岁孩子想把材料作业做成海报。旁边的任务单其实要求“用表格比较两处差异，写明依据”，他还没仔细看。家长先做什么？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "现有正式说明足够，优先回看，而非直接规划或额外加码。",
+      "goal": "一起找出说明中已经明确的内容和仍待确认的一处；有答案就按说明理解，没有就带着具体疑问澄清，再选择做法。",
+      "constraints": "任务单清楚、可读，孩子具备理解材料的基础且愿意交流；问题是误解交付形式，不是不会分析材料。不把‘没写海报’推广成禁止任何额外创作，也不要求每次向老师重复确认。",
+      "knowledgeIds": [
+        "k80"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选。判断点：现有正式说明足够，优先回看，而非直接规划或额外加码。"
+    },
+    {
+      "id": "scene-assignment-missing",
+      "version": 1,
+      "title": "缺少附件，不能靠多做补齐",
+      "age": "teen",
+      "topic": "学习任务要求澄清",
+      "trigger": "14岁孩子的作业要求按附件指定的三项条件比较。已查纸质和班级资料，仍找不到附件；会用比较方法，离提交还有两天。下一步怎么办？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "已有说明不足，必须澄清缺失条件；不把会做方法误当成已经知道任务要求。",
+      "goal": "一起找出说明中已经明确的内容和仍待确认的一处；有答案就按说明理解，没有就带着具体疑问澄清，再选择做法。",
+      "constraints": "附件确实未找到，不是教师明确允许自选；题设两天为虚构条件，不是标准等待时长。按可用渠道与合适时间联系；若未及时获答，可保留疑问并说明受阻，不替老师承诺延期，也不要求熬夜猜做。",
+      "knowledgeIds": [
+        "k80"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选。判断点：已有说明不足，必须澄清缺失条件；不把会做方法误当成已经知道任务要求。"
+    },
+    {
+      "id": "scene-caregiver-update-known",
+      "version": 1,
+      "title": "平常的安排，今天已经变了",
+      "age": "preschool",
+      "topic": "照护交接",
+      "trigger": "外公来接替照看4岁孩子，知道平常下午去花园。今天下雨，妈妈和孩子已改为在家搭积木，外公还不知道。交接时怎样说？",
+      "roles": [
+        "parent",
+        "grandparent",
+        "child"
+      ],
+      "difficulty": "已确认变化：直接补充当天信息；非真人经历，无效果保证。",
+      "goal": "把已确认的变化直接告诉接替成人；影响后续安排的信息还不确定时，先向知情成人核实，不用平常情况补成今天的事实。",
+      "constraints": "原创4岁家庭场景，成人接替已确认且能照护。雨天改活动仅为题设，不是所有家庭的规定；不讨论天气安全阈值，不要求孩子接受每项活动。",
+      "knowledgeIds": [
+        "k81"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟；不是真实家庭记录或日程。AI研究草稿，不等于具名真人签收。"
+    },
+    {
+      "id": "scene-caregiver-update-unknown",
+      "version": 1,
+      "title": "接回时间还没有核实",
+      "age": "preschool",
+      "topic": "照护交接",
+      "trigger": "奶奶照看4岁孩子，听孩子说爸爸今天会提前来接，成人尚未确认。奶奶想安排后续活动，爸爸可联系，也能继续照护。先做什么？",
+      "roles": [
+        "parent",
+        "grandparent",
+        "child"
+      ],
+      "difficulty": "未确认变化：先核实，区别于第一题直接转达已知事实。一般任务澄清与本题相邻，主线如继续扩库需再做增量判断。",
+      "goal": "把已确认的变化直接告诉接替成人；影响后续安排的信息还不确定时，先向知情成人核实，不用平常情况补成今天的事实。",
+      "constraints": "原创4岁日常场景，只核对时间，不判断接送资格或监护身份。无法联系时不猜测、不把孩子独自留下；必要照护持续，按已有可行安排处理。非紧急处置指南。",
+      "knowledgeIds": [
+        "k81"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟；不是真实家庭记录或日程。AI研究草稿，不等于具名真人签收。"
+    },
+    {
+      "id": "scene-caregiver-flex-within",
+      "version": 1,
+      "title": "不同活动仍在约定范围里",
+      "age": "preschool",
+      "topic": "照护协作",
+      "trigger": "爸爸与奶奶已约好：4岁孩子下午可读书或画画。爸爸平常读书，今天奶奶与孩子选了画画，其他约定也满足。爸爸怎样看待？",
+      "roles": [
+        "parent",
+        "grandparent",
+        "child"
+      ],
+      "difficulty": "范围内差异：接受执行方式不同，不额外要求一致或逐次许可。",
+      "goal": "交接前把可调整范围和需要再联系的情况说清；范围内可按当下情况处理，想超出范围时先和相关成人重新商量。",
+      "constraints": "原创4岁非紧急场景；活动均适龄且有人照护，题中时间安排不是通用标准。核心是成人已同意的执行范围，不以儿童必须画画或读书作答题前提。",
+      "knowledgeIds": [
+        "k82"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟；不是真实家庭记录或日程。AI研究草稿，不等于具名真人签收。"
+    },
+    {
+      "id": "scene-caregiver-flex-beyond",
+      "version": 1,
+      "title": "想调整的事项还没有商定",
+      "age": "preschool",
+      "topic": "照护协作",
+      "trigger": "妈妈和姨妈约好在家照看4岁孩子，室内活动可自选，换地点先商量。姨妈想带孩子去图书馆，妈妈可联系，也无急事。先做什么？",
+      "roles": [
+        "parent",
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "超出已商定范围：先补充协商，与范围内可直接处理构成不同分支。",
+      "goal": "交接前把可调整范围和需要再联系的情况说清；范围内可按当下情况处理，想超出范围时先和相关成人重新商量。",
+      "constraints": "原创4岁非紧急场景；地点安排是自愿共同约定，不是推定妈妈对姨妈有一般法律权限。未给出出行安全、交通、监护或紧急处置建议，不把提出变更视为做错。",
+      "knowledgeIds": [
+        "k82"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟；不是真实家庭记录或日程。AI研究草稿，不等于具名真人签收。"
     }
   ],
   "questions": [
@@ -11282,6 +11533,192 @@
       "boundary": "孩子明确愿意继续且没有冲突或紧急情况；不根据沉默推断不会或不努力。需要时可先和成人说、画或指，不强迫公开完整解释；此题不测长期掌握。",
       "readiness": "edited",
       "note": "原创模拟，非真实家庭/学校记录或日程；draft候选，非审批。判断点是执行中被代做时恢复参与，不是重新分配题量、轮到谁拿笔或当众测验。"
+    },
+    {
+      "id": "q-assignment-readable",
+      "runtimeId": "assignment-readable",
+      "version": 1,
+      "title": "先看任务单，再安排制作",
+      "age": "teen",
+      "knowledgeId": "k80",
+      "scenarioId": "scene-assignment-readable",
+      "prompt": "13岁孩子想把材料作业做成海报。旁边的任务单其实要求“用表格比较两处差异，写明依据”，他还没仔细看。家长先做什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "一起对照任务单，弄清要交什么，再选做法",
+          "feedback": "已有说明能回答当前疑问，先据此澄清任务；不必先规划海报，也不用把回看说明变成背诵考试。"
+        },
+        {
+          "id": "b",
+          "text": "先把海报拆成选模板、找配图、写文字三步",
+          "feedback": "拆步本身可以有用，但这里尚未确认是否需要海报；先拆错误理解的任务，不能解决要求不清。"
+        },
+        {
+          "id": "c",
+          "text": "按家长经验加封面和总结，避免少做",
+          "feedback": "家长经验不能替代这次任务说明；增加未要求的内容，也不等于把当前任务理解清楚。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "任务单清楚、可读，孩子具备理解材料的基础且愿意交流；问题是误解交付形式，不是不会分析材料。不把‘没写海报’推广成禁止任何额外创作，也不要求每次向老师重复确认。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选。判断点：现有正式说明足够，优先回看，而非直接规划或额外加码。"
+    },
+    {
+      "id": "q-assignment-missing",
+      "runtimeId": "assignment-missing",
+      "version": 1,
+      "title": "缺少附件，不能靠多做补齐",
+      "age": "teen",
+      "knowledgeId": "k80",
+      "scenarioId": "scene-assignment-missing",
+      "prompt": "14岁孩子的作业要求按附件指定的三项条件比较。已查纸质和班级资料，仍找不到附件；会用比较方法，离提交还有两天。下一步怎么办？",
+      "options": [
+        {
+          "id": "a",
+          "text": "家长选三项合理条件，直接当作老师的要求",
+          "feedback": "合理猜测仍不等于任务指定条件；这里缺的是说明，家长不能靠自己的选择补成正式要求。"
+        },
+        {
+          "id": "b",
+          "text": "记下缺少的附件和疑问，按可用渠道核实；家长可协助",
+          "feedback": "已经查过现有说明，缺失仍影响任务范围，适合针对这一处澄清。无需先证明自己足够努力，也不能假定老师会即时回复。"
+        },
+        {
+          "id": "c",
+          "text": "把想到的条件全比较一遍，用多做代替询问",
+          "feedback": "多做不能保证覆盖附件规定的内容；增加任务量没有解决关键说明缺失，应先把缺失点核实。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "附件确实未找到，不是教师明确允许自选；题设两天为虚构条件，不是标准等待时长。按可用渠道与合适时间联系；若未及时获答，可保留疑问并说明受阻，不替老师承诺延期，也不要求熬夜猜做。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭/学校记录或日程；draft候选。判断点：已有说明不足，必须澄清缺失条件；不把会做方法误当成已经知道任务要求。"
+    },
+    {
+      "id": "q-caregiver-update-known",
+      "runtimeId": "caregiver-update-known",
+      "version": 1,
+      "title": "平常的安排，今天已经变了",
+      "age": "preschool",
+      "knowledgeId": "k81",
+      "scenarioId": "scene-caregiver-update-known",
+      "prompt": "外公来接替照看4岁孩子，知道平常下午去花园。今天下雨，妈妈和孩子已改为在家搭积木，外公还不知道。交接时怎样说？",
+      "options": [
+        {
+          "id": "a",
+          "text": "照旧把平常的日程再讲一遍",
+          "feedback": "熟悉平常安排有帮助，但这里缺的是今天已改变的信息，重讲旧日程仍可能让外公误以为照旧。"
+        },
+        {
+          "id": "b",
+          "text": "说明今天取消花园活动，已改为在家搭积木",
+          "feedback": "把已确认的变化直接交给接替成人，便于接上今天的安排；不需要汇报此前每一分钟。"
+        },
+        {
+          "id": "c",
+          "text": "先不提变化，等孩子向外公解释",
+          "feedback": "孩子可以分享自己的想法，但这项已知安排由成人直接交接更清楚，不必由孩子承担传递任务。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "原创4岁家庭场景，成人接替已确认且能照护。雨天改活动仅为题设，不是所有家庭的规定；不讨论天气安全阈值，不要求孩子接受每项活动。",
+      "readiness": "edited",
+      "note": "已确认变化：直接补充当天信息；非真人经历，无效果保证。"
+    },
+    {
+      "id": "q-caregiver-update-unknown",
+      "runtimeId": "caregiver-update-unknown",
+      "version": 1,
+      "title": "接回时间还没有核实",
+      "age": "preschool",
+      "knowledgeId": "k81",
+      "scenarioId": "scene-caregiver-update-unknown",
+      "prompt": "奶奶照看4岁孩子，听孩子说爸爸今天会提前来接，成人尚未确认。奶奶想安排后续活动，爸爸可联系，也能继续照护。先做什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "向爸爸核实今天的时间，再更新安排",
+          "feedback": "先区分孩子提供的线索与已确认的安排，向知情成人核实；这不是认定孩子说错了，也不是否定孩子表达。"
+        },
+        {
+          "id": "b",
+          "text": "马上按提前接回安排，把孩子的话当作确认",
+          "feedback": "孩子可能知道新消息，但这里尚不清楚具体时间或成人安排，直接改计划仍有信息缺口。"
+        },
+        {
+          "id": "c",
+          "text": "仍按平常时间，认为日程不会临时变化",
+          "feedback": "平常日程是背景，不能证明今天没有变化；题设联系方便且这条消息影响后续安排，可以核实。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "原创4岁日常场景，只核对时间，不判断接送资格或监护身份。无法联系时不猜测、不把孩子独自留下；必要照护持续，按已有可行安排处理。非紧急处置指南。",
+      "readiness": "edited",
+      "note": "未确认变化：先核实，区别于第一题直接转达已知事实。一般任务澄清与本题相邻，主线如继续扩库需再做增量判断。"
+    },
+    {
+      "id": "q-caregiver-flex-within",
+      "runtimeId": "caregiver-flex-within",
+      "version": 1,
+      "title": "不同活动仍在约定范围里",
+      "age": "preschool",
+      "knowledgeId": "k82",
+      "scenarioId": "scene-caregiver-flex-within",
+      "prompt": "爸爸与奶奶已约好：4岁孩子下午可读书或画画。爸爸平常读书，今天奶奶与孩子选了画画，其他约定也满足。爸爸怎样看待？",
+      "options": [
+        {
+          "id": "a",
+          "text": "既然平常读书，就要求奶奶补做一次读书",
+          "feedback": "题设已经同意画画也可以，不能事后把爸爸的习惯重新变成唯一合格做法。"
+        },
+        {
+          "id": "b",
+          "text": "以后每换一项活动，都要求奶奶先打电话",
+          "feedback": "若条件变化可以再商量，但这里画画本来就在已同意的范围，不必把这次选择认定为超出约定。"
+        },
+        {
+          "id": "c",
+          "text": "接受这次安排，按双方已商定的范围判断",
+          "feedback": "不同做法仍满足共同约定，可以接受；这不等于今后任何安排都无需沟通。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "原创4岁非紧急场景；活动均适龄且有人照护，题中时间安排不是通用标准。核心是成人已同意的执行范围，不以儿童必须画画或读书作答题前提。",
+      "readiness": "edited",
+      "note": "范围内差异：接受执行方式不同，不额外要求一致或逐次许可。"
+    },
+    {
+      "id": "q-caregiver-flex-beyond",
+      "runtimeId": "caregiver-flex-beyond",
+      "version": 1,
+      "title": "想调整的事项还没有商定",
+      "age": "preschool",
+      "knowledgeId": "k82",
+      "scenarioId": "scene-caregiver-flex-beyond",
+      "prompt": "妈妈和姨妈约好在家照看4岁孩子，室内活动可自选，换地点先商量。姨妈想带孩子去图书馆，妈妈可联系，也无急事。先做什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先联系妈妈商量地点变化，未谈妥前继续在家照护",
+          "feedback": "室内选活动的灵活范围不自动包括改变地点；先按双方约定补充协商，不能把自己的愿望当作已有同意。"
+        },
+        {
+          "id": "b",
+          "text": "认为活动可以自选，所以可以直接去图书馆",
+          "feedback": "题设把活动内容和地点变化分开约定了；有一项选择空间，不等于所有相关条件都已经开放。"
+        },
+        {
+          "id": "c",
+          "text": "只让孩子决定去不去，再通知妈妈结果",
+          "feedback": "可以听孩子想法，但成人之间约定的协调步骤仍需要成人完成，孩子的选择不能替代这次商量。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "原创4岁非紧急场景；地点安排是自愿共同约定，不是推定妈妈对姨妈有一般法律权限。未给出出行安全、交通、监护或紧急处置建议，不把提出变更视为做错。",
+      "readiness": "edited",
+      "note": "超出已商定范围：先补充协商，与范围内可直接处理构成不同分支。"
     }
   ],
   "stories": [
