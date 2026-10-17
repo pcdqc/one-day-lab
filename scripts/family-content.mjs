@@ -159,9 +159,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else if (cmd === "import") {
     const f = process.argv[3];
     if (!f) throw Error("Provide draft JSON path");
-    importLibrary(f, join(root, "content/family/library.json"));
+    const imported = importLibrary(f, join(root, "content/family/library.json"));
     console.log(
       "Imported new draft; previous signature is invalid. Review git diff before commit.",
     );
+    console.log(`来源待复核 ${imported.knowledge.filter(k => k.verification !== 'source-checked').length} 条；修改已有知识或来源会清除旧核对记录。请重载本次仓库修订，复核后单独更新核对记录。`);
   } else throw Error("Use check|generate|packet|release|import");
 }

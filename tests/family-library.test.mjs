@@ -130,3 +130,23 @@ test('CMS题目备注、编辑状态或无变化保存不升级发布版本，�
   assert.equal(imported.questions[0].version,current.questions[0].version);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('CLI导入与CMS共用核对失效规则，外部整库不能给新主张沿用旧核对',()=>{
+ const dir=fs.mkdtempSync(join(tmpdir(),'family-check-expiry-')),target=join(dir,'library.json'),input=join(dir,'draft.json');
+ const save=draft=>fs.writeFileSync(input,JSON.stringify(draft));
+ try{
+  fs.writeFileSync(target,JSON.stringify(library));
+  let draft=structuredClone(library);draft.knowledge[0].claim+=' 修改后的主张。';save(draft);
+  let current=importLibrary(input,target);
+  assert.equal(current.knowledge[0].verification,'needs-review');assert.equal(current.knowledge[0].checkedBy,'');
+  const contentVersion=current.contentVersion,knowledgeVersion=current.knowledge[0].version;
+  draft=structuredClone(current);Object.assign(draft.knowledge[0],{verification:'source-checked',checkedBy:'明确复核测试',checkedAt:'2026-10-17'});save(draft);
+  current=importLibrary(input,target);
+  assert.equal(current.knowledge[0].verification,'source-checked');assert.equal(current.contentVersion,contentVersion);assert.equal(current.knowledge[0].version,knowledgeVersion);
+  draft=structuredClone(current);
+  const source=draft.sources.find(s=>s.id===draft.knowledge[0].supports[0].sourceId);
+  source.url='https://example.org/changed-source';save(draft);current=importLibrary(input,target);
+  assert.equal(current.knowledge[0].verification,'needs-review');
+  assert.deepEqual(validateLibrary(current),[]);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

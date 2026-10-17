@@ -1,9 +1,10 @@
-import { validateLibrary, libraryStats, versionedRow } from '/family-library.mjs';
+import { validateLibrary, libraryStats, versionedRow, resetChangedSourceChecks } from '/family-library.mjs';
 import { questionReviewQueue, questionReviewStats } from '/review-queue.mjs';
 import { contentCoverage } from '/coverage.mjs';
 const $ = s => document.querySelector(s);
 const labels = { books: '书目', knowledge: '知识', scenarios: '场景', questions: '题目', sources: '来源' };
 let library, kind = 'knowledge', selected = '', draftRow = null, dirty = false, unexported = false, page = 1;
+let imported = false, importRun = 0;
 const size = 20;
 const el = (tag, text) => { const n = document.createElement(tag); if (text !== undefined)
     n.textContent = text; return n; };
@@ -96,9 +97,12 @@ function renderCoverage() {
     }
 }
 function renderList() {
+    if (!library) return;
     const q = $('#search').value.trim().toLowerCase(), age = $('#age').value, topic = $('#topic').value.trim(), stage = $('#stage').value;
     const review = new Map(questionReviewQueue(library).map(item => [item.questionId, item]));
-    const rows = library[kind].filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!age || r.age === age) && (!topic || (r.topic ?? '').includes(topic)) && (!stage || (stage === 'knowledge-gap' ? kind === 'questions' && review.get(r.id)?.needsKnowledgeVerification : stage === 'gap' ? gap(r) : !gap(r))));
+    const knowledge = new Map(library.knowledge.map(row => [row.id, row]));
+    const topicFor = row => kind === 'questions' ? knowledge.get(row.knowledgeId)?.topic ?? '' : row.topic ?? '';
+    const rows = library[kind].filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!age || r.age === age) && (!topic || topicFor(r).includes(topic)) && (!stage || (stage === 'knowledge-gap' ? kind === 'questions' && review.get(r.id)?.needsKnowledgeVerification : stage === 'gap' ? gap(r) : !gap(r))));
     const pages = Math.max(1, Math.ceil(rows.length / size));
     page = Math.min(page, pages);
     $('#list').replaceChildren();
@@ -242,9 +246,11 @@ $('#editor').onsubmit = e => {
     readRow();
     const candidate = structuredClone(library);
     let row = structuredClone(draftRow);
+    const previous = library[kind].find(r => r.id === selected);
     if (['knowledge', 'scenarios', 'questions'].includes(kind))
-        row = versionedRow(row, library[kind].find(r => r.id === selected));
+        row = versionedRow(row, previous);
     candidate[kind] = selected ? candidate[kind].map(r => r.id === selected ? row : r) : [...candidate[kind], row];
+    const affectedChecks = resetChangedSourceChecks(candidate, library);
     const errors = validateLibrary(candidate);
     if (errors.length) {
         say(errors.slice(0, 30).join('\n'), true);
@@ -253,11 +259,13 @@ $('#editor').onsubmit = e => {
     library = candidate;
     dirty = false;
     unexported = true;
-    openRow(kind, row);
+    openRow(kind, library[kind].find(r => r.id === row.id));
     renderSummary();
-    say('已保存到页面草稿；请导出整库后再导入仓库。未签收或发布。');
+    say('已保存到页面草稿；请导出整库后再导入仓库。未签收或发布。' +
+        (affectedChecks.size ? ` ${affectedChecks.size}条关联知识已转为待来源核对；重新核对后再填写核对者、日期并标记。` : ''));
 };
 $('#new').onclick = () => {
+    if (!library) { say('内容库尚未载入，可稍后再试或导入整库。', true); return; }
     const id = `${kind.slice(0, 3)}-${crypto.randomUUID().slice(0, 8)}`, age = $('#age').value || 'preschool';
     const row = { id, title: '', version: 1, age, topic: '', note: '' };
     if (kind === 'books')
@@ -279,6 +287,7 @@ for (const name of ['age', 'topic', 'search', 'stage'])
 $('#prev').onclick = () => { page--; renderList(); };
 $('#next').onclick = () => { page++; renderList(); };
 $('#export').onclick = () => {
+    if (!library) { say('内容库尚未载入，可稍后再试或导入整库。', true); return; }
     if (dirty) {
         say('请先保存当前编辑。', true);
         return;
@@ -296,54 +305,63 @@ $('#export').onclick = () => {
     unexported = false;
     say('已导出整库。运行 npm run family:import -- 文件路径，完成校验后一次导入；再检查修改和独立评审。');
 };
-$('#import').onchange = async (e) => { const f = e.target.files[0]; if (!f)
-    return; try {
-    if (f.size > 32 * 1024 * 1024)
-        throw Error('整库超过32MiB编辑上限');
-    const candidate = JSON.parse(await f.text());
-    const errors = validateLibrary(candidate);
-    if (errors.length)
-        throw Error(errors.slice(0, 30).join('\n'));
-    if (!confirm('替换当前页面草稿？尚未导出的修改会丢失。'))
-        return;
+function replaceLibrary(candidate, fromImport) {
     library = candidate;
     selected = '';
     dirty = false;
-    unexported = true;
+    unexported = fromImport;
     page = 1;
     $('#editor').hidden = true;
     $('#empty').hidden = false;
+    for (const id of ['topic', 'search', 'stage']) $('#' + id).value = '';
+    const allAges = el('option', '全部年龄'); allAges.value = '';
+    $('#age').replaceChildren(allAges);
+    for (const a of library.ages) {
+        const option = el('option', a.label); option.value = a.id;
+        $('#age').append(option);
+    }
+    $('#age').value = '';
     renderList();
     renderSummary();
-    say('整库已载入页面，尚未写入仓库。');
 }
-catch (error) {
-    say(`导入失败，原草稿保留：${error.message}`, true);
-}
-finally {
-    e.target.value = '';
-} };
+$('#import').onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const run = ++importRun;
+    try {
+        if (f.size > 32 * 1024 * 1024) throw Error('整库超过32MiB编辑上限');
+        const contents = await f.text();
+        if (run !== importRun) return;
+        const candidate = JSON.parse(contents);
+        const errors = validateLibrary(candidate);
+        if (errors.length) throw Error(errors.slice(0, 30).join('\n'));
+        if (!confirm('替换当前页面草稿？尚未导出的修改会丢失。')) return;
+        imported = true;
+        replaceLibrary(candidate, true);
+        say('整库已载入页面，尚未写入仓库。');
+    } catch (error) {
+        if (run === importRun) say(`导入失败，原草稿保留：${error.message}`, true);
+    } finally {
+        if (run === importRun) e.target.value = '';
+    }
+};
 window.addEventListener('beforeunload', e => { if (dirty || unexported) {
     e.preventDefault();
     e.returnValue = '';
 } });
-try {
-    const response = await fetch('/library.json');
-    if (!response.ok)
-        throw Error('读取失败');
-    library = await response.json();
-    const errors = validateLibrary(library);
-    if (errors.length)
-        throw Error(errors.join('\n'));
-    for (const a of library.ages) {
-        const o = el('option', a.label);
-        o.value = a.id;
-        $('#age').append(o);
+async function initialize() {
+    try {
+        const response = await fetch('/library.json');
+        if (!response.ok) throw Error('读取失败');
+        const candidate = await response.json();
+        // A successful file import owns the page, even if startup finishes later.
+        if (imported) return;
+        const errors = validateLibrary(candidate);
+        if (errors.length) throw Error(errors.join('\n'));
+        replaceLibrary(candidate, false);
+        say(`载入内容库修订 ${library.revision}；候选书目不代表已读，来源核对不等于真人签收。`);
+    } catch (error) {
+        if (!imported) say(`加载失败：${error.message}`, true);
     }
-    renderList();
-    renderSummary();
-    say(`载入内容库修订 ${library.revision}；候选书目不代表已读，来源核对不等于真人签收。`);
 }
-catch (error) {
-    say(`加载失败：${error.message}`, true);
-}
+const ready = initialize();

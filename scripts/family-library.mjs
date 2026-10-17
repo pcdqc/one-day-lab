@@ -15,6 +15,35 @@ export function versionedRow(row, previous) {
     };
     return { ...row, version: previous ? previous.version + (content(row) === content(previous) ? 0 : 1) : 1 };
 }
+// Verification survives unchanged content, never an inherited badge on new wording.
+// Editors recheck the saved revision in a separate, explicit verification update.
+export function resetChangedSourceChecks(draft, previous) {
+    const affected = new Set();
+    const oldKnowledge = new Map(previous.knowledge.map(row => [row.id, row]));
+    for (const row of draft.knowledge) {
+        const old = oldKnowledge.get(row.id);
+        if (old && versionedRow(row, old).version !== old.version) affected.add(row.id);
+    }
+    const sourceContent = source => JSON.stringify(contentIdentity(Object.fromEntries(Object.entries(source)
+        .filter(([key, value]) => key !== 'checkedAt' && value !== undefined && value !== '' && !(Array.isArray(value) && !value.length)))));
+    const oldSources = new Map(previous.sources.map(row => [row.id, row]));
+    const changed = new Set(draft.sources.filter(row => oldSources.has(row.id)
+        && sourceContent(row) !== sourceContent(oldSources.get(row.id))).map(row => row.id));
+    let added = true;
+    while (added) {
+        added = false;
+        for (const source of draft.sources) {
+            if (!changed.has(source.id) && source.dependsOn?.some(id => changed.has(id))) {
+                changed.add(source.id); added = true;
+            }
+        }
+    }
+    for (const knowledge of draft.knowledge)
+        if (oldKnowledge.has(knowledge.id) && knowledge.supports.some(support => changed.has(support.sourceId))) affected.add(knowledge.id);
+    draft.knowledge = draft.knowledge.map(knowledge => affected.has(knowledge.id)
+        ? { ...knowledge, verification: 'needs-review', checkedBy: '', checkedAt: '' } : knowledge);
+    return affected;
+}
 export function publicationIdentity(library) {
     return JSON.stringify(contentIdentity(projectLibrary(library)));
 }

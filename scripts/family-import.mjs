@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { validateLibrary, publicationIdentity, versionedRow } from './family-library.mjs';
+import { validateLibrary, publicationIdentity, versionedRow, resetChangedSourceChecks } from './family-library.mjs';
 // Only library.json is authoritative. Publication is a disposable build output,
 // so a rename commits the whole editable batch without multi-file partial writes.
 export function importLibrary(input, target, io = fs) {
@@ -26,6 +26,7 @@ export function importLibrary(input, target, io = fs) {
             const previous = new Map(current[kind].map(row => [row.id, row]));
             draft[kind] = draft[kind].map(row => versionedRow(row, previous.get(row.id)));
         }
+        resetChangedSourceChecks(draft, current);
         draft.revision = current.revision + 1;
         draft.contentVersion = current.contentVersion;
         delete draft.approval;
