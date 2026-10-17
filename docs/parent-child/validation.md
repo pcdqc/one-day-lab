@@ -688,3 +688,5 @@ npm run check96/96通过，类型/内容/构建通过，包953485 bytes；日志
 独立会话01a14883-21eb-7352-8a0d-9e42d072a0ca固定4b6d031初评发现两项P2：关键知识边界未投影到两题；验收预期错用知识标题。来源、两书节选独立复读及54文件/审核全文相同均成立。主线确认projectLibrary按q.boundary和q.title投影，局部补两题边界并同步场景，避免修改全库投影；新原子导入rev45/v34，既有知识核对和其他内容保持。验收改为真实两张卡片标题，v33中间清单标替代。
 
 修复后完整check96/96通过，包954643 bytes，日志caregiver-books-final-check.log；两题投影均含成人阅读及威胁/暴力/持续恐惧/监护争议排除范围。冻结family-review-v34-1019eafb.md及family-packet-v34-rev45.json，摘要1019eafbc1e5ac1b96ec09e61db0f617ff2d5bd0d914609a00a256544ead3e08。精确修复复评待记录；实际界面和真人签收仍待验。
+
+独立会话01a14883-21eb-7352-8a0d-9e42d072a0ca对精确99c75f67bc4be8ff3e9ca5cccc02772cd57bd129复评：两项P2均已修复，无未解决P0/P1/P2。内存重放导入、两题用户投影、54文件摘要及冻结审核正文逐字节一致；复用96项检查及已实读原文。报告artifacts/caregiver-books-independent-review.md。另独立会话01a14884-bf86-7f93-b21e-785ec25f3769对e1baaeefc4ad7d891d373b931406d38fa85ab142火车原位试接方案评审无阻断；已按其样式隔离、实际儿童字号与状态验证约束交隔离工作区实施，尚非代码完成或UI通过。
