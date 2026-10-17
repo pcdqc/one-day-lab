@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 46,
-  "contentVersion": 35,
+  "revision": 48,
+  "contentVersion": 36,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -2527,7 +2527,7 @@
       "url": "https://www.zerotothree.org/resource/tips-on-playing-with-babies-and-toddlers/",
       "evidence": "机构游戏指导；环境检查为实践建议，非随机试验。",
       "locator": "2016-04-18；Look at your play space；Adapt play activities to meet your child’s needs／Think about the environment。",
-      "boundary": "后段较安静环境建议处于按个别需要调整活动的语境，包含特殊需要儿童；本题换房安排是编辑转化，不声称已证明适用于所有婴幼儿。 两来源同属ZERO TO THREE，不作为独立实验互证。",
+      "boundary": "原文较安静环境建议位于按个别需要调整、包含特殊需要的语境，且以孩子玩时显得不适、已尝试其他办法为条件。本题未设这些条件；安全陪同换位置是按一般游戏环境检查原则的编辑转化，不是原文对此情境的直接建议，也不声称适用于所有婴幼儿。 两来源同属ZERO TO THREE，不作为独立实验互证。",
       "checkedAt": "2026-10-17",
       "access": "研究会话及主线实际读取Look at your play space及Adapt play activities to meet your child’s needs中的Think about the environment段；后者包含特殊需要语境，未读链接原始研究。",
       "dependsOn": []
@@ -5083,7 +5083,7 @@
     },
     {
       "id": "k87",
-      "version": 1,
+      "version": 2,
       "title": "玩的时候，先看看背景电视",
       "age": "baby",
       "topic": "游戏环境",
@@ -5105,7 +5105,7 @@
           "relationship": "supports",
           "locator": "2016-04-18；Look at your play space；Adapt play activities to meet your child’s needs／Think about the environment。",
           "summary": "指南要求查看游戏空间的安全、噪声与其他干扰，并讨论按孩子需要调整环境。",
-          "boundary": "后段较安静环境建议处于按个别需要调整活动的语境，包含特殊需要儿童；本题换房安排是编辑转化，不声称已证明适用于所有婴幼儿。"
+          "boundary": "原文较安静环境建议位于按个别需要调整、包含特殊需要的语境，且以孩子玩时显得不适、已尝试其他办法为条件。本题未设这些条件；安全陪同换位置是按一般游戏环境检查原则的编辑转化，不是原文对此情境的直接建议，也不声称适用于所有婴幼儿。"
         }
       ],
       "note": "原创模拟、非真实家庭记录。一个环境判断知识的两个条件分支，不拆分凑数。研究线读两指南；主线实际读游戏环境段，屏幕建议页超时后普通访问403停止，核对研究记录但未另得正文。原始实验受阻未采用，指南同机构不算独立效果互证。保持draft，非具名真人签收。",
