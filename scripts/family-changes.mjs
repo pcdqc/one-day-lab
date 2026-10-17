@@ -30,12 +30,17 @@ function preflight(lib, side) {
     if (Array.isArray(v)) associations.take(v.length);
     else if (own(row ?? {}, field)) associations.take();
   }
+  for (const pilot of Array.isArray(lib?.contrastPilots) ? lib.contrastPilots : []) {
+    if (own(pilot ?? {}, "knowledgeId")) associations.take();
+    for (const item of Array.isArray(pilot?.items) ? pilot.items : [])
+      if (own(item ?? {}, "questionId")) associations.take();
+  }
   if (!kinds.every((k) => Array.isArray(lib?.[k]))) return;
   // Measure projected duplication without materializing the projected collection or locator strings.
   const nodes = counter("nodes", COMPARE_LIMITS.nodes, side), strings = counter("strings", COMPARE_LIMITS.strings, side);
   const measure = (v, depth = 0) => inspectJSON(v, { side, nodes, strings, depth, maxDepth: Infinity });
   const km = new Map(lib.knowledge.filter((k) => k && typeof k === "object").map((k) => [k.id, k]));
-  measure({ catalog: { version: lib.contentVersion, status: "draft", editor: lib.editor, rights: lib.rights, ages: lib.ages, units: [], stories: [], coop: lib.coop }, sources: lib.sources });
+  measure({ catalog: { version: lib.contentVersion, status: "draft", editor: lib.editor, rights: lib.rights, ages: lib.ages, units: [], stories: [], coop: lib.coop, ...(own(lib, "contrastPilots") ? { contrastPilots: lib.contrastPilots } : {}) }, sources: lib.sources });
   for (const q of lib.questions) {
     const k = km.get(q?.knowledgeId);
     if (!k || !Array.isArray(k.supports)) continue;

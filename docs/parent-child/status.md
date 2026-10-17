@@ -1,12 +1,14 @@
 # 当前交付状态与近期推进顺序
 
-更新：2026-10-17。v43穿衣候选PR #64已于16:36:50 SGT合入main285d02535b9db5bedae5b1cdde40d748c0fc4555；精确已审5bdcc2ecf8b05929f14e973b0f0c86ff4d0032bf（应用4fdf9e2），rev58/v43：96知识、164场景/题、91来源、100候选书/49节选/0全文。124项检查通过，包1119999 bytes，独立代码与来源复评无P0/P1/P2；PR CI39017959436及main CI39018023732通过。原94知识160场景/题90来源及全部旧书/剧情/合作保持。
+更新：2026-10-17。当前研发候选rev59/v44已实现两组既有条件题对照，141项检查及类型/内容/构建通过，包1137604 bytes；58文件冻结摘要8da5d7c854f7642e1dcdb1c1da2227f108d23544d2579482a68cf41f1d801102。新增总结待独立评审/真人核对；精确提交评审与合入待完成，不是发布结论。验收见acceptance-contrast-pilot.md。
 
-当前冻结摘要08144ae59a7261ac3614c57735866577b9a8a5eefc3ae876670ac4ea7c108b8d；验收见acceptance-v43.md及acceptance-library-changes.md。PR #63已交付内容变化工具，精确7b26adf及其58文件摘要/独立评审记录见validation.md。实际界面、有效新预览、真机和家庭仍待验；UI安全停止保持。内部候选不等于正式发布或真人验收。
+v43穿衣候选PR #64已于16:36:50 SGT合入main285d02535b9db5bedae5b1cdde40d748c0fc4555；精确已审5bdcc2ecf8b05929f14e973b0f0c86ff4d0032bf（应用4fdf9e2），rev58/v43：96知识、164场景/题、91来源、100候选书/49节选/0全文。124项检查通过，包1119999 bytes，独立代码与来源复评无P0/P1/P2；PR CI39017959436及main CI39018023732通过。原94知识160场景/题90来源及全部旧书/剧情/合作保持。
 
-按用户切换API key、以里程碑收口并另开新会话的请求，本会话在v43交付后保存交接、停止扩展；总目标未完成，不标记complete，不创建周期自动化。完整本地交接见[family-gamehouse-API-key-handoff.md](family-gamehouse-API-key-handoff.md)。复杂规划继续优先Astra，常规任务可用6.1 Sol；已有模型/独立评审选择不因切换认证被重做。
+v43历史冻结摘要08144ae59a7261ac3614c57735866577b9a8a5eefc3ae876670ac4ea7c108b8d；验收见acceptance-v43.md及acceptance-library-changes.md。PR #63已交付内容变化工具，精确7b26adf及其58文件摘要/独立评审记录见validation.md。实际界面、有效新预览、真机和家庭仍待验；UI安全停止保持。内部候选不等于正式发布或真人验收。
 
-下一批两组条件对照合同contrast-pilot-design.md已在精确5bdcc2e通过独立Astra方案评审。尚未开始实现：codex/contrast-pilot只是从合并提交建立的干净准备分支，本轮仅用于保存交接文档。新会话先核对状态，再按合同推进；不得把设计或分支名当玩法完成。书目只在明确新线索时继续，不重复STOP资源，不以目录/节选冒称百书研究完成。
+API key迁移的新聊天已接续原持续目标（active）；不创建周期自动化。核对main84ad881、v43 PR/CI成功与历史artifact保留，主工作树AppID WIP未读出/覆盖/提交。完整迁移历史见family-gamehouse-API-key-handoff.md。
+
+两组合同已通过精确5bdcc2e的独立Astra方案评审；新聊天已在复用codex/contrast-pilot工作树按文件并行实施。通过importLibrary导入rev59/v44，仅新增编排与编辑总结，96知识/164场景题/91来源和全部旧集合保持。精确实现评审与合入尚待完成，之后按next-batches推进有限构建体积验证；规模目标不缩减。旧v42/v43冻结候选证据保留，实际界面与真人门槛仍未完成。
 
 ## 当前事实
 

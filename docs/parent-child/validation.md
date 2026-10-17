@@ -338,7 +338,7 @@ npm run check 43/43、内容/类型/构建通过，包体442383字节（artifact
 
 独立会话01a144a0-925d-78e0-8dfb-35c8ee203347对精确2a895f9a6a24d4258e31d2c7064d36b6707ee53c初评无P0/P1/P2。独立验证66单题、8故事、123次来源切换及加载状态通过，全部旧总定位可由逐来源定位还原。指出非阻断测试缺口：blocks不含跨题共享来源，原回归的隔离断言未实际覆盖该条件。已将该测试改用door，并明确断言跨题共享来源存在；应用代码未变。最终npm run check仍43/43、442383字节（artifacts/evidence-reading-final-check.log），等待精确测试修正复核；原生应用证据继续有效。
 
-独立同会话复核861a1346e69e80a423f428a8e2f36eb9ed139100通过，无新增P0/P1/P2；确认door的k21/k22共享teen来源，测试前提及仅展开目标题目断言有效。应用自2a895f9后未改，最终43/43和包体复核一致。20:15成功生成407KB阅读改版内部预览，显示10/16 20:40失效（新加坡时间），未正式上传发布。审核摘要仍b6743326…cf38a25，完整内容包未签收；此后仅证据文档更新。
+独立同会话复核861a1346e69e80a423f428a8e2f36eb9ed141100通过，无新增P0/P1/P2；确认door的k21/k22共享teen来源，测试前提及仅展开目标题目断言有效。应用自2a895f9后未改，最终43/43和包体复核一致。20:15成功生成407KB阅读改版内部预览，显示10/16 20:40失效（新加坡时间），未正式上传发布。审核摘要仍b6743326…cf38a25，完整内容包未签收；此后仅证据文档更新。
 
 交付补记：PR #20 https://github.com/pcdqc/one-day-lab/pull/20 于2026-10-16T12:18:00Z合入main ddfc8da069bfbe06c7830f08d45f9ffe0d55fc08；PR CI38899417261、精确主分支CI38899549068均success。应用精确评审2a895f9、测试修正复核861a134之后仅证据文档更新；本机切至合并提交detached HEAD，保留未提交AppID配置。内容v9与数量不变，当前审核摘要b6743326…cf38a25未签收；新内部二维码20:40失效。本条合入后记录随下一批同步。
 
@@ -811,7 +811,7 @@ PR #62 headcbdcae6，CI39014655967以32秒通过，2026-10-17 15:43:46新加坡�
 
 本工具新冻结摘要09c7015e8606a11c74e91e259977d8bb05428bd6c19970bc4530a56d2846d72b；内容保持rev57/v42但维护工具变更使旧摘要不再覆盖全部实现。审核包family-review-v42-changes-09c7015e.md（707612 bytes），清单family-packet-v42-changes.json。应用投影与既有手机包未改，旧来源阅读和页面逻辑证据可按范围复用；不能沿用精确签收。代码独立评审、PR和CI待完成，真实CMS布局、焦点/键盘和性能仍未验；UI STOP及所有真人/真机/平台门槛保持。
 
-内容变化工具精确实现7b26adf88250e743bba1394d4a6cc5e6f7c5e398由独立Astra会话01a148e2-aed2-7621-a5e7-be7c142b0e4d评审，相对4a680830未发现可复现P0/P1/P2；评审者实跑39/39定向回归，并逐项重算58个manifest文件与汇总摘要一致。报告artifacts/library-changes-code-review.md已由主线完整阅读。以上结论不批准尚未导入的穿衣研究，也不替代实际界面、来源真人核对或正式发布。
+内容变化工具精确实现7b26adf88250e743bba1414d4a6cc5e6f7c5e398由独立Astra会话01a148e2-aed2-7621-a5e7-be7c142b0e4d评审，相对4a680830未发现可复现P0/P1/P2；评审者实跑39/39定向回归，并逐项重算58个manifest文件与汇总摘要一致。报告artifacts/library-changes-code-review.md已由主线完整阅读。以上结论不批准尚未导入的穿衣研究，也不替代实际界面、来源真人核对或正式发布。
 
 PR #63于2026-10-17 16:07:27 SGT合入main0bb4556d6ef7e90b172c58aeb0aa3a7f84ccd67d；PR head4a187ba5c09abe05fe11dadad81044a810e50d89相对精确已审7b26adf仅status/validation文档。PR CI39016105083（35秒）与精确main CI39016182976均success，主家庭工作树已同步且仅保留本机AppID配置WIP。
 
@@ -819,10 +819,23 @@ PR #63于2026-10-17 16:07:27 SGT合入main0bb4556d6ef7e90b172c58aeb0aa3a7f84ccd6
 
 在0bb4556d主线上原子导入rev58/v43，2知识4场景4题1来源新增；原94知识160场景/题90来源、100书和全部剧情/合作逐对象保持。`npm run check`通过124/124及内容、类型、构建，包1119999 bytes。采用已合入变化工具，API与实际silent npm CLI报告一致（146264 bytes），旧知识reset集合为空，新增题完整投影及边界可查。证据artifacts/dressing-check.log、dressing-delivery-report.json、dressing-delivery-cli-report.json；未重复模拟为真实UI。
 
-独立来源会话01a148e3-3ec7-7433-b715-3430165e2385对候选53d792139478f23e64a4a843f78db1802cef4cc165c012bd044fcb226689c4f6复评无未解决P0/P1/P2，主线已完整读报告。来源由研究首次实读、主线与独立评审实际核对同次留存官方正文及原记录；实时请求超时保留，没有新增成功访问或独立来源数，具体范围见research.md。导入只再补AI核对记录与留存范围说明，不冒充真人签收。
+独立来源会话01a148e3-3ec7-7433-b715-3430165e2385对候选53d792141478f23e64a4a843f78db1802cef4cc165c012bd044fcb226689c4f6复评无未解决P0/P1/P2，主线已完整读报告。来源由研究首次实读、主线与独立评审实际核对同次留存官方正文及原记录；实时请求超时保留，没有新增成功访问或独立来源数，具体范围见research.md。导入只再补AI核对记录与留存范围说明，不冒充真人签收。
 
 新冻结摘要08144ae59a7261ac3614c57735866577b9a8a5eefc3ae876670ac4ea7c108b8d，58文件；family-review-v43-08144ae5.md（727045 bytes）、family-packet-v43-rev58.json均位于主家庭工作树artifacts。精确提交的代码评审与PR/CI待完成，验收步骤见acceptance-v43.md。两组对照试点仅有contrast-pilot-design.md合同，尚未实现或批准，不计作本批游戏交付。
 
 v43精确5bdcc2ecf8b05929f14e973b0f0c86ff4d0032bf由独立6.1 Sol会话01a148fe-7885-77f2-ba89-e5bfd2746816评审无P0/P1/P2。评审者内存重放原子导入与HEAD逐字节一致、逐对象旧内容保持、真实投影/变化报告/58文件manifest及完整审核包均匹配；复用124项检查，未重跑无变化全仓。报告artifacts/dressing-code-review.md已由主线完整读取。同期对照试点合同由独立Astra会话01a148fe-7b9c-7302-a795-5a90b2e5b80b评审同一精确提交，无P0/P1/P2；报告contrast-pilot-plan-review.md，结论仅支持进入实施，不算新增玩法完成。
 
 PR #64于2026-10-17 16:36:50 SGT合入main285d02535b9db5bedae5b1cdde40d748c0fc4555。PR head371bbefa18818c1c5a024eac008a9e0adaf0c0fe相对已审5bdcc2e仅status/validation记录；PR CI39017959436（47秒）与精确main CI39018023732均success。主家庭工作树已同步该提交，唯一WIP仍是未提交本机AppID配置；隔离工作树在该提交创建codex/contrast-pilot，尚无玩法实现。用户随后要求为API key迁移收口，故本轮只保存交接和状态，不再开启实施/研究任务，不标记总目标完成。
+
+
+## 2026-10-17 rev59/v44两组条件对照候选
+
+新聊天先核对远程main84ad881、PR #64 MERGED与main CI39018023732 success；codex/contrast-pilot相对84ad881无内容差异、干净，原家庭工作树唯一AppID WIP保留。复用历史artifact及有效124项v43证据，不重复旧内容导入或外部资源访问。
+
+按已审contrast-pilot-design合同实施并单次importLibrary导入rev59/v44。仅contrastPilots新增两组，原全部字段除revision/contentVersion逐对象保持；96知识、164场景/题、91来源，100候选书/49节选/0全文不变。实际API与silent CLI变化报告逐字节一致，unit差异0、旧知识reset为空。artifacts/contrast-before.json、contrast-import.json、contrast-delivery-report.json、contrast-delivery-cli-report.json留在复用工作树。
+
+npm run check通过141/141（含新增schema/预算/导入、CMS只读生命周期、成人两组交互与历史回归），内容、类型及构建均通过，包1137604 bytes。日志contrast-check.log；单独CMS23项通过及typecheck仅用于整合定位，最终证据以check为准。没有实际UI、浏览器或原生操作，VM/静态模板不证明小屏排版、可达性、用户理解或家庭效果。
+
+family:packet与family:review已实际生成，58文件摘要8da5d7c854f7642e1dcdb1c1da2227f108d23544d2579482a68cf41f1d801102；family-packet-v44-rev59.json、family-review-v44-8da5d7c8.md（732004 bytes）保存在复用工作树artifacts。逐项确认审核包包含权威condition/action/summary、完整原题boundary和真实来源定位；明确新增总结待核对，不继承source-checked或真人签收。精确提交独立代码/文案评审、必要修复复评及PR/CI合入待完成。
+
+实际验收步骤见acceptance-contrast-pilot.md。UI及资源STOP、不同具名真人精确来源/权利/适龄签收、有效新预览、家庭/iOS/Android/分享和平台发布条件仍未通过；不正式发布。

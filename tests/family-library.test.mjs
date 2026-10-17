@@ -263,3 +263,96 @@ test('CMS白名单文案经临时原子导入升发布版本，核对与规则�
   assert.equal(repeated.revision,saved.revision+1);assert.equal(repeated.contentVersion,saved.contentVersion);assert.deepEqual(repeated.stories,saved.stories);
  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+// Minimal wording fixture: semantic editorial approval remains a separate gate.
+const contrastFixture = () => [
+    { id: 'recall', knowledgeId: 'k29', title: '复述卡住，两种情况', items: [
+        { questionId: 'q-guided-blank', condition: '读懂了，却不知从哪里复述', action: '给一个具体问题，让孩子自己回想。' },
+        { questionId: 'q-guided-words', condition: '关键词的意思还没懂', action: '先解释关键词，再让孩子试说一句。' }], summary: '先分清是想不起来，还是词义没懂，再决定怎样帮。' },
+    { id: 'example', knowledgeId: 'k30', title: '解题练习，两种情况', items: [
+        { questionId: 'q-example-start', condition: '刚学解法，看懂却不会起步', action: '看懂一个例题，紧接着自己试一道。' },
+        { questionId: 'q-example-fade', condition: '已能独立完成并解释同类题', action: '逐渐减少示范，遇到新困难再帮一小步。' }], summary: '支持随当前困难调整：不会起步时给示范，熟练后留出独立尝试。' },
+];
+import { validateFamily } from '../scripts/family-schema.mjs';
+test('条件对照：历史投影保持缺字段，新增结构严格、题目引用和年龄不可漂移', () => {
+    const legacy = structuredClone(library);
+    delete legacy.contrastPilots;
+    assert.equal(Object.hasOwn(projectLibrary(legacy).catalog, 'contrastPilots'), false);
+    const draft = structuredClone(legacy);
+    draft.contrastPilots = contrastFixture();
+    assert.deepEqual(validateLibrary(draft), []);
+    assert.deepEqual(projectLibrary(draft).catalog.contrastPilots, draft.contrastPilots);
+    for (const mutate of [
+        x => x.contrastPilots = null,
+        x => x.contrastPilots = [],
+        x => x.contrastPilots.push(structuredClone(x.contrastPilots[0])),
+        x => x.contrastPilots.reverse(),
+        x => x.contrastPilots[0].items.reverse(),
+        x => x.contrastPilots[0].items[1].questionId = x.contrastPilots[0].items[0].questionId,
+        x => x.contrastPilots[0].items[0].questionId = 'missing',
+        x => x.contrastPilots[0].knowledgeId = 'k30',
+        x => x.contrastPilots[0].extra = true,
+        x => x.contrastPilots[0].items[0].answer = 'a',
+        x => x.contrastPilots[0].title = '   ',
+        x => x.contrastPilots[0].title = '中'.repeat(25),
+        x => x.contrastPilots[0].summary = '中'.repeat(101),
+        x => x.contrastPilots[0].items[0].condition = '中'.repeat(37),
+        x => x.contrastPilots[0].items[0].action = '中'.repeat(61),
+        x => x.questions.find(q => q.id === 'q-guided-blank').age = 'teen',
+        x => x.questions.find(q => q.id === 'q-guided-blank').knowledgeId = 'k30',
+        x => x.questions = x.questions.filter(q => q.id !== 'q-guided-blank'),
+        x => x.knowledge.find(k => k.id === 'k29').age = 'teen',
+    ]) {
+        const invalid = structuredClone(draft);
+        mutate(invalid);
+        assert.ok(validateLibrary(invalid).length);
+    }
+    const edge = structuredClone(draft);
+    Object.assign(edge.contrastPilots[0], { title: ' 中' + '文'.repeat(22), summary: '中'.repeat(100) });
+    Object.assign(edge.contrastPilots[0].items[0], { condition: '中'.repeat(36), action: '中'.repeat(60) });
+    assert.deepEqual(validateLibrary(edge), []);
+    assert.equal(projectLibrary(edge).catalog.contrastPilots[0].title[0], ' ');
+});
+test('条件对照：runtime只按唯一questionId解析，不能假设runtimeId相同', () => {
+    const draft = structuredClone(library);
+    draft.contrastPilots = contrastFixture();
+    draft.questions.find(q => q.id === 'q-guided-blank').runtimeId = 'different-runtime';
+    const { catalog, sources } = projectLibrary(draft);
+    assert.deepEqual(validateFamily(catalog, sources), []);
+    for (const mutate of [
+        c => c.units.push({ ...c.units.find(u => u.questionId === 'q-guided-blank'), id: 'duplicate-question' }),
+        c => delete c.units.find(u => u.questionId === 'q-guided-blank').questionId,
+        c => delete c.units.find(u => u.questionId === 'q-guided-blank').knowledgeId,
+        c => delete c.units.find(u => u.questionId === 'q-guided-blank').scenarioId,
+        c => c.units.find(u => u.questionId === 'q-guided-blank').age = 'teen',
+        c => c.units.find(u => u.questionId === 'q-guided-blank').knowledgeId = 'k30',
+    ]) {
+        const invalid = structuredClone(catalog);
+        mutate(invalid);
+        assert.ok(validateFamily(invalid, sources).some(e => e.includes('条件对照')));
+    }
+});
+test('条件对照原子导入仅增加整库版本，旧对象/核对记录/计数不变', () => {
+    const dir = fs.mkdtempSync(join(tmpdir(), 'family-contrast-')), target = join(dir, 'library.json'), input = join(dir, 'draft.json');
+    const baseline = structuredClone(library);
+    delete baseline.contrastPilots;
+    fs.writeFileSync(target, JSON.stringify(baseline));
+    const saveImport = draft => { fs.writeFileSync(input, JSON.stringify(draft)); return importLibrary(input, target); };
+    try {
+        const draft = structuredClone(baseline);
+        draft.contrastPilots = contrastFixture();
+        const first = saveImport(draft);
+        assert.equal(first.revision, baseline.revision + 1);
+        assert.equal(first.contentVersion, baseline.contentVersion + 1);
+        for (const kind of ['books', 'knowledge', 'scenarios', 'questions', 'sources', 'stories', 'coop'])
+            assert.deepEqual(first[kind], baseline[kind]);
+        assert.deepEqual(libraryStats(first), libraryStats(baseline));
+        const same = saveImport(first);
+        assert.equal(same.revision, first.revision + 1);
+        assert.equal(same.contentVersion, first.contentVersion);
+        same.contrastPilots[0].summary += '再核对。';
+        const revised = saveImport(same);
+        assert.equal(revised.contentVersion, first.contentVersion + 1);
+        assert.deepEqual(revised.knowledge, baseline.knowledge);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

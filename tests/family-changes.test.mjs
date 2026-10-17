@@ -228,3 +228,67 @@ test('万来源合法链首先命中sources；重复长来源上下文命中输�
  const supports=before.sources.map(source=>({sourceId:source.id,relationship:'supports',locator:'页',summary:'摘要',boundary:'边界'}));for(const k of before.knowledge)k.supports=structuredClone(supports);
  assert.deepEqual(validateLibrary(before),[]);const after=structuredClone(before);after.sources[0].title='新'+after.sources[0].title.slice(1);limit(()=>compareLibraries(before,after),'outputBytes');
 });
+
+function contrastPilots() {
+  return [
+    { id: 'recall', knowledgeId: 'k29', title: '复述对照', items: [
+      { questionId: 'q-guided-blank', condition: '回想卡住', action: '给具体问题' },
+      { questionId: 'q-guided-words', condition: '词义不懂', action: '解释关键词' }], summary: '按当前困难提供支持' },
+    { id: 'example', knowledgeId: 'k30', title: '解题对照', items: [
+      { questionId: 'q-example-start', condition: '不会起步', action: '先看例题再试' },
+      { questionId: 'q-example-fade', condition: '已能独立解释', action: '逐渐减少示范' }], summary: '按当前困难调整示范' },
+  ];
+}
+import { projectLibrary } from '../scripts/family-library.mjs';
+test('条件对照按完整根字段与投影元数据展示，不虚增题目或重置记录', () => {
+  const before = copy();
+  delete before.contrastPilots;
+  const after = structuredClone(before);
+  after.contrastPilots = contrastPilots();
+  const report = compareLibraries(before, after);
+  const root = report.rootChanges.find(f => f.field === 'contrastPilots');
+  const metadata = report.projection.metadataChanges.find(f => f.field === 'contrastPilots');
+  assert.equal(root.beforePresent, false);
+  assert.deepEqual(root.after, after.contrastPilots);
+  assert.deepEqual(metadata.after, after.contrastPilots);
+  assert.equal(report.collections.questions.rows.length, 0);
+  assert.equal(report.projection.collections.units.rows.length, 0);
+  assert.deepEqual(report.impact.resetRelativeToBase, []);
+  const changed = structuredClone(after);
+  changed.contrastPilots[0].summary += '再检查';
+  const summary = compareLibraries(after, changed);
+  assert.deepEqual(summary.rootChanges.map(f => f.field), ['contrastPilots']);
+  assert.deepEqual(summary.projection.metadataChanges.map(f => f.field), ['contrastPilots']);
+  assert.equal(summary.projection.collections.units.rows.length, 0);
+});
+test('条件对照预检精确计入投影全部字段及六条关联，畸形大items先限预算', () => {
+  // Observe the existing private preflight without exporting a new production API.
+  const source = readFileSync(new URL('../scripts/family-changes.mjs', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('function preflight('), source.indexOf('function checkedPreflight('));
+  const recorded = [];
+  const preflight = runInNewContext(`(${body})`, {
+    COMPARE_LIMITS, inspectJSON,
+    kinds: ['books', 'sources', 'knowledge', 'scenarios', 'questions', 'stories', 'coop'],
+    own: (v, k) => Object.hasOwn(v, k),
+    comparisonError: (code, fields) => Object.assign(Error(code), { code, ...fields }),
+    counter: (name, max, side) => { const c = counter(name, max, side); recorded.push({ name, c }); return c; },
+  });
+  const before = copy();
+  delete before.contrastPilots;
+  preflight(before, 'before');
+  const baselineAssociations = recorded.find(x => x.name === 'associations').c.used;
+  recorded.length = 0;
+  const after = structuredClone(before);
+  after.contrastPilots = contrastPilots();
+  preflight(after, 'after');
+  assert.equal(recorded.find(x => x.name === 'associations').c.used, baselineAssociations + 6);
+  const nodes = counter('nodes', COMPARE_LIMITS.nodes), strings = counter('strings', COMPARE_LIMITS.strings);
+  inspectJSON(projectLibrary(after), { nodes, strings });
+  assert.equal(recorded.find(x => x.name === 'nodes').c.used, nodes.used);
+  assert.equal(recorded.find(x => x.name === 'strings').c.used, strings.used);
+  after.contrastPilots[0].items = Array.from({ length: COMPARE_LIMITS.associations }, () => ({ questionId: 'x' }));
+  limit(() => compareLibraries(after, before), 'associations');
+  const huge = structuredClone(before);
+  huge.contrastPilots = [{ summary: '中'.repeat(COMPARE_LIMITS.strings) }];
+  limit(() => compareLibraries(huge, before), 'strings');
+});

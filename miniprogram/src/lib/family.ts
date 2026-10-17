@@ -9,6 +9,7 @@ import {
   type Role,
   type Story,
   type Unit,
+  type ContrastPilot,
   type Budget,
 } from "../../../packages/family/src/index.ts";
 declare const __FAMILY_REVIEWED__: boolean;
@@ -19,6 +20,7 @@ export const catalog = data as unknown as {
   status: string;
   ages: { id: Age; label: string; stage: string }[];
   units: Unit[];
+  contrastPilots?: ContrastPilot[];
   stories: Story[];
   coop: {
     id: string;
