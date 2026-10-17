@@ -4,9 +4,9 @@
 
 ## 先固定版本
 
-当前冻结内容v32/rev43（精确提交见validation.md），审核摘要 `bb00b3fa838f955419046e9ba01f182878f24fea6fdb6093be26384ccc89483f`；96项检查通过，最终独立评审与合入结果以[validation.md](validation.md)末尾为准。当前没有新预览有效期证据，需平台工具恢复后生成当次新码；旧码已过期。内容或应用变化后核对新摘要，不能沿用旧签收。无需提供账号密码、AppID或儿童身份信息。
+当前冻结内容v34/rev45（精确提交见validation.md），审核摘要 `1019eafbc1e5ac1b96ec09e61db0f617ff2d5bd0d914609a00a256544ead3e08`；96项检查通过，最终独立评审与合入结果以[validation.md](validation.md)末尾为准。当前没有新预览有效期证据，需平台工具恢复后生成当次新码；旧码已过期。内容或应用变化后核对新摘要，不能沿用旧签收。无需提供账号密码、AppID或儿童身份信息。
 
-通用步骤之外，新增内容按[当前增量清单](acceptance-v32.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
+通用步骤之外，新增内容按[当前增量清单](acceptance-v34.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
 
 ## 第一轮：两台手机各走一次
 

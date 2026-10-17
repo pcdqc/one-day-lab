@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 43,
-  "contentVersion": 32,
+  "revision": 45,
+  "contentVersion": 34,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -657,11 +657,11 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/128573/simplicity-parenting-by-kim-john-payne-med-with-lisa-m-ross/",
       "topic": "家庭节奏与环境",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。页面2010平装版；作者倡议与出版社效果宣传尚未核验，不能把减少物品推成统一处方。 Lisa M. Ross在出版者署名中为with协作者；作者字段保留该协作署名，不将其视为另一份独立证据。",
+      "notes": "候选作品；Kim John Payne，with Lisa M. Ross；Ballantine Books 2010-08-31平装，ISBN9780345507983。已读官方Read Sample：https://www.penguinrandomhouse.com/books/128573/simplicity-parenting-by-kim-john-payne-med-with-lisa-m-ross/ ，公开HTML的excerpt_text_list同ISBN值；第1章Why Simplify?全部网页节选，自章首至The Insight中小压力累积的讨论末段、2009版权行之前。无印刷页码，未读完整章或全书。页面更新简介提到修订及新增章，不能据此声称样章含新增内容或变更既有版次。正文为8岁儿童家庭多项调整后的回顾个案、作者专业经历与解释；游戏活动变化不能归因于单一措施，不把家庭压力与PTSD的类比、诊断性陈述当作本轮验证的医学结论，不形成减少玩具/媒体的统一处方。未读专门游戏实务章或底层研究。保持status=candidate、claimEligible=false；with协作署名不是独立验证。未复制或翻译个案、台词、练习；转载须出版社书面许可，未获产品使用权，需人工内容及权利审核。 实读者/访问记录来自研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核记录和字段，未另行取得正文。",
       "publisher": "Ballantine Books",
       "editionYear": 2010,
       "isbn": "9780345507983"
@@ -976,12 +976,14 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/243392/when-parents-part-by-penelope-leach/",
       "topic": "分居家庭与共同养育",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。仅出版社元数据；家庭分离情境与当地制度相关，后续提炼不得给出未经核实的监护权法律建议。",
-      "isbn": "9781101872192"
+      "notes": "候选作品；Penelope Leach，官方页面ISBN9781101872192，Vintage，2016-10-18版；样章版权2015，不混用电子版ISBN9781101874059。已读官方Read Sample：https://www.penguinrandomhouse.com/books/243392/when-parents-part-by-penelope-leach/ ，公开HTML的excerpt_text_list同ISBN值。第1章Seeing Children’s Points of View全部网页节选，含Making the Best of a Bad Job，止于介绍纵向研究信息的段落及2015版权行之前；无印刷页码，未读完整章或全书。属于作者论述、研究转述及家庭案例，未核验底层原始研究。可作分离家庭中儿童视角和共同养育议题索引，不采纳分离必然伤害、幼儿过夜与依恋/脑发育损害等强断言；未读后文照护安排章节，无共同照护、隔夜接触、监护或中国法律处方。历史英美统计不当当前事实，性别角色框架不能泛化全部家庭。网页工具首次内部错误，普通公开请求200后成功读到文字，未绕过限制。保持status=candidate、claimEligible=false；不复制/翻译案例或台词，转载须书面许可，未获产品使用权，需人工审核。 实读者/访问记录来自研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核记录和字段，未另行取得正文。",
+      "isbn": "9781101872192",
+      "publisher": "Vintage",
+      "editionYear": 2016
     },
     {
       "id": "candidate-057",
@@ -1469,11 +1471,11 @@
       ],
       "metadataUrl": "https://www.penguin.co.uk/books/13592/the-child-the-family-and-the-outside-world-by-dw-winnicott/9780241455685",
       "topic": "婴幼儿照护与家庭环境",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Penguin作品页元数据与简介，2021年再版；未打开试读PDF。历史临床经验须核对现代照护证据、性别与家庭处境，不能把儿童困难归责于母亲或替代医疗判断。",
+      "notes": "候选作品；D. W. Winnicott，The Child, the Family, and the Outside World；Penguin Classics 2021-01-25平装，ISBN9780241455685，网页列256页。官方页https://www.penguin.co.uk/books/13592/the-child-the-family-and-the-outside-world-by-dw-winnicott/9780241455685 的网页工具返回书目、作者简介及Look inside标记，未取得正文。随后普通公开请求查找试读入口返回403，立即停止该书访问，不换工具、路径、身份或第三方副本重试。本轮未打开试读PDF、未读章节或全书，无正文定位，保持metadata-only。历史精神分析与临床观点未经现代照护证据核验，不能给儿童或照护者贴标签、归责母亲或作治疗建议；未新增祖辈或游戏正文证据。保持status=candidate、claimEligible=false；未取得正文及转载/改编授权，需人工审核。 实读者/访问记录来自研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee；主线复核记录和字段，未另行取得正文。",
       "editionYear": "2021",
       "isbn": "9780241455685"
     },
@@ -2488,6 +2490,18 @@
       "boundary": "7–9岁特定低先验知识样本，单次个别教学与即时等值迁移题；未证明自由画图、自由选实物、购物题或长期家庭效果。",
       "checkedAt": "2026-10-17",
       "access": "研究会话实读实验1方法/结果/讨论及总讨论限制；主线另读实验1样本、设计、教学、评分及结果段，和总讨论的适用范围相关段。未通读17页、未审完整实验2/3、附录、原始数据或图像。Design与Results提取文本的分组人数不一致，保留疑点，不引用各组N或自行重算。",
+      "dependsOn": []
+    },
+    {
+      "id": "coparent-conflict-responsibility-rcn",
+      "title": "Conflict management for parents",
+      "publisher": "Raising Children Network（澳大利亚政府支持的养育信息机构）",
+      "url": "https://raisingchildren.net.au/grown-ups/looking-after-yourself/communication-conflict/conflict-management-for-parents",
+      "evidence": "机构实践指南；本页不是单项效果研究。",
+      "locator": "Protecting children when you’re resolving conflict：避免让孩子卷入；说明不是孩子的问题，并由成人承担处理责任。",
+      "boundary": "原文面向父母/伴侣，未限定2–3岁或检验中文题面；这里只取日常分歧中的成人责任边界，不采用医学影响、澳大利亚求助号码或法律建议。",
+      "checkedAt": "2026-10-17",
+      "access": "实际读取公开网页正文What is conflict?至How children are affected by parental conflict；采用Protecting children...节。未读链接研究或相关治疗资料；无页码，不把摘要当指南正文。",
       "dependsOn": []
     }
   ],
@@ -5012,6 +5026,30 @@
         }
       ],
       "note": "原创离线模拟，非真人经历或真实日程；两题按9岁与11岁设定，不等于整个年龄段已验证。保持draft；研究线与主线分别核对所述原文范围，仍不是具名真人签收。",
+      "checkedBy": "Codex（AI原文范围复核，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k86",
+      "version": 1,
+      "title": "大人的分歧，由大人处理",
+      "age": "toddler",
+      "topic": "共同养育",
+      "claim": "父母之间的日常分歧由成人处理，孩子不需要选边评理，也不负责修复大人的关系。",
+      "action": "想请孩子评谁对时，收回这个要求、由成人另谈；孩子以为是自己做错时，简短说明不是他的错，大人会继续商量。",
+      "boundary": "题面给养育者阅读，按被照护孩子2–3岁归档，不供幼儿独立屏幕答题。仅普通、低强度日常意见不合；不处理威胁、暴力、持续恐惧或监护争议。孩子仍可表达自己的需要和偏好；不要求马上平静或承诺分歧已经解决。",
+      "evidence": "机构实践建议；2–3岁家庭题面与条件分支是原创编辑转化，未获本年龄、本题话术的直接效果证据。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "coparent-conflict-responsibility-rcn",
+          "relationship": "supports",
+          "locator": "Protecting children when you’re resolving conflict：避免让孩子卷入；说明不是孩子的问题，并由成人承担处理责任。",
+          "summary": "避免把孩子卷入成人分歧；让孩子知道不是自己的问题，成人会处理。",
+          "boundary": "不把本页一般指导当作2–3岁实验；选边评理分支是对成人责任原则的编辑转化，不外推干预效果。"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程。年龄用于导航，不是语言能力门槛；第二题的表达仅为虚构条件，不推断所有幼儿都会自责。研究会话与主线实际读取机构指南Protecting children when you’re resolving conflict节，未读取链接研究全文。属于一般实践原则和原创条件转化，不是2–3岁干预效果验证；保持draft，未获具名真人签收。",
       "checkedBy": "Codex（AI原文范围复核，非真人签收）",
       "checkedAt": "2026-10-17"
     }
@@ -7809,6 +7847,46 @@
       ],
       "readiness": "edited",
       "note": "原创家庭模拟，成人可辅助阅读；不提交儿童资料，不要求实施外部任务。"
+    },
+    {
+      "id": "scene-coparent-child-judge",
+      "version": 2,
+      "title": "不请孩子裁决谁对",
+      "age": "toddler",
+      "topic": "共同养育",
+      "trigger": "爸妈对收纳盒放哪层意见不同，爸爸问两岁半孩子“谁对？”怎样调整？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：成人准备让孩子选边，孩子尚未表达自责；行动：收回裁决要求，由成人继续协商。",
+      "goal": "想请孩子评谁对时，收回这个要求、由成人另谈；孩子以为是自己做错时，简短说明不是他的错，大人会继续商量。",
+      "constraints": "题面给养育者阅读，按被照护孩子2–3岁归档，不供幼儿独立屏幕答题。仅普通、低强度日常意见不合；不处理威胁、暴力、持续恐惧或监护争议。孩子仍可表达自己的需要和偏好；不要求马上平静或承诺分歧已经解决。 原创两岁半家庭模拟，成人尚未把决定落实给孩子；不涉及危险物品或实际搬动。尊重孩子意见与请孩子裁决成人分歧是不同的责任。",
+      "knowledgeIds": [
+        "k86"
+      ],
+      "readiness": "edited",
+      "note": "原创低强度家庭模拟，供成人阅读；不邀请幼儿重演争执或体验实验，不要求真实家庭信息。"
+    },
+    {
+      "id": "scene-coparent-child-self-blame",
+      "version": 2,
+      "title": "孩子以为是自己惹的",
+      "age": "toddler",
+      "topic": "共同养育",
+      "trigger": "爸妈因收纳位置争了几句，快三岁的孩子问“是我不乖吗？”怎样回应？",
+      "roles": [
+        "parent",
+        "child"
+      ],
+      "difficulty": "条件：孩子已经误以为成人分歧是自己不乖造成；行动：直接澄清责任，并说明成人继续处理，不靠选择谁对来安抚。",
+      "goal": "想请孩子评谁对时，收回这个要求、由成人另谈；孩子以为是自己做错时，简短说明不是他的错，大人会继续商量。",
+      "constraints": "题面给养育者阅读，按被照护孩子2–3岁归档，不供幼儿独立屏幕答题。仅普通、低强度日常意见不合；不处理威胁、暴力、持续恐惧或监护争议。孩子仍可表达自己的需要和偏好；不要求马上平静或承诺分歧已经解决。 原创近3岁模拟，题设孩子已主动问出这句话，且能听简短回应；不把沉默、哭泣或普通争执诊断为自责或心理问题。不要求孩子安慰成人。",
+      "knowledgeIds": [
+        "k86"
+      ],
+      "readiness": "edited",
+      "note": "原创低强度家庭模拟，供成人阅读；不邀请幼儿重演争执或体验实验，不要求真实家庭信息。"
     }
   ],
   "questions": [
@@ -12213,6 +12291,68 @@
       "boundary": "原创11岁模拟。提醒已清楚、孩子愿意且能归还画板；只调整安全可见的位置，不阻挡通道，不要求闹钟或账号。",
       "readiness": "edited",
       "note": "条件：动作明确但届时遇不到提示；行动：调整出现位置，不重复改写已清楚的内容。"
+    },
+    {
+      "id": "q-coparent-child-judge",
+      "runtimeId": "coparent-child-judge",
+      "version": 2,
+      "title": "不请孩子裁决谁对",
+      "age": "toddler",
+      "knowledgeId": "k86",
+      "scenarioId": "scene-coparent-child-judge",
+      "prompt": "爸妈对收纳盒放哪层意见不同，爸爸问两岁半孩子“谁对？”怎样调整？",
+      "options": [
+        {
+          "id": "a",
+          "text": "由爸妈另行商量，不请孩子评谁对",
+          "feedback": "这是成人之间需要商量的事。孩子可以表达需要，但不用替爸妈裁决。"
+        },
+        {
+          "id": "b",
+          "text": "请孩子选平时更喜欢的那个人",
+          "feedback": "喜欢谁不能解决收纳分歧，还把成人问题变成了孩子要选边。"
+        },
+        {
+          "id": "c",
+          "text": "让孩子听完双方理由，再作裁决",
+          "feedback": "让幼儿听得更完整，也没有改变由孩子承担裁决责任的问题。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "题面给养育者阅读，按被照护孩子2–3岁归档，不供幼儿独立屏幕答题。仅普通、低强度日常意见不合；不处理威胁、暴力、持续恐惧或监护争议。孩子仍可表达自己的需要和偏好；不要求马上平静或承诺分歧已经解决。 原创两岁半家庭模拟，成人尚未把决定落实给孩子；不涉及危险物品或实际搬动。尊重孩子意见与请孩子裁决成人分歧是不同的责任。",
+      "readiness": "edited",
+      "note": "条件：成人准备让孩子选边，孩子尚未表达自责；行动：收回裁决要求，由成人继续协商。"
+    },
+    {
+      "id": "q-coparent-child-self-blame",
+      "runtimeId": "coparent-child-self-blame",
+      "version": 2,
+      "title": "孩子以为是自己惹的",
+      "age": "toddler",
+      "knowledgeId": "k86",
+      "scenarioId": "scene-coparent-child-self-blame",
+      "prompt": "爸妈因收纳位置争了几句，快三岁的孩子问“是我不乖吗？”怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "说“你乖一点，我们就不争了”",
+          "feedback": "这把成人是否争执变成了孩子的责任，也没有回应他的误解。"
+        },
+        {
+          "id": "b",
+          "text": "说“不是你做错了，大人会继续商量”",
+          "feedback": "回应孩子眼前的自责，说明成人会处理；无需假装问题已解决，也不要求孩子马上放松。"
+        },
+        {
+          "id": "c",
+          "text": "只说“别想了，快去玩”",
+          "feedback": "换活动可以稍后做，但这句话没有澄清孩子是否认为自己做错了。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "题面给养育者阅读，按被照护孩子2–3岁归档，不供幼儿独立屏幕答题。仅普通、低强度日常意见不合；不处理威胁、暴力、持续恐惧或监护争议。孩子仍可表达自己的需要和偏好；不要求马上平静或承诺分歧已经解决。 原创近3岁模拟，题设孩子已主动问出这句话，且能听简短回应；不把沉默、哭泣或普通争执诊断为自责或心理问题。不要求孩子安慰成人。",
+      "readiness": "edited",
+      "note": "条件：孩子已经误以为成人分歧是自己不乖造成；行动：直接澄清责任，并说明成人继续处理，不靠选择谁对来安抚。"
     }
   ],
   "stories": [
