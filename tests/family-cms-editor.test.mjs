@@ -5,13 +5,17 @@ import {readFileSync} from 'node:fs';
 import * as libraryApi from '../scripts/family-library.mjs';
 import * as reviewApi from '../tools/family-cms/review-queue.mjs';
 import * as coverageApi from '../tools/family-cms/coverage.mjs';
+import * as storyApi from '../tools/family-cms/story-editor.mjs';
 const canonical=JSON.parse(readFileSync(new URL('../content/family/library.json',import.meta.url)));
 // In-memory DOM data model: exercises real event handlers, not browser rendering.
 class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.value='';this.dataset={};this.disabled=false;this.textContent='';}
+ set value(value){this._value=this.tagName==='textarea'?String(value).replace(/\r\n?/g,'\n'):value;}
+ get value(){return this._value;}
  append(...nodes){this.children.push(...nodes);}
  replaceChildren(...nodes){this.children=[...nodes];}
- before(){} focus(){} scrollIntoView(){}
+ before(){} focus(){this.focused=true;} scrollIntoView(){}
+ setAttribute(name,value){this[name]=value;}
  click(){this.onclick?.();}
  querySelector(selector){return this.all().find(x=>x.tagName===selector)??null;}
  all(){return this.children.flatMap(x=>typeof x==='object'?[x,...x.all()]:[]);}
@@ -30,8 +34,8 @@ async function cms() {
   confirm:message=>{confirmCalls.push(message);return accept;},window:{addEventListener(){}},
  });
  const code=readFileSync(new URL('../tools/family-cms/app.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
- Object.assign(context,libraryApi,reviewApi,coverageApi);
- const state=vm.runInContext(code+'\n({openRow,ready,state:()=>({library,kind,selected,draftRow,dirty,unexported})})',context);
+ Object.assign(context,libraryApi,reviewApi,coverageApi,storyApi);
+ const state=vm.runInContext(code+'\n({openRow,ready,state:()=>({library,kind,selected,draftRow,dirty,unexported,storyCursor,storyEpoch})})',context);
  return {$,state:state.state,open:state.openRow,finish:async()=>{finishFetch();await state.ready;},confirmCalls,setConfirm:v=>{accept=v;},blobs};
 }
 const fileEvent = text => ({target:{files:[{size:1000,text}],value:'draft.json'}});
@@ -127,4 +131,179 @@ test('CMS整库导入导出保留剧情有限状态，普通编辑不丢变体�
  await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(invalid)));
  assert.deepEqual((await exported(h)).stories,canonical.stories);
  assert.equal(h.state().library.books[0].notes,before.books[0].notes);
+});
+
+const target = (storyId, roundIndex, when = null) => ({ storyId, roundIndex, when });
+const storyOf = (h, id = 'truck') => h.state().library.stories.find(s => s.id === id);
+const control = (h, name) => h.$('#complex').all().find(x => x.name === name);
+const sceneName = field => `story-scene-${field}`;
+const cardName = (id, field) => `story-card-${id}-${field}`;
+function textEdit(h, name, value) { const input = control(h, name); assert.ok(input, name); input.value = value; input.oninput(); h.$('#editor').oninput(); }
+function round(h, index) { const select = control(h, 'story-round'); select.value = String(index); select.onchange(); }
+function variant(h, when) { const select = control(h, 'story-variant'); select.value = when; select.onchange(); }
+function errors(h) { return h.$('#complex').all().filter(x => x.tagName === 'button' && x.textContent.includes(' → ')); }
+function viewText(h) { return h.$('#complex').all().map(x => x.textContent).join('\n'); }
+const plain = value => JSON.parse(JSON.stringify(value));
+
+test('剧情补丁逐一覆盖34目标的510文本，深比较隔离其他字段，保留原始字符串', () => {
+ let targets = 0, edits = 0;
+ for (const story of canonical.stories) for (const t of storyApi.storyTargets(story)) {
+  targets++;
+  const content = storyApi.storyContent(story, t);
+  const fields = [...storyApi.sceneFields.map(field => ({field})), ...content.options.flatMap(c => storyApi.cardFields.map(field => ({field,cardId:c.id})))];
+  for (const {field,cardId} of fields) {
+   const expected = structuredClone(story), expectedContent = storyApi.storyContent(expected,t);
+   const value = `  原始 ${field} 文案\n `;
+   if (cardId === undefined) expectedContent[field] = value;
+   else expectedContent.options.find(c => c.id === cardId)[field] = value;
+   const patch = cardId === undefined ? {[field]:value} : {options:[{id:cardId,[field]:value}]};
+   const before = JSON.stringify(story), result = storyApi.patchStoryText(story,t,patch);
+   assert.deepEqual(result,expected);assert.equal(JSON.stringify(story),before);edits++;
+  }
+ }
+ assert.equal(targets,34);assert.equal(edits,510);
+ const legacy = structuredClone(canonical.stories.find(s => s.id === 'shoes'));
+ legacy.rounds.forEach((r,i) => r.options.forEach(c => c.id=`r${i}-${c.id}`));
+ const t = target('shoes',2), before = structuredClone(legacy);
+ const result = storyApi.patchStoryText(legacy,t,{options:[{id:legacy.rounds[2].options[0].id,feedback:'仅本回合'}]});
+ before.rounds[2].options[0].feedback='仅本回合';assert.deepEqual(result,before);
+ const truck = canonical.stories.find(s=>s.id==='truck'), valid = target('truck',2,'shared');
+ for (const patch of [{cost:1},{scene:2},{scene:null},{options:[{id:'guide',setPlayPlan:'shared'}]},{options:[{id:'guide',progress:2}]},{options:[{id:'missing',feedback:'错误'}]},{options:[{id:'guide'},{id:'guide'}]}]) assert.throws(()=>storyApi.patchStoryText(truck,valid,patch));
+ for(const bad of [target('missing',2,'shared'),target('truck',2),target('truck',2,'unknown'),target('truck',0,'shared'),target('truck',4),{...valid,extra:true}]) assert.throws(()=>storyApi.patchStoryText(truck,bad,{scene:'错误'}));
+ const ambiguous=structuredClone(truck);ambiguous.rounds[2].variants[1].when='shared';assert.throws(()=>storyApi.storyTargets(ambiguous));
+ const future=structuredClone(truck);future.rounds[0].newRule=true;assert.throws(()=>storyApi.storyTargets(future));
+});
+
+test('纯诊断按原始长度与schema定位边界，不将文本语义当校验结果', () => {
+ for(const id of ['shoes','truck']) {
+  const story=structuredClone(canonical.stories.find(s=>s.id===id)),t=target(id,0),content=storyApi.storyContent(story,t);
+  const maxLabel=id==='truck'?12:30;
+  content.options[0].label='字'.repeat(maxLabel);assert.deepEqual(storyApi.diagnoseStoryText(story),[]);
+  content.options[0].label+=' ';assert.ok(storyApi.diagnoseStoryText(story).some(e=>e.field==='label'&&e.cardId===content.options[0].id));
+  content.options[0].label=' ';content.options[0].feedback='字'.repeat(500);
+  assert.ok(!storyApi.diagnoseStoryText(story).some(e=>e.field==='feedback'));
+  content.options[0].feedback+=' ';assert.ok(storyApi.diagnoseStoryText(story).some(e=>e.field==='feedback'));
+  content.lowSpaceFeedback=undefined; // A future unknown field is refused, never silently normalized.
+  assert.throws(()=>storyApi.diagnoseStoryText(story));delete content.lowSpaceFeedback;
+  if(id==='truck') {content.scene='场';content.openScene='字'.repeat(58);assert.ok(!storyApi.diagnoseStoryText(story).some(e=>e.field==='openScene'));content.openScene+=' ';assert.ok(storyApi.diagnoseStoryText(story).some(e=>e.field==='openScene'));}
+  else {content.scene='字'.repeat(80);content.openScene='字'.repeat(500);assert.ok(!storyApi.diagnoseStoryText(story).some(e=>['scene','openScene'].includes(e.field)));content.scene+=' ';content.openScene+=' ';assert.equal(storyApi.diagnoseStoryText(story).filter(e=>['scene','openScene'].includes(e.field)).length,2);}
+ }
+ const draft=structuredClone(canonical), truck=draft.stories.find(s=>s.id==='truck');
+ truck.rounds[2].variants[0].options.find(c=>c.id==='guide').feedback='这次两人仍按共同运料继续。';
+ assert.deepEqual(libraryApi.validateLibrary(draft),[]);assert.deepEqual(storyApi.diagnoseStoryText(truck),[]);
+ assert.equal(truck.rounds[2].variants[0].options.find(c=>c.id==='guide').setPlayPlan,'turns');
+});
+
+test('剧情同故事跨分支保留草稿、只保存文本，取消回到最后页面保存并保留其他未导出修改',async()=>{
+ const h=await cms();await h.finish();
+ h.open('books',h.state().library.books[0]);fieldValue(h,'notes',canonical.books[0].notes+' 已保存备注');save(h);
+ const before=plain(h.state().library);
+ h.open('stories',storyOf(h));round(h,2);
+ const shared='  共同分支反馈  ',turns='轮流分支反馈';
+ textEdit(h,cardName('guide','feedback'),shared);variant(h,'turns');textEdit(h,cardName('guide','feedback'),turns);variant(h,'shared');
+ assert.equal(control(h,cardName('guide','feedback')).value,shared);
+ assert.match(viewText(h),/未保存/);assert.equal(h.confirmCalls.length,0);
+ assert.equal(h.state().dirty,true);h.$('#export').onclick();assert.equal(h.blobs.length,0);
+ assert.deepEqual(plain(h.state().library),before);
+ save(h);const expected=structuredClone(before),truck=expected.stories.find(s=>s.id==='truck');
+ truck.rounds[2].variants[0].options.find(c=>c.id==='guide').feedback=shared;
+ truck.rounds[2].variants[1].options.find(c=>c.id==='guide').feedback=turns;
+ assert.deepEqual(plain(h.state().library),expected);assert.equal(h.state().dirty,false);assert.equal(h.state().unexported,true);
+ assert.deepEqual(plain(h.state().storyCursor),target('truck',2,'shared'));
+ textEdit(h,cardName('guide','feedback'),'不保存的共同分支');variant(h,'turns');textEdit(h,cardName('guide','feedback'),'不保存的轮流分支');
+ h.setConfirm(false);h.$('#story-cancel').onclick();assert.equal(h.state().dirty,true);assert.equal(control(h,cardName('guide','feedback')).value,'不保存的轮流分支');
+ h.setConfirm(true);h.$('#story-cancel').onclick();assert.equal(h.state().dirty,false);assert.equal(h.state().unexported,true);
+ assert.equal(control(h,cardName('guide','feedback')).value,turns);assert.deepEqual(plain(h.state().library),expected);
+ assert.deepEqual(plain(h.state().draftRow),truck);assert.equal(h.state().storyCursor.when,'turns');
+});
+
+test('拒绝换故事、类别及关联链接保留游标与输入；故事过滤和新增隔离后恢复原五类',async()=>{
+ const h=await cms();await h.finish();h.$('#topic').value='无匹配';h.$('#stage').value='done';
+ h.$('#kind').value='stories';h.$('#kind').onchange();
+ assert.equal(h.$('#topic').value,'');assert.equal(h.$('#stage').value,'');
+ for(const id of ['#new','#topic-filter','#stage-filter'])assert.equal(h.$(id).hidden,true);
+ assert.equal(h.$('#list').children.length,8);h.$('#new').onclick();assert.equal(h.state().selected,'');
+ h.$('#age').value=canonical.stories[0].age;h.$('#age').oninput();assert.equal(h.$('#list').children.length,canonical.stories.filter(s=>s.age===canonical.stories[0].age).length);
+ h.open('stories',storyOf(h));round(h,2);variant(h,'turns');textEdit(h,cardName('help','feedback'),'尚未保存的输入');h.setConfirm(false);
+ const confirmations=h.confirmCalls.length;h.open('stories',storyOf(h,'shoes'));h.$('#kind').value='questions';h.$('#kind').onchange();h.$('#links').children[0].onclick();assert.equal(h.confirmCalls.length,confirmations+3);
+ assert.equal(h.state().kind,'stories');assert.equal(h.$('#kind').value,'stories');assert.equal(h.state().selected,'truck');
+ assert.deepEqual(plain(h.state().storyCursor),target('truck',2,'turns'));assert.equal(control(h,cardName('help','feedback')).value,'尚未保存的输入');
+ h.setConfirm(true);const linked=h.state().draftRow.unitIds[0];h.$('#links').children[0].onclick();assert.equal(h.state().kind,'knowledge');assert.equal(h.state().selected,linked);
+ for(const type of ['books','knowledge','scenarios','questions','sources']) {
+  h.$('#kind').value=type;h.$('#kind').onchange();for(const id of ['#new','#topic-filter','#stage-filter'])assert.equal(h.$(id).hidden,false);
+  assert.equal(h.state().storyCursor,null);h.open(type,h.state().library[type][0]);assert.equal(h.$('#story-cancel').hidden,true);save(h);assert.deepEqual(libraryApi.validateLibrary(h.state().library),[]);
+ }
+});
+
+test('两个隐藏分支的同名反馈错误均定位且保留所有输入，整库错误仍阻止保存',async()=>{
+ const h=await cms();await h.finish();h.open('stories',storyOf(h));round(h,2);textEdit(h,cardName('guide','feedback'),'');
+ round(h,3);variant(h,'turns');textEdit(h,cardName('guide','lowTimeFeedback'),'   ');round(h,0);textEdit(h,cardName('listen','feedback'),'当前可见修改');
+ const before=plain(h.state().library);save(h);
+ assert.deepEqual(plain(h.state().library),before);assert.equal(h.state().dirty,true);
+ assert.equal(errors(h).length,2);assert.match(errors(h)[0].textContent,/第 3 轮.*shared.*guide.*普通反馈/);assert.match(errors(h)[1].textContent,/第 4 轮.*turns.*guide.*低余裕反馈/);
+ errors(h)[0].onclick();assert.equal(control(h,cardName('guide','feedback')).value,'');assert.equal(control(h,cardName('guide','feedback'))['aria-invalid'],'true');assert.equal(control(h,cardName('guide','feedback')).focused,true);
+ textEdit(h,cardName('guide','feedback'),'补全共同分支');errors(h)[1].onclick();assert.equal(control(h,cardName('guide','lowTimeFeedback')).value,'   ');textEdit(h,cardName('guide','lowTimeFeedback'),'补全轮流分支');
+ round(h,0);assert.equal(control(h,cardName('listen','feedback')).value,'当前可见修改');save(h);assert.equal(h.state().dirty,false);assert.equal(errors(h).length,0);
+ // Simulate an unrelated structural error in the page library, without inventing a field target.
+ h.state().library.sources[0].url='invalid-url';textEdit(h,cardName('listen','feedback'),'全库错误不得绕过');const invalidBefore=plain(h.state().library);save(h);
+ assert.deepEqual(plain(h.state().library),invalidBefore);assert.equal(h.state().dirty,true);assert.equal(errors(h).length,0);assert.match(h.$('#status').textContent,/来源|URL|网址/);
+});
+
+test('旧编辑回调在分支重绘、取消重开和同ID整库替换后失效；失败/取消导入不失效',async()=>{
+ const h=await cms();await h.finish();h.open('stories',storyOf(h));round(h,2);
+ function capture() {
+  const input=control(h,cardName('guide','feedback')),r=control(h,'story-round'),v=control(h,'story-variant');
+  return {input:()=>{input.value='旧回调不可写入';input.oninput();},round:()=>{r.value='0';r.onchange();},variant:()=>{v.value='turns';v.onchange();},save:h.$('#editor').onsubmit,cancel:h.$('#story-cancel').onclick};
+ }
+ const staleBranch=capture();variant(h,'turns');
+ const staleCancel=capture();textEdit(h,cardName('guide','feedback'),'稍后放弃');h.$('#story-cancel').onclick();
+ const staleOpen=capture();h.open('stories',storyOf(h));round(h,2);
+ const oldImport=capture(),oldList=h.$('#list').children.find(b=>b.textContent.startsWith('truck ·')).onclick,oldLink=h.$('#links').children[0].onclick;const imported=structuredClone(canonical);imported.stories.find(s=>s.id==='truck').rounds[2].variants[0].options.find(c=>c.id==='guide').feedback='导入的新同ID剧情';
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(imported)));assert.equal(h.state().storyCursor,null);h.open('stories',storyOf(h));round(h,2);
+ const stateBefore=plain(h.state());for(const callbacks of [staleBranch,staleCancel,staleOpen,oldImport])for(const [name,fn] of Object.entries(callbacks))fn(name==='save'?{preventDefault(){}}:undefined);
+ oldList();oldLink();assert.deepEqual(plain(h.state()),stateBefore);assert.equal(control(h,cardName('guide','feedback')).value,'导入的新同ID剧情');
+ const valid=control(h,cardName('guide','feedback')),epoch=h.state().storyEpoch;
+ textEdit(h,cardName('guide','feedback'),'导入失败时保留的草稿');await h.$('#import').onchange(fileEvent(async()=>'{invalid'));
+ assert.equal(h.state().storyEpoch,epoch);assert.equal(h.state().dirty,true);
+ h.setConfirm(false);await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(canonical)));assert.equal(h.state().storyEpoch,epoch);
+ valid.value='旧编辑仍有效';valid.oninput();save(h);assert.equal(storyOf(h).rounds[2].variants[0].options.find(c=>c.id==='guide').feedback,'旧编辑仍有效');
+ const out=await exported(h);await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(out))); // canceled replacement also retains the saved story
+ assert.deepEqual(plain(h.state().library),out);
+ h.setConfirm(true);await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(out)));assert.deepEqual((await exported(h)).stories,out.stories);
+});
+
+test('无变化保存含先改再还原不制造或吞掉unexported，不trim未修改字段',async()=>{
+ for(const pending of [false,true]) {
+  const h=await cms();await h.finish();
+  if(pending){h.open('books',h.state().library.books[0]);fieldValue(h,'notes',canonical.books[0].notes+' 尚未导出');save(h);}
+  const before=plain(h.state().library);h.open('stories',storyOf(h));round(h,2);
+  save(h);assert.equal(h.state().unexported,pending);
+  const input=control(h,cardName('guide','feedback')),old=input.value;textEdit(h,input.name,old+' 改动');assert.equal(h.state().dirty,true);textEdit(h,input.name,old);save(h);
+  assert.equal(h.state().dirty,false);assert.equal(h.state().unexported,pending);assert.deepEqual(plain(h.state().library),before);
+ }
+ const h=await cms();await h.finish();const incoming=structuredClone(canonical);incoming.stories.find(s=>s.id==='shoes').rounds[0].options[0].feedback='  原始首尾空白\r\n下一行\r第三行  ';
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(incoming)));await exported(h);h.open('stories',storyOf(h,'shoes'));assert.equal(control(h,cardName('listen','feedback')).value.includes('\r'),false);save(h);
+ assert.equal(h.state().unexported,false);assert.deepEqual(plain(h.state().library),incoming);
+});
+
+test('只读规则与反馈适用范围展示，未知新结构只读保留',async()=>{
+ const h=await cms();await h.finish();h.open('stories',storyOf(h));
+ assert.match(viewText(h),/第1轮在游戏中不显示/);round(h,2);
+ const text=viewText(h);assert.match(text,/正在编辑：第 3 轮 → 共同运料/);assert.match(text,/本牌执行后约定：轮流使用/);assert.match(text,/不改约定/);assert.match(text,/help 且出牌前空间≤1/);assert.match(text,/listen 且出牌前余裕≤2/);assert.match(text,/当前风格不会调用/);assert.match(text,/结构有效不等于文案语义一致/);
+ assert.equal(h.$('#complex').all().filter(x=>x.tagName==='textarea').length,15);
+ assert.ok(!h.$('#complex').all().some(x=>['cost','space','progress','id','setPlayPlan','version'].includes(x.name)));
+ const future=structuredClone(storyOf(h));future.rounds[0].unknownRule=true;h.open('stories',future);
+ assert.equal(h.$('#save').hidden,true);assert.match(viewText(h),/仅供查看/);assert.equal(h.state().draftRow.rounds[0].unknownRule,true);save(h);assert.equal(storyOf(h).rounds[0].unknownRule,undefined);
+});
+
+
+test('旧错误定位链接在同ID整库替换后失效，当前关联导航不会打开旧库快照',async()=>{
+ const h=await cms();await h.finish();h.open('stories',storyOf(h));round(h,2);textEdit(h,cardName('guide','feedback'),'');save(h);
+ const oldError=errors(h)[0].onclick,oldSubmit=h.$('#editor').onsubmit,oldCancel=h.$('#story-cancel').onclick,oldLink=h.$('#links').children[0].onclick;
+ const incoming=structuredClone(canonical),knowledgeId=storyOf(h).unitIds[0];incoming.knowledge.find(k=>k.id===knowledgeId).note='新库中的关联记录';
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(incoming)));h.open('stories',storyOf(h));round(h,3);variant(h,'turns');
+ textEdit(h,cardName('guide','feedback'),'新编辑仍保留');const before=plain(h.state());
+ oldError();oldSubmit({preventDefault(){}});oldCancel();oldLink();assert.deepEqual(plain(h.state()),before);
+ save(h);h.$('#links').children[0].onclick();assert.equal(h.state().kind,'knowledge');assert.equal(h.state().draftRow.note,'新库中的关联记录');
+ fieldValue(h,'note','基于新库继续编辑');save(h);assert.equal(storyOf(h).rounds[3].variants.find(v=>v.when==='turns').options.find(c=>c.id==='guide').feedback,'新编辑仍保留');
 });
