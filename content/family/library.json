@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 25,
-  "contentVersion": 19,
+  "revision": 26,
+  "contentVersion": 20,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -2241,7 +2241,7 @@
     },
     {
       "id": "k02",
-      "version": 3,
+      "version": 4,
       "title": "给对话留空位",
       "age": "baby",
       "topic": "互动",
@@ -2261,7 +2261,7 @@
         {
           "sourceId": "infant-babbling-goldstein-schwade-2008",
           "locator": "Method pp.516–517；Results/Imitation pp.518–520",
-          "summary": "特定发声回应条件出现与成人语音结构相符的短时变化；实际音素匹配未高于打乱次序的比较。",
+          "summary": "特定发声回应条件出现与成人语音结构相符的短时变化；实际与打乱次序的音素匹配差异未达统计显著，不能据此认定两者相同。",
           "boundary": "样本8月27天–10月14天；q-k02为6–9月，不能把结果覆盖整个题设月龄。未测手势，也未操纵最佳等待时长。",
           "relationship": "limits"
         }
