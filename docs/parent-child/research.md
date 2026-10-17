@@ -328,3 +328,5 @@ rev28/v21新增4知识/8原创情境，区分理解监控与修补、文字支�
 - [Williams等2016 CATS作者公开全文](https://www.researchgate.net/publication/297595241_Close_Analysis_of_Texts_With_Structure_CATS_An_Intervention_to_Teach_Reading_Comprehension_to_At-Risk_Second_Graders)：研究线读在线先行版方法/结果/讨论指定页段pp.4–6、8–13；主线复核参与者、课程、结果及主旨位置讨论pp.4–6、9–12，不声称完整独立复读。16班258名二年级儿童，班级随机，50节组合课程；对自然文本结构题与内容教学组的差异未达显著，不能推所有迁移更优或家庭短活动有效。2010指南引用该团队早期研究，2016是后续项目，非独立团队复现，也不在2010指南之中。训练段落首句提供明确主旨；主旨句可在别处或不明示属于作者讨论，题目中的首句比较是编辑转化，不伪称该实验测试了这一单独方法。
 
 只收入原创概述、定位与题目，没有再发行论文、教材图或测量工具。候选材料artifacts/primary-reading-batch.md/json及主线导入记录保留；新增条目AI来源核对，不代表真人权利、适龄签收或教育效果验证。
+
+同批书目增量：candidate-091《How People Learn》研究线读[2000扩充版第3章](https://www.nationalacademies.org/read/9853/chapter/6)印刷51–60页可提取文字，主线抽核51–53、58–60页，均未检视插图；不是整章或全书。candidate-021《Make It Stick》两线读[作品官网第1章公开节选](https://www.makeitstick.com/about-make-it-stick)全部文字，不等于完整第1章，网页无页码；研究线另核尾注版权页及该章注释，未逐篇读原论文。两书保持candidate/claimEligible=false，只有access/checkedAt/notes改变；100候选、15节选、0全文。rev29/v21应用投影与rev28完全相同，审核摘要因整库书目变化重新生成。既有知识来源并未因书目升级自动获得新支持。

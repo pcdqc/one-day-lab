@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 28,
+  "revision": 29,
   "contentVersion": 21,
   "status": "draft",
   "editor": "Codex",
@@ -384,11 +384,11 @@
       ],
       "metadataUrl": "https://www.makeitstick.com/",
       "topic": "学习科学",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "仅核对作品页面书目信息/简介，未读全书；候选不等于经典资格或科学共识已审核。由作品官方网站核对作者与作品；本批未核对具体版次，不补猜ISBN或页码。"
+      "notes": "候选；未读全书，未认定经典资格或科学共识。已读作品官网Read an Excerpt下From Chapter 1: Learning Is Misunderstood全部公开正文，至下一标题Get Your Copy之前；非完整第1章，网页无印刷页码。https://www.makeitstick.com/about-make-it-stick 。另核官网尾注PDF标题版权页及第1章注释，未逐篇读原始研究。节选讨论检索、间隔／交错练习、先前知识与心理模型；只是作者综合，不能推出中国小学家庭固定练习剂量或保证效果，亦不能推出重读无用、越困难越好。原作者信息保留；不补猜ISBN或节选页码。公开节选不等于产品转载授权。 主线亦复读官网公开节选全部文字，未完整阅读第一章或全书。"
     },
     {
       "id": "candidate-022",
@@ -1513,11 +1513,11 @@
       ],
       "metadataUrl": "https://www.nationalacademies.org/publications/9853",
       "topic": "学习、理解与迁移",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。National Academies书目信息，机构作者依建议引文；所录为平装ISBN。1999原版与2000扩充版合计一部；How People Learn II为后续另一本综合报告，不能当成完全独立研究。仅核对前置元数据，未研究正文；历史综合须结合新证据。",
+      "notes": "候选；未读全书，未认定经典资格或科学共识。已读官方2000扩充版第3章Learning and Transfer印刷51–60页全部可提取文字（含Box 3.1–3.6文字，未检视图像），止于Motivation to Learn首段；61–78页未读。https://www.nationalacademies.org/read/9853/chapter/6 。历史综合讨论初始掌握、理解与迁移，所引原始研究未逐篇复核；不能据此承诺中国小学家庭练习效果、固定时长或通用认知提升。1999原版与2000扩充版仍合计一部；How People Learn II为后续综合，不能当作独立实验。机构作者与现有平装ISBN保留。公开阅读不等于转载授权。 主线另复核章首51–53页及58–60页文字；未检视插图，未完整复读研究线范围。",
       "editionYear": "2000",
       "isbn": "0-309-07036-8"
     },
