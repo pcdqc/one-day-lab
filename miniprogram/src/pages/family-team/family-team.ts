@@ -2,7 +2,7 @@ import { catalog, readState, childBudget, addSticker, goHome } from "../../lib/f
 const missions = [
   { id: "snack", title: "分点心", icon: "🍎", detail: "孩子分一分，大人跟着学", tasks: ["c1", "c2"] },
   { id: "motion", title: "动作火车", icon: "🚂", detail: "孩子接火车，一起编动作", tasks: ["c3", "c4"] },
-  { id: "find", title: "找一找", icon: "🏡", detail: "一起找形状，分享小发现", tasks: ["c5", "c6"] },
+  { id: "find", title: "找一找", icon: "🏡", detail: "你选我找，再交换角色", tasks: ["c5", "c6"] },
 ];
 function taskAt(mission: typeof missions[number], index: number) {
   return catalog.coop.find(task => task.id === mission.tasks[index])!;
@@ -32,7 +32,7 @@ function motionBoard() {
 }
 const findShapes = [
   { id: "circle", icon: "○", label: "圆形" },
-  { id: "square", icon: "□", label: "方形" },
+  { id: "square", icon: "□", label: "正方形" },
   { id: "triangle", icon: "△", label: "三角形" },
   { id: "rectangle", icon: "▭", label: "长方形" },
 ];

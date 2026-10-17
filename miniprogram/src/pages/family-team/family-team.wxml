@@ -1,5 +1,5 @@
-<view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}} {{view==='play' && task.id==='c4' && !rest?'motion-play':''}}">
-  <view wx:if="{{view!=='play' || (task.id!=='c1' && task.id!=='c4') || rest}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
+<view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}} {{view==='play' && task.id==='c4' && !rest?'motion-play':''}} {{view==='play' && mission.id==='find' && !rest?'find-play':''}}">
+  <view wx:if="{{view!=='play' || (task.id!=='c1' && task.id!=='c4' && task.id!=='c5' && task.id!=='c6') || rest}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
   <block wx:if="{{rest}}">
     <view class="celebration">🌿</view><view class="headline">一起休息一下</view>
     <view class="body">放下手机，到生活里继续合作。约十分钟后再来。</view>

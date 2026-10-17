@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 21,
-  "contentVersion": 16,
+  "revision": 22,
+  "contentVersion": 17,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -619,11 +619,11 @@
       ],
       "metadataUrl": "https://www.pep.com.cn/products/zhytu/wgjymz/201511/t20151123_1253714.shtml",
       "topic": "教育哲学与经验学习",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-17",
       "status": "candidate",
-      "access": "metadata-and-contents",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。原作Democracy and Education；同一作品的中文译本只计一次。核对书目与简要目录，不把教育哲学当干预效果证据。",
+      "notes": "同一作品只计一次。实际读取英文原作Project Gutenberg eBook852第12章Thinking in Education的III、IV及Summary节选：https://www.gutenberg.org/cache/epub/852/pg852-images.html。未读全章/全书或中文译本；历史教育哲学与作者观点，不是效果研究，未用于题目supports。Gutenberg标美国公共领域，不据此扩大至其他地区或现代译本。",
       "publisher": "人民教育出版社",
       "editionYear": 2001,
       "isbn": "9787107106873"
@@ -1693,10 +1693,10 @@
       "publisher": "Harvard Center on the Developing Child",
       "url": "https://developingchild.harvard.edu/resources/handouts-tools/activities-guide-enhancing-and-practicing-executive-function-skills/",
       "evidence": "机构活动指南",
-      "locator": "Age-specific activities",
-      "boundary": "不能把游戏成绩当智力或发展诊断",
-      "checkedAt": "2026-10-16",
-      "access": "公开页面/摘要核验"
+      "locator": "原有分龄活动入口；新增6–18个月PDF页脚2：Hiding games；18–36个月PDF页脚5：Imaginary play",
+      "boundary": "同一指南的分龄节选，与ZERO TO THREE有资源关联，非独立复现；不把游戏成绩当智力或发育判断。",
+      "checkedAt": "2026-10-17",
+      "access": "研究线读取两份分龄PDF各两页；主线复读6–18个月Hiding games及兴趣说明、18–36个月Imaginary play。未读完整指南及基础研究。6–18个月：https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-6-to-18-month-olds.pdf；18–36个月：https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-18-to-36-month-olds.pdf。"
     },
     {
       "id": "moe",
@@ -2015,9 +2015,97 @@
       "publisher": "NC State University · Parents and Families Services",
       "url": "https://parents.ncsu.edu/support/conversation-calendar/",
       "evidence": "大学家庭支持实践建议，非效果实验",
-      "locator": "导言；October学业段；April学业困难与Summer Sessions；May学期回顾TIP",
-      "access": "实际阅读上述正文；未采用该校办理流程、日期、时数、医疗或费用建议，不复制图片。",
-      "boundary": "美国大学情境；本题限定成年大学生，国内资源需按实际学校查找，不外推所有成年家庭关系或保证结果。",
+      "locator": "导言；October学业段；April学业困难与Summer Sessions；May学期回顾TIP；本研究补读August：What is it like living in the residence hall?；Are you connecting with new people?",
+      "access": "实际阅读上述正文；未采用该校办理流程、日期、时数、医疗或费用建议，不复制图片。 本研究实际读取August上述两节及导言：室友不必是最好的朋友，可按本人需要建立大小不同的交往圈；未核验链接活动。",
+      "boundary": "美国大学情境；本题限定成年大学生，国内资源需按实际学校查找，不外推所有成年家庭关系或保证结果。 新补定位仍是机构实践建议，不提供朋友数量常模。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "early-play-ztt-2004",
+      "title": "The Power of Play：出生至3岁的日常游戏",
+      "publisher": "ZERO TO THREE",
+      "url": "https://www.zerotothree.org/wp-content/uploads/2022/04/The-Power-of-Play.pdf",
+      "evidence": "机构家庭实践册，非原始实验",
+      "locator": "物理第3页Watch and Wait；第8–9页24–36个月、Social Butterflies与Act It Out；第12页版权",
+      "checkedAt": "2026-10-17",
+      "access": "实际定点读第3页、第6–9页、第12页及部分婴儿段；未完整研读全部12页或基础研究。2004出版，2022是上传路径。",
+      "boundary": "较早的机构实践册；不采固定月龄能力和泛化效果论断。与ef为关联资源体系，不算独立复现。"
+    },
+    {
+      "id": "language-expansion-asha-2to3",
+      "title": "2–3岁日常交流：短句扩展与澄清",
+      "publisher": "American Speech-Language-Hearing Association (ASHA)",
+      "url": "https://www.asha.org/public/developmental-milestones/communication-milestones-2-to-3-years/",
+      "evidence": "专业协会家庭实践建议，非单项话术效果实验",
+      "locator": "导言；What can I do to help? 前3条：短句、复述并补充、没听懂时请孩子补充说明",
+      "checkedAt": "2026-10-17",
+      "access": "实际读导言及全部帮助建议；未读所链接原始论文、附件或评估材料。",
+      "boundary": "只用于2–3岁日常交流；不将英语音素、词尾或词数标准套用于中文，不作筛查、治疗或中文话术效果证据。"
+    },
+    {
+      "id": "parallel-play-ztt-2026",
+      "title": "并排玩耍：环境与参与方式",
+      "publisher": "ZERO TO THREE",
+      "url": "https://www.zerotothree.org/resource/parallel-play/",
+      "evidence": "机构专业实践文章，非原始实验",
+      "locator": "What Is Parallel Play?；Arrange the Environment Intentionally；Avoid Forcing Interaction；FAQ的3岁问题",
+      "checkedAt": "2026-10-17",
+      "access": "实际读定义、玩法差异、年龄、环境/重复材料、节奏、避免强迫互动、分享、观察及FAQ；页面日期2026-08-17；未读Parten原研究。",
+      "boundary": "本题27–34个月；年龄与玩法有交叠，不凭一次表现诊断。与同机构材料不算独立实验。"
+    },
+    {
+      "id": "college-return-ncsu",
+      "title": "Home for Summer Break",
+      "publisher": "NC State University Parents and Families Services；Amber Sorenson，Parent Ally",
+      "url": "https://parents.ncsu.edu/home-for-summer-break/",
+      "evidence": "大学家长支持博客实践建议，非效果实验",
+      "locator": "2026-04-27；正文第2–7段（Before your student arrives 至 ongoing communication）",
+      "access": "实际读署名日期及全部8段正文；提炼返家前协商、共同生活责任和随条件调整；未读链接页面。",
+      "boundary": "美国大学家庭经验，不提供冲突减少的因果证据；只用于18+自愿共同生活的日常协商，不沿用美国门禁或家庭制度。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "college-contact-cornell",
+      "title": "Transition Time Conversations",
+      "publisher": "Cornell University Student & Campus Life",
+      "url": "https://scl.cornell.edu/sub/sub/sub/sub/families/first-year-families/transition-time-conversations",
+      "evidence": "机构家庭支持建议，非实验",
+      "locator": "Communication完整段落",
+      "access": "实际读Communication，另浏览后续栏目以划清范围；只采用联系期待、方式及计划可变，不采用财务、风险或医疗建议，未看视频。",
+      "boundary": "美国新生家庭建议，题设限定18+；无统一频率或最佳媒介，国内课表、轮班和通信条件须协商。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "college-contact-oregon",
+      "title": "Conversations：Create a Communication Pact",
+      "publisher": "University of Oregon Parent and Family Programs",
+      "url": "https://families.uoregon.edu/conversations",
+      "evidence": "机构对话提示，非实验",
+      "locator": "Create a Communication Pact导语及4个问题",
+      "access": "实际读该小节，并浏览其余栏目；只用相互说明期待、频率和方式，不用财务、法律、酒精或医疗内容。",
+      "boundary": "美国大学家庭语境，限定18+；与Cornell为同类实践建议，不能算两次独立实验复现。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "college-sharing-wfu",
+      "title": "On Respecting Your Student’s Privacy",
+      "publisher": "Wake Forest University Parents & Families；Betsy Chapman",
+      "url": "https://parents.wfu.edu/2024/06/on-respecting-your-students-privacy-2/",
+      "evidence": "官方站署名实践文章，非风险概率或干预研究",
+      "locator": "2024-06-25；Respecting your student’s privacy：Just as the University起至末尾住宿信息提示",
+      "access": "实际读该小节全文及署名日期；提炼群组分享前征询、去姓名仍可能识别。不采用开头FERPA法律解释、医疗案例或对第三人保密能力的保证。",
+      "boundary": "普通非紧急生活信息，题设限定18+；群聊与有限受众同意为原创文化转化，不是中国法律解释。",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "college-network-wfu",
+      "title": "Students Looking for Their Niche?",
+      "publisher": "Wake Forest University Parents & Families；Betsy Chapman",
+      "url": "https://parents.wfu.edu/2012/01/students-looking-for-their-niche/",
+      "evidence": "顾问个人实践意见，非效果实验",
+      "locator": "2012-01-26；署名后第1–3段，尤其separate from your roommate or friends on your hall",
+      "access": "实际读署名、3段正文及后续活动通知；只采用宿舍之外寻找合适交往机会的建议，不推荐2012年活动，不复制通知。",
+      "boundary": "美国大学语境，题设限定18+；不保证参加活动能交到朋友，国内活动与无障碍条件需本地核实。与同作者其他文章不算独立实验。",
       "checkedAt": "2026-10-17"
     }
   ],
@@ -3631,6 +3719,226 @@
       "checkedBy": "Codex（AI资料核对，非真人签收）",
       "checkedAt": "2026-10-16",
       "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "k57",
+      "version": 1,
+      "title": "看着藏，再改变位置线索",
+      "age": "baby",
+      "topic": "藏找探索",
+      "claim": "孩子愿意参与藏找时，可以先让他看到玩具被遮住；能找到以后，再试一次看得见的换位置。",
+      "action": "按当前查找表现保留或恢复线索，一次只增加一个变化。",
+      "boundary": "用于题设12–16个月，不是发育测试。成人近旁照看，用适龄完整无小零件玩具；遮挡布由成人拿着，仅遮玩具，不碰孩子脸身或睡眠区，不用绳袋、重物，不需攀爬钻入。孩子不想玩即可停。",
+      "evidence": "机构实践建议；具体家庭情境为原创编辑转化，非效果试验",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "ef",
+          "locator": "6–18个月PDF页脚2（物理第1页），Hiding games第一条",
+          "summary": "先让孩子查找遮挡物；找到熟练后可让孩子看见物体移位再查找。",
+          "boundary": "6–18个月活动建议；不把一次查找表现当记忆测验或本产品效果。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "early-play-ztt-2004",
+          "locator": "物理第3页，Watch and Wait",
+          "summary": "观察孩子的当前目标，提供适量支持。",
+          "boundary": "恢复部分可见线索是原创实施例；不是来源规定的训练步骤。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k58",
+      "version": 1,
+      "title": "接住物品的假装含义",
+      "age": "toddler",
+      "topic": "假装游戏",
+      "claim": "在安全的假装游戏里，孩子可以给物品安排不同于现实的用途；成人加入时可先弄清他的设定，再接一个角色。",
+      "action": "用简短回应接上孩子已表现出的情节；他安排了成人角色时，先依该角色参与。",
+      "boundary": "用于题设25–31个月且已有假装行为；缺少这种玩法不等于异常。成人近旁照看，用适龄完整无小零件玩具，孩子不想玩即可停；不考“分清真假”。",
+      "evidence": "机构实践建议；具体家庭情境为原创编辑转化，非效果试验",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "early-play-ztt-2004",
+          "locator": "物理第8页，Social Butterflies（24–36个月）；第9页Act It Out",
+          "summary": "假装中物品可有不同用途，成人可加入孩子的游戏。",
+          "boundary": "机构实践册，未核验广泛效果论断；不复制原猫咪案例。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "ef",
+          "locator": "18–36个月PDF页脚5（物理第2页），Imaginary play导言及三条建议",
+          "summary": "成人可加入简单假装情节，让孩子安排自己的角色。",
+          "boundary": "与ZERO TO THREE存在资源体系关联，不算两项独立效果验证。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k59",
+      "version": 1,
+      "title": "先懂意思，再添一点",
+      "age": "toddler",
+      "topic": "日常语言",
+      "claim": "孩子用词语交流时，听懂了可用短句回应并添一点信息；没听懂时先确认意思，再继续。",
+      "action": "保留孩子原本想表达的对象或动作，补一个相关信息；对象不明时请他再说或指给你看。",
+      "boundary": "2–3岁已有词语表达的日常交流，不是纠音或词数测试。大人也可能听错；可以指认，不以说完整句或复述作为获得帮助的条件。",
+      "evidence": "机构实践建议；具体家庭情境为原创编辑转化，非效果试验",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "language-expansion-asha-2to3",
+          "locator": "What can I do to help? 前3条：短句、复述并补充、未理解时请孩子补充说明",
+          "summary": "听懂孩子表达后可以用短句扩展；没听懂时先澄清。",
+          "boundary": "2–3岁协会实践建议；指认替代和不强迫复述为编辑边界，非中文效果试验。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k60",
+      "version": 1,
+      "title": "一起在场，不必同一个玩法",
+      "age": "toddler",
+      "topic": "同伴共处",
+      "claim": "幼儿可以在同一空间留意同伴、各玩各的；没有共同玩法时，不必马上改成合作任务。",
+      "action": "提供能容纳各自活动的空间和适量材料，观察是否需要协助；愿意时再接上短暂互动。",
+      "boundary": "用于题设27–34个月，不凭一次并排玩判断社交能力。成人近旁照看，用适龄完整材料；危险、抢夺或求助时及时介入，孩子不想玩即可停。",
+      "evidence": "机构实践建议；具体家庭情境为原创编辑转化，非效果试验",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "parallel-play-ztt-2026",
+          "locator": "What Is Parallel Play?；Arrange the Environment Intentionally；Avoid Forcing Interaction；FAQ的3岁问题",
+          "summary": "并排活动可保留各自目标；提供足够空间，不要求立即形成共同任务。",
+          "boundary": "机构实践文章；玩法交叠，没有统一阶段截止线，不凭一次观察判断发展。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k61",
+      "version": 1,
+      "title": "返家后，重谈共同生活安排",
+      "age": "adult",
+      "topic": "共同生活",
+      "claim": "成年大学生返家共同生活时，可以把各自的作息和家务需要说清，重新商量可执行的安排。",
+      "action": "先列会影响他人的时间或任务，再谈分工与替代办法；已有约定遇到新条件时再协商。",
+      "boundary": "限18+大学生与家人愿意协商的日常同住；不讨论居住权、费用或强迫照护，不把家长旧规则自动当作成年人的服从义务。",
+      "evidence": "大学家长支持博客实践建议；具体安排与回看方式为编辑转化。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "college-return-ncsu",
+          "locator": "正文第2–7段",
+          "summary": "返家前讨论双方期待；说明共同生活责任，并按变化调整。",
+          "boundary": "非效果实验，不声称协商必能达成一致。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k62",
+      "version": 1,
+      "title": "联系频率和方式，一起商量",
+      "age": "adult",
+      "topic": "异地联系",
+      "claim": "异地联系可以分别商量频率、方式和改约办法，并随双方实际作息调整。",
+      "action": "区分简短近况与较长交流，选择双方可用的方式；遇到持续时间冲突时重订约定。",
+      "boundary": "限18+大学生与家人的非紧急联系；不设每日通话标准，不把未即时回复解释为不关心；普通约定不能替代紧急处置。",
+      "evidence": "两校家庭支持实践建议，并非两项实验；改约步骤为编辑转化。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "college-contact-cornell",
+          "locator": "Communication完整段",
+          "summary": "商量联系期待和深浅不同的交流，计划可随大学生活要求变化。",
+          "boundary": "不提供统一频率，不证明某种媒介最好。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "college-contact-oregon",
+          "locator": "Create a Communication Pact",
+          "summary": "相互说明期待，讨论多久聊一次及用什么方式。",
+          "boundary": "与Cornell仅为实践意见对照，不是独立实验复现。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k63",
+      "version": 1,
+      "title": "向别人分享前，确认范围",
+      "age": "adult",
+      "topic": "信息边界",
+      "claim": "家人想向群组或其他人分享成年大学生的个人近况时，应先确认本人愿意公开哪些内容、给谁看。",
+      "action": "先说明准备分享的内容和对象；没有同意就不发个人细节，也不把去掉姓名当成足够保护。",
+      "boundary": "限18+大学生的普通非紧急信息；这是尊重与信息边界的实践建议，不是法律解释。授权给一人不自动扩大给一群人，是本题编辑原则。",
+      "evidence": "大学官方站署名实践文章；受众范围的具体辨析为编辑转化。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "college-sharing-wfu",
+          "locator": "Respecting your student’s privacy：群组分享、可能识别及两项建议段",
+          "summary": "公开或群组分享前征询；未写姓名仍可能由发帖人和细节识别。",
+          "boundary": "作者经验，非风险概率研究；不照搬FERPA或医疗例子。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
+    },
+    {
+      "id": "k64",
+      "version": 1,
+      "title": "交友不设统一数量和对象",
+      "age": "adult",
+      "topic": "大学同伴关系",
+      "claim": "大学生可以按自己的需要建立交往圈；朋友不必很多，室友也不必同时成为最亲近的朋友。",
+      "action": "先了解本人对现有交往是否满意；若想认识更多人，可从自己的兴趣出发找宿舍之外的交流机会。",
+      "boundary": "限18+大学生的普通社交差异；不能把所有孤独说成没事，也不把安静当缺陷。有排斥、威胁或持续困扰时，本题不能代替进一步支持。",
+      "evidence": "大学机构建议及顾问实践意见；无数量常模、因果效果或干预试验。",
+      "verification": "source-checked",
+      "supports": [
+        {
+          "sourceId": "college-family-ncsu",
+          "locator": "August：What is it like living in the residence hall?；Are you connecting with new people?",
+          "summary": "室友关系可基于尊重与妥协；学生不必外向，交往圈大小可不同。",
+          "boundary": "实践建议；不推断少交往者必然满意，须看本人需要。",
+          "relationship": "supports"
+        },
+        {
+          "sourceId": "college-network-wfu",
+          "locator": "署名后第1–3段",
+          "summary": "建议在室友或同楼层朋友之外寻找合适的活动与交往空间。",
+          "boundary": "顾问意见，不保证交友结果，不推荐过时活动。",
+          "relationship": "supports"
+        }
+      ],
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。",
+      "checkedBy": "Codex（AI资料核对，非真人签收）",
+      "checkedAt": "2026-10-17"
     }
   ],
   "scenarios": [
@@ -5288,6 +5596,320 @@
       ],
       "readiness": "edited",
       "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "scene-infant-exp-hide-cue",
+      "version": 1,
+      "title": "还没开始找，先恢复线索",
+      "age": "baby",
+      "topic": "藏找探索",
+      "trigger": "12个月的宝宝清醒、愿意玩，已能拿取面前的大软玩具。你让他看着，把玩具用手持布遮住。他看着原处，停了一会儿还没伸手，但仍有兴趣。若想接着玩这一轮，先怎样支持？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "保持愿意参与的简单查找；成人控制遮挡布，布不接触宝宝脸部，玩具始终在安全可及处。不是测试“会不会”。",
+      "goal": "按当前查找表现保留或恢复线索，一次只增加一个变化。",
+      "constraints": "用于题设12–16个月，不是发育测试。成人近旁照看，用适龄完整无小零件玩具；遮挡布由成人拿着，仅遮玩具，不碰孩子脸身或睡眠区，不用绳袋、重物，不需攀爬钻入。孩子不想玩即可停。",
+      "knowledgeIds": [
+        "k57"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-infant-exp-hide-move",
+      "version": 1,
+      "title": "已经会找，再看着换位置",
+      "age": "baby",
+      "topic": "藏找探索",
+      "trigger": "16个月孩子这次已几次找到同一遮挡处的大软玩具，又主动递回来想继续。你想加一点变化，两个位置都在他面前、安全可及。下一轮怎样藏更合适？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "在已会当前玩法的条件下加入一次可见移位；找回不代表已掌握所有遮挡任务。与上一题不同，此题不需先恢复露出线索。",
+      "goal": "按当前查找表现保留或恢复线索，一次只增加一个变化。",
+      "constraints": "用于题设12–16个月，不是发育测试。成人近旁照看，用适龄完整无小零件玩具；遮挡布由成人拿着，仅遮玩具，不碰孩子脸身或睡眠区，不用绳袋、重物，不需攀爬钻入。孩子不想玩即可停。",
+      "knowledgeIds": [
+        "k57"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-infant-exp-pretend-object",
+      "version": 1,
+      "title": "积木今天是一艘船",
+      "age": "toddler",
+      "topic": "假装游戏",
+      "trigger": "25个月孩子把适龄大积木贴着地面推，说“船开啦”，又招手让你看。他并没有把它往水里放，周围安全。你想加入他的假装游戏，怎样接话？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "识别当下的象征用途；成人用观察或短句加入，不要求孩子回答抽象问题，不复制现成故事角色。",
+      "goal": "用简短回应接上孩子已表现出的情节；他安排了成人角色时，先依该角色参与。",
+      "constraints": "用于题设25–31个月且已有假装行为；缺少这种玩法不等于异常。成人近旁照看，用适龄完整无小零件玩具，孩子不想玩即可停；不考“分清真假”。",
+      "knowledgeIds": [
+        "k58"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-infant-exp-pretend-role",
+      "version": 1,
+      "title": "加入孩子安排的小角色",
+      "age": "toddler",
+      "topic": "假装游戏",
+      "trigger": "31个月孩子用大玩偶玩“动物休息站”，把一只放在你手边，说“你帮小羊看门，我去接小狗”。没有危险，也不急着结束。你怎样参与，能保留他的游戏设定？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "在孩子已给出成人角色时参与；与上一题的“辨认假装用途”不同，此题的决策是成人加入的程度。无需强制表演、换装或身体接触。",
+      "goal": "用简短回应接上孩子已表现出的情节；他安排了成人角色时，先依该角色参与。",
+      "constraints": "用于题设25–31个月且已有假装行为；缺少这种玩法不等于异常。成人近旁照看，用适龄完整无小零件玩具，孩子不想玩即可停；不考“分清真假”。",
+      "knowledgeIds": [
+        "k58"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-infant-exp-language-clear",
+      "version": 1,
+      "title": "听懂了，再补一点",
+      "age": "toddler",
+      "topic": "日常语言",
+      "trigger": "26个月孩子推着适龄玩具公交车，说“车走”。你清楚他指的车和动作，也想自然接上一句。哪种回应最贴合这轮交流？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "已理解时作语义扩展；“公交车慢慢开走了”为原创示范，不是必须使用的标准话术或句长目标。",
+      "goal": "保留孩子原本想表达的对象或动作，补一个相关信息；对象不明时请他再说或指给你看。",
+      "constraints": "2–3岁已有词语表达的日常交流，不是纠音或词数测试。大人也可能听错；可以指认，不以说完整句或复述作为获得帮助的条件。",
+      "knowledgeIds": [
+        "k59"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-infant-exp-language-unclear",
+      "version": 1,
+      "title": "没听清，先确认意思",
+      "age": "toddler",
+      "topic": "日常语言",
+      "trigger": "32个月孩子在两个玩偶旁说了一个你没听清的短词，又说“要这个”。他不着急，两个玩偶都安全可拿。你想接上话，但还不知道他指哪个。先怎样做？",
+      "roles": [
+        "caregiver",
+        "child"
+      ],
+      "difficulty": "不确定时先澄清；与上一题不同，此时不应立即扩展。孩子需要帮助时先提供适当支持，不把语言练习设为获得帮助的门槛。",
+      "goal": "保留孩子原本想表达的对象或动作，补一个相关信息；对象不明时请他再说或指给你看。",
+      "constraints": "2–3岁已有词语表达的日常交流，不是纠音或词数测试。大人也可能听错；可以指认，不以说完整句或复述作为获得帮助的条件。",
+      "knowledgeIds": [
+        "k59"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-infant-exp-parallel-goals",
+      "version": 1,
+      "title": "各有玩法，也能一起在场",
+      "age": "toddler",
+      "topic": "同伴共处",
+      "trigger": "27个月孩子和年龄相近的表亲在客厅各用一组大玩偶玩，一人排队，一人摆休息区。他们偶尔看对方、笑一笑，材料和地方都够，没有冲突。你原本准备了“两人一起开店”的玩法。现在怎样安排更贴合？",
+      "roles": [
+        "caregiver",
+        "child",
+        "sibling"
+      ],
+      "difficulty": "辨认无需干预为合作任务的情境；不能从“未合作”推出落后，也不要求两人交流或交换玩具。",
+      "goal": "提供能容纳各自活动的空间和适量材料，观察是否需要协助；愿意时再接上短暂互动。",
+      "constraints": "用于题设27–34个月，不凭一次并排玩判断社交能力。成人近旁照看，用适龄完整材料；危险、抢夺或求助时及时介入，孩子不想玩即可停。",
+      "knowledgeIds": [
+        "k60"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-infant-exp-parallel-space",
+      "version": 1,
+      "title": "先给各自玩法留出空间",
+      "age": "toddler",
+      "topic": "同伴共处",
+      "trigger": "34个月孩子和朋友想各自给大玩偶布置小屋，但桌面太窄，两边材料常碰到一起。他们都说还想继续，屋里另有一块安全空地和一张垫子，还没发生抢夺。先怎样调整？",
+      "roles": [
+        "caregiver",
+        "child",
+        "sibling"
+      ],
+      "difficulty": "材料充足但空间不足时，先改变环境；与上一题不同，此题需要成人实际调整。若出现伤害风险先保护，不等待协商或靠题目判断。",
+      "goal": "提供能容纳各自活动的空间和适量材料，观察是否需要协助；愿意时再接上短暂互动。",
+      "constraints": "用于题设27–34个月，不凭一次并排玩判断社交能力。成人近旁照看，用适龄完整材料；危险、抢夺或求助时及时介入，孩子不想玩即可停。",
+      "knowledgeIds": [
+        "k60"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-return-first",
+      "version": 1,
+      "title": "住两周，先谈哪些事",
+      "age": "adult",
+      "topic": "共同生活",
+      "trigger": "20岁大学生回家住两周，周二、四晚有线上小组讨论。家人每天早起，晚饭也要提前备菜；双方尚未谈这次的作息安排。怎样开始更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "双方期待未说明，先识别共同生活的实际影响，不能直接套旧规。",
+      "goal": "先列会影响他人的时间或任务，再谈分工与替代办法；已有约定遇到新条件时再协商。",
+      "constraints": "限18+大学生与家人愿意协商的日常同住；不讨论居住权、费用或强迫照护，不把家长旧规则自动当作成年人的服从义务。",
+      "knowledgeIds": [
+        "k61"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-return-change",
+      "version": 1,
+      "title": "约好的家务遇到新时间",
+      "age": "adult",
+      "topic": "共同生活",
+      "trigger": "21岁大学生暑假在家，约好周三收拾厨房，也愿意继续分担。下周起周三18–21点有必到课程，家人19点要用厨房；其他晚间任务可互换。怎样调整？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "已有共同责任因持续的新时间条件失配；需替代分工而非取消参与。",
+      "goal": "先列会影响他人的时间或任务，再谈分工与替代办法；已有约定遇到新条件时再协商。",
+      "constraints": "限18+大学生与家人愿意协商的日常同住；不讨论居住权、费用或强迫照护，不把家长旧规则自动当作成年人的服从义务。",
+      "knowledgeIds": [
+        "k61"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-contact-start",
+      "version": 1,
+      "title": "想联系，也有不同作息",
+      "age": "adult",
+      "topic": "异地联系",
+      "trigger": "19岁大学生刚住校，家人有轮班，双方都想保持联系。学生白天常在课上，家人有时只能短聊；还没有约定联系办法。先谈什么更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "尚无共同安排，需同时区分频率、媒介和简短/深入交流。",
+      "goal": "区分简短近况与较长交流，选择双方可用的方式；遇到持续时间冲突时重订约定。",
+      "constraints": "限18+大学生与家人的非紧急联系；不设每日通话标准，不把未即时回复解释为不关心；普通约定不能替代紧急处置。",
+      "knowledgeIds": [
+        "k62"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-contact-shift",
+      "version": 1,
+      "title": "固定通话撞上新课表",
+      "age": "adult",
+      "topic": "异地联系",
+      "trigger": "20岁大学生和家人原定周日长聊。接下来三周，他周日晚有小组排练，已提前说明；双方仍想每周长聊一次，周六晚也都方便。怎样调整更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "双方已有长聊目标但固定时段暂时失效；需要共同改约而非单方缩减。",
+      "goal": "区分简短近况与较长交流，选择双方可用的方式；遇到持续时间冲突时重订约定。",
+      "constraints": "限18+大学生与家人的非紧急联系；不设每日通话标准，不把未即时回复解释为不关心；普通约定不能替代紧急处置。",
+      "knowledgeIds": [
+        "k62"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-share-group",
+      "version": 1,
+      "title": "不写名字，也可能认出来",
+      "age": "adult",
+      "topic": "信息边界",
+      "trigger": "20岁大学生只向家人提到自己还没找到合适的校园社团。家人想在学校家长群问建议，准备写专业、年级和具体经历但不写姓名；尚未征求本人意见。先怎样处理？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "从家庭内部转向可识别的群组分享，当前没有同意；去姓名不足。",
+      "goal": "先说明准备分享的内容和对象；没有同意就不发个人细节，也不把去掉姓名当成足够保护。",
+      "constraints": "限18+大学生的普通非紧急信息；这是尊重与信息边界的实践建议，不是法律解释。授权给一人不自动扩大给一群人，是本题编辑原则。",
+      "knowledgeIds": [
+        "k63"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-share-scope",
+      "version": 1,
+      "title": "同意给一个人，不等于同意转群",
+      "age": "adult",
+      "topic": "信息边界",
+      "trigger": "21岁大学生把个人作品链接发给家人，同意转给懂摄影的姨妈征求意见。姨妈希望家人再转到二十多人的亲友群里；学生尚未同意扩大范围，作品也未公开。怎样回应？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "已有明确有限同意，新增受众超出范围；要区分有限授权与全面拒绝。",
+      "goal": "先说明准备分享的内容和对象；没有同意就不发个人细节，也不把去掉姓名当成足够保护。",
+      "constraints": "限18+大学生的普通非紧急信息；这是尊重与信息边界的实践建议，不是法律解释。授权给一人不自动扩大给一群人，是本题编辑原则。",
+      "knowledgeIds": [
+        "k63"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-social-small",
+      "version": 1,
+      "title": "朋友圈小，本人很满意",
+      "age": "adult",
+      "topic": "大学同伴关系",
+      "trigger": "19岁大学生说自己有两位常一起吃饭的朋友，也喜欢独自看书，对目前交往很满意。家人听说同学参加很多社团，担心他朋友太少。没有排斥或求助迹象，怎样回应更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "本人满意而家长用他人数量衡量；不应无条件推进扩圈。",
+      "goal": "先了解本人对现有交往是否满意；若想认识更多人，可从自己的兴趣出发找宿舍之外的交流机会。",
+      "constraints": "限18+大学生的普通社交差异；不能把所有孤独说成没事，也不把安静当缺陷。有排斥、威胁或持续困扰时，本题不能代替进一步支持。",
+      "knowledgeIds": [
+        "k64"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "scene-adult-social-roommate",
+      "version": 1,
+      "title": "相处顺利，也能到别处找同好",
+      "age": "adult",
+      "topic": "大学同伴关系",
+      "trigger": "20岁大学生和室友都遵守共用空间约定，彼此客气，但兴趣不同，很少一起玩。他想找人聊摄影，主动问家人可以怎样尝试；校内有允许旁听的摄影交流活动。怎样建议更合适？",
+      "roles": [
+        "parent"
+      ],
+      "difficulty": "共同居住已协调但缺少同好；不把亲密朋友角色强加给室友。",
+      "goal": "先了解本人对现有交往是否满意；若想认识更多人，可从自己的兴趣出发找宿舍之外的交流机会。",
+      "constraints": "限18+大学生的普通社交差异；不能把所有孤独说成没事，也不把安静当缺陷。有排斥、威胁或持续困扰时，本题不能代替进一步支持。",
+      "knowledgeIds": [
+        "k64"
+      ],
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
     }
   ],
   "questions": [
@@ -7894,6 +8516,502 @@
       "boundary": "十分钟是原创例子，不是研究规定；紧急需要不能等到暂停结束。",
       "readiness": "edited",
       "note": "原创日常家庭模拟；不复制书籍案例、量表、试题或原话。AI来源核对不等于真人内容签收。"
+    },
+    {
+      "id": "q-infant-exp-hide-cue",
+      "runtimeId": "q-infant-exp-hide-cue",
+      "version": 1,
+      "title": "还没开始找，先恢复线索",
+      "age": "baby",
+      "knowledgeId": "k57",
+      "scenarioId": "scene-infant-exp-hide-cue",
+      "prompt": "12个月的宝宝清醒、愿意玩，已能拿取面前的大软玩具。你让他看着，把玩具用手持布遮住。他看着原处，停了一会儿还没伸手，但仍有兴趣。若想接着玩这一轮，先怎样支持？",
+      "options": [
+        {
+          "id": "a",
+          "text": "掀开一点布，让玩具露出来，再停一下看他要不要取。",
+          "feedback": "先恢复可见线索，让这轮“遮住—找回”有可参与的起点。露出多少按反应调整，不要求一定完成。"
+        },
+        {
+          "id": "b",
+          "text": "保持完全遮住，再多等一会儿，让他自己想。",
+          "feedback": "等待可以给孩子尝试空间；这里已经停顿且没有开始查找，可先减少遮挡。没有统一等待秒数。"
+        },
+        {
+          "id": "c",
+          "text": "把玩具移到旁边另一个藏处，再邀请他找。",
+          "feedback": "移位可作为后续变化；眼前尚未开始查找，再换位置会增加需要追踪的信息。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "用于题设12–16个月，不是发育测试。成人近旁照看，用适龄完整无小零件玩具；遮挡布由成人拿着，仅遮玩具，不碰孩子脸身或睡眠区，不用绳袋、重物，不需攀爬钻入。孩子不想玩即可停。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-infant-exp-hide-move",
+      "runtimeId": "q-infant-exp-hide-move",
+      "version": 1,
+      "title": "已经会找，再看着换位置",
+      "age": "baby",
+      "knowledgeId": "k57",
+      "scenarioId": "scene-infant-exp-hide-move",
+      "prompt": "16个月孩子这次已几次找到同一遮挡处的大软玩具，又主动递回来想继续。你想加一点变化，两个位置都在他面前、安全可及。下一轮怎样藏更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "再藏在原处，并先指明位置。",
+          "feedback": "重复原玩法也可以；如果这轮目标是增加一点变化，额外指明原位不需要孩子追踪新位置。"
+        },
+        {
+          "id": "b",
+          "text": "让他看见你把玩具从原处移到旁边，再遮住并等他找。",
+          "feedback": "保留移位线索，只改变一次位置，和刚才固定藏处的条件不同；他不想找时仍可停。"
+        },
+        {
+          "id": "c",
+          "text": "趁他转头把玩具换到旁边，再问在哪里。",
+          "feedback": "未看见藏处的搜索另有难度；这轮先尝试看得见的移位，更容易知道增加了什么挑战。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "用于题设12–16个月，不是发育测试。成人近旁照看，用适龄完整无小零件玩具；遮挡布由成人拿着，仅遮玩具，不碰孩子脸身或睡眠区，不用绳袋、重物，不需攀爬钻入。孩子不想玩即可停。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-infant-exp-pretend-object",
+      "runtimeId": "q-infant-exp-pretend-object",
+      "version": 1,
+      "title": "积木今天是一艘船",
+      "age": "toddler",
+      "knowledgeId": "k58",
+      "scenarioId": "scene-infant-exp-pretend-object",
+      "prompt": "25个月孩子把适龄大积木贴着地面推，说“船开啦”，又招手让你看。他并没有把它往水里放，周围安全。你想加入他的假装游戏，怎样接话？",
+      "options": [
+        {
+          "id": "a",
+          "text": "拿来更像船的玩具，请他换成那个再开。",
+          "feedback": "孩子想换道具时可以提供；眼前他已经给积木安排了“船”的含义，不必先换成逼真玩具。"
+        },
+        {
+          "id": "b",
+          "text": "先请他说出积木的真实名称，再继续玩。",
+          "feedback": "真实命名可以在别的交流中做；这句话出现在明确的假装情节里，不足以说明他认错了物体。"
+        },
+        {
+          "id": "c",
+          "text": "顺着他说“船开过来了”，再看他想把船开到哪里。",
+          "feedback": "接住他已经给出的假装含义，让下一步仍有他的空间；不需要马上补完整故事。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "用于题设25–31个月且已有假装行为；缺少这种玩法不等于异常。成人近旁照看，用适龄完整无小零件玩具，孩子不想玩即可停；不考“分清真假”。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-infant-exp-pretend-role",
+      "runtimeId": "q-infant-exp-pretend-role",
+      "version": 1,
+      "title": "加入孩子安排的小角色",
+      "age": "toddler",
+      "knowledgeId": "k58",
+      "scenarioId": "scene-infant-exp-pretend-role",
+      "prompt": "31个月孩子用大玩偶玩“动物休息站”，把一只放在你手边，说“你帮小羊看门，我去接小狗”。没有危险，也不急着结束。你怎样参与，能保留他的游戏设定？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先当看门人，简短接一句，再等他带小狗回来。",
+          "feedback": "角色已分配清楚，可以从这个小角色加入，不需要成人立即编排接下来的全部事件。"
+        },
+        {
+          "id": "b",
+          "text": "请他先把所有动物的角色和故事结尾讲完整。",
+          "feedback": "他愿意讲时可以听；目前已有足够信息开始玩，不必先形成完整叙事才参与。"
+        },
+        {
+          "id": "c",
+          "text": "加入“接下来检查门票、排队、点名”的新规则。",
+          "feedback": "新规则可以在他有兴趣时商量；一次加入整套流程会改变他刚提出的游戏，本轮先接住已有设定。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "用于题设25–31个月且已有假装行为；缺少这种玩法不等于异常。成人近旁照看，用适龄完整无小零件玩具，孩子不想玩即可停；不考“分清真假”。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-infant-exp-language-clear",
+      "runtimeId": "q-infant-exp-language-clear",
+      "version": 1,
+      "title": "听懂了，再补一点",
+      "age": "toddler",
+      "knowledgeId": "k59",
+      "scenarioId": "scene-infant-exp-language-clear",
+      "prompt": "26个月孩子推着适龄玩具公交车，说“车走”。你清楚他指的车和动作，也想自然接上一句。哪种回应最贴合这轮交流？",
+      "options": [
+        {
+          "id": "a",
+          "text": "再问“这是什么、什么颜色、开到哪儿”，请他逐一说。",
+          "feedback": "提问可以用于孩子愿意的交流，但本轮已有清楚表达，一串提问会把话题转成连续作答。"
+        },
+        {
+          "id": "b",
+          "text": "接一句“公交车慢慢开走了”，再留出他说或玩的空间。",
+          "feedback": "保留“车走”的意思，只添少量相关内容；他可以听、继续玩或接话，不需要照着复述。"
+        },
+        {
+          "id": "c",
+          "text": "完整讲一段公交线路和站点，让他多听新词。",
+          "feedback": "长一点的讲述在他有兴趣时可用；当前是短短一轮互动，补充太多容易离开他正在表达的事情。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "2–3岁已有词语表达的日常交流，不是纠音或词数测试。大人也可能听错；可以指认，不以说完整句或复述作为获得帮助的条件。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-infant-exp-language-unclear",
+      "runtimeId": "q-infant-exp-language-unclear",
+      "version": 1,
+      "title": "没听清，先确认意思",
+      "age": "toddler",
+      "knowledgeId": "k59",
+      "scenarioId": "scene-infant-exp-language-unclear",
+      "prompt": "32个月孩子在两个玩偶旁说了一个你没听清的短词，又说“要这个”。他不着急，两个玩偶都安全可拿。你想接上话，但还不知道他指哪个。先怎样做？",
+      "options": [
+        {
+          "id": "a",
+          "text": "按自己猜的玩偶扩成完整句，再递给他。",
+          "feedback": "猜测有时能继续交流，但这里对象未明，直接扩展可能把大人的猜法当成孩子原意。"
+        },
+        {
+          "id": "b",
+          "text": "先带他把两个玩偶的名字各练一遍，再选择。",
+          "feedback": "名称可以日后自然说到；眼前缺的是理解他的选择，练两遍名称不是弄清意思的必要步骤。"
+        },
+        {
+          "id": "c",
+          "text": "说明自己没听清，邀请他再说一次或指一指，确认后再回应。",
+          "feedback": "先确认意思，才知道要扩展什么。指认也能帮助这轮交流，不要求他证明自己会说。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "2–3岁已有词语表达的日常交流，不是纠音或词数测试。大人也可能听错；可以指认，不以说完整句或复述作为获得帮助的条件。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-infant-exp-parallel-goals",
+      "runtimeId": "q-infant-exp-parallel-goals",
+      "version": 1,
+      "title": "各有玩法，也能一起在场",
+      "age": "toddler",
+      "knowledgeId": "k60",
+      "scenarioId": "scene-infant-exp-parallel-goals",
+      "prompt": "27个月孩子和年龄相近的表亲在客厅各用一组大玩偶玩，一人排队，一人摆休息区。他们偶尔看对方、笑一笑，材料和地方都够，没有冲突。你原本准备了“两人一起开店”的玩法。现在怎样安排更贴合？",
+      "options": [
+        {
+          "id": "a",
+          "text": "保留各自的玩法，在旁照看；他们想连在一起时再协助。",
+          "feedback": "他们已在同一空间留意彼此，不必有同一个目标才算一起活动。现有材料和空间也无需改变。"
+        },
+        {
+          "id": "b",
+          "text": "先把两个场景合成一家店，请他们分别当店员和顾客。",
+          "feedback": "双方想合作时可以这样玩；此刻没有提出共同目标，成人计划不必立即替代他们正在做的事。"
+        },
+        {
+          "id": "c",
+          "text": "收起一部分玩偶，安排轮流用同一组。",
+          "feedback": "材料有限时可能需要轮流支持；这里材料充足，不必特意制造等待来证明正在社交。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "用于题设27–34个月，不凭一次并排玩判断社交能力。成人近旁照看，用适龄完整材料；危险、抢夺或求助时及时介入，孩子不想玩即可停。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-infant-exp-parallel-space",
+      "runtimeId": "q-infant-exp-parallel-space",
+      "version": 1,
+      "title": "先给各自玩法留出空间",
+      "age": "toddler",
+      "knowledgeId": "k60",
+      "scenarioId": "scene-infant-exp-parallel-space",
+      "prompt": "34个月孩子和朋友想各自给大玩偶布置小屋，但桌面太窄，两边材料常碰到一起。他们都说还想继续，屋里另有一块安全空地和一张垫子，还没发生抢夺。先怎样调整？",
+      "options": [
+        {
+          "id": "a",
+          "text": "请两人轮流使用桌面，另一人等着。",
+          "feedback": "没有其他可用空间时，轮流可以是办法；这里已有安全空地，可以先减少空间挤占，让两人继续各自的活动。"
+        },
+        {
+          "id": "b",
+          "text": "铺好旁边的垫子，帮他们各有一块位置，再继续在旁照看。",
+          "feedback": "眼前障碍是空间，不是必须共享同一个故事。调整场地能保留两个孩子已经表达的玩法。"
+        },
+        {
+          "id": "c",
+          "text": "把两间小屋合成一间，请他们共同摆。",
+          "feedback": "两人愿意合并时可以商量；当前都想继续各自布置，共用一间并没有直接解决各自空间不足的问题。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "用于题设27–34个月，不凭一次并排玩判断社交能力。成人近旁照看，用适龄完整材料；危险、抢夺或求助时及时介入，孩子不想玩即可停。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-return-first",
+      "runtimeId": "adult-return-first",
+      "version": 1,
+      "title": "住两周，先谈哪些事",
+      "age": "adult",
+      "knowledgeId": "k61",
+      "scenarioId": "scene-adult-return-first",
+      "prompt": "20岁大学生回家住两周，周二、四晚有线上小组讨论。家人每天早起，晚饭也要提前备菜；双方尚未谈这次的作息安排。怎样开始更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先按高中时的作息住两周，有冲突再改",
+          "feedback": "旧安排若双方仍认同可以沿用；本题作息已变化，先套用会漏掉已知需要。"
+        },
+        {
+          "id": "b",
+          "text": "先把晚饭人数、讨论声音和各自作息谈清，再商量安排",
+          "feedback": "这些事直接影响共同生活；双方都参与，才能知道哪些安排实际可做。"
+        },
+        {
+          "id": "c",
+          "text": "家人先按学生课表调整晚饭和休息，尽量不打扰",
+          "feedback": "体谅课表有帮助，但家人也有早起和备餐需要，调整应由双方一起商量。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "限18+大学生与家人愿意协商的日常同住；不讨论居住权、费用或强迫照护，不把家长旧规则自动当作成年人的服从义务。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-return-change",
+      "runtimeId": "adult-return-change",
+      "version": 1,
+      "title": "约好的家务遇到新时间",
+      "age": "adult",
+      "knowledgeId": "k61",
+      "scenarioId": "scene-adult-return-change",
+      "prompt": "21岁大学生暑假在家，约好周三收拾厨房，也愿意继续分担。下周起周三18–21点有必到课程，家人19点要用厨房；其他晚间任务可互换。怎样调整？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先一起商量对调晚间任务，确认谁负责周三厨房",
+          "feedback": "把新课表和当晚使用需要一起考虑，保留分担责任并明确替代安排。"
+        },
+        {
+          "id": "b",
+          "text": "暂时仍让他负责，等周三上完课再收拾",
+          "feedback": "课后处理在时间允许时可行；这里家人19点就要用厨房，等21点下课不能解决冲突。"
+        },
+        {
+          "id": "c",
+          "text": "课程开始后家人先长期接手，等放假再重新分工",
+          "feedback": "暂时接手可以救急；已有可互换任务，先商量更能回应他继续分担的意愿。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "限18+大学生与家人愿意协商的日常同住；不讨论居住权、费用或强迫照护，不把家长旧规则自动当作成年人的服从义务。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-contact-start",
+      "runtimeId": "adult-contact-start",
+      "version": 1,
+      "title": "想联系，也有不同作息",
+      "age": "adult",
+      "knowledgeId": "k62",
+      "scenarioId": "scene-adult-contact-start",
+      "prompt": "19岁大学生刚住校，家人有轮班，双方都想保持联系。学生白天常在课上，家人有时只能短聊；还没有约定联系办法。先谈什么更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先固定每天晚九点视频，忙的人当晚再解释",
+          "feedback": "固定时间适合双方都能做到的情况；轮班和课表还没对齐，先定每天视频容易失配。"
+        },
+        {
+          "id": "b",
+          "text": "先只用文字报近况，等假期见面再详细聊",
+          "feedback": "文字适合短聊；双方若也想深入交流，可以另约合适时间，不必一直等假期。"
+        },
+        {
+          "id": "c",
+          "text": "先说各自可用时间，商量短消息和长聊的安排及改约办法",
+          "feedback": "把双方条件和不同交流需要说清，再选频率、方式，约定才有执行基础。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "限18+大学生与家人的非紧急联系；不设每日通话标准，不把未即时回复解释为不关心；普通约定不能替代紧急处置。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-contact-shift",
+      "runtimeId": "adult-contact-shift",
+      "version": 1,
+      "title": "固定通话撞上新课表",
+      "age": "adult",
+      "knowledgeId": "k62",
+      "scenarioId": "scene-adult-contact-shift",
+      "prompt": "20岁大学生和家人原定周日长聊。接下来三周，他周日晚有小组排练，已提前说明；双方仍想每周长聊一次，周六晚也都方便。怎样调整更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "保留周日约定，每次排练间隙抽几分钟聊",
+          "feedback": "短聊可交换近况，但本题双方仍希望有一次完整长聊，排练间隙不满足这个目标。"
+        },
+        {
+          "id": "b",
+          "text": "商量这三周改到周六，结束后再看课表",
+          "feedback": "利用共同空档保留联系目标，并说明暂行期限；不是因为改约就认定谁不重视。"
+        },
+        {
+          "id": "c",
+          "text": "三周内改发文字，排练结束后恢复长聊",
+          "feedback": "文字是可选方式，但双方已有共同长聊时间，不必单方取消这项需要。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "限18+大学生与家人的非紧急联系；不设每日通话标准，不把未即时回复解释为不关心；普通约定不能替代紧急处置。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-share-group",
+      "runtimeId": "adult-share-group",
+      "version": 1,
+      "title": "不写名字，也可能认出来",
+      "age": "adult",
+      "knowledgeId": "k63",
+      "scenarioId": "scene-adult-share-group",
+      "prompt": "20岁大学生只向家人提到自己还没找到合适的校园社团。家人想在学校家长群问建议，准备写专业、年级和具体经历但不写姓名；尚未征求本人意见。先怎样处理？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先让本人看拟分享内容和群组对象，未获同意就不发个人细节",
+          "feedback": "征询对象包括内容和受众；如果不愿分享，家人仍可不带个人经历地查一般活动信息。"
+        },
+        {
+          "id": "b",
+          "text": "去掉姓名后发到群里，借助其他家长经验",
+          "feedback": "群体经验可能有用，但发帖人身份、专业和经历仍可能让人识别，匿名处理不能替代征询。"
+        },
+        {
+          "id": "c",
+          "text": "先转给一位熟悉的家长，请他代发到群里",
+          "feedback": "换发帖人不等于本人同意公开，也没有解决细节被继续传播的问题。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "限18+大学生的普通非紧急信息；这是尊重与信息边界的实践建议，不是法律解释。授权给一人不自动扩大给一群人，是本题编辑原则。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-share-scope",
+      "runtimeId": "adult-share-scope",
+      "version": 1,
+      "title": "同意给一个人，不等于同意转群",
+      "age": "adult",
+      "knowledgeId": "k63",
+      "scenarioId": "scene-adult-share-scope",
+      "prompt": "21岁大学生把个人作品链接发给家人，同意转给懂摄影的姨妈征求意见。姨妈希望家人再转到二十多人的亲友群里；学生尚未同意扩大范围，作品也未公开。怎样回应？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先发亲友群并说明不要再转，方便大家提意见",
+          "feedback": "限制再转有一定意图，但仍把受众从一人扩大成一群，超出了目前说好的范围。"
+        },
+        {
+          "id": "b",
+          "text": "既然没说能发亲友群，连已同意的姨妈也先不发",
+          "feedback": "无需把有限同意解释成全部不同意；可以按已说好的范围分享。"
+        },
+        {
+          "id": "c",
+          "text": "按原约定只给姨妈；要转亲友群，先另问本人",
+          "feedback": "保留已同意的分享，同时把新增受众作为新的决定；同意一次不自动覆盖后续转发。"
+        }
+      ],
+      "answer": "c",
+      "boundary": "限18+大学生的普通非紧急信息；这是尊重与信息边界的实践建议，不是法律解释。授权给一人不自动扩大给一群人，是本题编辑原则。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-social-small",
+      "runtimeId": "adult-social-small",
+      "version": 1,
+      "title": "朋友圈小，本人很满意",
+      "age": "adult",
+      "knowledgeId": "k64",
+      "scenarioId": "scene-adult-social-small",
+      "prompt": "19岁大学生说自己有两位常一起吃饭的朋友，也喜欢独自看书，对目前交往很满意。家人听说同学参加很多社团，担心他朋友太少。没有排斥或求助迹象，怎样回应更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "约定本月再加入两个社团，让交往机会更均衡",
+          "feedback": "增加活动适合本人想扩展交往时；当前满意，按别人的数量设目标没有回应他的需要。"
+        },
+        {
+          "id": "b",
+          "text": "听听这些关系对他有什么意义，尊重他目前的交往节奏",
+          "feedback": "交往圈可以大小不同；了解本人感受比按同学数量判定够不够更符合本题条件。"
+        },
+        {
+          "id": "c",
+          "text": "先请两位朋友多带他参加活动，帮他自然认识更多人",
+          "feedback": "朋友引荐可能有帮助，但本题学生没提出扩圈需要，也不宜绕过本人安排其社交。"
+        }
+      ],
+      "answer": "b",
+      "boundary": "限18+大学生的普通社交差异；不能把所有孤独说成没事，也不把安静当缺陷。有排斥、威胁或持续困扰时，本题不能代替进一步支持。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
+    },
+    {
+      "id": "q-adult-social-roommate",
+      "runtimeId": "adult-social-roommate",
+      "version": 1,
+      "title": "相处顺利，也能到别处找同好",
+      "age": "adult",
+      "knowledgeId": "k64",
+      "scenarioId": "scene-adult-social-roommate",
+      "prompt": "20岁大学生和室友都遵守共用空间约定，彼此客气，但兴趣不同，很少一起玩。他想找人聊摄影，主动问家人可以怎样尝试；校内有允许旁听的摄影交流活动。怎样建议更合适？",
+      "options": [
+        {
+          "id": "a",
+          "text": "先问他是否愿意试一次摄影交流，也继续尊重室友的不同兴趣",
+          "feedback": "室友不必同时是最亲近的朋友；从本人兴趣寻找宿舍外的交流机会，参加后再看是否合适。"
+        },
+        {
+          "id": "b",
+          "text": "先集中时间培养室友情谊，等熟悉后再找摄影伙伴",
+          "feedback": "培养室友情谊可以，但没必要把它设成认识同好的前提，双方兴趣不同也可友好同住。"
+        },
+        {
+          "id": "c",
+          "text": "先请室友固定每周一起参加摄影活动，让两件事一起解决",
+          "feedback": "共同活动需要室友也有兴趣；不能只为满足一人的期待，就替双方安排固定交往。"
+        }
+      ],
+      "answer": "a",
+      "boundary": "限18+大学生的普通社交差异；不能把所有孤独说成没事，也不把安静当缺陷。有排斥、威胁或持续困扰时，本题不能代替进一步支持。",
+      "readiness": "edited",
+      "note": "原创模拟，非真实家庭记录或日程；主线复读具体来源后记录AI核对，不等于具名真人来源、权利或适龄签收。"
     }
   ],
   "stories": [
@@ -9364,27 +10482,27 @@
     {
       "id": "c5",
       "turn": "一起",
-      "title": "小屋少一扇窗",
-      "visual": "🏠 □",
-      "question": "一起在房间里指一指形状像方形的物品。",
+      "title": "你来选，我来找",
+      "visual": "🧒 ○ → ☕ 👆",
+      "question": "孩子先选一个形状，大人在身边安全地指找，再由家人一起看过后确认。可换人、换目标，没找到也能继续或退出。",
       "options": [
-        "我们一起找到了"
+        "我们确认本轮尝试结束"
       ],
       "answer": 0,
-      "feedback": "把屏幕里的发现带到身边。",
+      "feedback": "本轮尝试由你们确认，不由手机识别；找到或没找到都可以交换角色再试。",
       "offline": true
     },
     {
       "id": "c6",
       "turn": "一起",
-      "title": "今天的小小发现",
-      "visual": "🌱 → 🌳",
-      "question": "轮流说一件刚才觉得有趣的事，不需要一样。",
+      "title": "交换角色，再找一轮",
+      "visual": "☕ □ → 🧒 👆",
+      "question": "交换上一轮的角色：一人选形状，另一人在身边安全地指找，再由家人确认。没找到也可以结束；只指一指，不用搬动或攀爬。",
       "options": [
-        "我们分享完了"
+        "我们确认本轮尝试结束"
       ],
       "answer": 0,
-      "feedback": "合作小屋完成了。放下手机，继续玩吧。",
+      "feedback": "两轮尝试结束。找到或没找到，都可以放下手机一起休息。",
       "offline": true
     }
   ]

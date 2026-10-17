@@ -29,6 +29,8 @@ test("all age groups, answers and source references validate; malformed CMS data
     (c) => (c.coop[0].offline = true),
     (c) => (c.coop.find(t=>t.id==='c4').offline = false),
     (c) => (c.coop.find(t=>t.id==='c4').options.push('评分')),
+    (c) => (c.coop.find(t=>t.id==='c5').offline = false),
+    (c) => (c.coop.find(t=>t.id==='c6').options.push('评分')),
     (c) => (c.coop[0].id = "renamed"),
     (c) => (c.status = "approved"),
   ]) {
