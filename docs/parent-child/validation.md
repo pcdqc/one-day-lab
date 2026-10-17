@@ -632,3 +632,7 @@ PR #43精确主分支CI 39006389222成功（28s）；当前内容仍为rev34/v25
 首次check77/78，分页用例旧常数14与新增后16不符；修正测试数量与持续加载断言后完整npm run check78/78，类型/内容/构建通过，包892684 bytes；日志artifacts/caregiver-assignment-final-check.log。冻结family-review-v27-a3d5023a.md、family-packet-v27-rev36.json，摘要a3d5023abb487711df00f405c2ed991cf763829b759970a5c6c523d971214b0a。精确内容独立新会话评审及小卡车方案评审待记录。
 
 新文案实际小程序界面、CMS实际编辑路径、新预览及真机分享未验证；UI工具停止仍保持，不绕过。以上为自动检查和AI研究，非真人签收或教育效果证据。验收步骤acceptance-v27.md；正式发布仍未授权越过既定门槛。
+
+独立新会话01a1485f-cf08-7980-9a83-c13e367f8f82固定b96195769ee0fe10bdd5cce58c49f924e8a8a2b8评审无P0/P1/P2；51项冻结文件及完整摘要逐项匹配，旧内容保持，定向分页1/1通过，复用78项检查。报告artifacts/assignment-caregiver-independent-review.md保留RCN等受限来源未独立逐字复读的限制，不虚构已重读。后续仅方案/证据文档，不改内容摘要。
+
+另一新会话01a1485f-d2bc-7c50-bea2-28790a552ca7对小卡车方案初评并复评10d53eea7f869ec5d98a99c2c28a21fc71ef911c：无方案级阻断，可进入实施；已补入本局/回合事件身份和特殊反馈合同。报告artifacts/truck-plan-independent-review.md；这是方案评审，不是已实现或代码评审通过。实施在既有隔离工作区one-day-lab-experience-v2进行，主线负责整合与后续独立代码评审。
