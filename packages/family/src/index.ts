@@ -15,7 +15,22 @@ export interface Option {
   text: string;
   feedback: string;
 }
+export interface ContrastItem {
+  questionId: string;
+  condition: string;
+  action: string;
+}
+export interface ContrastPilot {
+  id: "recall" | "example";
+  knowledgeId: string;
+  title: string;
+  items: ContrastItem[];
+  summary: string;
+}
 export interface Unit {
+  questionId?: string;
+  knowledgeId?: string;
+  scenarioId?: string;
   id: string;
   version: number;
   age: Age;

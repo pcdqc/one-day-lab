@@ -826,3 +826,23 @@ PR #63于2026-10-17 16:07:27 SGT合入main0bb4556d6ef7e90b172c58aeb0aa3a7f84ccd6
 v43精确5bdcc2ecf8b05929f14e973b0f0c86ff4d0032bf由独立6.1 Sol会话01a148fe-7885-77f2-ba89-e5bfd2746816评审无P0/P1/P2。评审者内存重放原子导入与HEAD逐字节一致、逐对象旧内容保持、真实投影/变化报告/58文件manifest及完整审核包均匹配；复用124项检查，未重跑无变化全仓。报告artifacts/dressing-code-review.md已由主线完整读取。同期对照试点合同由独立Astra会话01a148fe-7b9c-7302-a795-5a90b2e5b80b评审同一精确提交，无P0/P1/P2；报告contrast-pilot-plan-review.md，结论仅支持进入实施，不算新增玩法完成。
 
 PR #64于2026-10-17 16:36:50 SGT合入main285d02535b9db5bedae5b1cdde40d748c0fc4555。PR head371bbefa18818c1c5a024eac008a9e0adaf0c0fe相对已审5bdcc2e仅status/validation记录；PR CI39017959436（47秒）与精确main CI39018023732均success。主家庭工作树已同步该提交，唯一WIP仍是未提交本机AppID配置；隔离工作树在该提交创建codex/contrast-pilot，尚无玩法实现。用户随后要求为API key迁移收口，故本轮只保存交接和状态，不再开启实施/研究任务，不标记总目标完成。
+
+
+## 2026-10-17 rev59/v44两组条件对照候选
+
+新聊天先核对远程main84ad881、PR #64 MERGED与main CI39018023732 success；codex/contrast-pilot相对84ad881无内容差异、干净，原家庭工作树唯一AppID WIP保留。复用历史artifact及有效124项v43证据，不重复旧内容导入或外部资源访问。
+
+按已审contrast-pilot-design合同实施并单次importLibrary导入rev59/v44。仅contrastPilots新增两组，原全部字段除revision/contentVersion逐对象保持；96知识、164场景/题、91来源，100候选书/49节选/0全文不变。实际API与silent CLI变化报告逐字节一致，unit差异0、旧知识reset为空。artifacts/contrast-before.json、contrast-import.json、contrast-delivery-report.json、contrast-delivery-cli-report.json留在复用工作树。
+
+npm run check通过141/141（含新增schema/预算/导入、CMS只读生命周期、成人两组交互与历史回归），内容、类型及构建均通过，包1137604 bytes。日志contrast-check.log；单独CMS23项通过及typecheck仅用于整合定位，最终证据以check为准。没有实际UI、浏览器或原生操作，VM/静态模板不证明小屏排版、可达性、用户理解或家庭效果。
+
+family:packet与family:review已实际生成，58文件摘要8da5d7c854f7642e1dcdb1c1da2227f108d23544d2579482a68cf41f1d801102；family-packet-v44-rev59.json、family-review-v44-8da5d7c8.md（732004 bytes）保存在复用工作树artifacts。逐项确认审核包包含权威condition/action/summary、完整原题boundary和真实来源定位；明确新增总结待核对，不继承source-checked或真人签收。精确提交独立代码/文案评审、必要修复复评及PR/CI合入待完成。
+
+实际验收步骤见acceptance-contrast-pilot.md。UI及资源STOP、不同具名真人精确来源/权利/适龄签收、有效新预览、家庭/iOS/Android/分享和平台发布条件仍未通过；不正式发布。
+
+
+独立本地CLI全新会话01a1492f-89b8-7ad1-81f9-2194b423931f对f14a10d初评发现两项P2：三处历史标识误改、实际共享构建回归未纳入提交；主线已在2cfc585恢复历史前缀、0e3838a补实际产物完整对照路径。独立同会话对最终精确0e3838a667bde2116cd2f7262b28fccf4d916337复评，两项关闭，无未解决P0/P1/P2，报告contrast-independent-review.md与contrast-independent-rereview.md已由主线完整读取。
+
+评审者核对原149289 bytes历史validation前缀逐字保持、58个manifest Git blob保持、内存原子导入与正式库逐字节相同、API/CLI变化报告一致、完整审核包732004 bytes逐字节一致；定向成人10项、CMS/预算4项、schema映射2项及实际构建1项通过。最终全量141项检查在主线执行，独立评审复用其日志，未伪称重新运行全仓。评审不授权正式发布。
+
+next-batches有限构建实验只在忽略artifacts生成副本：同一v44快照基线1137604 bytes，UTF-8797433（减少29.9%）、UTF-8加压缩638669（减少43.9%），两种各2项实际离线共享构建测试通过。证据capacity-v44-experiment.json及对应build/test日志；正式构建参数未改。尚待完整模块/中文/来源/分享与剧情等价核对及精确评审后决定采用；不是微信兼容或5000题容量证明。

@@ -17,16 +17,65 @@ import {
   playCard,
   storyEnding,
   type Unit,
+  type ContrastPilot,
   type StoryRun,
   type Story,
   type Card,
 } from "../../../../packages/family/src/index.ts";
 // Page-local event generation, never persisted or used as a person identifier.
 let storySessionSerial = 0;
+type ContrastRecord = { firstPick?: string; firstCorrect?: boolean; currentPick?: string };
+type ContrastRun = {
+  pilot: ContrastPilot; units: [Unit, Unit]; launchAgePreference: string;
+  index: 0 | 1; phase: "choosing" | "feedback" | "summary";
+  records: [ContrastRecord, ContrastRecord]; options: Unit["options"];
+};
+type ContrastSummary = {
+  unitId: string; condition: string; action: string; boundary: string;
+  firstText: string; currentText: string; answerText: string;
+};
+// Fixed pilot references are deliberate; never infer a pair from a knowledge ID.
+const contrastContracts = [
+  { id: "recall", knowledgeId: "k29", age: "junior", questions: ["q-guided-blank", "q-guided-words"] },
+  { id: "example", knowledgeId: "k30", age: "teen", questions: ["q-example-start", "q-example-fade"] },
+];
+function resolveContrast(id: string) {
+  const contract = contrastContracts.find(c => c.id === id);
+  const pilots = Array.isArray(catalog.contrastPilots) ? catalog.contrastPilots.filter(p => p && p.id === id) : [];
+  if (!contract || pilots?.length !== 1) return null;
+  const pilot = pilots[0];
+  if (pilot.knowledgeId !== contract.knowledgeId || !Array.isArray(pilot.items) || pilot.items.length !== 2 || pilot.items.some(i => !i || typeof i !== "object") ||
+      ![pilot.title, pilot.summary, ...pilot.items.flatMap(i => [i.condition, i.action])].every(t => typeof t === "string" && t.trim())) return null;
+  const units = pilot.items.map((item, index) => {
+    if (item.questionId !== contract.questions[index]) return null;
+    const matches = catalog.units.filter(u => u.questionId === item.questionId);
+    if (matches.length !== 1 || matches[0].knowledgeId !== pilot.knowledgeId || matches[0].age !== contract.age) return null;
+    const unit = matches[0];
+    if (!unit.scenarioId || !unit.boundary || unit.options.length !== 3 ||
+        new Set(unit.options.map(o => o.id)).size !== 3 || !unit.options.some(o => o.id === unit.answer)) return null;
+    return unit;
+  });
+  return units[0] && units[1] ? { pilot, units: units as [Unit, Unit] } : null;
+}
 Page({
   storyVisible: false,
+  contrastVisible: false,
+  contrastEpoch: 0,
+  scrollEpoch: 0,
+  contrastRun: null as ContrastRun | null,
   data: {
     reviewed,
+    contrastEntryToken: 0,
+    contrastToken: 0,
+    contrastIndex: 0,
+    contrastTitle: "",
+    contrastAgeLabel: "",
+    contrastPhase: "",
+    contrastQuestion: null as { id: string; question: string } | null,
+    contrastOptions: [] as { id: string; text: string }[],
+    contrastFeedback: null as { correct: boolean; picked: string; pickedText: string; feedback: string; answerText: string; answerReason: string; boundary: string } | null,
+    contrastSummary: [] as ContrastSummary[],
+    contrastSummaryText: "",
     large: false,
     avatar: "",
     age: "preschool",
@@ -48,7 +97,7 @@ Page({
     searchQuery: "",
     toolLimit: 12,
     toolCount: 0,
-    toolUnits: [] as (Unit & { saved: boolean; ageLabel: string })[],
+    toolUnits: [] as (Unit & { saved: boolean; ageLabel: string; contrastId: string; contrastFromSecond: boolean })[],
     missed: [] as string[],
     quiz: [] as Unit[],
     quizOrigin: "home",
@@ -77,10 +126,20 @@ Page({
     if (q.favorites === "1") this.setData({ view: "tools", onlyFavorites: true, allFavoriteAges: true });
   },
   onShow() {
-    if (!needAdult()) { this.storyVisible = false; return; }
+    if (!needAdult()) {
+      this.storyVisible = false; this.contrastVisible = false;
+      this.clearContrast();
+      if (this.data.view === "contrast" || this.data.view === "contrast-end") this.setData({ view: "home" });
+      return;
+    }
     this.storyVisible = true;
     this.setData({ storySession: ++storySessionSerial });
     const s = readState();
+    if (this.contrastRun && s.age !== this.contrastRun.launchAgePreference) {
+      this.clearContrast(); this.setData({ view: "home" });
+    }
+    this.contrastVisible = true;
+    if (this.contrastRun) this.setData({ contrastToken: ++this.contrastEpoch });
     this.setData({
       large: s.large,
       avatar: readAvatar(),
@@ -97,22 +156,29 @@ Page({
     });
     this.filterTools();
   },
-  onHide() { this.storyVisible = false; },
-  onUnload() { this.storyVisible = false; },
+  onHide() {
+    this.storyVisible = false; this.contrastVisible = false; this.scrollEpoch++;
+    this.setData({ contrastToken: ++this.contrastEpoch, contrastEntryToken: this.contrastEpoch });
+  },
+  onUnload() { this.storyVisible = false; this.contrastVisible = false; this.clearContrast(); },
   toggleLarge() {
+    if (this.contrastRun && !this.contrastVisible) return;
     if (patchState({ large: !readState().large })) this.onShow();
   },
   avatarError() { this.setData({ avatar: "" }); },
   home() {
-    this.setData({ view: "home", expanded: "", pending: "", storySession: ++storySessionSerial }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+    this.clearContrast();
+    this.setData({ view: "home", expanded: "", pending: "", storySession: ++storySessionSerial }, this.guardScroll("home"));
   },
   back() {
+    this.clearContrast();
     if ((this.data.view === "quiz" || this.data.view === "quiz-end") && this.data.quizOrigin === "tools") {
-      this.setData({ view: "tools" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+      this.setData({ view: "tools" }, this.guardScroll("tools"));
       this.filterTools();
     } else this.home();
   },
   exit() {
+    this.clearContrast(); this.contrastVisible = false;
     this.storyVisible = false;
     goHome();
   },
@@ -126,6 +192,7 @@ Page({
     }
   },
   tools() {
+    this.clearContrast();
     this.setData({ view: "tools" });
     this.filterTools();
   },
@@ -135,13 +202,14 @@ Page({
     if (!problem || !this.data.problems.some(p => p.id === problem.id)) return;
     this.setData({ view: "tools", problemId: problem.id, topic: "全部主题",
       searchQuery: "", onlyFavorites: false, allFavoriteAges: false, expanded: "" },
-      () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+      this.guardScroll("tools"));
     this.filterTools(true);
   },
   allTools() {
+    this.clearContrast();
     this.setData({ problemId: "", problemTitle: "", topic: "全部主题", searchQuery: "",
       onlyFavorites: false, allFavoriteAges: false, expanded: "", view: "tools" },
-      () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+      this.guardScroll("tools"));
     this.filterTools(true);
   },
   filterTools(reset = false) {
@@ -163,12 +231,18 @@ Page({
       problemTitle: problem?.title ?? "",
       topics,
       topic,
+      contrastEntryToken: this.contrastRun ? this.data.contrastEntryToken : ++this.contrastEpoch,
       toolCount: matches.length,
       toolLimit,
       expanded: matches.slice(0, toolLimit).some(u => u.id === this.data.expanded) ? this.data.expanded : "",
       topicIndex: Math.max(0, topics.indexOf(topic)),
       toolUnits: matches.slice(0, toolLimit)
-        .map((u) => ({ ...u, saved: favorites.includes(u.id), ageLabel: catalog.ages.find(a => a.id === u.age)?.label ?? "" })),
+        .map((u) => {
+          const contract = contrastContracts.find(c => c.questions.includes(u.questionId ?? "") && c.knowledgeId === u.knowledgeId);
+          const pilot = contract && Array.isArray(catalog.contrastPilots) && catalog.contrastPilots.find(p => p && p.id === contract.id);
+          return { ...u, saved: favorites.includes(u.id), ageLabel: catalog.ages.find(a => a.id === u.age)?.label ?? "",
+            contrastId: pilot ? pilot.id : "", contrastFromSecond: !!contract && contract.questions[1] === u.questionId };
+        }),
     });
   },
   searchTools(e: WechatMiniprogram.Input) {
@@ -195,14 +269,17 @@ Page({
     this.filterTools(true);
   },
   expand(e: WechatMiniprogram.TouchEvent) {
+    if (this.data.view !== "tools") return;
     const id = e.currentTarget.dataset.id;
     const u = this.data.toolUnits.find((u) => u.id === id);
     if (u)
       this.setData({
         expanded: this.data.expanded === id ? "" : id,
+        contrastEntryToken: ++this.contrastEpoch,
       });
   },
   favorite(e: WechatMiniprogram.TouchEvent) {
+    if (this.contrastRun && !this.contrastVisible) return;
     const id = e.currentTarget.dataset.id;
     if (!catalog.units.some((u) => u.id === id)) return;
     const f = readState().favorites;
@@ -212,6 +289,7 @@ Page({
     this.onShow();
   },
   evidence(e: WechatMiniprogram.TouchEvent) {
+    if (this.data.view === "contrast" || this.data.view === "contrast-end") return;
     const { unit, story } = e.currentTarget.dataset;
     if (unit && catalog.units.some(u => u.id === unit))
       wx.navigateTo({ url: "/pages/family-evidence/family-evidence?unit=" + encodeURIComponent(unit) });
@@ -219,6 +297,7 @@ Page({
       wx.navigateTo({ url: "/pages/family-evidence/family-evidence?story=" + encodeURIComponent(story) });
   },
   quiz() {
+    this.clearContrast();
     const quiz = shuffled(this.data.units, Date.now()).slice(0, 4);
     this.setData({ view: "quiz", quizOrigin: "home", quiz, qi: 0, firstRight: 0, missed: [] });
     this.question();
@@ -226,13 +305,15 @@ Page({
   practiceUnit(e: WechatMiniprogram.TouchEvent) {
     const unit = this.data.toolUnits.find(u => u.id === e.currentTarget.dataset.id);
     if (!unit) return;
+    this.clearContrast();
     this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], qi: 0, firstRight: 0, missed: [] });
     this.question();
   },
   question() {
+    if (this.data.view !== "quiz") return;
     const q = this.data.quiz[this.data.qi];
     if (!q) {
-      this.setData({ view: "quiz-end" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+      this.setData({ view: "quiz-end" }, this.guardScroll("quiz-end"));
       return;
     }
     this.setData({
@@ -245,7 +326,7 @@ Page({
       attempted: false,
       answerText: q.options.find(o => o.id === q.answer)?.text ?? "",
       answerReason: q.options.find(o => o.id === q.answer)?.feedback ?? "",
-    }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
+    }, this.guardScroll("quiz"));
   },
   answer(e: WechatMiniprogram.TouchEvent) {
     if (this.data.view !== "quiz" || this.data.correct || !this.data.question) return;
@@ -265,7 +346,7 @@ Page({
       firstRight:
         this.data.firstRight + (!this.data.attempted && correct ? 1 : 0),
       attempted: true,
-    }, () => wx.pageScrollTo({ selector: "#quiz-feedback", duration: 0 }));
+    }, this.guardScroll("quiz", "#quiz-feedback"));
   },
   retryQuestion() {
     if (this.data.view !== "quiz" || !this.data.picked || this.data.correct) return;
@@ -281,6 +362,7 @@ Page({
       (s) => s.id === e.currentTarget.dataset.id,
     );
     if (!story) return;
+    this.clearContrast();
     const saved = readState().stories[story.id];
     const restored = restoreStory(story, catalog.version, saved);
     if (saved && !restored)
@@ -350,7 +432,125 @@ Page({
     this.setData({ run, view: "story", storySession: ++storySessionSerial });
     this.scene();
   },
+  guardScroll(view: string, selector?: string) {
+    const token = ++this.scrollEpoch;
+    return () => {
+      if (!this.storyVisible || this.scrollEpoch !== token || this.data.view !== view) return;
+      wx.pageScrollTo(selector ? { selector, duration: 0 } : { scrollTop: 0, duration: 0 });
+    };
+  },
+  clearContrast() {
+    this.scrollEpoch++;
+    this.contrastRun = null;
+    const token = ++this.contrastEpoch;
+    this.setData({ contrastToken: token, contrastEntryToken: token, contrastIndex: 0,
+      contrastTitle: "", contrastAgeLabel: "", contrastPhase: "", contrastQuestion: null,
+      contrastOptions: [], contrastFeedback: null, contrastSummary: [], contrastSummaryText: "" });
+  },
+  contrastEvent(e: WechatMiniprogram.TouchEvent, phase?: ContrastRun["phase"]) {
+    const run = this.contrastRun, { token, index } = e.currentTarget.dataset;
+    return this.contrastVisible && !!run && Number.isInteger(token) && token === this.contrastEpoch && token === this.data.contrastToken &&
+      Number.isInteger(index) && index === run.index && index === this.data.contrastIndex &&
+      this.data.view === (run.phase === "summary" ? "contrast-end" : "contrast") &&
+      (!phase || run.phase === phase);
+  },
+  contrastRender(scroll: "top" | "options" | "feedback" = "top") {
+    const run = this.contrastRun;
+    if (!run) return;
+    const unit = run.units[run.index], record = run.records[run.index];
+    const picked = unit.options.find(o => o.id === record.currentPick);
+    const answer = unit.options.find(o => o.id === unit.answer)!;
+    this.scrollEpoch++;
+    const token = ++this.contrastEpoch, view = run.phase === "summary" ? "contrast-end" : "contrast";
+    const summary = run.phase === "summary";
+    this.setData({ view, contrastToken: token, contrastIndex: run.index, contrastTitle: run.pilot.title,
+      contrastAgeLabel: (catalog.ages.find(a => a.id === unit.age)?.label ?? "") + "情境",
+      contrastPhase: run.phase,
+      contrastQuestion: summary ? null : { id: unit.id, question: unit.question },
+      contrastOptions: summary ? [] : run.options.map(o => ({ id: o.id, text: o.text })),
+      contrastFeedback: run.phase === "feedback" && picked ? {
+        correct: picked.id === unit.answer, picked: picked.id, pickedText: picked.text, feedback: picked.feedback,
+        answerText: answer.text, answerReason: answer.feedback, boundary: unit.boundary,
+      } : null,
+      contrastSummary: summary ? run.units.map((u, i) => {
+        const r = run.records[i];
+        return { unitId: u.id, condition: run.pilot.items[i].condition, action: run.pilot.items[i].action,
+          boundary: u.boundary, firstText: u.options.find(o => o.id === r.firstPick)?.text ?? "",
+          currentText: r.currentPick !== r.firstPick ? u.options.find(o => o.id === r.currentPick)?.text ?? "" : "",
+          answerText: u.options.find(o => o.id === u.answer)?.text ?? "" };
+      }) : [], contrastSummaryText: summary ? run.pilot.summary : "",
+    }, () => {
+      if (!this.contrastVisible || !this.contrastRun || this.data.contrastToken !== token || this.data.view !== view) return;
+      wx.pageScrollTo(scroll === "top" ? { scrollTop: 0, duration: 0 } : { selector: "#contrast-" + scroll, duration: 0 });
+    });
+  },
+  contrastStart(e: WechatMiniprogram.TouchEvent) {
+    const { token, unit, group } = e.currentTarget.dataset;
+    if (!this.contrastVisible || this.data.view !== "tools" || !Number.isInteger(token) || token !== this.contrastEpoch || token !== this.data.contrastEntryToken) return;
+    const entry = this.data.toolUnits.find(u => u.id === unit && u.contrastId === group);
+    if (!entry || (!this.data.problemId && this.data.expanded !== unit)) return;
+    const resolved = resolveContrast(group);
+    if (!resolved || !resolved.units.some(u => u.id === unit)) {
+      wx.showToast({ title: "这组练习暂不可用，仍可练原来的单题", icon: "none" }); return;
+    }
+    this.clearContrast();
+    this.contrastRun = { ...resolved, launchAgePreference: readState().age, index: 0, phase: "choosing",
+      records: [{}, {}], options: shuffled(resolved.units[0].options, Date.now()) };
+    this.contrastRender();
+  },
+  contrastToggleLarge(e: WechatMiniprogram.TouchEvent) {
+    if (!this.contrastEvent(e)) return;
+    this.toggleLarge();
+  },
+  contrastChoose(e: WechatMiniprogram.TouchEvent) {
+    if (!this.contrastEvent(e, "choosing")) return;
+    const run = this.contrastRun!, unit = run.units[run.index], id = e.currentTarget.dataset.id;
+    if (!unit.options.some(o => o.id === id)) return;
+    const record = run.records[run.index];
+    if (record.firstPick === undefined) { record.firstPick = id; record.firstCorrect = id === unit.answer; }
+    record.currentPick = id; run.phase = "feedback"; this.contrastRender("feedback");
+  },
+  contrastRetry(e: WechatMiniprogram.TouchEvent) {
+    if (!this.contrastEvent(e, "feedback")) return;
+    this.contrastRun!.phase = "choosing"; this.contrastRender("options");
+  },
+  contrastNext(e: WechatMiniprogram.TouchEvent) {
+    if (!this.contrastEvent(e, "feedback")) return;
+    const run = this.contrastRun!;
+    if (run.index === 0) {
+      run.index = 1; run.phase = "choosing"; run.options = shuffled(run.units[1].options, Date.now() + 1);
+    } else {
+      if (!run.records.every(r => r.firstPick !== undefined)) return;
+      run.phase = "summary";
+    }
+    this.contrastRender();
+  },
+  contrastRestart(e: WechatMiniprogram.TouchEvent) {
+    if (!this.contrastEvent(e, "summary")) return;
+    const { pilot, units, launchAgePreference } = this.contrastRun!;
+    this.clearContrast();
+    this.contrastRun = { pilot, units, launchAgePreference, index: 0, phase: "choosing", records: [{}, {}], options: shuffled(units[0].options, Date.now()) };
+    this.contrastRender();
+  },
+  contrastBack(e: WechatMiniprogram.TouchEvent) {
+    if (!this.contrastEvent(e)) return;
+    this.clearContrast(); this.setData({ view: "tools" }); this.filterTools();
+  },
+  contrastEvidence(e: WechatMiniprogram.TouchEvent) {
+    if (!this.contrastEvent(e)) return;
+    const run = this.contrastRun!, id = e.currentTarget.dataset.unit;
+    const allowed = run.phase === "summary" ? run.units : run.phase === "feedback" ? [run.units[run.index]] : [];
+    if (!allowed.some(u => u.id === id)) return;
+    const token = this.data.contrastToken;
+    const fail = () => {
+      if (this.contrastRun === run && this.contrastVisible && this.data.contrastToken === token)
+        wx.showToast({ title: "依据暂未打开，请重试", icon: "none" });
+    };
+    try { wx.navigateTo({ url: "/pages/family-evidence/family-evidence?unit=" + encodeURIComponent(id), fail }); }
+    catch { fail(); }
+  },
   team() {
+    this.clearContrast();
     wx.navigateTo({ url: "/pages/family-team/family-team" });
   },
 });

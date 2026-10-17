@@ -76,6 +76,28 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   assert.ok(evidence.data.units[0].sources.length);
   evidence.back(); assert.equal(navigation.at(-1), 'back');
   assert.equal(adult.data.question.id, question.id);
+  // Exercise the actual split CommonJS output, not a separately bundled page fixture.
+  const event = dataset => ({ currentTarget: { dataset } });
+  adult.changeAge({ detail: { value: 4 } }); adult.allTools();
+  adult.searchTools({ detail: { value: '复述' } });
+  const entry = adult.data.toolUnits.find(u => u.questionId === 'q-guided-blank');
+  assert.ok(entry); adult.expand(event({ id: entry.id }));
+  adult.contrastStart(event({ token: adult.data.contrastEntryToken, group: 'recall', unit: entry.id }));
+  const control = extra => event({ token: adult.data.contrastToken, index: adult.data.contrastIndex, ...extra });
+  for (let index = 0; index < 2; index++) {
+    assert.equal(adult.data.view, 'contrast'); assert.equal(adult.data.contrastIndex, index);
+    adult.contrastChoose(control({ id: adult.data.contrastOptions[0].id }));
+    assert.ok(adult.data.contrastFeedback.boundary);
+    adult.contrastNext(control());
+  }
+  assert.equal(adult.data.view, 'contrast-end'); assert.equal(adult.data.contrastSummary.length, 2);
+  const summaryUnit = adult.data.contrastSummary[1].unitId;
+  adult.contrastEvidence(control({ unit: summaryUnit }));
+  assert.match(navigation.at(-1), new RegExp('unit=' + summaryUnit + '$'));
+  adult.onHide(); evidence.onLoad({ unit: summaryUnit }); evidence.onShow();
+  assert.equal(evidence.data.units[0].boundary, adult.data.contrastSummary[1].boundary);
+  evidence.back(); adult.onShow(); assert.equal(adult.data.view, 'contrast-end');
+  adult.contrastBack(control()); assert.equal(adult.data.view, 'tools');
   const mine = page('mine'); mine.onShow();
   assert.equal(mine.data.state.age, adult.data.age);
   home.kids(); home.confirmPlay();

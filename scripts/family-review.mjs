@@ -63,6 +63,20 @@ for (const u of catalog.units) {
     );
   lines.push("");
 }
+lines.push(`## 条件对照试点（${library.contrastPilots?.length ?? 0}组，非新增题）`,
+  "固定组序与题序；下列condition/action/summary是既有知识与题目反馈的编辑转化。新增总结待核对，原知识source-checked不代表新总结通过；不是新研究、盲测或效果证明。");
+for (const pilot of library.contrastPilots ?? []) {
+  const knowledge = library.knowledge.find(k => k.id === pilot.knowledgeId);
+  lines.push(`### ${pilot.id} · ${pilot.title} / ${knowledge.id} / ${knowledge.age}`);
+  for (const [index, item] of pilot.items.entries()) {
+    const unit = catalog.units.find(u => u.questionId === item.questionId);
+    lines.push(`固定第${index + 1}题：${item.questionId} / runtimeId=${unit.id} / ${unit.age}`,
+      `条件：${item.condition}`, `行动：${item.action}`, `完整原题边界：${unit.boundary}`,
+      `来源定位入口：内部依据页unit=${unit.id}；${unit.sourceIds.join(', ')}；${unit.locator}`);
+    for (const support of knowledge.supports) lines.push(`具体依据：${support.sourceId} / ${support.relationship} / ${support.locator}；${support.summary}；限制：${support.boundary}`);
+  }
+  lines.push(`对照总结：${pilot.summary}`, "这是给定情境下的编辑建议，不保证现实中的反应或学习结果。");
+}
 lines.push(`## ${catalog.stories.length}个原创四回合情境`);
 for (const s of catalog.stories) {
   lines.push(

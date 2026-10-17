@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 58,
-  "contentVersion": 43,
+  "revision": 59,
+  "contentVersion": 44,
   "status": "draft",
   "editor": "Codex",
   "rights": "题干、选项、角色、剧情与游戏任务为原创；不含图书全文或封面。",
@@ -15545,6 +15545,44 @@
       "answer": 0,
       "feedback": "两轮尝试结束。找到或没找到，都可以放下手机一起休息。",
       "offline": true
+    }
+  ],
+  "contrastPilots": [
+    {
+      "id": "recall",
+      "knowledgeId": "k29",
+      "title": "复述卡住，两种情况",
+      "items": [
+        {
+          "questionId": "q-guided-blank",
+          "condition": "读懂了，却不知从哪里复述",
+          "action": "给一个具体问题，让孩子自己回想。"
+        },
+        {
+          "questionId": "q-guided-words",
+          "condition": "关键词的意思还没懂",
+          "action": "先解释关键词，再让孩子试说一句。"
+        }
+      ],
+      "summary": "先分清是想不起来，还是词义没懂，再决定怎样帮。"
+    },
+    {
+      "id": "example",
+      "knowledgeId": "k30",
+      "title": "解题练习，两种情况",
+      "items": [
+        {
+          "questionId": "q-example-start",
+          "condition": "刚学解法，看懂却不会起步",
+          "action": "看懂一个例题，紧接着自己试一道。"
+        },
+        {
+          "questionId": "q-example-fade",
+          "condition": "已能独立完成并解释同类题",
+          "action": "逐渐减少示范，遇到新困难再帮一小步。"
+        }
+      ],
+      "summary": "支持随当前困难调整：不会起步时给示范，熟练后留出独立尝试。"
     }
   ]
 }

@@ -387,3 +387,39 @@ test('比较容量失败独立于成功导入保存，清除旧报告但保留�
  const result=await exported(h);assert.equal(result.sources.length,large.sources.length);assert.match(result.books[0].notes,/超限后仍可保存/);assert.equal(h.state().comparisonBase,base);
  await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(canonical)));assert.equal(h.state().changeReport.sameSnapshot,true);
 });
+
+test('条件对照只读区呈现完整边界，安全文本、dirty取消与过时引用保护，保存往返不丢编排',async()=>{
+ const html=readFileSync(new URL('../tools/family-cms/index.html',import.meta.url),'utf8');
+ assert.match(html, /<details id="contrast-pilots" class="summary">/);
+ const h=await cms();await h.finish();
+ const draft=structuredClone(canonical);
+ assert.equal(draft.contrastPilots?.length,2);
+ const body=h.$('#contrast-pilots-body');
+ const texts=()=>body.all().map(x=>x.textContent).join('\n');
+ for(const pilot of draft.contrastPilots){
+  assert.ok(texts().includes(pilot.summary));
+  for(const item of pilot.items)assert.ok(texts().includes(draft.questions.find(q=>q.id===item.questionId).boundary));
+ }
+ assert.ok(texts().includes('原知识核对不代表新总结通过'));
+ assert.equal(body.all().some(x=>['input','textarea','select'].includes(x.tagName)),false);
+ const oldLink=body.all().find(x=>x.tagName==='button'&&x.textContent.includes('q-guided-blank'));
+ h.open('books',h.state().library.books[0]);fieldValue(h,'notes',draft.books[0].notes+' 对照往返');
+ h.setConfirm(false);oldLink.click();assert.equal(h.state().kind,'books');assert.equal(h.state().dirty,true);
+ h.setConfirm(true);save(h);
+ const saved=await exported(h);assert.deepEqual(saved.contrastPilots,draft.contrastPilots);
+ const next=structuredClone(saved);next.contrastPilots[0].title='<img onerror=alert(1)>';
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(next)));
+ assert.ok(texts().includes('<img onerror=alert(1)>'));
+ assert.equal(body.all().some(x=>x.tagName==='img'),false);
+ h.open('books',h.state().library.books[0]);oldLink.click();assert.equal(h.state().kind,'books','旧库引用无效');
+ body.all().find(x=>x.tagName==='button'&&x.textContent.includes('q-guided-blank')).click();
+ assert.equal(h.state().selected,'q-guided-blank','新库引用仍可导航');
+ assert.deepEqual((await exported(h)).contrastPilots,next.contrastPilots);
+});
+
+test('历史无条件对照字段在CMS显示尚无试点，导出仍无该字段',async()=>{
+ const h=await cms();await h.finish();const draft=structuredClone(canonical);delete draft.contrastPilots;
+ await h.$('#import').onchange(fileEvent(async()=>JSON.stringify(draft)));
+ assert.ok(h.$('#contrast-pilots-body').all().some(x=>x.textContent==='尚无试点'));
+ assert.equal(Object.hasOwn(await exported(h),'contrastPilots'),false);
+});

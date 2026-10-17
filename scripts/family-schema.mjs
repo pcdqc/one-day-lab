@@ -1,5 +1,38 @@
 import { startStory, resolveStoryRound, availableCards, playCard } from "../packages/family/src/story.mjs";
 
+// This is a fixed two-pilot contract, not a configurable course registry.
+const CONTRAST_CONTRACT = [
+  { id: "recall", knowledgeId: "k29", age: "junior", questions: ["q-guided-blank", "q-guided-words"] },
+  { id: "example", knowledgeId: "k30", age: "teen", questions: ["q-example-start", "q-example-fade"] },
+];
+export function validateContrastPilots(pilots, resolveQuestions) {
+  const errors = [], fail = (ok, label) => { if (!ok) errors.push(`条件对照试点：${label}`); };
+  const object = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const keys = (v, allowed) => object(v) && Object.keys(v).length === allowed.length && Object.keys(v).every(k => allowed.includes(k));
+  const text = (v, max) => typeof v === "string" && !!v.trim() && v.length <= max;
+  fail(Array.isArray(pilots) && pilots.length === 2, "必须为固定两组");
+  if (!Array.isArray(pilots) || pilots.length !== 2) return errors;
+  for (const [index, pilot] of pilots.entries()) {
+    const expected = CONTRAST_CONTRACT[index];
+    fail(keys(pilot, ["id", "knowledgeId", "title", "items", "summary"]), "组字段无效");
+    if (!object(pilot)) continue;
+    fail(pilot.id === expected.id && pilot.knowledgeId === expected.knowledgeId, "组标识、知识或顺序无效");
+    fail(text(pilot.title, 24) && text(pilot.summary, 100), "标题或总结无效");
+    fail(Array.isArray(pilot.items) && pilot.items.length === 2, "每组必须为固定两题");
+    if (!Array.isArray(pilot.items) || pilot.items.length !== 2) continue;
+    for (const [itemIndex, item] of pilot.items.entries()) {
+      fail(keys(item, ["questionId", "condition", "action"]), "题项字段无效");
+      if (!object(item)) continue;
+      fail(item.questionId === expected.questions[itemIndex], "题目或顺序无效");
+      fail(text(item.condition, 36) && text(item.action, 60), "条件或建议无效");
+      const matches = resolveQuestions(item.questionId);
+      fail(Array.isArray(matches) && matches.length === 1 && matches[0]?.knowledgeId === expected.knowledgeId && matches[0]?.age === expected.age && text(matches[0]?.scenarioId, 50),
+        "题目引用必须唯一且知识、年龄匹配");
+    }
+  }
+  return errors;
+}
+
 export function validateFamily(data, sources) {
   const errors = [];
   const fail = (ok, msg) => {
@@ -69,6 +102,16 @@ export function validateFamily(data, sources) {
     );
   if (!Array.isArray(data.units) || data.units.length < 1)
     return [...errors, "缺少知识单元"];
+  if (Object.hasOwn(data, "contrastPilots")) {
+    const byQuestion = new Map();
+    for (const unit of data.units) {
+      if (!unit || typeof unit !== "object") continue;
+      const matches = byQuestion.get(unit.questionId) ?? [];
+      matches.push(unit);
+      byQuestion.set(unit.questionId, matches);
+    }
+    errors.push(...validateContrastPilots(data.contrastPilots, id => byQuestion.get(id) ?? []));
+  }
   const ids = new Set();
   for (const u of data.units) {
     if (!u || typeof u !== "object") {

@@ -64,7 +64,7 @@ function field(name, label, value, type = 'text', choices) {
     return box;
 }
 function gap(row, type = kind) { return type === 'books' ? !['excerpt', 'full-text'].includes(row.access) : type === 'knowledge' ? row.verification !== 'source-checked' : ['scenarios', 'questions'].includes(type) ? row.readiness !== 'edited' : false; }
-function renderSummary() { const s = libraryStats(library), review = questionReviewStats(library); $('#summary').textContent = `候选作品 ${s.books}/100（读过节选或全文 ${s.excerpts}） · 知识 ${s.knowledge}/2000–3000（记录核对 ${s.sourceChecked}） · 场景 ${s.scenarios}/1000（已编辑 ${s.editedScenarios}） · 题目 ${s.questions}/5000（编辑完成 ${review.edited}；关联知识待来源核对 ${review.needsKnowledgeVerification}） · 小程序可访问 ${s.appQuestions} · 本库未签收。题目编辑和记录来源核对均不等于真人签收；本统计不判断证据真伪、权利或是否可发布。`; renderCoverage(); refreshChanges(); }
+function renderSummary() { const s = libraryStats(library), review = questionReviewStats(library); $('#summary').textContent = `候选作品 ${s.books}/100（读过节选或全文 ${s.excerpts}） · 知识 ${s.knowledge}/2000–3000（记录核对 ${s.sourceChecked}） · 场景 ${s.scenarios}/1000（已编辑 ${s.editedScenarios}） · 题目 ${s.questions}/5000（编辑完成 ${review.edited}；关联知识待来源核对 ${review.needsKnowledgeVerification}） · 小程序可访问 ${s.appQuestions} · 本库未签收。题目编辑和记录来源核对均不等于真人签收；本统计不判断证据真伪、权利或是否可发布。`; renderCoverage(); renderContrastPilots(); refreshChanges(); }
 function coverageLink(type, id) {
     const row = library[type].find(item => item.id === id);
     const button = el('button', `${labels[type]}：${row?.title ?? id}`);
@@ -79,6 +79,35 @@ function coverageLink(type, id) {
         $('#itemTitle').focus({ preventScroll: true });
     };
     return button;
+}
+// The authoring path remains complete-library CLI import, never a CMS editor.
+function renderContrastPilots() {
+    const root = $('#contrast-pilots-body'), snapshot = library, epoch = changeEpoch;
+    root.replaceChildren(el('p', '固定两组、每组两题，非新增题。原知识核对不代表新总结通过；新增总结待核对。修改经完整库JSON与CLI原子导入，不能在此签收。'));
+    if (!library.contrastPilots) { root.append(el('p', '尚无试点')); return; }
+    function reference(type, id) {
+        const row = snapshot[type].find(r => r.id === id), button = el('button', `${labels[type]}：${id} · ${row?.title ?? '未找到'}`);
+        button.type = 'button'; button.disabled = !row;
+        button.onclick = () => {
+            if (library !== snapshot || changeEpoch !== epoch || !row || !openRow(type, row)) return;
+            $('#contrast-pilots').open = false;
+            $('#itemTitle').scrollIntoView({ block: 'start' });
+            $('#itemTitle').focus({ preventScroll: true });
+        };
+        return button;
+    }
+    for (const pilot of library.contrastPilots) {
+        const section = el('section'), knowledge = library.knowledge.find(k => k.id === pilot.knowledgeId);
+        section.append(el('h3', `${pilot.id} · ${pilot.title}`), reference('knowledge', pilot.knowledgeId),
+            el('p', `知识核对记录：${knowledge?.verification ?? '缺失'}；不等于新总结核对或真人签收。`));
+        pilot.items.forEach((item, index) => {
+            const question = library.questions.find(q => q.id === item.questionId);
+            section.append(el('h4', `固定第${index + 1}题 · ${item.condition}`), reference('questions', item.questionId),
+                el('p', item.action), el('p', `完整原题边界：${question?.boundary ?? '缺失'}`));
+        });
+        section.append(el('p', pilot.summary), el('p', '这是给定情境下的编辑建议，不保证现实中的反应或学习结果。'));
+        root.append(section);
+    }
 }
 function renderCoverage() {
     const coverage = contentCoverage(library), root = $('#coverage-body');

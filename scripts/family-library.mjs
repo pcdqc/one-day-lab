@@ -1,4 +1,4 @@
-import { validateFamily } from './family-schema.mjs';
+import { validateFamily, validateContrastPilots } from './family-schema.mjs';
 export const COLLECTIONS = ['books', 'knowledge', 'scenarios', 'questions', 'sources'];
 // Editorial notes/status do not change a published question. Canonicalize keys
 // as form reconstruction and imported JSON need not retain object key order.
@@ -65,7 +65,8 @@ export function projectLibrary(library) {
     return { catalog: { version: library.contentVersion, status: 'draft', editor: library.editor,
             rights: library.rights, ages: library.ages, units,
             stories: library.stories.map(s => ({ ...s, unitIds: s.unitIds.map(id => runtime.get(id)) })),
-            coop: library.coop }, sources: library.sources };
+            coop: library.coop,
+            ...(Object.hasOwn(library, 'contrastPilots') ? { contrastPilots: library.contrastPilots } : {}) }, sources: library.sources };
 }
 export function migrateLibrary(catalog, sources, books = []) {
     return { schemaVersion: 1, revision: 1, contentVersion: catalog.version,
@@ -222,6 +223,11 @@ export function validateLibrary(library) {
         for (const id of Array.isArray(s.unitIds) ? s.unitIds : [])
             fail(library.questions.some(q => q.knowledgeId === id), `${s.id} 引用的知识没有可访问题目`);
     }
+    if (Object.hasOwn(library, 'contrastPilots'))
+        errors.push(...validateContrastPilots(library.contrastPilots, id => {
+            const question = maps.questions.get(id);
+            return question ? [question] : [];
+        }));
     if (!errors.length) {
         const { catalog, sources } = projectLibrary(library);
         errors.push(...validateFamily(catalog, sources));
