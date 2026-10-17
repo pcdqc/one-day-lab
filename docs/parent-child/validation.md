@@ -857,3 +857,6 @@ PR #66 head5dddfb2与已审0e3838a的产品/测试/manifest相同，仅补证据
 npm run check通过141/141、内容/类型/构建；实际共享CommonJS产物在原离线回归基础上核对164题题干/选项/反馈/主张/行动/边界/supports及来源标题/链接/边界语义、成人普通与两题对照、依据往返、剧情完成/保存恢复、儿童种子邀请四字段与旧版本降级；动态/外部加载仍拒绝。日志utf8-bundle-check.log，未进行UI或真机验证。
 
 family:packet/family:review已生成；新58文件摘要5700ede32986156d9f1709f7bbebe750ede4b0f980de525a5cf67e8a452bf89a，family-packet-v44-utf8.json与family-review-v44-utf8-5700ede3.md在复用工作树artifacts，原v44对照摘要及包保持。精确独立评审及PR/CI待完成；构建摘要变化使旧签收不能沿用，真人/设备/平台条件仍未通过。
+
+
+独立本地新会话01a14966-f28d-77b0-b6ee-b081605460f3对精确2a666a10d3a88b7a75b6cc3942ca416bb8c1ed78评审无可复现P0/P1/P2，满足有限构建合同。主线完整读取utf8-independent-review.md：评审者独立内存构建核对两侧入口/输入模块归属/引用类型一致、32个产物文件与正式dist逐字节匹配，体积1137604→638669 bytes口径一致；定向实际产物1项通过，58文件manifest/生成投影/审核包匹配。复用141项全量检查，不声称重跑全仓。仍不授权真实UI、真机/家庭/平台或正式发布。
