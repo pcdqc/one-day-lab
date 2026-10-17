@@ -283,3 +283,12 @@ API key迁移后复用干净codex/contrast-pilot工作树；远程main84ad881、
 在main adf8853干净基线上建立codex/family-language，通过完整草稿与family:import单次导入rev60/v45，仅新增k97、两场景/题和home-language-leics。全部旧96知识、164场景/题、91来源、100书、两组对照、故事和合作逐对象保持，无页面、玩法、schema、依赖、权限或后台变化。97条记录为AI来源核对，0真人签收。
 
 实际before/after变化清单由CLI与纯API分别生成、逐字节一致（101205 bytes），只列本次新增；旧知识重置为空。共读语言不是新的儿童游戏或课程，也不自动变成第三组对照。检查、摘要与精确提交独立评审见validation.md；v44已合入事实随本次实际内容批次补记，历史冻结摘要和证据保留。
+
+
+## 2026-10-17 v46原文核对与直接入口
+
+在main3ac7d7d基线通过family:import单次导入rev61/v46，新增k98、三场景/题及information-original-ms；旧97知识、166场景/题、92来源、100书、两组对照、8故事6合作逐对象保持。98条AI来源核对、0真人签收，无schema/权限/依赖或后端改变。
+
+成人problem-paths.ts沿既有静态导航增加adult-information，明确只映射三个新增runtime ID；25入口，不用泛关键词拉入其他年龄或主题，不新增自动判断或搜索服务。现有真实Page测试遍历每个入口并断言同龄、精确题目集合、方法卡/依据往返及不落个人数据；adult预期5改为6，其余入口保持。UI STOP下未渲染实际微信页面。
+
+实际批次CLI与纯API各生成124450 bytes变化报告并逐字一致，旧知识重置为空；本批原始留存文字独立来源评审见research.md，仓库检查、摘要和精确实现独立评审另见validation.md。
