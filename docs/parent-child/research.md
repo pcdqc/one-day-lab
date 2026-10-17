@@ -261,3 +261,15 @@ ASU旧个人主页PDF和MIT worked-examples页面本轮直读失败；没有用�
 原ef与college-family-ncsu扩展阅读记录，其余新增8来源。主线只复读表中实际定位，研究线更广的筛选阅读单独记录，不能声称通读所有指南/论文。大学内容题设18+，美国机构意见需结合国内实际条件；全部话术、道具和安排原创，不搬照片、清单、原题或整套课程。来源版权没有因公开可读而消失，真人权利审核仍待完成。
 
 候选candidate-035《民主主义与教育》补充英文原作[Project Gutenberg eBook852](https://www.gutenberg.org/ebooks/852)第12章III、IV及Summary节选阅读，未读全章/全书或中文译本；观点是学习者形成想法、在活动中试用，成人参与提供条件，活动本身不保证有效。这是历史教育哲学，不是现代效果研究，未加入答案supports。Gutenberg仅标美国公共领域，不外推现代译本权利。书目100，节选阅读5部、全文0；规模研究目标仍未完成。
+
+## 2026-10-17 三部官方节选补读
+
+仅更新书目008、015、077实际阅读记录：rev23/v17，100候选书中8部节选、0全文；未新增知识或题目，全部保持candidate/claimEligible=false。研究会话01a147fe-a066-7e01-8f90-57a54f54d862交接后主线复核，不将书介或作者倡议当独立效果实验。
+
+| 书目 | 实际阅读与定位 | 判断与后续 |
+| --- | --- | --- |
+| 008 The Lost Art of Listening第三版 | Guilford官方样章印刷pp.9–15/PDF1–7页，另p.28版权；主线复读相同范围。https://www.guilford.com/excerpts/nichols_ch1.pdf?t=1 | 作者关系解释和成人案例。倾听与k21重叠；积极事件分享、相似经历转移焦点可另查分龄研究，不从成人案例推断幼儿效果。未读完整样章/全书，未获复制翻译许可。 |
+| 015 The Gardener and the Carpenter | Macmillan页面Read Excerpt导言至The Child Garden末段及版权，研究者读完整网页节选；主线抽读导言前段，后续请求403，不声称主线完整复读。https://us.macmillan.com/books/9781250132253/thegardenerandthecarpenter/ | 规范性观点与研究问题；安全探索已有k03/k48，养育不按成果评价邻近k56，不另造同义条目。2017平装元数据、2016节选版权，无印刷页码，不称中文译本或全书已读。 |
+| 077 Lifelong Kindergarten | MIT作者团队第2章Projects节选7页，主线全部复读。https://lcl.media.mit.edu/resources/readings/chapter2-excerpt.pdf?pdf=ch2-en | 作者经验、技术史和教育倡议。自定创作目标与预设谜题可继续研究；迭代修改邻近k28/k50/k51。2017正文与2018平装区分，不保证远迁移，不鼓励额外屏幕/设备购买。 |
+
+只保留链接、定位与原创短记录，不保存或分发原PDF、翻译章节、原案例/练习。公开可读不代表取得转载许可。节选研究不等于百书目标或真人权利签收完成。

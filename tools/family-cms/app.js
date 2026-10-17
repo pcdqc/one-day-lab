@@ -43,7 +43,12 @@ function coverageLink(type, id) {
     const button = el('button', `${labels[type]}：${row?.title ?? id}`);
     button.type = 'button';
     button.disabled = !row;
-    button.onclick = () => openRow(type, row);
+    button.onclick = () => {
+        if (!openRow(type, row)) return;
+        $('#coverage').open = false;
+        $('#itemTitle').scrollIntoView({ block: 'start' });
+        $('#itemTitle').focus({ preventScroll: true });
+    };
     return button;
 }
 function renderCoverage() {
@@ -214,6 +219,7 @@ function openRow(type, r, isNew = false) {
     renderLinks(r);
     renderComplex(r);
     renderList();
+    return true;
 }
 function readRow() {
     const form = new FormData($('#editor'));
