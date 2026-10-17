@@ -761,3 +761,12 @@ npm run check退出0，101测试通过，内容/类型/构建均过，包1063470
 
 
 随后两书记录以6035f6268a3cacc5279b22b84d703e370f3ff8ae原子导入rev55，应用仍v40，projectLibrary与已审rev54逐对象相同，代码/测试未变。新增034/047节选范围，当前49节选/0全文；047在文字读取后页图请求403整书STOP，主线只核研究材料，未取该书。再次101项check通过、包1063470 bytes，日志citation-window-final-check.log。最终摘要7dc3a1ee0ce458236c6bf5d6c9d2520bdace7a7f10e577a2c93114393daf3bbc，54文件、正文685710 bytes；冻结family-review-v40-7dc3a1ee.md及family-packet-v40-rev55.json。原rev54材料保留为历史，不能用于当前签收。同一独立会话完成精确6035f626复评，无新增P0/P1/P2：两书映射、导入逐字节重放、投影保持和54文件新冻结均通过；原代码/内容结论继续适用。未访问任何书籍外部资源，047整书STOP保留。主线已完整读取追加报告。
+
+
+### v40合入补记
+
+PR #59（https://github.com/pcdqc/one-day-lab/pull/59）head0534df45f2085e1076177b1522be5aabb1e64dff，33秒CI39013272556通过，2026-10-17 15:21:56新加坡时间合入main92cb7d1e6c450af66f8095ac7badb7702e4ae99e。精确main CI39013360118通过；本地fetch后核对与PR内容一致。相对已审6035f626只加研究/验收/状态等文档，应用与54文件摘要保持7dc3a1ee…；唯一无关本机改动仍为未触碰的project.config.json。
+
+本补记不解除UI安全停止，不产生预览二维码、真机或家庭证据。目标保持active，规模和发布验收未完成；下一批差异内容研究已继续，候选不计入已交付数量。
+
+冻结之后主线为核对034译述署名，另实际读官网108–112三段及书目/作者段（turn209view0，artifacts/book034-parent-followup.md）。只确认官网确标写Kilpatrick/Fundamentals of Child Study，未核英文原书作者对应与译引边界，不能升级为原著署名已核。rev55的“主线未重读”描述导入/冻结时范围，此次补读在其后，后续再编辑034时应合并记录。未访问047或任何STOP书；本补读不改变历史冻结或产品证据。
