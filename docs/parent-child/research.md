@@ -330,3 +330,22 @@ rev28/v21新增4知识/8原创情境，区分理解监控与修补、文字支�
 只收入原创概述、定位与题目，没有再发行论文、教材图或测量工具。候选材料artifacts/primary-reading-batch.md/json及主线导入记录保留；新增条目AI来源核对，不代表真人权利、适龄签收或教育效果验证。
 
 同批书目增量：candidate-091《How People Learn》研究线读[2000扩充版第3章](https://www.nationalacademies.org/read/9853/chapter/6)印刷51–60页可提取文字，主线抽核51–53、58–60页，均未检视插图；不是整章或全书。candidate-021《Make It Stick》两线读[作品官网第1章公开节选](https://www.makeitstick.com/about-make-it-stick)全部文字，不等于完整第1章，网页无页码；研究线另核尾注版权页及该章注释，未逐篇读原论文。两书保持candidate/claimEligible=false，只有access/checkedAt/notes改变；100候选、15节选、0全文。rev29/v21应用投影与rev28完全相同，审核摘要因整库书目变化重新生成。既有知识来源并未因书目升级自动获得新支持。
+
+## 2026-10-17 幼儿真实参与与成人模仿
+
+本批新增k75/k76与4个原创场景/题，先对照已有74条的主张、行动和边界：真实家务参与不等于k03物体探索或k05短指令；成人模仿孩子的可见动作不等于k58假装玩法、k59词语扩展或k60同伴并排玩。不强凑第三条。已有语义相近条目仍需逐批整理；76条是库中记录数，不能声称76条互相独立的理论。
+
+两研究与主线均读取所用官方正文，未读底层实验：
+
+- [CDC两岁实践页](https://www.cdc.gov/act-early/milestones/2-years.html)：Tips and activities第3条及More Parenting Tips中的简单家务条目，支持让幼儿参与真实简单家务。题设26/32个月、低位布篮和“达到用途后不追加整齐标准”均为编辑设计，非研究样本、材料认证或效果机制。指南里程碑、喂养、如厕和屏幕时间部分不作为本批建议。
+- [CDC沟通实践页](https://www.cdc.gov/parenting-toddlers/communication/)：Imitate and describe首段，支持成人用相同或类似材料模仿孩子的动作。资源面向2–4岁，本批题设28/34个月；不采用未追溯的自尊、专注或语言效果表述。旧praise.html重定向至此页不另计来源；与既有CDC实践材料同体系，不是独立实验复现。
+
+只保存原创短释义、定位、边界和原创选择题；公开可读不等于转载图片、案例或视频的许可。家庭事务仍由成人负责，孩子可拒绝、求助或暂停，不要求完成质量、同步轮次或通过屏幕活动证明能力。研究产物toddler-independence-batch.md/json保留来源与74条对照记录。
+
+本批另将候选书009/013/016由元数据转为节选记录，共100候选、18节选、0全文，全部candidate/claimEligible=false，不增加它们对题目的支持关系：
+
+- 009《Parenting Matters》：研究线与主线读[官方第2章](https://www.nationalacademies.org/read/21868/chapter/4)印刷67–73页中认知刺激、回应两节，止于家庭环境与常规标题之前。2016研究综合，区分相关、干预及资源限制；底层论文本批未核验，不生成统一效果或词数标准。
+- 013《Playful Parenting》：研究线读[出版社第1章公开节选](https://www.penguinrandomhouse.com/books/29429/playful-parenting-by-lawrence-j-cohen-phd/)，主线抽核开头和末段/版权。作者实践案例，非同龄实验；不采纳治疗、诊断或次数统计。2002平装与2001版权区分，网页无页码，未读整章/全书。
+- 016《Thirty Million Words》：研究线读[出版社样章](https://www.penguinrandomhouse.com/books/316983/thirty-million-words-by-dana-suskind-md/)第1章Connections至末节，主线抽核开头、末节及第2章边界。临床叙述与二手研究不是控制实验，不采用词数KPI、三岁截止或阶层判断，也不忽视手语/可及沟通。2015精装元数据与样章电子版ISBN区分，无印刷页码。
+
+PRH样章是普通公开HTTP响应中excerpt_text_list的JSON字符串，主线按实际ISBN读取而未执行远端脚本或操作UI；抽核哈希与研究线一致，准确定位在book-evidence-next3-prh-locators.md。三书只保留简短原创阅读记录，不复制现成案例、量表、活动、图表或章节；不把研究线阅读写成主线全文复读。
