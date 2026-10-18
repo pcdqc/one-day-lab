@@ -321,4 +321,10 @@ CLI/API实际报告110298 bytes逐字一致，resetRelativeToBase=[k45]、curren
 
 ## 2026-10-19 直接方法卡的当前情境建议
 
-按method-answer-design.md有限合同，仅给成人toolUnits派生methodAnswer；problem-method绑定完整原question、正确选项text和常显完整boundary，替代该卡泛化知识action。未匹配答案时明确不可用并隐藏练题入口，不猜答案。知识action/claim/反馈/来源仍在原依据页；普通搜索展开、随机四题/答题、contrast/剧情逻辑不改；单题入口保留可见卡片ID校验，再从原始catalog取Unit，避免把方法卡派生字段带进练题队列/当前题，未增加新状态持久化或数据收集。两条新Page回归涵盖同K异条件、往返及损坏fixture；实际检查/冻结/独立评审见validation.md。权威库/发布JSON字节与v49一致，不是新增题库版本；页面变化单独冻结精确签收摘要。主工作树v49当前供用户预览，未把隔离代码混入既有二维码。
+按method-answer-design.md有限合同，仅给成人toolUnits派生methodAnswer；problem-method绑定完整原question、正确选项text和常显完整boundary，替代该卡泛化知识action。未匹配答案时明确不可用并隐藏练题入口，不猜答案。知识action/claim/反馈/来源仍在原依据页；普通搜索展开、随机四题/答题、contrast/剧情逻辑不改；单题入口保留可见卡片ID校验，再从原始catalog取Unit，避免把方法卡派生字段带进练题队列/当前题，未增加新状态持久化或数据收集。两条新Page回归涵盖同K异条件、往返及损坏fixture；实际检查/冻结/独立评审见validation.md。权威库/发布JSON字节与v49一致，不是新增题库版本；页面变化单独冻结精确签收摘要。PR #73合入后已单独生成含新页面的内部预览，旧二维码及冻结材料保留；未获得真实UI/真机验收结果。
+
+## 2026-10-19 书017版次对齐与阅读范围
+
+在main caed6c0基线上复用原书ID，仅更新metadataUrl/editionYear/isbn/checkedAt/access/notes六字段。精确草稿经独立资料评审后，单次family:import自算rev68、应用仍v49；没有手调版本或生成投影。2016历史notes完整保留在独立历史段，实际主元数据与本次读取的2014精装一致，不声称两版等同。
+
+其余99书及全部source/knowledge/scenario/question/story/coop/contrast对象逐对象保持；无新增来源/知识/题，100条既有AI核对不变。CLI/API变化报告6706 bytes逐字一致，projection.changed=false、resetRelativeToBase=[]、currentNeedsReviewCount=0；publication与32个实际构建产物均逐字节不变。只增加一部作品的实质节选记录，不新增schema/权限/服务或新二维码；当前方法卡预览内容仍匹配应用。新书目/库修订进入新的58文件签收摘要，旧冻结材料不得冒充新摘要签收。

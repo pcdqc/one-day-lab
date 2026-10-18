@@ -993,3 +993,19 @@ PR #72于2026-10-18 15:40:51 SGT合入main a0af163b736766eb5c1367c6352bf09f2bca3
 独立新会话01a14fdd-372b-7513-a7d2-6f2fa7bae4be对精确9aa74b54cc1093a54e03e76ee0d4226d8a5fb7a8复评关闭原P2、无新增P0/P1/P2。实际定向4/4通过；全内存诊断k29/k30/k99全部六题的quiz队列/当前题与原始Unit完整相同，均无methodAnswer或其他工具卡派生字段；三个问题入口拒绝范围外真实题ID且不改状态，返回后卡片和范围保持。指定模式未匹配contrast用例，该部分明确复用初评证据和处理器无差异，未冒称本次另跑。
 
 复用143项修后全量检查，逐一核对58文件6b7d1b0c摘要、672007-byte实际32产物；源代码write:false内存打包与实际产物一致，审核包全内存重生与777005-byte冻结件逐字一致（审核包SHA6fc9414995a43a80290a6232ab12a8d51bf0697533e668bf3a71d71998d0d5b0）。canonical/publication字节及rev67/v49原计数保持；主线完整读取method-answer-code-rereview.md。后续仅记录本段和状态，manifest输入不变。PR/CI及新页面预览待完成，真实UI/小屏/大字/家庭/真机/具名人签/平台仍未验。
+
+### 方法卡实际合入与新版内部预览
+
+PR #73于2026-10-19 00:41:13 SGT合入main caed6c0ac7a44c9df3a5e5d99785041b2f1faaf3，已审应用9aa74b5、后续d52e4d8仅证据文档。PR CI39146024792 success/44秒，精确main CI39146133182 completed/success（updatedAt00:42:08 SGT）。更新前实际备份主树原32文件671655 bytes与publication/审核包至pre-method-answer-main-build；更新后核对全部备份完整，新32文件672007 bytes、publication、审核包及58文件摘要与已审最终快照一致，AppID WIP保留。
+
+官方CLI于00:43:38 SGT生成v49-method-answer-preview-20261019.jpg，JPEG47198 bytes，SHA b93106c67789b0734a3e746e32f2f529b294b1eba025693e7ad2b36a8f7fe08c；工具打包977043 bytes（954.1 KB），不同于仓库dist统计。二维码已在聊天交付，00:54后cli open再次退出0且报告open成功。CLI没有返回有效期，尚无扫码/真实UI/真机或家庭反馈，不记为通过。method-answer-github-delivery.json、method-answer-preview-delivery.json和family-gamehouse-v49-method-answer-delivery.md在两工作树保存；原二维码/可能含AppID的日志仅留主树忽略目录，不展示或提交。
+
+## 2026-10-19 书017实际节选与版次对齐
+
+精确导入输入book-edition-import.json SHA2e2b91194154ec805e502b3616bd70f91d51bd8f8b0b02981e4d0bb44a8e96bd，经独立资料会话01a14ff1-e3ab-7d03-a1ef-3925ca69e084评审无P0/P1/P2，实际读取/未读/历史与访问边界见research.md和book-edition-source-review.md。基线caed6c0的canonical SHA37a31ae273347dbcbddad80e3b3f30cb13358781017c72dbb8bc334ff188a2f4；正式family:import单次得到rev68/v49，保存book-edition-saved.json，未直接改版本。
+
+只有017六字段改变，其余99书及全部其他集合逐对象相同；100知识/173场景题/95来源、8剧情/6合作/2对照保持，100作品/50节选/0全文。全部既有核对元数据不变、0真人签收。真实CLI/API比较报告6706 bytes逐字一致，projection.changed=false、resetRelativeToBase=[]、currentNeedsReviewCount=0；无新主张或自动核对升级。
+
+完整npm run check通过内容/类型/143项测试/构建，无失败/跳过；book-edition-check.log。实际32产物672007 bytes逐文件大小/哈希与导入前完全相同，publication SHA5f7b784a8b2d93c1dbc0732080a4fd95feaaef44d21ba3f87a58e291689a287c逐字不变，不重复生成二维码。58文件新摘要4ba4affeb56cddf984f32bcedd61a4b526ffea5b2e64927ee73b98eaa021abfb；冻结family-packet-v49-rev68.json及family-review-v49-rev68-4ba4affe.md（778050 bytes、SHA b247174551581728a4ab78d8fc6473e0687fd5b687ba1d02c65172ca12699b43、unsigned），book-edition-freeze.json记录实际产物。
+
+精确提交独立数据/实现评审与PR/CI待完成。原方法卡预览内容仍与当前应用相同，但未证明二维码仍有效、真人签收、真实UI/家庭/双端/分享或平台审核通过。旧AppID WIP、全部历史证据及UI/资源STOP保持。
