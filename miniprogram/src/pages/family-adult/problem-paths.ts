@@ -15,6 +15,7 @@ export const problemPaths = [
   { id: "primary-start", age: "primary", title: "作业卡住，怎么帮", unitIds: ["k13", "k16", "q-diagram-labels"] },
   { id: "primary-explain", age: "primary", title: "学过了，却讲不清", unitIds: ["k15", "q-diagram-relevant"] },
   { id: "primary-science", age: "primary", title: "一起做小探究", unitIds: ["q-science-question", "q-science-explore", "q-science-record-now", "q-science-observe-guess"] },
+  { id: "primary-peer-harm", age: "primary", title: "回家说被欺负，怎么帮", unitIds: ["bullying-clarify", "bullying-protect"] },
   { id: "junior-plan", age: "junior", title: "计划和规则有分歧", unitIds: ["k17", "k20"] },
   { id: "junior-study", age: "junior", title: "复习时想不起来", unitIds: ["k18", "q-guided-blank", "q-guided-words"] },
   { id: "junior-friends", age: "junior", title: "和朋友闹矛盾", unitIds: ["k19"] },
@@ -22,6 +23,7 @@ export const problemPaths = [
   { id: "teen-agree", age: "teen", title: "约定怎样一起商量", unitIds: ["k22", "q-teen-real-choice", "q-teen-alternative", "q-teen-reason", "q-teen-unclear", "q-teen-guilt"] },
   { id: "teen-study", age: "teen", title: "看懂了却不会用", unitIds: ["k23", "q-example-start", "q-example-fade", "q-explain-reason", "q-explain-uncertain"] },
   { id: "teen-login-code", age: "teen", title: "验证码，什么时候能用", unitIds: ["auth-code-request", "auth-code-own-login"] },
+  { id: "teen-apology", age: "teen", title: "错怪孩子后，怎么补救", unitIds: ["parent-apology-own", "parent-apology-act"] },
   { id: "adult-support", age: "adult", title: "想帮忙，先问什么", unitIds: ["k25", "k26"] },
   { id: "adult-home", age: "adult", title: "返家同住，怎样商量", unitIds: ["adult-return-first", "adult-return-change"] },
   { id: "adult-contact", age: "adult", title: "异地联系，怎样安排", unitIds: ["adult-contact-start", "adult-contact-shift"] },
@@ -29,4 +31,5 @@ export const problemPaths = [
   { id: "adult-review", age: "adult", title: "练习失误怎么复盘", unitIds: ["k28"] },
   { id: "adult-information", age: "adult", title: "家人转发的消息怎么核对", unitIds: ["notice-original-full", "notice-scope-mismatch", "notice-correction-update"] },
   { id: "adult-percent", age: "adult", title: "活动简报里的百分数怎么看", unitIds: ["percent-share-count", "percent-missing-total", "percent-point-change"] },
+  { id: "adult-sharing", age: "adult", title: "近况和作品，能转发吗", unitIds: ["adult-share-group", "adult-share-scope"] },
 ];

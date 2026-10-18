@@ -1035,3 +1035,25 @@ family:packet及family:review冻结58文件摘要beec0bd77231d88544eded932217b3e
 独立本地新会话01a15013-4f6a-7743-8904-735a3856ecae对精确d4ab131142d2fc301a44dd28339b7ca79d22a075无未解决P0/P1/P2；实际两次importLibrary注入内存IO重放，与rev69中间稿及rev70/HEAD逐字节一致，核对字段只变k101三个元数据。旧全部对象与顺序保持，来源P2/共同前提修正已落实到实际内容。重算比较报告与103274-byte CLI/API件一致，原27导航保持，新入口仅两同龄runtimeId；复用143项全量日志及实际Page回归范围，没有冒称另跑全量或真实UI。
 
 实际32产物/678982 bytes逐文件hash匹配freeze，新增/删除/修改分类匹配delta；除成人页外其余变更JS还原shared文件名后哈希与旧版相同，确认只改导入引用。publication与HEAD真实投影字节一致；58文件manifest/packet匹配，审核包VM内存重生与787849-byte冻结件逐字节一致，仍unsigned。主线完整读取auth-code-code-review.md；随后仅补本段/状态/验收摘要，不改manifest输入。PR/CI和新预览待完成，真人/真机/家庭/分享/平台门槛未解除。
+
+### v50实际合入与内部预览补记
+
+PR #75于2026-10-19 01:41:33 SGT合入main2c2d0432bf01d6b6d08db24699ff26d340064350，已审应用d4ab131，后续405f3ce仅证据文档。PR CI39150662208 success/50秒，精确main CI39150755897 completed/success（updatedAt01:42:29 SGT）。更新前实际完整备份原v49 32文件672007 bytes及库/发布/审核包至pre-v50-main-build；更新后备份完整，新32文件678982 bytes、库/发布/审核包/manifest与已审件一致，AppID WIP保留。
+
+官方CLI open/preview成功：v50-auth-code-preview-20261019.jpg写于01:43:10 SGT，JPEG46434 bytes、SHA72d2c1b7f12e14d4223a1ffaee84acbc141a1bf1f3e6f73f4505c35186962b58，工具打包986171 bytes（963.1 KB）。预览后实际产物hash仍匹配已审件；CLI未返回有效期，不猜测失效时刻。二维码已聊天交付，没有扫码/真实UI/手机反馈；auth-code-github-delivery.json、auth-code-preview-delivery.json、auth-code-main-sync.json及family-gamehouse-v50-delivery.md在两个工作树保存，原二维码及可能含AppID的CLI日志只留主树忽略目录，不展示或复制。
+
+## 2026-10-19 已有方法直接入口候选
+
+精确设计fd3d90d522e3843df55b234457e4f2747f62bffe由独立新会话01a15022-35b0-7823-8583-34ea84080054完整核对k63/k89/k91六题及边界，确认三个标签/同龄映射，75→81直达题、28→31入口，无P0/P1/P2，允许有限实施。未新增资料研究或真人批准，原儿童试接/示范/预算工作未重开。
+
+实际仅追加三行problem-paths；基线fixture problem-paths-v50.json在代码改动前从原28项冻结，并记录main2c2d043。现有Page回归严格比较旧28对象/顺序、31入口/81题计数，逐一检查六张新卡的完整原题/建议/边界、依据目标和返回、原Unit练习/退出/字号，quiz和当前题均无methodAnswer；同龄范围外/跨龄练题及切龄后旧入口事件均不改状态。原普通入口回归保留；未声称真实UI或实际儿童理解通过。
+
+完整npm run check通过内容/类型/143项测试/构建，0失败/跳过（existing-entrypoints-check.log）。canonical SHA745196729ea80b1913ae102c87fdc2b1efe8c1ecd646baa75d57ade2acb5eeec、publication SHA2b8b8541694eff9dee328538a064959d1ac0ace4940b17d65e7b4690888579bb与基线逐字不变，无导入或版本变化，仍rev70/v50及全部既有内容计数。实际32产物679352 bytes，只成人页JS变化，增370；其他31文件逐字保持。
+
+family:packet/review冻结58文件摘要a5b862c24bc5add050df5f8b94e795144c88897bdef40bfd90e3b18927a9ca0e；family-packet-v50-existing-entrypoints.json与family-review-v50-entrypoints-a5b862c2.md（787849 bytes，SHA bda46484f6236c0a51dec0b479ac579f5e64c870548b40c5aea89e71831f263a）unsigned。完整审核包与原v50仅替换manifest摘要，旧beec0bd7包保留；existing-entrypoints-freeze.json记录实际产物和映射。精确实现独立评审/PR/CI及新入口预览待完成，真实小屏/大字列表、不同具名真人签收/家庭/真机/分享/平台门槛及原STOP保持。
+
+### 已有方法入口精确独立实现评审
+
+独立本地新会话01a15029-b057-72c3-a3ac-9dcc89a742a4对精确7ccbc324867c0c251bf22827e88dffaf2cea5f4a无P0/P1/P2。从真实基线Git对象提取原28映射，与fixture及baseline逐项一致；旧对象/顺序保留，新31项/81题计数、六题同龄、完整原文与适用边界准确。实读逐卡Page回归，六新卡均走依据/练习/返回/字号和范围外/跨龄/旧事件拒绝，不是只测第二卡；复用143项连续通过完整日志，未另跑全量或真机。
+
+独立将当前和基线源码write:false内存打包，分别匹配实际32产物和before记录，仅成人页JS增370、其余31文件相同。canonical与基线字节相同，基线projectLibrary内存投影等于实际publication；当前58项manifest/packet和独立还原的基线manifest均匹配。审核包VM内存重生与787849-byte冻结件逐字一致，仅摘要替换，旧beec packet/审核包完整保留。主线完整读取existing-entrypoints-code-review.md；随后仅补本段/状态/验收摘要，不变manifest输入。PR/CI与含新入口的预览待完成，真人/真实UI/设备/家庭/分享/平台门槛保持。

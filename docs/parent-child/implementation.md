@@ -334,3 +334,9 @@ CLI/API实际报告110298 bytes逐字一致，resetRelativeToBase=[k45]、curren
 在main9399610基线上复用现有库/importLibrary、成人直接方法卡、练习与内部依据；仅新增account-login-codes-ftc、k101及两组场景/题，未修改旧对象。最终输入通过来源复评后首次family:import得到rev69/v50，新k101保持needs-review；主线复读保存的新source、支持边界、两题条件与答案后，第二次仅记录AI核对，得到rev70/v50。版本均由导入器自算，未手调或绕过重置。
 
 teen-login-code作为第28个问题入口，只列auth-code-request/auth-code-own-login两个同龄runtimeId。扩充既有Page回归的年龄入口数量和同知识异条件的实际方法卡/依据/练习/返回/大字检查；不新增页面引擎、schema、权限、网络或数据收集，不扩大固定两组contrast。其他100知识/173场景题/95来源、100书、8剧情/6合作/2对照逐对象保持。两份真实CLI/API报告103274 bytes一致，resetRelativeToBase=[]、currentNeedsReviewCount=0；空reset表示未改旧知识，不代表新增k101跳过保存后核对。
+
+## 2026-10-19 已有方法的直接入口
+
+按existing-method-entrypoints.md合同，在各自年龄现有列表末尾追加primary-peer-harm、teen-apology、adult-sharing，只映射k91/k89/k63的六个既有runtimeId；原28项入口对象及相对顺序逐项保持。31入口直达81道既有题，其他内容仍可在全部情境/主题/搜索或练习访问，不以导航变化计新覆盖量。
+
+只改problem-paths.ts，不改方法卡/quiz/contrast处理器或模板；完整原题、正确选项建议与边界依现有绑定常显。扩充现有Page回归，固定原28项基线fixture、逐一操作六张新卡的依据/练习/返回/字号、核完整原Unit入队及无methodAnswer，拒绝同龄范围外题/跨龄题和切龄后旧入口事件。没有导入、改schema/存储/权限或新内容版本；canonical/publication逐字保持rev70/v50，175题/101知识/96来源及书/剧情/合作/对照不变。检查、摘要及独立评审详见validation.md；可发现性和长列表实际布局仍未验证。
