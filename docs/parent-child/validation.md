@@ -1073,3 +1073,9 @@ PR #76于2026-10-19 02:04:29 SGT合入main15b13122c349440e603153e54be31e91864b08
 只加junior-ratio“按配比制作，数量怎么算”，32入口直达84题；原31映射保留。三卡分别已知4组求8蓝12黄、4蓝5黄不保持2:3（应配6黄）、11蓝10黄最多3完整组（余5蓝1黄）。共同完整边界限定已学乘除/读懂每组条件的11–12岁，9–12岁只作导航；无材料操作、采购或资料收集。Page回归原逐卡循环扩至三张新卡，分别覆盖原答案/完整边界、依据、原Unit练习/返回/字号与范围外/跨龄/旧入口拒绝；旧28项fixture不改。
 
 完整npm run check通过内容/类型/143项测试/构建，0失败/跳过（ratio-check.log），复用有效结果不重跑。实际32产物690075 bytes，比真实基线679352增10723；共享chunk改名，成人页入口变化、其他6JS为共享引用变动，非新增六页逻辑；实际路径/字节/hash详ratio-freeze.json。58项摘要ad6bb6fe0382af8e30693bc7981c9d86d7398e413d32b3655700dd794b2b3f68，family-packet-v51-rev72.json及family-review-v51-ad6bb6fe.md（801024 bytes，SHA7b5c6c86b1df214e3dd2f6ee4c5c6efd7cc78c1ca2141aee6a50b65e4c4ab930）unsigned。canonical SHA1768693c8720116188bc8e1badfa036f639be42d6cc7c5de53ed14a05014ce6a，publication SHAd8787378f137e15afff46ba3808db87b1e23bfe12d3e7363ee7f18f2d191eebc；旧a5b862c2审核包与产物基线保留。精确实现独立评审/PR/CI及本候选预览待完成，真实界面、不同具名真人来源/权利/适龄签收、家庭/双端/分享/平台门槛保持。
+
+### v51精确独立实现评审
+
+独立本地新会话01a15047-5e0c-7590-9441-6436ff5f2f05对精确df044dac88a732586388fb17a94dcbdb40dbd5aa无P0/P1/P2，且无新增未解决P3。实际完整读取9个变更文件、两份来源报告并复用原阅读/去重；独立核算三个答案及11–12岁前提，内存fs重放两次importLibrary逐字等于rev71保存稿和rev72 canonical。全部旧对象/核对/顺序保持；真实比较函数重算逐字等于CLI/API130254-byte报告。原31映射从真实基线提取比对，只有一个新入口；三张新卡逐卡内存定向Page诊断通过，复用143项完整检查，不是真实界面。
+
+当前/基线write:false内存打包分别逐字匹配实际JS产物和before记录，其余非JS均保持；58项manifest逐项与目标Git对象/packet一致；原脚本VM内存重建801024-byte审核包逐字一致、unsigned，旧a5b862c2包完整保留。P3另存说明修正为[46,50,56]，候选字节不变。主线完整读取ratio-code-review.md；此后只追加证据文档、不变manifest输入。主工作树实际旧32文件679352 bytes与库/发布/审核包共35文件已完整备份到pre-v51-main-build且字节/hash自核，AppID配置未读或复制。PR/CI及v51新预览待后续执行，真人/实际UI/设备/家庭/分享/平台与原STOP保持。
