@@ -21,6 +21,7 @@ export const problemPaths = [
   { id: "junior-study", age: "junior", title: "复习时想不起来", unitIds: ["k18", "q-guided-blank", "q-guided-words"] },
   { id: "junior-friends", age: "junior", title: "和朋友闹矛盾", unitIds: ["k19"] },
   { id: "junior-ratio", age: "junior", title: "按配比制作，数量怎么算", unitIds: ["ratio-scale-groups", "ratio-additive-check", "ratio-limited-groups"] },
+  { id: "junior-mean", age: "junior", title: "平均数怎么算、能说明什么", unitIds: ["mean-zero-record", "mean-missing-record", "mean-unequal-groups", "mean-actual-values"] },
   { id: "teen-listen", age: "teen", title: "孩子想说，怎么听", unitIds: ["k21", "k24", "q-teen-pause"] },
   { id: "teen-agree", age: "teen", title: "约定怎样一起商量", unitIds: ["k22", "q-teen-real-choice", "q-teen-alternative", "q-teen-reason", "q-teen-unclear", "q-teen-guilt"] },
   { id: "teen-study", age: "teen", title: "看懂了却不会用", unitIds: ["k23", "q-example-start", "q-example-fade", "q-explain-reason", "q-explain-uncertain"] },

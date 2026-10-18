@@ -1204,3 +1204,18 @@ PR #81于2026-10-19 04:23:04 SGT合入main200da6ff5b77c216b1e2ade3f30466d9bccc02
 复用完整151/151日志及退出0、时序与实际703992-byte build，非裸marker；35份真实before匹配，32产物仅儿童JS增405。原构建脚本内存适配与真实esbuild write:false重建8JS/24非JS逐字匹配dist。58项manifest逐项匹配目标Git对象/packet/freeze，仅儿童TS变；审核包经原脚本VM内存writeFile重生814258 bytes逐字相同、unsigned，正文仅摘要替换。canonical/publication及全部计数/102核对不变，任务生成/WXML/规则保持。
 
 此后仅补评审证据，不改manifest。PR/CI/新官方内部预览待执行；旧二维码不能作新代码证明，实际UI/真人/手机/家庭/平台与原STOP保持，不声称所有同游戏迟到事件均已解决。
+
+
+### 儿童控件修正实际合入与预览补记
+
+PR #82于2026-10-19 04:44:03 SGT合入main0a856f8a27ce7bc31e76dfbd4bd4182a77d84abe，PR CI39164539968 verify50秒及精确main CI39164655313 verify52秒success，后者updatedAt04:45:01。主树更新前35文件真实备份核对，更新后实际build退出0并与已审703992-byte产物/库/publication/新审核包/packet匹配；预览后再核32路径集/大小/hash及manifest一致。官方CLI open/preview退出0，04:46:18 SGT生成v52-kids-routing-preview-20261019.jpg，JPEG46686 bytes、SHA22b05387319d23de71f3f54405b4368d67bc835bbd3efbcc2cc9c093703d235f，工具打包1020613 bytes，info无有效期字段，不猜失效时刻。24文件新证据两树逐字核对，index及family-gamehouse-v52-kids-routing-delivery.md保存实际回执；原CLI日志/info及QR仅主树，本机AppID配置未直接读取/复制。所有分支/worktree保留，无实际扫码或手机结论。
+
+## v53 均值总量与记录个数候选（2026-10-19）
+
+原候选mean-candidate.json SHA914f9133f81617c82906940ec53080933b830d27d953c07ea84d3a0e94030eff，独立资料会话01a150d5-df5d-7213-ba95-c8acec49f648无P0/P1/P2/P3。原稿为已通过稿，非失败/无效；主线随后改进两错项与共同边界168→119字符，精确mean-refined-candidate.json SHA c48e12a0d053059ab2cbfc30361b13cf9ace9a8c6c2bd16a7a5f80818b074297、1021598 bytes，经独立01a150de-7d74-7c71-b641-356e6fa7c870复评无P0/P1/P2/P3。两份完整报告已读，实际13叶字段差异不扩大主张；两页正文留存12416 bytes、SHA32c0a9e095838fe0c3a91e9ea46c8913f875d45b71b9e401355d747c0ebdcc5f，均复核同次工具返回，不冒称第二次在线成功。阅读/数学推导与未读界限见research.md。
+
+真实两次导入：精确修订稿→rev76/v53，k103 needs-review；保存mean-saved-needs-review.json后完整复读新条目/四题/来源，单独mean-check-update.json只写k103核对者/日期/状态→rev77/v53，k103 v1保持。记录mean-import-record.json及两次日志/输入/保存件；旧102知识/181题/99来源、100书及其他集合原顺序逐对象不变，新增1知识4不同场景题2来源，现103知识185场景题101来源、34入口91直达、100作品51节选0全文8剧情6合作2对照，无真人签收。
+
+扩展2项真实Page定向回归全过（含四新卡/七年龄34入口），完整npm run check实际退出0，151/151、0失败/跳过及717730-byte build后才记success/freeze；mean-check.log、mean-verification.log留存。150944-byte CLI/API变化报告逐字一致，projection.changed=true、resetRelativeToBase=[]、currentNeedsReviewCount=0。32产物717730 bytes、增13738；7原JS变化，新增chunk-7DUQMREZ替换旧chunk-UOMA5XUF，24非JS保持。35实际before备份保留，canonical SHA25e5c5062831a10d7dc3b3f2aaf2c2c5a527f3fad69dfcfad29a43bb386e59f6，publication SHA50c8858f3500004a4ffb30508e8696507ad96803632c5aeb595c7d1c9c46b575。
+
+58项新摘要467d85d0c45f331b15e5f86772af999971480eefddc18249cc971641f468e952，固定family-packet-v53-mean.json与family-review-v53-mean-467d85d0.md 830200 bytes、SHAc41c0b574922cbf059286e430f16c976485cbad6615c3059e1f403b5ed8b234f、unsigned。精确实现提交独立评审及PR/CI/官方新预览待完成；旧v52码不能证明v53，真实UI/手机/家庭/两机分享、不同具名真人签收与平台门槛及原STOP保持，AppID配置未读/复制/覆盖。
