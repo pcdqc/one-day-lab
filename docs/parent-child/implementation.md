@@ -321,4 +321,4 @@ CLI/API实际报告110298 bytes逐字一致，resetRelativeToBase=[k45]、curren
 
 ## 2026-10-19 直接方法卡的当前情境建议
 
-按method-answer-design.md有限合同，仅给成人toolUnits派生methodAnswer；problem-method绑定完整原question、正确选项text和常显完整boundary，替代该卡泛化知识action。未匹配答案时明确不可用并隐藏练题入口，不猜答案。知识action/claim/反馈/来源仍在原依据页；普通搜索展开及quiz/contrast/剧情等处理器不改，未增加新状态持久化或数据收集。两条新Page回归涵盖同K异条件、往返及损坏fixture；实际检查/冻结/独立评审见validation.md。权威库/发布JSON字节与v49一致，不是新增题库版本；页面变化单独冻结精确签收摘要。主工作树v49当前供用户预览，未把隔离代码混入既有二维码。
+按method-answer-design.md有限合同，仅给成人toolUnits派生methodAnswer；problem-method绑定完整原question、正确选项text和常显完整boundary，替代该卡泛化知识action。未匹配答案时明确不可用并隐藏练题入口，不猜答案。知识action/claim/反馈/来源仍在原依据页；普通搜索展开、随机四题/答题、contrast/剧情逻辑不改；单题入口保留可见卡片ID校验，再从原始catalog取Unit，避免把方法卡派生字段带进练题队列/当前题，未增加新状态持久化或数据收集。两条新Page回归涵盖同K异条件、往返及损坏fixture；实际检查/冻结/独立评审见validation.md。权威库/发布JSON字节与v49一致，不是新增题库版本；页面变化单独冻结精确签收摘要。主工作树v49当前供用户预览，未把隔离代码混入既有二维码。

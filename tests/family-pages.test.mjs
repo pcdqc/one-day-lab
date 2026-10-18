@@ -1017,6 +1017,8 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
     assert.equal(adult.data.view,'tools');
     adult.evidence(event({unit:cards[1].id}));assert.equal(navigation.at(-1),'/pages/family-evidence/family-evidence?unit='+cards[1].id);
     adult.onShow();adult.practiceUnit(event({id:cards[1].id}));assert.equal(adult.data.question.id,cards[1].id);
+    assert.equal(Object.hasOwn(adult.data.quiz[0],'methodAnswer'),false,'练题队列只取原始题，不携带方法卡派生建议');
+    assert.equal(Object.hasOwn(adult.data.question,'methodAnswer'),false,'当前题不携带方法卡派生建议');
     adult.back();adult.toggleLarge();render();
     assert.equal(adult.data.problemId,problem);assert.deepEqual(Array.from(adult.data.toolUnits,u=>[u.id,u.methodAnswer]),before);
     adult.home();

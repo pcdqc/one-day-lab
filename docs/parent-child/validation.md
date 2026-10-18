@@ -981,3 +981,9 @@ PR #72于2026-10-18 15:40:51 SGT合入main a0af163b736766eb5c1367c6352bf09f2bca3
 实现只在toolUnits派生methodAnswer，按原answer选项text取得；直接卡显示完整question/本题建议/原完整boundary，普通搜索和依据页保留原知识action；未找到答案显示不可用且不展示练题按钮，不用泛化action回退。没有新按钮、数据或引擎，原对照揭示状态不改。canonical和正式publication均与main a0af163逐字一致；rev67/v49、100知识/173题/95来源及书/剧情/合作/两组对照不变，无须手调内容版本或导入。
 
 新增两项Page回归覆盖k29/k30/k99同知识不同具体建议、完整情境/边界、方法无需作答、依据/练习/字号往返和模板绑定，以及局部损坏fixture的空答案/不可用提示/无通用回退；定向4项通过，完整npm run check143/143、内容/类型/构建通过。32实际产物671960 bytes，新58文件摘要9ffa86078a82d5aa28d4586afc4f8b83ccdad940bcb6cb59ee8de97a7a5bf098；冻结family-packet-v49-method-answer.json、family-review-v49-method-answer-9ffa8607.md（777005 bytes、unsigned）。完整审核包正文与v49仅摘要改变，旧5513e248冻结件保留。实际布局、阅读速度、小屏/大字仍未验，自动Page不是视觉证据；精确实现评审/PR待完成。
+
+### 方法卡P2状态隔离修正
+
+初版精确5c822ba24ddf9f6396cf0b587f7614e38c3ba87a由独立会话01a14fd6-77b6-7831-b800-bbf44a3c52c9发现1项P2：practiceUnit把增强的toolUnit直接放入quiz，使methodAnswer进入队列和当前题，违反隔离合同；未观察到界面泄题或串到另一题。初版9ffa8607摘要/671960-byte产物和评审报告原样保留，不当作最终通过版本。
+
+最小修正保留当前可见卡片ID守卫，再从catalog.units读取原Unit入队；新增断言quiz[0]和question均无methodAnswer。修后完整check仍143/143，内容/类型/构建通过，实际包672007 bytes（method-answer-fixed-check.log）。库/发布JSON字节不变；新58文件摘要6b7d1b0c73dda562d1b702f53e84be9ae70612d983c4768639f9ae3a5ac596a7，冻结family-packet-v49-method-answer-fixed.json、family-review-v49-method-answer-fixed-6b7d1b0c.md（777005 bytes、unsigned）；审核包正文仍只替换摘要。修后精确独立复评待进行，不先写P2已获独立关闭。

@@ -304,7 +304,9 @@ Page({
     this.question();
   },
   practiceUnit(e: WechatMiniprogram.TouchEvent) {
-    const unit = this.data.toolUnits.find(u => u.id === e.currentTarget.dataset.id);
+    const id = e.currentTarget.dataset.id;
+    if (!this.data.toolUnits.some(u => u.id === id)) return;
+    const unit = catalog.units.find(u => u.id === id);
     if (!unit) return;
     this.clearContrast();
     this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], qi: 0, firstRight: 0, missed: [] });
