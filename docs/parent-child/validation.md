@@ -942,3 +942,21 @@ PR #70于2026-10-17 21:42:52 SGT合入main2b17c33cce34ab82ea581025267f824381021a
 独立本地新会话01a14a37-efe0-78f0-8b22-a9d88b27d48c对精确6468b4067c3b549c50038bf7dd7317466de8a9fa无P0/P1/P2。两步真实importLibrary纯内存重放分别与rev64/reset及rev65/HEAD逐字一致，当前核对仅相对保存状态恢复三个字段；93来源原始文本区段逐字节保持。新增仅1题，原停止题版本2，k45原claim和旧拒绝题/场景保持，投影更新范围已明确。
 
 复用141项全量证据，仅补两项既有定向Page测试（2通过）及只读诊断：26入口、新入口精确两题/同龄/方法/依据/练习返回及跨龄拒绝通过。110298-byte报告、58文件ed22698e摘要、762197-byte审核包及32文件661596-byte真实产物均匹配。主线完整读取affection-code-review.md；后续仅补本段证据/状态，不改manifest输入。PR/CI待完成；真实UI与真人发布门槛仍未通过。
+
+
+### v48实际合入与保存补记（2026-10-18整理）
+
+PR #71于2026-10-17 22:23:12 SGT合入main00af7fd7797a19854ed249f50835f1e6fd0501d3，精确已审应用6468b4067c3b549c50038bf7dd7317466de8a9fa、后续be21ab0仅证据文档。PR CI39040361115 pass/46秒，精确main CI39040525252 completed/success（回执updatedAt22:24:01 SGT），未重复运行。58文件ed22698e冻结材料与141项检查保留。
+
+更新主工作树前实际复制原v47的32文件656237 bytes及publication/审核包到pre-v48-main-build，更新后验证备份完整。主工作树v48真实32文件661596 bytes与已审分支逐字节一致，通用审核包等于冻结762197-byte包，AppID WIP仍仅本机保留。family-gamehouse-v48-delivery.md与affection-github-delivery.json在两个工作树一致。所有真人/真实UI/设备/家庭/平台门槛仍未通过。
+
+
+## 2026-10-18 v49百分数候选
+
+精确e310cbf4修正输入/f1f21c2d完整草稿通过独立来源复评01a14dea-0c0e-72b0-ac9e-71863d06d203；初评01a14de6-7c5e-7c90-a19a-a94dc84a9abd的P2边界矛盾及主线发现的三角色schema问题已关闭。全部为原创模拟/草稿，不是学习效果或具名真人来源/权利/适龄签收。
+
+实际输入percent-revised-import.json首导入rev66/v49，percent-saved-draft.json保存新两条needs-review；主线基于实际修订核对全部新主张、支持和三题与已审输入一致，再以percent-verification-import.json单独记录AI核对，第二导入rev67/v49。所有旧行、书/剧情/合作/对照原样保留；新增2来源/2知识/3场景题。CLI/API真实比较报告130999 bytes逐字一致，resetRelativeToBase=[]、currentNeedsReviewCount=0，两个口径不同；不重计旧题。
+
+完整npm run check通过内容/类型/141项测试/构建（percent-check.log），没有失败或跳过；真实32产物671655 bytes。family:packet及family:review生成58文件摘要5513e2488312167020d18ea1406495c48ca859ef08958d7624249e513fdf8e75；冻结family-packet-v49-rev67.json、family-review-v49-5513e248.md（777005 bytes），unsigned。百分数输入、原始来源、本次初评/复评日志和冻结清单在忽略artifacts保留；旧所有材料保留。
+
+精确实现独立评审和PR/CI待完成。没有真实UI/小屏/大字/家庭/双端/分享结果；UI和资源STOP保持，未正式发布，规模总目标仍未完成。

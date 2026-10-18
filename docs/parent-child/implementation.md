@@ -312,3 +312,9 @@ k45主题调整为“邀请与身体界限”，以同时覆盖原同伴和亲�
 CLI/API实际报告110298 bytes逐字一致，resetRelativeToBase=[k45]、currentNeedsReviewCount=0是两步复核的不同口径。旧169题中仅该停止题改文、其余168题逐对象保持，旧98知识中仅k45修改，全部source/书/故事/合作/对照保持。初稿新k99/重复来源/第三迁移题从未导入；实际输入只有affection-revised-import.json和affection-verification-import.json。检查与精确实现评审见validation.md。
 
 这里“原q-peer-decline保持”指题目和场景对象未变；其运行时主题、行动、依据说明随k45统一投影更新，并非声称整张学习卡逐字段不变。
+
+## 2026-10-18 百分数批次的实现范围
+
+复用既有权威库/importLibrary、成人方法卡、练习和内部依据，不新增引擎或网络能力。拟adult-percent入口只列percent-share-count、percent-missing-total、percent-point-change三个同龄runtimeId；固定两组contrastPilots不扩大。全部新条目draft，既有ID、来源及书/剧情/合作保持。首次正式导入后按保存修订复核k99/k100，再单独导入AI核对元数据；实际版本、变化报告、构建与独立实现评审结果见validation.md。初稿和修正版本机证据均保留，不以人工修改revision或生成投影代替导入。
+
+实际导入两次得到rev66/v49→rev67/v49，新k99/k100初次needs-review、第二次才记录保存修订后的AI复核。原98知识/170场景题/93来源逐对象不变，书/故事/合作/对照保持；新增27号入口仅三个指定runtimeId，Page现有回归覆盖同龄精确集合、查方法无需作答及依据返回。CLI/API比较报告均130999 bytes、逐字一致，resetRelativeToBase=[]、currentNeedsReviewCount=0；空reset表示未改旧知识，不表示跳过新增知识核对。原错误初稿未导入。
