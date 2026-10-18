@@ -1252,3 +1252,8 @@ PR #83于2026-10-19 05:32:33 SGT合入mainb7e70a15bc15c0417f30ea42758af1f56ac80e
 独立17项定向/既有回归全过，另原harness实跑三题方法/依据双来源/往返字号/原Unit队列/错后重选/回顾；七年龄188题可访问，35入口94直达与余94逐题搜索核对。复用151/151完整日志及729572-byte build，并核非零/无退出状态不写success/packet/freeze。35真实before匹配，原构建脚本内存IO与真实esbuild write:false重建8JS/24非JS逐字一致；135876-byte比较器API及原CLI内存入口报告匹配；58项manifest与目标Git/packet/freeze一致，原审核脚本VM重生844340-byte unsigned包逐字相同。
 
 此后仅补评审和检索观察，不改变manifest28c57edd；PR/CI/新官方预览待执行。主线另用真实Page VM发现搜“吃饭”或完整baby-feeding入口标题不命中，而入口及“进食”可达三题（feeding-search-observation.json）；当前搜索仍按原字段字面匹配，这不是数据缺失或本批新增搜索改动。保留复现后续按入口标签检索合同评估，不混入当前已审内容。实际UI/真人/手机/家庭/平台及原STOP/AppID保护保持。
+
+
+### v54实际合入与预览补记
+
+PR #84于2026-10-19 06:59:01 SGT合入main e5e8b79ae3dfa5d226e47fe251fc21504c16c134；PR CI39173415921 verify43秒、精确main CI39174554823 verify42秒success（updatedAt06:59:48）。主树35文件实际备份后更新，build退出0，32产物729572 bytes、库/publication/58项摘要/packet/审核包与28c57edd冻结全同；官方CLI open/preview退出0，07:24:44 SGT生成v54-feeding-preview-20261019.jpg，JPEG47941 bytes、SHAc14ad4f044f7640da482a7ac1aec89b8b6ff869a130df2ddc31c12b17f8da9a5，工具包1055151 bytes。info未给有效期，不猜时刻。预览后产物与摘要复核不变；40共享文件两树逐字核对，feeding-artifact-index.json及family-gamehouse-v54-feeding-delivery.md保存回执，原始CLI日志/info仅主树忽略目录。远程codex/feeding-interaction及全部历史保留；AppID配置未直接读/复制。实际UI、扫码、手机、家庭、真人与平台仍未通过。
