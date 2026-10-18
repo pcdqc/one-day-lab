@@ -1145,3 +1145,11 @@ PR #79于2026-10-19 03:23:36 SGT合入main5f592f4d7313783d7c3f8bd51b49b3ad120af7
 最终有效check为search-method-fixed-check.log，marker为search-method-check-success.json，实际32产物703587 bytes，较旧703103增484，只adult JS/WXML变、其他30项路径/hash保持。canonical SHA57041c1961268347a6e61e205aa2a243bedfdc30be1674cde89642aae8fa1910和publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce逐字不变，无import或版本改动，仍rev74/v52、102K181题99来源、100书50节选0全文8剧情6合作2对照33路径87直达题。仅94题未被问题入口直达，仍可在全部/搜索访问，不写成不可用或新增题量。
 
 当前有效58项摘要a3ec1bd647293bc9ffb6645ddf38c8f479013a1247b416d979d65cf469d8093c，family-packet-v52-search-method.json及family-review-v52-search-a3ec1bd6.md（812655 bytes，SHAbd5d0cd44745cae2eec41f30c9e79d3591077b4b4a0031a95bd712c55dd9d933）unsigned；相对旧0680d4b5正文仅完整摘要替换。search-method-freeze.json status=valid-after-check-success，明确关联无效历史记录。旧正常包及实际主树35份备份pre-search-method-main-build完整保留，AppID配置未读/哈希/复制。精确实现独立评审/PR/CI及本修正版预览待完成；真人/原生UI/手机/家庭/平台与全部STOP保持。
+
+### 搜索方法精确独立实现评审
+
+独立新会话01a15086-64de-79f3-8d2c-56b3f24f9674对精确e1fcfb4373c4dec2628b7e7f59a9f6a6594a3735无P0/P1/P2/P3，实读12文件及必要上下文，VM内存重跑3项新增Page回归与旧对照清局回归4/4，并补核quiz/范围外、陈旧卡建议但原catalog缺答案拒绝、contrast-end转quiz清局且原Unit入队。普通展开绑定原建议/情境/边界/证据，原claim/action在依据完整保留，搜索/分页/筛选及对照/回顾未改。
+
+独立核首轮147/148和未到构建，旧守卫快照hash等于invalid packet、误冻结旧dist等于before703103，不采信错误通过数；有效fixed-check148/148及703587-byte build真实完成，marker晚于完整日志、有效freeze晚于marker，并交叉查实际源码/产物，不只信marker。复用有效全量未重跑全部。canonical/真实基线逐字同，基线projectLibrary等于实际publication；当前/基线8JS write:false匹配实际/before，24非JS匹配Git源码复制。58项manifest逐项等于目标Git对象，812655-byte有效审核包与generic/原脚本VM重生逐字相同、unsigned，正文只换摘要；35份主树备份匹配before。
+
+主线完整读取search-method-code-review.md，此后仅补证据文档、不变manifest。当前有效摘要a3ec1bd647293bc9ffb6645ddf38c8f479013a1247b416d979d65cf469d8093c；3fac5ce2及其误通过数保持无效历史，不能签收或交付。新PR/CI/预览待完成，真人/原生UI/手机/家庭/平台与原STOP不变。

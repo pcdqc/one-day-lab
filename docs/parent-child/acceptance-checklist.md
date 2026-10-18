@@ -4,7 +4,7 @@
 
 ## 先固定版本
 
-当前固定候选为rev74/v52搜索展开方法修正版，审核摘要 `a3ec1bd647293bc9ffb6645ddf38c8f479013a1247b416d979d65cf469d8093c`；148项完整检查通过，精确实现独立评审/PR/CI和本修正版预览结果以[validation.md](validation.md)及本机交付回执为准。固定材料是artifacts/family-review-v52-search-a3ec1bd6.md与family-packet-v52-search-method.json（审核包812655 bytes，unsigned）。03:24的回顾批次预览和旧0680d4b5摘要只作历史，不沿用为本界面验收。使用当次新码；工具若未返回有效期则记录“未提供”，不猜失效时间。内容或应用改变摘要后须重新核对，不能沿用旧签收；无需账号密码、AppID或儿童身份信息。
+当前固定候选为rev74/v52搜索展开方法修正版，审核摘要 `a3ec1bd647293bc9ffb6645ddf38c8f479013a1247b416d979d65cf469d8093c`；148项完整检查及精确e1fcfb4独立实现评审通过、无P0/P1/P2/P3，PR/CI和本修正版预览结果以[validation.md](validation.md)及本机交付回执为准。固定材料是artifacts/family-review-v52-search-a3ec1bd6.md与family-packet-v52-search-method.json（审核包812655 bytes，unsigned）。03:24的回顾批次预览和旧0680d4b5摘要只作历史，不沿用为本界面验收。使用当次新码；工具若未返回有效期则记录“未提供”，不猜失效时间。内容或应用改变摘要后须重新核对，不能沿用旧签收；无需账号密码、AppID或儿童身份信息。
 
 通用步骤之外，搜索展开按[当前界面清单](acceptance-search-method.md)，回顾修正历史按[当前界面清单](acceptance-quiz-review.md)、数量内容按[数量比较清单](acceptance-v52.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
 
