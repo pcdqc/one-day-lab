@@ -186,6 +186,7 @@ Page({
       this.data.demo ||
       this.data.correct ||
       this.data.game !== "kitchen" ||
+      this.data.task?.game !== "kitchen" ||
       this.data.count >= 10
     )
       return;
@@ -198,7 +199,8 @@ Page({
   },
   remove() {
     if (!this.active("game") ||
-      this.data.demo || this.data.correct || this.data.count <= 0)
+      this.data.demo || this.data.correct || this.data.game !== "kitchen" ||
+      this.data.task?.game !== "kitchen" || this.data.count <= 0)
       return;
     const count = this.data.count - 1;
     this.setData({
@@ -209,7 +211,8 @@ Page({
   },
   serve() {
     if (!this.active("game") ||
-      this.data.demo || this.data.correct || !this.data.task)
+      this.data.demo || this.data.correct || this.data.game !== "kitchen" ||
+      this.data.task?.game !== "kitchen")
       return;
     const correct = this.data.count === this.data.task.target;
     this.setData({
@@ -222,12 +225,16 @@ Page({
   },
   choose(e: WechatMiniprogram.TouchEvent) {
     if (!this.active("game") ||
-      this.data.demo || this.data.correct || !this.data.task)
+      this.data.demo || this.data.correct || !this.data.task ||
+      (this.data.game !== "train" && this.data.game !== "garden") ||
+      this.data.task.game !== this.data.game)
       return;
-    const correct = e.currentTarget.dataset.value === this.data.task.answer;
+    const value = e?.currentTarget?.dataset?.value;
+    if (typeof value !== "string" || !this.data.task.options.includes(value)) return;
+    const correct = value === this.data.task.answer;
     this.setData({
       correct,
-      picked: String(e.currentTarget.dataset.value),
+      picked: value,
       hint: !correct,
       feedback: correct
         ? this.data.game === "garden" ? "找到啦，种下一朵花！" : "接上了，小火车可以出发了！"

@@ -361,3 +361,10 @@ teen-login-code作为第28个问题入口，只列auth-code-request/auth-code-ow
 在main5fec3ee基线上仅更新candidate-063的title/metadataUrl/checkedAt/access/notes及新增editionYear六字段，复用原ID。原title/URL/access历史和原notes逐字保留，不将1912节选冒充现代Discovery正文或全文。精确候选d6c39574经独立资料评审后，正式family:import单次自算rev75，应用仍v52；没有手改生成物或版本，也没有新知识/题目/来源。
 
 其余99书及全部其他对象、102条既有AI核对不变。4779-byte CLI/API比较报告逐字一致，projection.changed=false、resetRelativeToBase=[]、currentNeedsReviewCount=0；publication与32产物703587 bytes逐文件不变。新的库修订和阅读记录进入58文件签收摘要762471d4，已生成新未签收审核包；应用无变化，不重复生成二维码，不把既有预览生成记录当当前有效性或真机通过。
+
+
+## 2026-10-19 儿童游戏控件路由修复
+
+serve原本只查可见/游戏视图/示范/成功/task，未限定厨房，火车/花园任务target=0使旧厨房事件错误成功。沿既有合同为add/remove/serve限定当前厨房及task.game，choose限定train/garden、任务匹配和当前options字符串；空/非法事件安全拒绝，active预算先执行。未更改WXML、Task生成、五题流程、分享/贴纸/休息、maker/合作或内容版本，不声称覆盖所有同游戏迟到事件。
+
+新增真实Page三项回归覆盖跨游戏厨房事件不作答/前进/发贴纸，当前合法选项与错后重试、厨房0–10增减及主动送出、不匹配任务、空/非法事件、成功后旧操作和无效路由仍先到期休息。原全量151项检查通过；新摘要de2422b2仅儿童TS一项manifest变，32产物703992 bytes仅儿童JS增405。canonical/publication/数据计数与102条核对全部保持，无导入或自动签收。

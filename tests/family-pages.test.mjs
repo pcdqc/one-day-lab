@@ -1344,3 +1344,75 @@ test("剧情事件校验本局、回合、视图与阶段：跨回合同ID、重
     assert.match(tag,/data-session="{{storySession}}"/);assert.match(tag,/data-turn="{{storyTurn}}"/);
   }
 });
+
+test("厨房旧送出事件不能在火车或花园判对、前进或发贴纸", async () => {
+  const {page,event,storage}=harness();
+  const home=await page("home");home.onLoad();home.kids();home.confirmPlay();
+  const kids=await page("kids");kids.onLoad();kids.onShow();
+  for(const game of ["train","garden"]) {
+    kids.begin("kitchen",1,17);
+    const oldServe=kids.serve.bind(kids),oldAdd=kids.add.bind(kids),oldRemove=kids.remove.bind(kids);
+    kids.menu();kids.begin(game,1,17);
+    const before=JSON.stringify(kids.data),stickers=JSON.stringify(storage.get("family-play:v1").stickers);
+    oldServe();oldAdd();oldRemove();kids.next();
+    assert.equal(JSON.stringify(kids.data),before,game);
+    assert.equal(JSON.stringify(storage.get("family-play:v1").stickers),stickers);
+    const wrong=kids.data.task.options.find(value=>value!==kids.data.task.answer);
+    kids.choose(event({value:wrong}));assert.equal(kids.data.correct,false);assert.equal(kids.data.picked,wrong);
+    kids.choose(event({value:kids.data.task.answer}));assert.equal(kids.data.correct,true);
+    assert.doesNotMatch(kids.data.feedback,/送到了|朋友一份/);
+    kids.next();assert.equal(kids.data.index,1);assert.equal(kids.data.correct,false);
+  }
+  kids.onUnload();
+});
+
+test("儿童仅接受当前选择游戏的当前选项，厨房仍逐个增减并送出", async () => {
+  const {page,event}=harness();
+  const home=await page("home");home.onLoad();home.kids();home.confirmPlay();
+  const kids=await page("kids");kids.onLoad();kids.onShow();
+  const invalid=[undefined,{},event({}),event({value:42}),event({value:null}),event({value:{}}),event({value:"不在当前选项里"})];
+  for(const game of ["kitchen","train","garden"]) {
+    kids.begin(game,3,17);
+    const before=JSON.stringify(kids.data);
+    for(const input of invalid)kids.choose(input);
+    if(game==="kitchen")kids.choose(event({value:kids.data.task.answer}));
+    assert.equal(JSON.stringify(kids.data),before,game);
+    if(game==="kitchen") {
+      kids.remove();assert.equal(kids.data.count,0);
+      for(let i=0;i<11;i++)kids.add();assert.equal(kids.data.count,10);assert.equal(kids.data.plate.length,10);
+      while(kids.data.count>kids.data.task.target)kids.remove();
+      assert.equal(kids.data.correct,false,"达到数量仍须主动送出");
+      kids.serve();assert.equal(kids.data.correct,true);assert.equal(kids.data.count,kids.data.task.target);
+    } else {
+      const wrong=kids.data.task.options.find(value=>value!==kids.data.task.answer);
+      kids.choose(event({value:wrong}));assert.equal(kids.data.correct,false);assert.equal(kids.data.hint,true);
+      const retry=JSON.stringify(kids.data);for(const input of invalid)kids.choose(input);assert.equal(JSON.stringify(kids.data),retry);
+      kids.choose(event({value:kids.data.task.answer}));assert.equal(kids.data.correct,true);
+    }
+    const correct=JSON.stringify(kids.data);kids.add();kids.remove();kids.serve();kids.choose(event({value:kids.data.task.answer}));
+    assert.equal(JSON.stringify(kids.data),correct,"成功后旧控件不能改写结果");
+  }
+  kids.onUnload();
+});
+
+test("儿童控件拒绝不匹配任务且无效路由仍先执行到期休息", async () => {
+  const {page,event,storage}=harness();
+  const home=await page("home");home.onLoad();home.kids();home.confirmPlay();
+  const kids=await page("kids");kids.onLoad();kids.onShow();
+  for(const game of ["kitchen","train","garden"]) {
+    kids.begin(game,1,17);
+    if(game==="kitchen"){kids.add();kids.add();}
+    const task=kids.data.task;
+    kids.setData({task:{...task,game:game==="kitchen"?"garden":"kitchen"}});
+    const mismatched=JSON.stringify(kids.data);
+    kids.add();kids.remove();kids.serve();kids.choose(event({value:task.answer}));
+    assert.equal(JSON.stringify(kids.data),mismatched,game);
+  }
+  for(const game of ["train","garden"]) {
+    kids.begin(game,1,17);
+    const state=storage.get("family-play:v1");state.budget={used:1e7,active:null,restUntil:0};storage.set("family-play:v1",state);
+    kids.serve();assert.equal(kids.data.view,"rest");assert.equal(kids.data.correct,false);
+    state.budget={used:0,active:null,restUntil:0};storage.set("family-play:v1",state);kids.clock();
+  }
+  kids.onUnload();
+});
