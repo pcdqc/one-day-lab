@@ -1097,3 +1097,9 @@ PR #77于2026-10-19 02:39:16 SGT合入maina04872b752f8e9dbd8939988840bd8646ff3f1
 33问题入口直达87题，仅新增primary-quantity“题里有多和少，该怎样算”；原32映射保持。三个唯一答案为b：8+3=11；a：11−3=8；c：11−8=3；题设分别给较少量+差、较大量+差、两方数量，静态比较不是加入/拿走。原逐卡Page回归增加三卡，分别核原答案、完整情境/边界、依据/返回、原Unit练习/字号及同龄范围外/跨龄/切龄旧事件拒绝；旧fixture不改，无新引擎或权限。
 
 完整npm run check通过内容/类型/143测试/构建，0失败/跳过（quantity-check.log），不重跑有效全量。实际32产物702211 bytes，比真实旧690075增12136，共享chunk改名；adult含新映射、其余6JS共享引用更新，实际hash/路径见quantity-freeze.json。58项摘要63dd964fd1afb0f6ede5334323c783520401f3e3f4c0b403e46fa3ca813d70c0，family-packet-v52-rev74.json及family-review-v52-63dd964f.md（812655 bytes，SHA07082508a8c5e569eff15bc7fcf32c38b568e8c80cc079dcd5df471d0cee41b3）unsigned。canonical SHA57041c1961268347a6e61e205aa2a243bedfdc30be1674cde89642aae8fa1910、publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce；旧ad6bb6fe包与真实before记录保留。主树实际更新前35文件备份pre-v52-main-build已写入并逐字核验，AppID配置未读/哈希/复制。精确实现独立评审/PR/CI/本版内部预览待完成；真人/实际UI/家庭/双端/分享/平台门槛和全部STOP保持。
+
+### v52精确独立实现评审
+
+独立本地新会话01a1505e-368f-7783-aceb-19041785836a对精确f0f835969be19f38db71621c0f05efdfc4df44fc无P0/P1/P2及另列P3。实读10个变更文件及必要上下文，复读采用32位置正文、复用原来源全量去重；真实importLibrary内存fs两次重放逐字等于rev73保存稿和rev74 canonical，核对旧k16状态清除及三字段单独复核，其他旧行/顺序保持。比较函数内存重算与146688-byte CLI/API逐字一致，相对基线reset为k16、当前pending为0；旧k16投影只补四类依据字段，原题/答案/边界保持。
+
+原32映射从真实基线提取比对，三卡逐卡内存Page定向诊断通过；复用143项全量日志，未再跑全量/真机。当前/基线write:false内存打包分别匹配实际32产物JS和before记录，58项manifest逐项与目标Git对象/packet一致；原脚本VM内存重生812655-byte审核包与冻结/generic逐字一致、unsigned。主树pre-v52-main-build35份真实旧备份逐项核索引、before与原库/发布/审核包匹配，未读配置。主线完整读取quantity-code-review.md；后续仅补证据文档、不改manifest输入。PR/CI与本版新预览待完成，真实UI/家庭/手机/人签/平台与原STOP保持。
