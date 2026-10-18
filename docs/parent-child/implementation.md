@@ -340,3 +340,9 @@ teen-login-code作为第28个问题入口，只列auth-code-request/auth-code-ow
 按existing-method-entrypoints.md合同，在各自年龄现有列表末尾追加primary-peer-harm、teen-apology、adult-sharing，只映射k91/k89/k63的六个既有runtimeId；原28项入口对象及相对顺序逐项保持。31入口直达81道既有题，其他内容仍可在全部情境/主题/搜索或练习访问，不以导航变化计新覆盖量。
 
 只改problem-paths.ts，不改方法卡/quiz/contrast处理器或模板；完整原题、正确选项建议与边界依现有绑定常显。扩充现有Page回归，固定原28项基线fixture、逐一操作六张新卡的依据/练习/返回/字号、核完整原Unit入队及无methodAnswer，拒绝同龄范围外题/跨龄题和切龄后旧入口事件。没有导入、改schema/存储/权限或新内容版本；canonical/publication逐字保持rev70/v50，175题/101知识/96来源及书/剧情/合作/对照不变。检查、摘要及独立评审详见validation.md；可发现性和长列表实际布局仍未验证。
+
+## v52 已知与待求数量比较
+
+在maina04872b干净隔离基线上复用k16，保留原claim/action/原两supports及原q-k16完整行，追加NRC具体来源定位、适用限制和三道原创数量比较题。原书079 notes逐字作为前缀保留，仅更新重读范围与日期，不增加阅读本数或自动升级证据资格。真实两次family:import分别保存rev73/v52待核对稿（k16版本4→5、旧署名日期清空），复读后单独AI核对到rev74/v52；不手改版本或生成文件。
+
+只新增primary-quantity常规映射和原Page回归中的三卡用例；原32入口保留，现33路径87直达题，无新引擎/状态/权限/后端。三种未知量分别求较大量、较少量、差；新题共同条件为7–8岁已学20内加减且读懂比较句，6–9仅导航。既有卡仍走完整原题/正确选项/完整边界，来源页增加依据，原购物题的投影只补evidence/locator/sourceIds/supports，原题干/答案/边界保持。检查、冻结与独立评审见validation.md，真实可发现性和小屏布局仍待验。
