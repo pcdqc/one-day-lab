@@ -1057,3 +1057,19 @@ family:packet/review冻结58文件摘要a5b862c24bc5add050df5f8b94e795144c88897b
 独立本地新会话01a15029-b057-72c3-a3ac-9dcc89a742a4对精确7ccbc324867c0c251bf22827e88dffaf2cea5f4a无P0/P1/P2。从真实基线Git对象提取原28映射，与fixture及baseline逐项一致；旧对象/顺序保留，新31项/81题计数、六题同龄、完整原文与适用边界准确。实读逐卡Page回归，六新卡均走依据/练习/返回/字号和范围外/跨龄/旧事件拒绝，不是只测第二卡；复用143项连续通过完整日志，未另跑全量或真机。
 
 独立将当前和基线源码write:false内存打包，分别匹配实际32产物和before记录，仅成人页JS增370、其余31文件相同。canonical与基线字节相同，基线projectLibrary内存投影等于实际publication；当前58项manifest/packet和独立还原的基线manifest均匹配。审核包VM内存重生与787849-byte冻结件逐字一致，仅摘要替换，旧beec packet/审核包完整保留。主线完整读取existing-entrypoints-code-review.md；随后仅补本段/状态/验收摘要，不变manifest输入。PR/CI与含新入口的预览待完成，真人/真实UI/设备/家庭/分享/平台门槛保持。
+
+### 已有方法入口实际合入与预览补记
+
+PR #76于2026-10-19 02:04:29 SGT合入main15b13122c349440e603153e54be31e91864b0874，已审实现7ccbc32、后续38c7cd2仅证据文档。PR CI39152388827 success/46秒，精确main CI39152484064 completed/success（updatedAt02:05:24 SGT）。主树实际更新前完整备份原32文件678982 bytes及库/发布/审核包至pre-existing-entrypoints-main-build；更新后备份完整，新32文件679352 bytes及库/发布/审核包/manifest与已审件一致，AppID WIP保留。
+
+官方CLI open/preview成功：v50-entrypoints-preview-20261019.jpg写于02:06:01 SGT，JPEG46459 bytes，SHA92599db5e9595d68b5438577f26823bce0e5bec244c72605f34d2461ee078ac1，工具打包986796 bytes（963.7 KB）。预览后产物hash仍与冻结件一致；CLI没返回有效期，不猜测失效时刻。已聊天交付，但没有扫码/实际UI/手机反馈，不记验收通过。existing-entrypoints-github-delivery.json、main-sync.json、preview-delivery.json及family-gamehouse-v50-entrypoints-delivery.md两树保存，原二维码及可能含AppID的CLI日志只留主树忽略目录，未展示或复制日志。
+
+## v51 配比与完整组数候选（2026-10-19）
+
+基线main15b13122c349440e603153e54be31e91864b0874，隔离codex/family-ratio-reasoning。来源初评01a1503b-1245-7ba2-a26e-97e7f3b962ff及精确b287bcbfaefa42cf510bc7e07e7bf9f8dd2910acf7964e622007140b4355843e修正版复评01a1503f-ab6f-7853-94a0-a9986a0db7e6均无P0/P1/P2；原9蓝10黄稿未导入，修正库存用于区分错误总量法，不是原算术出错。P3说明长度已另存ratio-final-review-input.json更正56，旧输入/报告完整保留。
+
+两次真实family:import：rev70/v50→rev71/v51，新增k102为needs-review、无checked字段；主线复读实际保存修订的新2来源、k102及三题全部选项/反馈/边界，与精确候选对象一致；再从保存稿仅记录k102 source-checked及AI署名日期，导入rev72/v51。实际旧101知识/175题/175场景/96来源、书目/剧情/合作/对照逐对象和顺序保持。最终102知识、178不同场景/原创题、98来源，100书50节选0全文，8剧情6合作2对照。变化CLI与API实际同为130254 bytes且逐字一致，resetRelativeToBase=[]，currentNeedsReviewCount=0，不是真人签收。ratio-saved-draft.json/final-library.json与两次日志保留。
+
+只加junior-ratio“按配比制作，数量怎么算”，32入口直达84题；原31映射保留。三卡分别已知4组求8蓝12黄、4蓝5黄不保持2:3（应配6黄）、11蓝10黄最多3完整组（余5蓝1黄）。共同完整边界限定已学乘除/读懂每组条件的11–12岁，9–12岁只作导航；无材料操作、采购或资料收集。Page回归原逐卡循环扩至三张新卡，分别覆盖原答案/完整边界、依据、原Unit练习/返回/字号与范围外/跨龄/旧入口拒绝；旧28项fixture不改。
+
+完整npm run check通过内容/类型/143项测试/构建，0失败/跳过（ratio-check.log），复用有效结果不重跑。实际32产物690075 bytes，比真实基线679352增10723；共享chunk改名，成人页入口变化、其他6JS为共享引用变动，非新增六页逻辑；实际路径/字节/hash详ratio-freeze.json。58项摘要ad6bb6fe0382af8e30693bc7981c9d86d7398e413d32b3655700dd794b2b3f68，family-packet-v51-rev72.json及family-review-v51-ad6bb6fe.md（801024 bytes，SHA7b5c6c86b1df214e3dd2f6ee4c5c6efd7cc78c1ca2141aee6a50b65e4c4ab930）unsigned。canonical SHA1768693c8720116188bc8e1badfa036f639be42d6cc7c5de53ed14a05014ce6a，publication SHAd8787378f137e15afff46ba3808db87b1e23bfe12d3e7363ee7f18f2d191eebc；旧a5b862c2审核包与产物基线保留。精确实现独立评审/PR/CI及本候选预览待完成，真实界面、不同具名真人来源/权利/适龄签收、家庭/双端/分享/平台门槛保持。

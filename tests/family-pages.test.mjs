@@ -971,8 +971,8 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const baseline=JSON.parse(readFileSync(new URL('./fixtures/problem-paths-v50.json',import.meta.url)));
   const oldIds=new Set(baseline.paths.map(p=>p.id));
   assert.deepEqual(problemPaths.filter(p=>oldIds.has(p.id)),baseline.paths,'原28项入口对象和相对顺序保持');
-  assert.equal(problemPaths.length,31);
-  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,81,'直达既有题的去重计数，不计新增题');
+  assert.equal(problemPaths.length,32);
+  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,84,'显式映射的可访问题去重计数，不把导航本身计作新增题');
   const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
   const {page,storage,event,render,navigation}=harness();
   const home=await page('home');home.onLoad();home.adult();
@@ -980,7 +980,7 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const adult=await page('adult');adult.onShow();
   for(let i=0;i<adult.data.ages.length;i++){
     adult.changeAge({detail:{value:i}});render();
-    assert.equal(adult.data.problems.length,({baby:3,toddler:4,preschool:4,primary:4,junior:3,teen:5,adult:8})[adult.data.age]);
+    assert.equal(adult.data.problems.length,({baby:3,toddler:4,preschool:4,primary:4,junior:4,teen:5,adult:8})[adult.data.age]);
     for(const problem of problemPaths.filter(p=>p.age===adult.data.age)){
       assert.equal(new Set(problem.unitIds).size,problem.unitIds.length);
       for(const id of problem.unitIds)assert.ok(publication.catalog.units.some(u=>u.id===id&&u.age===problem.age),`${problem.id}/${id} 必须存在且同龄`);
@@ -1007,6 +1007,7 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
   for(const [age,problem,pairs] of [
     [3,'primary-peer-harm',[['bullying-clarify','单独听孩子说，了解以前是否发生、是否担心再来，再与老师核实'],['bullying-protect','说明不是他的错，联系老师商量保护办法，并继续跟进']]],
     [4,'junior-study',[['q-guided-blank','先给一个具体问题，再让他自己回想'],['q-guided-words','先解释关键词，再让他试说一句']]],
+    [4,'junior-ratio',[['ratio-scale-groups','蓝8张、黄12张，两种都按4组算'],['ratio-additive-check','不一样；4张蓝纸应配6张黄纸'],['ratio-limited-groups','3组，蓝用6张、黄用9张，余下留着']]],
     [5,'teen-study',[['q-example-start','看懂一个例题，紧接着独立试一道'],['q-example-fade','逐渐减少示范，先让他自己完成']]],
     [5,'teen-login-code',[['auth-code-request','不发码，先停下；需核实时另找已确认渠道'],['auth-code-own-login','按已确认的登录流程自己填，不转给别人']]],
     [5,'teen-apology',[['parent-apology-own','说清是自己收的、刚才错怪了孩子，并道歉'],['parent-apology-act','先查自己放书的位置，再询问孩子是否见过']]],
@@ -1022,7 +1023,7 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
       assert.notEqual(card.methodAnswer,card.action,'本题建议不再用通用action冒充');
       return card;
     });
-    assert.equal(cards[0].knowledgeId,cards[1].knowledgeId);assert.notEqual(cards[0].methodAnswer,cards[1].methodAnswer);
+    assert.ok(cards.every(card=>card.knowledgeId===cards[0].knowledgeId));assert.equal(new Set(cards.map(card=>card.methodAnswer)).size,cards.length);
     assert.equal(adult.data.view,'tools');
     const outsiders=[
       publication.catalog.units.find(u=>u.age===adult.data.age&&!adult.data.toolUnits.some(card=>card.id===u.id)),
