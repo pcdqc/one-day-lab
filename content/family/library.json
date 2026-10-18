@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 74,
+  "revision": 75,
   "contentVersion": 52,
   "status": "draft",
   "editor": "Codex",
@@ -1082,17 +1082,18 @@
     },
     {
       "id": "candidate-063",
-      "title": "The Discovery of the Child",
+      "title": "The Montessori Method",
       "authors": [
         "Maria Montessori"
       ],
-      "metadataUrl": "https://montessori-pierson.com/products/the-discovery-of-the-child-vol-2",
+      "metadataUrl": "https://www.gutenberg.org/ebooks/39863",
       "topic": "儿童观察与学习材料",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-19",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。实际读取出版社简介，明确旧名The Montessori Method，合并为一部作品。与Paula Polk Lillard的介绍书不同；未读本书正文。"
+      "notes": "2026-10-19版本与阅读记录：主元数据对齐本次实读的1912年美国英文历史版The Montessori Method；Maria Montessori著，Anne E. George从意大利文翻译，Henry W. Holmes作导言，纽约Frederick A. Stokes Company。Gutenberg电子书39863的2012-05-31是电子发布日；网页HTML ISBN不是1912纸本ISBN，未填ISBN。实读题名/版权页、美国版序vii–viii，以及第VI章How the Lessons Should be Given，印刷页107–118（本次工具正文L1094–1163）；目录不算其他章节阅读，导言仅读到部分。前言明说美版有增修及两章新增，不能声称各版相同。该章以历史教学实践主张简短、简单、聚焦对象，观察兴趣和反应；颜色与形状例子区分当前教学目标和多余讲述。后段集体服从、理想化儿童及经验叙述不是现代对照实验，不证明教育效果，不作年龄达标、发展诊断或普遍家长指令。没有新增知识或题目，也不把相近建议拆成知识。只读此历史版本节选，未读全书、现代The Discovery of the Child正文或任何中译版，仍candidate/claimEligible=false。沿原出版社旧名线索保留同一作品ID，不新增或重复计书；现代改订版的对应关系/文本差异仍待进一步核对。PG标记美国公版不等于全球或现代译本/图片授权；未采用其自动生成简介、未取图片、未将原书正文放入产品。\n\n2026-10-16历史记录（原title=The Discovery of the Child，原metadataUrl=https://montessori-pierson.com/products/the-discovery-of-the-child-vol-2，原access=metadata-only；该次未读正文）：\n候选作品；未读全书，未认定经典资格或科学共识。实际读取出版社简介，明确旧名The Montessori Method，合并为一部作品。与Paula Polk Lillard的介绍书不同；未读本书正文。",
+      "editionYear": 1912
     },
     {
       "id": "candidate-064",

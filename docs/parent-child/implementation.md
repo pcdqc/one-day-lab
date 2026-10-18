@@ -354,3 +354,10 @@ teen-login-code作为第28个问题入口，只列auth-code-request/auth-code-ow
 ## 搜索／全部情境展开方法对应本题
 
 复用已有toolUnits.methodAnswer，普通展开区显示完整原题、正确选项建议、边界与证据；通用claim/action完整保留于原内部依据页。缺答案时保留标题/年龄/展开/依据/收藏，顶端不提供练习按钮；practiceUnit同时检查页面可见、当前可见工具卡与原Unit答案，仍只把原始catalog Unit放入队列，保留既有对照转入单题清局合同。无新数据/版本/引擎/权限，旧原题/回顾/对照保持。初次守卫阻断旧路径和随后误冻结明确作废留存，修正后148项检查及实际构建完成才重新冻结，详validation.md。
+
+
+## 2026-10-19 书063历史版正文与版本对齐
+
+在main5fec3ee基线上仅更新candidate-063的title/metadataUrl/checkedAt/access/notes及新增editionYear六字段，复用原ID。原title/URL/access历史和原notes逐字保留，不将1912节选冒充现代Discovery正文或全文。精确候选d6c39574经独立资料评审后，正式family:import单次自算rev75，应用仍v52；没有手改生成物或版本，也没有新知识/题目/来源。
+
+其余99书及全部其他对象、102条既有AI核对不变。4779-byte CLI/API比较报告逐字一致，projection.changed=false、resetRelativeToBase=[]、currentNeedsReviewCount=0；publication与32产物703587 bytes逐文件不变。新的库修订和阅读记录进入58文件签收摘要762471d4，已生成新未签收审核包；应用无变化，不重复生成二维码，不把既有预览生成记录当当前有效性或真机通过。
