@@ -368,3 +368,12 @@ teen-login-code作为第28个问题入口，只列auth-code-request/auth-code-ow
 serve原本只查可见/游戏视图/示范/成功/task，未限定厨房，火车/花园任务target=0使旧厨房事件错误成功。沿既有合同为add/remove/serve限定当前厨房及task.game，choose限定train/garden、任务匹配和当前options字符串；空/非法事件安全拒绝，active预算先执行。未更改WXML、Task生成、五题流程、分享/贴纸/休息、maker/合作或内容版本，不声称覆盖所有同游戏迟到事件。
 
 新增真实Page三项回归覆盖跨游戏厨房事件不作答/前进/发贴纸，当前合法选项与错后重试、厨房0–10增减及主动送出、不匹配任务、空/非法事件、成功后旧操作和无效路由仍先到期休息。原全量151项检查通过；新摘要de2422b2仅儿童TS一项manifest变，32产物703992 bytes仅儿童JS增405。canonical/publication/数据计数与102条核对全部保持，无导入或自动签收。
+
+
+## v53 算术平均数的记录范围与解释
+
+在main0a856f8基线上新增k103、4场景/题、2同体系来源，来源/精确候选评审后第一次family:import保存rev76/v53、k103 needs-review；实际复读保存对象及支持范围后第二次只更新其AI核对，得到rev77/v53、k103仍v1，103条source-checked不等于真人签收。旧102知识/181题/99来源及全部旧对象、书目/故事/合作/对照原顺序保持，没有手改版本或generated-content。
+
+新增junior-mean“平均数怎么算、能说明什么”，仅显式绑定四个runtimeId，复用原直接方法/依据/练习和回顾，不扩条件对照引擎。34入口91直达，余94题仍可全部/搜索访问，不把导航算新增知识。既有Page回归加入四张真实方法卡的原题/答案/边界/依据往返/练一题及原Unit队列验证，并核七年龄/34入口无网络或存储写入；原测试主体保留，仅同步内容新增对应计数和映射。
+
+完整151项检查通过；CLI/API比较报告150944 bytes逐字相同，projection.changed=true、resetRelativeToBase=[]、currentNeedsReviewCount=0。32产物717730 bytes，增13738，仅JS因v53内容/共享chunk与新增入口重建，24非JS保持；实际清单见mean-freeze.json。新增内容和页面入口进入58文件新签收摘要467d85d0c45f331b15e5f86772af999971480eefddc18249cc971641f468e952，审核包unsigned，新预览/真实验收不能沿用v52。

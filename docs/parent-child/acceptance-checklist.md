@@ -4,9 +4,9 @@
 
 ## 先固定版本
 
-当前固定候选为rev75/v52儿童控件路由修正版，审核摘要 `de2422b22c08aa7c690176b87a3a82449f7352242e74a0de3e49966db03f3783`；151项完整检查通过，精确评审/PR/CI/官方新预览进度见[validation.md](validation.md)。固定材料是artifacts/family-review-v52-kids-routing-de2422b2.md与family-packet-v52-kids-routing.json（814258 bytes，unsigned）。内容逐字不变，儿童JS改变，原762471d4包和旧预览生成事实不能当本修正版签收/界面证据；使用对应新码，工具若未返回有效期则记未提供。内容或代码改变摘要后须重新核对，不能沿用旧签收；无需账号密码、AppID或儿童身份信息。
+当前固定候选为rev77/v53均值条件内容，审核摘要 `467d85d0c45f331b15e5f86772af999971480eefddc18249cc971641f468e952`；151项完整检查与两阶段来源评审通过，精确实现评审/PR/CI/官方新预览进度见[validation.md](validation.md)。固定材料是artifacts/family-review-v53-mean-467d85d0.md与family-packet-v53-mean.json（830200 bytes，unsigned）。新内容/入口已变，旧v52包和二维码不作为v53签收/界面证据；使用对应新码，工具未返回有效期则记未提供。内容或代码改变摘要后须重新核对；无需账号密码、AppID或儿童身份信息。
 
-通用步骤之外，儿童操作按[路由修正清单](acceptance-kids-routing.md)，书063历史按[历史版节选清单](acceptance-montessori-edition.md)，搜索展开按[当前界面清单](acceptance-search-method.md)，回顾修正历史按[当前界面清单](acceptance-quiz-review.md)、数量内容按[数量比较清单](acceptance-v52.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
+通用步骤之外，均值按[条件题清单](acceptance-v53.md)，儿童操作历史按[路由修正清单](acceptance-kids-routing.md)，书063历史按[历史版节选清单](acceptance-montessori-edition.md)，搜索展开按[当前界面清单](acceptance-search-method.md)，回顾修正历史按[当前界面清单](acceptance-quiz-review.md)、数量内容按[数量比较清单](acceptance-v52.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
 
 ## 第一轮：两台手机各走一次
 
@@ -40,7 +40,7 @@ A8等待期间可先测另一台手机或查看内容包。清除记录不是上
 
 ## 第四轮：内容与上线核对（与手机功能验收分开）
 
-1. 阅读本轮固定材料artifacts/family-review-v52-kids-routing-de2422b2.md与family-packet-v52-kids-routing.json及其中来源（不要混用历史冻结包或随时可能重生成的默认文件）。逐项核对主张是否有支持、具体位置/适龄和文化外推是否准确、题目是否存在合理多解、素材及改写是否有权利问题。100候选书目不等于已读100本，102知识/181场景/181题也不是5000题目标完成。
+1. 阅读本轮固定材料artifacts/family-review-v53-mean-467d85d0.md与family-packet-v53-mean.json及其中来源（不要混用历史冻结包或随时可能重生成的默认文件）。逐项核对主张是否有支持、具体位置/适龄和文化外推是否准确、题目是否存在合理多解、素材及改写是否有权利问题。100候选书目不等于已读100本，103知识/185场景/185题也不是5000题目标完成。
 2. 由不同于内容编辑者的具名真人给出结论，明确精确内容版本、完整摘要、姓名/日期以及来源/权利/适龄三项核对结果。有未解决项就写具体条目ID，不能先勾选全部通过。用户同意承担验收不等于已签收。
 3. 管理员在公众平台核实新主题名称、服务类目、隐私说明及提交审核所需条件，提供实际页面结果；旧一日实验室审核不能沿用。遇到平台安全阻断保留原状，不绕过。
 
