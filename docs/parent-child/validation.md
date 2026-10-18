@@ -1153,3 +1153,21 @@ PR #79于2026-10-19 03:23:36 SGT合入main5f592f4d7313783d7c3f8bd51b49b3ad120af7
 独立核首轮147/148和未到构建，旧守卫快照hash等于invalid packet、误冻结旧dist等于before703103，不采信错误通过数；有效fixed-check148/148及703587-byte build真实完成，marker晚于完整日志、有效freeze晚于marker，并交叉查实际源码/产物，不只信marker。复用有效全量未重跑全部。canonical/真实基线逐字同，基线projectLibrary等于实际publication；当前/基线8JS write:false匹配实际/before，24非JS匹配Git源码复制。58项manifest逐项等于目标Git对象，812655-byte有效审核包与generic/原脚本VM重生逐字相同、unsigned，正文只换摘要；35份主树备份匹配before。
 
 主线完整读取search-method-code-review.md，此后仅补证据文档、不变manifest。当前有效摘要a3ec1bd647293bc9ffb6645ddf38c8f479013a1247b416d979d65cf469d8093c；3fac5ce2及其误通过数保持无效历史，不能签收或交付。新PR/CI/预览待完成，真人/原生UI/手机/家庭/平台与原STOP不变。
+
+
+### 搜索修正版实际合入与预览补记
+
+PR #80于2026-10-19 03:50:03 SGT合入main5fec3eec32c49c8a30543fd3023299bd33f7cc0b；PR CI39160449067（verify40秒）及精确main CI39160559063 completed/success，后者updatedAt03:50:55 SGT。本次复查GitHub实际state/headSha/conclusion与本机交付回执相符，保留所有分支、worktree和失败历史，不重跑148项有效检查。
+
+主树更新前35文件真实备份逐字核对，更新后canonical/publication/32产物/审核包与有效a3ec1bd6冻结相符。官方CLI open/preview退出0，03:51:18 SGT生成v52-search-method-preview-20261019.jpg，JPEG46699 bytes、SHA256 abc8305c64321e93c8adc3b22905eceb8eaefeeffdf2712912829700d02016da；工具打包1020077 bytes，与仓库703587 bytes是不同统计。工具未返回有效期，不猜失效时刻；04:00官方CLI再次打开当前项目退出0，未更改应用或重生成二维码。预览只证明生成/打开成功，不证明实际扫码、界面或手机通过。原日志/info可能含AppID，仅忽略目录本机保留；配置未直接读取/复制。完整实际回执family-gamehouse-v52-search-method-delivery.md及search-method-*均保留。
+
+
+## 2026-10-19 书063历史版实质节选候选
+
+精确输入montessori-candidate.json SHA256 d6c395748396c3336d44ad4bee2b37c459d1f17845ff54e37386da27dfa8285c（1003445 bytes），独立资料会话01a1509b-c0bc-7cb0-bc44-1a9369706cca无P0/P1/P2/P3，允许同作品ID、实际版次限定的excerpt升级；明确不能称现代Discovery阅读。主线完整读取montessori-source-review.md；评审离线复核同次成功工具块，不冒充第二次在线获取。7文件字节/哈希、正文70连续行和重叠119行一致；版次、实际阅读及未读边界见research.md，原始书文仅忽略artifact保存。
+
+正式family:import仅一次，自算rev74→75、v52不变。仅063六字段及revision改变，其他99书/全部知识题场景来源剧情合作对照和核对元数据逐对象不变。100作品51明确范围节选0全文，102知识181场景题99来源、33入口87直达保持；无新增主张/题目，也无自动真人核对。实际4779-byte CLI/API变化报告逐字相同，projection.changed=false、resetRelativeToBase=[]、currentNeedsReviewCount=0。
+
+montessori-verify.mjs实跑npm run check且先检查退出0、148测试全过/0失败/0跳过及实际构建，再记check-success并冻结；montessori-check.log与verification.log留存。32产物703587 bytes及publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce与实际35文件before备份相同。58项摘要762471d48c6cfb2b91f18762b72087c9b6a83cef1cdccfd05608b487181965f7；family-packet-v52-montessori.json、family-review-v52-montessori-762471d4.md 814258 bytes，SHA256 37c35b0aec29de76d58cd100831c0d902e4be375f6e049557397bf707381453f，unsigned，旧a3ec1bd6包保留。新canonical SHAe3fc348262954f8207f398a2c415ecb5e96f2c990e109f32aae6744780bc18d2。
+
+精确提交独立数据/实现评审与PR/CI待完成；不重复有效UI代码检查或重生成相同应用预览。旧预览生成记录仍对应应用字节，二维码有效期未知；新库摘要签收不能沿用旧包。真实UI、家庭/双端/分享、不同具名真人和平台门槛尚无通过记录。AppID配置未读/复制/覆盖，历史worktree/分支/证据保留，无自动化。

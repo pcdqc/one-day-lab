@@ -4,9 +4,9 @@
 
 ## 先固定版本
 
-当前固定候选为rev74/v52搜索展开方法修正版，审核摘要 `a3ec1bd647293bc9ffb6645ddf38c8f479013a1247b416d979d65cf469d8093c`；148项完整检查及精确e1fcfb4独立实现评审通过、无P0/P1/P2/P3，PR/CI和本修正版预览结果以[validation.md](validation.md)及本机交付回执为准。固定材料是artifacts/family-review-v52-search-a3ec1bd6.md与family-packet-v52-search-method.json（审核包812655 bytes，unsigned）。03:24的回顾批次预览和旧0680d4b5摘要只作历史，不沿用为本界面验收。使用当次新码；工具若未返回有效期则记录“未提供”，不猜失效时间。内容或应用改变摘要后须重新核对，不能沿用旧签收；无需账号密码、AppID或儿童身份信息。
+当前固定候选为rev75/v52书063历史版节选记录，审核摘要 `762471d48c6cfb2b91f18762b72087c9b6a83cef1cdccfd05608b487181965f7`；148项完整检查通过，独立资料评审及精确提交/集成进度见[validation.md](validation.md)。固定材料是artifacts/family-review-v52-montessori-762471d4.md与family-packet-v52-montessori.json（审核包814258 bytes，unsigned）。应用与#80搜索修正版逐字不变，可复用其预览生成事实；旧码有效期未知，不当作仍有效，新库签收不用旧a3ec1bd6包。来源/书目改变摘要后须重新核对，不能沿用旧签收；无需账号密码、AppID或儿童身份信息。
 
-通用步骤之外，搜索展开按[当前界面清单](acceptance-search-method.md)，回顾修正历史按[当前界面清单](acceptance-quiz-review.md)、数量内容按[数量比较清单](acceptance-v52.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
+通用步骤之外，书063按[历史版节选清单](acceptance-montessori-edition.md)，搜索展开按[当前界面清单](acceptance-search-method.md)，回顾修正历史按[当前界面清单](acceptance-quiz-review.md)、数量内容按[数量比较清单](acceptance-v52.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
 
 ## 第一轮：两台手机各走一次
 
@@ -40,7 +40,7 @@ A8等待期间可先测另一台手机或查看内容包。清除记录不是上
 
 ## 第四轮：内容与上线核对（与手机功能验收分开）
 
-1. 阅读本轮固定材料artifacts/family-review-v52-search-a3ec1bd6.md与family-packet-v52-search-method.json及其中来源（不要混用历史冻结包或随时可能重生成的默认文件）。逐项核对主张是否有支持、具体位置/适龄和文化外推是否准确、题目是否存在合理多解、素材及改写是否有权利问题。100候选书目不等于已读100本，102知识/181场景/181题也不是5000题目标完成。
+1. 阅读本轮固定材料artifacts/family-review-v52-montessori-762471d4.md与family-packet-v52-montessori.json及其中来源（不要混用历史冻结包或随时可能重生成的默认文件）。逐项核对主张是否有支持、具体位置/适龄和文化外推是否准确、题目是否存在合理多解、素材及改写是否有权利问题。100候选书目不等于已读100本，102知识/181场景/181题也不是5000题目标完成。
 2. 由不同于内容编辑者的具名真人给出结论，明确精确内容版本、完整摘要、姓名/日期以及来源/权利/适龄三项核对结果。有未解决项就写具体条目ID，不能先勾选全部通过。用户同意承担验收不等于已签收。
 3. 管理员在公众平台核实新主题名称、服务类目、隐私说明及提交审核所需条件，提供实际页面结果；旧一日实验室审核不能沿用。遇到平台安全阻断保留原状，不绕过。
 
