@@ -1051,3 +1051,9 @@ PR #75于2026-10-19 01:41:33 SGT合入main2c2d0432bf01d6b6d08db24699ff26d3400643
 完整npm run check通过内容/类型/143项测试/构建，0失败/跳过（existing-entrypoints-check.log）。canonical SHA745196729ea80b1913ae102c87fdc2b1efe8c1ecd646baa75d57ade2acb5eeec、publication SHA2b8b8541694eff9dee328538a064959d1ac0ace4940b17d65e7b4690888579bb与基线逐字不变，无导入或版本变化，仍rev70/v50及全部既有内容计数。实际32产物679352 bytes，只成人页JS变化，增370；其他31文件逐字保持。
 
 family:packet/review冻结58文件摘要a5b862c24bc5add050df5f8b94e795144c88897bdef40bfd90e3b18927a9ca0e；family-packet-v50-existing-entrypoints.json与family-review-v50-entrypoints-a5b862c2.md（787849 bytes，SHA bda46484f6236c0a51dec0b479ac579f5e64c870548b40c5aea89e71831f263a）unsigned。完整审核包与原v50仅替换manifest摘要，旧beec0bd7包保留；existing-entrypoints-freeze.json记录实际产物和映射。精确实现独立评审/PR/CI及新入口预览待完成，真实小屏/大字列表、不同具名真人签收/家庭/真机/分享/平台门槛及原STOP保持。
+
+### 已有方法入口精确独立实现评审
+
+独立本地新会话01a15029-b057-72c3-a3ac-9dcc89a742a4对精确7ccbc324867c0c251bf22827e88dffaf2cea5f4a无P0/P1/P2。从真实基线Git对象提取原28映射，与fixture及baseline逐项一致；旧对象/顺序保留，新31项/81题计数、六题同龄、完整原文与适用边界准确。实读逐卡Page回归，六新卡均走依据/练习/返回/字号和范围外/跨龄/旧事件拒绝，不是只测第二卡；复用143项连续通过完整日志，未另跑全量或真机。
+
+独立将当前和基线源码write:false内存打包，分别匹配实际32产物和before记录，仅成人页JS增370、其余31文件相同。canonical与基线字节相同，基线projectLibrary内存投影等于实际publication；当前58项manifest/packet和独立还原的基线manifest均匹配。审核包VM内存重生与787849-byte冻结件逐字一致，仅摘要替换，旧beec packet/审核包完整保留。主线完整读取existing-entrypoints-code-review.md；随后仅补本段/状态/验收摘要，不变manifest输入。PR/CI与含新入口的预览待完成，真人/真实UI/设备/家庭/分享/平台门槛保持。
