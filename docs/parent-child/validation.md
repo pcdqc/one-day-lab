@@ -1171,3 +1171,12 @@ PR #80于2026-10-19 03:50:03 SGT合入main5fec3eec32c49c8a30543fd3023299bd33f7cc
 montessori-verify.mjs实跑npm run check且先检查退出0、148测试全过/0失败/0跳过及实际构建，再记check-success并冻结；montessori-check.log与verification.log留存。32产物703587 bytes及publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce与实际35文件before备份相同。58项摘要762471d48c6cfb2b91f18762b72087c9b6a83cef1cdccfd05608b487181965f7；family-packet-v52-montessori.json、family-review-v52-montessori-762471d4.md 814258 bytes，SHA256 37c35b0aec29de76d58cd100831c0d902e4be375f6e049557397bf707381453f，unsigned，旧a3ec1bd6包保留。新canonical SHAe3fc348262954f8207f398a2c415ecb5e96f2c990e109f32aae6744780bc18d2。
 
 精确提交独立数据/实现评审与PR/CI待完成；不重复有效UI代码检查或重生成相同应用预览。旧预览生成记录仍对应应用字节，二维码有效期未知；新库摘要签收不能沿用旧包。真实UI、家庭/双端/分享、不同具名真人和平台门槛尚无通过记录。AppID配置未读/复制/覆盖，历史worktree/分支/证据保留，无自动化。
+
+
+### 书063精确独立数据/实现评审
+
+独立本地新会话01a150a2-ab04-7ed3-b5c3-2fb2b54ead9b对精确c5d6d244f7b09808aee5bdb15fa8041a6db36c4d完成评审，无P0/P1/P2/P3。主线完整读取montessori-code-review.md。真实importLibrary完整内存IO重放与HEAD canonical逐字一致；其他99书/全部其他集合及102核对元数据不变。实际只读CLI及比较器重算均与4779-byte留存报告相同；51节选0全文限具体历史版次，不证明现代Discovery已读。
+
+复用完整934行check日志核148/148及703587-byte实际构建；原验证脚本纯内存成功重放、非零退出故障注入不生成success/freeze，记录时序相符。真实35文件before及32产物路径/大小/hash保持，另用原构建脚本VM与真实esbuild write:false重建8JS/24非JS，逐字匹配实际dist。58项manifest逐项匹配目标Git对象/packet/freeze，仅canonical hash变；审核包以原脚本VM内存writeFile重生，814258 bytes逐字一致，unsigned。原资料7文件hash/连续70行/重叠119行与版次定位再次复核，完整正文阅读复用独立资料报告，未重新联网。
+
+此后只补本评审证据和状态，不改manifest。PR/CI待完成；原AppID配置/STOP及历史保持，不把AI报告当真人签收或真机/家庭/平台通过。
