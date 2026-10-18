@@ -589,3 +589,15 @@ family-evidence.wxml展开直接展示source.access；dressing-guide-rcn、home-
 初评独立会话01a14de6-7c5e-7c90-a19a-a94dc84a9abd对输入8907d6cb确认来源、算法、三题b/c/a及实质区别，指出P2：k99共用边界把“已给数值精确”写成“人数完整”，与缺分母题冲突。主线另发现family角色值不受schema支持。已保留原输入且未导入；修正版将五处共用边界改为未给人数不作已知、三场景角色改为parent/grandparent。修正版e310cbf4及完整草稿f1f21c2d交独立复评；导入/检查/实现评审的实际结果见validation.md，不把资料评审当真人签收。
 
 独立复评01a14dea-0c0e-72b0-ac9e-71863d06d203核对精确e310cbf4/f1f21c2d输入，仅上述五处边界/三角色变更；原候选准确复现三项无效角色，最终validateLibrary=[]，P2及结构问题关闭，无剩余P0/P1/P2，允许draft导入。主线已实际导入并对保存内容逐对象复核支持/题目；AI核对不是真人签收，旧来源与所有旧对象保持。
+
+## 2026-10-19 candidate-017版次与实质样章核对
+
+本次只沿既有明确ISBN线索核查No-Drama Discipline，没有重扫全部未读书或已STOP资源。原2016平装ISBN9780345548061页曾提供内部标9780345548047、版权2014的样章，旧记录因版次不明保持metadata-only。本次实际读取出版社[2014精装零售目录](https://www.penguinrandomhouseretail.com/book/?isbn=9780345548047)：L97–112明确书名/作者、Bantam、2014-09-23、ISBN9780345548047，正文L160内部标识相同。导入后的主元数据对应实际读的2014版，同一作品ID保持；2016全部旧notes逐字保留为历史，未证明两版正文相同。
+
+主线本次实读首段样章L160–267：第1章开头，经三个提问、能力与意愿区分，至Spanking and the Brain节末及版权行。两次成功工具返回覆盖108个连续行位置，交集相同；L160在原工具文本中内联，提取按所有行标记定位，不只匹配行首。网页后续重复样章不重复计。只是这段实质正文，不是全章/全书、印刷页码、图片或底层研究阅读。未复制作者案例、台词、练习或图像进入产品，也未将情绪失控/不打人的依恋推断、年龄例子、脑区/皮质醇/脑细胞或效果保证当作已核验科学结论；本次不自动新增source、知识或题目。L267保留版权、转载须出版者书面许可；没有取得再利用许可或真人签收。
+
+原工具响应book-edition-retail-open.txt（36253 bytes）与book-edition-retail-excerpt.txt（38561 bytes）、去重文本book-edition-read-lines-160-267.txt及provenance只在忽略artifacts留存，不提交公开正文。去重文本34614 bytes，SHA96e8fc4475346efa1a7f028aadd2fa14407370068802aed5f8ed5c03b30c966a；原始文件hash及读取/未读范围见book-edition-source-provenance.json。
+
+先前打开2014主站URL仅返回工具Internal Error / URL is not accessible via this tool，未提供HTTP状态，不能写成403；没有换工具请求该失败URL。同一web工具通过官方ISBN检索发现上述公开出版者目录，017没有既有403/429/captcha STOP；所有其他已STOP资源保持停止。Astra规划请求返回unsupported-model 404，没有生成计划；本次按既有书目合同做常规版次/正文核对，不冒称Astra批准。独立资料评审及正式导入结果见validation.md。
+
+独立新会话01a14ff1-e3ab-7d03-a1ef-3925ca69e084实读全部留存108行并自行重提取核对，两响应交集43行完全一致、提取文件逐字节相同，核对元数据、ISBN、历史原文保留与权利限制。对精确草稿2e2b91194154ec805e502b3616bd70f91d51bd8f8b0b02981e4d0bb44a8e96bd无P0/P1/P2，允许导入；只是留存文字复核，未声称复访网站或验证网络过程。正式导入后为100作品/50节选/0全文；017仍candidate、claimEligible=false，无新增主张证据或题目，未提升为“完成百书”或真人签收。

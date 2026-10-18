@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 67,
+  "revision": 68,
   "contentVersion": 49,
   "status": "draft",
   "editor": "Codex",
@@ -314,16 +314,16 @@
         "Daniel J. Siegel",
         "Tina Payne Bryson"
       ],
-      "metadataUrl": "https://www.penguinrandomhouse.com/books/228322/no-drama-discipline-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780345548061/",
+      "metadataUrl": "https://www.penguinrandomhouseretail.com/book/?isbn=9780345548047",
       "publisher": "Bantam",
-      "editionYear": 2016,
-      "isbn": "9780345548061",
+      "editionYear": 2014,
+      "isbn": "9780345548047",
       "topic": "情绪与边界",
-      "checkedAt": "2026-10-17",
+      "checkedAt": "2026-10-19",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；Daniel J. Siegel、Tina Payne Bryson，No-Drama Discipline。官方https://www.penguinrandomhouse.com/books/228322/no-drama-discipline-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780345548061/核对Bantam 2016-07-12平装、ISBN9780345548061、288页。实读公开HTML同ISBN样章字段的全部可提取文字，但正文首行另标9780345548047|excerpt，末尾版权年2014；未逐版核验，不能冒充当前2016平装版已读，保守保持metadata-only。补充实读范围：第1章ReTHINKING Discipline，从章首经三个提问、能力与意愿区分至Spanking and the Brain末段及版权行；图像未核验，无印刷页码，非完整章/全书。作者案例、脑科学解释与研究转述未追溯原研究；4岁/9岁等举例非发展常模，不采“行为失控证明安全依恋”或据不打人判断亲子纽带的概括，不据皮质醇/脑细胞说法作诊断或保证效果。与同作者其他作品不算独立验证。保持status=candidate、claimEligible=false；样章保留权利，转载须书面许可，未取得产品使用权，不复制台词/练习/插图，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
+      "notes": "2026-10-19版次与正文核对：本作品主元数据改为实际读取的Bantam 2014-09-23精装、ISBN9780345548047、288页；出版社零售页的出版信息与样章内部ISBN标识相同。主线本次实读该页公开样章文字，从第1章ReTHINKING Discipline开头，经三个提问、能力与意愿区分，至Spanking and the Brain末段及版权行；仅此节选，重复展示只算一次，图像未核验，无印刷页码，非完整章或全书。2016平装的旧核查见后附历史，未证明两版正文等同，不把2014阅读归给2016版。作者案例、依恋概括、脑科学解释及研究转述未追溯原研究，不采“失控证明安全依恋”、不打人即纽带有问题、皮质醇/脑细胞或效果保证。未新增主张证据、知识或题目；status=candidate、claimEligible=false保持。同作者作品不算独立验证；样章版权保留，转载须出版者书面许可，未获再利用授权，不复制案例台词、练习或插图，仍需真人权利与适龄审核。\n\n2026-10-17历史记录（原文保留，当时尚未核对2014版）：候选作品；Daniel J. Siegel、Tina Payne Bryson，No-Drama Discipline。官方https://www.penguinrandomhouse.com/books/228322/no-drama-discipline-by-daniel-j-siegel-md-and-tina-payne-bryson-phd/9780345548061/核对Bantam 2016-07-12平装、ISBN9780345548061、288页。实读公开HTML同ISBN样章字段的全部可提取文字，但正文首行另标9780345548047|excerpt，末尾版权年2014；未逐版核验，不能冒充当前2016平装版已读，保守保持metadata-only。补充实读范围：第1章ReTHINKING Discipline，从章首经三个提问、能力与意愿区分至Spanking and the Brain末段及版权行；图像未核验，无印刷页码，非完整章/全书。作者案例、脑科学解释与研究转述未追溯原研究；4岁/9岁等举例非发展常模，不采“行为失控证明安全依恋”或据不打人判断亲子纽带的概括，不据皮质醇/脑细胞说法作诊断或保证效果。与同作者其他作品不算独立验证。保持status=candidate、claimEligible=false；样章保留权利，转载须书面许可，未取得产品使用权，不复制台词/练习/插图，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。"
     },
     {
       "id": "candidate-018",
