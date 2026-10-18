@@ -328,3 +328,9 @@ CLI/API实际报告110298 bytes逐字一致，resetRelativeToBase=[k45]、curren
 在main caed6c0基线上复用原书ID，仅更新metadataUrl/editionYear/isbn/checkedAt/access/notes六字段。精确草稿经独立资料评审后，单次family:import自算rev68、应用仍v49；没有手调版本或生成投影。2016历史notes完整保留在独立历史段，实际主元数据与本次读取的2014精装一致，不声称两版等同。
 
 其余99书及全部source/knowledge/scenario/question/story/coop/contrast对象逐对象保持；无新增来源/知识/题，100条既有AI核对不变。CLI/API变化报告6706 bytes逐字一致，projection.changed=false、resetRelativeToBase=[]、currentNeedsReviewCount=0；publication与32个实际构建产物均逐字节不变。只增加一部作品的实质节选记录，不新增schema/权限/服务或新二维码；当前方法卡预览内容仍匹配应用。新书目/库修订进入新的58文件签收摘要，旧冻结材料不得冒充新摘要签收。
+
+## 2026-10-19 v50登录码条件判断
+
+在main9399610基线上复用现有库/importLibrary、成人直接方法卡、练习与内部依据；仅新增account-login-codes-ftc、k101及两组场景/题，未修改旧对象。最终输入通过来源复评后首次family:import得到rev69/v50，新k101保持needs-review；主线复读保存的新source、支持边界、两题条件与答案后，第二次仅记录AI核对，得到rev70/v50。版本均由导入器自算，未手调或绕过重置。
+
+teen-login-code作为第28个问题入口，只列auth-code-request/auth-code-own-login两个同龄runtimeId。扩充既有Page回归的年龄入口数量和同知识异条件的实际方法卡/依据/练习/返回/大字检查；不新增页面引擎、schema、权限、网络或数据收集，不扩大固定两组contrast。其他100知识/173场景题/95来源、100书、8剧情/6合作/2对照逐对象保持。两份真实CLI/API报告103274 bytes一致，resetRelativeToBase=[]、currentNeedsReviewCount=0；空reset表示未改旧知识，不代表新增k101跳过保存后核对。

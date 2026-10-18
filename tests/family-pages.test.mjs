@@ -975,7 +975,7 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const adult=await page('adult');adult.onShow();
   for(let i=0;i<adult.data.ages.length;i++){
     adult.changeAge({detail:{value:i}});render();
-    assert.equal(adult.data.problems.length,adult.data.age==='adult'?7:['toddler','preschool'].includes(adult.data.age)?4:3);
+    assert.equal(adult.data.problems.length,adult.data.age==='adult'?7:['toddler','preschool','teen'].includes(adult.data.age)?4:3);
     for(const problem of problemPaths.filter(p=>p.age===adult.data.age)){
       assert.equal(new Set(problem.unitIds).size,problem.unitIds.length);
       for(const id of problem.unitIds)assert.ok(publication.catalog.units.some(u=>u.id===id&&u.age===problem.age),`${problem.id}/${id} 必须存在且同龄`);
@@ -1002,6 +1002,7 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
   for(const [age,problem,pairs] of [
     [4,'junior-study',[['q-guided-blank','先给一个具体问题，再让他自己回想'],['q-guided-words','先解释关键词，再让他试说一句']]],
     [5,'teen-study',[['q-example-start','看懂一个例题，紧接着独立试一道'],['q-example-fade','逐渐减少示范，先让他自己完成']]],
+    [5,'teen-login-code',[['auth-code-request','不发码，先停下；需核实时另找已确认渠道'],['auth-code-own-login','按已确认的登录流程自己填，不转给别人']]],
     [6,'adult-percent',[['percent-share-count','甲占比高，但乙选拼图的实际人数更多'],['percent-missing-total','甲的占比较高；人数谁多，要再知道两场总人数']]],
   ]){
     adult.changeAge({detail:{value:age}});adult.openProblem(event({id:problem}));render();

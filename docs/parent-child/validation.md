@@ -1015,3 +1015,17 @@ PR #73于2026-10-19 00:41:13 SGT合入main caed6c0ac7a44c9df3a5e5d99785041b2f1fa
 独立本地新会话01a14ff8-5832-78c0-b789-6c3c29b3b614对精确70fcdacc48f9bdd3e7b994145438f3a280c13b3f无P0/P1/P2。实际importLibrary注入完全内存IO重放，结果与saved/HEAD canonical逐字节一致；基线与before一致，仅017六字段和revision改变，旧notes、其他99书和全部其他集合/核对保持。重算比较器与6706-byte CLI/API报告一致，50节选/0全文计数与有限阅读范围匹配。
 
 复用143项完整检查并解析通过/无跳过结果；核对实际32文件672007 bytes与两份冻结hash清单相同，publication与基线投影生成字节相同。58文件manifest逐项匹配packet/freeze，审核包通过VM内存写入替身重生，与778050-byte冻结件逐字节一致。另重提取原始响应108连续行与交集43行、核元数据ISBN，完整实质阅读复用独立资料报告，未声称本次再访网站或重读全部正文。主线完整读取book-edition-code-review.md；仅补本段/状态，不改变manifest输入。PR/CI待完成，真人与设备/家庭/平台门槛保持。
+
+### 书017实际合入补记
+
+PR #74于2026-10-19 01:11:40 SGT合入main93996104c4e90617fd901e1a966dd9434e9bffb7，已审数据70fcdac、后续a927452仅补评审文档。PR CI39148347177 success/47秒，精确main CI39148440895 completed/success（updatedAt01:12:31 SGT）。主工作树实际更新前备份canonical/publication/旧审核包至pre-book-edition-main-state；更新后核对备份完整，新库/审核包/manifest与已审件一致，32个672007-byte实际产物和发布JSON逐字不变。原AppID WIP保留，没有重新生成二维码；book-edition-main-sync.json、book-edition-github-delivery.json和family-gamehouse-v49-book-edition-delivery.md在本机保存，未产生真人/手机/家庭/平台通过记录。
+
+## 2026-10-19 v50登录验证码候选
+
+独立来源初评01a15005-a115-7862-b812-3339cf530cfc对089f3db0输入指出一项P2归属不清，主线另发现共享边界前提范围过宽；两者由精确最终输入2c2bcf1749feab82d337fc98a7086e98fdea6dfbc49e8d11f2d131bbad465196修正。独立复评01a1500c-ce7d-70a2-83ea-e3688f7d2299关闭来源P2和共同前提歧义，无新P0/P1/P2，允许draft导入。初稿/中间稿从未导入，全部留存；原始来源/未读/去重详见research.md。
+
+真实两次family:import分别为rev69/v50待核对稿（auth-code-saved-draft.json）和rev70/v50单独AI核对；主线基于已保存修订复读并确认新source/k101/两题与已审输入一致后才记录核对。其余100知识/173场景题/95来源及全部书/剧情/合作/对照逐对象保持。新增仅1知识、2不同场景/题、1正式来源；现101知识175场景题96来源，100作品50节选0全文、28问题入口。CLI/API真实比较报告均103274 bytes、逐字一致，resetRelativeToBase=[]、currentNeedsReviewCount=0，不把AI核对当真人签收。
+
+完整npm run check通过内容/类型/143项测试/构建，无失败/跳过（auth-code-check.log）。扩充既有真实Page回归，覆盖新入口的精确两题、同龄、查方法无需答题、两种不同建议、完整情境/边界及依据/练习/返回/字号往返，practice队列仍无methodAnswer派生字段；内存Page不是真实UI/真机。实际32产物678982 bytes，比前版增加6975；shared chunk改名引起各页面导入引用变化，完整新增/删除/修改清单见auth-code-dist-delta.json，不将所有JS hash变化说成玩法逻辑改变，也不推算5000题容量。
+
+family:packet及family:review冻结58文件摘要beec0bd77231d88544eded932217b3e3c84ea247ea7c41f613cad8a0cbf07da8；family-packet-v50-rev70.json、family-review-v50-beec0bd7.md（787849 bytes，SHA e6d7c5f72d59abc1329d155c9b0af5832291ec25dac11033d86f6511a5d52a5b）保持unsigned，auth-code-freeze.json记录全部产物。精确实现独立评审、PR/CI与新版内部预览待完成，真人/真实UI/家庭/设备/分享/平台门槛及原STOP保持。
