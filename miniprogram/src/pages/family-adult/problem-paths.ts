@@ -4,6 +4,7 @@ export const problemPaths = [
   { id: "baby-talk", age: "baby", title: "怎么陪宝宝互动", unitIds: ["k01", "k02"] },
   { id: "baby-explore", age: "baby", title: "怎么陪宝宝探索", unitIds: ["k03", "q-infant-exp-hide-cue", "q-infant-exp-hide-move"] },
   { id: "baby-care", age: "baby", title: "照护太累，想找支援", unitIds: ["k04"] },
+  { id: "baby-feeding", age: "baby", title: "吃饭有信号，怎样回应", unitIds: ["feeding-pause-cue", "feeding-ask-more", "feeding-video-distraction"] },
   { id: "toddler-out", age: "toddler", title: "出门要求跟不上", unitIds: ["k05", "k06"] },
   { id: "toddler-bed", age: "toddler", title: "睡前总加新要求", unitIds: ["k07"] },
   { id: "toddler-feelings", age: "toddler", title: "收起玩具后很难过", unitIds: ["k08"] },

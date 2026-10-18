@@ -377,3 +377,12 @@ serve原本只查可见/游戏视图/示范/成功/task，未限定厨房，火�
 新增junior-mean“平均数怎么算、能说明什么”，仅显式绑定四个runtimeId，复用原直接方法/依据/练习和回顾，不扩条件对照引擎。34入口91直达，余94题仍可全部/搜索访问，不把导航算新增知识。既有Page回归加入四张真实方法卡的原题/答案/边界/依据往返/练一题及原Unit队列验证，并核七年龄/34入口无网络或存储写入；原测试主体保留，仅同步内容新增对应计数和映射。
 
 完整151项检查通过；CLI/API比较报告150944 bytes逐字相同，projection.changed=true、resetRelativeToBase=[]、currentNeedsReviewCount=0。32产物717730 bytes，增13738，仅JS因v53内容/共享chunk与新增入口重建，24非JS保持；实际清单见mean-freeze.json。新增内容和页面入口进入58文件新签收摘要467d85d0c45f331b15e5f86772af999971480eefddc18249cc971641f468e952，审核包unsigned，新预览/真实验收不能沿用v52。
+
+
+## v54 进食互动的信号与预盛量
+
+在mainb7e70a1基线上仅新增k104、3场景/题、2同CDC来源，精确9474761e经资料/范围独立评审后，第一次family:import保存rev78/v54、k104 needs-review；实际复读保存条目/三题/来源后，第二次只写其AI核对得到rev79/v54，k104仍v1。旧103知识/185题/场景101来源、100书及其他集合/root/顺序/核对保持，不手改版本或生成物；104条AI来源核对不是具名真人或临床签收。
+
+新增baby-feeding“吃饭有信号，怎样回应”，精确绑定三runtimeId，复用原方法/依据/单题/回顾。35入口94直达，剩94题仍搜索/全部访问；既有两Page测试体扩展为七年龄/35入口及三题建议/原题边界/依据往返/字号/练习原Unit，不删弱旧主体。完整151项检查通过，135876-byte CLI/API报告逐字相同，projection.changed=true、resetRelativeToBase=[]、currentNeedsReviewCount=0。
+
+32产物729572 bytes、增11842，7旧JS变化及共享chunk替换，24非JS保持；58项新摘要28c57eddbc8b44a2c7e165eea2c7d937def75243b4cfdce45b8a31dd78cd635c、未签收包844340 bytes。无实时喂养指导、份量/食物推荐、健康数据采集、诊断或新权限，原幼儿游戏/剧情/合作机制保持；WHO受阻指南整资源STOP，不作为本批依据或阅读成果。

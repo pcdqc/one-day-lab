@@ -1,8 +1,8 @@
 # 内部候选体验与真人验收
 
-2026-10-19。本文为跨版本通用验收说明；当前交付、开发版本及界面缺口以[status.md](status.md)为准。当前内容rev77/v53，均值条件新内容的冻结材料见操作清单；新增1知识/4场景题/2来源与一个直接入口；新增界面的实际UI、家庭/手机结果仍待补核；v17既有试玩记录不能当新版本内容签收。尚未正式发布。精确应用提交、检查、独立评审和实际界面验证范围见 [validation.md](validation.md) 文末；该文件未记录通过的项，不能因本说明列出了步骤就视为通过。
+2026-10-19。本文为跨版本通用验收说明；当前交付、开发版本及界面缺口以[status.md](status.md)为准。当前内容rev79/v54，进食互动新内容的冻结材料见操作清单；新增1知识/3场景题/2同体系来源与一个直接入口；新增界面的实际UI、家庭/手机结果仍待补核；v17既有试玩记录不能当新版本内容签收。尚未正式发布。精确应用提交、检查、独立评审和实际界面验证范围见 [validation.md](validation.md) 文末；该文件未记录通过的项，不能因本说明列出了步骤就视为通过。
 
-用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，本轮均值见[条件题清单](acceptance-v53.md)，儿童控件历史见[路由修正清单](acceptance-kids-routing.md)，书目核对历史见[历史版节选清单](acceptance-montessori-edition.md)，搜索展开见[acceptance-search-method.md](acceptance-search-method.md)，回顾历史见[acceptance-quiz-review.md](acceptance-quiz-review.md)、数量内容见[acceptance-v52.md](acceptance-v52.md)，邀约与停止条件历史见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
+用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，本轮进食互动见[条件题清单](acceptance-v54.md)，均值历史见[条件题清单](acceptance-v53.md)，儿童控件历史见[路由修正清单](acceptance-kids-routing.md)，书目核对历史见[历史版节选清单](acceptance-montessori-edition.md)，搜索展开见[acceptance-search-method.md](acceptance-search-method.md)，回顾历史见[acceptance-quiz-review.md](acceptance-quiz-review.md)、数量内容见[acceptance-v52.md](acceptance-v52.md)，邀约与停止条件历史见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
 
 ## 开始体验
 
@@ -33,7 +33,7 @@
 
 ## 精确内容审核包
 
-实际签收请使用[操作清单](acceptance-checklist.md)指定的固定包与摘要，勿签收随时可能重生成的默认文件。`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev77/v53包包含100部候选书目（51部有明确范围节选记录、0全文）、101来源、103知识主张、185场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
+实际签收请使用[操作清单](acceptance-checklist.md)指定的固定包与摘要，勿签收随时可能重生成的默认文件。`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev79/v54包包含100部候选书目（51部有明确范围节选记录、0全文）、103来源、104知识主张、188场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
 
 与编辑者不同的具名真人须核对完整包及实际界面：来源是否支持具体主张，研究依赖是否重复计算，原创表达/素材权利，年龄与文化外推，以及风险和可退出边界。签收须明确内容版本和完整摘要；在真实声明到位前，不生成签名文件或填“通过”。内容、规则、页面或构建依赖改变摘要后，旧签收不得沿用。AI评审和绿色测试均不等于真人签收。
 
