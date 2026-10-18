@@ -1079,3 +1079,21 @@ PR #76于2026-10-19 02:04:29 SGT合入main15b13122c349440e603153e54be31e91864b08
 独立本地新会话01a15047-5e0c-7590-9441-6436ff5f2f05对精确df044dac88a732586388fb17a94dcbdb40dbd5aa无P0/P1/P2，且无新增未解决P3。实际完整读取9个变更文件、两份来源报告并复用原阅读/去重；独立核算三个答案及11–12岁前提，内存fs重放两次importLibrary逐字等于rev71保存稿和rev72 canonical。全部旧对象/核对/顺序保持；真实比较函数重算逐字等于CLI/API130254-byte报告。原31映射从真实基线提取比对，只有一个新入口；三张新卡逐卡内存定向Page诊断通过，复用143项完整检查，不是真实界面。
 
 当前/基线write:false内存打包分别逐字匹配实际JS产物和before记录，其余非JS均保持；58项manifest逐项与目标Git对象/packet一致；原脚本VM内存重建801024-byte审核包逐字一致、unsigned，旧a5b862c2包完整保留。P3另存说明修正为[46,50,56]，候选字节不变。主线完整读取ratio-code-review.md；此后只追加证据文档、不变manifest输入。主工作树实际旧32文件679352 bytes与库/发布/审核包共35文件已完整备份到pre-v51-main-build且字节/hash自核，AppID配置未读或复制。PR/CI及v51新预览待后续执行，真人/实际UI/设备/家庭/分享/平台与原STOP保持。
+
+### v51实际合入与预览补记
+
+PR #77于2026-10-19 02:39:16 SGT合入maina04872b752f8e9dbd8939988840bd8646ff3f1de；应用df044da、后续dfc80e1仅证据文档。PR CI39155044985 success/48秒，精确main CI39155141717 completed/success（updatedAt02:40:07 SGT）。main真实更新前pre-v51-main-build完整备份35文件（旧32产物679352 bytes+库/发布/审核包），更新后实际32产物690075 bytes及库/发布/审核包/manifest与已审件一致；备份仍完整，AppID WIP保持且未读/哈希/复制。
+
+官方CLI open/preview均成功，v51-ratio-preview-20261019.jpg写于02:40:03.924 SGT，JPEG46331 bytes，SHA385094a136702a18ae24e6fa2b1f351a01bdf698ccd2232b806af53d8e2539fa；工具打包1001416 bytes。预览后实际产物/manifest未变；有效期未返回，不猜失效时刻。已聊天交付，但没有扫码、真实UI或手机反馈，不记通过。ratio-github-delivery.json、main-sync.json、preview-delivery.json、artifact-index.json及family-gamehouse-v51-delivery.md两树保存49项逐字一致；QR/可能含AppID的官方CLI原日志/info只留主树忽略目录，未展示/复制原日志。
+
+## v52 比较数量与未知量（2026-10-19）
+
+基线maina04872b752f8e9dbd8939988840bd8646ff3f1de，隔离codex/quantity-unknown。独立来源会话01a15056-a192-7e13-8973-2f60f0e98064对精确输入9e476f284f448d57d008027aa7dd12ebbe898c63d50e3c7f93121e47dd2009af无P0/P1/P2及另列P3，允许draft与同三ID常规导航；实际读取/复用/未读及去重见research.md和quantity-source-review.md。
+
+实际两次family:import：rev72/v51→rev73/v52，k16版本4→5且旧核对被清空、needs-review；主线复读实际保存新来源/k16/三题全部选项反馈及边界/书079追加备注，与已审内容一致；再从保存稿仅填写k16 source-checked、AI署名日期，导入rev74/v52。知识仍102，新增0；场景/题178→181、来源98→99；书目100、50excerpt、0全文，8剧情6coop2pilots保持。其余101K/99书/全部178旧题/旧场景/98旧来源及全部故事/合作/对照逐对象与顺序保持。k16旧claim/action/两份supports和旧题完整行保持；旧题k16运行投影只改变evidence、locator、sourceIds、supports，不能称全投影不变。
+
+真实变化CLI/API各146688 bytes、逐字一致。resetRelativeToBase=['k16']表示相对旧基线该条需要重新核对；currentNeedsReviewCount=0是保存后单独核对的当前状态，不把二者混淆或把旧签收沿用。quantity-saved-draft.json/final-library.json、两次日志和输入完整保留，不是真人签收。
+
+33问题入口直达87题，仅新增primary-quantity“题里有多和少，该怎样算”；原32映射保持。三个唯一答案为b：8+3=11；a：11−3=8；c：11−8=3；题设分别给较少量+差、较大量+差、两方数量，静态比较不是加入/拿走。原逐卡Page回归增加三卡，分别核原答案、完整情境/边界、依据/返回、原Unit练习/字号及同龄范围外/跨龄/切龄旧事件拒绝；旧fixture不改，无新引擎或权限。
+
+完整npm run check通过内容/类型/143测试/构建，0失败/跳过（quantity-check.log），不重跑有效全量。实际32产物702211 bytes，比真实旧690075增12136，共享chunk改名；adult含新映射、其余6JS共享引用更新，实际hash/路径见quantity-freeze.json。58项摘要63dd964fd1afb0f6ede5334323c783520401f3e3f4c0b403e46fa3ca813d70c0，family-packet-v52-rev74.json及family-review-v52-63dd964f.md（812655 bytes，SHA07082508a8c5e569eff15bc7fcf32c38b568e8c80cc079dcd5df471d0cee41b3）unsigned。canonical SHA57041c1961268347a6e61e205aa2a243bedfdc30be1674cde89642aae8fa1910、publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce；旧ad6bb6fe包与真实before记录保留。主树实际更新前35文件备份pre-v52-main-build已写入并逐字核验，AppID配置未读/哈希/复制。精确实现独立评审/PR/CI/本版内部预览待完成；真人/实际UI/家庭/双端/分享/平台门槛和全部STOP保持。

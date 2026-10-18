@@ -16,6 +16,7 @@ export const problemPaths = [
   { id: "primary-explain", age: "primary", title: "学过了，却讲不清", unitIds: ["k15", "q-diagram-relevant"] },
   { id: "primary-science", age: "primary", title: "一起做小探究", unitIds: ["q-science-question", "q-science-explore", "q-science-record-now", "q-science-observe-guess"] },
   { id: "primary-peer-harm", age: "primary", title: "回家说被欺负，怎么帮", unitIds: ["bullying-clarify", "bullying-protect"] },
+  { id: "primary-quantity", age: "primary", title: "题里有多和少，该怎样算", unitIds: ["quantity-larger-unknown", "quantity-smaller-unknown", "quantity-difference-unknown"] },
   { id: "junior-plan", age: "junior", title: "计划和规则有分歧", unitIds: ["k17", "k20"] },
   { id: "junior-study", age: "junior", title: "复习时想不起来", unitIds: ["k18", "q-guided-blank", "q-guided-words"] },
   { id: "junior-friends", age: "junior", title: "和朋友闹矛盾", unitIds: ["k19"] },
