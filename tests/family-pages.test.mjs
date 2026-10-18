@@ -968,6 +968,11 @@ test("动作合作轮流编序列、可选跟做与自述确认，不识别或�
 
 test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜索或先答题", async () => {
   const {problemPaths}=await import('../miniprogram/src/pages/family-adult/problem-paths.ts');
+  const baseline=JSON.parse(readFileSync(new URL('./fixtures/problem-paths-v50.json',import.meta.url)));
+  const oldIds=new Set(baseline.paths.map(p=>p.id));
+  assert.deepEqual(problemPaths.filter(p=>oldIds.has(p.id)),baseline.paths,'原28项入口对象和相对顺序保持');
+  assert.equal(problemPaths.length,31);
+  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,81,'直达既有题的去重计数，不计新增题');
   const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
   const {page,storage,event,render,navigation}=harness();
   const home=await page('home');home.onLoad();home.adult();
@@ -975,7 +980,7 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const adult=await page('adult');adult.onShow();
   for(let i=0;i<adult.data.ages.length;i++){
     adult.changeAge({detail:{value:i}});render();
-    assert.equal(adult.data.problems.length,adult.data.age==='adult'?7:['toddler','preschool','teen'].includes(adult.data.age)?4:3);
+    assert.equal(adult.data.problems.length,({baby:3,toddler:4,preschool:4,primary:4,junior:3,teen:5,adult:8})[adult.data.age]);
     for(const problem of problemPaths.filter(p=>p.age===adult.data.age)){
       assert.equal(new Set(problem.unitIds).size,problem.unitIds.length);
       for(const id of problem.unitIds)assert.ok(publication.catalog.units.some(u=>u.id===id&&u.age===problem.age),`${problem.id}/${id} 必须存在且同龄`);
@@ -1000,10 +1005,13 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
   const home=await page('home');home.onLoad();home.adult();
   const adult=await page('adult');adult.onShow();
   for(const [age,problem,pairs] of [
+    [3,'primary-peer-harm',[['bullying-clarify','单独听孩子说，了解以前是否发生、是否担心再来，再与老师核实'],['bullying-protect','说明不是他的错，联系老师商量保护办法，并继续跟进']]],
     [4,'junior-study',[['q-guided-blank','先给一个具体问题，再让他自己回想'],['q-guided-words','先解释关键词，再让他试说一句']]],
     [5,'teen-study',[['q-example-start','看懂一个例题，紧接着独立试一道'],['q-example-fade','逐渐减少示范，先让他自己完成']]],
     [5,'teen-login-code',[['auth-code-request','不发码，先停下；需核实时另找已确认渠道'],['auth-code-own-login','按已确认的登录流程自己填，不转给别人']]],
+    [5,'teen-apology',[['parent-apology-own','说清是自己收的、刚才错怪了孩子，并道歉'],['parent-apology-act','先查自己放书的位置，再询问孩子是否见过']]],
     [6,'adult-percent',[['percent-share-count','甲占比高，但乙选拼图的实际人数更多'],['percent-missing-total','甲的占比较高；人数谁多，要再知道两场总人数']]],
+    [6,'adult-sharing',[['adult-share-group','先让本人看拟分享内容和群组对象，未获同意就不发个人细节'],['adult-share-scope','按原约定只给姨妈；要转亲友群，先另问本人']]],
   ]){
     adult.changeAge({detail:{value:age}});adult.openProblem(event({id:problem}));render();
     const before=Array.from(adult.data.toolUnits,u=>[u.id,u.methodAnswer]);
@@ -1016,13 +1024,28 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
     });
     assert.equal(cards[0].knowledgeId,cards[1].knowledgeId);assert.notEqual(cards[0].methodAnswer,cards[1].methodAnswer);
     assert.equal(adult.data.view,'tools');
-    adult.evidence(event({unit:cards[1].id}));assert.equal(navigation.at(-1),'/pages/family-evidence/family-evidence?unit='+cards[1].id);
-    adult.onShow();adult.practiceUnit(event({id:cards[1].id}));assert.equal(adult.data.question.id,cards[1].id);
-    assert.equal(Object.hasOwn(adult.data.quiz[0],'methodAnswer'),false,'练题队列只取原始题，不携带方法卡派生建议');
-    assert.equal(Object.hasOwn(adult.data.question,'methodAnswer'),false,'当前题不携带方法卡派生建议');
-    adult.back();adult.toggleLarge();render();
-    assert.equal(adult.data.problemId,problem);assert.deepEqual(Array.from(adult.data.toolUnits,u=>[u.id,u.methodAnswer]),before);
-    adult.home();
+    const outsiders=[
+      publication.catalog.units.find(u=>u.age===adult.data.age&&!adult.data.toolUnits.some(card=>card.id===u.id)),
+      publication.catalog.units.find(u=>u.age!==adult.data.age),
+    ];
+    for(const card of cards){
+      for(const outsider of outsiders){
+        assert.ok(outsider);
+        const state=JSON.stringify(adult.data);adult.practiceUnit(event({id:outsider.id}));
+        assert.equal(JSON.stringify(adult.data),state,'同龄范围外题或跨龄题不得改变当前方法页/队列');
+      }
+      adult.evidence(event({unit:card.id}));assert.equal(navigation.at(-1),'/pages/family-evidence/family-evidence?unit='+card.id);
+      adult.onShow();assert.equal(adult.data.problemId,problem);
+      adult.practiceUnit(event({id:card.id}));assert.equal(adult.data.question.id,card.id);
+      assert.deepEqual(JSON.parse(JSON.stringify(adult.data.question)),publication.catalog.units.find(u=>u.id===card.id),'练习仍取完整原Unit');
+      assert.equal(Object.hasOwn(adult.data.quiz[0],'methodAnswer'),false,'练题队列只取原始题，不携带方法卡派生建议');
+      assert.equal(Object.hasOwn(adult.data.question,'methodAnswer'),false,'当前题不携带方法卡派生建议');
+      adult.back();adult.toggleLarge();render();
+      assert.equal(adult.data.problemId,problem);assert.deepEqual(Array.from(adult.data.toolUnits,u=>[u.id,u.methodAnswer]),before);
+    }
+    adult.home();adult.changeAge({detail:{value:(age+1)%adult.data.ages.length}});render();
+    const state=JSON.stringify(adult.data);adult.openProblem(event({id:problem}));
+    assert.equal(JSON.stringify(adult.data),state,'切龄后旧入口事件不得打开其他年龄的问题');
   }
   const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
   const direct=markup.split('<view wx:if="{{problemId}}" class="problem-method">')[1].split('<block wx:else>')[0];
