@@ -1119,3 +1119,11 @@ PR #78于2026-10-19 03:03:04 SGT合入maina6f99ac610071e0cc994c6476d62b136ccdb26
 完整npm run check通过内容/类型/145测试/构建，0失败/跳过（quiz-review-check.log），后续文档更新不重复有效全量。canonical SHA57041c1961268347a6e61e205aa2a243bedfdc30be1674cde89642aae8fa1910、publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce与基线逐字不变，未导入或手调版本；仍rev74/v52、102知识181场景题99来源、100书50节选0全文、8剧情6合作2对照和33入口87直达题。实际32产物703103 bytes，只成人JS/WXML改变、增892，其余30产物/路径/hash保持。
 
 family-packet-v52-quiz-review.json冻结58项摘要0680d4b5112468f0aabc842682db2d80ed4f5a5e3b0eca9fb21124b29cf7ea5e；family-review-v52-quiz-0680d4b5.md（812655 bytes、SHA5f4a41f22a7e026d1d374fcb778dae86593a454ceb1f83a4b62d4105ca33c9eb）unsigned。审核正文相对旧63dd964f包仅摘要替换，旧包完整保留；quiz-review-freeze.json记录实际32文件。主树真实更新前pre-quiz-review-main-build35文件已备份并逐字核验，AppID未读/哈希/复制。通用验收清单原正文还引用v42固定材料，现与顶部一起改为本冻结件及实际计数，不沿用旧签收。精确实现独立评审/PR/CI及修正后预览待完成；真人/原生UI/家庭/手机/平台与所有STOP保持。
+
+### 普通练习回顾精确独立实现评审
+
+独立本地新会话01a1506f-bdf2-7632-98a2-deed45e45fbe对精确39341fd547c433b0baf957089c9e8c10bd37c1d6无P0/P1/P2/P3，实审12文件及必要上下文。复用145项完整检查/三项定向/两项基线预期失败日志，另用原Page harness内存补核原Unit/选项无污染、首次正确1/首次错选2、隐藏/卸载/换视图/新轮及范围外旧事件拒绝。新回顾按原题/答案/边界/年龄对应，缺答案不退回通用action，正常依据/返回/字号保持；两组对照及原揭示/统计逻辑未改。
+
+独立核canonical与真实基线逐字一致、基线projectLibrary等于实际publication；当前/基线write:false内存打包8项JS各自匹配实际/before，24项非JS按源码复制关系匹配。实际32项703103 bytes，仅adult JS增491、WXML增401，其余30项保持；35份旧备份逐项匹配索引与before/基线库/发布/审核包。58项manifest逐项与当前/目标Git对象/packet一致，原脚本VM内存重建812655-byte审核包与冻结件逐字一致，正文只替换摘要、unsigned。
+
+主线完整读取quiz-review-code-review.md；此后仅补评审证据，并在通用A3保留“全部情境仍属当前年龄、键盘不遮住必要操作”等原验收标准，不改变实现/manifest。精确PR/CI与本界面新预览仍待完成；真实UI/人签/家庭/手机/平台与原STOP保持。
