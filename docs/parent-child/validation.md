@@ -987,3 +987,9 @@ PR #72于2026-10-18 15:40:51 SGT合入main a0af163b736766eb5c1367c6352bf09f2bca3
 初版精确5c822ba24ddf9f6396cf0b587f7614e38c3ba87a由独立会话01a14fd6-77b6-7831-b800-bbf44a3c52c9发现1项P2：practiceUnit把增强的toolUnit直接放入quiz，使methodAnswer进入队列和当前题，违反隔离合同；未观察到界面泄题或串到另一题。初版9ffa8607摘要/671960-byte产物和评审报告原样保留，不当作最终通过版本。
 
 最小修正保留当前可见卡片ID守卫，再从catalog.units读取原Unit入队；新增断言quiz[0]和question均无methodAnswer。修后完整check仍143/143，内容/类型/构建通过，实际包672007 bytes（method-answer-fixed-check.log）。库/发布JSON字节不变；新58文件摘要6b7d1b0c73dda562d1b702f53e84be9ae70612d983c4768639f9ae3a5ac596a7，冻结family-packet-v49-method-answer-fixed.json、family-review-v49-method-answer-fixed-6b7d1b0c.md（777005 bytes、unsigned）；审核包正文仍只替换摘要。修后精确独立复评待进行，不先写P2已获独立关闭。
+
+### 方法卡精确独立复评通过
+
+独立新会话01a14fdd-372b-7513-a7d2-6f2fa7bae4be对精确9aa74b54cc1093a54e03e76ee0d4226d8a5fb7a8复评关闭原P2、无新增P0/P1/P2。实际定向4/4通过；全内存诊断k29/k30/k99全部六题的quiz队列/当前题与原始Unit完整相同，均无methodAnswer或其他工具卡派生字段；三个问题入口拒绝范围外真实题ID且不改状态，返回后卡片和范围保持。指定模式未匹配contrast用例，该部分明确复用初评证据和处理器无差异，未冒称本次另跑。
+
+复用143项修后全量检查，逐一核对58文件6b7d1b0c摘要、672007-byte实际32产物；源代码write:false内存打包与实际产物一致，审核包全内存重生与777005-byte冻结件逐字一致（审核包SHA6fc9414995a43a80290a6232ab12a8d51bf0697533e668bf3a71d71998d0d5b0）。canonical/publication字节及rev67/v49原计数保持；主线完整读取method-answer-code-rereview.md。后续仅记录本段和状态，manifest输入不变。PR/CI及新页面预览待完成，真实UI/小屏/大字/家庭/真机/具名人签/平台仍未验。
