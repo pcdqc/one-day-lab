@@ -615,3 +615,17 @@ family-evidence.wxml展开直接展示source.access；dressing-guide-rcn、home-
 独立初评01a15005-a115-7862-b812-3339cf530cfc对原输入089f3db0确认来源、去重与两题b/c，并指出一项P2：独立渠道核实步骤须与正式来源直接支持区分。主线在最终k101支持边界明确核实/成人陪伴/暂停是保守编辑要求；没有额外计来源。同轮另发现共享边界的“页面已确认”前提不适用于突然索码题，五处改为“只有本人主动发起且页面来源已确认时，才按登录流程使用”。原稿和中间稿保留且均未导入；最终输入2c2bcf1749feab82d337fc98a7086e98fdea6dfbc49e8d11f2d131bbad465196交独立复评。实际结果见validation.md，不将初评允许draft等同问题已关闭或真人签收。
 
 独立复评01a1500c-ce7d-70a2-83ea-e3688f7d2299实核六处字符串变化：五处共同前提改条件式、一处支持边界补清编辑归属，其余全部字段不变；来源P2及共同前提歧义均关闭，无新P0/P1/P2。复读正式留存L1/17、31–39及上下文，复用初评完整78标签与100条去重，不宣称复访网站或重做未读研究。最终候选已按流程导入，保存修订后主线再次复读新source/k101及两题，再单独记录AI核对；不是具名真人签收。
+
+## 2026-10-19 固定配比与完整组数
+
+先读9–12岁全部15条claim/action，并完整核k11点数/一人一份、k16表征、k39重复组、k40长度单位、k49控制比较、k69数字符号、k70简单增减、k90等面积半分、k99部分整体占比与k100变化单位。现库没有固定配比随组数的乘法对应，候选将三个判断保持为同一条知识：已知组数求两种用量、识别都加同一个数不保证配比、两库存约束下完整组数的上限；不按不同数字/活动/年龄各拆知识。
+
+实读[DfE课程网页](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study)返回的日期/权利L53–83和Year 6相关L726–802及上下文，采用L743–744的余数按情境、L791/794/797–802的整数对应、同一比与分组。没有读完整1187行课程或全部学年要求；页标2021-09-28更新、OGL v3.0与第三方例外，未读许可全文、附录/PDF、图像或底层研究，不照搬英国课程进度或例题。
+
+经NCETM官方搜索页明示链接读[Scale factors, ratio and proportional reasoning](https://www.ncetm.org.uk/classroom-resources/primm-227-scale-factors-ratio-and-proportional-reasoning/)全部132工具标签，采用L57 Year 6、L63基数数量间乘法关系及L65乘除求对应未知量；未打开教师指南/表示课件/全部Year 6文件、版权链接、图片或原研究。页脚2026不当正文修订。两资料属同一课程体系，记录依赖，不作为两项独立效果验证；库存上限由题设算术推出，口述/画图/暂停及11–12岁条件为编辑实施，不是已验证家庭方法或能力常模。
+
+原始工具文件ratio-source-gov-page-start.txt（34311 bytes，SHA6ec55bf89b6474199f7262b4085578e34b96ee9f8cbc3c7cbfa026053032c81b）、ratio-source-gov-section.txt（35636 bytes，SHA606095dc1d39d26ed379b03906b6e194f47212b9a91b2af289d1bb860d4269da）、ratio-source-ncetm.txt（6309 bytes，SHAb691628375d66661754bf732fd23858a179c56ba5b3a4a5641d39246e25ebd69）只留忽略artifacts，不提交原文。机械提取Year6 L726–802连续77位置7851 bytes、SHA9d38cd7abcb72a7b6be3de4c27311ea0410156a222a5b3e858a13abda61fac46，实际读取/未读与定位见ratio-source-provenance.json。其他评估PDF/搜索片段仅作线索，未打开或采用；无新403/429/captcha，原全部STOP保持。
+
+纸片图案为原创离线模拟，每完整组2蓝3黄，只讨论整张张数，不要求裁剪、采购或提交资料。初稿第三题蓝9黄10时，只按总张数除5也碰巧得3；主线改为蓝11黄10，让错误总数法得4，而黄纸只够3组，余蓝5黄1。原算术并非错误，修正为区分度完善；原稿未导入，独立资料评审/修正复评及导入结果见validation.md。全部保留draft，无家庭效果或素材再利用授权升级。
+
+独立初评01a1503b-1245-7ba2-a26e-97e7f3b962ff对78137f2c原稿无P0/P1/P2，实核101条既有知识去重及三种任务、77位置Year 6与132位置NCETM快照；主线随后完善库存区分度。修正复评01a1503f-ab6f-7853-94a0-a9986a0db7e6限定复用原完整去重/阅读，逐字段确认只有5处字符串变化，复读已采用段落并独立核算11蓝10黄最多3组、余5蓝1黄，无P0/P1/P2。P3仅说明中旧题干长度55未改56；原评审输入保留，ratio-final-review-input.json另存更正为[46,50,56]，候选SHA仍b287bcbfaefa42cf510bc7e07e7bf9f8dd2910acf7964e622007140b4355843e不变。未重访网页或升级未读范围。正式保存rev71后主线复读新来源/k102/三题全部选项反馈和边界，再单独保存rev72的AI核对；所有内容仍draft，不是真人签收。
