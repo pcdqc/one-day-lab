@@ -966,3 +966,18 @@ PR #71于2026-10-17 22:23:12 SGT合入main00af7fd7797a19854ed249f50835f1e6fd0501
 本地独立新会话01a14dee-651d-7920-8265-764bd94de691对精确95a3a32bdacb04ab7d242b69f931b2119aa718d8无P0/P1/P2。全内存重放真实importLibrary，两次分别与rev66中间快照和HEAD canonical逐字一致；原98知识/170场景题/93来源等所有旧对象及核对保持。复用141项全量证据，仅补2项定向Page回归（2通过/0失败），另直接加载已有dist验证三方法卡无需答题、依据/练习返回、切龄/旧事件拒绝和符号完整。没有重新生成构建或真实UI结果。
 
 比较器内存重算与130999-byte CLI/API报告一致，58文件manifest与冻结packet一致；审核包全内存重生与777005-byte冻结件逐字一致，32实际产物逐文件大小/哈希匹配671655 bytes。来源初评P2和角色问题仍闭合，三题b/c/a及数学/缺失信息/非因果边界保持。主线完整读取percent-code-review.md；后续仅记录评审和当前统计，不变manifest输入。PR/CI待完成，AI不替代真人签收。
+
+
+### v49实际合入与内部预览补记（2026-10-19）
+
+PR #72于2026-10-18 15:40:51 SGT合入main a0af163b736766eb5c1367c6352bf09f2bca34e9；已审应用95a3a32，后续0bf29b1仅文档。PR CI39108487283 pass/46秒、精确main CI39108573984 completed/success（updatedAt15:41:40 SGT），未重跑。主树更新前实际备份v48 32文件661596 bytes到pre-v49-main-build；主树v49 32文件671655 bytes、publication、通用审核包及manifest均与冻结件逐字节一致，原AppID WIP保留。
+
+用户要求优先开发者工具预览，并明确允许开启CLI服务端口。安装CLI提示y确认但实际直接退出，没有可用确认入口；未改本机设置文件，用户手动开启安全设置端口后，官方cli open成功，cli preview退出0。10月18日旧二维码在跨日后已生成四小时，实际又于10月19日00:20后生成最新v49-preview-20261019-0020.jpg；真实JPEG47350 bytes、SHA e50fae0aaaaa7af1ed8f4f1b2d6412a518942384dbc83e1a232db1aa771ffad8，工具预览976524 bytes（953.6 KB），是不同于仓库dist的打包统计。CLI未返回有效期，未猜测准确失效时刻。已在聊天交付二维码，但没有用户扫码/真机/家庭反馈，不记为UI验收或正式发布。证据v49-preview-delivery-20261019.json/md；日志可能含本机AppID，只留忽略目录、不展示或提交。
+
+## 2026-10-19 直接方法卡情境建议候选
+
+设计精确fb31879dae6da963cbd6d11165b2d38228a35d65由独立会话01a14e52-14e6-7140-9356-ec6cb7ad237d评审无P0/P1/P2，允许有限实施。根因是problem-method只显示k.action未显示q.prompt，同知识不同条件沿用相同主要建议；不是新知识或学习效果研究。合同method-answer-design.md。
+
+实现只在toolUnits派生methodAnswer，按原answer选项text取得；直接卡显示完整question/本题建议/原完整boundary，普通搜索和依据页保留原知识action；未找到答案显示不可用且不展示练题按钮，不用泛化action回退。没有新按钮、数据或引擎，原对照揭示状态不改。canonical和正式publication均与main a0af163逐字一致；rev67/v49、100知识/173题/95来源及书/剧情/合作/两组对照不变，无须手调内容版本或导入。
+
+新增两项Page回归覆盖k29/k30/k99同知识不同具体建议、完整情境/边界、方法无需作答、依据/练习/字号往返和模板绑定，以及局部损坏fixture的空答案/不可用提示/无通用回退；定向4项通过，完整npm run check143/143、内容/类型/构建通过。32实际产物671960 bytes，新58文件摘要9ffa86078a82d5aa28d4586afc4f8b83ccdad940bcb6cb59ee8de97a7a5bf098；冻结family-packet-v49-method-answer.json、family-review-v49-method-answer-9ffa8607.md（777005 bytes、unsigned）。完整审核包正文与v49仅摘要改变，旧5513e248冻结件保留。实际布局、阅读速度、小屏/大字仍未验，自动Page不是视觉证据；精确实现评审/PR待完成。

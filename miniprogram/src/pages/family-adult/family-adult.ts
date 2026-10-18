@@ -97,7 +97,7 @@ Page({
     searchQuery: "",
     toolLimit: 12,
     toolCount: 0,
-    toolUnits: [] as (Unit & { saved: boolean; ageLabel: string; contrastId: string; contrastFromSecond: boolean })[],
+    toolUnits: [] as (Unit & { saved: boolean; ageLabel: string; contrastId: string; contrastFromSecond: boolean; methodAnswer: string })[],
     missed: [] as string[],
     quiz: [] as Unit[],
     quizOrigin: "home",
@@ -241,7 +241,8 @@ Page({
           const contract = contrastContracts.find(c => c.questions.includes(u.questionId ?? "") && c.knowledgeId === u.knowledgeId);
           const pilot = contract && Array.isArray(catalog.contrastPilots) && catalog.contrastPilots.find(p => p && p.id === contract.id);
           return { ...u, saved: favorites.includes(u.id), ageLabel: catalog.ages.find(a => a.id === u.age)?.label ?? "",
-            contrastId: pilot ? pilot.id : "", contrastFromSecond: !!contract && contract.questions[1] === u.questionId };
+            contrastId: pilot ? pilot.id : "", contrastFromSecond: !!contract && contract.questions[1] === u.questionId,
+            methodAnswer: u.options.find(o => o.id === u.answer)?.text ?? "" };
         }),
     });
   },

@@ -14,10 +14,11 @@
   <view wx:if="{{!toolCount}}" class="tool-empty"><view class="section-heading">{{searchQuery?'还没找到匹配的情境':'这里还没有情境'}}</view><view class="body">{{searchQuery?'试试更短的关键词，或切换主题和收藏筛选。':'可以切换主题、取消只看收藏，或查看全部情境。'}}</view></view>
   <view wx:for="{{toolUnits}}" wx:key="id" class="tool-card">
    <view wx:if="{{problemId}}" class="problem-method">
-    <view class="tool-title">{{item.title}}</view><view class="body">可以这样试：{{item.action}}</view><view class="boundary">{{item.boundary}}</view>
+    <view class="tool-title">{{item.title}}</view><view class="body">情境示例：{{item.question}}</view>
+    <view wx:if="{{item.methodAnswer}}" class="body">本题建议：{{item.methodAnswer}}</view><view wx:else class="body">本题建议暂不可用，请查看依据或返回。</view><view class="boundary">{{item.boundary}}</view>
     <button class="source-button" data-unit="{{item.id}}" bindtap="evidence">为什么这样做？查看依据 →</button>
     <view wx:if="{{item.contrastId}}" class="contrast-entry"><button class="secondary" data-group="{{item.contrastId}}" data-unit="{{item.id}}" data-token="{{contrastEntryToken}}" bindtap="contrastStart">换个情况试试 · 2题 →</button><view wx:if="{{item.contrastFromSecond}}" class="footnote">从第一种情况开始</view></view>
-    <view class="method-actions"><button class="tool-expand" data-id="{{item.id}}" bindtap="practiceUnit">练一题 →</button><button class="tool-expand" data-id="{{item.id}}" bindtap="favorite">{{item.saved?'★ 已收藏':'☆ 收藏'}}</button></view>
+    <view class="method-actions"><button wx:if="{{item.methodAnswer}}" class="tool-expand" data-id="{{item.id}}" bindtap="practiceUnit">练一题 →</button><button class="tool-expand" data-id="{{item.id}}" bindtap="favorite">{{item.saved?'★ 已收藏':'☆ 收藏'}}</button></view>
    </view>
    <block wx:else><button class="tool-practice" data-id="{{item.id}}" bindtap="practiceUnit"><view class="tool-info"><view class="tool-tag">{{item.topic}} · {{item.ageLabel}}{{item.saved?' · ★':''}}</view><view class="tool-title">{{item.title}}</view></view><text class="tool-go">练习 →</text></button>
    <button class="tool-expand" data-id="{{item.id}}" bindtap="expand">{{expanded===item.id?'收起方法 ▴':'看看方法与依据 ▾'}}</button>
