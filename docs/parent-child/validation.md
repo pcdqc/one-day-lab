@@ -1009,3 +1009,9 @@ PR #73于2026-10-19 00:41:13 SGT合入main caed6c0ac7a44c9df3a5e5d99785041b2f1fa
 完整npm run check通过内容/类型/143项测试/构建，无失败/跳过；book-edition-check.log。实际32产物672007 bytes逐文件大小/哈希与导入前完全相同，publication SHA5f7b784a8b2d93c1dbc0732080a4fd95feaaef44d21ba3f87a58e291689a287c逐字不变，不重复生成二维码。58文件新摘要4ba4affeb56cddf984f32bcedd61a4b526ffea5b2e64927ee73b98eaa021abfb；冻结family-packet-v49-rev68.json及family-review-v49-rev68-4ba4affe.md（778050 bytes、SHA b247174551581728a4ab78d8fc6473e0687fd5b687ba1d02c65172ca12699b43、unsigned），book-edition-freeze.json记录实际产物。
 
 精确提交独立数据/实现评审与PR/CI待完成。原方法卡预览内容仍与当前应用相同，但未证明二维码仍有效、真人签收、真实UI/家庭/双端/分享或平台审核通过。旧AppID WIP、全部历史证据及UI/资源STOP保持。
+
+### 书017精确独立数据/实现评审
+
+独立本地新会话01a14ff8-5832-78c0-b789-6c3c29b3b614对精确70fcdacc48f9bdd3e7b994145438f3a280c13b3f无P0/P1/P2。实际importLibrary注入完全内存IO重放，结果与saved/HEAD canonical逐字节一致；基线与before一致，仅017六字段和revision改变，旧notes、其他99书和全部其他集合/核对保持。重算比较器与6706-byte CLI/API报告一致，50节选/0全文计数与有限阅读范围匹配。
+
+复用143项完整检查并解析通过/无跳过结果；核对实际32文件672007 bytes与两份冻结hash清单相同，publication与基线投影生成字节相同。58文件manifest逐项匹配packet/freeze，审核包通过VM内存写入替身重生，与778050-byte冻结件逐字节一致。另重提取原始响应108连续行与交集43行、核元数据ISBN，完整实质阅读复用独立资料报告，未声称本次再访网站或重读全部正文。主线完整读取book-edition-code-review.md；仅补本段/状态，不改变manifest输入。PR/CI待完成，真人与设备/家庭/平台门槛保持。
