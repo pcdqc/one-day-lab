@@ -1103,3 +1103,19 @@ PR #77于2026-10-19 02:39:16 SGT合入maina04872b752f8e9dbd8939988840bd8646ff3f1
 独立本地新会话01a1505e-368f-7783-aceb-19041785836a对精确f0f835969be19f38db71621c0f05efdfc4df44fc无P0/P1/P2及另列P3。实读10个变更文件及必要上下文，复读采用32位置正文、复用原来源全量去重；真实importLibrary内存fs两次重放逐字等于rev73保存稿和rev74 canonical，核对旧k16状态清除及三字段单独复核，其他旧行/顺序保持。比较函数内存重算与146688-byte CLI/API逐字一致，相对基线reset为k16、当前pending为0；旧k16投影只补四类依据字段，原题/答案/边界保持。
 
 原32映射从真实基线提取比对，三卡逐卡内存Page定向诊断通过；复用143项全量日志，未再跑全量/真机。当前/基线write:false内存打包分别匹配实际32产物JS和before记录，58项manifest逐项与目标Git对象/packet一致；原脚本VM内存重生812655-byte审核包与冻结/generic逐字一致、unsigned。主树pre-v52-main-build35份真实旧备份逐项核索引、before与原库/发布/审核包匹配，未读配置。主线完整读取quantity-code-review.md；后续仅补证据文档、不改manifest输入。PR/CI与本版新预览待完成，真实UI/家庭/手机/人签/平台与原STOP保持。
+
+### v52数量比较实际合入与预览补记
+
+PR #78于2026-10-19 03:03:04 SGT合入maina6f99ac610071e0cc994c6476d62b136ccdb267c；精确应用f0f8359、后续d5af1b0仅证据文档。PR CI39156867853 success/45秒，精确main CI39156964411 completed/success（updatedAt03:03:50 SGT）。更新前pre-v52-main-build35份原文件完整保留；更新后实际32产物702211 bytes、库/发布/审核包/manifest全等于已审件。
+
+官方CLI open/preview成功，v52-quantity-preview-20261019.jpg写于03:04:10.446 SGT，JPEG46702 bytes，SHA42d07761e30de57b3ec18de0222ed2bdc0d2611ede72bac102627258b69c582c，工具打包1018049 bytes；预览后dist/manifest仍一致。有效期未返回，不猜失效时刻；已聊天交付，无扫码/真实UI/手机反馈。quantity-github-delivery.json/main-sync.json/preview-delivery.json、artifact-index.json与family-gamehouse-v52-delivery.md在两树忽略目录保留41项逐字相同；QR及可能含AppID的官方CLI原日志/info只留主树，未展示/复制原日志。
+
+## 普通练习逐题回顾修正（2026-10-19）
+
+基线maina6f99ac610071e0cc994c6476d62b136ccdb267c，隔离codex/quiz-review-answers。实际Page内存执行k16三道数量比较题至quiz-end，结合真实WXML循环quiz/item.action：三项都显示“让孩子选择画图或摆安全物品表示。”，正确选项却各为11/8/3；题干/边界未绑定。quiz-review-reproduction.json保留复现，不是真UI截图。新两条回归在未修代码上均失败（quiz-review-before-regression.log，2失败，预期失败），分别验证逐题结果和缺失答案分支。
+
+按quiz-review-design.md，只在普通练习结束从原始quiz按序派生reviewItems，完整原题、正确选项text、完整boundary、原题年龄均对应；缺答案明确不可用、不退回通用action，原知识行动仍可在依据页看。新回顾依据入口限制当前可见quiz-end且ID属于当前回顾。新快问/指定练习清空旧回顾，原Unit、quiz、question不混入派生字段；错选后改选/继续和首次计数不变。三题定向回归加原全龄收藏路径均通过（3/3），跨龄收藏按原题年龄显示，逐卡依据/返回/字号/隐藏和范围外拒绝覆盖。
+
+完整npm run check通过内容/类型/145测试/构建，0失败/跳过（quiz-review-check.log），后续文档更新不重复有效全量。canonical SHA57041c1961268347a6e61e205aa2a243bedfdc30be1674cde89642aae8fa1910、publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce与基线逐字不变，未导入或手调版本；仍rev74/v52、102知识181场景题99来源、100书50节选0全文、8剧情6合作2对照和33入口87直达题。实际32产物703103 bytes，只成人JS/WXML改变、增892，其余30产物/路径/hash保持。
+
+family-packet-v52-quiz-review.json冻结58项摘要0680d4b5112468f0aabc842682db2d80ed4f5a5e3b0eca9fb21124b29cf7ea5e；family-review-v52-quiz-0680d4b5.md（812655 bytes、SHA5f4a41f22a7e026d1d374fcb778dae86593a454ceb1f83a4b62d4105ca33c9eb）unsigned。审核正文相对旧63dd964f包仅摘要替换，旧包完整保留；quiz-review-freeze.json记录实际32文件。主树真实更新前pre-quiz-review-main-build35文件已备份并逐字核验，AppID未读/哈希/复制。通用验收清单原正文还引用v42固定材料，现与顶部一起改为本冻结件及实际计数，不沿用旧签收。精确实现独立评审/PR/CI及修正后预览待完成；真人/原生UI/家庭/手机/平台与所有STOP保持。
