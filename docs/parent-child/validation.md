@@ -1195,3 +1195,12 @@ PR #81于2026-10-19 04:23:04 SGT合入main200da6ff5b77c216b1e2ade3f30466d9bccc02
 数据库/publication逐字保持rev75/v52，102知识181场景题99来源、100作品51节选0全文8剧情6合作2对照33入口87直达及102核对记录保持，无导入。32真实产物仅儿童JS变、增405，其余31逐字相同；实际35文件改动前备份保留。58项manifest仅儿童TS变；新摘要de2422b22c08aa7c690176b87a3a82449f7352242e74a0de3e49966db03f3783，family-packet-v52-kids-routing.json及family-review-v52-kids-routing-de2422b2.md 814258 bytes、SHAb73e2237764ef4497c0233a73c512480521ff77ad2aea1178fc7d59b4d845a01、unsigned，正文相对762471d4包仅摘要替换。kids-routing-freeze.json记实际哈希。
 
 精确实现提交独立评审、PR/CI和对应新官方CLI预览待完成；此为VM/自动检查，不是原生事件发生率或真实界面/手机结果。同游戏迟到事件不在本合同保证范围，未新增代次框架；真人/家庭/两机分享、精确签收和平台门槛及原UI/资源STOP保持，AppID配置未读/复制/覆盖。
+
+
+### 儿童控件路由精确独立实现评审
+
+独立本地新会话01a150b9-cb6b-7bb3-8af7-3bbd11014154审精确80b47c8a5279e0e71443883f9822fe3db88122b1（基线200da6f、设计父7f7c8da）无P0/P1/P2/P3；主线完整读取kids-routing-code-review.md。实审10文件差异，旧测试正文保持；实际Page VM对照基线/目标两路径，目标不再判对/厨房反馈/前进。独立执行新3回归及相关既有测试，另核三游戏×三难度9轮完整五题、正数量跨游戏拒绝、错后重试与0/10/主动送出，8条无效操作到期预算路径均先休息。
+
+复用完整151/151日志及退出0、时序与实际703992-byte build，非裸marker；35份真实before匹配，32产物仅儿童JS增405。原构建脚本内存适配与真实esbuild write:false重建8JS/24非JS逐字匹配dist。58项manifest逐项匹配目标Git对象/packet/freeze，仅儿童TS变；审核包经原脚本VM内存writeFile重生814258 bytes逐字相同、unsigned，正文仅摘要替换。canonical/publication及全部计数/102核对不变，任务生成/WXML/规则保持。
+
+此后仅补评审证据，不改manifest。PR/CI/新官方内部预览待执行；旧二维码不能作新代码证明，实际UI/真人/手机/家庭/平台与原STOP保持，不声称所有同游戏迟到事件均已解决。
