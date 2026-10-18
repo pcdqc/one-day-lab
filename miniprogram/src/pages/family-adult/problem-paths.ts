@@ -21,6 +21,7 @@ export const problemPaths = [
   { id: "teen-listen", age: "teen", title: "孩子想说，怎么听", unitIds: ["k21", "k24", "q-teen-pause"] },
   { id: "teen-agree", age: "teen", title: "约定怎样一起商量", unitIds: ["k22", "q-teen-real-choice", "q-teen-alternative", "q-teen-reason", "q-teen-unclear", "q-teen-guilt"] },
   { id: "teen-study", age: "teen", title: "看懂了却不会用", unitIds: ["k23", "q-example-start", "q-example-fade", "q-explain-reason", "q-explain-uncertain"] },
+  { id: "teen-login-code", age: "teen", title: "验证码，什么时候能用", unitIds: ["auth-code-request", "auth-code-own-login"] },
   { id: "adult-support", age: "adult", title: "想帮忙，先问什么", unitIds: ["k25", "k26"] },
   { id: "adult-home", age: "adult", title: "返家同住，怎样商量", unitIds: ["adult-return-first", "adult-return-change"] },
   { id: "adult-contact", age: "adult", title: "异地联系，怎样安排", unitIds: ["adult-contact-start", "adult-contact-shift"] },
