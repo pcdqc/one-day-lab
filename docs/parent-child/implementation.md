@@ -318,3 +318,7 @@ CLI/API实际报告110298 bytes逐字一致，resetRelativeToBase=[k45]、curren
 复用既有权威库/importLibrary、成人方法卡、练习和内部依据，不新增引擎或网络能力。拟adult-percent入口只列percent-share-count、percent-missing-total、percent-point-change三个同龄runtimeId；固定两组contrastPilots不扩大。全部新条目draft，既有ID、来源及书/剧情/合作保持。首次正式导入后按保存修订复核k99/k100，再单独导入AI核对元数据；实际版本、变化报告、构建与独立实现评审结果见validation.md。初稿和修正版本机证据均保留，不以人工修改revision或生成投影代替导入。
 
 实际导入两次得到rev66/v49→rev67/v49，新k99/k100初次needs-review、第二次才记录保存修订后的AI复核。原98知识/170场景题/93来源逐对象不变，书/故事/合作/对照保持；新增27号入口仅三个指定runtimeId，Page现有回归覆盖同龄精确集合、查方法无需作答及依据返回。CLI/API比较报告均130999 bytes、逐字一致，resetRelativeToBase=[]、currentNeedsReviewCount=0；空reset表示未改旧知识，不表示跳过新增知识核对。原错误初稿未导入。
+
+## 2026-10-19 直接方法卡的当前情境建议
+
+按method-answer-design.md有限合同，仅给成人toolUnits派生methodAnswer；problem-method绑定完整原question、正确选项text和常显完整boundary，替代该卡泛化知识action。未匹配答案时明确不可用并隐藏练题入口，不猜答案。知识action/claim/反馈/来源仍在原依据页；普通搜索展开、随机四题/答题、contrast/剧情逻辑不改；单题入口保留可见卡片ID校验，再从原始catalog取Unit，避免把方法卡派生字段带进练题队列/当前题，未增加新状态持久化或数据收集。两条新Page回归涵盖同K异条件、往返及损坏fixture；实际检查/冻结/独立评审见validation.md。权威库/发布JSON字节与v49一致，不是新增题库版本；页面变化单独冻结精确签收摘要。主工作树v49当前供用户预览，未把隔离代码混入既有二维码。

@@ -994,6 +994,55 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   }
 });
 
+test("直接方法卡按同一知识的不同条件显示本题建议，往返仍对应原情境", async () => {
+  const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
+  const {page,event,render,navigation}=harness();
+  const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();
+  for(const [age,problem,pairs] of [
+    [4,'junior-study',[['q-guided-blank','先给一个具体问题，再让他自己回想'],['q-guided-words','先解释关键词，再让他试说一句']]],
+    [5,'teen-study',[['q-example-start','看懂一个例题，紧接着独立试一道'],['q-example-fade','逐渐减少示范，先让他自己完成']]],
+    [6,'adult-percent',[['percent-share-count','甲占比高，但乙选拼图的实际人数更多'],['percent-missing-total','甲的占比较高；人数谁多，要再知道两场总人数']]],
+  ]){
+    adult.changeAge({detail:{value:age}});adult.openProblem(event({id:problem}));render();
+    const before=Array.from(adult.data.toolUnits,u=>[u.id,u.methodAnswer]);
+    const cards=pairs.map(([id,text])=>{
+      const card=adult.data.toolUnits.find(u=>u.id===id),original=publication.catalog.units.find(u=>u.id===id);
+      assert.ok(card);assert.equal(card.methodAnswer,text);
+      assert.equal(card.question,original.question);assert.equal(card.boundary,original.boundary);
+      assert.notEqual(card.methodAnswer,card.action,'本题建议不再用通用action冒充');
+      return card;
+    });
+    assert.equal(cards[0].knowledgeId,cards[1].knowledgeId);assert.notEqual(cards[0].methodAnswer,cards[1].methodAnswer);
+    assert.equal(adult.data.view,'tools');
+    adult.evidence(event({unit:cards[1].id}));assert.equal(navigation.at(-1),'/pages/family-evidence/family-evidence?unit='+cards[1].id);
+    adult.onShow();adult.practiceUnit(event({id:cards[1].id}));assert.equal(adult.data.question.id,cards[1].id);
+    assert.equal(Object.hasOwn(adult.data.quiz[0],'methodAnswer'),false,'练题队列只取原始题，不携带方法卡派生建议');
+    assert.equal(Object.hasOwn(adult.data.question,'methodAnswer'),false,'当前题不携带方法卡派生建议');
+    adult.back();adult.toggleLarge();render();
+    assert.equal(adult.data.problemId,problem);assert.deepEqual(Array.from(adult.data.toolUnits,u=>[u.id,u.methodAnswer]),before);
+    adult.home();
+  }
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  const direct=markup.split('<view wx:if="{{problemId}}" class="problem-method">')[1].split('<block wx:else>')[0];
+  assert.match(direct,/情境示例：\{\{item.question\}\}/);assert.match(direct,/本题建议：\{\{item.methodAnswer\}\}/);
+  assert.match(direct,/class="boundary">\{\{item.boundary\}\}/);assert.doesNotMatch(direct,/item.action/);
+});
+
+test("直接方法卡找不到答案时明确不可用，不以通用方法回退", async () => {
+  const {page,event,render}=harness();const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();adult.changeAge({detail:{value:4}});
+  adult.data.units=adult.data.units.map(u=>u.id==='q-guided-words'?{...u,answer:'missing'}:u);
+  adult.openProblem(event({id:'junior-study'}));render();
+  const card=adult.data.toolUnits.find(u=>u.id==='q-guided-words');assert.equal(card.methodAnswer,'');assert.ok(card.action);
+  assert.ok(adult.data.toolUnits.find(u=>u.id==='q-guided-blank').methodAnswer);
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  const direct=markup.split('<view wx:if="{{problemId}}" class="problem-method">')[1].split('<block wx:else>')[0];
+  assert.match(direct,/<view wx:else class="body">本题建议暂不可用，请查看依据或返回。<\/view>/);
+  assert.match(direct,/<button wx:if="\{\{item.methodAnswer\}\}"[^>]+bindtap="practiceUnit"/);
+  assert.doesNotMatch(direct,/item.action/);assert.equal(adult.data.view,'tools');
+});
+
 test("问题导航清掉旧筛选，方法/练习返回保留范围，全部和切年龄可恢复", async () => {
   const {page,storage,event,render}=harness();
   const home=await page('home');home.onLoad();home.adult();
