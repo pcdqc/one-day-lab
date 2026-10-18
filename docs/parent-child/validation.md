@@ -1127,3 +1127,21 @@ family-packet-v52-quiz-review.json冻结58项摘要0680d4b5112468f0aabc842682db2
 独立核canonical与真实基线逐字一致、基线projectLibrary等于实际publication；当前/基线write:false内存打包8项JS各自匹配实际/before，24项非JS按源码复制关系匹配。实际32项703103 bytes，仅adult JS增491、WXML增401，其余30项保持；35份旧备份逐项匹配索引与before/基线库/发布/审核包。58项manifest逐项与当前/目标Git对象/packet一致，原脚本VM内存重建812655-byte审核包与冻结件逐字一致，正文只替换摘要、unsigned。
 
 主线完整读取quiz-review-code-review.md；此后仅补评审证据，并在通用A3保留“全部情境仍属当前年龄、键盘不遮住必要操作”等原验收标准，不改变实现/manifest。精确PR/CI与本界面新预览仍待完成；真实UI/人签/家庭/手机/平台与原STOP保持。
+
+### 普通回顾修正版实际合入与预览
+
+PR #79于2026-10-19 03:23:36 SGT合入main5f592f4d7313783d7c3f8bd51b49b3ad120af701，应用39341fd、后续62af2be仅证据文档。PR CI39158419345 success/36秒，精确main CI39158561263 completed/success（updatedAt03:24:29 SGT）。主树实际更新前35份旧文件逐字匹配备份；更新后32产物703103 bytes、库/发布/审核包/manifest全与已审件一致。远程codex/quiz-review-answers实际ls-remote仍指62af2be，所有工作树和AppID WIP保留。
+
+官方CLI open/preview成功：v52-quiz-review-preview-20261019.jpg写于03:24:58.173 SGT，JPEG47241 bytes，SHA5a295f1a02c605d0f9eb08ac10ebdba896f7b261744f06ed54ac711beb7a6905，工具打包1019485 bytes。预览后dist/manifest未变，info无有效期字段，不猜失效时刻；已聊天交付，没有扫码/原生UI/手机反馈。quiz-review-github-delivery.json/main-sync.json/preview-delivery.json、artifact-index.json与family-gamehouse-v52-quiz-review-delivery.md两树保存29项逐字相同；QR及可能含AppID的官方CLI原日志/info仅主树，不展示/复制原日志。
+
+## 普通搜索展开方法修正（2026-10-19）
+
+基线main5f592f4d7313783d7c3f8bd51b49b3ad120af701，隔离codex/search-method-answers。真实Page普通搜索“关键词”展开q-guided-words，模板显示通用action“合上材料回忆”，已有methodAnswer却为先解释关键词；search-method-reproduction.json保留状态与模板绑定，不是真UI。三条新回归在旧实现预期失败（before-regression.log），修正范围见search-method-design.md。
+
+普通展开区完整绑定question/methodAnswer/boundary/evidence；claim/action在内部依据页完整保留，不再当该情境主要建议。缺匹配答案明确不可用，普通顶端为信息块而非练习按钮；practiceUnit核页面可见、当前工具卡有建议及原Unit答案有效，取原始catalog Unit不带派生字段。保留既有contrast/contrast-end→单题清局路径；隐藏、home/quiz等其他视图、过滤出范围或无答案拒绝。搜索字段/顺序/分页/筛选/年龄、字体、直接方法卡、普通回顾、对照和其他活动不改。
+
+首次完整检查147/148，失败是tools-only新守卫挡住既有对照转入单题合同；未改旧回归来迁就新守卫。主线随后错误执行冻结步骤，把未执行新构建的旧703103-byte产物和硬写通过元数据记入3fac5ce2冻结，已明确无效、未提交/推送或同步主树。search-method-invalid-evidence.json指向无效freeze/packet/review及原失败日志，旧守卫源码另存并与无效packet中TS hash核对一致，均保留作失败历史，不能用于交付。修正为保留原对照转入路径后，定向含旧对照回归4/4通过，完整npm run check148/148、0失败/跳过且构建实际完成；success marker只在退出码0且日志计数/构建完成后写入。后续冻结先核该marker和真实构建，不沿用无效件。
+
+最终有效check为search-method-fixed-check.log，marker为search-method-check-success.json，实际32产物703587 bytes，较旧703103增484，只adult JS/WXML变、其他30项路径/hash保持。canonical SHA57041c1961268347a6e61e205aa2a243bedfdc30be1674cde89642aae8fa1910和publication SHAc6aba865756d5989cb2beafedd8977e269d0a2c49ab1c814e408456faaff47ce逐字不变，无import或版本改动，仍rev74/v52、102K181题99来源、100书50节选0全文8剧情6合作2对照33路径87直达题。仅94题未被问题入口直达，仍可在全部/搜索访问，不写成不可用或新增题量。
+
+当前有效58项摘要a3ec1bd647293bc9ffb6645ddf38c8f479013a1247b416d979d65cf469d8093c，family-packet-v52-search-method.json及family-review-v52-search-a3ec1bd6.md（812655 bytes，SHAbd5d0cd44745cae2eec41f30c9e79d3591077b4b4a0031a95bd712c55dd9d933）unsigned；相对旧0680d4b5正文仅完整摘要替换。search-method-freeze.json status=valid-after-check-success，明确关联无效历史记录。旧正常包及实际主树35份备份pre-search-method-main-build完整保留，AppID配置未读/哈希/复制。精确实现独立评审/PR/CI及本修正版预览待完成；真人/原生UI/手机/家庭/平台与全部STOP保持。

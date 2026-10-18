@@ -1067,6 +1067,82 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   }
 });
 
+test("搜索展开方法对应各题建议，包含未直达题且往返保留筛选", async () => {
+  const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
+  const {problemPaths}=await import('../miniprogram/src/pages/family-adult/problem-paths.ts');
+  assert.ok(!problemPaths.some(p=>p.unitIds.includes('q-graph-size')),'实际覆盖一条未被问题导航直达的题');
+  const {page,event,render,navigation}=harness();const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();
+  for(const[age,query,pairs]of[
+    [4,'关键词',[['q-guided-blank','先给一个具体问题，再让他自己回想'],['q-guided-words','先解释关键词，再让他试说一句']]],
+    [3,'小林',[['quantity-larger-unknown','小林比8张多3张，8＋3＝11张'],['quantity-smaller-unknown','小林比11张少3张，11－3＝8张'],['quantity-difference-unknown','先对应8张，多出3张，11－8＝3张']]],
+    [2,'大图',[['q-graph-size','球更多；先数图，再用同样大小图卡重摆']]],
+  ]){
+    adult.changeAge({detail:{value:age}});adult.allTools();adult.searchTools({detail:{value:query}});render();
+    assert.equal(adult.data.problemId,'');
+    for(const[id,answer]of pairs){
+      const original=publication.catalog.units.find(u=>u.id===id);assert.ok(original);
+      adult.expand(event({id}));render();assert.equal(adult.data.expanded,id);
+      const card=adult.data.toolUnits.find(u=>u.id===id);assert.ok(card);
+      assert.equal(card.methodAnswer,answer);assert.notEqual(card.methodAnswer,card.action);
+      assert.equal(card.question,original.question);assert.equal(card.boundary,original.boundary);
+      assert.equal(adult.data.view,'tools','查方法不自动进入本题测验');
+      adult.evidence(event({unit:id}));assert.match(navigation.at(-1),new RegExp('unit='+id+'$'));
+      adult.onHide();const evidence=await page('evidence');evidence.onLoad({unit:id});evidence.onShow();
+      assert.equal(evidence.data.units[0].action,original.action,'通用行动在依据页完整保留');
+      assert.equal(evidence.data.units[0].claim,original.claim);evidence.back();adult.onShow();
+      assert.equal(adult.data.searchQuery,query);assert.equal(adult.data.expanded,id);
+      adult.practiceUnit(event({id}));assert.equal(adult.data.view,'quiz');
+      assert.deepEqual(JSON.parse(JSON.stringify(adult.data.question)),original);
+      assert.ok(adult.data.quiz.every(u=>!Object.hasOwn(u,'methodAnswer')));
+      adult.answer(event({id:original.answer}));adult.nextQuestion();render();
+      assert.equal(adult.data.reviewItems[0].answerText,answer,'搜索建议与原题回顾一致');
+      adult.back();adult.toggleLarge();render();assert.equal(adult.data.problemId,'');
+      assert.equal(adult.data.searchQuery,query);assert.equal(adult.data.expanded,id);
+      assert.equal(adult.data.toolUnits.find(u=>u.id===id).methodAnswer,answer);
+      adult.expand(event({id}));assert.equal(adult.data.expanded,'');
+    }
+    adult.searchTools({detail:{value:'没有这个搜索结果'}});assert.equal(adult.data.toolCount,0);
+    adult.clearSearch();assert.ok(adult.data.toolCount>0);
+  }
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  const detail=markup.split('class="tool-detail">')[1].split('</block>')[0];
+  assert.match(detail,/情境示例：{{item.question}}/);assert.match(detail,/本题建议：{{item.methodAnswer}}/);
+  assert.match(detail,/class="boundary">{{item.boundary}}/);assert.match(detail,/证据：{{item.evidence}}/);
+  assert.doesNotMatch(detail,/item.action|item.claim/);
+});
+
+test("搜索展开方法的跨龄收藏和练习入口保持可见范围", async () => {
+  const {page,event,storage,render}=harness();const home=await page('home');home.onLoad();home.adult();
+  const state=storage.get('family-play:v1');state.age='preschool';state.favorites=['q-guided-words','q-graph-size'];storage.set('family-play:v1',state);
+  const adult=await page('adult');adult.onLoad({favorites:'1'});adult.onShow();assert.equal(adult.data.toolUnits.length,2);
+  for(const id of ['q-guided-words','q-graph-size']){
+    adult.expand(event({id}));const card=adult.data.toolUnits.find(u=>u.id===id);
+    assert.equal(card.ageLabel,adult.data.ages.find(a=>a.id===card.age).label);
+    adult.practiceUnit(event({id}));assert.equal(adult.data.question.id,id);adult.back();render();
+    assert.equal(adult.data.allFavoriteAges,true);assert.equal(adult.data.onlyFavorites,true);assert.equal(adult.data.age,'preschool');
+    adult.onHide();const hidden=JSON.stringify(adult.data);adult.practiceUnit(event({id}));assert.equal(JSON.stringify(adult.data),hidden,'隐藏后的练题请求无效');adult.onShow();
+  }
+  adult.favorite(event({id:'q-guided-words'}));const filtered=JSON.stringify(adult.data);
+  adult.practiceUnit(event({id:'q-guided-words'}));assert.equal(JSON.stringify(adult.data),filtered,'已从可见收藏移出的题不能沿旧事件练习');
+  adult.home();const left=JSON.stringify(adult.data);adult.practiceUnit(event({id:'q-graph-size'}));assert.equal(JSON.stringify(adult.data),left,'离开工具箱后旧练习事件无效');
+});
+
+test("搜索展开方法缺少原答案时可查依据但不进入练习", async () => {
+  const {page,event,render,navigation}=harness();const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();adult.changeAge({detail:{value:4}});
+  adult.data.units=adult.data.units.map(u=>u.id==='q-guided-words'?{...u,answer:'missing'}:u);
+  adult.allTools();adult.searchTools({detail:{value:'关键词'}});adult.expand(event({id:'q-guided-words'}));render();
+  const card=adult.data.toolUnits.find(u=>u.id==='q-guided-words');assert.equal(card.methodAnswer,'');assert.ok(card.action&&card.boundary);
+  const before=JSON.stringify(adult.data);adult.practiceUnit(event({id:card.id}));assert.equal(JSON.stringify(adult.data),before,'无建议的当前卡不能练习');
+  adult.evidence(event({unit:card.id}));assert.match(navigation.at(-1),/unit=q-guided-words$/);
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  const detail=markup.split('class="tool-detail">')[1].split('</block>')[0];
+  assert.match(detail,/本题建议暂不可用，请查看依据或返回。/);assert.doesNotMatch(detail,/item.action/);
+  assert.match(markup,/<button wx:if="{{item.methodAnswer}}" class="tool-practice"/);
+  assert.match(markup,/<view wx:else class="tool-practice"/);
+});
+
 test("直接方法卡按同一知识的不同条件显示本题建议，往返仍对应原情境", async () => {
   const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
   const {page,event,render,navigation}=harness();

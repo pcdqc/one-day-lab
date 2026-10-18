@@ -310,10 +310,11 @@ Page({
     this.question();
   },
   practiceUnit(e: WechatMiniprogram.TouchEvent) {
+    if (!this.storyVisible || !["tools", "contrast", "contrast-end"].includes(this.data.view)) return;
     const id = e.currentTarget.dataset.id;
-    if (!this.data.toolUnits.some(u => u.id === id)) return;
+    if (!this.data.toolUnits.some(u => u.id === id && u.methodAnswer)) return;
     const unit = catalog.units.find(u => u.id === id);
-    if (!unit) return;
+    if (!unit || !unit.options.some(option => option.id === unit.answer)) return;
     this.clearContrast();
     this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], reviewItems: [], qi: 0, firstRight: 0, missed: [] });
     this.question();

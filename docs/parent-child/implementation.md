@@ -350,3 +350,7 @@ teen-login-code作为第28个问题入口，只列auth-code-request/auth-code-ow
 ## 普通练习结束回顾对齐原题建议
 
 真实Page与模板绑定复现同k16三题回顾重复通用action。只在question()发现本轮结束时派生独立reviewItems，不改原Unit或答题队列；回顾完整显示原题、按answer查出的text、边界及原题年龄。新一轮/指定单题清空旧列表，缺失答案明确不可用。新reviewEvidence仅接受当前可见quiz-end的本轮ID，再复用内部依据导航；原统计、错选继续/重选、工具箱返回和字体偏好保持。复用现有样式，无新schema/状态持久化/权限/后端，题库与发布JSON逐字不变、rev74/v52不变。复现、回归、145项检查及新冻结摘要见validation.md；普通练习回顾新增范围由quiz-review-design.md定义，旧直接方法卡合同保持历史范围，条件对照总结不改。
+
+## 搜索／全部情境展开方法对应本题
+
+复用已有toolUnits.methodAnswer，普通展开区显示完整原题、正确选项建议、边界与证据；通用claim/action完整保留于原内部依据页。缺答案时保留标题/年龄/展开/依据/收藏，顶端不提供练习按钮；practiceUnit同时检查页面可见、当前可见工具卡与原Unit答案，仍只把原始catalog Unit放入队列，保留既有对照转入单题清局合同。无新数据/版本/引擎/权限，旧原题/回顾/对照保持。初次守卫阻断旧路径和随后误冻结明确作废留存，修正后148项检查及实际构建完成才重新冻结，详validation.md。
