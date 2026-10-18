@@ -637,9 +637,11 @@ test("工具箱能练指定情境，错选/依据往返保留题目，返回保�
   adult.onShow(); assert.equal(adult.data.picked,'b'); assert.equal(adult.data.question.id,'q-guided-blank');
   adult.answer(event({id:'a'})); adult.nextQuestion(); render();
   assert.equal(adult.data.view,'quiz-end'); assert.equal(adult.data.firstRight,0);
+  assert.equal(adult.data.reviewItems[0].id,'q-guided-blank');
+  assert.equal(adult.data.reviewItems[0].ageLabel,adult.data.ages.find(a=>a.id==='junior').label,'跨龄收藏回顾按原题标年龄');
   adult.back(); render(); assert.equal(adult.data.view,'tools'); assert.equal(adult.data.onlyFavorites,true);
   assert.equal(adult.data.allFavoriteAges,true); assert.equal(adult.data.toolUnits.length,2);
-  adult.practiceUnit(event({id:'q-example-start'})); adult.back(); render();
+  adult.practiceUnit(event({id:'q-example-start'})); assert.deepEqual(JSON.parse(JSON.stringify(adult.data.reviewItems)),[],'指定单题也清空旧回顾'); adult.back(); render();
   assert.equal(adult.data.view,'tools','未答题也能退出');
   adult.home(); adult.quiz(); render();
   assert.equal(adult.data.quizOrigin,'home'); assert.equal(adult.data.quiz.length,4);
@@ -670,6 +672,72 @@ test("错选后可继续或重选，退出后迟到操作无效", async () => {
   const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
   assert.match(markup,/wx:if="{{picked}}" class="primary" bindtap="nextQuestion"/);
   assert.match(markup,/你的选择：{{pickedText}}/);assert.match(markup,/bindtap="retryQuestion"/);
+});
+
+test("练习回顾保留同一知识三种条件的原建议，依据往返和新轮清空正确", async () => {
+  const {page,event,render,navigation}=harness();
+  const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();adult.changeAge({detail:{value:3}});
+  const expected={
+    'quantity-larger-unknown':'小林比8张多3张，8＋3＝11张',
+    'quantity-smaller-unknown':'小林比11张少3张，11－3＝8张',
+    'quantity-difference-unknown':'先对应8张，多出3张，11－8＝3张',
+  };
+  adult.data.units=adult.data.units.filter(u=>Object.hasOwn(expected,u.id));
+  assert.equal(adult.data.units.length,3);
+  assert.ok(adult.data.units.every(u=>u.knowledgeId==='k16'));
+  adult.quiz();render();const original=JSON.parse(JSON.stringify(adult.data.quiz));
+  for(let index=0;index<3;index++){
+    const unit=adult.data.question;
+    assert.deepEqual(JSON.parse(JSON.stringify(unit)),original[index],'答题中原Unit保持');
+    assert.deepEqual(JSON.parse(JSON.stringify(adult.data.reviewItems??[])),[],'未完成前不带入回顾列表');
+    if(index<2)adult.answer(event({id:unit.options.find(o=>o.id!==unit.answer).id}));
+    if(index!==1)adult.answer(event({id:unit.answer}));
+    adult.nextQuestion();render();
+  }
+  assert.equal(adult.data.view,'quiz-end');assert.equal(adult.data.firstRight,1);assert.equal(adult.data.missed.length,2);
+  assert.ok(Array.isArray(adult.data.reviewItems),'结束回顾应有独立的逐题内容');
+  assert.equal(adult.data.reviewItems.length,3);
+  assert.equal(new Set(adult.data.reviewItems.map(item=>item.answerText)).size,3,'同一知识不能以相同通用action替代不同原答案');
+  assert.deepEqual(JSON.parse(JSON.stringify(adult.data.quiz)),original,'原队列不混入回顾派生字段');
+  const review=JSON.parse(JSON.stringify(adult.data.reviewItems));
+  for(let index=0;index<3;index++){
+    const item=adult.data.reviewItems[index],unit=original[index];
+    assert.equal(item.id,unit.id);assert.equal(item.title,unit.title);assert.equal(item.question,unit.question);
+    assert.equal(item.answerText,expected[unit.id]);assert.equal(item.boundary,unit.boundary);
+    assert.equal(item.ageLabel,adult.data.ages.find(a=>a.id===unit.age).label);
+    assert.notEqual(item.answerText,unit.action);
+    const before=navigation.length;
+    adult.reviewEvidence(event({unit:'unknown'}));adult.reviewEvidence(event({unit:'q-guided-blank'}));
+    assert.equal(navigation.length,before,'回顾范围外的依据请求拒绝');
+    adult.reviewEvidence(event({unit:item.id}));assert.match(navigation.at(-1),new RegExp('unit='+item.id+'$'));
+    adult.onHide();const hidden=navigation.length;adult.reviewEvidence(event({unit:item.id}));assert.equal(navigation.length,hidden);
+    const evidence=await page('evidence');evidence.onLoad({unit:item.id});evidence.onShow();
+    assert.equal(evidence.data.units[0].question,unit.question);evidence.back();adult.onShow();
+    adult.toggleLarge();render();assert.equal(adult.data.view,'quiz-end');
+    assert.deepEqual(JSON.parse(JSON.stringify(adult.data.reviewItems)),review);
+  }
+  adult.back();const left=navigation.length;adult.reviewEvidence(event({unit:review[0].id}));assert.equal(navigation.length,left);
+  adult.quiz();assert.deepEqual(JSON.parse(JSON.stringify(adult.data.reviewItems)),[],'新轮清除上一轮建议');
+  assert.ok(adult.data.quiz.every(u=>!Object.hasOwn(u,'answerText')&&!Object.hasOwn(u,'methodAnswer')));
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  const recap=markup.split(`<block wx:elif="{{view==='quiz-end'}}">`)[1].split(`<block wx:elif="{{view==='story'}}">`)[0];
+  for(const field of ['reviewItems','item.ageLabel','item.question','item.answerText','item.boundary'])assert.ok(recap.includes('{{'+field+'}}'));
+  assert.doesNotMatch(recap,/item.action/);assert.match(recap,/bindtap="reviewEvidence"/);
+});
+
+test("练习回顾缺失原答案时明确不可用，仍保留情境边界和依据", async () => {
+  const {page,event,render,navigation}=harness();const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();adult.changeAge({detail:{value:3}});
+  const unit=adult.data.units.find(u=>u.id==='k16');assert.ok(unit.action);
+  adult.data.units=[{...unit,answer:'not-an-option'}]; // Test-only in-memory damage, never changes the library.
+  adult.quiz();adult.answer(event({id:adult.data.question.options[0].id}));adult.nextQuestion();render();
+  assert.equal(adult.data.view,'quiz-end');assert.ok(Array.isArray(adult.data.reviewItems));
+  const item=adult.data.reviewItems[0];assert.equal(item.answerText,'');assert.equal(item.question,unit.question);assert.equal(item.boundary,unit.boundary);
+  adult.reviewEvidence(event({unit:unit.id}));assert.match(navigation.at(-1),/unit=k16$/);
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  const recap=markup.split(`<block wx:elif="{{view==='quiz-end'}}">`)[1].split(`<block wx:elif="{{view==='story'}}">`)[0];
+  assert.match(recap,/wx:if="{{item.answerText}}"/);assert.match(recap,/wx:else[^>]*>本题建议暂不可用，请查看依据。/);assert.doesNotMatch(recap,/item.action/);
 });
 
 test("自由搭建可编辑重复单位，有限开车且旧回调不会改写新作品", async () => {

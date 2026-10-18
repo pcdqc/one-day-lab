@@ -100,6 +100,7 @@ Page({
     toolUnits: [] as (Unit & { saved: boolean; ageLabel: string; contrastId: string; contrastFromSecond: boolean; methodAnswer: string })[],
     missed: [] as string[],
     quiz: [] as Unit[],
+    reviewItems: [] as { id: string; title: string; question: string; answerText: string; boundary: string; ageLabel: string }[],
     quizOrigin: "home",
     qi: 0,
     question: null as Unit | null,
@@ -297,10 +298,15 @@ Page({
     else if (story && catalog.stories.some(s => s.id === story))
       wx.navigateTo({ url: "/pages/family-evidence/family-evidence?story=" + encodeURIComponent(story) });
   },
+  reviewEvidence(e: WechatMiniprogram.TouchEvent) {
+    if (!this.storyVisible || this.data.view !== "quiz-end" ||
+        !this.data.reviewItems.some(item => item.id === e.currentTarget.dataset.unit)) return;
+    this.evidence(e);
+  },
   quiz() {
     this.clearContrast();
     const quiz = shuffled(this.data.units, Date.now()).slice(0, 4);
-    this.setData({ view: "quiz", quizOrigin: "home", quiz, qi: 0, firstRight: 0, missed: [] });
+    this.setData({ view: "quiz", quizOrigin: "home", quiz, reviewItems: [], qi: 0, firstRight: 0, missed: [] });
     this.question();
   },
   practiceUnit(e: WechatMiniprogram.TouchEvent) {
@@ -309,14 +315,19 @@ Page({
     const unit = catalog.units.find(u => u.id === id);
     if (!unit) return;
     this.clearContrast();
-    this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], qi: 0, firstRight: 0, missed: [] });
+    this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], reviewItems: [], qi: 0, firstRight: 0, missed: [] });
     this.question();
   },
   question() {
     if (this.data.view !== "quiz") return;
     const q = this.data.quiz[this.data.qi];
     if (!q) {
-      this.setData({ view: "quiz-end" }, this.guardScroll("quiz-end"));
+      const reviewItems = this.data.quiz.map(unit => ({
+        id: unit.id, title: unit.title, question: unit.question, boundary: unit.boundary,
+        answerText: unit.options.find(option => option.id === unit.answer)?.text ?? "",
+        ageLabel: catalog.ages.find(age => age.id === unit.age)?.label ?? "",
+      }));
+      this.setData({ view: "quiz-end", reviewItems }, this.guardScroll("quiz-end"));
       return;
     }
     this.setData({

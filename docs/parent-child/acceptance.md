@@ -1,12 +1,12 @@
 # 内部候选体验与真人验收
 
-2026-10-17。本文为跨版本通用验收说明；当前交付、开发版本及界面缺口以[status.md](status.md)为准。当前草稿rev65/v48及v18–v48新增文案、v44两组对照的实际UI与新预览尚待补核；v17既有试玩记录不能当新版本内容签收。尚未正式发布。精确应用提交、检查、独立评审和实际界面验证范围见 [validation.md](validation.md) 文末；该文件未记录通过的项，不能因本说明列出了步骤就视为通过。
+2026-10-19。本文为跨版本通用验收说明；当前交付、开发版本及界面缺口以[status.md](status.md)为准。当前内容rev74/v52，普通练习回顾修正版的冻结材料见操作清单；新增界面的实际UI、家庭/手机结果仍待补核；v17既有试玩记录不能当新版本内容签收。尚未正式发布。精确应用提交、检查、独立评审和实际界面验证范围见 [validation.md](validation.md) 文末；该文件未记录通过的项，不能因本说明列出了步骤就视为通过。
 
-用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，本轮邀约与停止条件见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
+用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，本轮回顾界面见[acceptance-quiz-review.md](acceptance-quiz-review.md)、数量内容见[acceptance-v52.md](acceptance-v52.md)，邀约与停止条件历史见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
 
 ## 开始体验
 
-微信开发者工具打开 `/Users/johnsig/github/one-day-lab-family`，使用现有本机AppID；不在反馈中填写或截图账号配置。扫码使用当次生成的临时预览，先核对工具显示的有效期与构建版本。旧码不沿用，内部预览不是正式体验版或发布。核心无需登录和网络。
+微信开发者工具打开 `/Users/johnsig/github/one-day-lab-family`，使用现有本机AppID；不在反馈中填写或截图账号配置。扫码使用当次生成的临时预览，先核对构建版本；有效期若工具未提供则记录未提供，不猜失效时刻。旧码不沿用，内部预览不是正式体验版或发布。核心无需登录和网络。
 
 建议按下列路径体验，可随时停下；遇到不理解的地方先记录，再提供帮助，不要求孩子把所有活动做完。
 
@@ -14,7 +14,7 @@
 | --- | --- |
 | 首页 → 大人的学习屋 → 切换年龄 | 能否找到适用阶段；字号能否看清。角色、知识年龄不是身份认证。 |
 | 知识工具箱 → 搜“家务”或“暂停” → 练习 → 返回 | 能否找到相关情境；答案、理由是否清楚；返回是否保留筛选。搜不到可清空或换短词，搜索是关键词匹配。 |
-| 答题 → 查看依据 → 返回 | 不跳外链也能读到原理、具体来源和适用边界；能否区分研究、指南与编辑示范。原答案/题序应保留。 |
+| 答题 → 看本轮回顾 → 查看依据 → 返回 | 不跳外链也能读到原理、具体来源和适用边界；能否区分研究、指南与编辑示范。回顾应有各题完整情境、原建议与边界；原答案/题序及字号应保留。 |
 | 首页 → 孩子的游戏屋 | 首次由大人点击确认3–6岁活动范围；三款游戏及自由搭建直接可选。试示范、故意选错、重试、取回和退出，观察哪里仍需口头帮助。大人浏览其他知识年龄不应锁游戏。 |
 | 首页 → 我们一起玩 | 三个活动任选。分点心可逐个分配/取回；动作火车第二步一人选一个动作、可看图跟做或重编；找一找由一方选形状、另一方找，再交换角色；可换目标、没找到继续。现实动作由家庭自己确认，系统不观察或评分。动作可换成舒服的方式，或只看图。 |
 | 底部“我的” | 头像可选可不选；字号、收藏和本机记录是否易找。清除记录前明确这会删除本机亲子记录及选用头像，仅在参与者同意清除时操作。 |
@@ -33,7 +33,7 @@
 
 ## 精确内容审核包
 
-`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev65/v48包包含100部候选书目（49部节选、0全文）、93来源、98知识主张、170场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
+实际签收请使用[操作清单](acceptance-checklist.md)指定的固定包与摘要，勿签收随时可能重生成的默认文件。`npm run family:review` 生成 `artifacts/family-review.md`；`node scripts/family-content.mjs packet > artifacts/family-packet.json` 生成精确摘要。rev74/v52包包含100部候选书目（50部节选、0全文）、99来源、102知识主张、181场景/题目、8个四回合情境、6项合作任务以及实际游戏/提示规则。候选数量不等于读完经典书，尚未达到1000场景、2000–3000知识、5000题目标。
 
 与编辑者不同的具名真人须核对完整包及实际界面：来源是否支持具体主张，研究依赖是否重复计算，原创表达/素材权利，年龄与文化外推，以及风险和可退出边界。签收须明确内容版本和完整摘要；在真实声明到位前，不生成签名文件或填“通过”。内容、规则、页面或构建依赖改变摘要后，旧签收不得沿用。AI评审和绿色测试均不等于真人签收。
 
