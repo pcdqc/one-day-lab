@@ -1039,8 +1039,9 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const baseline=JSON.parse(readFileSync(new URL('./fixtures/problem-paths-v50.json',import.meta.url)));
   const oldIds=new Set(baseline.paths.map(p=>p.id));
   assert.deepEqual(problemPaths.filter(p=>oldIds.has(p.id)),baseline.paths,'原28项入口对象和相对顺序保持');
-  assert.equal(problemPaths.length,34);
-  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,91,'显式映射的可访问题去重计数，不把导航本身计作新增题');
+  assert.equal(problemPaths.length,35);
+  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,94,'显式映射的可访问题去重计数，不把导航本身计作新增题');
+  assert.deepEqual(problemPaths.find(p=>p.id==='baby-feeding'),{id:'baby-feeding',age:'baby',title:'吃饭有信号，怎样回应',unitIds:['feeding-pause-cue','feeding-ask-more','feeding-video-distraction']});
   assert.deepEqual(problemPaths.find(p=>p.id==='junior-mean'),{id:'junior-mean',age:'junior',title:'平均数怎么算、能说明什么',unitIds:['mean-zero-record','mean-missing-record','mean-unequal-groups','mean-actual-values']});
   const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
   const {page,storage,event,render,navigation}=harness();
@@ -1049,7 +1050,7 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const adult=await page('adult');adult.onShow();
   for(let i=0;i<adult.data.ages.length;i++){
     adult.changeAge({detail:{value:i}});render();
-    assert.equal(adult.data.problems.length,({baby:3,toddler:4,preschool:4,primary:5,junior:5,teen:5,adult:8})[adult.data.age]);
+    assert.equal(adult.data.problems.length,({baby:4,toddler:4,preschool:4,primary:5,junior:5,teen:5,adult:8})[adult.data.age]);
     for(const problem of problemPaths.filter(p=>p.age===adult.data.age)){
       assert.equal(new Set(problem.unitIds).size,problem.unitIds.length);
       for(const id of problem.unitIds)assert.ok(publication.catalog.units.some(u=>u.id===id&&u.age===problem.age),`${problem.id}/${id} 必须存在且同龄`);
@@ -1150,6 +1151,7 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
   const home=await page('home');home.onLoad();home.adult();
   const adult=await page('adult');adult.onShow();
   for(const [age,problem,pairs] of [
+    [0,'baby-feeding',[['feeding-pause-cue','先停下送入口的动作，观察需要，不催清盘'],['feeding-ask-more','关注还想吃的信号，可继续提供，并留意变化'],['feeding-video-distraction','先收起分心视频，关注信号，不靠吸引张嘴追喂']]],
     [3,'primary-peer-harm',[['bullying-clarify','单独听孩子说，了解以前是否发生、是否担心再来，再与老师核实'],['bullying-protect','说明不是他的错，联系老师商量保护办法，并继续跟进']]],
     [3,'primary-quantity',[['quantity-larger-unknown','小林比8张多3张，8＋3＝11张'],['quantity-smaller-unknown','小林比11张少3张，11－3＝8张'],['quantity-difference-unknown','先对应8张，多出3张，11－8＝3张']]],
     [4,'junior-study',[['q-guided-blank','先给一个具体问题，再让他自己回想'],['q-guided-words','先解释关键词，再让他试说一句']]],
