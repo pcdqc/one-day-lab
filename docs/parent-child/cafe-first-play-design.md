@@ -25,3 +25,7 @@
 方案精确提交fresh独立评审后实施。相关定向、npm run check、family:packet/review，核76摘要、42dist、1.5MiB和实际变化图；库/pub/音频rev94/v59不变，两树45旧件保留。精确实现fresh独立审查、必要修复复评后按既有授权PR/双CI合入并官方CLI内部预览。AppID禁直接读/哈希/复制/覆盖/提交，原UI/资源STOP，无upload/release/自动化。
 
 原生小屏/大字/读屏/三图可辨认、首次是否不读旧模式区域就能开始、能否从示范对应真实选份/换水果、家庭主动复玩、双端分享、不同具名真人精确签收及平台仍待；不得把模板顺序检查当实际首屏高度/显示或家庭趣味证明。整体与长期规模目标保持未完成。
+
+## #120交付后的模式位置补记
+
+源码补核并由原独立评审者确认P3：下移后的guide点单区域选mode仍沿旧scroll callback回顶。修复合同仅去掉mode回顶，保合法值/同值拒绝/token/board与其他分支；begin/begin-create/阶段切换原回顶保留。既有Page回归须实际切picture→mystery→picture，每次flush setData render队列后无scroll调用，真实开始仍scrollTop0。无新状态/模式/权限；精确修复复评、完整检查和交付见acceptance-cafe-mode-position.md及本机回执。旧交付与评审记录不抹除。

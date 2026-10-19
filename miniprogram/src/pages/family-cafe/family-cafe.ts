@@ -337,7 +337,7 @@ Page({
     if (type === 'demo-create') { if (this.data.view === 'guide') this.openDemo('duet'); return; }
     if (type === 'mode') {
       if (this.data.view !== 'guide' || (d.mode !== 'picture' && d.mode !== 'mystery') || d.mode === this.data.mode) return;
-      this.stopDemo(); this.setData({ ...board(this.data.cafe, emptyCues(), null, d.mode), notice: '', cafeToken: ++this._epoch }, scroll); return;
+      this.stopDemo(); this.setData({ ...board(this.data.cafe, emptyCues(), null, d.mode), notice: '', cafeToken: ++this._epoch }); return;
     }
     if (type === 'begin' || type === 'begin-create') {
       if (this.data.view === 'guide') { this.setData({ view: 'play', duetOpen: type === 'begin-create', duetPresentation: 'draft', notice: '', cafeToken: ++this._epoch }); this.setData(this.playerBoard(this.data.cafe), scroll); } return;
