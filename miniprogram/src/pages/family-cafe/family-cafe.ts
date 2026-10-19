@@ -309,7 +309,12 @@ Page({
       const legalServe = type === 'serveGuest' && previous.phase === 'cook' && previous.selected === action.guest && previous.receipts[action.guest] !== 'received';
       if (legalServe || (previous !== next && (type === 'select' || type === 'add' || type === 'remove'))) this.stopPerformance();
     }
-    if (previous === next) return;
+    if (previous === next) {
+      if (this.data.mode === 'mystery' && type === 'serveGuest' && 'guest' in action && previous.phase === 'cook' && previous.selected === action.guest && previous.receipts[action.guest] !== 'received') {
+        this.setData({ notice: this.data.revealed[action.guest] ? '看看这一单还差什么，盘里的点心可以改。' : '这盘再试试，可以再看表演或揭开这单。', cafeToken: ++this._epoch });
+      }
+      return;
+    }
     const revealed = ['commit', 'editOrder', 'swap'].includes(type) ? emptyRevealed() : { ...this.data.revealed };
     if (type === 'serveGuest' && 'guest' in action && next.receipts[action.guest] === 'received' && this.data.mode === 'mystery') revealed[action.guest] = true;
     if (['commit', 'start', 'editOrder', 'swap'].includes(type) || (type === 'takeBack' && 'guest' in action && action.guest === this.data.performance?.guest)) this.stopPerformance();
