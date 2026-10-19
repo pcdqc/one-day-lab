@@ -69,7 +69,7 @@ export function cafeView(state: CafeState, mode: CafeMode, revealed: CafeReveale
 | clear失败 | 保留 | 保留 | 沿既有可见性规则 |
 | clear→新准备→旧回调 | 不写新状态 | 旧页只清理 | 不导航/预算写回/复活，真实onShow才能开新局 |
 
-所有原clearEpoch/playReady/visible→clock→身份→动作守卫及预算入口保持；仅真实onShow可恢复准备，不让新mode/reveal控制绕过预算。原退出失败恢复不改模式/揭开。
+所有原clearEpoch/playReady/visible→clock→身份→动作守卫及预算入口保持；仅真实onShow可恢复准备，不让新mode/reveal控制绕过预算。同一有效局内的退出失败恢复保留模式/揭开；新增必要的导航回调守卫：exit时捕获_clockRun及familyClearEpoch身份，旧navigateBack.fail和reLaunch.fail在任何导航/恢复onShow之前复核run/可见性、捕获清除身份与页面身份、playReady；已经进入新show的旧回调仅返回，清除/准备失效的旧隐藏页只invalidate清理，不导航/预算写回/调用onShow。真实onShow仍按原准备流程恢复。
 
 ## 模式匹配的独立示范
 
@@ -104,8 +104,10 @@ picture原16帧不变。mystery独立20帧×900ms、准时名义18秒，初态�
 
 独立Sol可负责cafe-view.ts及对应纯测试；父线独占Page三件、Page/真实共享cache测试、审核脚本/文档与集成。不得跨文件写或自行提交。cafe.ts/cafe-play.ts/motion-audio.ts/资产/库/pub不改，不扩入口/路由/存储/分享/依赖。预计新增一manifest模块到75，预期仅小店三件dist改变；实际chunk变化须检查解释，不能先保证不变或静默放宽保护。
 
-验证至少覆盖九配方81对/双角色/不同添加路径及不可变输入；纯遮罩和request/result资格；实际展开WXML文本/ARIA/class/节点中handoff/闲置/request每拍/停止/结束/retry/揭单/received/takeBack的答案边界；目标有效编辑与同retry送餐停止、另一客不中断、收到不自演、逐客揭单与旧mode/reveal/run/token事件；request/result交叉单timer，墙钟/声音失败/旧callback；两模式独立示范逐帧/末帧/玩家快照/重播关闭/静音；真实共享cache的mystery request+revealed在clear→新准备→旧预算/表演/示范/交互/hide/unload零写回且不抢新预算。保留全部picture既有保障，不用CSS字符串断言代替原生验收。
+验证至少覆盖九配方81对/双角色/不同添加路径及不可变输入；纯遮罩和request/result资格；实际展开WXML文本/ARIA/class/节点中handoff/闲置/request每拍/停止/结束/retry/揭单/received/takeBack的答案边界；目标有效编辑与同retry送餐停止、另一客不中断、收到不自演、逐客揭单与旧mode/reveal/run/token事件；request/result交叉单timer，墙钟/声音失败/旧callback；两模式独立示范逐帧/末帧/玩家快照/重播关闭/静音；真实共享cache的mystery request+revealed在clear→新准备→旧预算/表演/示范/交互/hide/unload/navigateBack.fail/reLaunch.fail零导航、零写回且不抢新预算。保留全部picture既有保障，不用CSS字符串断言代替原生验收。
 
 实现后npm run check、packet/review与有效冻结、精确fresh独立实现评审及修复复评，通过后按授权PR/双CI合入、主树构建同步/官方CLI内部预览。保护真实AppID（不直接读/哈希/复制/覆盖/提交），双树各45旧件/全部历史保留，失败中间件注明未交付。改文档用精确上下文，不全局替换通用数字污染旧证据。
 
 原UI/资源STOP保持，无upload/release/定时任务。原生小屏/声音/减动态/读屏/真实家庭理解与主动再玩、不同具名真人精确内容/权利/适龄签收、iOS/Android/真实分享/平台与长期规模目标未完成；不得以工程检查上调60分或虚构教育效果。
+
+独立方案初审571bdd9发现上述旧导航失败回调P2：原current()仅核_clockRun/visible。实际共用bundle/cache探针artifacts/cafe-secret-order-nav-before.json复现clear→新准备后，旧navigateBack.fail导航+1；旧reLaunch.fail写入+1、旧页visible=true且两预算timer。探针仅mock本地状态，不是用户存储或原生证据；修后须纳入真实共享cache矩阵并精确复评。初探针因重复声明fixture已有writeFileSync而语法失败、未执行，修正helper后才得到上述结果，失败说明保留。
