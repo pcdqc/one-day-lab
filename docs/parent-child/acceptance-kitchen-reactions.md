@@ -1,6 +1,6 @@
 # 兔熊点心会 · 待实际体验
 
-2026-10-19；内容保持rev90/v58，仍107知识197题106来源、100作品54范围节选0全文。精确摘要312a97a5e36b59e4a17c59072369a25c35dcd7a95bffadf5f9b2a2ff4f63bb12；固定未签收审核包artifacts/family-review-v58-kitchen-wxss-312a97a5.md，892622 bytes/SHA82110ff7cad4de2dc88f1ac8b9fb950ecc47e68a429e599a20d3641643e504ab；251/251检查实际0。代码评审/集成与预览以本机kitchen-reactions交付回执和validation为准；不是已完成家庭或原生验收。
+2026-10-19；内容保持rev90/v58，仍107知识197题106来源、100作品54范围节选0全文。精确摘要9857ded2be1af4fad9bf975e9367c476e79ff3373d6a3d101e5ab8b72744fad2；固定未签收审核包artifacts/family-review-v58-kitchen-wxss-motion-9857ded2.md，892622 bytes/SHA08da6a09b93bacf844379c6869ed1b060b3b5b1a8c44b42a22aa191fb357b81c；252/252检查实际0。代码评审/集成与预览以本机kitchen-reactions交付回执和validation为准；不是已完成家庭或原生验收。
 
 孩子的游戏屋→兔熊小厨房：
 
