@@ -90,3 +90,24 @@
 @media(prefers-reduced-motion:reduce){.snack-bite,.snack-spoon .snack-spoonful{display:none}
 .snack-scene,.snack-scene view,.snack-scene button{animation:none!important;transition:none!important}
 }
+.snack-mash-bowl{position:absolute;left:28rpx;right:28rpx;top:315rpx;height:165rpx;background:#fff3d9;border:7rpx solid #c9986c;border-top-width:12rpx;border-radius:18rpx 18rpx 110rpx 110rpx;z-index:6;box-sizing:border-box}
+.snack-mash-rim{position:absolute;top:-12rpx;left:-7rpx;right:-7rpx;height:20rpx;border:6rpx solid #d8b189;border-radius:50%;background:#fff8e9;z-index:1}
+.snack-mash-mixture{position:absolute;bottom:5rpx;left:24rpx;right:24rpx;display:flex;overflow:hidden;border-radius:25rpx 25rpx 80rpx 80rpx;min-height:0}
+.snack-mash-mixture view{flex:1;min-width:0;opacity:.8}
+.snack-mash-pieces{position:absolute;left:10rpx;right:10rpx;top:-30rpx;display:flex;align-items:center;justify-content:space-evenly;gap:10rpx;z-index:2}
+.snack-mash-slot{width:125rpx;min-height:124rpx;display:flex;align-items:center;justify-content:center}
+.snack-page .snack-mash-fruit{margin:0;padding:8rpx 4rpx;min-width:115rpx;min-height:120rpx;border:3rpx solid #d9bb84;border-radius:30rpx;background:#fff9e9;color:#25473d;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:25rpx}
+.snack-mash-fruit text{font-size:64rpx;line-height:1.1}
+.snack-mash-pulp{width:110rpx;min-height:115rpx;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.snack-pulp{width:92rpx;height:35rpx;border-radius:50% 42% 48% 38%;position:relative;margin:25rpx 0 8rpx;border-bottom:5rpx solid rgba(110,64,40,.2)}
+.snack-pulp text{position:absolute;left:15rpx;top:-21rpx;font-size:62rpx;line-height:1;transform:scaleY(.35)}
+.snack-pulp-label{font-size:23rpx;line-height:1.4;color:#675b46}
+.snack-phase-making .snack-arm-left{top:214rpx;left:-18rpx;transform:rotate(-26deg)}
+.snack-phase-making .snack-arm-right{top:214rpx;right:-18rpx;transform:rotate(26deg)}
+.snack-look--2 .snack-eye{transform:translateX(-6rpx)}
+.snack-look--1 .snack-eye{transform:translateX(-3rpx)}
+.snack-look-1 .snack-eye{transform:translateX(3rpx)}
+.snack-look-2 .snack-eye{transform:translateX(6rpx)}
+.snack-mash-hit .snack-pulp{animation:snack-press .4s ease-out 1}
+.snack-cue-press.snack-phase-ready .snack-product{animation:snack-made .45s ease-out 1}
+@keyframes snack-press{0%{transform:scale(.7,1.8)}65%{transform:scale(1.1,.8)}100%{transform:scale(1,1)}}
