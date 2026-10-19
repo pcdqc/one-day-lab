@@ -70,7 +70,7 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   const adult = page('adult'); adult.onLoad(); adult.onShow(); adult.quiz();
   const question = adult.data.question;
   assert.ok(question?.options.length);
-  adult.answer({ currentTarget: { dataset: { id: question.answer } } });
+  adult.answer({ currentTarget: { dataset: { id: question.answer, quizToken: adult.data.quizToken, quizIndex: adult.data.qi, quizId: question.id } } });
   assert.equal(adult.data.correct, true);
   const evidence = page('evidence'); evidence.onLoad({ unit: question.id }); evidence.onShow();
   assert.equal(evidence.data.units[0].answerText, adult.data.answerText);

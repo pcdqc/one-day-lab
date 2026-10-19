@@ -4,6 +4,9 @@ import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import { join } from "node:path";
+function quizEvent(page, data = {}) {
+  return { currentTarget: { dataset: { quizToken: page.data.quizToken, quizIndex: page.data.qi, quizId: page.data.question?.id, ...data } } };
+}
 const root = new URL("..", import.meta.url).pathname;
 const version = JSON.parse(readFileSync(new URL("../miniprogram/src/lib/family-publication.json", import.meta.url))).catalog.version;
 function storyEvent(page, id) {
@@ -166,10 +169,10 @@ test("family pages complete caregiver, child and cooperative paths offline witho
   assert.equal(adult.data.quiz.length, 4, "内容增长不改变每次四题的练习长度");
   for (let i = 0; i < 4; i++) {
     const q = adult.data.question;
-    adult.answer(event({ id: q.options.find((o) => o.id !== q.answer).id }));
+    adult.answer(quizEvent(adult, { id: q.options.find((o) => o.id !== q.answer).id }));
     assert.equal(adult.data.correct, false);
-    adult.answer(event({ id: q.answer }));
-    adult.nextQuestion();
+    adult.answer(quizEvent(adult, { id: q.answer }));
+    adult.nextQuestion(quizEvent(adult));
   }
   assert.equal(adult.data.view, "quiz-end");
   assert.equal(adult.data.firstRight, 0);
@@ -477,12 +480,12 @@ test("知识答案明确，内部依据往返保留答案及剧情，错误资�
   const { page, navigation, event, viewport, render } = harness();
   const home = await page("home"); home.onLoad(); home.adult();
   const adult = await page("adult"); adult.onShow(); adult.quiz();
-  adult.answer(event({id:adult.data.question.options.find(o => o.id !== adult.data.question.answer).id}));
+  adult.answer(quizEvent(adult, {id:adult.data.question.options.find(o => o.id !== adult.data.question.answer).id}));
   render(); assert.equal(viewport.selector, "#quiz-feedback", "答题后显示答案开头");
   const snapshot = structuredClone(adult.data);
   const answer = adult.data.question.options.find(o => o.id === adult.data.question.answer);
   assert.equal(adult.data.answerText, answer.text); assert.equal(adult.data.answerReason, answer.feedback);
-  adult.evidence(event({unit:adult.data.question.id})); assert.match(navigation.at(-1), /family-evidence.*unit=/);
+  adult.quizEvidence(quizEvent(adult,{unit:adult.data.question.id})); assert.match(navigation.at(-1), /family-evidence.*unit=/);
   const evidence = await page("evidence"); evidence.onLoad({unit:adult.data.question.id}); evidence.onShow();
   assert.equal(evidence.data.units[0].answerText, answer.text);
   assert.equal(evidence.data.units[0].claim, adult.data.question.claim);
@@ -630,12 +633,12 @@ test("工具箱能练指定情境，错选/依据往返保留题目，返回保�
   adult.practiceUnit(event({id:'q-guided-blank'})); render();
   assert.equal(adult.data.quiz.length,1); assert.equal(adult.data.question.id,'q-guided-blank');
   assert.equal(adult.data.age,'preschool','跨年龄收藏练习不暗改用户偏好');
-  adult.answer(event({id:'b'})); render();
+  adult.answer(quizEvent(adult, {id:'b'})); render();
   assert.equal(adult.data.correct,false); assert.equal(adult.data.attempted,true);
-  adult.retryQuestion(); assert.equal(viewport.selector,"#quiz-options"); assert.equal(adult.data.qi,0);
-  adult.evidence(event({unit:'q-guided-blank'})); assert.match(navigation.at(-1),/unit=q-guided-blank/);
+  adult.retryQuestion(quizEvent(adult)); assert.equal(viewport.selector,"#quiz-options"); assert.equal(adult.data.qi,0);
+  adult.quizEvidence(quizEvent(adult,{unit:'q-guided-blank'})); assert.match(navigation.at(-1),/unit=q-guided-blank/);
   adult.onShow(); assert.equal(adult.data.picked,'b'); assert.equal(adult.data.question.id,'q-guided-blank');
-  adult.answer(event({id:'a'})); adult.nextQuestion(); render();
+  adult.answer(quizEvent(adult, {id:'a'})); adult.nextQuestion(quizEvent(adult)); render();
   assert.equal(adult.data.view,'quiz-end'); assert.equal(adult.data.firstRight,0);
   assert.equal(adult.data.reviewItems[0].id,'q-guided-blank');
   assert.equal(adult.data.reviewItems[0].ageLabel,adult.data.ages.find(a=>a.id==='junior').label,'跨龄收藏回顾按原题标年龄');
@@ -653,24 +656,24 @@ test("错选后可继续或重选，退出后迟到操作无效", async () => {
   const {page,event,render,viewport}=harness();
   const home=await page('home');home.onLoad();home.adult();
   const adult=await page('adult');adult.onShow();adult.quiz();render();
-  adult.nextQuestion();assert.equal(adult.data.qi,0);
+  adult.nextQuestion(quizEvent(adult));assert.equal(adult.data.qi,0);
   const first=adult.data.question;
   const wrong=first.options.find(o=>o.id!==first.answer);
-  adult.answer(event({id:wrong.id}));render();
+  adult.answer(quizEvent(adult, {id:wrong.id}));render();
   assert.equal(adult.data.pickedText,wrong.text);
-  adult.retryQuestion();assert.equal(viewport.selector,'#quiz-options');
+  adult.retryQuestion(quizEvent(adult));assert.equal(viewport.selector,'#quiz-options');
   assert.equal(adult.data.attempted,true);assert.equal(adult.data.firstRight,0);
-  adult.nextQuestion();render();assert.equal(adult.data.qi,1);assert.equal(adult.data.pickedText,'');
-  adult.nextQuestion();assert.equal(adult.data.qi,1,'连续继续不跳过未答题');
-  adult.answer(event({id:adult.data.question.options.find(o=>o.id!==adult.data.question.answer).id}));
-  adult.answer(event({id:adult.data.question.answer}));assert.equal(adult.data.firstRight,0);
-  adult.nextQuestion();assert.equal(adult.data.qi,2);
-  adult.answer(event({id:adult.data.question.answer}));assert.equal(adult.data.firstRight,1);
+  adult.nextQuestion(quizEvent(adult));render();assert.equal(adult.data.qi,1);assert.equal(adult.data.pickedText,'');
+  adult.nextQuestion(quizEvent(adult));assert.equal(adult.data.qi,1,'连续继续不跳过未答题');
+  adult.answer(quizEvent(adult, {id:adult.data.question.options.find(o=>o.id!==adult.data.question.answer).id}));
+  adult.answer(quizEvent(adult, {id:adult.data.question.answer}));assert.equal(adult.data.firstRight,0);
+  adult.nextQuestion(quizEvent(adult));assert.equal(adult.data.qi,2);
+  adult.answer(quizEvent(adult, {id:adult.data.question.answer}));assert.equal(adult.data.firstRight,1);
   adult.back();const snapshot=structuredClone(adult.data);
-  adult.nextQuestion();adult.retryQuestion();adult.answer(event({id:'a'}));
+  adult.nextQuestion(quizEvent(adult));adult.retryQuestion(quizEvent(adult));adult.answer(quizEvent(adult, {id:'a'}));
   assert.deepEqual(structuredClone(adult.data),snapshot);
   const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
-  assert.match(markup,/wx:if="{{picked}}" class="primary" bindtap="nextQuestion"/);
+  assert.match(markup,/wx:if="{{picked}}" class="primary"[^>]*bindtap="nextQuestion"/);
   assert.match(markup,/你的选择：{{pickedText}}/);assert.match(markup,/bindtap="retryQuestion"/);
 });
 
@@ -691,9 +694,9 @@ test("练习回顾保留同一知识三种条件的原建议，依据往返和�
     const unit=adult.data.question;
     assert.deepEqual(JSON.parse(JSON.stringify(unit)),original[index],'答题中原Unit保持');
     assert.deepEqual(JSON.parse(JSON.stringify(adult.data.reviewItems??[])),[],'未完成前不带入回顾列表');
-    if(index<2)adult.answer(event({id:unit.options.find(o=>o.id!==unit.answer).id}));
-    if(index!==1)adult.answer(event({id:unit.answer}));
-    adult.nextQuestion();render();
+    if(index<2)adult.answer(quizEvent(adult, {id:unit.options.find(o=>o.id!==unit.answer).id}));
+    if(index!==1)adult.answer(quizEvent(adult, {id:unit.answer}));
+    adult.nextQuestion(quizEvent(adult));render();
   }
   assert.equal(adult.data.view,'quiz-end');assert.equal(adult.data.firstRight,1);assert.equal(adult.data.missed.length,2);
   assert.ok(Array.isArray(adult.data.reviewItems),'结束回顾应有独立的逐题内容');
@@ -731,7 +734,7 @@ test("练习回顾缺失原答案时明确不可用，仍保留情境边界和�
   const adult=await page('adult');adult.onShow();adult.changeAge({detail:{value:3}});
   const unit=adult.data.units.find(u=>u.id==='k16');assert.ok(unit.action);
   adult.data.units=[{...unit,answer:'not-an-option'}]; // Test-only in-memory damage, never changes the library.
-  adult.quiz();adult.answer(event({id:adult.data.question.options[0].id}));adult.nextQuestion();render();
+  adult.quiz();adult.answer(quizEvent(adult, {id:adult.data.question.options[0].id}));adult.nextQuestion(quizEvent(adult));render();
   assert.equal(adult.data.view,'quiz-end');assert.ok(Array.isArray(adult.data.reviewItems));
   const item=adult.data.reviewItems[0];assert.equal(item.answerText,'');assert.equal(item.question,unit.question);assert.equal(item.boundary,unit.boundary);
   adult.reviewEvidence(event({unit:unit.id}));assert.match(navigation.at(-1),/unit=k16$/);
@@ -1165,7 +1168,7 @@ test("从可见入口标题搜索查方法和练习保留原题及依据往返�
     assert.equal(JSON.stringify([...storage]),before,'查询/展开/依据往返不写记录');
     adult.practiceUnit(event({id}));assert.deepEqual(JSON.parse(JSON.stringify(adult.data.question)),original);
     assert.deepEqual(JSON.parse(JSON.stringify(adult.data.quiz)),[original],'队列保留原始Unit，无索引或展示字段');
-    adult.answer(event({id:original.answer}));adult.nextQuestion();render();
+    adult.answer(quizEvent(adult, {id:original.answer}));adult.nextQuestion(quizEvent(adult));render();
     assert.equal(adult.data.reviewItems[0].answerText,card.methodAnswer);assert.equal(adult.data.reviewItems[0].boundary,original.boundary);
     adult.back();render();assert.equal(adult.data.searchQuery,query);assert.equal(adult.data.expanded,id);
     adult.expand(event({id}));
@@ -1202,7 +1205,7 @@ test("搜索展开方法对应各题建议，包含未直达题且往返保留�
       adult.practiceUnit(event({id}));assert.equal(adult.data.view,'quiz');
       assert.deepEqual(JSON.parse(JSON.stringify(adult.data.question)),original);
       assert.ok(adult.data.quiz.every(u=>!Object.hasOwn(u,'methodAnswer')));
-      adult.answer(event({id:original.answer}));adult.nextQuestion();render();
+      adult.answer(quizEvent(adult, {id:original.answer}));adult.nextQuestion(quizEvent(adult));render();
       assert.equal(adult.data.reviewItems[0].answerText,answer,'搜索建议与原题回顾一致');
       adult.back();adult.toggleLarge();render();assert.equal(adult.data.problemId,'');
       assert.equal(adult.data.searchQuery,query);assert.equal(adult.data.expanded,id);
@@ -1525,4 +1528,89 @@ test("儿童控件拒绝不匹配任务且无效路由仍先执行到期休息",
     state.budget={used:0,active:null,restUntil:0};storage.set("family-play:v1",state);kids.clock();
   }
   kids.onUnload();
+});
+
+
+test("普通练习只接受当前题当前代次，延迟点击和隐藏事件不改记录", async () => {
+  for (const origin of ["home", "tools"]) {
+    const h = harness(); const {page,event,render,navigation,storage} = h;
+    const home=await page("home");home.onLoad();home.adult();
+    const adult=await page("adult");adult.onShow();
+    if(origin==="tools") { adult.allTools();adult.practiceUnit(event({id:adult.data.toolUnits[0].id})); }
+    else adult.quiz();
+    render();
+    const capture=()=>JSON.stringify({data:adult.data,epoch:adult.quizEpoch,launchAge:adult.quizLaunchAge,navigation,storage:[...storage]});
+    const unchanged=action=>{const before=capture();action();assert.equal(capture(),before);};
+    const first=adult.data.question;
+    const firstEvent=quizEvent(adult,{id:first.options.find(o=>o.id!==first.answer).id});
+    const queuedCorrect=quizEvent(adult,{id:first.answer});
+    for(const bad of [undefined,event({id:first.answer}),quizEvent(adult,{quizToken:undefined}),quizEvent(adult,{quizIndex:null}),
+      quizEvent(adult,{quizId:"not-current"}),quizEvent(adult,{quizIndex:adult.data.qi+1}),quizEvent(adult,{quizToken:adult.data.quizToken-1}),
+      quizEvent(adult,{id:"not-an-option"})]) unchanged(()=>adult.answer(bad));
+    unchanged(()=>adult.nextQuestion(quizEvent(adult)));unchanged(()=>adult.retryQuestion(quizEvent(adult)));
+    unchanged(()=>adult.quizEvidence(quizEvent(adult,{unit:first.id})));
+    adult.answer(firstEvent);render();assert.equal(adult.data.attempted,true);assert.equal(adult.data.firstRight,0);
+    unchanged(()=>adult.answer(queuedCorrect));unchanged(()=>adult.answer(firstEvent));
+    const oldContinue=quizEvent(adult);adult.retryQuestion(quizEvent(adult));assert.equal(h.viewport.selector,"#quiz-options");
+    assert.equal(adult.data.picked,firstEvent.currentTarget.dataset.id,"重选只滚动，不清首次记录和答案反馈");
+    // A new choice uses the newly rendered feedback generation, as WXML does.
+    adult.answer(quizEvent(adult,{id:first.answer}));render();assert.equal(adult.data.correct,true);assert.equal(adult.data.firstRight,0);
+    unchanged(()=>adult.nextQuestion(oldContinue));unchanged(()=>adult.answer(quizEvent(adult,{id:first.answer})));
+    const validContinue=quizEvent(adult);adult.nextQuestion(validContinue);render();
+    if(origin==="home") {
+      assert.equal(adult.data.qi,1);assert.equal(adult.data.attempted,false);
+      unchanged(()=>adult.answer(firstEvent));unchanged(()=>adult.nextQuestion(validContinue));
+      adult.answer(quizEvent(adult,{id:adult.data.question.options.find(o=>o.id!==adult.data.question.answer).id}));render();
+      const beforeHide=quizEvent(adult,{id:adult.data.question.answer,unit:adult.data.question.id});
+      adult.onHide();render();
+      for(const action of [()=>adult.answer(beforeHide),()=>adult.nextQuestion(beforeHide),()=>adult.retryQuestion(beforeHide),
+        ()=>adult.quizEvidence(beforeHide),()=>adult.evidence(beforeHide)]) unchanged(action);
+      adult.onShow();render();unchanged(()=>adult.answer(beforeHide));unchanged(()=>adult.nextQuestion(beforeHide));
+      const current=quizEvent(adult);for(const key of ["quizToken","quizIndex"])current.currentTarget.dataset[key]=String(current.currentTarget.dataset[key]);
+      adult.nextQuestion(current);render();assert.equal(adult.data.qi,2);assert.equal(adult.data.attempted,false);
+      unchanged(()=>adult.answer(firstEvent));
+    } else {
+      assert.equal(adult.data.view,"quiz-end");unchanged(()=>adult.nextQuestion(validContinue));unchanged(()=>adult.answer(firstEvent));
+    }
+    const markup=readFileSync(join(root,"miniprogram/src/pages/family-adult/family-adult.wxml"),"utf8");
+    const quiz=markup.split('<block wx:elif="{{view===\'quiz\'}}">')[1].split('<block wx:elif="{{view===\'quiz-end\'}}">')[0];
+    for(const handler of ["answer","nextQuestion","retryQuestion","quizEvidence"]){
+      const button=quiz.match(new RegExp('<button[^>]*bindtap="'+handler+'"[^>]*>'))?.[0];assert.ok(button,handler);
+      for(const [key,value] of [["quiz-token","quizToken"],["quiz-index","qi"],["quiz-id","question.id"]])assert.ok(button.includes('data-'+key+'="{{'+value+'}}"'));
+    }
+    assert.doesNotMatch(quiz,/bindtap="evidence"/);
+  }
+});
+
+test("普通练习往返保留本轮，偏好变更和退出清空，旧单题不能进入新轮", async () => {
+  const {page,event,storage,navigation,render}=harness();const home=await page("home");home.onLoad();home.adult();
+  const state=storage.get("family-play:v1");state.age="preschool";state.favorites=["q-guided-blank","q-example-start"];storage.set("family-play:v1",state);
+  const adult=await page("adult");adult.onLoad({favorites:"1"});adult.onShow();adult.practiceUnit(event({id:"q-guided-blank"}));render();
+  assert.equal(adult.data.question.age,"junior");assert.equal(adult.quizLaunchAge,"preschool");
+  const original=JSON.stringify(adult.data.quiz);const beforeAnswer=quizEvent(adult,{id:adult.data.question.answer});
+  adult.answer(quizEvent(adult,{id:adult.data.question.options.find(o=>o.id!==adult.data.question.answer).id}));render();
+  const keep=()=>JSON.stringify(Object.fromEntries(["quiz","question","options","qi","picked","pickedText","correct","feedback","firstRight","attempted","missed","answerText","answerReason","reviewItems","quizOrigin"].map(k=>[k,adult.data[k]])));
+  const answered=keep();const token=adult.data.quizToken;
+  const evidenceEvent=quizEvent(adult,{unit:adult.data.question.id});adult.quizEvidence(evidenceEvent);assert.match(navigation.at(-1),/unit=q-guided-blank$/);
+  const count=navigation.length;adult.quizEvidence(quizEvent(adult,{unit:"q-example-start"}));assert.equal(navigation.length,count);
+  adult.onHide();adult.quizEvidence(evidenceEvent);assert.equal(navigation.length,count);
+  const evidence=await page("evidence");evidence.onLoad({unit:"q-guided-blank"});evidence.onShow();assert.equal(evidence.data.units[0].question,adult.data.question.question);evidence.back();adult.onShow();render();
+  assert.equal(keep(),answered);assert.ok(adult.data.quizToken>token);
+  adult.toggleLarge();render();assert.equal(keep(),answered);assert.equal(adult.data.view,"quiz");
+  const changed=storage.get("family-play:v1");changed.favorites.push("k1");storage.set("family-play:v1",changed);adult.onShow();render();assert.equal(keep(),answered);
+  const rejected=keep();adult.answer(beforeAnswer);assert.equal(keep(),rejected);
+  adult.answer(quizEvent(adult,{id:adult.data.question.answer}));adult.nextQuestion(quizEvent(adult));render();
+  assert.equal(adult.data.view,"quiz-end");assert.equal(adult.data.firstRight,0);assert.equal(adult.data.reviewItems[0].id,"q-guided-blank");
+  const finished=keep();adult.onHide();adult.onShow();adult.toggleLarge();render();assert.equal(keep(),finished);
+  adult.back();render();assert.equal(adult.data.view,"tools");assert.equal(adult.data.onlyFavorites,true);assert.equal(adult.data.allFavoriteAges,true);
+  function cleared(){assert.equal(adult.data.quiz.length,0);assert.equal(adult.data.reviewItems.length,0);assert.equal(adult.data.question,null);assert.equal(adult.data.firstRight,0);assert.equal(adult.data.picked,"");assert.equal(adult.quizLaunchAge,"");}
+  cleared();adult.practiceUnit(event({id:"q-guided-blank"}));render();assert.equal(JSON.stringify(adult.data.quiz),original);
+  const fresh=JSON.stringify(adult.data);adult.answer(beforeAnswer);assert.equal(JSON.stringify(adult.data),fresh,"同ID新一轮拒绝旧代次");
+  adult.answer(quizEvent(adult,{id:adult.data.question.answer}));assert.equal(adult.data.firstRight,1);
+  const old=quizEvent(adult);adult.onHide();const pref=storage.get("family-play:v1");pref.age="teen";storage.set("family-play:v1",pref);adult.onShow();render();
+  assert.equal(adult.data.view,"home");assert.equal(adult.data.age,"teen");cleared();
+  const changedAge=JSON.stringify(adult.data);adult.nextQuestion(old);assert.equal(JSON.stringify(adult.data),changedAge);
+  adult.quiz();adult.answer(quizEvent(adult,{id:adult.data.question.answer}));adult.home();cleared();
+  adult.quiz();const unload=quizEvent(adult,{id:adult.data.question.answer});adult.onUnload();cleared();const unloaded=JSON.stringify(adult.data);adult.answer(unload);adult.nextQuestion(unload);adult.quizEvidence(unload);assert.equal(JSON.stringify(adult.data),unloaded);
+  adult.onShow();adult.quiz();adult.exit();cleared();assert.match(navigation.at(-1),/family-home/);
 });

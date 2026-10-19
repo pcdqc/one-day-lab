@@ -4,6 +4,9 @@ import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 
+function quizEvent(page, data = {}) {
+  return { currentTarget: { dataset: { quizToken: page.data.quizToken, quizIndex: page.data.qi, quizId: page.data.question?.id, ...data } } };
+}
 const root = new URL("..", import.meta.url).pathname;
 const pilots = [
   { id: "recall", knowledgeId: "k29", title: "复述卡住，两种情况", items: [
@@ -215,7 +218,7 @@ test("普通离开程序路径清私有局；原quiz首次计数和错选继续�
   }
   const h = await harness(); const p = h.page; p.tools(); p.practiceUnit(event({ id: unitId("q-guided-blank") }));
   const wrong = p.data.question.options.find(o => o.id !== p.data.question.answer).id;
-  p.answer(event({ id: wrong })); p.nextQuestion(); assert.equal(p.data.view, "quiz-end"); assert.equal(p.data.firstRight, 0);
+  p.answer(quizEvent(p, { id: wrong })); p.nextQuestion(quizEvent(p)); assert.equal(p.data.view, "quiz-end"); assert.equal(p.data.firstRight, 0);
 });
 
 test("实际问题导航方法可直接进入第二卡对应组，仍从首题开始并保留问题范围", async () => {
@@ -233,7 +236,7 @@ test("实际问题导航方法可直接进入第二卡对应组，仍从首题�
 test("普通页面旧setData滚动回调不能滚动新试点，隐藏后也不执行", async () => {
   const h = await harness(); const p = h.page;
   p.home(); p.allTools(); p.practiceUnit(event({ id: unitId("q-guided-blank") }));
-  p.answer(event({ id: p.data.question.answer })); p.nextQuestion(); p.back();
+  p.answer(quizEvent(p, { id: p.data.question.answer })); p.nextQuestion(quizEvent(p)); p.back();
   h.start(); p.onHide(); h.render(); assert.equal(h.scrolls.length, 0);
   p.onShow(); p.contrastBack(control(p)); p.home(); p.allTools();
   h.start(); h.render(); assert.equal(h.scrolls.length, 1);
