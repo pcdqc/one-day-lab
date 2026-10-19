@@ -24,13 +24,17 @@ function motionDo(page, action, data = {}) {
   // Negative handler probes remain possible, but do not invent panel credentials.
   page.motionAction(button ? {currentTarget:{dataset:button.dataset}} : motionEvent(page, {action,...data}));
 }
-let teamTemplate;
-function visibleTeamButtons(page) {
-  if (!teamTemplate) {
-    teamTemplate = {children:[]};const stack=[teamTemplate];
-    const xml=readFileSync(join(root,'miniprogram/src/pages/family-team/family-team.wxml'),'utf8');
-    for(const [tag]of xml.matchAll(/{{[\s\S]*?}}|<\/?[A-Za-z][\w-]*(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
-      if(tag.startsWith('{{'))continue;
+const pageTemplates=new Map();
+// Evaluate only the template subset used by these source files, in memory.
+// This tests bindings and condition/loop scope, not native layout or rendering.
+function templateElements(page, pageName) {
+  if (!pageTemplates.has(pageName)) {
+    const template={children:[]},stack=[template];
+    const xml=readFileSync(join(root,`miniprogram/src/pages/family-${pageName}/family-${pageName}.wxml`),'utf8');let offset=0;
+    const text=s=>{if(s)stack.at(-1).children.push({name:'#text',value:s});};
+    for(const match of xml.matchAll(/{{[\s\S]*?}}|<\/?[A-Za-z][\w-]*(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+      const tag=match[0];text(xml.slice(offset,match.index));offset=match.index+tag.length;
+      if(tag.startsWith('{{')){text(tag);continue;}
       const name=tag.match(/^<\/?([\w-]+)/)[1];
       if(tag.startsWith('</')){assert.equal(stack.pop()?.name,name);continue;}
       const attrs=Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
@@ -39,14 +43,17 @@ function visibleTeamButtons(page) {
       assert.ok(name!=='button'||!stack.some(n=>n.name==='button'),'按钮不能嵌套');
       if(!tag.endsWith('/>'))stack.push(node);
     }
+    text(xml.slice(offset));
     assert.equal(stack.length,1);
+    pageTemplates.set(pageName,template);
   }
-  const buttons=[];
   const value=(text,scope)=>typeof text==='string'&&text.startsWith('{{')&&text.endsWith('}}')
     ? Function('scope','with(scope){return ('+text.slice(2,-2)+')}')(scope) : text;
+  const interpolate=(text,scope)=>text.replace(/{{[\s\S]*?}}/g,s=>String(value(s,scope)??''));
   function walk(nodes,scope) {
-    let matched=false;
+    let matched=false;const result=[];
     for(const node of nodes) {
+      if(node.name==='#text'){result.push({name:'#text',text:interpolate(node.value,scope),children:[]});continue;}
       const a=node.attrs;
       if('wx:if'in a) { matched=!!value(a['wx:if'],scope);if(!matched)continue; }
       else if('wx:elif'in a) { if(matched)continue;matched=!!value(a['wx:elif'],scope);if(!matched)continue; }
@@ -55,15 +62,19 @@ function visibleTeamButtons(page) {
       const rows=a['wx:for']?value(a['wx:for'],scope):[null];
       for(let i=0;i<rows.length;i++) {
         const local=a['wx:for']?{...scope,[a['wx:for-index']??'index']:i,[a['wx:for-item']??'item']:rows[i]}:scope;
-        if(node.name==='button') {
-          const dataset={};for(const [key,text]of Object.entries(a))if(key.startsWith('data-'))dataset[key.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=value(text,local);
-          buttons.push({handler:a.bindtap,dataset,disabled:!!value(a.disabled,local),attrs:a});
-        }
-        walk(node.children,local);
+        const dataset={};for(const [key,text]of Object.entries(a))if(key.startsWith('data-'))dataset[key.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=value(text,local);
+        const children=walk(node.children,local);
+        result.push({name:node.name,handler:value(a.bindtap,local),dataset,disabled:!!value(a.disabled,local),attrs:a,
+          className:interpolate(a.class??'',local),text:children.map(n=>n.text).join(''),children});
       }
     }
+    return result;
   }
-  walk(teamTemplate.children,page.data);
+  const flatten=nodes=>nodes.flatMap(n=>[n,...flatten(n.children)]);
+  return flatten(walk(pageTemplates.get(pageName).children,page.data));
+}
+function visibleTeamButtons(page) {
+  const buttons=templateElements(page,'team').filter(n=>n.name==='button');
   return page.data.motionDemo?buttons.filter(b=>b.dataset.action==='close-demo'):buttons;
 }
 function kitchenEvent(page, data = {}) { return kidsEvent(page, { demoRun: page.data.kitchenDemoRun, ...data }); }
@@ -2143,4 +2154,60 @@ test("双客人按钮按真实嵌套WXML作用域送食物与客人身份，五�
     assert.equal(kids.data.correct,false);kids.kitchenAction(button('serve'));assert.equal(kids.data.correct,true);const next=button('next');kids.next(next);kids.next(next);assert.equal(kids.data.index,turn+1);
   }
   assert.equal(kids.data.view,'done');assert.equal(storage.get('family-play:v1').stickers.filter(s=>s==='kitchen').length,1);kids.onUnload();
+});
+
+test("厨房图示帮助可开关，分客人随装盘改单更新，摆齐仍需主动送出",async()=>{
+  const {page,event,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);
+  const authority=()=>JSON.stringify({kitchen:kids.data.kitchen,index:kids.data.index,token:kids.data.taskToken,correct:kids.data.correct,feedback:kids.data.feedback,stickers:storage.get('family-play:v1').stickers});
+  const original=authority();assert.equal(kids.data.hint,false);kitchenDo(kids,'help');assert.equal(kids.data.hint,true);assert.equal(authority(),original);
+  const rapidHelp=kitchenEvent(kids,{action:'help'});kids.kitchenAction(rapidHelp);assert.equal(kids.data.hint,false);kids.kitchenAction(rapidHelp);assert.equal(kids.data.hint,true);assert.equal(authority(),original);
+  function check(){
+    const state=kids.data.kitchen,orders=state.orderChanged?{...state.task.orders,[state.task.changedOrder.guest]:state.task.changedOrder.order}:state.task.orders;
+    for(const guest of kids.data.kitchenGuests)for(const [field,sign]of [['missing',1],['extra',-1]]){
+      const expected=['apple','strawberry'].flatMap(food=>Array(Math.max(0,sign*(orders[guest.id][food]-state.plates[guest.id][food]))).fill(food));
+      assert.deepEqual(Array.from(guest[field],f=>f.food),expected,guest.id+' '+field);
+    }assert.equal(kids.data.hint,true);
+  }
+  check();kitchenDo(kids,'select',{guest:'rabbit'});for(let i=0;i<4;i++){kitchenDo(kids,'add',{guest:'rabbit',food:'strawberry'});check();}
+  assert.ok(kids.data.kitchenGuests[0].extra.length);kitchenDo(kids,'serve');assert.equal(kids.data.kitchen.checked,true);check();
+  kitchenDo(kids,'select',{guest:'bear'});check();kitchenDo(kids,'remove',{guest:'rabbit',food:'strawberry'});assert.equal(kids.data.kitchen.selected,'bear');assert.equal(kids.data.kitchen.checked,false);check();
+  kitchenDo(kids,'changeOrder');assert.equal(kids.data.kitchen.orderChanged,true);check();fillKitchen(kids);check();
+  assert.ok(kids.data.kitchenGuests.every(g=>!g.missing.length&&!g.extra.length));assert.equal(kids.data.correct,false);assert.equal(kids.data.kitchen.phase,'edit');kids.next(kidsEvent(kids));assert.equal(kids.data.index,0);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
+  const filled=authority();kitchenDo(kids,'help');assert.equal(kids.data.hint,false);assert.equal(authority(),filled);kitchenDo(kids,'help');kitchenDo(kids,'serve');assert.equal(kids.data.correct,true);assert.equal(kids.data.hint,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
+  kids.next(kidsEvent(kids));assert.equal(kids.data.index,1);assert.equal(kids.data.hint,false);kids.onUnload();
+});
+
+test("厨房图示帮助按实际模板显示水果，关闭后核对结果保留，已送到无取回暗示",async()=>{
+  const {page,event}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',2,17,2);
+  const nodes=()=>templateElements(kids,'kids'),regions=cls=>nodes().filter(n=>n.className?.split(' ').includes(cls));
+  const click=action=>{const b=nodes().find(n=>n.name==='button'&&n.dataset.action===action);assert.ok(b,action);kids.kitchenAction(event(b.dataset));};
+  assert.equal(regions('k2-plate-result').length,0);assert.match(nodes().find(n=>n.dataset?.action==='help').text,/开启帮助/);click('help');
+  assert.equal(regions('k2-picture-help').length,2);assert.match(nodes().find(n=>n.dataset?.action==='help').text,/关闭帮助/);
+  for(const [i,region]of regions('k2-picture-help').entries()){
+    const guest=kids.data.kitchenGuests[i];assert.match(region.text,/图示帮助/);assert.match(region.text,/放入/);
+    for(const icon of ['🍎','🍓'])assert.equal(region.text.split(icon).length-1,guest.missing.filter(f=>f.icon===icon).length);
+  }
+  kitchenDo(kids,'select',{guest:'rabbit'});for(let i=0;i<4;i++)kitchenDo(kids,'add',{guest:'rabbit',food:'apple'});
+  assert.match(regions('k2-picture-help')[0].text,/取回/);click('serve');assert.equal(regions('k2-picture-help').length,0);
+  assert.equal(regions('k2-result-label').filter(n=>n.text==='核对结果').length,2);click('help');assert.equal(kids.data.hint,false);assert.match(nodes().find(n=>n.dataset?.action==='help').text,/开启帮助/);
+  assert.equal(regions('k2-plate-result').length,2);assert.equal(regions('k2-picture-help').length,0);
+  kitchenDo(kids,'remove',{guest:'rabbit',food:'apple'});assert.equal(regions('k2-plate-result').length,0);
+  click('help');fillKitchen(kids);assert.equal(regions('k2-picture-help').length,2);for(const n of regions('k2-picture-help')){assert.match(n.text,/等你送出/);assert.ok(!n.text.includes('✓'));}
+  click('serve');assert.equal(regions('k2-picture-help').length,0);for(const n of regions('k2-select')){assert.equal(n.text,'✓ 已送到');assert.equal(n.disabled,true);}
+  for(const n of regions('k2-snack')){assert.equal(n.disabled,true);assert.ok(!n.text.includes('↶'));}kids.onUnload();
+});
+
+test("厨房帮助在示范后台保持静态，退出休息清除，旧帮助事件无效",async()=>{
+  const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
+  try{for(const boundary of ['menu','home','parent','unload','rest']){
+    const {page,event,storage,timers}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);kitchenDo(kids,'help');
+    const oldHelp=kitchenEvent(kids,{action:'help'}),work=JSON.stringify(kids.data.kitchen);kitchenDo(kids,'demo');const tick=timers.get(kids._demoTimer);
+    for(let frame=1;frame<=10;frame++)tick();assert.equal(kids.data.kitchenDemoServed,true);assert.match(kids.data.kitchenDemoLine,/送出之前/);assert.equal(kids.data.hint,true);assert.equal(JSON.stringify(kids.data.kitchen),work);
+    kitchenDo(kids,'close-demo');assert.equal(kids.data.hint,true);kids.kitchenAction(oldHelp);assert.equal(kids.data.hint,true);
+    const beforeHide=kitchenEvent(kids,{action:'help'});kids.onHide();assert.equal(kids.data.hint,true);kids.onShow();kids.kitchenAction(beforeHide);assert.equal(kids.data.hint,true);assert.equal(kids.data.demo,false);
+    const beforeExit=kitchenEvent(kids,{action:'help'});
+    if(boundary==='rest'){const state=storage.get('family-play:v1');state.limit=5;state.budget={used:300000,active:null,restUntil:0};storage.set('family-play:v1',state);kids.kitchenAction(beforeExit);assert.equal(kids.data.view,'rest');}
+    else if(boundary==='unload')kids.onUnload();else if(boundary==='parent')kids.parent();else kitchenDo(kids,boundary);
+    assert.equal(kids.data.hint,false,boundary);kids.kitchenAction(beforeExit);assert.equal(kids.data.hint,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
+  }}finally{Date.now=originalNow;}
 });

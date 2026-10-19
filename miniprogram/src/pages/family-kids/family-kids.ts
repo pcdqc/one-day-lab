@@ -55,7 +55,7 @@ function kitchenDemoFrames() {
     { type: "add", guest: "rabbit", food: "strawberry" }, { type: "remove", guest: "rabbit", food: "strawberry" },
     { type: "add", guest: "rabbit", food: "apple" }, { type: "select", guest: "bear" },
     { type: "add", guest: "bear", food: "strawberry" }, null, { type: "serve" }, null, null];
-  const lines = ["先看两张小订单", "点兔子的盘子", "放一个苹果", "这份草莓放错了，点它拿回来", "拿回草莓，盘子保留", "再放一个苹果", "换到小熊的盘子", "放一颗草莓", "两盘摆好了，点送点心", "送到了，两位朋友都收到了", "可以点水果拿回来改", "准备好，就自己试试"];
+  const lines = ["先看两张小订单", "点兔子的盘子", "放一个苹果", "这份草莓放错了，点它拿回来", "拿回草莓，盘子保留", "再放一个苹果", "换到小熊的盘子", "放一颗草莓", "两盘摆好了，点送点心", "送到了，两位朋友都收到了", "送出之前，点水果可以拿回来改", "准备好，就自己试试"];
   return actions.map((action, index) => { if (action) state = reduceKitchen(state, action); return { guests: kitchenBoard(state).kitchenGuests, line: lines[index], send: index === 8, served: index >= 9 }; });
 }
 const kitchenDemo = kitchenDemoFrames();
@@ -146,6 +146,7 @@ Page({
   },
   onUnload() {
     this.onHide();
+    if (this.data.task?.kitchen) this.setData({ hint: false });
   },
   clock() {
     const b = childBudget(this._visible && (this.data.view === "game" || this.data.view === "maker"));
@@ -171,7 +172,7 @@ Page({
       (d.taskIndex === index || d.taskIndex === String(index)) && d.taskId === task.id;
   },
   showView(view: "menu" | "rest") {
-    if (this.data.view !== view) this.setData({ view }, scrollStart);
+    if (this.data.view !== view) this.setData({ view, ...(this.data.task?.kitchen ? { hint: false } : {}) }, scrollStart);
   },
   selectLevel(e: WechatMiniprogram.TouchEvent) {
     if (!this._visible || this.data.view !== "menu") return;
@@ -316,7 +317,7 @@ Page({
     if (action === "home") { this.home(); return; }
     const state = this.data.kitchen;
     if (state.phase === "served") return;
-    if (action === "help") { this.setData({ hint: true }); return; }
+    if (action === "help") { this.setData({ hint: !this.data.hint }); return; }
     if (action === "demo") { this.openKitchenDemo(); return; }
     let event: KitchenAction;
     if (action === "select" || action === "add" || action === "remove") {
@@ -335,7 +336,7 @@ Page({
     const boundary = next.selected !== state.selected || next.orderChanged !== state.orderChanged || next.phase !== state.phase;
     const edited = event.type === "add" || event.type === "remove" || event.type === "changeOrder";
     this.setData({ ...kitchenBoard(next), taskToken: boundary ? ++this._taskEpoch : this._taskEpoch,
-      correct: next.phase === "served", hint: edited ? false : this.data.hint,
+      correct: next.phase === "served", hint: next.phase === "served" ? false : this.data.hint,
       feedback: event.type === "serve" ? next.phase === "served" ? "送到啦，两位朋友都收到了！" : "看看各自的小订单，拿回来改一改也可以。" : edited ? "" : this.data.feedback,
     });
   },
@@ -493,11 +494,13 @@ Page({
   home(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
     if (e && this.data.view === "game" && this.data.task?.kitchen) return;
+    if (this.data.task?.kitchen) this.setData({ hint: false });
     this.onHide();
     goHome();
   },
   parent() {
     if (!this._visible) return;
+    if (this.data.task?.kitchen) this.setData({ hint: false });
     this.onHide();
     wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
   },
