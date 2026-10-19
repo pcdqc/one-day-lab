@@ -16,7 +16,7 @@
 
 ## 临时展示状态与生命周期
 
-KitchenState、KitchenAction、makeKitchenTasks、kitchenFeedback、seed随机消耗、邀请协议、存储和音频逐字不变。布纹与公共桌面完全由receipts/phase派生。无需新增模块：现有kitchenBoard派生角色投影，Page只增临时回应 `{kind,guest,snack,run}`，kind为空/select/add/remove/received/cheer，run单调递增。单元素数组以run作为WXML key，使相同动作可重新触发有限CSS，不加计时器或完成回调。add的snack精确指刚加的一份，其余食物不弹跳；只有当前cue客人回应，非目标已收到者不重演送达。错误沿用retry有限动画。
+KitchenState、KitchenAction、makeKitchenTasks、kitchenFeedback、seed随机消耗、邀请协议、存储和音频逐字不变。布纹与公共桌面完全由receipts/phase派生。无需新增模块：现有kitchenBoard派生角色投影，Page只增临时回应 `{kind,guest,snack,run}`，kind为空/select/add/remove/retry/received/cheer（retry显式区分，以免重绘重演另一位旧错误动作），run单调递增。单元素数组以run作为WXML key，使相同动作可重新触发有限CSS，不加计时器或完成回调。add的snack精确指刚加的一份，其余食物不弹跳；只有当前cue客人回应，非目标已收到者不重演送达。错误沿用retry有限动画。
 
 所有动作先过原taskEvent的可见、预算、game/task/index/token守卫；cheer放在served提前返回之前，须state.phase=served、合法guest。每次接受cheer轮换taskToken，拒绝旧重复点击；不修改盘/receipts/correct/hint/feedback/index/tasks/奖励。普通动作维持既有token合同，add/remove连续合法操作保持身份。
 
