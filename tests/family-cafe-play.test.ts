@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cafePlay, cafeTrick } from '../packages/family/cafe-play.ts';
+import { cafeBeats, cafePlay, cafeTrick } from '../packages/family/cafe-play.ts';
 import type { CafeGuestPlay } from '../packages/family/cafe-play.ts';
 import { cafeFeedback, createCafe, reduceCafe } from '../packages/family/cafe.ts';
 import type { CafeRole, CafeState } from '../packages/family/cafe.ts';
-import type { Counts, GuestId, Orders } from '../packages/family/kitchen.ts';
+import type { Counts, FoodId, GuestId, Orders } from '../packages/family/kitchen.ts';
 
 const guests = ['rabbit', 'bear'] as const;
 const roles = ['child', 'family'] as const;
@@ -13,17 +13,17 @@ const selectedGuests = [null, 'rabbit', 'bear'] as const;
 const receipts = ['editing', 'retry', 'received'] as const;
 const empty: Counts = { apple: 0, strawberry: 0 };
 const emptyPlates: Orders = { rabbit: empty, bear: empty };
-// 独立列出九种合法配方及玩法预期；份数只改变订单，不改变造型价值。
+// 独立列出九种合法配方及完整拍序；旧造型名称与符号继续保持。
 const recipes = [
-  { counts: { apple: 1, strawberry: 0 }, trick: 'round', title: '圆圆滚球', symbols: ['round'] },
-  { counts: { apple: 2, strawberry: 0 }, trick: 'round', title: '圆圆滚球', symbols: ['round'] },
-  { counts: { apple: 3, strawberry: 0 }, trick: 'round', title: '圆圆滚球', symbols: ['round'] },
-  { counts: { apple: 0, strawberry: 1 }, trick: 'roof', title: '尖尖小屋', symbols: ['roof'] },
-  { counts: { apple: 0, strawberry: 2 }, trick: 'roof', title: '尖尖小屋', symbols: ['roof'] },
-  { counts: { apple: 0, strawberry: 3 }, trick: 'roof', title: '尖尖小屋', symbols: ['roof'] },
-  { counts: { apple: 1, strawberry: 1 }, trick: 'round-roof', title: '变个造型', symbols: ['round', 'roof'] },
-  { counts: { apple: 1, strawberry: 2 }, trick: 'round-roof', title: '变个造型', symbols: ['round', 'roof'] },
-  { counts: { apple: 2, strawberry: 1 }, trick: 'round-roof', title: '变个造型', symbols: ['round', 'roof'] },
+  { counts: { apple: 1, strawberry: 0 }, trick: 'round', title: '圆圆滚球', symbols: ['round'], beats: [{ key: 'apple0', food: 'apple', shape: 'round' }] },
+  { counts: { apple: 2, strawberry: 0 }, trick: 'round', title: '圆圆滚球', symbols: ['round'], beats: [{ key: 'apple0', food: 'apple', shape: 'round' }, { key: 'apple1', food: 'apple', shape: 'round' }] },
+  { counts: { apple: 3, strawberry: 0 }, trick: 'round', title: '圆圆滚球', symbols: ['round'], beats: [{ key: 'apple0', food: 'apple', shape: 'round' }, { key: 'apple1', food: 'apple', shape: 'round' }, { key: 'apple2', food: 'apple', shape: 'round' }] },
+  { counts: { apple: 0, strawberry: 1 }, trick: 'roof', title: '尖尖小屋', symbols: ['roof'], beats: [{ key: 'strawberry0', food: 'strawberry', shape: 'roof' }] },
+  { counts: { apple: 0, strawberry: 2 }, trick: 'roof', title: '尖尖小屋', symbols: ['roof'], beats: [{ key: 'strawberry0', food: 'strawberry', shape: 'roof' }, { key: 'strawberry1', food: 'strawberry', shape: 'roof' }] },
+  { counts: { apple: 0, strawberry: 3 }, trick: 'roof', title: '尖尖小屋', symbols: ['roof'], beats: [{ key: 'strawberry0', food: 'strawberry', shape: 'roof' }, { key: 'strawberry1', food: 'strawberry', shape: 'roof' }, { key: 'strawberry2', food: 'strawberry', shape: 'roof' }] },
+  { counts: { apple: 1, strawberry: 1 }, trick: 'round-roof', title: '变个造型', symbols: ['round', 'roof'], beats: [{ key: 'apple0', food: 'apple', shape: 'round' }, { key: 'strawberry0', food: 'strawberry', shape: 'roof' }] },
+  { counts: { apple: 1, strawberry: 2 }, trick: 'round-roof', title: '变个造型', symbols: ['round', 'roof'], beats: [{ key: 'apple0', food: 'apple', shape: 'round' }, { key: 'strawberry0', food: 'strawberry', shape: 'roof' }, { key: 'strawberry1', food: 'strawberry', shape: 'roof' }] },
+  { counts: { apple: 2, strawberry: 1 }, trick: 'round-roof', title: '变个造型', symbols: ['round', 'roof'], beats: [{ key: 'apple0', food: 'apple', shape: 'round' }, { key: 'apple1', food: 'apple', shape: 'round' }, { key: 'strawberry0', food: 'strawberry', shape: 'roof' }] },
 ] as const;
 
 function freeze<T>(value: T): T {
@@ -39,16 +39,28 @@ function assertRecipe(actual: CafeGuestPlay, expected: typeof recipes[number], g
   assert.equal(actual.trick, expected.trick);
   assert.equal(actual.title, expected.title);
   assert.deepEqual(actual.symbols, expected.symbols);
+  assert.deepEqual(actual.beats, expected.beats);
 }
 
-test('空单无造型名称或符号；九种订单明确展示纯品与先圆后尖', () => {
+test('空单无造型或拍序；九种订单各有明确且互异的先圆后尖拍序', () => {
   assert.equal(cafeTrick(freeze(empty)), null);
+  assert.deepEqual(cafeBeats(freeze(empty)), []);
   const initial = freeze(createCafe());
   const play = cafePlay(initial);
-  assert.deepEqual(play.rabbit, { guest: 'rabbit', trick: null, title: '', symbols: [], posture: 'selected', canPerform: false });
-  assert.deepEqual(play.bear, { guest: 'bear', trick: null, title: '', symbols: [], posture: 'idle', canPerform: false });
+  assert.deepEqual(play.rabbit, { guest: 'rabbit', trick: null, title: '', symbols: [], beats: [], posture: 'selected', canPerform: false });
+  assert.deepEqual(play.bear, { guest: 'bear', trick: null, title: '', symbols: [], beats: [], posture: 'idle', canPerform: false });
   assert.equal(recipes.length, 9);
-  for (const recipe of recipes) assert.equal(cafeTrick(freeze(recipe.counts)), recipe.trick);
+  const sequences = new Set<string>();
+  for (const recipe of recipes) {
+    const before = JSON.stringify(recipe.counts);
+    const beats = cafeBeats(freeze(recipe.counts));
+    assert.equal(cafeTrick(recipe.counts), recipe.trick);
+    assert.deepEqual(beats, recipe.beats);
+    assert.equal(new Set(beats.map(beat => beat.key)).size, beats.length);
+    sequences.add(JSON.stringify(beats));
+    assert.equal(JSON.stringify(recipe.counts), before);
+  }
+  assert.equal(sequences.size, 9);
 });
 
 test('81有序配方对在两角色、各阶段与选中状态下独立预告，摆对未送也不能演', () => {
@@ -56,10 +68,10 @@ test('81有序配方对在两角色、各阶段与选中状态下独立预告，
   for (const rabbit of recipes) for (const bear of recipes) {
     const orders = { rabbit: rabbit.counts, bear: bear.counts };
     pairs.add(JSON.stringify(orders));
-    for (const orderer of roles) for (const phase of phases) for (const selected of selectedGuests) {
-      const state = freeze({ ...createCafe(orderer), orders, plates: orders, phase, selected });
+    for (const orderer of roles) for (const phase of phases) for (const selected of selectedGuests) for (const plates of [orders, emptyPlates]) for (const help of [false, true]) {
+      const state = freeze({ ...createCafe(orderer), orders, plates, phase, selected, help });
       const before = JSON.stringify(state);
-      assert.equal(cafeFeedback(state).matched, true);
+      assert.equal(cafeFeedback(state).matched, plates === orders);
       const play = cafePlay(state);
       assertRecipe(play.rabbit, rabbit, 'rabbit');
       assertRecipe(play.bear, bear, 'bear');
@@ -144,7 +156,26 @@ test('实际主动收到才可演；单客收到、另一客错送、取回与�
   }
 });
 
-test('重复读取冻结输入得到相同投影，返回符号不借用输入或另一位的数组', () => {
+test('同份数经不同实际点选路径得到相同拍序，不把点选顺序当表演顺序', () => {
+  for (const role of roles) for (const guest of guests) for (const recipe of recipes) {
+    const foods: FoodId[] = [
+      ...Array<FoodId>(recipe.counts.apple).fill('apple'),
+      ...Array<FoodId>(recipe.counts.strawberry).fill('strawberry'),
+    ];
+    let direct = reduceCafe(createCafe(role), { type: 'select', guest });
+    let detour = reduceCafe(createCafe(role), { type: 'select', guest });
+    detour = reduceCafe(freeze(detour), { type: 'add', guest, food: 'strawberry' });
+    detour = reduceCafe(freeze(detour), { type: 'remove', guest, food: 'strawberry' });
+    for (const food of foods) direct = reduceCafe(freeze(direct), { type: 'add', guest, food });
+    for (const food of [...foods].reverse()) detour = reduceCafe(freeze(detour), { type: 'add', guest, food });
+    assert.deepEqual(direct.orders[guest], recipe.counts);
+    assert.deepEqual(detour.orders[guest], recipe.counts);
+    assert.deepEqual(cafePlay(freeze(direct))[guest].beats, recipe.beats);
+    assert.deepEqual(cafePlay(freeze(detour))[guest].beats, recipe.beats);
+  }
+});
+
+test('重复读取冻结输入得到相同投影，每客每次的符号与拍序均独立', () => {
   const state = freeze({ ...createCafe(), orders: { rabbit: recipes[6].counts, bear: recipes[7].counts } });
   const before = JSON.stringify(state);
   const first = cafePlay(state);
@@ -152,5 +183,13 @@ test('重复读取冻结输入得到相同投影，返回符号不借用输入�
   assert.deepEqual(first, second);
   assert.notStrictEqual(first.rabbit.symbols, first.bear.symbols);
   assert.notStrictEqual(first.rabbit.symbols, second.rabbit.symbols);
+  assert.notStrictEqual(first.rabbit.beats, first.bear.beats);
+  assert.notStrictEqual(first.rabbit.beats, second.rabbit.beats);
+  assert.notStrictEqual(first.rabbit.beats[0], second.rabbit.beats[0]);
+  assert.notStrictEqual(first.rabbit.beats[0], first.bear.beats[0]);
+  const beats = cafeBeats(state.orders.rabbit);
+  assert.deepEqual(beats, first.rabbit.beats);
+  assert.notStrictEqual(beats, first.rabbit.beats);
+  assert.notStrictEqual(beats[0], first.rabbit.beats[0]);
   assert.equal(JSON.stringify(state), before);
 });

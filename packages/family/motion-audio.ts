@@ -14,6 +14,7 @@ export interface MotionAudioContext {
 }
 export interface MotionAudioOptions {
   createContext(): MotionAudioContext;
+  backgroundMelody?: boolean;
   onFailure?(run: number): void;
 }
 export interface MotionAudio {
@@ -91,8 +92,8 @@ export function createMotionAudio(options: MotionAudioOptions): MotionAudio {
       lastRun = run;
       const session: Session = { run };
       current = session;
-      if (cleanupOk) create(session, 'melody', 'melody');
-      else fail(session);
+      if (!cleanupOk) fail(session);
+      else if (options.backgroundMelody !== false) create(session, 'melody', 'melody');
     },
     beat(move: MoveId, run: number): void {
       const session = current;
