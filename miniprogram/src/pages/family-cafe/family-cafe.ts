@@ -1,18 +1,24 @@
 import { childBudget, readState, familyClearEpoch } from '../../lib/family.ts';
 import { createCafe, reduceCafe, cafeFeedback, type CafeState, type CafeAction, type CafeRole } from '../../../../packages/family/cafe.ts';
+import { cafePlay } from '../../../../packages/family/cafe-play.ts';
 import type { Counts, GuestId, FoodId } from '../../../../packages/family/kitchen.ts';
 const friends = [{ id: 'rabbit', name: '兔子', icon: '🐰' }, { id: 'bear', name: '小熊', icon: '🐻' }] as const;
 const foods = [{ id: 'apple', name: '苹果', icon: '🍎' }, { id: 'strawberry', name: '草莓', icon: '🍓' }] as const;
 const roleName = (role: CafeRole) => role === 'child' ? '孩子' : '家人';
 const pictures = (counts: Counts) => foods.flatMap(food => Array.from({ length: counts[food.id] }, (_, index) => ({ ...food, key: food.id + index })));
-function board(cafe: CafeState) {
+type CueKind = '' | 'select' | 'add' | 'remove' | 'retry' | 'received' | 'perform';
+interface Cue { run: number; kind: CueKind; snackKey: string }
+type Cues = Record<GuestId, Cue[]>;
+const emptyCues = (): Cues => ({ rabbit: [{ run: 0, kind: '', snackKey: '' }], bear: [{ run: 0, kind: '', snackKey: '' }] });
+function board(cafe: CafeState, cues: Cues = emptyCues()) {
   const f = cafeFeedback(cafe), selected = friends.find(g => g.id === cafe.selected), editing = cafe.phase === 'order';
+  const play = cafePlay(cafe);
   const chef = cafe.orderer === 'child' ? 'family' : 'child';
-  return { cafe, ordererName: roleName(cafe.orderer), chefName: roleName(chef), selectedName: selected?.name ?? '',
+  return { cafe, cues, ordererName: roleName(cafe.orderer), chefName: roleName(chef), selectedName: selected?.name ?? '',
     ready: f.ready, canAdd: !!selected && (editing || cafe.phase === 'cook') && cafe.receipts[selected.id] !== 'received'
       && (editing ? cafe.orders : cafe.plates)[selected.id].apple + (editing ? cafe.orders : cafe.plates)[selected.id].strawberry < (editing ? 3 : 4),
     canSend: cafe.phase === 'cook' && !!selected && cafe.receipts[selected.id] !== 'received',
-    guests: friends.map(g => ({ ...g, selected: cafe.selected === g.id, received: cafe.receipts[g.id] === 'received', retry: cafe.receipts[g.id] === 'retry',
+    guests: friends.map(g => ({ ...g, play: play[g.id], cues: cues[g.id], freshKey: cues[g.id][0].kind === 'add' ? cues[g.id][0].snackKey : '', selected: cafe.selected === g.id, received: cafe.receipts[g.id] === 'received', retry: cafe.receipts[g.id] === 'retry',
       order: pictures(cafe.orders[g.id]), work: pictures((editing ? cafe.orders : cafe.plates)[g.id]), missing: pictures(f.guests[g.id].missing), extra: pictures(f.guests[g.id].extra) })),
   };
 }
@@ -28,7 +34,7 @@ function demoFrames() {
 const demonstration = demoFrames();
 const scroll = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 Page({
-  _visible: false, _clockRun: 0, _epoch: 0, _clearEpoch: 0, _demoRun: 0,
+  _visible: false, _clockRun: 0, _epoch: 0, _clearEpoch: 0, _demoRun: 0, _cueRun: 0,
   _timer: null as ReturnType<typeof setInterval> | null,
   _demoTimer: null as ReturnType<typeof setInterval> | null,
   data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
@@ -81,6 +87,14 @@ Page({
     if (type === 'demo') { this.openDemo(); return; }
     if (type === 'begin') { if (this.data.view === 'guide') this.setData({ view: 'play', notice: '', cafeToken: ++this._epoch }, scroll); return; }
     if (this.data.view !== 'play' && !(type === 'role' && this.data.view === 'guide')) return;
+    if (type === 'perform') {
+      if (this.data.view !== 'play' || (d.guest !== 'rabbit' && d.guest !== 'bear')) return;
+      const guest: GuestId = d.guest, play = cafePlay(this.data.cafe)[guest];
+      if (!play.canPerform) return;
+      const name = friends.find(g => g.id === guest)!.name;
+      this.setData({ ...this.cuedBoard(this.data.cafe, guest, 'perform'), notice: `${name}演${play.title}，是你们点的这一单！`, cafeToken: ++this._epoch });
+      return;
+    }
     let action: CafeAction;
     if (type === 'role') {
       if (d.role !== 'child' && d.role !== 'family') return; action = { type, role: d.role };
@@ -95,7 +109,22 @@ Page({
     const name = 'guest' in action ? friends.find(g => g.id === action.guest)!.name : '';
     const notice = type === 'serveGuest' && 'guest' in action
       ? next.receipts[action.guest] === 'received' ? `${name}收到啦${next.phase === 'served' ? '，这一桌送到了！' : '，再看看另一位。'}` : `看看${name}还差什么，盘里的点心可以改。` : '';
-    this.setData({ ...board(next), notice, cafeToken: boundary ? ++this._epoch : this._epoch }, previous.phase !== next.phase ? scroll : undefined);
+    let nextBoard = board(next, this.data.cues);
+    if (type === 'commit' || type === 'start' || type === 'editOrder' || type === 'swap') nextBoard = board(next);
+    else if ('guest' in action) {
+      const guest = action.guest;
+      if (type === 'takeBack') nextBoard = board(next, { ...this.data.cues, [guest]: [{ run: 0, kind: '', snackKey: '' }] });
+      else if (type === 'serveGuest') nextBoard = this.cuedBoard(next, guest, next.receipts[guest] === 'received' ? 'received' : 'retry');
+      else if (type === 'select' || type === 'add' || type === 'remove') {
+        const key = type === 'add' && 'food' in action ? action.food + ((next.phase === 'order' ? next.orders : next.plates)[guest][action.food] - 1) : '';
+        nextBoard = this.cuedBoard(next, guest, type, key);
+      }
+    }
+    this.setData({ ...nextBoard, notice, cafeToken: boundary ? ++this._epoch : this._epoch }, previous.phase !== next.phase ? scroll : undefined);
+  },
+  cuedBoard(cafe: CafeState, guest: GuestId, kind: CueKind, snackKey = '') {
+    const cues: Cues = { ...this.data.cues, [guest]: [{ run: ++this._cueRun, kind, snackKey }] };
+    return board(cafe, cues);
   },
   openDemo() {
     if (!this._visible || this.data.view === 'rest') return;
@@ -111,7 +140,7 @@ Page({
   },
   stopDemo() {
     this._demoRun++; if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null;
-    this.setData({ demo: false, demoFinished: false, cafeToken: ++this._epoch });
+    this.setData({ ...board(this.data.cafe), demo: false, demoFinished: false, cafeToken: ++this._epoch });
   },
   holdDemo() {},
   exit() {

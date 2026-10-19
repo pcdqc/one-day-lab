@@ -2592,3 +2592,56 @@ test('轮流小店休息结束回说明立即恢复预算，首段1500ms不漏�
  const original=Date.now;let now=1800000000000;Date.now=()=>now;
  try{const{cafe:p,storage}=await preparedCafe();const s=storage.get('family-play:v1');s.limit=5;s.budget={used:300000,active:null,restUntil:now+600000};storage.set('family-play:v1',s);p.clock();assert.equal(p.data.view,'rest');now+=600001;p.onShow();assert.equal(p.data.view,'guide');const before=storage.get('family-play:v1').budget.used;now+=1500;p.clock();assert.equal(storage.get('family-play:v1').budget.used,before+1500);p.onUnload();}finally{Date.now=original;}
 });
+
+test('小把戏真实模板：空单不预告，纯品与混合随自己的点单变化，同单同样可玩',async()=>{
+ const {cafe:p}=await preparedCafe();assert.equal(cafeNodes(p).filter(n=>n.dataset?.action==='perform').length,0);cafeDo(p,'begin');
+ const guest=id=>p.data.guests.find(g=>g.id===id),cards=()=>cafeNodes(p).filter(n=>n.className?.split(' ').includes('cafe-trick-card'));
+ assert.equal(guest('rabbit').play.trick,null);assert.ok(cards().every(n=>n.text.includes('编个造型')));
+ cafeDo(p,'add',{food:'apple'});assert.equal(guest('rabbit').play.trick,'round');assert.equal(guest('bear').play.trick,null);assert.ok(cards()[0].text.includes('圆圆滚球'));
+ cafeDo(p,'add',{food:'apple'});assert.equal(guest('rabbit').play.trick,'round');cafeDo(p,'add',{food:'strawberry'});assert.equal(guest('rabbit').play.trick,'round-roof');assert.deepEqual(Array.from(guest('rabbit').play.symbols),['round','roof']);assert.ok(cards()[0].text.includes('→'));
+ cafeDo(p,'select',{guest:'bear'});cafeDo(p,'add',{food:'strawberry'});assert.equal(guest('bear').play.trick,'roof');assert.ok(cards()[1].text.includes('尖尖小屋'));
+ cafeDo(p,'remove',{guest:'rabbit',food:'strawberry'});cafeDo(p,'remove',{guest:'rabbit',food:'apple'});cafeDo(p,'remove',{guest:'rabbit',food:'apple'});assert.equal(guest('rabbit').play.trick,null);cafeDo(p,'select',{guest:'rabbit'});cafeDo(p,'add',{food:'strawberry'});assert.equal(guest('rabbit').play.trick,guest('bear').play.trick);assert.equal(cafeButton(p,'commit').disabled,false);assert.equal(cafeNodes(p).filter(n=>n.dataset?.action==='perform').length,0);p.onUnload();
+});
+
+test('小把戏真实按钮：摆对未送不能演，收到单客主动演且旧点击拒绝，可立即换人',async()=>{
+ const {cafe:p,event,storage,timers}=await preparedCafe();cafeDo(p,'begin');cafeOrders(p);cafeDo(p,'commit');cafeDo(p,'start');cafeDo(p,'select',{guest:'rabbit'});cafeDo(p,'add',{food:'apple'});
+ let before=JSON.stringify(p.data);p.cafeAction(event({action:'perform',guest:'rabbit',cafeToken:p.data.cafeToken}));assert.equal(JSON.stringify(p.data),before,'匹配不是收到');cafeDo(p,'serveGuest',{guest:'rabbit'});
+ const button=cafeButton(p,'perform',{guest:'rabbit'});assert.equal(button.ariaLabel,'点兔子演圆圆滚球');assert.ok(button.text.includes('点我演'));assert.equal(cafeNodes(p).filter(n=>n.dataset?.action==='perform').length,1);
+ const work=JSON.stringify(p.data.cafe),other=JSON.stringify(p.data.cues.bear),old=event(button.dataset),token=p.data.cafeToken;const timerCount=timers.size;p.cafeAction(old);assert.ok(p.data.cafeToken>token);assert.equal(p.data.cues.rabbit[0].kind,'perform');assert.equal(JSON.stringify(p.data.cafe),work);assert.equal(JSON.stringify(p.data.cues.bear),other);assert.equal(timers.size,timerCount,'不增加表演定时器');
+ before=JSON.stringify(p.data);p.cafeAction(old);p.cafeAction(event({action:'perform',guest:'fox',cafeToken:p.data.cafeToken}));p.cafeAction(event({action:'perform',guest:'bear',cafeToken:p.data.cafeToken}));assert.equal(JSON.stringify(p.data),before);
+ const run=p.data.cues.rabbit[0].run;cafeDo(p,'perform',{guest:'rabbit'});assert.ok(p.data.cues.rabbit[0].run>run);assert.equal(JSON.stringify(p.data.cafe),work);const rabbitCue=JSON.stringify(p.data.cues.rabbit);
+ cafeDo(p,'select',{guest:'bear'});cafeDo(p,'add',{food:'apple'});assert.equal(JSON.stringify(p.data.cues.rabbit),rabbitCue);cafeDo(p,'serveGuest',{guest:'bear'});assert.equal(p.data.cafe.phase,'served');assert.equal(cafeNodes(p).filter(n=>n.dataset?.action==='perform').length,2);
+ cafeDo(p,'perform',{guest:'bear'});const stale=event(cafeButton(p,'perform',{guest:'rabbit'}).dataset);cafeDo(p,'swap');assert.equal(p.data.cafe.orderer,'family');assert.equal(p.data.cafe.phase,'order');assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));p.cafeAction(stale);assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));assert.deepEqual(storage.get('family-play:v1').stickers,[]);p.onUnload();
+});
+
+test('小把戏临时回应只影响目标和新增一份，连续增减不丢点击，拿回只清本客',async()=>{
+ const {cafe:p,event}=await preparedCafe();cafeDo(p,'begin');const token=p.data.cafeToken,add=event(cafeButton(p,'add',{food:'apple'}).dataset);p.cafeAction(add);p.cafeAction(add);assert.equal(p.data.cafeToken,token);assert.equal(p.data.cafe.orders.rabbit.apple,2);assert.equal(p.data.guests[0].freshKey,'apple1');
+ const fresh=cafeNodes(p).filter(n=>n.name==='button'&&n.className?.split(' ').includes('cafe-fresh'));assert.equal(fresh.length,1);assert.equal(fresh[0].dataset.guest,'rabbit');const rabbitCue=JSON.stringify(p.data.cues.rabbit);
+ cafeDo(p,'select',{guest:'bear'});cafeDo(p,'add',{food:'apple'});assert.equal(JSON.stringify(p.data.cues.rabbit),rabbitCue);cafeDo(p,'commit');cafeDo(p,'start');assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));
+ cafeDo(p,'select',{guest:'rabbit'});cafeDo(p,'serveGuest',{guest:'rabbit'});assert.equal(p.data.cues.rabbit[0].kind,'retry');const retryToken=p.data.cafeToken,again=event(cafeButton(p,'add',{food:'apple'}).dataset);p.cafeAction(again);p.cafeAction(again);assert.equal(p.data.cafeToken,retryToken);assert.equal(p.data.cafe.plates.rabbit.apple,2);assert.equal(p.data.guests[0].freshKey,'apple1');cafeDo(p,'serveGuest',{guest:'rabbit'});cafeDo(p,'perform',{guest:'rabbit'});
+ cafeDo(p,'select',{guest:'bear'});const other=JSON.stringify(p.data.cues.bear),counts=JSON.stringify(p.data.cafe.plates);cafeDo(p,'takeBack',{guest:'rabbit'});assert.equal(JSON.stringify(p.data.cafe.plates),counts);assert.equal(p.data.cues.rabbit[0].kind,'');assert.equal(JSON.stringify(p.data.cues.bear),other);assert.equal(cafeNodes(p).filter(n=>n.dataset?.action==='perform').length,0);
+ cafeDo(p,'remove',{guest:'rabbit',food:'apple'});assert.equal(p.data.cues.rabbit[0].kind,'remove');assert.equal(p.data.guests[0].freshKey,'');const run=p.data.cues.rabbit[0].run;p.cafeAction(event({action:'add',guest:'bear',food:'bad',cafeToken:p.data.cafeToken}));assert.equal(p.data.cues.rabbit[0].run,run);p.onUnload();
+});
+
+test('小把戏后台与示范只恢复静态造型，动态key从不包含交互节点',async()=>{
+ const {cafe:p,event,timers}=await preparedCafe();cafeDo(p,'begin');cafeOrders(p);cafeDo(p,'commit');cafeDo(p,'start');cafeCook(p);cafeDo(p,'perform',{guest:'rabbit'});
+ const work=JSON.stringify(p.data.cafe),old=event(cafeButton(p,'perform',{guest:'rabbit'}).dataset);const flat=n=>[n,...n.children.flatMap(flat)];const keyed=cafeNodes(p).filter(n=>n.attrs?.['wx:key']==='run');assert.equal(keyed.length,2);for(const n of keyed)assert.ok(flat(n).every(child=>child.name!=='button'&&!child.handler),'仅角色非交互子节点可重建');
+ p.onHide();assert.equal(timers.size,0);assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));p.onShow();assert.equal(JSON.stringify(p.data.cafe),work);assert.ok(p.data.guests.every(g=>g.play.canPerform&&g.play.trick==='round'));p.cafeAction(old);assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));
+ cafeDo(p,'perform',{guest:'bear'});cafeDo(p,'demo');assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));const tick=timers.get(p._demoTimer);for(let f=1;f<=8;f++)tick();assert.equal(p.data.demoBoard.guests[0].received,true);assert.equal(p.data.demoBoard.guests[0].play.title,'圆圆滚球');assert.ok(cafeNodes(p).some(n=>n.className?.split(' ').includes('cafe-demo-trick')&&n.text.includes('○')));assert.equal(JSON.stringify(p.data.cafe),work);cafeDo(p,'close-demo');assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));assert.equal(JSON.stringify(p.data.cafe),work);p.onUnload();
+});
+
+test('小把戏观察继续计预算，到期清演出与作品，清除后旧按钮不能复活',async()=>{
+ const original=Date.now;let now=1800000000000;Date.now=()=>now;
+ try{const {cafe:p,storage,event,page}=await preparedCafe();cafeDo(p,'begin');cafeOrders(p);cafeDo(p,'commit');cafeDo(p,'start');cafeCook(p);cafeDo(p,'perform',{guest:'rabbit'});const before=storage.get('family-play:v1').budget.used;now+=1500;p.clock();assert.equal(storage.get('family-play:v1').budget.used,before+1500);
+ const old=event(cafeButton(p,'perform',{guest:'rabbit'}).dataset),s=storage.get('family-play:v1');s.limit=5;s.budget.used=299500;storage.set('family-play:v1',s);now+=600;p.cafeAction(old);assert.equal(p.data.view,'rest');assert.equal(p.data.cafe.orders.rabbit.apple,0);assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));now+=600001;p.onShow();assert.equal(p.data.view,'guide');p.cafeAction(old);assert.equal(p.data.view,'guide');
+ cafeDo(p,'begin');cafeOrders(p);cafeDo(p,'commit');cafeDo(p,'start');cafeCook(p);const stale=event(cafeButton(p,'perform',{guest:'bear'}).dataset);p.onHide();const mine=await page('mine');mine.onShow();mine.clear();p.onShow();p.cafeAction(stale);assert.equal(p._visible,false);assert.equal(p.data.cafe.orders.rabbit.apple,0);assert.ok(Object.values(p.data.cues).every(a=>a[0].kind===''));p.onUnload();
+ }finally{Date.now=original;}
+});
+
+test('小把戏CSS使用有限局部动画，混合先圆后尖且减少动态保留静态结果',()=>{
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-cafe/family-cafe.wxss'),'utf8'),animations=[...css.matchAll(/animation:\s*([^;]+);/g)].map(m=>m[1]);assert.ok(animations.length>10);
+ for(const animation of animations){if(animation==='none !important')continue;assert.ok(!animation.includes('infinite'));const m=animation.match(/\s([.\d]+)s\s/);assert.ok(m,animation);assert.ok(+m[1]<=1.2);assert.match(animation,/\s1$/);}
+ assert.ok(css.includes('@keyframes cafe-first-round { 0%,45% { opacity: 1; } 50%,100% { opacity: 0; } }'));assert.ok(css.includes('@keyframes cafe-then-roof { 0%,45% { opacity: 0; } 50%,100% { opacity: 1; } }'));
+ const reduced=css.slice(css.lastIndexOf('@media'));for(const name of ['cafe-face','cafe-ear','cafe-hand','cafe-prop','cafe-fresh'])assert.ok(reduced.includes('.'+name));assert.ok(reduced.includes('animation: none !important'));assert.ok(css.includes('.cafe-trick-round-roof .cafe-prop-roof { opacity: 1; }'));
+ const page=readFileSync(join(root,'miniprogram/src/pages/family-cafe/family-cafe.ts'),'utf8');assert.equal([...page.matchAll(/setInterval\(/g)].length,2,'仅原预算和独立示范时钟');assert.ok(!/setTimeout\(|animationend|requestAnimationFrame/.test(page));
+});
