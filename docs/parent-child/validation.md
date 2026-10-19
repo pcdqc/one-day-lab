@@ -1,5 +1,9 @@
 # 验证证据
 
+2026-10-19点心会原生编译补验：PR #102合入7168597，PR CI39246180920与main CI39246367138成功，主树实际build/packet/review与冻结一致。官方CLI open/preview退出0，preview实际返回WXSS编译错误：减少动态规则的通配选择器`*`不被接受，未产生二维码；不是预览成功或原生效果通过。仅留非敏感错误投影kitchen-wxss-native-failure.json，原始CLI日志/info不复制出主树。
+
+根因修复仅把该选择器改为耳/脸/手/新食物四个明确类。新增真实源选择器兼容回归在旧CSS单项失败，修后完整npm run check实际0、251/251，无失败/跳过/取消；其余产品代码、库/投影、音频和五题/邀请/奖励不变。有效kitchen-wxss-freeze.json：68摘要312a97a5e36b59e4a17c59072369a25c35dcd7a95bffadf5f9b2a2ff4f63bb12；37产物958882 bytes，只有kids WXSS增30；固定family-review-v58-kitchen-wxss-312a97a5.md，892622 bytes/SHA82110ff7cad4de2dc88f1ac8b9fb950ecc47e68a429e599a20d3641643e504ab，unsigned。精确独立代码评审与修复交付、新官方预览以本机kitchen-wxss回执为准，尚不据本地检查声称微信编译修复通过。真人/家庭/双端/分享/平台条件保持。
+
 日期：2026-10-16。工作树 `/Users/johnsig/github/one-day-lab-family`；原账号配置仅留本机，未纳入提交。
 
 ## 方案独立评审

@@ -2395,3 +2395,10 @@ test('点心会打招呼和静态观察继续计入活动预算，到期清回�
  const old=kitchenEvent(kids,{action:'cheer',guest:'bear'});now+=600001;kids.kitchenAction(old);assert.equal(kids.data.view,'rest');assert.equal(kids.data.kitchenResponses[0].kind,'');assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
  }finally{Date.now=originalNow;}
 });
+
+test('微信WXSS兼容：减少动态规则保留且所有选择器使用明确节点或类',()=>{
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-kids/family-kids.wxss'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+ for(const [,selector]of css.matchAll(/([^{}]+)\{/g))for(const part of selector.trim().split(/[\s>+~,]+/))assert.ok(!part.startsWith('*'),'官方编译器拒绝通配选择器：'+selector.trim());
+ for(const cls of ['k2-ear','k2-face','k2-hand','k2-fresh'])assert.ok(css.slice(css.lastIndexOf('@media')).includes('.'+cls));
+});

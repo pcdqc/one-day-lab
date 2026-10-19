@@ -268,7 +268,7 @@
 @keyframes k2-ears { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
 @keyframes k2-nod { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 @keyframes k2-snack-pop { 0% { transform: scale(.8); } 65% { transform: scale(1.12); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .k2-game .k2-character *, .k2-game .k2-fresh { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .k2-game .k2-ear, .k2-game .k2-face, .k2-game .k2-hand, .k2-game .k2-fresh { animation: none; } }
 
 .family .garden-entry { display: flex; flex-direction: column; justify-content: center; min-height: 64px; margin: 12px 0; padding: 10px; background: #e7efcf; border: 2px solid #78966a; }
 .garden-entry view { font-size: 20px; font-weight: 700; }.garden-entry text { font-size: 15px; }
