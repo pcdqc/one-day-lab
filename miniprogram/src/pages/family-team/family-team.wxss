@@ -125,7 +125,7 @@
 .motion-play .motion-bunny-ear-left{left:53px;transform:rotate(-12deg)}
 .motion-play .motion-bunny-ear-right{left:79px;transform:rotate(12deg)}
 .motion-play .motion-bunny-ear>view{position:absolute;inset:6px 3px;background:#e9b8aa;border-radius:50%}
-.motion-play .motion-bunny-body{position:absolute;left:53px;top:64px;width:38px;height:49px;border:2px solid #8a7253;border-radius:42% 42% 20% 20%;box-sizing:border-box;background:#e4bd71;z-index:1}
+.motion-play .motion-bunny-body{position:absolute;left:47px;top:64px;width:50px;height:49px;border:2px solid #8a7253;border-radius:30% 30% 20% 20%;box-sizing:border-box;background:#e4bd71;z-index:1}
 .motion-play .motion-bunny-face{position:absolute;left:48px;top:27px;width:48px;height:42px;border:2px solid #a9826b;border-radius:45%;box-sizing:border-box;background:#fff1da;z-index:2}
 .motion-play .motion-bunny-eye{position:absolute;top:14px;width:4px;height:6px;border-radius:50%;background:#35483f}
 .motion-play .motion-bunny-eye-left{left:11px}
