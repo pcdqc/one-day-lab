@@ -8,6 +8,7 @@
    <button class="game-door garden-door" data-game="garden" bindtap="start"><view class="door-art"><text>🌳</text><text class="door-mini">木</text></view><view class="door-copy"><view class="role-title">图字小花园</view><view class="role-desc">看图找字，种小花</view></view><text class="door-arrow">▶</text></button>
   </view>
   <button class="secondary maker-entry" bindtap="openMaker">🛠 自己编一列 →</button>
+  <view class="footnote">第一次玩？进入游戏后点“看示范”，看完再自己试。不会也能重试，随时可以换一个玩。</view>
   <view class="menu-settings"><view class="section-heading">厨房 / 火车，选个难度</view><view class="chips"><button wx:for="{{[1,2,3]}}" wx:key="*this" class="chip {{level===item?'selected':''}}" data-value="{{item}}" bindtap="selectLevel">{{item===1?'🌱 初试':item===2?'🌿 进阶':'🌳 挑战'}}</button></view><view class="footnote">{{level===1?'点心 1–3 份 · 两种形状轮流':level===2?'点心 1–5 份 · 三节一组':'点心 1–10 份 · 三种形状轮流'}}<view>图字固定 5 项 · 随时可以换游戏</view></view></view>
   <view class="footnote">🌼 已收集 {{stickers.length}} 种探索贴纸 · 所有游戏都能玩</view>
  </block>
