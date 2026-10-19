@@ -46,9 +46,10 @@ family.ts只增加Budget|null的待写内存兜底：无待写时用readState磁
 ## Page事件、场景与预算
 
 - clock活动集合加入decorate，静态观察/选材料/编辑均累计；菜单/完成不累计。进入前、每个动作及计时回调先检查限额，达到限额立即现有rest，保留静态作品、使旧事件失效；自然休息结束回菜单。
-- gardenAction统一分发open/tool/place/undo/retry/menu/home。先_visible→clock及clearEpoch检查→合法场景→当前gardenToken→严格action/payload。非法事件也先结算预算；无token兼容入口。open仅menu/done且有playReady，其他动作仅decorate。
+- gardenAction统一分发open/tool/place/undo/retry/menu/home。先_visible→同步clearEpoch并重验playReady→clock→合法场景→当前gardenToken→严格action/payload。非法事件也先结算预算；无token兼容入口。open仅menu/done且有playReady，其他动作仅decorate。清除导致未准备时直接回原准备流程，不把旧草稿写回。
 - 专用gardenToken在进入/退出、材料切换、真实布局变化、撤回、hide/show、clear、休息切换以及begin/openMaker等离开原入口的场景变化时递增；普通clock不递增。真实WXML绑定token/地块索引，不以循环局部index代替题号。连续摆多格须使用当前界面身份，旧视图排队事件不重复作用；保存重试不改变布局/token/撤回。
 - 打开装饰停止旧maker/demo、清shareReady，不修改题组/难度/seed/index/奖励。装饰回菜单再选游戏走原begin。onShareAppMessage在decorate像maker只给通用首页，不泄露作品或残留上一局邀请。topbar/退出用带身份gardenAction，成人长按沿用原入口；所有旧游戏/邀请/贴纸链保持。
+- 反向入口也须守卫：decorate期间旧start/invited/begin/openMaker/menu/home入口一律不改变场景/作品/题组/导航，仍先按当前活动结算预算；达到限额也不能借旧导航覆盖rest。decorate的返回/休息由已校验gardenAction调用专用内部导航，不能因复用无身份menu/home留下旁路。其他旧场景行为保持；始终可用的成人长按仍按原路径离开。明确覆盖menu或done时捕获旧入口→打开decorate→旧入口迟到，尤其旧home不能卸载失败草稿。
 
 ## 文件责任与验证
 
@@ -57,7 +58,7 @@ family.ts只增加Budget|null的待写内存兜底：无待写时用readState磁
 最低验证：
 
 1. 纯规则九格/全部材料、覆盖/取回/无变化同引用、输入不变、非法类型/索引/ID、未获奖励/脏存储/奖励去重。Page撤回一次、无变化保留撤回、基本材料零奖励可用，不影响原奖励。
-2. 实际WXML条件/循环/aria-label求值覆盖9地块、调色盘、取回、撤回/重试disabled与入口场景；失效token/空非法事件、跨选择/编辑/undo/重开/后台/休息。不是原生布局证据。
+2. 实际WXML条件/循环/aria-label求值覆盖9地块、调色盘、取回、撤回/重试disabled与入口场景；失效token/空非法事件、跨选择/编辑/undo/重开/后台/休息。增加旧menu/done入口反向进入decorate测试，场景/草稿/题组/导航不变，旧入口到期先rest；不是原生布局证据。
 3. 成功保存/脏存储恢复、失败本次可玩/撤回/显式重试、预算tick和其他偏好不偷偷保存草稿或覆盖已存作品；同页菜单/后台/休息保留，卸载仅恢复持久化作品；成功clear清旧页并重做playReady，清除失败不伪称成功。
 4. 新场景临界限额、后台跨完整休息、重复hide不改另页、旧操作不补保存/奖励，原题组/邀请不变，decorate分享首页。
 5. 用实际bundleMiniProgram和同一同步模块cache验证：首次预算写失败仍累计、kids→team/App共享预算、恢复保存最新预算、clear成功/失败和旧页时钟边界；单Page独立bundle/VM不能代替跨页证据。
