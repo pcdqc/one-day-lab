@@ -2477,3 +2477,15 @@ test('儿童动作导航仅菜单可用，预算到期拒绝且往返不替花�
  const team=await page('team');team.onLoad(playEntryQuery(navigation.at(-1)));team.onShow();team.onHide();kids.onShow();assert.equal(JSON.stringify(kids.data.gardenLayout),draft);assert.equal(kids.data.gardenUnsaved,true);assert.equal(JSON.stringify(storage.get('family-play:v1').gardenLayout),saved);
  const s=storage.get('family-play:v1');s.budget={used:600000,active:null,restUntil:0};storage.set('family-play:v1',s);count=navigation.length;kids.openMotion();assert.equal(kids.data.view,'rest');assert.equal(navigation.length,count);team.onUnload();kids.onUnload();
 });
+
+test('动作入口导航失败恢复菜单和预算，保留草稿，旧失败回调不复活已离开页',async()=>{
+ const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
+ try{
+  const {page,event,storage,navigation,timers,faults,wx}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();const saved=JSON.stringify(storage.get('family-play:v1').gardenLayout);
+  gardenDo(kids,'open');faults.save=true;gardenDo(kids,'place',{gardenIndex:0});gardenDo(kids,'menu');faults.save=false;const draft=JSON.stringify(kids.data.gardenLayout),attempts=[];wx.navigateTo=options=>attempts.push(options);
+  kids.openMotion();assert.equal(kids._visible,false);assert.equal(timers.size,0);attempts[0].fail?.();assert.equal(kids._visible,true);assert.equal(timers.size,1);assert.equal(kids.data.gardenUnsaved,true);assert.equal(JSON.stringify(kids.data.gardenLayout),draft);assert.equal(JSON.stringify(storage.get('family-play:v1').gardenLayout),saved);kids.selectLevel(event({value:3}));assert.equal(kids.data.level,3);
+  kids.openMotion();assert.equal(attempts.length,2);attempts[0].fail?.();assert.equal(kids._visible,false,'旧回调不能恢复新跳转中的页面');assert.equal(timers.size,0);attempts[1].fail?.();assert.equal(kids._visible,true);assert.equal(timers.size,1);
+  kids.start(event({game:'train'}));const used=storage.get('family-play:v1').budget.used;now+=1500;timers.get(kids._timer)();assert.equal(storage.get('family-play:v1').budget.used,used+1500);assert.equal(kids.data.view,'game');kids.menu();wx.navigateTo=()=>{throw Error('Local navigation unavailable');};assert.doesNotThrow(()=>kids.openMotion());assert.equal(kids._visible,true);assert.equal(timers.size,1);
+  wx.navigateTo=options=>attempts.push(options);kids.openMotion();const stale=attempts.at(-1);kids.onHide();stale.fail?.();assert.equal(kids._visible,false);assert.equal(timers.size,0);kids.onShow();kids.openMotion();const unloaded=attempts.at(-1);kids.onUnload();unloaded.fail?.();assert.equal(kids._visible,false);assert.equal(timers.size,0);assert.equal(JSON.stringify(storage.get('family-play:v1').gardenLayout),saved);
+ }finally{Date.now=originalNow;}
+});

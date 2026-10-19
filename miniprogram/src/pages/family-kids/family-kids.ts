@@ -275,7 +275,13 @@ Page({
     this.clock();
     if (this.data.view !== "menu") return;
     this.onHide();
-    wx.navigateTo({ url: "/pages/family-team/family-team?activity=motion" });
+    const run = this._clockRun;
+    const restore = () => {
+      if (this._clockRun === run && !this._visible) this.onShow();
+    };
+    try {
+      wx.navigateTo({ url: "/pages/family-team/family-team?activity=motion", fail: restore });
+    } catch { restore(); }
   },
   start(e: WechatMiniprogram.TouchEvent) {
     const game = e.currentTarget.dataset.game as Game;
