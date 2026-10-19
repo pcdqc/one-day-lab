@@ -1322,3 +1322,10 @@ canonical SHAa211d379133b76f3bec59fd8c4a5d42653cec4f0a139cf5e76efeb1c6271d548，
 7项定向通过；新两项回归覆盖四题和单题的缺失/错ID/错索引/旧令牌、旧选择与继续交错、隐藏/恢复/同ID新轮/卸载；WXML四控件参数、DOM字符串值、依据范围与真实内部依据页、字号/收藏、原Unit、回顾/首答/返回筛选及偏好清局均核。现有Page、对照转单题和真实CommonJS打包测试调用同步，不放行旧缺令牌调用。最初完整check于typecheck TS2531退出2（quiz-events-check.log/quiz-events-check-exit.json），尚未测试/构建、未写success/freeze；显式局部id空值检查修正后完整check真实退出0（quiz-events-check-final-exit.json），156/156，0失败/跳过/取消。此前node写测试调用一度JS模板语法失败，未写入文件，修正后才加入两测试；不是仓库测试失败。
 
 库a211d379133b76f3bec59fd8c4a5d42653cec4f0a139cf5e76efeb1c6271d548及publication acc3e24eb93892f61ced1e40dd7bc8574fd8b7ec5aee81ce294b51ff34adaa6f逐字不变，105K191题105来源、36入口97直达、100作品52节选0全文、8剧情6合作2对照保持。实际32产物743436 bytes，增1803，仅成人JS/WXML变化，其他30逐字同；35真实旧文件备份已核。58项摘要8d6c3f2aba6a923b00d72f6c14c2bc63d385a2c17a71afae852564c8d58eed50仅两成人页面变化；family-review-v55-quiz-events-8d6c3f2a.md 860859 bytes、SHA57ebb5de677a6782248522f4244bba06db3701881b7d8a40af09cdd4bf917d42 unsigned。quiz-events-verify.mjs先保存spawn实际退出，再核计数/库投影/真实产物与packet/review后冻结。精确实现独立评审/PR/CI/新官方预览待执行；真人、原生UI、手机/分享、家庭、平台与原STOP保持。
+
+
+### 普通练习精确实现独立评审
+
+新会话01a15232-8325-7a13-9c0c-f03b6e2415ab对精确2d4285d59dff76787357a6b8ef55df6d843bf700只读评审无P0/P1/P2/P3，quiz-events-code-review.md完整已读。实际7/7回归退出0；另从原WXML提取dataset，以DOM数字字符串走完4题/单题，77项缺失/旧代次/隐藏等无副作用断言通过，错后纠正仍首答0。依据/字号/收藏/跨龄偏好/清局、原队列与回顾、剧情/对照协议和共用依据范围核查。评审附加脚本曾有shell转义及整页派生令牌比较问题，修正核对方式后在同一进程完成，不计作仓库回归失败，完整过程留本地日志。
+
+独立核35真实备份、58manifest逐项与目标Git一致；原bundler write:false 8JS/24静态逐字重建32真实产物743436 bytes；库/publication与基线逐字一致，审核包860859-byte/SHA57ebb5de正确，替换旧摘要后全文相等、unsigned。复用最终156/156日志及实际spawn退出0记录，没有重复全套检查；初次TS退出2仍独立留存。其后仅补评审证据及纠正status当前统计，不改应用摘要8d6c3f2a。集成与对应新官方预览以实际Git/本机交付回执为准；原生UI、手机、家庭、真人及平台未完成，原STOP保持。
