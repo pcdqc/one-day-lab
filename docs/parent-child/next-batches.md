@@ -1,5 +1,8 @@
 # 下一阶段：维护效率与条件判断体验
 
+儿童菜单共玩优先候选已实现：Astra规划的精确adb567d合同经fresh 6.1 Sol独立方案审查无P0–P3；两张小店/动作共玩卡在前，后五项单列展开，贴纸花园与图字/三种火车用动作描述区分，邀请优先、原七绑定/难度/业务TS保持。既有Page模板工具一次性核七条真实入口路径、零/已有贴纸和邀请seed、局部CSS声明层叠；未新增布局测试，不冒称原生。首全检291/292只因旧难度标题字面断言，更新为明确的两款游戏名且全部预算/导航/草稿断言保留；最终完整292/292实际0。有效kids-play-menu-fixed-freeze.json，74摘要9414b96c31de034686be5a85977469678fd63c588327845510f27f620122eceb；41产物1004186 bytes增3341，只kids WXML/WXSS两件变，其他39含全部JS逐字同#108，库/pub/规则/音频/存储及rev91/v58保持。固定family-review-v58-kids-play-menu-fixed-9414b96c.md，898206 bytes/SHAaa7cc4bcbf73ac824ab47d7e189a0b740b065bbd109370e9d9992ae2a51bbcd9，未签收；两树各44旧件保留。精确28f3010经另一fresh 6.1 Sol独立实现审查无P0–P3，74源码/41产物/固定包与两树44旧件一致；授权PR/双CI/主树同步/官方内部预览最终以本机kids-play-menu-delivery.md为准，验收acceptance-kids-play-menu.md。上一#108已合入2ed9f91、双CI成功，书008完整第1章样章补读但非全书；游戏产物保持#107并沿用21:43预览。原生小屏/读屏/无提示发现、家庭/双端分享/具名人签/平台发布与长期内容目标仍待实证，原UI/资源STOP保持，整体未完成。
+
+
 书008第1章补读候选rev91/v58：Guilford官方2021第三版20页样章（PDF1–20/印刷pp9–28）已逐页读完，含p19框内反思、pp27–28九项练习及p28版权；不是全书。fresh 6.1 Sol来源范围审查无P0–P3，标准单次导入只008 checkedAt/notes及revision变化，旧notes逐字前缀保留，全部旧对象/核对与发布投影保持。成人解释/案例与k21相邻，不采用临床归因、群体比较/普及率或改编原练习凑题；100作品54节选0全文、107知识197情境/题106来源不变。完整292/292实际0，比较器API/CLI4226 bytes逐字一致、reset=[]/needsReview=0/projection.changed=false；41产物1000845 bytes同#107，应用不变不重复官方预览。74摘要5246d1b519e30060d22dd992cf60a22bbf7b883e8fa13dea2c0125fc5b8ef584，固定family-review-v58-listening-chapter-5246d1b5.md，897232 bytes/SHAbe3114d72d2a4a30f919412e2e55021c8329e88b40b5809145c1f1449052236b，未签收；两树各44旧件保留。精确a1c09ce经另一fresh 6.1 Sol独立审查无P0–P3，真实importLibrary内存单次rename回放、74源码/41产物与API/CLI重新对照一致；PR/双CI/主树同步最终见本机listening-chapter-delivery.md；验收acceptance-listening-chapter.md。上一#107已实际合入main424c703、双CI成功，21:43:05 SGT官方产码47571 bytes/工具包1382105 bytes，未得扫码或有效期证据。原UI/资源STOP、真人/家庭/双端分享/平台条件与长期规模目标保持，整体未完成。
 
 
