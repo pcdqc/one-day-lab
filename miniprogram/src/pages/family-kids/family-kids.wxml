@@ -64,8 +64,8 @@
    <button wx:for="{{gardenCells}}" wx:for-item="cell" wx:for-index="cellIndex" wx:key="index" class="garden-plot" data-action="place" data-garden-index="{{cell.index}}" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="{{cell.label}}">{{cell.icon}}</button>
   </view>
   <view class="garden-materials">
-   <button wx:for="{{gardenPalette}}" wx:for-item="material" wx:for-index="materialIndex" wx:key="id" class="garden-material {{gardenTool===material.id?'garden-selected':''}}" data-action="tool" data-tool="{{material.id}}" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="选择{{material.name}}"><view>{{material.icon}}</view><text>{{gardenTool===material.id?'已选':material.name}}</text></button>
-   <button class="garden-material {{gardenTool==='take'?'garden-selected':''}}" data-action="tool" data-tool="take" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="选择取回工具"><view>↶</view><text>{{gardenTool==='take'?'已选':'取回'}}</text></button>
+   <button wx:for="{{gardenPalette}}" wx:for-item="material" wx:for-index="materialIndex" wx:key="id" class="garden-material {{gardenTool===material.id?'garden-selected':''}}" data-action="tool" data-tool="{{material.id}}" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="{{gardenTool===material.id?'已选，':'选择'}}{{material.name}}"><view>{{material.icon}}</view><text>{{gardenTool===material.id?'已选':material.name}}</text></button>
+   <button class="garden-material {{gardenTool==='take'?'garden-selected':''}}" data-action="tool" data-tool="take" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="{{gardenTool==='take'?'已选，取回工具':'选择取回工具'}}"><view>↶</view><text>{{gardenTool==='take'?'已选':'取回'}}</text></button>
   </view>
   <button class="secondary garden-undo" disabled="{{!gardenCanUndo}}" data-action="undo" data-garden-token="{{gardenToken}}" bindtap="gardenAction">↶ 撤回刚才</button>
   <view wx:if="{{gardenUnsaved}}" class="garden-save-warning" role="status">这次摆好了，还没存到本机；离开本页可能丢失。<button class="secondary" data-action="retry" data-garden-token="{{gardenToken}}" bindtap="gardenAction">再试保存</button></view>

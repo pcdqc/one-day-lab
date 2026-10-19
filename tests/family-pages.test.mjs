@@ -2262,3 +2262,18 @@ test('已有奖励成为可重复材料，花园不修改原题组邀请或奖�
   faults.save=true;gardenDo(kids,'tool',{tool:'take'});gardenDo(kids,'place',{gardenIndex:0});gardenDo(kids,'undo');assert.equal(kids.data.gardenLayout[0],'train');assert.equal(kids.data.gardenUnsaved,true);assert.equal(kids.data.gardenCanUndo,false);
   faults.save=false;gardenDo(kids,'retry');assert.deepEqual(storage.get('family-play:v1').stickers,['kitchen','train','garden','team']);assert.equal(JSON.stringify(kids.data.tasks),tasks);assert.ok(share.endsWith('.17.k2'));gardenDo(kids,'menu');assert.equal(kids.onShareAppMessage().path,share);kids.onUnload();
 });
+
+
+test('花园材料与取回的真实无障碍名称包含当前选中状态',async()=>{
+  const {page,event,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
+  const raw=storage.get('family-play:v1');raw.stickers=['kitchen','train','garden','team'];storage.set('family-play:v1',raw);
+  const kids=await page('kids');kids.onLoad();kids.onShow();gardenDo(kids,'open');
+  const nodes=()=>templateElements(kids,'kids').filter(n=>n.handler==='gardenAction'&&n.dataset.action==='tool');
+  const names={sprout:'小芽',tree:'小树',sun:'太阳',kitchen:'苹果贴纸',train:'火车贴纸',garden:'小花贴纸',team:'合作贴纸',take:'取回工具'};
+  const assertLabels=selected=>{for(const b of nodes())assert.equal(b.ariaLabel,(b.dataset.tool===selected?'已选，':'选择')+names[b.dataset.tool]);};
+  assertLabels('sprout');
+  for(const tool of ['tree','sun','kitchen','train','garden','team','take','sprout']){
+    const b=nodes().find(n=>n.dataset.tool===tool);assert.ok(b);kids.gardenAction(event(b.dataset));assertLabels(tool);
+  }
+  kids.onUnload();
+});
