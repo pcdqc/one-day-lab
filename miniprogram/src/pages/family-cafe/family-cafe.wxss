@@ -205,3 +205,50 @@
 .cafe-demo-pacing { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; min-width: 0; }
 .cafe-page .cafe-demo-pacing button { width: 100%; min-width: 0; margin-bottom: 0; }
 .cafe-demo-static .cafe-face, .cafe-demo-static .cafe-ear, .cafe-demo-static .cafe-hand, .cafe-demo-static .cafe-prop, .cafe-demo-static .cafe-fresh { animation: none !important; }
+
+/* The two real orders make one shared object; the controls remain in document flow. */
+.cafe-duet-stage { padding: 12px 8px; border: 2px solid #bbcbac; border-radius: 24px; background: #f7f3df; }
+.cafe-duet-actors { display: flex; justify-content: space-between; gap: 8px; font-size: 20px; font-weight: 700; line-height: 1.5; }
+.cafe-duet-actors > view { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.cafe-duet-canvas { position: relative; height: 164px; max-width: 290px; margin: 4px auto; }
+.cafe-duet-object { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.cafe-duet-empty { padding-top: 45px; text-align: center; color: #7c8c66; font-size: 38px; }
+.cafe-duet-piece { position: absolute; width: 50px; height: 50px; top: 55px; box-sizing: border-box; }
+.cafe-duet-piece-rabbit { left: calc(50% - 92px); }
+.cafe-duet-piece-bear { left: calc(50% + 42px); }
+.cafe-duet-shape-round { border: 3px solid #a86b2c; border-radius: 50%; background: #f8db8f; }
+.cafe-duet-shape-roof { width: 48px; height: 48px; border-top: 5px solid #ad5144; border-left: 5px solid #ad5144; transform: rotate(45deg); }
+.cafe-duet-join .cafe-duet-piece { left: calc(50% - 25px); }
+.cafe-duet-result-friend.cafe-duet-join .cafe-duet-piece-rabbit { top: 28px; }
+.cafe-duet-result-friend.cafe-duet-join .cafe-duet-piece-bear { top: 77px; width: 62px; height: 62px; left: calc(50% - 31px); }
+.cafe-duet-face { display: flex; justify-content: center; gap: 10px; padding-top: 12px; }
+.cafe-duet-face view { width: 4px; height: 6px; border-radius: 50%; background: #4f4433; }
+.cafe-duet-face text { position: absolute; top: 15px; left: 12px; font-size: 25px; line-height: 1; color: #4f4433; }
+.cafe-duet-result-kite.cafe-duet-join .cafe-duet-piece-rabbit { top: 25px; }
+.cafe-duet-result-kite.cafe-duet-join .cafe-duet-piece-bear { top: 25px; transform: rotate(225deg); }
+.cafe-duet-string { position: absolute; top: 82px; left: 50%; height: 65px; width: 2px; background: #697e58; transform: rotate(-18deg); transform-origin: top; }
+.cafe-duet-result-shelter.cafe-duet-join .cafe-duet-shape-roof { top: 32px; }
+.cafe-duet-result-shelter.cafe-duet-join .cafe-duet-shape-round { top: 63px; }
+.cafe-duet-result-shelter.cafe-duet-join .cafe-duet-piece-rabbit.cafe-duet-shape-round { left: calc(50% - 36px); }
+.cafe-duet-result-shelter.cafe-duet-join .cafe-duet-piece-bear.cafe-duet-shape-round { left: calc(50% - 14px); }
+.cafe-duet-join.cafe-duet-moving .cafe-duet-piece-rabbit { animation: cafe-duet-from-left .6s ease-out 1; }
+.cafe-duet-join.cafe-duet-moving .cafe-duet-piece-bear { animation: cafe-duet-from-right .6s ease-out 1; }
+.cafe-duet-result-shelter.cafe-duet-join.cafe-duet-moving .cafe-duet-shape-round { animation: cafe-duet-peek .6s ease-out 1; }
+@keyframes cafe-duet-from-left { from { margin-left: -50px; opacity: .6; } to { margin-left: 0; opacity: 1; } }
+@keyframes cafe-duet-from-right { from { margin-left: 50px; opacity: .6; } to { margin-left: 0; opacity: 1; } }
+@keyframes cafe-duet-peek { 0%,100% { margin-left: 0; } 50% { margin-left: -12px; } }
+.cafe-duet-caption { font-size: 19px; font-weight: 700; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+.cafe-duet-controls { min-width: 0; }
+.cafe-page .cafe-duet-controls button { width: 100%; min-width: 0; min-height: 48px; white-space: normal; line-height: 1.5; }
+.cafe-duet-ticket-name { font-weight: 700; font-size: 16px; line-height: 1.5; }
+.cafe-duet-demo-orders { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+.cafe-duet-demo-orders > view { min-width: 0; padding: 8px; border-radius: 12px; background: #edf2df; text-align: center; font-size: 16px; line-height: 1.5; }
+.cafe-duet-demo-orders text { font-size: 28px; }
+.cafe-duet-demo-role { margin-top: 10px; font-size: 18px; line-height: 1.5; text-align: center; }
+.cafe-demo-static .cafe-duet-piece { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+ .cafe-face, .cafe-ear, .cafe-hand, .cafe-prop, .cafe-fresh, .cafe-duet-piece { animation: none !important; }
+}
+
+.cafe-duet-result-shelter.cafe-duet-join.cafe-duet-moving .cafe-duet-piece-bear.cafe-duet-shape-round { animation: cafe-duet-peek-right .6s ease-out 1; }
+@keyframes cafe-duet-peek-right { 0%,100% { margin-left: 0; } 50% { margin-left: 12px; } }
