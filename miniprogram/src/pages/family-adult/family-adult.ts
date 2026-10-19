@@ -22,6 +22,15 @@ import {
   type Story,
   type Card,
 } from "../../../../packages/family/src/index.ts";
+// Search the visible editorial labels only for their explicit same-age questions.
+// Kept outside Units so search metadata never enters practice or persisted content.
+const problemSearchTitles = new Map<string, string>();
+for (const problem of problemPaths) {
+  for (const id of problem.unitIds) {
+    const key = `${problem.age}:${id}`;
+    problemSearchTitles.set(key, [problemSearchTitles.get(key) ?? "", problem.title].join(" "));
+  }
+}
 // Page-local event generation, never persisted or used as a person identifier.
 let storySessionSerial = 0;
 type ContrastRecord = { firstPick?: string; firstCorrect?: boolean; currentPick?: string };
@@ -224,7 +233,7 @@ Page({
     const matches = scoped.filter(u =>
       (topic === "全部主题" || u.topic === topic) &&
       (!onlyFavorites || favorites.includes(u.id)) &&
-      terms.every(term => [u.title, u.question, u.topic, u.claim, u.action].join(" ").toLowerCase().includes(term)),
+      terms.every(term => [u.title, u.question, u.topic, u.claim, u.action, problemSearchTitles.get(`${u.age}:${u.id}`) ?? ""].join(" ").toLowerCase().includes(term)),
     );
     const toolLimit = reset ? 12 : this.data.toolLimit;
     this.setData({

@@ -1069,6 +1069,110 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   }
 });
 
+test("可见问题标题可检索七年龄的显式题集，未映射题不继承入口别名", async () => {
+  const {problemPaths}=await import('../miniprogram/src/pages/family-adult/problem-paths.ts');
+  const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
+  const {page,storage}=harness();const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();
+  for(let age=0;age<adult.data.ages.length;age++){
+    adult.changeAge({detail:{value:age}});adult.allTools();
+    const before=JSON.stringify([...storage]);
+    for(const problem of problemPaths){
+      adult.searchTools({detail:{value:problem.title}});
+      const expected=publication.catalog.units.filter(u=>u.age===adult.data.age &&
+        ((u.age===problem.age && problem.unitIds.includes(u.id)) ||
+        [u.title,u.question,u.topic,u.claim,u.action].some(text=>text.toLowerCase().includes(problem.title.toLowerCase()))));
+      assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),expected.map(u=>u.id),`${adult.data.age}/${problem.id}`);
+      assert.equal(adult.data.toolCount,expected.length);
+      assert.equal(adult.data.problemId,'','标题检索不暗中切换入口范围');
+    }
+    adult.clearSearch();
+    assert.equal(adult.data.toolCount,publication.catalog.units.filter(u=>u.age===adult.data.age).length);
+    assert.equal(JSON.stringify([...storage]),before,'标题检索和清空不落存储');
+  }
+  adult.changeAge({detail:{value:0}});adult.allTools();
+  const ids=['feeding-pause-cue','feeding-ask-more','feeding-video-distraction'];
+  for(const query of ['吃饭','吃饭有信号，怎样回应','  吃饭   信号  ','进食']){
+    adult.searchTools({detail:{value:query}});
+    assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),ids);
+  }
+  for(const query of ['吃饭 不存在的词','喂饭','清盘']){
+    adult.searchTools({detail:{value:query}});assert.equal(adult.data.toolCount,0,'不承诺同义词、答案字段或OR匹配');
+  }
+  adult.data.units=[{...publication.catalog.units.find(u=>u.id===ids[0]),age:'teen'}];
+  adult.searchTools({detail:{value:'吃饭'}});assert.equal(adult.data.toolCount,0,'仅内存错龄同ID不能继承baby入口标题');
+  adult.onShow();adult.searchTools({detail:{value:'吃饭'}});assert.equal(adult.data.toolCount,3);
+  adult.onUnload();
+});
+
+test("入口标题检索保留主题收藏范围、原顺序分页和展开可见性", async () => {
+  const {problemPaths}=await import('../miniprogram/src/pages/family-adult/problem-paths.ts');
+  const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
+  const {page,storage,event}=harness();const home=await page('home');home.onLoad();home.adult();
+  const state=storage.get('family-play:v1');state.age='baby';state.favorites=['feeding-ask-more','q-guided-words'];storage.set('family-play:v1',state);
+  const adult=await page('adult');adult.onShow();adult.allTools();
+  const before=JSON.stringify([...storage]);
+  adult.searchTools({detail:{value:'吃饭'}});adult.expand(event({id:'feeding-pause-cue'}));
+  assert.equal(adult.data.expanded,'feeding-pause-cue');
+  const otherTopic=adult.data.topics.findIndex(t=>t!=='全部主题' && t!=='进食互动');assert.ok(otherTopic>0);
+  adult.filterTopic({detail:{value:otherTopic}});assert.equal(adult.data.toolCount,0);assert.equal(adult.data.expanded,'');
+  adult.filterTopic({detail:{value:0}});assert.equal(adult.data.toolCount,3);
+  adult.filterFavorites();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),['feeding-ask-more']);
+  adult.clearSearch();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),['feeding-ask-more']);
+  adult.home();adult.openProblem(event({id:'baby-talk'}));adult.searchTools({detail:{value:'吃饭'}});
+  assert.equal(adult.data.toolCount,0);assert.equal(adult.data.problemId,'baby-talk','别名不扩大显式入口范围（Page方法核查）');
+  adult.clearSearch();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),['k01','k02']);
+  assert.equal(JSON.stringify([...storage]),before);
+  const fresh=await page('adult');fresh.onLoad({favorites:'1'});fresh.onShow();fresh.searchTools({detail:{value:'复习时想不起来'}});
+  assert.deepEqual(Array.from(fresh.data.toolUnits,u=>u.id),['q-guided-words']);assert.equal(fresh.data.age,'baby');
+  assert.equal(fresh.data.toolUnits[0].age,'junior','全龄收藏按题自身年龄关联标题');
+  fresh.searchTools({detail:{value:'吃饭'}});assert.deepEqual(Array.from(fresh.data.toolUnits,u=>u.id),['feeding-ask-more']);
+  const all=storage.get('family-play:v1');all.favorites=publication.catalog.units.map(u=>u.id);storage.set('family-play:v1',all);fresh.onShow();
+  const allBefore=JSON.stringify([...storage]);fresh.searchTools({detail:{value:'怎么'}});
+  const mapped=new Set(problemPaths.filter(p=>p.title.includes('怎么')).flatMap(p=>p.unitIds.map(id=>`${p.age}:${id}`)));
+  const expected=publication.catalog.units.filter(u=>mapped.has(`${u.age}:${u.id}`) || [u.title,u.question,u.topic,u.claim,u.action].some(t=>t.includes('怎么'))).map(u=>u.id);
+  assert.ok(expected.length>24,'真实标题/内容集合覆盖至少三页，不靠重复假题');
+  assert.equal(fresh.data.toolCount,expected.length);
+  assert.deepEqual(Array.from(fresh.data.toolUnits,u=>u.id),expected.slice(0,12));
+  fresh.moreTools();assert.deepEqual(Array.from(fresh.data.toolUnits,u=>u.id),expected.slice(0,24));
+  fresh.expand(event({id:expected[20]}));fresh.onShow();assert.equal(fresh.data.expanded,expected[20]);
+  while(fresh.data.toolUnits.length<expected.length){const n=fresh.data.toolUnits.length;fresh.moreTools();assert.ok(fresh.data.toolUnits.length>n);}
+  assert.deepEqual(Array.from(fresh.data.toolUnits,u=>u.id),expected);assert.equal(new Set(expected).size,expected.length);
+  const limit=fresh.data.toolLimit;fresh.moreTools();assert.equal(fresh.data.toolLimit,limit);
+  fresh.searchTools({detail:{value:'不存在的词'}});assert.equal(fresh.data.expanded,'');assert.equal(fresh.data.toolLimit,12);
+  fresh.searchTools({detail:{value:'a'.repeat(80)}});assert.equal(fresh.data.searchQuery.length,40);
+  assert.equal(JSON.stringify([...storage]),allBefore);
+  adult.onUnload();fresh.onUnload();
+});
+
+test("从可见入口标题搜索查方法和练习保留原题及依据往返状态", async () => {
+  const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
+  const {page,event,storage,navigation,render}=harness();const home=await page('home');home.onLoad();home.adult();
+  const adult=await page('adult');adult.onShow();adult.changeAge({detail:{value:0}});adult.allTools();
+  const query='吃饭有信号，怎样回应';adult.searchTools({detail:{value:query}});render();
+  const before=JSON.stringify([...storage]);
+  for(const id of ['feeding-pause-cue','feeding-ask-more','feeding-video-distraction']){
+    const original=publication.catalog.units.find(u=>u.id===id);adult.expand(event({id}));render();
+    const card=adult.data.toolUnits.find(u=>u.id===id);
+    assert.equal(card.methodAnswer,original.options.find(o=>o.id===original.answer).text);
+    assert.equal(card.question,original.question);assert.equal(card.boundary,original.boundary);
+    assert.deepEqual(Object.keys(card).sort(),[...Object.keys(original),'saved','ageLabel','contrastId','contrastFromSecond','methodAnswer'].sort(),'卡片不携带检索派生字段');
+    adult.evidence(event({unit:id}));assert.match(navigation.at(-1),new RegExp('unit='+id+'$'));adult.onHide();
+    const evidence=await page('evidence');evidence.onLoad({unit:id});evidence.onShow();
+    assert.equal(evidence.data.units[0].claim,original.claim);assert.equal(evidence.data.units[0].action,original.action);evidence.back();adult.onShow();
+    assert.equal(adult.data.searchQuery,query);assert.equal(adult.data.expanded,id);
+    assert.equal(JSON.stringify([...storage]),before,'查询/展开/依据往返不写记录');
+    adult.practiceUnit(event({id}));assert.deepEqual(JSON.parse(JSON.stringify(adult.data.question)),original);
+    assert.deepEqual(JSON.parse(JSON.stringify(adult.data.quiz)),[original],'队列保留原始Unit，无索引或展示字段');
+    adult.answer(event({id:original.answer}));adult.nextQuestion();render();
+    assert.equal(adult.data.reviewItems[0].answerText,card.methodAnswer);assert.equal(adult.data.reviewItems[0].boundary,original.boundary);
+    adult.back();render();assert.equal(adult.data.searchQuery,query);assert.equal(adult.data.expanded,id);
+    adult.expand(event({id}));
+  }
+  adult.toggleLarge();assert.equal(adult.data.searchQuery,query);assert.equal(adult.data.toolCount,3);
+  adult.onUnload();
+});
+
 test("搜索展开方法对应各题建议，包含未直达题且往返保留筛选", async () => {
   const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
   const {problemPaths}=await import('../miniprogram/src/pages/family-adult/problem-paths.ts');
