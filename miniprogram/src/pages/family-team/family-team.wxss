@@ -74,3 +74,34 @@
 .motion-car text { display: block; line-height: 1.2; }
 .play-guide { margin: 14px 0; }
 .play-guide view { margin: 8px 0; }
+
+.motion-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.motion-heading .headline { flex: 1; min-width: 0; }
+.family .sound-toggle { flex-shrink: 0; min-height: 48px; font-size: 15px; padding: 8px 10px; }
+.motion-length { display: flex; gap: 8px; margin: 8px 0; }
+.family .motion-length button { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 48px; background: #efe9dd; font-size: 16px; padding: 8px; }
+.family .motion-length .length-selected { background: #234f41; color: #fff; }
+.motion-editor { display: flex; gap: 8px; margin: 12px 0; }
+.family .motion-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; min-height: 96px; padding: 8px 4px; border: 2px solid #c5d6cd; background: #fff; text-align: center; }
+.motion-slot view { font-size: 38px; line-height: 1.25; }
+.motion-slot text { font-size: 16px; line-height: 1.4; }
+.family .motion-slot.slot-selected { border-color: #b94722; background: #fff0d1; box-shadow: 0 3px 0 #b94722; }
+.motion-station { background: #e3efe7; border-radius: 20px; margin: 10px 0; padding: 12px; text-align: center; font-size: 19px; font-weight: 700; overflow: hidden; }
+.beat-train { font-size: 42px; line-height: 1.3; margin: 4px 0; }
+.train-running .beat-train { animation: train-beat .9s ease-in-out infinite; }
+.motion-score { border-radius: 20px; padding: 10px; background: #f1ead8; margin: 10px 0; }
+.motion-row-label { font-size: 15px; color: #415d50; margin: 0 0 4px; }
+.motion-score .motion-pattern { margin: 0 0 10px; }
+.motion-score .motion-car { min-height: 64px; }
+.motion-car.motion-reference { border: 3px solid #b94722; background: #fff0d1; }
+.motion-car.motion-gap { border-style: dashed; border-color: #b94722; }
+.motion-play .motion-cue { margin: 8px 0; padding: 8px; }
+.motion-play .motion-cue view { font-size: 48px; }
+.motion-play .motion-tools { margin: 8px 0; }
+.family .motion-tools button { border: 1px solid #d3cbb8; }
+.family .motion-primary[disabled] { background: #e3d6c3; color: #6d6559; box-shadow: none; }
+.motion-demo-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(22,44,35,.62); display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; }
+.motion-demo-panel { max-height: 85vh; overflow-y: auto; box-sizing: border-box; width: 100%; max-width: 420px; background: #fffaf0; border-radius: 24px; padding: 22px 16px; text-align: center; }
+.motion-demo-icons { border-radius: 20px; background: #e5efe9; padding: 24px 4px; font-size: 40px; line-height: 1.6; overflow-wrap: anywhere; }
+@keyframes train-beat { 0%,100% { transform: translateX(-12px); } 50% { transform: translateX(12px) translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .train-running .beat-train { animation: none; } }

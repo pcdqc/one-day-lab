@@ -151,9 +151,10 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   const motionEvent = id => ({currentTarget:{dataset:{id}}});
   team.select(motionEvent('motion')); team.start();
   team.choose({currentTarget:{dataset:{index:team.data.task.answer}}}); team.next(); team.start();
-  team.pickMotion(motionEvent('clap')); team.pickMotion(motionEvent('wave')); team.startMotion();
-  assert.equal(team.data.motionCurrent.id,'clap'); team.stepMotion();
-  assert.equal(team.data.motionCurrent.id,'wave'); team.finishMotion();
+  const move=(action,data={})=>team.motionAction({currentTarget:{dataset:{action,motionToken:team.data.motionToken,...data}}});
+  move('pick',{move:'clap'});move('pick',{move:'wave'});move('play');
+  assert.equal(team.data.motionCurrent.id,'clap');move('pause');move('step');
+  assert.equal(team.data.motionCurrent.id,'wave');move('confirm');
   assert.equal(team.data.correct,true);
   app.onHide();
   assert.equal(storage.get('family-play:v1').adultUntil, 0);

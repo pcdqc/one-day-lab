@@ -1,0 +1,81 @@
+{
+  "title": "动作火车原创器乐素材",
+  "generation": {
+    "source": "scripts/generate-family-audio.mjs",
+    "method": "Node.js标准库确定性正弦波与二次谐波合成；显式MIDI音符、平滑起落包络、PCM限幅；无随机数",
+    "sampleRate": 8000,
+    "channels": 1,
+    "bitsPerSample": 16,
+    "melodyMidi": [
+      60,
+      64,
+      67,
+      64,
+      62,
+      65,
+      69,
+      67
+    ],
+    "beatSeconds": 0.9,
+    "motifsMidi": {
+      "clap": [
+        76,
+        79
+      ],
+      "wave": [
+        67,
+        72,
+        76
+      ],
+      "palms": [
+        60,
+        67
+      ]
+    }
+  },
+  "authorship": {
+    "description": "AI辅助为本项目创作的音符编排与合成程序；未经具名真人权利审核，不宣称已完成著作权归属或法律结论。",
+    "aiAssisted": true,
+    "thirdPartyRecordingsUsed": false,
+    "thirdPartyCompositionsUsed": false,
+    "realHumanVoicesUsed": false,
+    "imitatedSongOrPerformer": false
+  },
+  "humanRightsReview": {
+    "status": "pending",
+    "reviewer": null,
+    "signedAt": null
+  },
+  "validation": {
+    "nativePlayback": "pending",
+    "listeningReview": "pending",
+    "audioBudgetBytes": 131072,
+    "totalAudioBytes": 129776
+  },
+  "files": [
+    {
+      "name": "melody.wav",
+      "bytes": 115244,
+      "sha256": "e55eaa67a74c828f6437709658f5163e6a62e3301e40120e6b88f1ff99a7ae89",
+      "durationSeconds": 7.2
+    },
+    {
+      "name": "clap.wav",
+      "bytes": 3884,
+      "sha256": "7434f09c972f9ec6f23599409763ae430b695f380c8c957f469282296e05d0d9",
+      "durationSeconds": 0.24
+    },
+    {
+      "name": "wave.wav",
+      "bytes": 5804,
+      "sha256": "8fdef70912d089527521bdb7940eb72218687a5c972f379b19fa51ffb265f18c",
+      "durationSeconds": 0.36
+    },
+    {
+      "name": "palms.wav",
+      "bytes": 4844,
+      "sha256": "69ab088c84fe0e8ef10c9d20fc9dde2e0292bc48558b59c0525969c9264b97fa",
+      "durationSeconds": 0.3
+    }
+  ]
+}

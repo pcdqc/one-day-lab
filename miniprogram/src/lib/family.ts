@@ -43,6 +43,7 @@ export interface LocalState {
   role: Role;
   age: Age;
   large: boolean;
+  soundEnabled: boolean;
   limit: number;
   favorites: string[];
   stickers: string[];
@@ -57,6 +58,7 @@ export function readState(): LocalState {
     role: "parent",
     age: "preschool",
     large: false,
+    soundEnabled: false,
     limit: 10,
     favorites: [],
     stickers: [],
@@ -80,6 +82,7 @@ export function readState(): LocalState {
         : "parent",
       age: AGES.includes(raw.age) ? raw.age : "preschool",
       large: raw.large === true,
+      soundEnabled: raw.soundEnabled === true,
       limit: [5, 10, 15].includes(raw.limit) ? raw.limit : 10,
       favorites: Array.isArray(raw.favorites)
         ? [...new Set<string>(raw.favorites

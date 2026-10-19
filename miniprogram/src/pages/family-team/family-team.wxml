@@ -35,8 +35,8 @@
       <view class="play-guide" wx:if="{{mission.id==='motion'}}">
         <view class="section-heading">怎么玩</view>
         <view>① 孩子选形状，把火车接完整。</view>
-        <view>② 大人和孩子各选一个动作。</view>
-        <view>③ 看图轮流做，再一起确认。</view>
+        <view>② 轮流编2–3节，点播放跟着做。</view>
+        <view>③ 补一节、换人编，或一起确认试过。</view>
       </view>
       <view class="play-guide" wx:elif="{{mission.id==='snack'}}">
         <view class="section-heading">怎么玩</view>
@@ -44,7 +44,7 @@
         <view>② 分多了，点“取回”重新分。</view>
         <view>③ 孩子教，大人跟着试一试。</view>
       </view>
-      <button class="primary" bindtap="start">准备好了 →</button>
+      <block wx:if="{{mission.id==='motion' && index===0}}"><button class="primary" data-action="direct" data-motion-token="{{motionToken}}" bindtap="motionAction">直接编动作 →</button><button class="secondary" bindtap="start">先玩接火车热身</button></block><button wx:else class="primary" bindtap="start">准备好了 →</button>
       </block>
     </block>
     <block wx:else>
@@ -67,26 +67,43 @@
         <button wx:else class="primary snack-next" bindtap="next">轮到大人跟着学 →</button>
       </block>
       <block wx:elif="{{task.id==='c4'}}">
-        <view class="headline compact">{{task.title}}</view>
+        <view class="motion-heading"><view class="headline compact">动作音乐火车</view><button class="nav-button sound-toggle" data-action="sound" data-motion-token="{{motionToken}}" bindtap="motionAction" aria-label="{{soundEnabled?'关闭声音':'开启声音，下次播放生效'}}">{{soundEnabled?'♫ 声音开':'♪ 开声音'}}</button></view>
+        <view wx:if="{{soundMessage}}" class="motion-note" role="status">{{soundMessage}}</view>
         <block wx:if="{{!correct}}">
-          <block wx:if="{{motionMoves.length<2}}">
-            <view class="motion-turn">{{motionMoves.length?'🧒 轮到孩子选一个':'☕ 大人先选一个'}}</view>
-            <view class="motion-pair"><view>☕ <text>{{motionMoves[0].icon || '？'}}</text></view><view>🧒 <text>{{motionMoves[1].icon || '？'}}</text></view></view>
-            <view class="motion-choices"><button wx:for="{{motionChoices}}" wx:key="id" data-id="{{item.id}}" bindtap="pickMotion" aria-label="选择{{item.label}}"><view>{{item.icon}}</view><text>{{item.label}}</text></button></view>
+          <block wx:if="{{motion.phase==='edit'}}">
+            <view class="motion-turn">{{motionActor}}，选个动作放进第{{motion.slot+1}}节</view>
+            <view class="motion-length"><button class="{{motion.length===2?'length-selected':''}}" data-action="length" data-value="2" data-motion-token="{{motionToken}}" bindtap="motionAction">2节 · 初试</button><button class="{{motion.length===3?'length-selected':''}}" data-action="length" data-value="3" data-motion-token="{{motionToken}}" bindtap="motionAction">3节 · 挑战</button></view>
+            <view class="motion-editor">
+              <button wx:for="{{motionSlots}}" wx:key="index" class="motion-slot {{motion.slot===item.index?'slot-selected':''}}" data-action="slot" data-index="{{item.index}}" data-motion-token="{{motionToken}}" bindtap="motionAction" aria-label="第{{item.index+1}}节，{{item.actor}}选，点击更换"><view>{{item.icon}}</view><text>{{item.actor}} · {{item.index+1}}</text></button>
+            </view>
+            <view class="motion-choices"><button wx:for="{{motionChoices}}" wx:key="id" data-action="pick" data-move="{{item.id}}" data-motion-token="{{motionToken}}" bindtap="motionAction"><view>{{item.icon}}</view><text>{{item.label}}</text></button></view>
+            <button class="primary motion-primary" disabled="{{!motionReady}}" data-action="play" data-motion-token="{{motionToken}}" bindtap="motionAction">▶ 开火车，跟着做</button>
+            <view class="motion-tools"><button data-action="swap" data-motion-token="{{motionToken}}" bindtap="motionAction">⇄ 换人先选</button><button data-action="demo" data-motion-token="{{motionToken}}" bindtap="motionAction">☝ 怎么玩</button></view>
+            <view class="motion-note">点车厢可以换动作，相同动作也能编。</view>
           </block>
           <block wx:else>
-            <view class="motion-turn">{{motionStep<0?'一人一个动作，重复两遍':motionStep<4?'轮流带着做 · 第'+(motionStep+1)+'步':'提示走完啦，可以再来一遍'}}</view>
-            <view class="motion-pattern"><view wx:for="{{motionPattern}}" wx:key="position" class="motion-car {{motionStep===item.position?'motion-current':''}}"><text>{{item.icon}}</text><view>{{item.position+1}}</view></view></view>
-            <view wx:if="{{motionCurrent}}" class="motion-cue" aria-label="第{{motionStep+1}}步，{{motionCurrent.label}}"><view>{{motionCurrent.icon}}</view><text>{{motionCurrent.label}}</text></view>
-            <button wx:if="{{motionStep>=0 && motionStep<4}}" class="primary motion-primary" bindtap="stepMotion">{{motionStep===3?'这一轮提示结束':'下一个动作'}} →</button>
-            <button wx:else class="primary motion-primary" bindtap="startMotion">{{motionStep===4?'再跟做一遍':'看图跟着做'}} →</button>
+            <view class="motion-station {{motion.phase==='playing'?'train-running':''}}"><view class="beat-train">🐻 🚂</view><view>{{motion.phase==='playing'?'跟着亮起的车厢做':motion.phase==='paused'?'停下来看看，再接着开':motion.phase==='finished'?'到站啦！换一节，或补一节':motionChallengeMessage}}</view></view>
           </block>
-          <view class="motion-tools"><button wx:if="{{motionMoves.length}}" bindtap="undoMotion">↶ 换最后一个</button><button wx:if="{{motionMoves.length}}" bindtap="resetMotion">↻ 重新编</button></view>
-          <view class="motion-note">坐着也能玩。动作不舒服就换一个，或只看图。跟做提示可以跳过。</view>
-          <button wx:if="{{motionMoves.length===2}}" class="secondary motion-confirm" bindtap="finishMotion">{{task.options[0]}} ✓</button>
-          <view wx:if="{{motionMoves.length===2}}" class="motion-note">先一起试，再由你们确认；无需拍照或录音。</view>
+          <view wx:if="{{motionReady && motion.phase!=='edit'}}" class="motion-score">
+            <view wx:for="{{motionGroups}}" wx:for-item="group" wx:for-index="groupIndex" wx:key="index">
+              <view class="motion-row-label">{{groupIndex===0?'原来的一组':'再来一组'}}</view>
+              <view class="motion-pattern"><view wx:for="{{group.beats}}" wx:for-item="beat" wx:key="position" class="motion-car {{motion.cursor===beat.position?'motion-current':''}} {{motion.challenge && motion.challenge.hint && groupIndex===0 && motion.challenge.gap===beat.sourceIndex?'motion-reference':''}} {{!beat.move?'motion-gap':''}}"><text>{{beat.icon}}</text><view>{{beat.sourceIndex+1}}</view></view></view>
+            </view>
+          </view>
+          <view wx:if="{{motionCurrent && (motion.phase==='playing' || motion.phase==='paused')}}" class="motion-cue" aria-label="第{{motion.cursor+1}}拍，{{motionCurrent.label}}"><view>{{motionCurrent.icon}}</view><text>第{{motion.cursor+1}}拍 · {{motionCurrent.label}}</text></view>
+          <button wx:if="{{motion.phase==='playing'}}" class="primary motion-primary" data-action="pause" data-motion-token="{{motionToken}}" bindtap="motionAction">Ⅱ 暂停一下</button>
+          <block wx:elif="{{motion.phase==='paused'}}"><button class="primary motion-primary" data-action="resume" data-motion-token="{{motionToken}}" bindtap="motionAction">▶ 从这一拍继续</button><view class="motion-tools"><button data-action="replay" data-motion-token="{{motionToken}}" bindtap="motionAction">↻ 从头开</button><button data-action="step" data-motion-token="{{motionToken}}" bindtap="motionAction">下一拍 →</button></view></block>
+          <button wx:elif="{{motion.phase==='finished'}}" class="primary motion-primary" data-action="swap" data-motion-token="{{motionToken}}" bindtap="motionAction">⇄ 换人，再编一段</button>
+          <block wx:if="{{motion.phase==='challenge'}}"><view class="motion-choices"><button wx:for="{{motionChoices}}" wx:key="id" data-action="answer" data-move="{{item.id}}" data-motion-token="{{motionToken}}" bindtap="motionAction"><view>{{item.icon}}</view><text>{{item.label}}</text></button></view><view class="motion-tools"><button data-action="hint" data-motion-token="{{motionToken}}" bindtap="motionAction">💡 看第一组</button><button data-action="skip" data-motion-token="{{motionToken}}" bindtap="motionAction">这轮先过 →</button></view></block>
+          <button wx:if="{{motion.phase==='challenge-result'}}" class="primary motion-primary" data-action="swap" data-motion-token="{{motionToken}}" bindtap="motionAction">⇄ 换人，改一节再来</button>
+          <view wx:if="{{motionReady && (motion.phase==='edit' || motion.phase==='paused' || motion.phase==='finished')}}" class="motion-tools"><button data-action="challenge" data-motion-token="{{motionToken}}" bindtap="motionAction">？ 补一节试试</button><button data-action="step" data-motion-token="{{motionToken}}" bindtap="motionAction">一拍一拍看 →</button></view>
+          <view wx:if="{{motion.phase!=='edit' && motion.phase!=='playing'}}" class="motion-tools"><button data-action="edit" data-motion-token="{{motionToken}}" bindtap="motionAction">✎ 回去改一节</button><button data-action="demo" data-motion-token="{{motionToken}}" bindtap="motionAction">☝ 怎么玩</button></view>
+          <view class="motion-note">坐着也能玩，不舒服就换动作或只看图。</view>
+          <button wx:if="{{motionReady}}" class="secondary motion-confirm" data-action="confirm" data-motion-token="{{motionToken}}" bindtap="motionAction">我们一起试过了 ✓</button>
+          <view wx:if="{{motionReady}}" class="motion-note">这一步由家人确认，手机不识别动作。</view>
         </block>
-        <block wx:else><view class="celebration">🙌 🚂</view><view class="feedback">{{feedback}}</view><button class="primary motion-primary" bindtap="next">完成这次合作 →</button><button class="secondary" bindtap="resetMotion">换两个动作，再玩一次</button></block>
+        <block wx:else><view class="celebration">🙌 🚂</view><view class="feedback">{{feedback}}</view><button class="primary motion-primary" data-action="complete" data-motion-token="{{motionToken}}" bindtap="motionAction">收下合作贴纸 →</button><button class="secondary" data-action="reset" data-motion-token="{{motionToken}}" bindtap="motionAction">重新编一段</button></block>
+        <button class="text-button" data-action="end" data-motion-token="{{motionToken}}" bindtap="motionAction">结束，换个活动</button>
       </block>
       <block wx:elif="{{task.id==='c5' || task.id==='c6'}}">
         <view class="find-roles">{{findSelector==='孩子'?'🧒':'☕'}} {{findSelector}}选 → {{findSeeker==='孩子'?'🧒':'☕'}} {{findSeeker}}找</view>
@@ -120,7 +137,7 @@
         <view class="find-note">只由家人确认；手机不识别结果，不拍照、不录音。</view>
       </block>
       <block wx:else>
-      <view class="headline compact">{{task.title}}</view><view class="co-visual">{{task.visual}}</view>
+      <button wx:if="{{task.id==='c3'}}" class="secondary" data-action="direct" data-motion-token="{{motionToken}}" bindtap="motionAction">跳过热身，直接编动作 →</button><view class="headline compact">{{task.title}}</view><view class="co-visual">{{task.visual}}</view>
       <view class="body">{{task.question}}</view>
       <view wx:if="{{task.offline}}" class="footnote">先放下手机一起做，再由你们确认。无需拍照或录音。</view>
       <button wx:for="{{options}}" wx:key="index" class="answer team-answer" data-index="{{item.index}}" bindtap="choose" aria-label="{{item.label}}">{{item.label}}</button>
@@ -129,4 +146,7 @@
       </block>
     </block>
   </block>
+  <view wx:if="{{motionDemo}}" class="motion-demo-overlay" catchtouchmove="holdMotionDemo">
+    <view class="motion-demo-panel"><view class="section-heading">☝ 看我玩一遍</view><view class="motion-note">这是示范，不会改你的作品</view><view class="motion-demo-icons">{{motionDemoIcons}}</view><view class="motion-turn">{{motionDemoLine}}</view><button class="primary motion-primary" data-action="close-demo" data-motion-token="{{motionToken}}" bindtap="motionAction">我来试试 →</button></view>
+  </view>
 </view>
