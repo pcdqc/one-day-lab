@@ -40,12 +40,13 @@ function motionBoard(motion: MotionState = createMotion()) {
 const demoFrames = [
   { line: "大人先点一个动作", icons: "＋　＋", move: null },
   { line: "再交给孩子选", icons: "👋　＋", move: null },
-  { line: "编好了，点开火车", icons: "👋　👏", move: null },
   { line: "第1拍 · 挥挥手", icons: "👋", move: "wave" },
   { line: "第2拍 · 拍拍手", icons: "👏", move: "clap" },
   { line: "第3拍 · 挥挥手", icons: "👋", move: "wave" },
   { line: "第4拍 · 拍拍手", icons: "👏", move: "clap" },
   { line: "对照第一组，补回空的一节", icons: "👋 👏　👋 ？", move: null },
+  { line: "选拍拍手，补回来了", icons: "👋 👏　👋 👏", move: null },
+  // Keep the completed pattern visible for two 900ms frames.
   { line: "选拍拍手，补回来了", icons: "👋 👏　👋 👏", move: null },
 ] as const;
 function integer(value: unknown) {
@@ -232,8 +233,8 @@ Page({
     this._audioInterruption = null;
     try { if (listener && typeof wx.offAudioInterruptionBegin === "function") wx.offAudioInterruptionBegin(listener); } catch { /* playback is stopped independently */ }
   },
-  motionUpdate(motion: MotionState) {
-    this.setData({ ...motionBoard(motion), motionToken: ++this._motionToken });
+  motionUpdate(motion: MotionState, rotateToken = true) {
+    this.setData({ ...motionBoard(motion), motionToken: rotateToken ? ++this._motionToken : this._motionToken });
   },
   haltMotion() {
     ++this._playEpoch;
@@ -261,7 +262,8 @@ Page({
       if (run !== this._playEpoch || !this._visible || this.data.motionDemo) return;
       if (!this.motionActive() || this.data.correct || run !== this._playEpoch || this.data.motion.phase !== "playing") return;
       const motion = reduceMotion(this.data.motion, { type: "tick" });
-      this.motionUpdate(motion);
+      // A beat redraw keeps the same run's pause/mute/exit controls valid.
+      this.motionUpdate(motion, false);
       if (motion.phase !== "playing") {
         this.haltMotion();
       } else if (this.data.motionCurrent) this._audio?.beat(this.data.motionCurrent.id as MoveId, run);
@@ -279,7 +281,7 @@ Page({
       const index = this.data.motionDemoFrame + 1;
       if (index >= demoFrames.length) { this.haltMotion(); return; }
       const frame = demoFrames[index];
-      this.setData({ motionDemoFrame: index, motionDemoLine: frame.line, motionDemoIcons: frame.icons, motionToken: ++this._motionToken });
+      this.setData({ motionDemoFrame: index, motionDemoLine: frame.line, motionDemoIcons: frame.icons });
       if (frame.move) this._audio?.beat(frame.move, run);
     }, 900);
   },
@@ -300,7 +302,7 @@ Page({
       const soundEnabled = !this.data.soundEnabled;
       if (!soundEnabled) ++this._audioOptionEpoch;
       this._audio?.setEnabled(soundEnabled);
-      this.setData({ soundEnabled, motionToken: ++this._motionToken, soundMessage: soundEnabled ? "下次点播放时有声音。" : "声音已关，继续看图也能玩。" });
+      this.setData({ soundEnabled, soundMessage: soundEnabled ? "下次点播放时有声音。" : "声音已关，继续看图也能玩。" });
       patchState({ soundEnabled });
       return;
     }

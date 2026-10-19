@@ -1855,3 +1855,45 @@ test("全局音频静音选项按run设置，旧失败无效，当前失败只�
   faults.audioOption=true;motionDo(team,'play');assert.match(team.data.soundMessage,/声音暂不可用/);
   assert.ok(audios.every(a=>a.destroyed));assert.equal(team.data.motion.phase,'playing');team.onUnload();
 });
+
+test("同一播放和演示帧更新不吞暂停静音退出，换run后旧控制仍失效",async()=>{
+  for(const action of ['pause','sound','end','close-demo']){
+    const {page,event,timers,audios,storage}=harness();
+    const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
+    const team=await page('team');team.onShow();team.select(event({id:'motion'}));motionDo(team,'direct');
+    motionDo(team,'pick',{move:'wave'});motionDo(team,'pick',{move:'clap'});motionDo(team,'sound');motionDo(team,'play');
+    if(action==='close-demo')motionDo(team,'demo');
+    const held=motionEvent(team,{action}),token=team.data.motionToken;
+    timers.get(action==='close-demo'?team._demoTimer:team._motionTimer)();
+    assert.equal(team.data.motionToken,token,'同一持续上下文保持暂停/退出控制身份');
+    team.motionAction(held);
+    if(action==='pause'||action==='close-demo'){assert.equal(team.data.motion.phase,'paused');assert.equal(team.data.motionDemo,false);}
+    if(action==='sound'){assert.equal(team.data.soundEnabled,false);assert.equal(team.data.motion.phase,'playing');}
+    if(action==='end')assert.equal(team.data.view,'menu');
+    assert.ok(audios.every(a=>a.destroyed),action);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
+    if(action==='end'){team.select(event({id:'motion'}));motionDo(team,'direct');motionDo(team,'pick',{move:'clap'});motionDo(team,'pick',{move:'wave'});}
+    if(action==='pause'||action==='close-demo')motionDo(team,'resume');
+    if(action==='sound'){motionDo(team,'pause');motionDo(team,'sound');motionDo(team,'resume');}
+    if(action==='close-demo')motionDo(team,'demo');
+    const before=JSON.stringify(team.data.motion),sounds=audios.length,demo=team.data.motionDemo;
+    team.motionAction(held);assert.equal(JSON.stringify(team.data.motion),before);assert.equal(team.data.motionDemo,demo);assert.equal(audios.length,sounds,'新run不接受旧控件');
+    team.onUnload();assert.equal(timers.size,0);assert.ok(audios.every(a=>a.destroyed));
+  }
+});
+
+test("动作示范按两次选取四拍缺格结果停留8100ms，结果完整保持1800ms",async()=>{
+  const {page,event,timers,storage}=harness();
+  const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
+  const team=await page('team');team.onShow();team.select(event({id:'motion'}));motionDo(team,'direct');
+  motionDo(team,'pick',{move:'palms'});motionDo(team,'pick',{move:'clap'});
+  const work=JSON.stringify(team.data.motion);
+  motionDo(team,'demo');
+  const tick=timers.get(team._demoTimer),frames=[team.data.motionDemoLine];
+  for(let elapsed=900;elapsed<=7200;elapsed+=900){tick();assert.equal(team.data.motionDemo,true);frames.push(team.data.motionDemoLine);}
+  assert.match(frames[0],/大人/);assert.match(frames[1],/孩子/);
+  for(let beat=1;beat<=4;beat++)assert.match(frames[beat+1],new RegExp('第'+beat+'拍'));
+  assert.match(frames[6],/补回/);assert.match(frames[7],/补回来了/);assert.equal(frames[8],frames[7]);
+  assert.equal(JSON.stringify(team.data.motion),work);assert.equal(team.data.correct,false);
+  tick();assert.equal(team.data.motionDemo,false);assert.equal(team._demoTimer,null);
+  assert.deepEqual(storage.get('family-play:v1').stickers,[]);team.onUnload();
+});
