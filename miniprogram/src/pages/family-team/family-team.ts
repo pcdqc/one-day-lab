@@ -171,7 +171,7 @@ Page({
     const pending = this._pendingMotion;
     this._pendingMotion = false;
     this.clock();
-    if (pending && !this.data.rest && this.data.view === "menu") this.selectMission("motion");
+    if (pending && !this.data.rest && this.data.view === "menu") this.selectMission("motion", "motion-edit");
     if (!this._timer) {
       const run = this._clockRun;
       this._timer = setInterval(() => {
@@ -202,14 +202,16 @@ Page({
   select(e: WechatMiniprogram.TouchEvent) {
     this.selectMission(e.currentTarget.dataset.id);
   },
-  selectMission(id: unknown) {
+  selectMission(id: unknown, entry: "handoff" | "motion-edit" = "handoff") {
     if (!this._visible) return;
     this.clock();
     if (this.data.rest) return;
     const mission = missions.find(item => item.id === id);
-    if (!mission) return;
-    const task = taskAt(mission, 0);
-    this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(), index: 0, view: "handoff", correct: false, feedback: "" });
+    if (!mission || (entry !== "handoff" && entry !== "motion-edit")) return;
+    const direct = entry === "motion-edit";
+    if (direct && (mission.id !== "motion" || this.data.view !== "menu")) return;
+    const index = direct ? 1 : 0, task = taskAt(mission, index);
+    this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(), index, view: direct ? "play" : "handoff", correct: false, feedback: "" });
     childBudget(true);
   },
   start() {
