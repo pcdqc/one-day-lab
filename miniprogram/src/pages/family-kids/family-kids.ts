@@ -270,6 +270,19 @@ Page({
     const n = Number(e.currentTarget.dataset.value);
     if ([1, 2, 3].includes(n)) this.setData({ level: n });
   },
+  openMotion() {
+    if (!this._visible || this.data.view !== "menu") return;
+    this.clock();
+    if (this.data.view !== "menu") return;
+    this.onHide();
+    const run = this._clockRun;
+    const restore = () => {
+      if (this._clockRun === run && !this._visible) this.onShow();
+    };
+    try {
+      wx.navigateTo({ url: "/pages/family-team/family-team?activity=motion", fail: restore });
+    } catch { restore(); }
+  },
   start(e: WechatMiniprogram.TouchEvent) {
     const game = e.currentTarget.dataset.game as Game;
     if (!GAMES.includes(game)) return;
