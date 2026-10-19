@@ -29,6 +29,8 @@ ready成品仍在工作台；主动“送给兔子”才移到兔子手边并出
 
 Page使用一个单调递增的事件token，每次成功的配料编辑/制作/送出/尝/重做、show/hide/clear均轮换。所有互动包括退出带token；删除还检查当前索引及food。每次真实模板渲染后新控件才可再次操作，排队旧taste不能多吃、旧remove不能删新格、旧remake不能重置新作品。不另堆recipeRevision与业务run。有限CSS用该次真实动作的展示key重新挂载，仅表现，hide/show清cue不重演，无animationend、setTimeout或表演interval。
 
+setData完成回调仅在显示代次/clearEpoch/token仍当前时保存已渲染token；互动须匹配该确认值，不接受未渲染的未来身份。已渲染token只是确认值，不另起业务计数。测试显式推进render队列后再从模板取下一按钮，同时保存旧dataset及旧渲染回调作反例，不直接从page.data制造下一步控件。
+
 ## 页面和旧体验兼容
 
 新增pages/family-snack-shop/family-snack-shop四件，原cafe Page已有多类业务/播放器，不向其继续塞第三套状态。原你点单我来做、照图/秘密/共同造型与所有邀请保持原路径/语义/协议，原AppID配置不碰。新页分享只通用首页，无配料/作品/进度/角色分享；不扩k2/c1/c2。
@@ -47,6 +49,8 @@ Page使用一个单调递增的事件token，每次成功的配料编辑/制作/
 
 新kids.openSnackShop只在visible/menu，先检查其clearEpoch/playReady并结算预算；休息不得导航。onHide后capture显示代次和clearEpoch，navigateTo失败仅两者仍当前且playReady时恢复；clear再准备后的旧失败不能调用onShow或抢新预算。旧openCafe/openMotion语义不扩修。
 
+新入口发现clear/准备失配时仅局部停自身timer、轮显示代次、清本页临时状态并返回，不能借onShow恢复或借onHide→clock结算。正常有效导航才使用原隐藏结算路径。
+
 新页退出先正常隐藏，capture显示代次和clear；navigateBack失败才受同一current守卫reLaunch通用首页，第二失败仅current且prepared才恢复自身；失效旧回调零导航/零预算写。返回旧cafe时沿其onShow清表演合同，反向新页也不补动作。
 
 ## 分文件实施与验证
@@ -56,7 +60,7 @@ Page使用一个单调递增的事件token，每次成功的配料编辑/制作/
 1. 纯规则覆盖0/3上限、真实顺序、逐口消耗、阶段拒绝、冻结输入、重做及物件投影比例/空容器。
 2. 真实Page与模板完整两做法闭环：苹果草莓→串→送→一口仅草莓→空签→同配料泥→送→杯下降→空杯，核实际物件节点/兔子姿态和渲染后下一步。也检查三份、编辑取回、制作前空台不可做。
 3. ready/served中间/finished hide-show保持真实state且cue清空；旧taste/remove/remake和双击队列不能作用新作品，减动态静态信息完整，无新表演timer/audio/动画结束回调。
-4. mini-bundle真实共享模块/cache：新页作旧页，clear→新准备→freshPeer后，分别首旧动作、budget、hide、unload、两种导航失败回调零额外写/导航；新页作freshPeer，旧cafe的有效原守卫不抢其budget。保存旧kids新入口失败回调也覆盖。检查本页timer清理及freshPeer继续唯一预算所有者，不用独立harness当跨页共享缓存证明。
+4. mini-bundle真实共享模块/cache：新页作旧页，clear→新准备→freshPeer后，分别首旧动作、budget、hide、unload、两种导航失败回调零额外写/导航；新页作freshPeer，旧cafe的有效原守卫不抢其budget。另明确旧kids保持visible/menu→clear→重新准备→fresh snack onShow→首个回调为旧openSnackShop，断言零写/零导航、旧页失效、仅fresh预算timer存活，再重复调用不能复活；保存旧kids新入口失败回调也覆盖。检查本页timer清理及freshPeer继续唯一预算所有者，不用独立harness当跨页共享缓存证明。
 5. 原kids.openCafe路径/旧两mode/共同造型/邀请检查复用现有有效覆盖，新增一项入口排列/路由存在断言。完整npm run check、family:packet/review按实际新摘要/产物、库/pub/原音频保持且1.5MiB；保留所有旧产物证据，禁止构建前覆盖旧证据。
 
 精确实现独立新上下文评审，发现修复复评后授权PR/双CI/主树同步/官方CLI内部预览。不能用实际模板检查或CLI构建冒充实际原生显示。真机需确认水果串/果泥辨识、兔子使用关系、剩余变化、无需口头指导首份与主动换做法；真实家庭/双端分享、不同具名真人精确内容/权利/适龄签收及平台发布仍未通过。原UI/资源STOP，不浏览器/桌面/CUA/CDP/平台旁路，无upload/release/自动化，保护所有历史和未提交AppID。长期规模目标与整体持续目标不缩减、不标完成。
