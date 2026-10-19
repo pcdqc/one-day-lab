@@ -1273,3 +1273,23 @@ PR #84于2026-10-19 06:59:01 SGT合入main e5e8b79ae3dfa5d226e47fe251fc21504c16c
 独立本地新会话01a15179-d6a6-7652-ae11-501741f8dcd4评审b9355b25bb936094f7a5dc8f4fefe7b6f1d09675（基线e5e8b79），无P0/P1/P2/P3；problem-title-code-review.md完整已读。另重跑3定向退出0、3/3，原publication/入口映射独立内存核1206组查询，覆盖七年龄35标题、五旧字段与空词；内存夹具核大小写、同题多标题/跨标题AND与错龄隔离。复用154/154完整日志，核success前真实退出码/计数/build及非零/null状态均拒绝写冻结；未重复全量检查。
 
 35旧备份/旧32项dist与feeding冻结匹配，原打包函数write:false重建8JS加24静态逐字吻合当前32产物729757 bytes，仅成人JS增185。基线canonical内存投影与publication全同，58项6ca0bfad与目标Git源码、packet/freeze一致；审核包844340 bytes、SHAa76ae910正确、unsigned。实际实现未增加原生搜索控件，显式入口内方法调用范围测试不冒称UI。此后仅评审证据文档，不改变manifest；PR/CI/对应预览待执行，实际布局/输入法/手机/分享/家庭/真人/平台及原STOP保持。
+
+
+### 标题检索实际合入与预览补记
+
+PR #85于2026-10-19 08:16:49 SGT合入main311a669d717c0e3d07196fe4c22a1797de2aa071；PR CI39179939470 verify53秒及精确main CI39180062665 verify50秒success（updatedAt08:17:44）。主树实际35文件旧备份后更新，build退出0，真实32路径/大小/hash、库/publication/58项摘要/packet/审核包与6ca0bfad冻结全同；官方CLI open/preview退出0，08:19:44 SGT生成v54-problem-title-preview-20261019.jpg，JPEG46372 bytes、SHAbdd6c0249f6e496220c4e753bbf2539b8ceafe394ea2195bbb25441755193bd4，工具包1056822 bytes。info无有效期，不猜失效时刻；预览后真实路径集/大小/hash与摘要/审核包再次不变。30共享文件和两组各35备份两树逐字核对，problem-title-artifact-index.json和family-gamehouse-v54-problem-title-delivery.md保存回执；远程dd4c16d与全部历史保留，AppID未直接读/hash/复制。实际扫码/手机/家庭/真人/平台仍待。
+
+## 书036英译阅读候选（2026-10-19，rev80/v54）
+
+精确候选e2e30593、1039819 bytes经独立新会话01a151cf-7539-79d2-80b4-2aca6f7a9c64资料/范围评审无P0/P1/P2/P3，完整报告emile-source-review.md已读。实际一次标准CLI/importLibrary导入退出0，rev79→80、contentVersion54保持；保存件emile-saved.json与输入仅revision自动变化，emile-import-record.json留精确hash，主线已复读保存整行。仅candidate-036八字段＋库revision，其余99书/104知识/188场景题/103来源及全部root/对象/顺序保持，知识核对与版本均不变；没有新应用主张或近义题，来源checked不冒充书籍科学证据资格。
+
+完整npm run check真实退出0、154/154、0失败/跳过及729757-byte build；原驱动在严格spawnSync状态0守卫返回后，摘要正则转义错误导致断言停止，未写success/packet/freeze。修正证据后处理并复用这次有效检查，不重跑全量；初始语法错误脚本、摘要失败脚本/轨迹及emile-check-exit-proof.json保留，非零/null状态仍拒绝进入后处理，不把驱动整体失败冒充整体成功。新成功记录/packet/review/freeze是在核实际日志/产物后生成，代码与源库未在期间再变。
+
+实际35旧文件备份核对，当前32产物729757 bytes与6ca0bfad逐字不变；publication SHAe701479f091e1ba78db55a3300a903a5f03795c0fe9f213c237511f5d715b01f保持。canonical SHAa4387b319923c325fa1d3670aa622e77ee3002aad79fd1bdc65341b9ddbb410e，58项摘要f9672f0e797d3c31f966106da5f0dfae51af49f78a2c293d2e021c9eba1cad52，仅library.json一项manifest变化。family-packet-v54-emile.json与family-review-v54-emile-f9672f0e.md 846429 bytes、SHA96f6341c4d124db61dec34d11658f7713cc77937c04fed8c591e4456a69bba4c、unsigned，含完整新书行/历史与限制。7619-byte API/CLI比较报告逐字相同，projection.changed=false、resetRelativeToBase=[]、currentNeedsReviewCount=0；100候选52节选0全文，其他规模不变。精确保存实现独立评审和PR/CI待完成；不为逐字相同的应用重复上传预览，真人/原生UI/手机/家庭/平台及原STOP保持。
+
+
+### 书036精确保存实现独立评审
+
+独立新会话01a151f2-198d-72b0-85e3-aea6bde189fe评审精确414331c072ccb93b64252a09a755b295615fbc1b，无P0/P1/P2/P3，emile-code-review.md完整已读。真实importLibrary纯内存IO一次重放与目标Git/canonical/保存件逐字一致，仅八书字段与revision79→80，旧99书及全其他root/键序/数组序/知识核对版本保持；复用精确来源评审并核归档/精选身份及44块重建，无扩大39正文段/版次/权利/现代主张。
+
+未重跑全量检查；实核原驱动/后续失败轨迹SHA与154通过/729757-byte build，内存执行非零/null在守卫停止，只有状态0到摘要断言且失败阶段无success/packet/freeze。修复后处理内存重放重现真实成功记录/冻结/verification，原审核生成器逐字重建846429-byte unsigned包；比较API/真实CLI重现7619-byte报告。35旧备份、原打包器write:false重建8JS/24静态与实际32产物逐字匹配，58项f9672f0e与目标Git字节一致、仅library变化。历史网络、父代理阅读/进程真实性与真人签收不能单凭文件独立认证；退出码结论由留存控制流/轨迹/日志交叉支持，不只用marker。此后仅补评审文档，PR/CI待执行，原外部门槛保持。
