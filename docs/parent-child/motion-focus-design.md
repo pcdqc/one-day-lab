@@ -10,7 +10,7 @@
 
 ## 阶段和入口
 
-c4 顶部唯一退出为 `motionAction/end`，携带 motionToken；删除底部重复退出。其他活动保持原 menu。声音始终直达。`motionReady && !correct` 时家人确认始终直达，48px最小次按钮；不是播放、补格或示范解锁。示范覆盖层先关闭才可操作底层，沿用现有守卫。
+c4 **play** 顶部唯一退出为 `motionAction/end`，携带 motionToken；删除底部重复退出。其他活动及 c4 handoff 保持原 menu：完成 c3 后仍会进入 c4 handoff，而 motionActive 只接受 play，不得把该交接页退出误绑到 end。声音始终直达。`motionReady && !correct` 时家人确认始终直达，48px最小次按钮；不是播放、补格或示范解锁。示范覆盖层先关闭才可操作底层，沿用现有守卫；playing 先暂停，再展开进入示范，不保留隐藏 demo 旁路。
 
 | 阶段 | 主区 | “换个玩法”展开内容 | 默认按钮数 |
 | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ c4 顶部唯一退出为 `motionAction/end`，携带 motionToken；删除底部�
 ## 验证与交付
 
 - 实际模板条件/循环求值验证各阶段可见按钮集合与数量，唯一退出、唯一 step；不以静态正则出现次数代替可见性。
+- 完成 c3 → c4 handoff 时，实际顶部 menu 仍可退出；c4 play 的 end 则必须带当前 token，旧退出不能作用新作品。
 - 通过实际可见入口验证所有旧玩法可达；补格对/错/跳过、演示结束、展开收起都不设置 correct 或发贴纸。
 - 捕获旧 toggle/面板事件验证关闭、重开、阶段切换、后台、预算休息均失效；单纯开合不改变作品、motionToken、播放 epoch、音频、correct/贴纸；当前主区事件仍有效。
 - 复用有效217项基线，实施后跑受影响定向与完整 check、packet/review，核 canonical library/publication 逐字不变、实际摘要覆盖/包体。实际40文件前置备份已分别保存在两树 pre-motion-focus-build / pre-motion-focus-main-build，敏感配置排除。
