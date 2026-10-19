@@ -1,5 +1,8 @@
 # 体验升级提案：动作、音乐与短挑战
 
+点单编小把戏候选已实现：精确4056229合同由fresh Astra独立方案审查无P0–P3；纯投影由6.1 Sol分文件实现，父线整合原小店。纯苹果圆圆滚球、纯草莓尖尖小屋、混合先圆后尖，点单即可静态预告，真实逐客收到后主动点客人演≤1200ms有限CSS造型；无新阶段/奖励/计时器/存储，立即换人或同人重编保持。每客局部cue仅重建非交互角色节点，新增一份精确轻弹、另客不重演、takeBack只清目标，连续增减保持token，perform旋转；hide/示范清cue且恢复不自动播，全部前台预算保持。纯投影5项、页面15项定向通过，首页面11/15为新增测试误读文本节点，补空值守卫后通过，原失败保留；完整292/292实际退出0。有效cafe-play-feedback-freeze.json，74摘要d8c1d1058e047a5ec4341dbb0bb62f22a407b0eecdc5c2dcbe1d1b3a8a6dee19，41产物1000845 bytes增13092，仅cafe JS/WXML/WXSS三件变化，其余38件字节一致；库/pub/旧规则/音频及rev90/v58保持。固定family-review-v58-cafe-play-feedback-d8c1d105.md，896543 bytes/SHA2c90cf06eaf33f0b5ad142c7f21cba4c70e043fab34f8c4df868746b16babcf4，未签收；44实际旧件两树保留。精确独立实现审查及授权PR/双CI/官方内部预览的最终结果见本机cafe-play-feedback-delivery.md，不能把工程检查当原生辨识或家庭趣味。上一#106已实际合入main b3baae4、双CI成功并于21:11:02 SGT官方产码；历史和AppID保留。验收acceptance-cafe-play-feedback.md；原UI/资源STOP、真人/家庭/双端分享/平台条件与长期规模目标保持，整体未完成。
+
+
 轮流小店候选已实现：合同64b12d7经fresh Astra复评关闭连续点击身份P2；独立family-cafe页，编两位1–3份订单（同单/纯品/混搭均可）→主动交接→伙伴逐客送出→换人或同人重编。无新奖励/作品存储/订单分享，旧k2/c1c2/邀请/存储/库与rev90/v58保持。纯规则8项含9配方81对×双角色/先后、页面与实际共用构建10项定向、最终完整281/281实际0。首全检279/280为旧缓存用例遗漏新路由，已补真实小店循环且保留cache==files断言；父线另复现休息后说明首段1500ms漏算，旧0/1失败后立即恢复预算修复。初38cd23fa中间候选未交付；有效cafe-roleplay-resume-freeze.json，73摘要2bb760b3c75bda6c8f8a891ddb5168ecc6d0dc6620f87918b8eb09d1a0118b5e，41产物987753 bytes增25539；固定family-review-v58-cafe-roleplay-resume-2bb760b3.md、895179 bytes/SHA8cbb2760b9a09303ca7d5f20f29aaeee964200dc9b1e9de80c57c2cf5e3936ce，未签收。精确3633921实现经另一fresh Astra独立审查无P0–P3、73源码/41产物/固定包及write:false重编9JS均一致；当前进入授权PR/双CI及官方预览，最终以本机cafe-roleplay-delivery.md回执为准，真实UI/家庭趣味仍待验；见acceptance-cafe-roleplay.md。上一#105已合入main6041bb6、双CI成功、20:40官方产码，历史保留。原UI/资源STOP、真人/家庭/双端分享/平台及长期内容规模目标保持，整体未完成。
 
 

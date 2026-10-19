@@ -14,8 +14,7 @@
 .cafe-party { background: repeating-linear-gradient(90deg,#e9d9b7 0,#e9d9b7 16px,#deccaa 16px,#deccaa 20px); }
 .cafe-guest { min-width: 0; padding: 5px; border: 2px solid transparent; border-radius: 20px; text-align: center; }
 .cafe-selected { border-color: #a94324; background: #fff3d7; }
-.cafe-friend { min-height: 76px; font-weight: 700; font-size: 17px; line-height: 1.4; }
-.cafe-friend text { display: block; font-size: 40px; line-height: 1.3; }
+.cafe-friend { min-height: 104px; font-weight: 700; font-size: 15px; line-height: 1.4; }
 .cafe-order { margin: 6px 0; padding: 5px; border: 1px dashed #80976c; border-radius: 12px; background: #fffdf2; font-size: 14px; }
 .cafe-order text { font-size: 25px; line-height: 1.3; }
 .cafe-dish, .family button.cafe-dish { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 164px; margin: 5px 0 0; padding: 4px; border: 3px solid #c5ac84; border-radius: 28px; background: #fff; color: #203d35; box-sizing: border-box; }
@@ -52,3 +51,82 @@
 .cafe-demo-order text, .cafe-demo-plate text { font-size: 28px; }
 .cafe-demo-plate { padding: 10px 4px; border: 2px solid #c5ac84; border-radius: 35%; background: #fff; }
 .cafe-demo-line { min-height: 60px; font-size: 20px; line-height: 1.5; margin: 12px 0; font-weight: 700; }
+.cafe-play-rule { margin: 8px 0 12px; text-align: center; font-size: 15px; line-height: 1.5; color: #536447; }
+.family .cafe-performer, .cafe-waiting { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 104px; margin: 0; padding: 3px 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 18px; background: transparent; font-size: 15px; line-height: 1.4; }
+.family .cafe-performer { border-color: #789a70; background: #f8f7db; color: #203d35; }
+.family .cafe-performer::after { border: 0; }
+.cafe-customer-name { min-height: 21px; font-weight: 700; }
+.cafe-trick-card { min-height: 54px; padding: 3px 1px; box-sizing: border-box; font-size: 14px; line-height: 1.4; color: #4c6042; }
+.cafe-trick-symbols { display: flex; align-items: center; justify-content: center; gap: 9px; height: 29px; }
+.cafe-symbol { width: 19px; height: 19px; box-sizing: border-box; }
+.cafe-symbol-round { border: 3px solid #c2742c; border-radius: 50%; background: #f8db8f; }
+.cafe-symbol-roof { width: 17px; height: 17px; margin-top: 7px; border-left: 3px solid #ad5144; border-top: 3px solid #ad5144; transform: rotate(45deg); }
+.cafe-trick-arrow { font-size: 19px; }
+.cafe-demo-trick { font-size: 15px; line-height: 1.5; margin-top: 5px; }
+.cafe-character { position: relative; width: 80px; height: 78px; margin: 0 auto; }
+.cafe-ear { position: absolute; z-index: 0; top: 0; width: 17px; height: 38px; box-sizing: border-box; border: 2px solid #715449; border-radius: 65% 65% 40% 40%; background: #fff1dd; transform-origin: center bottom; }
+.cafe-ear-left { left: 15px; transform: rotate(-10deg); }
+.cafe-ear-right { right: 15px; transform: rotate(10deg); }
+.cafe-ear view { width: 6px; height: 24px; margin: 4px auto; border-radius: 60%; background: #ecbba9; }
+.cafe-face { position: absolute; z-index: 1; left: 10px; bottom: 15px; width: 60px; height: 48px; box-sizing: border-box; border: 2px solid #715449; border-radius: 48% 48% 44% 44%; background: #fff1dd; transform-origin: center bottom; }
+.cafe-eye { position: absolute; top: 15px; width: 5px; height: 7px; border-radius: 50%; background: #3c392e; }
+.cafe-eye-left { left: 14px; }.cafe-eye-right { right: 14px; }
+.cafe-cheek { position: absolute; top: 25px; width: 10px; height: 6px; border-radius: 50%; background: #e9b3a1; }
+.cafe-cheek-left { left: 5px; }.cafe-cheek-right { right: 5px; }
+.cafe-nose { position: absolute; top: 24px; left: 24px; width: 8px; height: 5px; border-radius: 50%; background: #9b655c; }
+.cafe-mouth { position: absolute; top: 29px; left: 21px; width: 13px; height: 7px; border-bottom: 2px solid #715449; border-radius: 50%; }
+.cafe-hand { position: absolute; z-index: 2; bottom: 1px; width: 15px; height: 24px; box-sizing: border-box; border: 2px solid #715449; border-radius: 55%; background: #fff1dd; transform-origin: center bottom; }
+.cafe-hand-left { left: 6px; transform: rotate(-25deg); }.cafe-hand-right { right: 6px; transform: rotate(25deg); }
+.cafe-animal-bear .cafe-face, .cafe-animal-bear .cafe-hand, .cafe-animal-bear .cafe-ear { background: #d9b47f; }
+.cafe-animal-bear .cafe-ear { top: 15px; width: 25px; height: 25px; border-radius: 50%; }
+.cafe-animal-bear .cafe-ear-left { left: 3px; }.cafe-animal-bear .cafe-ear-right { right: 3px; }
+.cafe-animal-bear .cafe-ear view { width: 12px; height: 12px; margin: 4px auto; background: #b78b64; }
+.cafe-posture-selected .cafe-face { transform: translateY(2px); }
+.cafe-posture-retry .cafe-eye { top: 19px; }
+.cafe-posture-retry .cafe-hand-right { transform: rotate(-35deg); }
+.cafe-prop { position: absolute; z-index: 3; box-sizing: border-box; opacity: 0; }
+.cafe-prop-round { left: 27px; bottom: 0; width: 26px; height: 26px; border: 3px solid #bd792d; border-radius: 50%; background: #f8db8f; }
+.cafe-prop-roof { left: 27px; bottom: 0; width: 27px; height: 27px; border-left: 4px solid #ad5144; border-top: 4px solid #ad5144; transform: rotate(45deg); }
+.cafe-trick-round .cafe-prop-round, .cafe-trick-roof .cafe-prop-roof, .cafe-trick-round-roof .cafe-prop-roof { opacity: 1; }
+.cafe-trick-round .cafe-hand-left { transform: rotate(-65deg) translate(8px,-3px); }.cafe-trick-round .cafe-hand-right { transform: rotate(65deg) translate(-8px,-3px); }
+.cafe-trick-roof .cafe-hand-left, .cafe-trick-round-roof .cafe-hand-left { transform: rotate(40deg) translate(7px,-10px); }
+.cafe-trick-roof .cafe-hand-right, .cafe-trick-round-roof .cafe-hand-right { transform: rotate(-40deg) translate(-7px,-10px); }
+.cafe-animal-rabbit.cafe-trick-roof .cafe-ear-left, .cafe-animal-rabbit.cafe-trick-round-roof .cafe-ear-left { transform: rotate(24deg); }
+.cafe-animal-rabbit.cafe-trick-roof .cafe-ear-right, .cafe-animal-rabbit.cafe-trick-round-roof .cafe-ear-right { transform: rotate(-24deg); }
+.cafe-cue-select .cafe-face, .cafe-cue-remove .cafe-face { animation: cafe-look .5s ease-in-out 1; }
+.cafe-cue-add .cafe-hand, .cafe-cue-received .cafe-hand { animation: cafe-welcome .7s ease-in-out 1; }
+.cafe-cue-retry .cafe-face { animation: cafe-think .7s ease-in-out 1; }
+.family .cafe-fresh { animation: cafe-snack .4s ease-out 1; }
+.cafe-cue-perform.cafe-trick-round .cafe-prop-round { animation: cafe-ball 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-round .cafe-hand-left { animation: cafe-round-left 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-round .cafe-hand-right { animation: cafe-round-right 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-roof .cafe-hand-left { animation: cafe-roof-left 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-roof .cafe-hand-right { animation: cafe-roof-right 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-roof .cafe-ear { animation: cafe-roof-ears 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-round-roof .cafe-prop-round { animation: cafe-first-round 1.2s linear 1; }
+.cafe-cue-perform.cafe-trick-round-roof .cafe-prop-roof { animation: cafe-then-roof 1.2s linear 1; }
+.cafe-cue-perform.cafe-trick-round-roof .cafe-hand-left { animation: cafe-mixed-left 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-round-roof .cafe-hand-right { animation: cafe-mixed-right 1.2s ease-in-out 1; }
+.cafe-cue-perform.cafe-trick-round-roof .cafe-ear { animation: cafe-mixed-ears 1.2s ease-in-out 1; }
+.cafe-animal-rabbit.cafe-cue-perform.cafe-trick-round-roof .cafe-ear-left { animation: cafe-mixed-rabbit-left 1.2s ease-in-out 1; }
+.cafe-animal-rabbit.cafe-cue-perform.cafe-trick-round-roof .cafe-ear-right { animation: cafe-mixed-rabbit-right 1.2s ease-in-out 1; }
+@keyframes cafe-look { 50% { transform: translateY(5px); } }
+@keyframes cafe-welcome { 50% { margin-bottom: 6px; } }
+@keyframes cafe-think { 50% { transform: rotate(6deg); } }
+@keyframes cafe-snack { 0% { transform: scale(.7); } 65% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes cafe-ball { 25% { transform: translateX(-7px) rotate(-30deg); } 75% { transform: translateX(7px) rotate(30deg); } }
+@keyframes cafe-round-left { 50% { transform: rotate(-90deg) translate(8px,-3px); } }
+@keyframes cafe-round-right { 50% { transform: rotate(90deg) translate(-8px,-3px); } }
+@keyframes cafe-roof-left { 50% { transform: rotate(55deg) translate(7px,-10px); } }
+@keyframes cafe-roof-right { 50% { transform: rotate(-55deg) translate(-7px,-10px); } }
+@keyframes cafe-roof-ears { 50% { margin-top: -4px; } }
+@keyframes cafe-first-round { 0%,45% { opacity: 1; } 50%,100% { opacity: 0; } }
+@keyframes cafe-then-roof { 0%,45% { opacity: 0; } 50%,100% { opacity: 1; } }
+@keyframes cafe-mixed-left { 0%,45% { transform: rotate(-65deg) translate(8px,-3px); } 55%,100% { transform: rotate(40deg) translate(7px,-10px); } }
+@keyframes cafe-mixed-right { 0%,45% { transform: rotate(65deg) translate(-8px,-3px); } 55%,100% { transform: rotate(-40deg) translate(-7px,-10px); } }
+@keyframes cafe-mixed-ears { 0%,45% { margin-top: 0; } 55%,100% { margin-top: -4px; } }
+@keyframes cafe-mixed-rabbit-left { 0%,45% { transform: rotate(-10deg); } 55%,100% { transform: rotate(24deg); } }
+@keyframes cafe-mixed-rabbit-right { 0%,45% { transform: rotate(10deg); } 55%,100% { transform: rotate(-24deg); } }
+@media (prefers-reduced-motion: reduce) {
+ .cafe-page .cafe-face, .cafe-page .cafe-ear, .cafe-page .cafe-hand, .cafe-page .cafe-prop, .family.cafe-page .cafe-fresh { animation: none !important; }
+}
