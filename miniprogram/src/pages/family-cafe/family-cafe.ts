@@ -48,7 +48,7 @@ function demoFrames() {
   ] as const) state = reduceCafe(state, action);
   const steps: DemoStep[] = [
     { stage: '① 改订单', focus: 'order', line: '示例订单已放好：兔子苹果，小熊草莓' },
-    { action: { type: 'add', guest: 'rabbit', food: 'strawberry' }, stage: '① 改订单', focus: 'order', guest: 'rabbit', prompt: '☝ 加一份草莓', line: '兔子加草莓，表演多一拍' },
+    { action: { type: 'add', guest: 'rabbit', food: 'strawberry' }, stage: '① 改订单', focus: 'order', guest: 'rabbit', food: 'strawberry', prompt: '☝ 加一份草莓', line: '兔子加草莓，表演多一拍' },
     { action: { type: 'commit' }, stage: '② 交给伙伴', focus: 'handoff', line: '点好了，把手机交给家人' },
     { action: { type: 'start' }, stage: '③ 装盘送出', focus: 'handoff', line: '家人接好手机，开始装盘' },
     { action: { type: 'select', guest: 'rabbit' }, stage: '③ 装盘送出', focus: 'dish', guest: 'rabbit', prompt: '☝ 点这个盘子', line: '先点兔子的盘子' },

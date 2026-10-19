@@ -1,6 +1,6 @@
 # 当前交付状态与近期推进顺序
 
-小店图示与完整示范候选已实现：guide对照一份圆一拍/加草莓圆尖两拍；独立16×900ms示例完整展示改单、交接、装送、主动点角色演，收到不自演，示范静音且不写玩家，两个控制在滚动内容外。方案831c7d6经fresh 6.1 Sol独立审查无P0–P3；321/321检查实际0，74摘要c4f3ba3366441e3a1abdc2f93a11792cd9b3cc80c1f46bade0407785ee4a99e1，42产物1025470 bytes，仅小店三件变、旧39保持，库/pub及rev91/v58不变，两树45旧件保留。精确实现评审/PR/双CI/预览最终以本机artifacts/cafe-picture-guide-delivery.md为准；合同cafe-picture-guide-design.md、验收acceptance-cafe-picture-guide.md。真实小屏/读屏/家庭理解与复玩未验，原STOP/人签/双端分享/平台及长期目标保持。
+小店图示与完整示范候选已实现：guide对照一份圆一拍/加草莓圆尖两拍；独立16×900ms示例完整展示改单、交接、装送、主动点角色演，收到不自演，示范静音且不写玩家，两个控制在滚动内容外。方案831c7d6经fresh 6.1 Sol独立审查无P0–P3；321/321检查实际0，74摘要28003d90f43b2a119fd057a68532125a7ad0865ea50f001ee02193891041da85，42产物1025741 bytes，仅小店三件变、旧39保持，库/pub及rev91/v58不变，两树45旧件保留。精确实现评审/PR/双CI/预览最终以本机artifacts/cafe-picture-guide-delivery.md为准；合同cafe-picture-guide-design.md、验收acceptance-cafe-picture-guide.md。真实小屏/读屏/家庭理解与复玩未验，原STOP/人签/双端分享/平台及长期目标保持。
 
 小店每份一拍候选已实现：9种订单按固定先苹果后草莓变成1–3拍，已收到角色主动开演/停一下/重演，另一客可继续装盘送达；复用原创轻音与soundEnabled，无底乐/新资产或存储字段。Astra合同3919588经fresh Astra复评，两项迟到/清除入口P2已关；55模块、23页面及完整320/320实际0。rev91/v58、库/pub保持，74摘要60e822f84ac06106aa189fdbc626375ab03fdbaa0fe4e5489a2e5266bd8636bb；实际42产物1017358 bytes（既有splitting新抽1546-byte音频共享chunk），四件变/旧37逐字保持，两树44旧件保留。初审9ecbc64发现首个失效交互调用onShow的P2，已改只清理，并在实际共同bundle/cache验证清除后重新准备及六类首入口；修后完整320/320实际0，有效cafe-rhythm-fixed-freeze.json，精确27fc5c6经同一独立Astra复评关闭唯一实现P2、无新增P0–P3；授权PR/双CI/官方预览最终交付，最终见本机artifacts/cafe-rhythm-delivery.md；验收acceptance-cafe-rhythm.md。原生音画/听感/静音/中断/小屏/读屏及家庭复玩、双端分享/具名人签/平台和长期目标未完成，原UI/资源STOP保持。
 
@@ -118,7 +118,7 @@ rev74/v52数量比较候选：复用k16，0新增知识、3个不同待求量场
 
 有限构建优化已由PR #67于18:45:51 SGT合入main adf8853310a16908a26ca74630353852fdf710e5：同一rev59/v44真实包638669 bytes（减少43.9%），141项检查通过。精确2a666a1独立评审无P0/P1/P2，PR CI39025679433与main CI39026137982均success；原58文件摘要5700ede32986156d9f1709f7bbebe750ede4b0f980de525a5cf67e8a452bf89a及材料保留。仍不代表微信兼容、5000题容量或真人签收。
 
-v45家庭语言内容已由PR #68于20:03:00 SGT合入main 3ac7d7dc0109cf29531a85dd0531723bcc69ee82；97知识、166场景/题、92来源，精确595cf4a独立来源/实现评审无P0/P1/P2。141项检查、PR CI39030901366及main CI39031008112均success，包645888 bytes；原58文件d39a512f摘要与审核包保留。
+v45家庭语言内容已由PR #68于20:03:00 SGT合入main 3ac7d7dc0109cf29531a85dd0531723bcc69ee82；97知识、166场景/题、92来源，精确595cf4a独立来源/实现评审无P0/P1/P2。141项检查、PR CI39030901366及main CI39031008383均success，包645888 bytes；原58文件d39a512f摘要与审核包保留。
 
 v46已由PR #69于20:29:33 SGT合入main5174aee3c2b2448e6d95866b301a0443bb9e7be4。精确7187c44独立来源/实现评审无P0/P1/P2，141项检查、PR CI39032580733（39秒）和main CI39032731393均success。98知识、169场景/题、93来源和25问题入口；实包656900 bytes，58文件fdee91cb摘要及756933-byte审核包保留。真实新增入口UI未验。
 

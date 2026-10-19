@@ -1,6 +1,6 @@
 # 体验升级提案：动作、音乐与短挑战
 
-小店图示与完整示范候选已实现：guide对照一份圆一拍/加草莓圆尖两拍；独立16×900ms示例完整展示改单、交接、装送、主动点角色演，收到不自演，示范静音且不写玩家，两个控制在滚动内容外。方案831c7d6经fresh 6.1 Sol独立审查无P0–P3；321/321检查实际0，74摘要c4f3ba3366441e3a1abdc2f93a11792cd9b3cc80c1f46bade0407785ee4a99e1，42产物1025470 bytes，仅小店三件变、旧39保持，库/pub及rev91/v58不变，两树45旧件保留。精确实现评审/PR/双CI/预览最终以本机artifacts/cafe-picture-guide-delivery.md为准；合同cafe-picture-guide-design.md、验收acceptance-cafe-picture-guide.md。真实小屏/读屏/家庭理解与复玩未验，原STOP/人签/双端分享/平台及长期目标保持。
+小店图示与完整示范候选已实现：guide对照一份圆一拍/加草莓圆尖两拍；独立16×900ms示例完整展示改单、交接、装送、主动点角色演，收到不自演，示范静音且不写玩家，两个控制在滚动内容外。方案831c7d6经fresh 6.1 Sol独立审查无P0–P3；321/321检查实际0，74摘要28003d90f43b2a119fd057a68532125a7ad0865ea50f001ee02193891041da85，42产物1025741 bytes，仅小店三件变、旧39保持，库/pub及rev91/v58不变，两树45旧件保留。精确实现评审/PR/双CI/预览最终以本机artifacts/cafe-picture-guide-delivery.md为准；合同cafe-picture-guide-design.md、验收acceptance-cafe-picture-guide.md。真实小屏/读屏/家庭理解与复玩未验，原STOP/人签/双端分享/平台及长期目标保持。
 
 小店每份一拍候选已实现：9种订单按固定先苹果后草莓变成1–3拍，已收到角色主动开演/停一下/重演，另一客可继续装盘送达；复用原创轻音与soundEnabled，无底乐/新资产或存储字段。Astra合同3919588经fresh Astra复评，两项迟到/清除入口P2已关；55模块、23页面及完整320/320实际0。rev91/v58、库/pub保持，74摘要60e822f84ac06106aa189fdbc626375ab03fdbaa0fe4e5489a2e5266bd8636bb；实际42产物1017358 bytes（既有splitting新抽1546-byte音频共享chunk），四件变/旧37逐字保持，两树44旧件保留。初审9ecbc64发现首个失效交互调用onShow的P2，已改只清理，并在实际共同bundle/cache验证清除后重新准备及六类首入口；修后完整320/320实际0，有效cafe-rhythm-fixed-freeze.json，精确27fc5c6经同一独立Astra复评关闭唯一实现P2、无新增P0–P3；授权PR/双CI/官方预览最终交付，最终见本机artifacts/cafe-rhythm-delivery.md；验收acceptance-cafe-rhythm.md。原生音画/听感/静音/中断/小屏/读屏及家庭复玩、双端分享/具名人签/平台和长期目标未完成，原UI/资源STOP保持。
 
