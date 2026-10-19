@@ -1313,3 +1313,12 @@ canonical SHAa211d379133b76f3bec59fd8c4a5d42653cec4f0a139cf5e76efeb1c6271d548，
 独立新会话01a15211-1fc0-78b0-9328-983aef3030eb对精确6c8500d954f3e16fb013d19c3f12eed418398065无P0/P1/P2/P3；survey-code-review.md完整已读。复用精确候选资料并核两原留存身份/保存后范围；真实importLibrary完整内存IO重放双次，保存件/canonical/目标Git逐字一致，第二输入仅新K三核对字段，旧全对象/键序/数组序/版本/核对保持。旧35入口对象顺序全同、仅新增adult-survey，七年龄191题及未映射94题可达。
 
 独立5项现有定向回归5/5，并原harness实走新3方法/问题/完整边界、每题两依据/返回、字号/收藏/切龄、原Unit队列、错后重选和回顾；完整入口标题检索精确3题且不跨龄。复用154/154有效完整检查，另内存核原验证器：非零/null只记实际退出，不写success/freeze；状态0但日志/publication不正确亦拒绝。原打包器write:false8JS/24静态逐字匹配，35旧备份与基线冻结同；58项cfac4dfb逐项对目标Git/packet/freeze，API/真实只读CLI重现136386-byte报告，原审核器内存重建860859-byte unsigned包、SHA49347744正确。评审连接一度自动重连后在同一进程完成，未因观察超时重启或替代评审。此后仅评审证据文档，集成/对应官方预览按实际Git及本机交付回执核对；历史网络/父代理阅读不能由文件独立证明，真实UI/真人/家庭/手机/平台及原STOP保持。
+
+
+## 普通练习事件修正（2026-10-19，rev82/v55保持）
+
+实际Page离线复现首题旧answer可把第二题记为已答并继续，隐藏后旧答题仍增首次分数，quiz-events-reproduction.json留原状态；不是原生事件或真人投诉证明。方案精确76a8fca7089abb3bcb6060e08f352e45edc29d54经新会话01a15229-8c56-75c1-942e-2dc32ebff596只读评审无P0/P1/P2/P3，完整quiz-events-plan-review.md已读。实现四类答题控件绑定当前题/索引/代次，页面可见和队列一致性守卫；接受选择/换题/隐藏恢复使旧事件失效。依据与后台往返、字号和收藏改动保留原始队列/选项/反馈/首答/回顾；实际导航年龄偏好变更、退出和卸载清局，跨龄收藏以开始偏好比较。对照/剧情协议保持。
+
+7项定向通过；新两项回归覆盖四题和单题的缺失/错ID/错索引/旧令牌、旧选择与继续交错、隐藏/恢复/同ID新轮/卸载；WXML四控件参数、DOM字符串值、依据范围与真实内部依据页、字号/收藏、原Unit、回顾/首答/返回筛选及偏好清局均核。现有Page、对照转单题和真实CommonJS打包测试调用同步，不放行旧缺令牌调用。最初完整check于typecheck TS2531退出2（quiz-events-check.log/quiz-events-check-exit.json），尚未测试/构建、未写success/freeze；显式局部id空值检查修正后完整check真实退出0（quiz-events-check-final-exit.json），156/156，0失败/跳过/取消。此前node写测试调用一度JS模板语法失败，未写入文件，修正后才加入两测试；不是仓库测试失败。
+
+库a211d379133b76f3bec59fd8c4a5d42653cec4f0a139cf5e76efeb1c6271d548及publication acc3e24eb93892f61ced1e40dd7bc8574fd8b7ec5aee81ce294b51ff34adaa6f逐字不变，105K191题105来源、36入口97直达、100作品52节选0全文、8剧情6合作2对照保持。实际32产物743436 bytes，增1803，仅成人JS/WXML变化，其他30逐字同；35真实旧文件备份已核。58项摘要8d6c3f2aba6a923b00d72f6c14c2bc63d385a2c17a71afae852564c8d58eed50仅两成人页面变化；family-review-v55-quiz-events-8d6c3f2a.md 860859 bytes、SHA57ebb5de677a6782248522f4244bba06db3701881b7d8a40af09cdd4bf917d42 unsigned。quiz-events-verify.mjs先保存spawn实际退出，再核计数/库投影/真实产物与packet/review后冻结。精确实现独立评审/PR/CI/新官方预览待执行；真人、原生UI、手机/分享、家庭、平台与原STOP保持。

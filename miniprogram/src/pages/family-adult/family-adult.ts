@@ -71,6 +71,8 @@ Page({
   contrastVisible: false,
   contrastEpoch: 0,
   scrollEpoch: 0,
+  quizEpoch: 0,
+  quizLaunchAge: "",
   contrastRun: null as ContrastRun | null,
   data: {
     reviewed,
@@ -111,6 +113,7 @@ Page({
     quiz: [] as Unit[],
     reviewItems: [] as { id: string; title: string; question: string; answerText: string; boundary: string; ageLabel: string }[],
     quizOrigin: "home",
+    quizToken: 0,
     qi: 0,
     question: null as Unit | null,
     options: [] as Unit["options"],
@@ -138,13 +141,18 @@ Page({
   onShow() {
     if (!needAdult()) {
       this.storyVisible = false; this.contrastVisible = false;
-      this.clearContrast();
+      this.clearContrast(); this.clearQuiz();
+      if (["quiz", "quiz-end"].includes(this.data.view)) this.setData({ view: "home" });
       if (this.data.view === "contrast" || this.data.view === "contrast-end") this.setData({ view: "home" });
       return;
     }
     this.storyVisible = true;
     this.setData({ storySession: ++storySessionSerial });
     const s = readState();
+    if (["quiz", "quiz-end"].includes(this.data.view)) {
+      if (s.age !== this.quizLaunchAge) { this.clearQuiz(); this.setData({ view: "home" }); }
+      else this.setData({ quizToken: ++this.quizEpoch });
+    }
     if (this.contrastRun && s.age !== this.contrastRun.launchAgePreference) {
       this.clearContrast(); this.setData({ view: "home" });
     }
@@ -168,26 +176,29 @@ Page({
   },
   onHide() {
     this.storyVisible = false; this.contrastVisible = false; this.scrollEpoch++;
+    this.setData({ quizToken: ++this.quizEpoch });
     this.setData({ contrastToken: ++this.contrastEpoch, contrastEntryToken: this.contrastEpoch });
   },
-  onUnload() { this.storyVisible = false; this.contrastVisible = false; this.clearContrast(); },
+  onUnload() { this.storyVisible = false; this.contrastVisible = false; this.clearContrast(); this.clearQuiz(); },
   toggleLarge() {
     if (this.contrastRun && !this.contrastVisible) return;
     if (patchState({ large: !readState().large })) this.onShow();
   },
   avatarError() { this.setData({ avatar: "" }); },
   home() {
-    this.clearContrast();
+    this.clearContrast(); this.clearQuiz();
     this.setData({ view: "home", expanded: "", pending: "", storySession: ++storySessionSerial }, this.guardScroll("home"));
   },
   back() {
     this.clearContrast();
     if ((this.data.view === "quiz" || this.data.view === "quiz-end") && this.data.quizOrigin === "tools") {
+      this.clearQuiz();
       this.setData({ view: "tools" }, this.guardScroll("tools"));
       this.filterTools();
     } else this.home();
   },
   exit() {
+    this.clearQuiz();
     this.clearContrast(); this.contrastVisible = false;
     this.storyVisible = false;
     goHome();
@@ -300,6 +311,7 @@ Page({
     this.onShow();
   },
   evidence(e: WechatMiniprogram.TouchEvent) {
+    if (this.data.view === "quiz") { this.quizEvidence(e); return; }
     if (this.data.view === "contrast" || this.data.view === "contrast-end") return;
     const { unit, story } = e.currentTarget.dataset;
     if (unit && catalog.units.some(u => u.id === unit))
@@ -313,7 +325,8 @@ Page({
     this.evidence(e);
   },
   quiz() {
-    this.clearContrast();
+    this.clearContrast(); this.clearQuiz();
+    this.quizLaunchAge = readState().age;
     const quiz = shuffled(this.data.units, Date.now()).slice(0, 4);
     this.setData({ view: "quiz", quizOrigin: "home", quiz, reviewItems: [], qi: 0, firstRight: 0, missed: [] });
     this.question();
@@ -324,12 +337,14 @@ Page({
     if (!this.data.toolUnits.some(u => u.id === id && u.methodAnswer)) return;
     const unit = catalog.units.find(u => u.id === id);
     if (!unit || !unit.options.some(option => option.id === unit.answer)) return;
-    this.clearContrast();
+    this.clearContrast(); this.clearQuiz();
+    this.quizLaunchAge = readState().age;
     this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], reviewItems: [], qi: 0, firstRight: 0, missed: [] });
     this.question();
   },
   question() {
     if (this.data.view !== "quiz") return;
+    this.setData({ quizToken: ++this.quizEpoch });
     const q = this.data.quiz[this.data.qi];
     if (!q) {
       const reviewItems = this.data.quiz.map(unit => ({
@@ -352,8 +367,25 @@ Page({
       answerReason: q.options.find(o => o.id === q.answer)?.feedback ?? "",
     }, this.guardScroll("quiz"));
   },
+  clearQuiz() {
+    this.quizLaunchAge = ""; this.scrollEpoch++;
+    this.setData({ quizToken: ++this.quizEpoch, quiz: [], reviewItems: [], quizOrigin: "home",
+      qi: 0, question: null, options: [], picked: "", pickedText: "", feedback: "", correct: false,
+      attempted: false, firstRight: 0, missed: [], answerText: "", answerReason: "" });
+  },
+  quizEvent(e: WechatMiniprogram.TouchEvent) {
+    const d = e?.currentTarget?.dataset;
+    const { question, qi, quiz, quizToken, view } = this.data;
+    return this.storyVisible && view === "quiz" && !!question && quiz[qi]?.id === question.id &&
+      !!d && String(d.quizToken) === String(quizToken) && String(d.quizIndex) === String(qi) && d.quizId === question.id;
+  },
+  quizEvidence(e: WechatMiniprogram.TouchEvent) {
+    const id = this.data.question?.id;
+    if (!this.quizEvent(e) || !this.data.picked || !id || e.currentTarget.dataset.unit !== id) return;
+    wx.navigateTo({ url: "/pages/family-evidence/family-evidence?unit=" + encodeURIComponent(id) });
+  },
   answer(e: WechatMiniprogram.TouchEvent) {
-    if (this.data.view !== "quiz" || this.data.correct || !this.data.question) return;
+    if (!this.quizEvent(e) || this.data.correct || !this.data.question) return;
     const id = e.currentTarget.dataset.id;
     const o = this.data.question.options.find((o) => o.id === id);
     if (!o) return;
@@ -363,6 +395,7 @@ Page({
         !correct && !this.data.missed.includes(this.data.question.id)
           ? [...this.data.missed, this.data.question.id]
           : this.data.missed,
+      quizToken: ++this.quizEpoch,
       picked: id,
       pickedText: o.text,
       feedback: o.feedback,
@@ -372,12 +405,12 @@ Page({
       attempted: true,
     }, this.guardScroll("quiz", "#quiz-feedback"));
   },
-  retryQuestion() {
-    if (this.data.view !== "quiz" || !this.data.picked || this.data.correct) return;
+  retryQuestion(e: WechatMiniprogram.TouchEvent) {
+    if (!this.quizEvent(e) || !this.data.picked || this.data.correct) return;
     wx.pageScrollTo({ selector: "#quiz-options", duration: 0 });
   },
-  nextQuestion() {
-    if (this.data.view !== "quiz" || !this.data.attempted) return;
+  nextQuestion(e: WechatMiniprogram.TouchEvent) {
+    if (!this.quizEvent(e) || !this.data.attempted) return;
     this.setData({ qi: this.data.qi + 1 });
     this.question();
   },
