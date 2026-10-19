@@ -9,6 +9,7 @@ export const problemPaths = [
   { id: "toddler-bed", age: "toddler", title: "睡前总加新要求", unitIds: ["k07"] },
   { id: "toddler-feelings", age: "toddler", title: "收起玩具后很难过", unitIds: ["k08"] },
   { id: "toddler-language", age: "toddler", title: "孩子开口，怎样接话", unitIds: ["q-infant-exp-language-clear", "q-infant-exp-language-unclear"] },
+  { id: "toddler-toy-selection", age: "toddler", title: "玩具要一次全摆出来吗", unitIds: ["toy-select-fewer", "toy-select-keep", "toy-select-request"] },
   { id: "preschool-feelings", age: "preschool", title: "生气时怎么回应", unitIds: ["k09", "q-peer-calm-first", "q-peer-return-talk"] },
   { id: "preschool-turns", age: "preschool", title: "轮流玩，总有争执", unitIds: ["k10", "q-peer-turn-signal", "q-peer-turn-wait", "q-peer-solution-fit", "q-peer-solution-model"] },
   { id: "preschool-reading", age: "preschool", title: "一起读书怎么聊", unitIds: ["q-reread-request", "q-reread-interrupt", "q-reading-silent", "q-reading-guess", "q-word-hesitate", "q-word-daily-use", "q-retell-order", "q-retell-new-ending"] },
