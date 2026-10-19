@@ -700,3 +700,8 @@ quantity-source-nrc-tool.txt仅本机留存原工具文字（31173 bytes，SHA2f
 精确time-candidate.json e807d11b12dee2b608e7a9f17dace2887585034f483a7c92324854edf6b0f04f（1068945 bytes）经独立01a15246-5d45-7322-9783-21b6f9e52dc4查看同六页图并递归核差异，无P0/P1/P2/P3；完整time-source-review.md已读。三个原创任务为时长换分钟80、跨整点求25、从11:15和40分反求10:35，答案b/a/c，题干34/41/46字、共同边界107字。8–9岁选择与分段/口述/画线/求助是编辑安排，不是已证实教学方式或时长处方；连续同日上午条件只为明确算术，不收儿童/家庭实际记录。
 
 标准首次保存rev83/v56 k106 needs-review，主线实际复读保存后的新来源、K/场景和三题完整选项/反馈/边界，再只改新K verification/checkedBy/checkedAt，第二次保存rev84/v56、新K v1，106 AI source-checked不是人签。旧所有对象/键序/数组序/版本/核对保持；time-import-record.json留两次真实exit0及输入/保存精确hash。新primary-time只按显式映射合同接3题，旧36入口和其他玩法保持；检查/冻结/实现评审见validation/status。正式发布、真实UI/设备/家庭/分享与真人门槛不变。
+
+
+## 2026-10-19 新增整书资源 STOP：candidate-095
+
+Proust and the Squid：旧Icon Books具体详情内部加载错误，本次未取得正文；随后作者站主页、Books、本书页只读简介/书评/翻译名单，HarperCollins产品页web正文仅模板。对同一公开URL https://www.harpercollins.com/products/proust-and-the-squid-maryanne-wolf 一次普通HTML请求实际HTTP403，wolf-publisher-http.json留本地回执；从该点整本STOP，禁止改工具/路径/身份或第三方副本继续。检索所示大学书店/Google Books/其他复制品均未打开或采用，不把搜索摘要当阅读。本次无可升级的书内正文/章页/完整章，保持metadata-only/candidate/claimEligible=false，100作品52节选0全文不增加；不由作者/出版社简介推导神经、阅读障碍、训练或屏幕效果。具体Icon版次、ISBN/出版年及中文译本未核实，不猜补。书095的旧notes逐字保留在候选，只待标准导入更新checkedAt/追加STOP说明；当前方案及精确候选见empty-toolbox-recovery.md和本机empty-book-candidate.json。原全部STOP/UI、人签/家庭/真机/平台门槛保持。
