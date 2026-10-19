@@ -32,6 +32,18 @@
       <view class="celebration">{{task.turn==='一起'?'🤝':task.turn==='孩子'?'🧒':'☕'}}</view>
       <view class="headline">{{task.turn==='一起'?'这一步，一起来':'现在轮到'+task.turn}}</view>
       <view class="lead">{{task.turn==='一起'?'一起看看，准备好就开始。':'把手机交给伙伴，准备好再开始。'}}</view>
+      <view class="play-guide" wx:if="{{mission.id==='motion'}}">
+        <view class="section-heading">怎么玩</view>
+        <view>① 孩子选形状，把火车接完整。</view>
+        <view>② 大人和孩子各选一个动作。</view>
+        <view>③ 看图轮流做，再一起确认。</view>
+      </view>
+      <view class="play-guide" wx:elif="{{mission.id==='snack'}}">
+        <view class="section-heading">怎么玩</view>
+        <view>① 点盘子，每位朋友分一份。</view>
+        <view>② 分多了，点“取回”重新分。</view>
+        <view>③ 孩子教，大人跟着试一试。</view>
+      </view>
       <button class="primary" bindtap="start">准备好了 →</button>
       </block>
     </block>

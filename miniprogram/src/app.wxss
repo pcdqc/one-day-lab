@@ -17,3 +17,17 @@ page{background:#fbf7ee;color:#203d35;font-family:-apple-system,"PingFang SC",sa
 .family .font-toggle{flex-shrink:0;min-height:48px;background:#fff;border:1px solid #b6c8bf;padding:10px 12px;font-size:16px;font-weight:700;white-space:nowrap}.large .font-toggle{font-size:18px}.home-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.home-toolbar .brand{font-size:21px;letter-spacing:0}.profile-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px solid #d8dfd7;border-radius:20px;padding:16px}.profile-avatar{width:64px;height:64px;flex-shrink:0;border-radius:50%;background:#f4dfae}.default-avatar{display:flex;align-items:center;justify-content:center;font-size:30px}.profile-details{flex:1;min-width:150px}.profile-details .section-heading{margin:0 0 8px}.family .avatar-choice{background:#e5efe9;font-size:16px;width:100%;padding:10px}.large .avatar-choice{font-size:20px}.family .avatar-remove{background:transparent;text-decoration:underline;font-size:16px;padding:10px}
 
 .family .font-toggle{width:auto}
+
+/* Center action labels without imposing fixed heights on wrapped or large text. */
+.family .primary,
+.family .secondary,
+.family .nav-button,
+.family .text-button,
+.family .font-toggle,
+.family .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.helper-row { align-items: stretch; }
+.helper-row button { min-width: 0; }
