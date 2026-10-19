@@ -1,6 +1,6 @@
 # 书008第1章补读：范围与不采用项
 
-2026-10-19，rev91/v58；74摘要5246d1b519e30060d22dd992cf60a22bbf7b883e8fa13dea2c0125fc5b8ef584。固定未签收包family-review-v58-listening-chapter-5246d1b5.md，897232 bytes/SHAbe3114d72d2a4a30f919412e2e55021c8329e88b40b5809145c1f1449052236b。完整292/292检查实际退出0，来源范围独立审查通过；精确实现独立审查与PR/CI/同步最终以本机listening-chapter-delivery.md为准。
+2026-10-19，rev91/v58；74摘要5246d1b519e30060d22dd992cf60a22bbf7b883e8fa13dea2c0125fc5b8ef584。固定未签收包family-review-v58-listening-chapter-5246d1b5.md，897232 bytes/SHAbe3114d72d2a4a30f919412e2e55021c8329e88b40b5809145c1f1449052236b。完整292/292检查实际退出0，来源范围独立审查通过；精确a1c09ce经另一fresh 6.1 Sol实现独立审查无P0–P3，真实导入器内存回放及API/CLI对照一致；PR/CI/同步最终以本机listening-chapter-delivery.md为准。
 
 1. 当前仍为 Michael P. Nichols、Martha B. Straus 合著2021第三版，第1章官方20页样章，PDF物理1–20/印刷pp9–28。主线逐页视觉阅读20页；独立来源审查读20页全文、视觉核对印刷页9/19/22/25/26/27/28。包括正文、p19框内反思、pp27–28九项编号练习及p28版权。不是370页全书已读。
 2. 原10-17的局部阅读与当时不留PDF选择逐字保留在旧notes前缀；追加10-19实际范围。新PDF仅本机核验留存，不提交仓库或对外分发；公开可读不等于取得复制、翻译、改编或产品使用许可，不把原案例/练习转成新题。
