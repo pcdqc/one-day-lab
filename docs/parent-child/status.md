@@ -1,5 +1,7 @@
 # 当前交付状态与近期推进顺序
 
+布局说明精确59bf4b27e040e19a9eeef2a003d12e8fc726cf9f已由独立全新上下文/root/layout_independent_review（6.1 Sol medium、fork_turns=none）审查，无P0/P1/P2/P3；实际核对58目标摘要、32产物/35旧件、原bundler只读重放与159实际0证据。此前本机CLI因账号模型不支持实际退出1，不能冒充其成功；原失败日志/退出回执与替代评审原文分别保留play-layout-code-review-*及play-layout-independent-review-*。布局原生效果仍待用户查看，当前进入授权集成与预览。
+
 真实截图反馈后的布局/说明候选：本批仅四个UI文件，统一主次/导航/字号/单行选项与合作工具按钮居中，动作车厢图标/序号纵向整体居中；保留换行和最小高度。儿童菜单指向已有示范，点心/动作交接提供三步怎么玩。rev88/v57及题库/发布JSON逐字保持；159项完整检查实际0，32产物763775 bytes、增1614，58摘要559138eda11c0f75fc068190bf7aab403fe12f7178a6add52ec120b7c61c427a、884112-byte未签收包。源码和构建通过不代表截图像素问题已经原生验证；精确独立评审/集成/预览以validation和play-layout-*回执为准。音乐和更有趣玩法仍未实现，Astra只读提案见play-experience-upgrade.md；用户已授权主线决定，先动作火车再厨房。当前优先真实体验问题，不用新增题数代替改进。
 
 v57 #93已于2026-10-19 15:31:25 SGT合入main4c221e4d541075140273ae7487d5d0484f93e738，PR CI39210031636及main CI39216534933 success（main verify50秒）。主树35实际旧件核对后build/packet/review均0、冻结逐字同；15:33:26官方CLI生成v57-area-perimeter-preview-20261019.jpg，工具包1100421 bytes，仓库dist762161 bytes。67共享文件及两组各35旧备份已两树核对；收据见本机family-gamehouse-v57-area-perimeter-delivery.md。该批只改内容，未修截图中的动作布局、未加音乐或新玩法；二维码有效期未知，家庭/原生UI/双端分享/真人/平台条件保持未验证。
