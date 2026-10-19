@@ -1,6 +1,6 @@
 # 小店每份一拍 · 内部候选验收
 
-基线#110，rev91/v58。合同cafe-rhythm-design.md精确3919588经fresh Astra方案复评，初2P2关闭、无新增；实现独立审查/PR/CI/官方预览最终见本机artifacts/cafe-rhythm-delivery.md。55模块/23页面与完整320/320实际0。74摘要560fd2bf691c4780841e7c16acc5ad713cac594d69888dd59bda2bc77a1f2eae；42产物1017350 bytes（+7697），四旧件变/新增一生成音频chunk/旧37逐字保持，两树44旧件保留。固定family-review-v58-cafe-rhythm-560fd2bf.md，899125 bytes/SHA21ba17d51cf307c762644a0db06dd3fcadebbeb12736f1e1fadf04788bc06454，未人工签收。
+基线#110，rev91/v58。合同cafe-rhythm-design.md精确3919588经fresh Astra方案复评，初2P2关闭、无新增；初审9ecbc64的首交互onShow P2已修为只清理，实际共享bundle/cache回归补clear→重新准备/旧事件；修复复评及PR/CI/官方预览最终见本机artifacts/cafe-rhythm-delivery.md。55模块/23页面与完整320/320实际0。74摘要60e822f84ac06106aa189fdbc626375ab03fdbaa0fe4e5489a2e5266bd8636bb；42产物1017358 bytes（+7705），四旧件变/新增一生成音频chunk/旧37逐字保持，两树44旧件保留。固定family-review-v58-cafe-rhythm-fixed-60e822f8.md，899125 bytes/SHA8a5f45ee1bd7a3ac2f2001151ce25ee6b44f78d4a2936bbb4ef2deb7c25d703b，未人工签收。
 
 1. 游戏屋进入“你点单，我来做”。右上声音开关是游戏屋共用的本机偏好，首次默认关；开关/进入/送餐/示范本身不发声，主动点已收到的角色才开始。开后中途关立即静音，本段再开只下次主动表演生效；保存失败仅本次选择有效。静音完整可玩。
 2. 两人轮流点单/交接/装盘/送出。先给兔子点2苹果1草莓，预告应为○○△共3拍；换人改为1苹果2草莓后应变○△△。顺序固定苹果先、草莓后，与点击水果的先后无关；每份一拍是原创假装约定，不是食物属性或教育效果。
@@ -13,3 +13,5 @@
 技术回归已覆盖全部预算结算入口先clear/playReady：旧budget/demo/perform回调、hide/unload不重建被清状态；原fixture失败与修后用例均保留。首类型检查TS2683在参数默认值用this，已移入方法体；首页面10/15为旧箭头/aria/原无timer与active按钮断言，按新合同替换并保留旧业务保障，最终23/23及完整320通过。音频4WAV仍129776 bytes，原具名权利/听感审核pending，不能因复用称已签。
 
 仅官方CLI open/preview内部候选，原UI/资源STOP保持，无upload/release。真实家庭/双端分享、不同具名真人精确来源/权利/适龄签收、平台正式发布及长期规模目标仍待，不据绿灯上调60分，不创建自动化。
+
+实现复评前补记：新增clear→重新准备用例最初误放逐页独立bundle的Page fixture（不共用clearEpoch），目标1/2失败；改用既有mini-bundle真实共同构建/cache后，交互/预算/表演/示范/hide/unload首入口均不写存储或导航，只有真实onShow才恢复新预算。原失败日志/诊断保留，产品守卫不因fixture失败再次修改；修后完整320/320实际0，旧初始freeze仅为未交付中间件。

@@ -2759,10 +2759,10 @@ test('小店迟到只显示当前下一拍且不补发，提前重复不推进�
 });
 
 test('小店清除或撤销准备后所有旧预算入口只清理，不重建存储或由旧timer导航',async()=>{
- for(const invalidation of ['clear','revoke'])for(const boundary of ['budget','perform','demo','hide','unload']){
+ for(const invalidation of ['clear','revoke'])for(const boundary of ['budget','perform','demo','hide','unload','interaction']){
   const h=await preparedCafe(),{cafe:p,timers,storage,page,navigation,audios,event}=h;cafeRecipe(p,['apple','apple','strawberry']);cafeCook(p);cafeDo(p,'sound');cafeDo(p,'perform',{guest:'rabbit'});const budgetTick=timers.get(p._timer),performTick=timers.get(p._performTimer),stop=event(cafeButton(p,'stop-perform',{guest:'rabbit'}).dataset);if(boundary==='demo')cafeDo(p,'demo');const demoTick=timers.get(p._demoTimer);
   if(invalidation==='clear'){const mine=await page('mine');mine.onShow();mine.clear();}else storage.set('family-play:v1',{...storage.get('family-play:v1'),playReady:false});const expected=JSON.stringify(storage.get('family-play:v1')),nav=navigation.length;
-  if(boundary==='budget')budgetTick();else if(boundary==='perform')performTick();else if(boundary==='demo')demoTick();else if(boundary==='hide')p.onHide();else p.onUnload();
+  if(boundary==='budget')budgetTick();else if(boundary==='perform')performTick();else if(boundary==='demo')demoTick();else if(boundary==='hide')p.onHide();else if(boundary==='interaction')p.cafeAction(stop);else p.onUnload();
   assert.equal(JSON.stringify(storage.get('family-play:v1')),expected);assert.equal(p._visible,false);assert.equal(p.data.view,'guide');assert.equal(p.data.cafe.orders.rabbit.apple,0);assert.equal(p.data.performance,null);assert.equal(timers.size,0);assert.ok(audios.every(a=>a.destroyed));assert.equal(navigation.length,nav);
   budgetTick();performTick();demoTick?.();p.cafeAction(stop);p.onHide();p.onUnload();assert.equal(JSON.stringify(storage.get('family-play:v1')),expected,'重复旧回调仍不写回');assert.equal(navigation.length,nav);
  }

@@ -156,7 +156,7 @@ Page({
   },
   cafeAction(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
-    if (this._clearEpoch !== familyClearEpoch() || !readState().playReady) { this.onShow(); return; }
+    if (this._clearEpoch !== familyClearEpoch() || !readState().playReady) { this.invalidateCafe(); return; }
     this.clock(); if (!this._visible) return; const d = e?.currentTarget?.dataset;
     if (!d || (d.cafeToken !== this.data.cafeToken && d.cafeToken !== String(this.data.cafeToken))) return;
     const type = d.action;
