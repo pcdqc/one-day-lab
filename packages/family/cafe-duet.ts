@@ -16,11 +16,11 @@ export interface CafeDuetFrame {
   readonly step: 'take' | 'join';
 }
 
-function validCounts(counts: Counts): boolean {
+function validCounts(counts: Counts, minimum = 1): boolean {
   if (!counts || typeof counts !== 'object') return false;
   const { apple, strawberry } = counts;
   return Number.isInteger(apple) && Number.isInteger(strawberry) && apple >= 0 && strawberry >= 0
-    && apple + strawberry >= 1 && apple + strawberry <= 3;
+    && apple + strawberry >= minimum && apple + strawberry <= 3;
 }
 
 function result(rabbit: CafeShape | null, bear: CafeShape | null): CafeDuetResult {
@@ -31,6 +31,16 @@ function result(rabbit: CafeShape | null, bear: CafeShape | null): CafeDuetResul
 
 export function cafeDuetScenes(orders: Orders): readonly CafeDuetScene[] {
   if (!orders || !validCounts(orders.rabbit) || !validCounts(orders.bear)) return [];
+  return scenes(orders);
+}
+
+/** 尚未开演的草图允许空单；不能据此绕过真实播放就绪检查。 */
+export function cafeDuetDraftScenes(orders: Orders): readonly CafeDuetScene[] {
+  if (!orders || !validCounts(orders.rabbit, 0) || !validCounts(orders.bear, 0)) return [];
+  return scenes(orders);
+}
+
+function scenes(orders: Orders): readonly CafeDuetScene[] {
   const rabbitBeats = cafeBeats(orders.rabbit);
   const bearBeats = cafeBeats(orders.bear);
   return Array.from({ length: Math.max(rabbitBeats.length, bearBeats.length) }, (_, index) => {

@@ -154,6 +154,68 @@ test('错送按种显示缺多并保留两盘，容量4与真实编辑仅清目�
   assert.equal(state.receipts.bear, 'retry');
 });
 
+test('81配方对的所有合法替换原子保总数，满三份和未选客均可改且只复制目标路径', () => {
+  let replacements = 0;
+  for (const rabbit of recipes) for (const bear of recipes) for (const guest of guests) for (const from of foods) {
+    const orders = { rabbit, bear };
+    if (orders[guest][from] === 0) continue;
+    const to = from === 'apple' ? 'strawberry' : 'apple';
+    const other = guest === 'rabbit' ? 'bear' : 'rabbit';
+    const state: CafeState = freeze({ ...order(orders, 'family'), selected: other, help: true });
+    const before = JSON.stringify(state);
+    const action = freeze({ type: 'replace', guest, from, to } as const);
+    const changed = reduceCafe(state, action);
+    const expected = { ...orders[guest], [from]: orders[guest][from] - 1, [to]: orders[guest][to] + 1 };
+    assert.deepEqual(changed, { ...state, orders: { ...orders, [guest]: expected } });
+    assert.equal(changed.orders[guest].apple + changed.orders[guest].strawberry, orders[guest].apple + orders[guest].strawberry);
+    assert.notStrictEqual(changed, state);
+    assert.notStrictEqual(changed.orders, state.orders);
+    assert.notStrictEqual(changed.orders[guest], state.orders[guest]);
+    assert.strictEqual(changed.orders[other], state.orders[other]);
+    for (const field of ['plates', 'receipts', 'selected', 'orderer', 'phase', 'help'] as const) assert.strictEqual(changed[field], state[field]);
+    assert.equal(JSON.stringify(state), before);
+    assert.deepEqual(action, { type: 'replace', guest, from, to });
+    replacements++;
+  }
+  assert.equal(replacements, 216);
+});
+
+test('替换只在编单生效，不需选客；交接、装盘、完成均同引用且不改盘或回执', () => {
+  const authored = freeze({ ...order(), selected: null });
+  const action = freeze({ type: 'replace', guest: 'rabbit', from: 'apple', to: 'strawberry' } as const);
+  assert.deepEqual(reduceCafe(authored, action).orders.rabbit, count(0, 3));
+  const handed = reduceCafe(authored, { type: 'commit' });
+  const cooking = fill(reduceCafe(handed, { type: 'start' }), sample);
+  const states = [handed, cooking, finish(reduceCafe(handed, { type: 'start' }))];
+  assert.deepEqual(states.map(state => state.phase), ['handoff', 'cook', 'served']);
+  for (const state of states) {
+    freeze(state);
+    const before = JSON.stringify(state);
+    assert.strictEqual(reduceCafe(state, action), state);
+    assert.equal(JSON.stringify(state), before);
+  }
+});
+
+test('替换拒绝零来源、同物、缺失、非法及继承字段；无原型自有合法字段可用', () => {
+  const state = freeze(order({ rabbit: count(3, 0), bear: count(0, 1) }));
+  const valid = { type: 'replace', guest: 'rabbit', from: 'apple', to: 'strawberry' } as const;
+  const invalid: unknown[] = [
+    null, undefined, [], Object.assign([], valid), Object.create(valid),
+    Object.assign(Object.create({ extra: true }), valid),
+    { ...valid, from: 'strawberry', to: 'apple' }, { ...valid, to: 'apple' },
+  ];
+  for (const field of ['type', 'guest', 'from', 'to'] as const) {
+    const missing: Record<string, unknown> = { ...valid };
+    delete missing[field];
+    invalid.push(missing, Object.assign(Object.create({ [field]: valid[field] }), missing));
+    for (const value of [undefined, null, 0, {}, [], '__proto__', 'constructor', 'toString', ['apple'], new String(valid[field])]) invalid.push({ ...valid, [field]: value });
+  }
+  const before = JSON.stringify(state);
+  for (const action of invalid) assert.strictEqual(reduceCafe(state, action as CafeAction), state);
+  assert.equal(JSON.stringify(state), before);
+  assert.deepEqual(reduceCafe(state, freeze(Object.assign(Object.create(null), valid))).orders.rabbit, count(2, 1));
+});
+
 test('独立回执锁住已收到盘；取回只清目标回执且保留食物，仍须主动重送', () => {
   for (const first of guests) {
     const second = first === 'rabbit' ? 'bear' : 'rabbit';

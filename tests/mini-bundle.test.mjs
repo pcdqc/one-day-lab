@@ -252,4 +252,14 @@ test('实际小店与儿童页共用写失败预算及clearEpoch，旧隐藏页�
   wx.setStorageSync=write;wx.navigateBack=originalBack;wx.reLaunch=originalLaunch;freshPeer.onUnload();old.onShow();assert.equal(old.data.duetOpen,false);assert.equal(old.data.duetResult,null);assert.equal(old.data.view,'guide');assert.equal(old.data.cafe.orders.rabbit.apple,0);old.onUnload();
  }
 
+ // New direct editor events must observe the same shared clearEpoch before touching budget.
+ for(const mode of ['picture','mystery'])for(const action of ['begin-create','pick-duet-part','replace','duet-scene','duet-add']){
+  mine.clear();const ready=page('home');ready.onLoad();ready.kids();ready.confirmPlay();const old=page('cafe');old.onLoad();old.onShow();if(mode==='mystery')act(old,'mode',{mode});
+  if(action!=='begin-create'){act(old,'begin-create');for(const guest of ['rabbit','bear']){act(old,'duet-add',{guest,workEpoch:old.data.duetWorkEpoch});act(old,'add',{guest,food:'apple'});act(old,'add',{guest,food:'apple'});}if(action==='replace')act(old,'pick-duet-part',{guest:'rabbit',food:'apple',sceneIndex:0,workEpoch:old.data.duetWorkEpoch});}
+  const stale=event({action,guest:'rabbit',food:'apple',from:'apple',to:'strawberry',sceneIndex:action==='duet-scene'?1:0,workEpoch:old.data.duetWorkEpoch,cafeToken:old.data.cafeToken});
+  mine.clear();const prep=page('home');prep.onLoad();prep.kids();prep.confirmPlay();const fresh=page('cafe');fresh.onLoad();fresh.onShow();const before=JSON.stringify(storage.get(key)),nav=navigation.length,write=wx.setStorageSync;let writes=0;wx.setStorageSync=(...args)=>{writes++;return write(...args);};
+  old.cafeAction(stale);old.cafeAction(stale);assert.equal(writes,0,mode+'/'+action);assert.equal(JSON.stringify(storage.get(key)),before);assert.equal(navigation.length,nav);assert.equal(old._visible,false);assert.equal(old.data.duetOpen,false);assert.equal(old.data.duetTarget,null);assert.equal(old.data.duetDrafts.length,0);assert.equal(old.data.cafe.orders.rabbit.apple,0);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
+  old.onHide();old.onUnload();assert.equal(writes,0);assert.equal(JSON.stringify(storage.get(key)),before);wx.setStorageSync=write;fresh.onUnload();
+ }
+
 });

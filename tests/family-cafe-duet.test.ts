@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cafeDuetFrames, cafeDuetScenes } from '../packages/family/cafe-duet.ts';
+import { cafeDuetFrames, cafeDuetScenes, cafeDuetDraftScenes } from '../packages/family/cafe-duet.ts';
 import type { CafeDuetResult, CafeDuetScene } from '../packages/family/cafe-duet.ts';
 import type { Orders } from '../packages/family/kitchen.ts';
 
@@ -100,4 +100,30 @@ test('任一客空单或非法计数都没有场次和帧', () => {
   const empty = freeze({ rabbit: { apple: 0, strawberry: 0 }, bear: { apple: 0, strawberry: 0 } });
   assert.deepEqual(cafeDuetScenes(empty), []);
   assert.deepEqual(cafeDuetFrames(empty), []);
+});
+
+test('草图允许尚空的一方且保留真实来源，完整81对与真实场次一致但不放宽播放', () => {
+  const empty = { apple: 0, strawberry: 0 };
+  assert.deepEqual(cafeDuetDraftScenes(freeze({ rabbit: empty, bear: empty })), []);
+  for (const recipe of recipes) for (const guest of ['rabbit', 'bear'] as const) {
+    const other = guest === 'rabbit' ? 'bear' : 'rabbit';
+    const orders = freeze({ rabbit: empty, bear: empty, [guest]: recipe.counts });
+    const scenes = cafeDuetDraftScenes(orders);
+    assert.equal(scenes.length, recipe.counts.apple + recipe.counts.strawberry);
+    assert.ok(scenes.every(s => s[other] === null && s[guest] !== null));
+    assert.deepEqual(scenes.map(s => s[guest]), recipe.shapes);
+    assert.deepEqual(cafeDuetScenes(orders), []);
+    assert.deepEqual(cafeDuetFrames(orders), []);
+  }
+  for (const rabbit of recipes) for (const bear of recipes) {
+    const orders = freeze({ rabbit: rabbit.counts, bear: bear.counts });
+    assert.deepEqual(cafeDuetDraftScenes(orders), cafeDuetScenes(orders));
+  }
+});
+
+test('草图拒绝负数分数过量和非法计数，冻结输入不变', () => {
+  const empty = { apple: 0, strawberry: 0 };
+  for (const invalid of [null, undefined, {}, {apple:-1,strawberry:2}, {apple:0.5,strawberry:1}, {apple:4,strawberry:0}, {apple:2,strawberry:2}, {apple:'1',strawberry:0}, {apple:NaN,strawberry:0}, {apple:Infinity,strawberry:0}]) {
+    for (const guest of ['rabbit','bear'] as const) assert.deepEqual(cafeDuetDraftScenes(freeze({ rabbit: empty, bear: empty, [guest]: invalid }) as Orders), []);
+  }
 });
