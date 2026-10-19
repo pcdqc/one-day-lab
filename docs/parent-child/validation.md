@@ -1365,3 +1365,14 @@ canonical SHAa211d379133b76f3bec59fd8c4a5d42653cec4f0a139cf5e76efeb1c6271d548，
 新会话01a1526b-0cae-77e0-8d95-e05a1734b02b对精确d2de279374752d52ad42c722d91dcc35dc34c719无P0/P1/P2/P3，empty-code-review.md完整已读。实跑3相关回归3/3，另真实Page/WXML绑定验证组合0→仅清词仍0→当前龄22、原序12分页/渲染后滚动/年龄字号和全storage不变、跨龄收藏恢复保留其他龄收藏；无收藏无query、非空新检索/隐藏/卸载/其他视图/当前龄无内容拒绝旧恢复。查方法/依据导航/严格真实quizToken索引ID错后纠正/回顾返回通过，缺字段答题仍拒绝。VM/导航不等于真实原生依据页或手机操作。
 
 原importLibrary内存完整单次重放逐字对应保存件和目标Git，只有书095两字段和revision变化，其他全值/键序/数组序/版本/核对及publication保持。35真实备份、原bundler内存32产物752748 bytes逐字一致，2文件变化/404增量其余30不变。58摘要5f0cb6bd与目标Git/packet/freeze同，原审核器VM重建872870-byte unsigned包/SHAf83f4fd3同，API/真实CLI比较3249 bytes同。复用156/156及actual spawn0；内存注入退出2/null在写success/freeze前拒绝，没有重复整套检查。403本地记录一致性不认证历史网络/主线阅读，无正文或科学主张通过。其后仅补评审证据文档，不改应用摘要；集成和对应预览以实际Git及本机交付回执。人签/原生UI/手机/家庭/分享/平台、095及既有全部STOP保持。
+
+
+## 2026-10-19 书054官网节选保存与审核包
+
+基线#90 main50e519c1a682b815c8bdc0e0cfe37eb6e105610e，干净隔离分支codex/untangled-reading；主树唯一原配置WIP不直接读/hash/复制/覆盖。两个工作树分别在导入/重建前实备份35项（库、publication、通用审核包及32产物），pre-untangled-build/pre-untangled-main-build及对应before-build记录留存。书054的资料范围独立评审01a1527c-5298-7be2-8509-9306078b695d无P0/P1/P2/P3；完整报告实际由外层CLI保存，评审者只读写入受限的自述保留，不把未记录的CLI退出码说成0。范围、权利与日期边界见research.md；不据本机档案认证历史请求全过程或父代理阅读动作。
+
+精确候选1070936 bytes、SHAfe498debedae86ea54a0f43373fb56b9ab0af54c5cc8f6e2d5079a6f784ca30c，标准family:import实际spawn0单次保存rev86/v56。主线实读完整保存行，only checkedAt/access/notes及revision，其余root/所有对象值、键序、数组序、版本/核对不变；旧notes逐字前缀保持。库SHA1d38df73745fac8fb9fa43a8715f6628049ae1059bd6b4a7ad757189e39f06b6，publication仍c3616937702e7b33abb7b900a14300ccf868b3753a736a6b7b04e6e3ca16b0e1。100作品53明确范围节选0全文，106知识194题106来源、37入口100直达、8剧情6合作2对照及signed0不变，不计新知识/场景或全书完成。
+
+npm run check实际spawn0后才解析并写成功/冻结：156/156，失败/跳过/取消均0。family:packet/review及真实family:changes实际0；58manifest仅library变化，新摘要d455d2fff8562ece3ac55c20a6767fa822c2e3f8bf6ef5bfe727de733a927235。family-review-v56-untangled-d455d2ff.md 873933 bytes、SHA1b70ee945ec39b35a004b5ec08d5076cf98e1fca88997ef17632cb0c0907d1b5 unsigned，包含实际完整保存书行。API/真实CLI报告3501 bytes逐字同，projection.changed=false/reset=[]/currentNeedsReviewCount=0。32构建文件752748 bytes的路径/大小/hash全部与#90前件逐字同；旧备份已核。untangled-verify.mjs在任何非0/null退出时先拒绝，不能凭日志marker造成功。没有新增镜像实现的测试或重复#90有效回归。
+
+本批精确保存实现的新会话独立评审与后续实际Git/CI/主树同步以追加记录、本机untangled-*交付回执为准。应用逐字不变不需重复CLI预览，#90既有成功记录不保证旧二维码仍有效。没有真实原生UI、手机/家庭/分享或具名真人来源/权利/适龄签收与平台发布结果；这些外部门槛和095及原全部STOP保持，总目标未完成。

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 85,
+  "revision": 86,
   "contentVersion": 56,
   "status": "draft",
   "editor": "Codex",
@@ -944,11 +944,11 @@
       ],
       "metadataUrl": "https://www.penguinrandomhouse.com/books/246248/untangled-by-lisa-damour-phd/",
       "topic": "青春期女孩与亲子关系",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-19",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。副题指女孩向成人过渡；只核对出版社元数据，页面日期再读取失败，不补猜年份；不把七个过渡阶段当刚性年龄标准。",
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。副题指女孩向成人过渡；只核对出版社元数据，页面日期再读取失败，不补猜年份；不把七个过渡阶段当刚性年龄标准。 2026-10-19补读：同一官方页及ISBN9780553393071现列Ballantine Books平装2017-04-04、384页；简介又标2025修订，当前样章却标2016版权。未核具体印次或2025全文改动，不据这些日期补猜editionYear。实读官网Read Sample的同ISBN完整可提取节选：第1章Parting with Childhood，两行章标题后14个连续正文段，止于作者回顾职业与个人满足的段落末，随后2016版权行；无印刷页码，未读完整章或全书。内容为开篇亲子疏离个案、作者解释及职业回忆，不是本轮核验的原创试验；不能把七个框架或12岁概括当普适年龄标准、自测/诊断清单或排除求助依据，也不能据个案保证回应效果。英美女孩背景不直接泛化中国或所有性别家庭，底层研究/其他章节及2025新增内容未核。保持candidate、claimEligible=false，不新增知识或题目；不复制/翻译案例、台词或练习，未取得正文再利用许可，需真人审核。此次原文由主线实际实读，旧notes逐字保留。",
       "publisher": "Ballantine Books",
       "isbn": "9780553393071"
     },
