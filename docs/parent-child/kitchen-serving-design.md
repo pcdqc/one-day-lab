@@ -21,13 +21,13 @@ KitchenState去掉全局checked，仅增 `receipts: Readonly<Record<GuestId, 'ed
 
 保留两个选盘按钮和一个底部主按钮数量。底部主按钮显示并绑定当前guest“送给兔子/送给小熊”；无选盘时禁用并提示先选。选中边框/▼标记/按钮客人一致，不只靠颜色或文字。每客received后卡显示已收到，复用有限挥手；食物仍留盘，不表现成已吃完。已收到盘原选盘按钮改“↶ 拿回来改”，另一人未收到时可点；双方received最终锁定按钮改已收到并禁用。盘内食物在该客人received时禁用、aria-label改已送给，而非等全题correct才改。
 
-每客投影checked=receipt不是editing，received/matched=receipt为received；错误差额只属本客retry，另一人编辑不清结果。received卡只显示已送到，不能再显示取回箭头/缺少/等你送出；未received仍可自愿图示帮助，与核对标签分开。全题correct仅双方received；单客收到无next/贴纸。第五题主动next才走原奖励链。
+每客投影checked=receipt不是editing，received/matched=receipt为received；错误差额只属本客retry，另一人编辑不清结果。received盘内食物及反馈区只显示已送到，不能再显示取回箭头/缺少/等你送出；上一条的独立“↶ 拿回来改”按钮保留；未received仍可自愿图示帮助，与核对标签分开。全题correct仅双方received；单客收到无next/贴纸。第五题主动next才走原奖励链。
 
 kitchenAction继续taskEvent的visible→clock→game/task/index/token守卫。serveGuest/takeBack显式解析guest与纯模块一致；拒绝旧serve。任何有效serveGuest（包括retry显示）、takeBack、select、changeOrder、最终成功轮换taskToken；同盘连续合法add/remove保持身份，不能靠旧视图对另一盘/收到盘操作。菜单/home/示范/后台/休息原代次隔离保持；原单盘厨房serve接口仅旧四段任务可用，不能绕到k2。
 
 ## 独立示范
 
-保留12帧×900ms=10.8秒及最后900ms完整停留，固定独立状态，不写玩家/奖励。帧0看订单；1选兔；2苹果；3错草莓；4取回；5补苹果并指送兔；6主动送兔；7选熊；8草莓并指送熊；9主动送熊；10两位各自收到；11准备好自己试。示范卡按每客received显示，主示范按钮/指向与真实当前客人对应；关闭/重播/预算/后台边界保持。kitchenDemoServed仍只代表两人均收到，不用它使两卡提前都收到。
+保留12帧×900ms=10.8秒及最后900ms完整停留，固定独立状态，不写玩家/奖励。帧0看订单；1选兔；2苹果；3错草莓；4取回；5补苹果并指送兔；6主动送兔；7选熊；8草莓并指送熊；9主动送熊；10两位各自收到；11准备好自己试。明确帧6仅兔收到，帧7–8熊仍未收到。示范卡按每客received显示，主示范按钮/指向与真实当前客人对应；关闭/重播/预算/后台边界保持。kitchenDemoServed仍只代表两人均收到，不用它使两卡提前都收到。
 
 ## 分工、验证与交付
 
@@ -35,7 +35,7 @@ kitchenAction继续taskEvent的visible→clock→game/task/index/token守卫。s
 
 1. 纯规则：兔先/熊先；一人received另一人retry/edit不相互抹掉；只能选中者送出；错送保留作品与重复无变化；takeBack不清食物、须重新主动送；改单命中已收到/未收到只影响目标；最终锁定；无效guest/旧serve拒绝、不可变输入。
 2. 固定原生成代码与完整旧夹具，8/30/26池、各seed五题/改单、旧四段与.k2协议逐字不变；不提高TS目标、不加依赖/网络/权限/素材。
-3. Page及实际WXML求值：两种先后、两盘都摆对但只送一人不得next、独立错误/帮助/重新选择、received食物禁用与aria、拿回再送、改单、连续增减与旧边界事件；覆盖五题仅一次贴纸，不把作者探针称原生布局。
+3. Page及实际WXML求值：两种先后、两盘都摆对但只送一人不得next、独立错误/帮助/重新选择、received食物禁用与aria、拿回再送、改单、连续增减与旧边界事件；覆盖五题仅一次贴纸，另覆盖错送retry后旧add/remove不得清新反馈，当前身份连续增减仍有效；以及一客received/另一客selected+retry时改单命中前者，只重置目标、后者selected/retry与两盘保留。不把作者探针称原生布局。
 4. 单客received时覆盖示范关闭/重播/10.8秒结束不污染，后台、计时到期、旧next/serveGuest/takeBack/旧全局serve等不补成功/奖励；第五题临界和跨休息保持。贴纸花园/预算失败修复和所有原游戏回归保留。
 5. 两树40实际旧件已备份至pre-kitchen-serving-build/main-build；真实配置不直接读取/哈希/复制/覆盖。实现后定向+完整npm run check、packet/review与库/pub/音频精确不变、1.5MiB包预算，再精确实现新上下文评审/修复复评，按已有授权PR/CI合入、官方CLI内部预览，保留所有历史。
 
