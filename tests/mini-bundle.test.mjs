@@ -262,4 +262,14 @@ test('实际小店与儿童页共用写失败预算及clearEpoch，旧隐藏页�
   old.onHide();old.onUnload();assert.equal(writes,0);assert.equal(JSON.stringify(storage.get(key)),before);wx.setStorageSync=write;fresh.onUnload();
  }
 
+ // Guide duet demo has no real duetOpen: its new entry and own callbacks still share clearEpoch.
+ for(const mode of ['picture','mystery'])for(const boundary of ['entry','control','demo-clock','budget']){
+  mine.clear();const ready=page('home');ready.onLoad();ready.kids();ready.confirmPlay();const old=page('cafe');old.onLoad();old.onShow();if(mode==='mystery')act(old,'mode',{mode});
+  let interaction=event({action:'demo-create',cafeToken:old.data.cafeToken});if(boundary!=='entry'){act(old,'demo-create');assert.equal(old.data.demoKind,'duet');assert.equal(old.data.duetOpen,false);if(boundary==='demo-clock')act(old,'play-demo');interaction=event({action:'next-demo',cafeToken:old.data.cafeToken,demoRun:old.data.demoRun,demoControlEpoch:old.data.demoControlEpoch});}const demoTick=timers.get(old._demoTimer),budgetTick=timers.get(old._timer);
+  mine.clear();const prep=page('home');prep.onLoad();prep.kids();prep.confirmPlay();const fresh=page('cafe');fresh.onLoad();fresh.onShow();const before=JSON.stringify(storage.get(key)),nav=navigation.length,write=wx.setStorageSync;let writes=0;wx.setStorageSync=(...args)=>{writes++;return write(...args);};
+  if(boundary==='demo-clock')demoTick();else if(boundary==='budget')budgetTick();else old.cafeAction(interaction);
+  assert.equal(writes,0,mode+'/'+boundary);assert.equal(JSON.stringify(storage.get(key)),before);assert.equal(navigation.length,nav);assert.equal(old._visible,false);assert.equal(old.data.demo,false);assert.equal(old.data.duetOpen,false);assert.equal(old.data.cafe.orders.rabbit.apple,0);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
+  old.cafeAction(interaction);demoTick?.();budgetTick();old.onHide();old.onUnload();assert.equal(writes,0);assert.equal(JSON.stringify(storage.get(key)),before);wx.setStorageSync=write;fresh.onUnload();
+ }
+
 });

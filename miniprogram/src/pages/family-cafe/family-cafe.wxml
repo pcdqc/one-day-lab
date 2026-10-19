@@ -3,9 +3,18 @@
  <view wx:if="{{soundMessage && view!=='rest'}}" class="cafe-sound-note" role="status">{{soundMessage}}</view>
  <block wx:if="{{view==='rest'}}"><view class="celebration">🌿</view><view class="headline">一起休息一下</view><view class="body">放下手机，到生活里玩。休息后再编新订单。</view><button class="primary" data-action="exit" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">结束，去休息 →</button></block>
  <block wx:elif="{{view==='guide'}}">
-  <view class="headline">你点单，我来做</view><view class="lead">{{mode==='mystery'?'编个秘密订单，让伙伴看表演来猜。':'水果点心，变出小表演。'}}</view>
+  <view class="cafe-create-guide">
+   <view class="headline">兔熊造型小店</view><view class="lead">换一份水果，搭个新造型。</view><view class="cafe-example-label">造型示例 · 兔子 ＋ 小熊</view>
+   <view class="cafe-creation-examples"><view wx:for="{{creationExamples}}" wx:for-item="example" wx:for-index="creationIndex" wx:key="id" class="cafe-creation-example" aria-label="{{'示例：兔子一份'+example.rabbit.name+'，小熊一份'+example.bear.name+'，搭成'+example.duetCaption}}">
+    <view class="cafe-example-foods" aria-hidden="true"><text>{{example.rabbit.icon}}</text><text class="cafe-example-plus">＋</text><text>{{example.bear.icon}}</text></view>
+    <view class="cafe-mini-canvas" aria-hidden="true"><view wx:for="{{example.duetNodes}}" wx:for-item="node" wx:for-index="creationNodeIndex" wx:key="key" class="cafe-duet-object cafe-duet-join cafe-duet-result-{{node.result}}"><view wx:for="{{node.parts}}" wx:for-item="part" wx:for-index="creationPartIndex" wx:key="guest" class="cafe-duet-piece cafe-duet-piece-{{part.guest}} cafe-duet-shape-{{part.shape}}"><view wx:if="{{node.result==='friend' && part.guest==='rabbit'}}" class="cafe-duet-face"><view></view><view></view><text>⌣</text></view></view><view wx:if="{{node.result==='kite'}}" class="cafe-duet-string"></view></view></view>
+    <view class="cafe-example-name">{{example.duetCaption}}</view>
+   </view></view>
+   <button class="primary" data-action="begin-create" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">🐰 ＋ 🐻 来搭一个 →</button><button class="secondary" data-action="demo-create" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">☝ 看搭造型示范</button>
+  </view>
+  <view class="cafe-shop-guide">
+  <view class="section-heading">也可以点单，交给伙伴做</view><view class="cafe-shop-note">{{mode==='mystery'?'编好藏起来，让伙伴看表演来猜。':'你点单，伙伴照图装盘送给客人。'}}</view>
   <view class="cafe-modes"><button class="{{mode==='picture'?'cafe-mode-selected':''}}" data-action="mode" data-mode="picture" data-cafe-token="{{cafeToken}}" catchtap="cafeAction" aria-pressed="{{mode==='picture'}}"><view>🧾 照图做</view><text>看订单装盘</text></button><button class="{{mode==='mystery'?'cafe-mode-selected':''}}" data-action="mode" data-mode="mystery" data-cafe-token="{{cafeToken}}" catchtap="cafeAction" aria-pressed="{{mode==='mystery'}}"><view>🎭 看表演猜</view><text>藏好给伙伴猜</text></button></view>
-  <button class="primary" data-action="begin-create" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">🐰 ＋ 🐻 来搭一个 →</button><button class="secondary" data-action="begin" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">{{ordererName}}来点单，交给伙伴做 →</button><button class="secondary" data-action="demo" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">☝ 看一遍怎么玩</button>
   <view class="cafe-guide-examples" aria-label="每份水果演一拍，先苹果圆圆，后草莓尖尖">
    <view wx:for="{{guideExamples}}" wx:for-item="example" wx:for-index="exampleIndex" wx:key="id" class="cafe-guide-example">
     <view class="cafe-guide-foods" aria-hidden="true"><text wx:for="{{example.foods}}" wx:for-item="food" wx:for-index="exampleFoodIndex" wx:key="key">{{food.icon}}</text></view><text class="cafe-guide-arrow" aria-hidden="true">→</text>
@@ -14,8 +23,10 @@
   </view>
   <view class="section-heading">谁先点单？</view><view class="cafe-roles"><button wx:for="{{roles}}" wx:for-item="role" wx:for-index="roleIndex" wx:key="id" class="chip {{cafe.orderer===role.id?'selected':''}}" aria-pressed="{{cafe.orderer===role.id}}" data-action="role" data-role="{{role.id}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">{{role.name}}先点单</button></view>
 
+  <button class="secondary" data-action="begin" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">{{ordererName}}来点单，交给伙伴做 →</button><button class="secondary" data-action="demo" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">☝ 看点单示范</button>
   <view class="cafe-guide-steps"><view><text aria-hidden="true">🍎 🍓</text><view>{{mode==='mystery'?'① 编秘密订单':'① 点水果编单'}}</view></view><view><text aria-hidden="true">📱 ↔</text><view>{{mode==='mystery'?'② 藏好交给伙伴':'② 交给伙伴装送'}}</view></view><view><text aria-hidden="true">🐰 🐻</text><view>{{mode==='mystery'?'③ 看表演来装盘':'③ 点客人演'}}</view></view></view>
   <view class="cafe-play-rule">每份演一拍 · 先苹果 ○，后草莓 △</view>
+  </view>
  </block>
  <block wx:else>
   <view class="cafe-steps">{{cafe.phase==='order'?'① 点单':cafe.phase==='handoff'?'② 交给伙伴':mode==='mystery'?'③ 看表演猜单':'③ 装盘送出'}}</view>
