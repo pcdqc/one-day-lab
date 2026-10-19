@@ -103,5 +103,9 @@
 .motion-demo-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(22,44,35,.62); display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; }
 .motion-demo-panel { max-height: 85vh; overflow-y: auto; box-sizing: border-box; width: 100%; max-width: 420px; background: #fffaf0; border-radius: 24px; padding: 22px 16px; text-align: center; }
 .motion-demo-icons { border-radius: 20px; background: #e5efe9; padding: 24px 4px; font-size: 40px; line-height: 1.6; overflow-wrap: anywhere; }
+.family .motion-options-toggle { display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; padding: 8px; margin: 8px 0; font-size: 16px; background: #eee9dc; }
+.motion-options { border: 1px solid #d3cbb8; border-radius: 18px; padding: 8px; margin: 8px 0; background: #f4efe3; }
+.motion-options .motion-length { margin-top: 0; }
+.family .motion-confirm { min-height: 48px; padding: 8px; margin: 8px 0; font-size: 18px; box-shadow: none; }
 @keyframes train-beat { 0%,100% { transform: translateX(-12px); } 50% { transform: translateX(12px) translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .train-running .beat-train { animation: none; } }

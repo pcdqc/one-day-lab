@@ -147,7 +147,9 @@ test("找形状各阶段后台暂停保留现场，后台事件不能推进或�
     assert.equal(storage.get(key).budget.active, null); assert.equal(storage.get(key).budget.used, used);
     p.onShow(); p.onShow();
     assert.ok(p.data.motionToken > JSON.parse(before).motionToken, "前台重新生成动作事件身份");
-    assert.equal(JSON.stringify({...p.data,motionToken:JSON.parse(before).motionToken}), before); assert.equal(timers.size, 1);
+    assert.ok(p.data.motionOptionsEpoch > JSON.parse(before).motionOptionsEpoch, "前台重新生成面板事件身份");
+    assert.equal(p.data.motionOptionsOpen,false);
+    assert.equal(JSON.stringify({...p.data,motionToken:JSON.parse(before).motionToken,motionOptionsEpoch:JSON.parse(before).motionOptionsEpoch}), before); assert.equal(timers.size, 1);
     assert.notEqual(storage.get(key).budget.active, null);
     advance(1000); p.clock(); assert.equal(storage.get(key).budget.used, 2000);
     p.onUnload(); assert.equal(timers.size, 0); assert.equal(storage.get(key).budget.active, null);
