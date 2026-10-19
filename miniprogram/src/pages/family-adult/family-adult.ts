@@ -233,6 +233,10 @@ Page({
       this.guardScroll("tools"));
     this.filterTools(true);
   },
+  resetEmptyTools() {
+    if (!this.storyVisible || this.data.view !== "tools" || this.data.toolCount !== 0 || !this.data.units.length) return;
+    this.allTools();
+  },
   filterTools(reset = false) {
     const { onlyFavorites, favorites } = this.data;
     const units = this.data.allFavoriteAges && onlyFavorites ? catalog.units : this.data.units;

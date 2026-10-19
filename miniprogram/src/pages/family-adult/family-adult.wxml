@@ -11,7 +11,7 @@
   <block wx:if="{{!problemId}}"><view class="tool-search"><input class="tool-input" value="{{searchQuery}}" bindinput="searchTools" maxlength="40" confirm-type="search" placeholder="搜关键词，如家务、朋友" aria-label="搜索情境关键词"/><button wx:if="{{searchQuery}}" class="clear-search" bindtap="clearSearch">清空</button></view>
   <view class="tool-filters"><picker value="{{topicIndex}}" range="{{topics}}" bindchange="filterTopic"><view class="picker-button">{{topic}} ▾</view></picker><button class="favorite-filter {{onlyFavorites?'active':''}}" bindtap="filterFavorites">{{onlyFavorites?'★ 收藏中':'☆ 收藏'}}</button></view>
   </block><view class="tool-count">{{allFavoriteAges&&onlyFavorites?'各年龄收藏':ageLabel}} · 找到 {{toolCount}} 个情境</view>
-  <view wx:if="{{!toolCount}}" class="tool-empty"><view class="section-heading">{{searchQuery?'还没找到匹配的情境':'这里还没有情境'}}</view><view class="body">{{searchQuery?'试试更短的关键词，或切换主题和收藏筛选。':'可以切换主题、取消只看收藏，或查看全部情境。'}}</view></view>
+  <view wx:if="{{!toolCount}}" class="tool-empty"><view class="section-heading">{{searchQuery?'还没找到匹配的情境':'这里还没有情境'}}</view><view class="body">{{searchQuery?'试试更短的关键词，或切换主题和收藏筛选。':'可以切换主题、取消只看收藏，或查看全部情境。'}}</view><block wx:if="{{units.length}}"><button class="primary" bindtap="resetEmptyTools" aria-label="清除筛选并查看{{ageLabel}}全部情境，收藏会保留">清除筛选，查看{{ageLabel}}全部情境 →</button><view class="footnote">收藏会保留。</view></block></view>
   <view wx:for="{{toolUnits}}" wx:key="id" class="tool-card">
    <view wx:if="{{problemId}}" class="problem-method">
     <view class="tool-title">{{item.title}}</view><view class="body">情境示例：{{item.question}}</view>

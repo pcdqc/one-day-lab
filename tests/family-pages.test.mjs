@@ -926,7 +926,7 @@ test("合作分点心保留数量、允许取回重试，提示不代答且不�
 
 test("工具箱搜索覆盖未展开条目，组合筛选可恢复且不保存搜索词", async () => {
   const teenCount=JSON.parse(readFileSync(new URL('../content/family/library.json',import.meta.url))).questions.filter(q=>q.age==='teen').length;
-  const {page,storage,event,render}=harness();
+  const {page,storage,event,render,viewport}=harness();
   const home=await page('home');home.onLoad();home.adult();
   const state=storage.get('family-play:v1');state.age='teen';state.favorites=['k01','q-teen-pause'];storage.set('family-play:v1',state);
   const adult=await page('adult');adult.onShow();adult.tools();
@@ -959,10 +959,37 @@ test("工具箱搜索覆盖未展开条目，组合筛选可恢复且不保存�
   adult.filterFavorites();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),['q-teen-pause']);
   assert.equal(adult.data.toolLimit,12);
   adult.searchTools({detail:{value:'z'.repeat(80)}});assert.equal(adult.data.searchQuery.length,40);
+
+  const markup=readFileSync(join(root,'miniprogram/src/pages/family-adult/family-adult.wxml'),'utf8');
+  const emptyBlock=markup.split('class="tool-empty"')[1].split('<view wx:for="{{toolUnits}}"')[0];
+  const recovery=emptyBlock.match(/bindtap="([^"]+)"/)?.[1];assert.equal(recovery,'resetEmptyTools');
+  assert.ok(emptyBlock.includes('wx:if="{{units.length}}"'));assert.ok(emptyBlock.includes('{{ageLabel}}'));assert.ok(emptyBlock.includes('收藏会保留'));
+  // Favorite toggling intentionally resets the topic: establish it before choosing a topic.
+  adult.filterTopic({detail:{value:adult.data.topics.indexOf('学习方法')}});
+  assert.equal(adult.data.onlyFavorites,true);assert.equal(adult.data.toolCount,0);
+  adult.clearSearch();assert.equal(adult.data.toolCount,0,'仅清词仍保留主题和收藏；空结果恢复是单独的显式操作');
+  adult.onHide();const hidden=JSON.stringify(adult.data);adult[recovery]();assert.equal(JSON.stringify(adult.data),hidden,'隐藏后旧空状态事件无效');
+  adult.onShow();render();viewport.top=280;const previousLarge=adult.data.large;
+  adult[recovery]();assert.equal(viewport.top,280,'等待恢复后的列表完成渲染');render();assert.equal(viewport.top,0);
+  assert.equal(adult.data.view,'tools');assert.equal(adult.data.age,'teen');assert.equal(adult.data.large,previousLarge);
+  assert.equal(adult.data.searchQuery,'');assert.equal(adult.data.topic,'全部主题');assert.equal(adult.data.topicIndex,0);
+  assert.equal(adult.data.onlyFavorites,false);assert.equal(adult.data.allFavoriteAges,false);
+  assert.equal(adult.data.problemId,'');assert.equal(adult.data.problemTitle,'');assert.equal(adult.data.expanded,'');
+  assert.equal(adult.data.toolLimit,12);assert.equal(adult.data.toolCount,teenCount);
+  assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),Array.from(adult.data.units.slice(0,12),u=>u.id));
+  adult.moreTools();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),Array.from(adult.data.units,u=>u.id),'恢复后原顺序及分页继续有效');
+  adult.searchTools({detail:{value:'关系 压力'}});const nonempty=JSON.stringify(adult.data);adult[recovery]();assert.equal(JSON.stringify(adult.data),nonempty,'旧恢复事件不能清掉新的非空检索');
+  adult.practiceUnit(event({id:'q-teen-pause'}));const quiz=JSON.stringify(adult.data);adult[recovery]();assert.equal(JSON.stringify(adult.data),quiz,'旧空状态事件不能退出练习');
+  adult.back();adult.clearSearch();
   assert.equal(JSON.stringify([...storage]),before,'搜索、筛选和分页不写本机记录');
   const fresh=await page('adult');fresh.onLoad({favorites:'1'});fresh.onShow();
   assert.equal(fresh.data.searchQuery,'');
   fresh.searchTools({detail:{value:'目光'}});assert.deepEqual(Array.from(fresh.data.toolUnits,u=>u.id),['k01']);
+
+  fresh.searchTools({detail:{value:'不存在的收藏关键词'}});assert.equal(fresh.data.toolCount,0);assert.equal(fresh.data.allFavoriteAges,true);
+  fresh[recovery]();render();assert.equal(fresh.data.age,'teen');assert.equal(fresh.data.allFavoriteAges,false);assert.equal(fresh.data.onlyFavorites,false);
+  assert.equal(fresh.data.toolCount,teenCount);assert.ok(fresh.data.toolUnits.every(u=>u.age==='teen'),'全龄收藏的恢复明确回当前偏好年龄');
+  assert.deepEqual(Array.from(fresh.data.favorites),['k01','q-teen-pause']);assert.equal(JSON.stringify([...storage]),before,'恢复不删其他年龄的实际收藏，也不写页面筛选');
   fresh.changeAge({detail:{value:5}});fresh.tools();
   assert.equal(fresh.data.allFavoriteAges,false);assert.equal(fresh.data.searchQuery,'');
   fresh.filterFavorites();assert.deepEqual(Array.from(fresh.data.toolUnits,u=>u.id),['q-teen-pause']);
