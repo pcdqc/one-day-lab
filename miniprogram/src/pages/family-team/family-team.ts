@@ -27,11 +27,26 @@ const motionChoices = [
 function moveCard(id: MoveId | null) { return motionChoices.find(move => move.id === id) ?? null; }
 function motionBoard(motion: MotionState = createMotion()) {
   const frame = motionFrame(motion);
+  const position = ["playing", "paused", "finished"].includes(motion.phase) ? motion.cursor : -1;
+  const current = moveCard(frame[position]?.move ?? null);
+  const selected = moveCard(motion.moves[motion.slot]);
+  const gapIndex = motion.challenge?.gap ?? -1;
+  const restored = motion.challenge?.status === "right";
+  const skipped = motion.challenge?.status === "skipped";
+  const recovered = restored ? moveCard(frame[motion.length + gapIndex]?.move ?? null) : null;
+  const stage = motion.phase === "edit"
+    ? { kind: "edit", icon: selected?.icon ?? "＋", label: `第${motion.slot + 1}节 · ${selected?.label ?? "选个动作"}` }
+    : motion.challenge
+      ? { kind: restored ? "restored" : skipped ? "skipped" : "gap", icon: recovered?.icon ?? "？", label: restored ? `第${gapIndex + 1}节补回了 · ${recovered?.label}` : skipped ? "这轮先过，缺口留在这里" : `补回第二组第${gapIndex + 1}节` }
+      : motion.phase === "finished"
+        ? { kind: "arrived", icon: "🚉", label: "你们的动作火车到站啦" }
+        : { kind: "beat", icon: current?.icon ?? "＋", label: `第${position + 1}/${motion.length * 2}拍 · ${current?.label ?? "看车厢"}` };
   return {
     motion,
     motionReady: motion.moves.every(move => move !== null),
-    motionSlots: motion.moves.map((id, index) => ({ index, icon: moveCard(id)?.icon ?? "＋", actor: motionActor(motion, index) === "adult" ? "大人" : "孩子" })),
-    motionGroups: [0, 1].map(group => ({ index: group, beats: frame.filter(beat => beat.group === group).map(beat => ({ ...beat, icon: moveCard(beat.move)?.icon ?? "？" })) })),
+    motionSlots: motion.moves.map((id, index) => ({ index, icon: moveCard(id)?.icon ?? "＋", label: moveCard(id)?.label ?? "还没选动作", actor: motionActor(motion, index) === "adult" ? "大人" : "孩子" })),
+    motionGroups: [0, 1].map(group => ({ index: group, beats: frame.filter(beat => beat.group === group).map(beat => ({ ...beat, icon: moveCard(beat.move)?.icon ?? "？", label: moveCard(beat.move)?.label ?? "缺一节" })) })),
+    motionStage: { ...stage, position, gapIndex, pulse: motion.phase === "playing" && position >= 0 ? position % 2 === 0 ? "a" : "b" : "" },
     motionCurrent: motion.cursor >= 0 ? moveCard(frame[motion.cursor]?.move ?? null) : null,
     motionActor: motionActor(motion, motion.slot) === "adult" ? "大人" : "孩子",
     motionChallengeMessage: motion.challenge?.status === "wrong" ? "看看第一组同一节，再选一次。" : motion.challenge?.status === "right" ? "补回来了！这只是屏幕上的小挑战。" : motion.challenge?.status === "skipped" ? "这轮先过，换人再编也可以。" : "第二组少了一节，选哪个动作？",

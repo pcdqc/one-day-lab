@@ -70,25 +70,46 @@
         <view class="motion-heading"><view class="headline compact">动作音乐火车</view><button class="nav-button sound-toggle" data-action="sound" data-motion-token="{{motionToken}}" bindtap="motionAction" aria-label="{{soundEnabled?'关闭声音':'开启声音，下次播放生效'}}">{{soundEnabled?'♫ 声音开':'♪ 开声音'}}</button></view>
         <view wx:if="{{soundMessage}}" class="motion-note" role="status">{{soundMessage}}</view>
         <block wx:if="{{!correct}}">
-          <block wx:if="{{motion.phase==='edit'}}">
-            <view class="motion-turn">{{motionReady?'编好了，开火车一起做':motionActor+'，选个动作放进第'+(motion.slot+1)+'节'}}</view>
-            <view class="motion-editor">
-              <button wx:for="{{motionSlots}}" wx:key="index" class="motion-slot {{motion.slot===item.index?'slot-selected':''}}" data-action="slot" data-index="{{item.index}}" data-motion-token="{{motionToken}}" bindtap="motionAction" aria-label="第{{item.index+1}}节，{{item.actor}}选，点击更换"><view>{{item.icon}}</view><text>{{item.actor}} · {{item.index+1}}</text></button>
+          <view class="motion-workshop">
+            <view class="motion-turn">{{motion.phase==='edit'?(motionReady?'编好了，开火车一起做':motionActor+'，选个动作放进第'+(motion.slot+1)+'节'):motion.phase==='playing'?'跟着亮起的车厢做':motion.phase==='paused'?'停下来看看，再接着开':motion.phase==='finished'?'到站啦！补一节试试？':motionChallengeMessage}}</view>
+            <view class="motion-stage" aria-label="{{motionStage.label}}">
+              <view class="motion-stage-icon {{!motionDemo && motionStage.pulse?'motion-pulse-'+motionStage.pulse:''}}" aria-hidden="true">{{motionStage.icon}}</view>
+              <text class="motion-stage-label">{{motionStage.label}}</text>
             </view>
+            <block wx:for="{{motionGroups}}" wx:for-item="group" wx:key="index">
+              <view wx:if="{{motion.phase!=='edit' || group.index===0}}" class="motion-work-group">
+                <view class="motion-row-label">{{group.index===0?'第一组 · 你们的作品':'第二组 · 再来一遍'}}</view>
+                <view class="motion-train-row">
+                  <view class="motion-engine" aria-hidden="true">🚂</view>
+                  <view class="motion-pattern">
+                    <block wx:if="{{motion.phase==='edit'}}">
+                      <button wx:for="{{motionSlots}}" wx:key="index" class="motion-slot {{motion.slot===item.index?'slot-selected':''}}" data-action="slot" data-index="{{item.index}}" data-motion-token="{{motionToken}}" bindtap="motionAction" aria-label="第{{item.index+1}}节，{{item.actor}}选，{{item.label}}，{{motion.slot===item.index?'正在选，':''}}点击更换">
+                        <view class="motion-link" aria-hidden="true"></view>
+                        <view class="motion-car-icon" aria-hidden="true">{{item.icon}}</view>
+                        <text class="motion-car-caption">{{item.actor}} · {{item.index+1}}</text>
+                        <view class="motion-car-mark"><text>{{motion.slot===item.index?'正在选':''}}</text></view>
+                        <view class="motion-wheels" aria-hidden="true"><view class="motion-wheel"></view><view class="motion-wheel"></view></view>
+                      </button>
+                    </block>
+                    <block wx:else>
+                      <view wx:for="{{group.beats}}" wx:for-item="beat" wx:key="position" class="motion-car {{motionStage.position===beat.position?'motion-current':''}} {{motion.challenge && motion.challenge.hint && group.index===0 && motionStage.gapIndex===beat.sourceIndex?'motion-reference':''}} {{!beat.move?'motion-gap':''}}" aria-label="第{{group.index+1}}组，第{{beat.sourceIndex+1}}节，{{beat.label}}{{motionStage.position===beat.position?'，当前位置':''}}{{motion.challenge && motion.challenge.hint && group.index===0 && motionStage.gapIndex===beat.sourceIndex?'，提示参照':''}}{{motionStage.kind==='restored' && group.index===1 && motionStage.gapIndex===beat.sourceIndex?'，补回了':''}}">
+                        <view class="motion-link" aria-hidden="true"></view>
+                        <text class="motion-car-icon" aria-hidden="true">{{beat.icon}}</text>
+                        <view class="motion-car-caption">第{{beat.sourceIndex+1}}节</view>
+                        <view class="motion-car-mark"><text wx:if="{{motionStage.position===beat.position}}">{{motion.phase==='finished'?'到站':'现在'}}</text><text wx:elif="{{motion.challenge && motion.challenge.hint && group.index===0 && motionStage.gapIndex===beat.sourceIndex}}">看这里</text><text wx:elif="{{motionStage.kind==='restored' && group.index===1 && motionStage.gapIndex===beat.sourceIndex}}">补回了</text></view>
+                        <view class="motion-wheels" aria-hidden="true"><view class="motion-wheel"></view><view class="motion-wheel"></view></view>
+                      </view>
+                    </block>
+                  </view>
+                </view>
+              </view>
+            </block>
+          </view>
+          <block wx:if="{{motion.phase==='edit'}}">
             <view class="motion-choices"><button wx:for="{{motionChoices}}" wx:key="id" data-action="pick" data-move="{{item.id}}" data-motion-token="{{motionToken}}" bindtap="motionAction"><view>{{item.icon}}</view><text>{{item.label}}</text></button></view>
             <button class="primary motion-primary" disabled="{{!motionReady}}" data-action="play" data-motion-token="{{motionToken}}" bindtap="motionAction">▶ 开火车，跟着做</button>
             <view class="motion-note">点车厢可以换动作，相同动作也能编。</view>
           </block>
-          <block wx:else>
-            <view class="motion-station {{motion.phase==='playing'?'train-running':''}}"><view class="beat-train">🐻 🚂</view><view>{{motion.phase==='playing'?'跟着亮起的车厢做':motion.phase==='paused'?'停下来看看，再接着开':motion.phase==='finished'?'到站啦！补一节试试？':motionChallengeMessage}}</view></view>
-          </block>
-          <view wx:if="{{motionReady && motion.phase!=='edit'}}" class="motion-score">
-            <view wx:for="{{motionGroups}}" wx:for-item="group" wx:for-index="groupIndex" wx:key="index">
-              <view class="motion-row-label">{{groupIndex===0?'原来的一组':'再来一组'}}</view>
-              <view class="motion-pattern"><view wx:for="{{group.beats}}" wx:for-item="beat" wx:key="position" class="motion-car {{motion.cursor===beat.position?'motion-current':''}} {{motion.challenge && motion.challenge.hint && groupIndex===0 && motion.challenge.gap===beat.sourceIndex?'motion-reference':''}} {{!beat.move?'motion-gap':''}}"><text>{{beat.icon}}</text><view>{{beat.sourceIndex+1}}</view></view></view>
-            </view>
-          </view>
-          <view wx:if="{{motionCurrent && (motion.phase==='playing' || motion.phase==='paused')}}" class="motion-cue" aria-label="第{{motion.cursor+1}}拍，{{motionCurrent.label}}"><view>{{motionCurrent.icon}}</view><text>第{{motion.cursor+1}}拍 · {{motionCurrent.label}}</text></view>
           <button wx:if="{{motion.phase==='playing'}}" class="primary motion-primary" data-action="pause" data-motion-token="{{motionToken}}" bindtap="motionAction">Ⅱ 暂停一下</button>
           <block wx:elif="{{motion.phase==='paused'}}"><button class="primary motion-primary" data-action="resume" data-motion-token="{{motionToken}}" bindtap="motionAction">▶ 从这一拍继续</button><view class="motion-tools"><button data-action="step" data-motion-token="{{motionToken}}" bindtap="motionAction">下一拍 →</button></view></block>
           <block wx:elif="{{motion.phase==='finished'}}"><button class="primary motion-primary" data-action="challenge" data-motion-token="{{motionToken}}" bindtap="motionAction">？ 补一节试试</button><button class="secondary motion-confirm" data-action="swap" data-motion-token="{{motionToken}}" bindtap="motionAction">⇄ 换人，再编一段</button></block>

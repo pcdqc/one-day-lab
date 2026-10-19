@@ -2005,6 +2005,61 @@ test("动作火车实际模板聚焦各阶段操作，旧玩法经可见入口�
   motionDo(team,'confirm');motionDo(team,'complete');assert.deepEqual(storage.get('family-play:v1').stickers,['team']);team.onUnload();
 });
 
+test("动作作品舞台逐拍对应两组车厢，相同动作交替落拍且暂停后台示范保持静态",async()=>{
+  for(const moves of [['wave','clap'],['clap','clap'],['wave','clap','palms'],['palms','palms','palms']]){
+    const {page,event,timers,audios,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
+    const team=await page('team');team.onShow();team.select(event({id:'motion'}));motionDo(team,'direct');
+    const nodes=c=>templateElements(team,'team').filter(n=>n.className?.split(/\s+/).includes(c));
+    if(moves.length===3)motionDo(team,'length',{value:3});
+    assert.equal(nodes('motion-workshop').length,1);assert.equal(nodes('motion-work-group').length,1);
+    assert.ok(visibleTeamButtons(team).filter(b=>b.dataset.action==='slot').every(b=>b.ariaLabel.includes('还没选动作')));
+    for(const move of moves)motionDo(team,'pick',{move});
+    assert.deepEqual(Array.from(team.data.motionSlots,s=>s.label),moves.map(id=>team.data.motionChoices.find(c=>c.id===id).label));
+    assert.ok(visibleTeamButtons(team).filter(b=>b.dataset.action==='slot').every(b=>!b.ariaLabel.includes('还没选动作')));
+    assert.equal(nodes('motion-stage-icon')[0].attrs['wx:key'],undefined,'大图不按拍号重建');
+    motionDo(team,'play');
+    for(let pos=0;pos<moves.length*2;pos++){
+      const card=team.data.motionChoices.find(c=>c.id===moves[pos%moves.length]);
+      assert.equal(team.data.motionStage.position,pos);assert.equal(team.data.motionStage.icon,card.icon);
+      assert.equal(team.data.motionStage.label,`第${pos+1}/${moves.length*2}拍 · ${card.label}`);
+      const pulse=pos%2===0?'a':'b';assert.equal(team.data.motionStage.pulse,pulse);assert.equal(nodes('motion-pulse-'+pulse).length,1);
+      assert.equal(nodes('motion-workshop').length,1);assert.equal(nodes('motion-work-group').length,2);
+      const active=nodes('motion-current');assert.equal(active.length,1);assert.match(active[0].ariaLabel,new RegExp(`第${Math.floor(pos/moves.length)+1}组，第${pos%moves.length+1}节，${card.label}`));
+      assert.ok(nodes('motion-car').every(n=>n.attrs['wx:key']==='position'&&!n.handler));
+      timers.get(team._motionTimer)();
+    }
+    assert.equal(team.data.motion.phase,'finished');assert.equal(team.data.motionStage.kind,'arrived');assert.equal(team.data.motionStage.pulse,'');assert.equal(nodes('motion-current').length,1);
+    motionDo(team,'swap');motionDo(team,'play');const heldPause=motionEvent(team,{action:'pause'});timers.get(team._motionTimer)();team.motionAction(heldPause);
+    assert.equal(team.data.motion.phase,'paused');assert.equal(nodes('motion-pulse-a').length+nodes('motion-pulse-b').length,0);
+    motionDo(team,'step');assert.equal(team.data.motionStage.position,2);assert.equal(team.data.motionStage.pulse,'');
+    motionDo(team,'resume');assert.equal(team.data.motionStage.pulse,'a');team.onHide();team.onShow();
+    assert.equal(team.data.motion.phase,'paused');assert.equal(team.data.motionStage.pulse,'');assert.equal(team._motionTimer,null);
+    motionDo(team,'demo');assert.equal(team.data.motionDemo,true);assert.equal(nodes('motion-pulse-a').length+nodes('motion-pulse-b').length,0);motionDo(team,'close-demo');
+    motionDo(team,'confirm');assert.equal(nodes('motion-workshop').length,0);assert.deepEqual(storage.get('family-play:v1').stickers,[]);assert.equal(audios.length,0);team.onUnload();
+  }
+});
+
+test("动作作品舞台补格仅正确后恢复第二组，错选提示跳过不在大图或缺口泄露答案",async()=>{
+  for(const moves of [['wave','clap'],['wave','clap','palms']])for(const outcome of ['right','skipped']){
+    const {page,event,storage,audios}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
+    const team=await page('team');team.onShow();team.select(event({id:'motion'}));motionDo(team,'direct');if(moves.length===3)motionDo(team,'length',{value:3});for(const move of moves)motionDo(team,'pick',{move});
+    const nodes=c=>templateElements(team,'team').filter(n=>n.className?.split(/\s+/).includes(c));
+    for(let gap=0;gap<moves.length;gap++){
+      motionDo(team,'challenge');assert.equal(team.data.motion.challenge.gap,gap);
+      const hidden=()=>{assert.equal(team.data.motionStage.icon,'？');assert.equal(team.data.motionStage.position,-1);assert.equal(team.data.motionGroups[1].beats[gap].move,null);assert.equal(nodes('motion-gap').length,1);assert.equal(nodes('motion-current').length,0);assert.equal(nodes('motion-stage-icon')[0].text,'？');assert.deepEqual(Array.from(team.data.motionGroups[0].beats,b=>b.move),moves);};
+      hidden();assert.equal(nodes('motion-reference').length,0);
+      const wrong=team.data.motionChoices.find(c=>c.id!==moves[gap]).id;motionDo(team,'answer',{move:wrong});assert.equal(team.data.motion.challenge.status,'wrong');hidden();
+      motionDo(team,'hint');hidden();assert.equal(nodes('motion-reference').length,1);assert.match(nodes('motion-reference')[0].text,/看这里/);
+      if(outcome==='right'){
+        motionDo(team,'answer',{move:moves[gap]});assert.equal(team.data.motionStage.kind,'restored');assert.equal(team.data.motionGroups[1].beats[gap].move,moves[gap]);assert.equal(nodes('motion-gap').length,0);
+        const restored=nodes('motion-car').filter(n=>n.ariaLabel.includes('补回了'));assert.equal(restored.length,1);assert.match(restored[0].ariaLabel,new RegExp(`第2组，第${gap+1}节`));assert.match(restored[0].text,/补回了/);
+      }else{motionDo(team,'skip');assert.equal(team.data.motionStage.kind,'skipped');hidden();assert.equal(nodes('motion-car').filter(n=>n.ariaLabel.includes('补回了')).length,0);}
+      assert.equal(team.data.motionStage.pulse,'');assert.equal(team.data.correct,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);assert.equal(audios.length,0);motionDo(team,'swap');assert.deepEqual(Array.from(team.data.motion.moves),moves);
+    }
+    team.onUnload();
+  }
+});
+
 test("玩法面板独立代次拒绝收起重开旧操作，核心控制不因开合失效",async()=>{
   const {page,event,storage,audios}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
   const team=await page('team');team.onShow();team.select(event({id:'motion'}));motionDo(team,'direct');
