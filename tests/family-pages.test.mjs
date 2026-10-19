@@ -2215,7 +2215,7 @@ test("厨房帮助在示范后台保持静态，退出休息清除，旧帮助�
   try{for(const boundary of ['menu','home','parent','unload','rest']){
     const {page,event,storage,timers}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);kitchenDo(kids,'help');
     const oldHelp=kitchenEvent(kids,{action:'help'}),work=JSON.stringify(kids.data.kitchen);kitchenDo(kids,'demo');const tick=timers.get(kids._demoTimer);
-    for(let frame=1;frame<=10;frame++)tick();assert.equal(kids.data.kitchenDemoServed,true);assert.match(kids.data.kitchenDemoLine,/先送一位/);assert.equal(kids.data.hint,true);assert.equal(JSON.stringify(kids.data.kitchen),work);
+    for(let frame=1;frame<=10;frame++)tick();assert.equal(kids.data.kitchenDemoServed,true);assert.match(kids.data.kitchenDemoLine,/兔子.*打招呼/);assert.equal(kids.data.hint,true);assert.equal(JSON.stringify(kids.data.kitchen),work);
     kitchenDo(kids,'close-demo');assert.equal(kids.data.hint,true);kids.kitchenAction(oldHelp);assert.equal(kids.data.hint,true);
     const beforeHide=kitchenEvent(kids,{action:'help'});kids.onHide();assert.equal(kids.data.hint,true);kids.onShow();kids.kitchenAction(beforeHide);assert.equal(kids.data.hint,true);assert.equal(kids.data.demo,false);
     const beforeExit=kitchenEvent(kids,{action:'help'});
@@ -2321,4 +2321,77 @@ test('逐客改单仅失效目标，保留另一人的收到或重试以及选�
     const after=JSON.stringify(kids.data.kitchen);kids.kitchenAction(oldSend);kids.kitchenAction(oldRecall);kitchenDo(kids,'serve',{guest:pending});kids.serve(kidsEvent(kids));assert.equal(JSON.stringify(kids.data.kitchen),after);
     const targetCard=templateElements(kids,'kids').find(n=>n.className?.split(' ').includes('k2-card')&&n.text.includes(kids.data.kitchenGuests.find(g=>g.id===target).name));assert.ok(targetCard);assert.ok(!targetCard.text.includes('✓ 已送到'));assert.ok(targetCard.text.includes('新订单'));kids.onUnload();
   }
+});
+
+// Source-template probes below exercise real bindings, not native layout or animation timing.
+function kitchenNodes(page,cls){return templateElements(page,'kids').filter(n=>n.className?.split(' ').includes(cls));}
+function kitchenTap(page,event,action,guest){const b=templateElements(page,'kids').find(n=>n.name==='button'&&n.handler==='kitchenAction'&&n.dataset.action===action&&(guest===undefined||n.dataset.guest===guest));assert.ok(b,action);assert.equal(b.disabled,false);page.kitchenAction(event(b.dataset));return b;}
+
+test('点心会回应只指向当前操作和新增食物，摆齐未送不就座，取回改单仅撤回目标',async()=>{
+ for(const first of ['rabbit','bear']){
+  const {page,event}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);
+  assert.equal(kitchenNodes(kids,'k2-seated').length,0);assert.equal(kitchenNodes(kids,'k2-guest-button').length,0);
+  kitchenDo(kids,'select',{guest:first});assert.equal(kids.data.kitchenResponses[0].kind,'select');
+  const a=kids.data.kitchenGuests.find(g=>g.id===first).order[0].food;
+  kitchenDo(kids,'add',{guest:first,food:a});const run=kids.data.kitchenResponses[0].run;
+  let fresh=kitchenNodes(kids,'k2-fresh');assert.equal(fresh.length,1);assert.equal(fresh[0].dataset.guest,first);assert.equal(fresh[0].dataset.food,a);
+  kitchenDo(kids,'add',{guest:first,food:a});assert.ok(kids.data.kitchenResponses[0].run>run);assert.equal(kids.data.kitchenResponses[0].snack,a+'-1');assert.equal(kitchenNodes(kids,'k2-fresh').length,1);
+  kitchenDo(kids,'remove',{guest:first,food:a});assert.equal(kids.data.kitchenResponses[0].kind,'remove');assert.equal(kitchenNodes(kids,'k2-fresh').length,0);
+  fillKitchen(kids);assert.equal(kitchenNodes(kids,'k2-seated').length,0);assert.equal(kitchenNodes(kids,'k2-party').length,0);assert.equal(kitchenNodes(kids,'k2-guest-button').length,0);
+  kitchenTap(kids,event,'select',first);kitchenTap(kids,event,'serveGuest',first);assert.equal(kitchenNodes(kids,'k2-seated').length,1);assert.equal(kitchenNodes(kids,'k2-party').length,0);assert.equal(kids.data.kitchenResponses[0].kind,'received');
+  const other=first==='rabbit'?'bear':'rabbit';kitchenTap(kids,event,'select',other);assert.equal(kitchenNodes(kids,'k2-response-received').length,0,'另一位收到动作不重演');
+  kitchenTap(kids,event,'takeBack',first);assert.equal(kitchenNodes(kids,'k2-seated').length,0);assert.equal(kids.data.kitchenResponses[0].kind,'');kitchenTap(kids,event,'serveGuest',first);
+  const target=kids.data.kitchen.task.changedOrder.guest;if(target===first){kitchenDo(kids,'changeOrder');assert.equal(kitchenNodes(kids,'k2-seated').length,0);}else{kitchenDo(kids,'changeOrder');assert.equal(kitchenNodes(kids,'k2-seated').length,1);}
+  assert.equal(kids.data.kitchenResponses[0].kind,'');kids.onUnload();
+ }
+});
+
+test('点心会两个原角色可换先手重复招呼，旧点击拒绝且不改作品成绩和存储',async()=>{
+ const {page,event,storage,timers}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',2,17,2);
+ const idle=JSON.stringify(kids.data.kitchenResponses);kitchenDo(kids,'cheer',{guest:'rabbit'});assert.equal(JSON.stringify(kids.data.kitchenResponses),idle);
+ fillKitchen(kids);serveKitchen(kids);assert.equal(kitchenNodes(kids,'k2-party').length,1);assert.equal(kitchenNodes(kids,'k2-seated').length,2);
+ const buttons=kitchenNodes(kids,'k2-guest-button');assert.equal(buttons.length,2);assert.deepEqual(buttons.map(n=>n.ariaLabel),['让兔子带头打招呼','让小熊带头打招呼']);assert.ok(buttons.every(n=>n.text.includes('点我')));
+ const foodCount=Object.values(kids.data.kitchen.plates).reduce((s,p)=>s+p.apple+p.strawberry,0);assert.equal(kitchenNodes(kids,'k2-snack').length,foodCount);
+ const stable=()=>JSON.stringify({work:kids.data.kitchen,tasks:kids.data.tasks,index:kids.data.index,correct:kids.data.correct,hint:kids.data.hint,feedback:kids.data.feedback,storage:Object.fromEntries(Object.entries(storage.get('family-play:v1')).filter(([key])=>key!=='budget')),timers:timers.size,share:kids.onShareAppMessage().path});const before=stable();
+ let previousRun=0;for(const guest of ['rabbit','rabbit','bear','rabbit']){
+  const button=kitchenTap(kids,event,'cheer',guest),cue=kids.data.kitchenResponses[0];assert.equal(cue.kind,'cheer');assert.equal(cue.guest,guest);assert.ok(cue.run>previousRun);previousRun=cue.run;
+  assert.equal(kitchenNodes(kids,'k2-cheer-leader').length,1);assert.equal(kitchenNodes(kids,'k2-cheer-follow').length,1);assert.ok(kitchenNodes(kids,'k2-instruction')[0].text.includes(guest==='rabbit'?'兔子 → 小熊':'小熊 → 兔子'));
+  const current=JSON.stringify(kids.data.kitchenResponses);kids.kitchenAction(event(button.dataset));assert.equal(JSON.stringify(kids.data.kitchenResponses),current);assert.equal(stable(),before);
+ }
+ const keep=JSON.stringify(kids.data.kitchenResponses);for(const input of [undefined,event({action:'cheer',guest:'rabbit'}),kitchenEvent(kids,{action:'cheer',guest:'__proto__'}),kitchenEvent(kids,{action:'cheer',guest:{}})])kids.kitchenAction(input);assert.equal(JSON.stringify(kids.data.kitchenResponses),keep);
+ kids.next(kidsEvent(kids));assert.equal(kids.data.index,1);assert.equal(kids.data.kitchenResponses[0].kind,'');assert.equal(kitchenNodes(kids,'k2-guest-button').length,0);assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
+});
+
+test('点心会临时回应在后台退出休息清空，旧招呼不能跨可见性或新题复活',async()=>{
+ for(const boundary of ['hide','menu','rest','unload','next']){
+  const {page,event,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',1,17,2);fillKitchen(kids);serveKitchen(kids);kitchenTap(kids,event,'cheer','bear');
+  const old=kitchenEvent(kids,{action:'cheer',guest:'rabbit'}),work=JSON.stringify(kids.data.kitchen);
+  if(boundary==='hide'){kids.onHide();kids.onShow();assert.equal(JSON.stringify(kids.data.kitchen),work);}
+  else if(boundary==='unload')kids.onUnload();else if(boundary==='next')kids.next(kidsEvent(kids));
+  else if(boundary==='rest'){const s=storage.get('family-play:v1');s.limit=5;s.budget={used:300000,active:null,restUntil:0};storage.set('family-play:v1',s);kids.kitchenAction(old);assert.equal(kids.data.view,'rest');}
+  else kitchenDo(kids,'menu');
+  assert.equal(kids.data.kitchenResponses[0].kind,'',boundary);const after=JSON.stringify(kids.data.kitchenResponses);kids.kitchenAction(old);assert.equal(JSON.stringify(kids.data.kitchenResponses),after);assert.equal(kitchenNodes(kids,'k2-cheer-leader').length,0);assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
+ }
+});
+
+test('点心会独立示范按帧就座与招呼，部分送达玩家不会被示范代玩',async()=>{
+ const {page,event,timers,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',1,17,2);fillKitchen(kids);kitchenDo(kids,'select',{guest:'bear'});kitchenDo(kids,'serveGuest',{guest:'bear'});const work=JSON.stringify(kids.data.kitchen);
+ kitchenDo(kids,'demo');assert.equal(kids.data.kitchenResponses[0].kind,'');const tick=timers.get(kids._demoTimer);
+ const demo=()=>kitchenNodes(kids,'k2-demo-tables')[0];
+ for(let f=1;f<=11;f++){tick();assert.equal(kids.data.kitchenDemoFrame,f);assert.equal(kids.data.kitchenDemoGuests.filter(g=>g.received).length,f<6?0:f<9?1:2);assert.equal(demo().className.split(' ').includes('k2-party'),f>=9);assert.equal(kitchenNodes(kids,'k2-demo-leader').length,f===10?1:0);assert.equal(kitchenNodes(kids,'k2-demo-follow').length,f===11?1:0);assert.equal(JSON.stringify(kids.data.kitchen),work);assert.equal(kids.data.correct,false);}
+ tick();assert.equal(kids.data.demoFinished,true);assert.equal(kids._demoTimer,null);assert.deepEqual(storage.get('family-play:v1').stickers,[]);kitchenDo(kids,'close-demo');assert.equal(JSON.stringify(kids.data.kitchen),work);assert.equal(kids.data.kitchenResponses[0].kind,'');assert.equal(kitchenNodes(kids,'k2-seated').length,1);kids.onUnload();
+});
+
+test('点心会动画中可直接下一桌，五题仍一次贴纸且旧招呼无旁路',async()=>{
+ const {page,event,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);let old;
+ for(let i=0;i<5;i++){fillKitchen(kids);serveKitchen(kids);kitchenTap(kids,event,'cheer',i%2?'bear':'rabbit');old=kitchenEvent(kids,{action:'cheer',guest:'rabbit'});const b=templateElements(kids,'kids').find(n=>n.handler==='next');assert.ok(b&&!b.disabled);kids.next(event(b.dataset));assert.equal(kids.data.index,i+1);assert.equal(kids.data.kitchenResponses[0].kind,'');kids.kitchenAction(old);assert.equal(kids.data.kitchenResponses[0].kind,'');}
+ assert.equal(kids.data.view,'done');assert.deepEqual(storage.get('family-play:v1').stickers,['kitchen']);kids.kitchenAction(old);kids.next(kidsEvent(kids));assert.deepEqual(storage.get('family-play:v1').stickers,['kitchen']);kids.onUnload();
+});
+
+test('点心会打招呼和静态观察继续计入活动预算，到期清回应且不发奖励',async()=>{
+ const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
+ try{const {page,event,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',1,17,2);fillKitchen(kids);serveKitchen(kids);
+ const before=storage.get('family-play:v1').budget.used;now+=1500;kitchenTap(kids,event,'cheer','rabbit');assert.equal(storage.get('family-play:v1').budget.used,before+1500);
+ const old=kitchenEvent(kids,{action:'cheer',guest:'bear'});now+=600001;kids.kitchenAction(old);assert.equal(kids.data.view,'rest');assert.equal(kids.data.kitchenResponses[0].kind,'');assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
+ }finally{Date.now=originalNow;}
 });

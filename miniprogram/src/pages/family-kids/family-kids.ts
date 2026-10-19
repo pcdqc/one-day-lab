@@ -15,7 +15,7 @@ import {
   type Game,
   type Task,
 } from "../../../../packages/family/src/index.ts";
-import { createKitchen, reduceKitchen, kitchenFeedback, type Counts, type KitchenState, type KitchenAction } from "../../../../packages/family/kitchen.ts";
+import { createKitchen, reduceKitchen, kitchenFeedback, type Counts, type KitchenState, type KitchenAction, type GuestId } from "../../../../packages/family/kitchen.ts";
 import { availableDecorations, normalizeGarden, reduceGarden, type DecorationId, type GardenLayout } from "../../../../packages/family/decorate.ts";
 const decorations: Record<DecorationId, { icon: string; name: string }> = {
   sprout: { icon: "🌱", name: "小芽" }, tree: { icon: "🌳", name: "小树" }, sun: { icon: "☀", name: "太阳" },
@@ -39,6 +39,10 @@ const names = {
 const scrollStart = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 const kitchenFoods = [{ id: "apple", icon: "🍎", name: "苹果" }, { id: "strawberry", icon: "🍓", name: "草莓" }] as const;
 const kitchenFriends = [{ id: "rabbit", name: "兔子" }, { id: "bear", name: "小熊" }] as const;
+type KitchenResponseKind = "" | "select" | "add" | "remove" | "retry" | "received" | "cheer";
+function kitchenResponse(run = 0, kind: KitchenResponseKind = "", guest: GuestId | "" = "", snack = "") {
+  return [{ run, kind, guest, snack }];
+}
 function foodPictures(counts: Counts) {
   return kitchenFoods.flatMap(food => Array.from({ length: counts[food.id] }, (_, index) => ({ id: `${food.id}-${index}`, food: food.id, icon: food.icon, name: food.name })));
 }
@@ -49,7 +53,7 @@ function kitchenBoard(kitchen: KitchenState | null) {
   const from = change && kitchenFoods.find(food => kitchen!.task.orders[change.guest][food.id] > change.order[food.id]);
   const to = change && kitchenFoods.find(food => kitchen!.task.orders[change.guest][food.id] < change.order[food.id]);
   return {
-    kitchen, kitchenNoticeSuccess: false,
+    kitchen, kitchenNoticeSuccess: false, kitchenResponses: kitchenResponse(),
     kitchenGuests: kitchen && feedback ? kitchenFriends.map(friend => ({
       ...friend, selected: kitchen.selected === friend.id, checked: kitchen.receipts[friend.id] !== "editing",
       received: kitchen.receipts[friend.id] === "received", matched: kitchen.receipts[friend.id] === "received",
@@ -72,7 +76,7 @@ function kitchenDemoFrames() {
     { type: "add", guest: "rabbit", food: "apple" }, { type: "serveGuest", guest: "rabbit" },
     { type: "select", guest: "bear" }, { type: "add", guest: "bear", food: "strawberry" },
     { type: "serveGuest", guest: "bear" }, null, null];
-  const lines = ["先看两张小订单", "点兔子的盘子", "放一个苹果", "这份草莓放错了，点它拿回来", "拿回草莓，盘子保留", "兔子的摆好了，点送给兔子", "兔子收到了，再选另一位", "换到小熊的盘子", "点送给小熊", "送到了，两位朋友都收到了", "先送一位，再照顾另一位", "准备好，就自己试试"];
+  const lines = ["先看两张小订单", "点兔子的盘子", "放一个苹果", "这份草莓放错了，点它拿回来", "拿回草莓，盘子保留", "兔子的摆好了，点送给兔子", "兔子收到了，再选另一位", "换到小熊的盘子", "点送给小熊", "送到了，一起开点心会", "点兔子，让它先打招呼", "小熊跟着挥手，你也来试试"];
   return actions.map((action, index) => {
     if (action) state = reduceKitchen(state, action);
     const board = kitchenBoard(state);
@@ -82,6 +86,7 @@ function kitchenDemoFrames() {
 }
 const kitchenDemo = kitchenDemoFrames();
 Page({
+  _kitchenResponseRun: 0,
   _timer: null as ReturnType<typeof setInterval> | null,
   _demoTimer: null as ReturnType<typeof setInterval> | null,
   _makerTimer: null as ReturnType<typeof setInterval> | null,
@@ -203,7 +208,7 @@ Page({
       (d.taskIndex === index || d.taskIndex === String(index)) && d.taskId === task.id;
   },
   showView(view: "menu" | "rest") {
-    if (this.data.view !== view) { this.invalidateGarden(); this.setData({ view, ...(this.data.task?.kitchen ? { hint: false } : {}) }, scrollStart); }
+    if (this.data.view !== view) { this.clearKitchenResponse(); this.invalidateGarden(); this.setData({ view, ...(this.data.task?.kitchen ? { hint: false } : {}) }, scrollStart); }
   },
   invalidateGarden() { this.setData({ gardenToken: ++this._gardenEpoch }); },
   syncGardenClear() {
@@ -404,6 +409,12 @@ Page({
     if (action === "menu") { this.menu(); return; }
     if (action === "home") { this.home(); return; }
     const state = this.data.kitchen;
+    if (action === "cheer") {
+      const guest = kitchenFriends.find(friend => friend.id === data.guest);
+      if (state.phase !== "served" || !guest) return;
+      this.setData({ kitchenResponses: kitchenResponse(++this._kitchenResponseRun, "cheer", guest.id), taskToken: ++this._taskEpoch });
+      return;
+    }
     if (state.phase === "served") return;
     if (action === "help") { this.setData({ hint: !this.data.hint }); return; }
     if (action === "demo") { this.openKitchenDemo(); return; }
@@ -423,11 +434,18 @@ Page({
     if (next === state) return;
     const boundary = next.selected !== state.selected || next.orderChanged !== state.orderChanged || next.phase !== state.phase || event.type === "serveGuest" || event.type === "takeBack";
     const recipient = event.type === "serveGuest" ? kitchenFriends.find(friend => friend.id === event.guest)!.name : "";
+    const kind: KitchenResponseKind = event.type === "serveGuest" ? next.receipts[event.guest] === "received" ? "received" : "retry" : event.type === "select" || event.type === "add" || event.type === "remove" ? event.type : "";
+    const responseGuest = "guest" in event ? event.guest : "";
+    const snack = event.type === "add" ? `${event.food}-${next.plates[event.guest][event.food] - 1}` : "";
     this.setData({ ...kitchenBoard(next), taskToken: boundary ? ++this._taskEpoch : this._taskEpoch,
+      kitchenResponses: kitchenResponse(++this._kitchenResponseRun, kind, responseGuest, snack),
       kitchenNoticeSuccess: event.type === "serveGuest" && next.receipts[event.guest] === "received",
       correct: next.phase === "served", hint: next.phase === "served" ? false : this.data.hint,
       feedback: event.type === "serveGuest" ? next.phase === "served" ? "送到啦，两位朋友都收到了！" : next.receipts[event.guest] === "received" ? `送到啦，${recipient}收到了。再选另一位。` : `看看${recipient}的小订单，拿回来改一改也可以。` : "",
     });
+  },
+  clearKitchenResponse() {
+    if (this.data.kitchenResponses[0].kind) this.setData({ kitchenResponses: kitchenResponse(++this._kitchenResponseRun) });
   },
   showKitchenDemoFrame(index: number) {
     const frame = kitchenDemo[index];
@@ -562,6 +580,7 @@ Page({
   closeDemo(e?: WechatMiniprogram.TouchEvent) {
     if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     this._demoRun++;
+    this.clearKitchenResponse();
     if (this._demoTimer) clearInterval(this._demoTimer);
     this._demoTimer = null;
     this.setData({ demo: false, taskToken: ++this._taskEpoch });
