@@ -5,12 +5,13 @@ import { createHash } from 'node:crypto';
 import { createMotionAudio, type MotionAudioContext } from '../packages/family/motion-audio.ts';
 
 type Context = MotionAudioContext & { fire(): void; plays: number; stops: number; deaths: number };
-function harness(fault?: string) {
+function harness(fault?: string, backgroundMelody?: boolean) {
   const contexts: Context[] = [];
   const failures: number[] = [];
   const events: string[] = [];
   let callback: (() => void) | undefined;
   const audio = createMotionAudio({
+    backgroundMelody,
     createContext() {
       if (fault === 'create') throw Error('create');
       let ownCallback: (() => void) | undefined;
@@ -144,6 +145,93 @@ for (const fault of ['stop', 'destroy']) {
     const { audio, contexts, failures } = harness(fault);
     audio.setEnabled(true); audio.start(1); audio.start(2);
     assert.equal(contexts.length, 1); assert.deepEqual(failures, [2]);
+  });
+}
+
+test('without background melody, start is silent and each beat plays one finite effect after cleanup', () => {
+  const { audio, contexts, events, failures } = harness(undefined, false);
+  audio.setEnabled(true); audio.start(1); audio.start(1);
+  assert.equal(contexts.length, 0); assert.deepEqual(failures, []);
+  audio.beat('wave', 0); audio.beat('bogus' as never, 1);
+  assert.equal(contexts.length, 0);
+  audio.beat('wave', 1);
+  assert.equal(contexts.length, 1);
+  assert.equal(contexts[0].src, '/assets/family-audio/wave.wav');
+  assert.equal(contexts[0].loop, false); assert.equal(contexts[0].plays, 1);
+  assert.equal(contexts[0].autoplay, false); assert.equal(contexts[0].obeyMuteSwitch, true);
+  assert.equal(contexts[0].volume, 0.34);
+  audio.beat('clap', 1);
+  assert.equal(contexts.length, 2);
+  assert.equal(contexts[1].src, '/assets/family-audio/clap.wav');
+  assert.equal(contexts[1].loop, false); assert.equal(contexts[1].plays, 1);
+  assert.deepEqual(events, ['play0', 'stop0', 'destroy0', 'play1']);
+});
+
+test('without background melody, obsolete effects and runs cannot fail a newer session', () => {
+  const { audio, contexts, failures } = harness(undefined, false);
+  audio.setEnabled(true); audio.start(1); audio.beat('wave', 1); audio.beat('clap', 1);
+  contexts[0].fire(); assert.deepEqual(failures, []);
+  audio.start(2);
+  contexts[1].fire(); audio.beat('wave', 1);
+  assert.equal(contexts.length, 2); assert.deepEqual(failures, []);
+  audio.beat('wave', 2); contexts[2].fire(); contexts[2].fire();
+  assert.deepEqual(failures, [2]);
+  audio.beat('clap', 2); audio.start(2); assert.equal(contexts.length, 3);
+  audio.start(3); audio.beat('clap', 3); assert.equal(contexts.length, 4);
+  assert.equal(contexts[3].stops, 0);
+});
+
+test('without background melody, mute then unmute cannot revive the same run, even before its first beat', () => {
+  const { audio, contexts } = harness(undefined, false);
+  audio.setEnabled(true); audio.start(1); audio.setEnabled(false); audio.setEnabled(true);
+  audio.start(1); audio.beat('wave', 1); assert.equal(contexts.length, 0);
+  audio.start(2); audio.beat('wave', 2); audio.setEnabled(false);
+  assert.equal(contexts[0].stops, 1); assert.equal(contexts[0].deaths, 1);
+  audio.setEnabled(true); audio.start(2); audio.beat('clap', 2);
+  assert.equal(contexts.length, 1);
+  audio.start(3); audio.beat('clap', 3); assert.equal(contexts.length, 2);
+});
+
+for (const fault of ['create', 'set:src', 'set:loop', 'set:volume', 'set:autoplay', 'set:obeyMuteSwitch', 'register', 'sync-error', 'sync-error-throw', 'play']) {
+  test(`without background melody, first beat failure ${fault} degrades once without retry until a new run`, () => {
+    const { audio, contexts, failures, setFault } = harness(fault, false);
+    audio.setEnabled(true); audio.start(1);
+    assert.equal(contexts.length, 0); assert.deepEqual(failures, []);
+    assert.doesNotThrow(() => audio.beat('wave', 1));
+    assert.deepEqual(failures, [1]);
+    const count = contexts.length;
+    audio.beat('clap', 1); audio.start(1);
+    assert.equal(contexts.length, count);
+    for (const context of contexts) { context.fire(); assert.equal(context.deaths, 1); }
+    assert.deepEqual(failures, [1]);
+    setFault(); audio.start(2); assert.equal(contexts.length, count);
+    audio.beat('clap', 2); assert.equal(contexts.length, count + 1);
+    assert.equal(contexts[count].plays, 1);
+  });
+}
+
+for (const fault of ['stop', 'destroy']) {
+  test(`without background melody, effect cleanup ${fault} failure degrades the run and a new run recovers`, () => {
+    const { audio, contexts, failures, setFault } = harness(fault, false);
+    audio.setEnabled(true); audio.start(1); audio.beat('wave', 1);
+    assert.doesNotThrow(() => audio.beat('clap', 1));
+    assert.deepEqual(failures, [1]); assert.equal(contexts.length, 1);
+    assert.equal(contexts[0].stops, 1); assert.equal(contexts[0].deaths, 1);
+    contexts[0].fire(); audio.beat('clap', 1); audio.start(1);
+    assert.deepEqual(failures, [1]); assert.equal(contexts.length, 1);
+    setFault(); audio.start(2); audio.beat('clap', 2);
+    assert.equal(contexts.length, 2); assert.equal(contexts[1].plays, 1);
+  });
+  test(`without background melody, new start reports prior cleanup ${fault} failure before any beat`, () => {
+    const { audio, contexts, failures, setFault } = harness(fault, false);
+    audio.setEnabled(true); audio.start(1); audio.beat('wave', 1);
+    assert.doesNotThrow(() => audio.start(2));
+    assert.deepEqual(failures, [2]); assert.equal(contexts.length, 1);
+    assert.equal(contexts[0].stops, 1); assert.equal(contexts[0].deaths, 1);
+    contexts[0].fire(); audio.beat('clap', 2); audio.start(2);
+    assert.deepEqual(failures, [2]); assert.equal(contexts.length, 1);
+    setFault(); audio.start(3); audio.beat('clap', 3);
+    assert.equal(contexts.length, 2); assert.equal(contexts[1].plays, 1);
   });
 }
 
