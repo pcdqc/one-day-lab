@@ -2395,3 +2395,21 @@ test('点心会打招呼和静态观察继续计入活动预算，到期清回�
  const old=kitchenEvent(kids,{action:'cheer',guest:'bear'});now+=600001;kids.kitchenAction(old);assert.equal(kids.data.view,'rest');assert.equal(kids.data.kitchenResponses[0].kind,'');assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
  }finally{Date.now=originalNow;}
 });
+
+test('微信WXSS兼容：减少动态规则保留且所有选择器使用明确节点或类',()=>{
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-kids/family-kids.wxss'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+ for(const [,selector]of css.matchAll(/([^{}]+)\{/g))for(const part of selector.trim().split(/[\s>+~,]+/))assert.ok(!part.startsWith('*'),'官方编译器拒绝通配选择器：'+selector.trim());
+ for(const cls of ['k2-ear','k2-face','k2-hand','k2-fresh'])assert.ok(css.slice(css.lastIndexOf('@media')).includes('.'+cls));
+});
+
+test('微信WXSS减少动态层叠实际压过全部角色和新增食物动画',()=>{
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-kids/family-kids.wxss'),'utf8').replace(/\/\*[\s\S]*?\*\//g,''),media=css.lastIndexOf('@media (prefers-reduced-motion: reduce)');assert.ok(media>=0);
+ const rules=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap((m,index)=>{const declaration=m[2].match(/(?:^|;)\s*animation\s*:\s*([^;]+)/);return declaration?m[1].trim().split(',').map(selector=>({selector:selector.trim(),value:declaration[1].replace(/\s*!important\s*$/,'').trim(),important:/!important/.test(declaration[1]),specificity:(selector.match(/\.[\w-]+/g)||[]).length,index,reduced:m.index>=media})):[];});
+ const matches=(selector,tree)=>{const parts=selector.split(/\s+/);let i=tree.length-1;for(let p=parts.length-1;p>=0;p--){const classes=[...parts[p].matchAll(/\.([\w-]+)/g)].map(m=>m[1]);if(!classes.length)return false;while(i>=0&&!classes.every(c=>tree[i].includes(c)))i--;if(i<0)return false;i--;}return true;};
+ const base=['k2-game'],card=['k2-card'];const fixtures=[];
+ for(const kind of ['add','received','cheer-leader','cheer-follow','retry','select','remove'])for(const animal of ['rabbit','bear'])for(const node of [['k2-ear'],['k2-face'],['k2-hand','hand-right'],['k2-hand','hand-left']])fixtures.push([base,[...card,kind.startsWith('cheer')?'k2-'+kind:'k2-response-'+kind],['k2-character',animal],node]);
+ fixtures.push([base,card,['k2-snack','k2-fresh']],[base,[...card,'k2-demo-leader'],['k2-character','rabbit'],['k2-ear']],[base,[...card,'k2-demo-follow'],['k2-character','bear'],['k2-hand','hand-right']]);
+ let animated=0;for(const tree of fixtures){const cascade=reduced=>rules.filter(r=>(reduced||!r.reduced)&&matches(r.selector,tree)).sort((a,b)=>Number(a.important)-Number(b.important)||a.specificity-b.specificity||a.index-b.index).at(-1)?.value;const normal=cascade(false);if(normal&&normal!=='none'){animated++;assert.equal(cascade(true),'none',tree.map(n=>n.join('.')).join(' > '));}}
+ assert.ok(animated>=12,'覆盖真实普通模式存在的角色、示范和食物动画');
+});

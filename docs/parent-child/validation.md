@@ -1,5 +1,9 @@
 # 验证证据
 
+2026-10-19点心会原生编译补验：PR #102合入7168597，PR CI39246180920与main CI39246367138成功，主树实际build/packet/review与冻结一致。官方CLI open/preview退出0，preview实际返回WXSS编译错误：减少动态规则的通配选择器`*`不被接受，未产生二维码；不是预览成功或原生效果通过。仅留非敏感错误投影kitchen-wxss-native-failure.json，原始CLI日志/info不复制出主树。
+
+根因修复仅把该选择器改为耳/脸/手/新食物四个明确类。新增真实源选择器兼容回归在旧CSS单项失败，修后完整npm run check实际0、251/251，无失败/跳过/取消；其余产品代码、库/投影、音频和五题/邀请/奖励不变。有效kitchen-wxss-freeze.json：68摘要312a97a5e36b59e4a17c59072369a25c35dcd7a95bffadf5f9b2a2ff4f63bb12；37产物958882 bytes，只有kids WXSS增30；固定family-review-v58-kitchen-wxss-312a97a5.md，892622 bytes/SHA82110ff7cad4de2dc88f1ac8b9fb950ecc47e68a429e599a20d3641643e504ab，unsigned。精确独立代码评审与修复交付、新官方预览以本机kitchen-wxss回执为准，尚不据本地检查声称微信编译修复通过。真人/家庭/双端/分享/平台条件保持。
+
 日期：2026-10-16。工作树 `/Users/johnsig/github/one-day-lab-family`；原账号配置仅留本机，未纳入提交。
 
 ## 方案独立评审
@@ -1508,3 +1512,7 @@ v58动作音乐交付：PR #95于16:30:53 SGT合入main795168790a2cc70b3221ae347
 完整npm run check实际0、250/250，无失败/跳过/取消；库/投影和纯规则逐字不变rev90/v58。68摘要004bf09ce48e3c9351736a8d80c2ec774c718cf3ac26a510ed90da0bd73a9134，37产物958852 bytes（增4312）；音频与其他非JS静态件逐字同。固定审核包artifacts/family-review-v58-kitchen-reactions-004bf09c.md，892622 bytes/SHA562b945b6e12a948600795ad7e8ff97def135299170e583e86226c3fcd6bd28f，unsigned。精确实现新上下文评审/修复复评、PR/CI、主树同步与官方预览另记；原生/家庭/双端分享/具名真人/平台全部仍待实证，60分评价不据检查上调。
 
 精确cbb2709bde2bd88a8dce2c7535d82252a7eb779e由另一fresh Astra上下文/root/kitchen_reactions_code_review只读评审，无P0–P3。实际对照68 Git blobs/manifest、37产物、固定审核包与40旧备份；检查临时回应/守卫/next/示范/奖励合同并复核250实际0，不重跑有效全套检查。报告kitchen-reactions-code-review.md及-result.json。进入既有授权PR/CI集成及官方内部预览；集成回执另记，原生/家庭/人签与正式发布仍未验。
+
+独立6.1 Sol审查fa5698d指出base旧/新减少动态规则特异性均低于部分角色动画。主线未将遗留缺口带入交付：新增实际CSS类选择器/特异性/顺序/important层叠回归，旧修复1/1失败，明确类动画关闭加!important后完整252/252实际0。覆盖普通模式确实有动画的兔/熊各节点、示范和新增食物；这是源级层叠检查，不冒称系统偏好或真机动效通过。有效冻结改为kitchen-wxss-motion-freeze.json，初312a97a5保留且未交付；68摘要9857ded2be1af4fad9bf975e9367c476e79ff3373d6a3d101e5ab8b72744fad2，37产物958893 bytes（比#102增41），固定family-review-v58-kitchen-wxss-motion-9857ded2.md、892622 bytes/SHA08da6a09b93bacf844379c6869ed1b060b3b5b1a8c44b42a22aa191fb357b81c。修后精确独立复评/CI与官方编译另记。
+
+精确2981a596f705c7fc9f800445a04ee2fa4326e74c经同一独立fresh 6.1 Sol复评，原减少动态层叠P2关闭、无新增P0–P3，68Git blobs/manifest、37产物和固定审核包/252实际0独立核符。初审/复评报告本机kitchen-wxss-code-review-initial.md与-code-rereview.md及-result.json；源码证据不能先称官方修后预览成功。当前进入授权PR/CI与官方预览补验，最终见kitchen-wxss交付回执。
