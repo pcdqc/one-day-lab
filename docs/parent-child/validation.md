@@ -1257,3 +1257,12 @@ PR #83于2026-10-19 05:32:33 SGT合入mainb7e70a15bc15c0417f30ea42758af1f56ac80e
 ### v54实际合入与预览补记
 
 PR #84于2026-10-19 06:59:01 SGT合入main e5e8b79ae3dfa5d226e47fe251fc21504c16c134；PR CI39173415921 verify43秒、精确main CI39174554823 verify42秒success（updatedAt06:59:48）。主树35文件实际备份后更新，build退出0，32产物729572 bytes、库/publication/58项摘要/packet/审核包与28c57edd冻结全同；官方CLI open/preview退出0，07:24:44 SGT生成v54-feeding-preview-20261019.jpg，JPEG47941 bytes、SHAc14ad4f044f7640da482a7ac1aec89b8b6ff869a130df2ddc31c12b17f8da9a5，工具包1055151 bytes。info未给有效期，不猜时刻。预览后产物与摘要复核不变；40共享文件两树逐字核对，feeding-artifact-index.json及family-gamehouse-v54-feeding-delivery.md保存回执，原始CLI日志/info仅主树忽略目录。远程codex/feeding-interaction及全部历史保留；AppID配置未直接读/复制。实际UI、扫码、手机、家庭、真人与平台仍未通过。
+
+
+## 可见问题标题检索（2026-10-19，rev79/v54保持）
+
+精确方案3b8fd7ff5830c31f89bb81d1c763c2cb36f8a72c经独立本地新会话01a15171-789f-7931-b8b2-1b96bdd0445c只读评审，无P0/P1/P2/P3，完整报告problem-title-plan-review.md已读；只覆盖窄范围方案，不充作实现或真人批准。实际修正在成人模块加载时以年龄＋显式运行ID累积可见problemPaths标题，检索原五字段之外加入对应标题；不修改任何Unit/catalog/映射、schema、存储、权限或内容版本，检索派生文本不入卡片/队列。
+
+3项新Page定向3/3：35完整标题×7年龄精确题集、顺序/未映射与错龄同ID隔离；固定“吃饭”/完整标题/空白AND和原“进食”仅3题，反例/未新增词仍空；主题、当前龄/全龄收藏、显式入口范围与清空、真实跨龄集合三页以上分页/展开/末页、40字/不落存储。入口内搜索控件在原模板隐藏，相关项仅Page方法范围核查，不冒称原UI操作。另完整走新搜索→三题各自方法/依据→往返→原Unit单题练习/回顾→返回/字号，原question/answer/boundary与无派生字段严格比较。原151项保留，完整npm run check实际退出0、154/154、0失败/跳过，实际build729757 bytes后才写success/freeze。
+
+实际35文件旧产物备份pre-problem-title-build与before-build记录逐字核对；32路径集不变，仅成人JS增加185 bytes，其他31产物逐字不变。canonical SHA1aa969ca49bbdc7b86675bad2ab6314b36a59e2b38e4ff48b61735d3d053a9ea、publication SHAe701479f091e1ba78db55a3300a903a5f03795c0fe9f213c237511f5d715b01f均保持，104知识188题103来源35入口94直达100书51节选0全文不变。58文件摘要6ca0bfad8e78a3c95989248f1dde356b3cadbb5513ca7fd519123d4647fbf924；family-packet-v54-problem-title.json与family-review-v54-problem-title-6ca0bfad.md 844340 bytes、SHAa76ae910c6d9978a5c6135419a8d84b1287f7a8cef9ae5cda9e226e9de55f996、unsigned。problem-title-check.log/check-success/verification.log/verify.mjs/freeze.json保留真实检查链。精确实现独立评审、PR/CI/官方预览待完成；未有实际原生UI或手机/家庭/真人/平台证据，原边界保持。
