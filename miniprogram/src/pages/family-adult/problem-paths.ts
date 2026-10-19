@@ -19,6 +19,7 @@ export const problemPaths = [
   { id: "primary-peer-harm", age: "primary", title: "回家说被欺负，怎么帮", unitIds: ["bullying-clarify", "bullying-protect"] },
   { id: "primary-quantity", age: "primary", title: "题里有多和少，该怎样算", unitIds: ["quantity-larger-unknown", "quantity-smaller-unknown", "quantity-difference-unknown"] },
   { id: "primary-time", age: "primary", title: "小时和分钟，该怎么算", unitIds: ["time-convert", "time-elapsed", "time-start"] },
+  { id: "primary-calendar", age: "primary", title: "日历天数，该怎样算", unitIds: ["calendar-month-weeks", "calendar-leap-next", "calendar-month-rollover", "calendar-february-unknown"] },
   { id: "junior-plan", age: "junior", title: "计划和规则有分歧", unitIds: ["k17", "k20"] },
   { id: "junior-study", age: "junior", title: "复习时想不起来", unitIds: ["k18", "q-guided-blank", "q-guided-words"] },
   { id: "junior-friends", age: "junior", title: "和朋友闹矛盾", unitIds: ["k19"] },
