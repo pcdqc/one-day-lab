@@ -1075,7 +1075,12 @@ test("工具箱搜索覆盖未展开条目，组合筛选可恢复且不保存�
   assert.equal(adult.data.problemId,'');assert.equal(adult.data.problemTitle,'');assert.equal(adult.data.expanded,'');
   assert.equal(adult.data.toolLimit,12);assert.equal(adult.data.toolCount,teenCount);
   assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),Array.from(adult.data.units.slice(0,12),u=>u.id));
-  adult.moreTools();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),Array.from(adult.data.units,u=>u.id),'恢复后原顺序及分页继续有效');
+  adult.moreTools();assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),Array.from(adult.data.units.slice(0,24),u=>u.id),'恢复后第二页仍按原顺序追加');
+  while(adult.data.toolUnits.length<teenCount){
+    const previous=adult.data.toolUnits.length;adult.moreTools();
+    assert.ok(adult.data.toolUnits.length>previous,'恢复后的后续分页必须推进');
+  }
+  assert.deepEqual(Array.from(adult.data.toolUnits,u=>u.id),Array.from(adult.data.units,u=>u.id),'恢复后原顺序及分页继续有效');
   adult.searchTools({detail:{value:'关系 压力'}});const nonempty=JSON.stringify(adult.data);adult[recovery]();assert.equal(JSON.stringify(adult.data),nonempty,'旧恢复事件不能清掉新的非空检索');
   adult.practiceUnit(event({id:'q-teen-pause'}));const quiz=JSON.stringify(adult.data);adult[recovery]();assert.equal(JSON.stringify(adult.data),quiz,'旧空状态事件不能退出练习');
   adult.back();adult.clearSearch();
@@ -1119,11 +1124,12 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const baseline=JSON.parse(readFileSync(new URL('./fixtures/problem-paths-v50.json',import.meta.url)));
   const oldIds=new Set(baseline.paths.map(p=>p.id));
   assert.deepEqual(problemPaths.filter(p=>oldIds.has(p.id)),baseline.paths,'原28项入口对象和相对顺序保持');
-  assert.equal(problemPaths.length,39);
+  assert.equal(problemPaths.length,40);
   assert.deepEqual(problemPaths.find(p=>p.id==='primary-time'),{id:'primary-time',age:'primary',title:'小时和分钟，该怎么算',unitIds:['time-convert','time-elapsed','time-start']});
   assert.deepEqual(problemPaths.find(p=>p.id==='primary-calendar'),{id:'primary-calendar',age:'primary',title:'日历天数，该怎样算',unitIds:['calendar-month-weeks','calendar-leap-next','calendar-month-rollover','calendar-february-unknown']});
   assert.deepEqual(problemPaths.find(p=>p.id==='adult-survey'),{id:'adult-survey',age:'adult',title:'问卷结果，能代表谁',unitIds:['survey-volunteer','survey-frame','survey-complete']});
-  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,107,'显式映射的可访问题去重计数，不把导航本身计作新增题');
+  assert.deepEqual(problemPaths.find(p=>p.id==='teen-draw-rule'),{id:'teen-draw-rule',age:'teen',title:'再抽一次，机会会变吗',unitIds:['draw-replace','draw-remove','draw-exhausted','draw-rule-unknown']});
+  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,111,'显式映射的可访问题去重计数，不把导航本身计作新增题');
   assert.deepEqual(problemPaths.find(p=>p.id==='baby-feeding'),{id:'baby-feeding',age:'baby',title:'吃饭有信号，怎样回应',unitIds:['feeding-pause-cue','feeding-ask-more','feeding-video-distraction']});
   assert.deepEqual(problemPaths.find(p=>p.id==='junior-mean'),{id:'junior-mean',age:'junior',title:'平均数怎么算、能说明什么',unitIds:['mean-zero-record','mean-missing-record','mean-unequal-groups','mean-actual-values']});
   const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
@@ -1133,7 +1139,7 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const adult=await page('adult');adult.onShow();
   for(let i=0;i<adult.data.ages.length;i++){
     adult.changeAge({detail:{value:i}});render();
-    assert.equal(adult.data.problems.length,({baby:4,toddler:4,preschool:4,primary:7,junior:6,teen:5,adult:9})[adult.data.age]);
+    assert.equal(adult.data.problems.length,({baby:4,toddler:4,preschool:4,primary:7,junior:6,teen:6,adult:9})[adult.data.age]);
     for(const problem of problemPaths.filter(p=>p.age===adult.data.age)){
       assert.equal(new Set(problem.unitIds).size,problem.unitIds.length);
       for(const id of problem.unitIds)assert.ok(publication.catalog.units.some(u=>u.id===id&&u.age===problem.age),`${problem.id}/${id} 必须存在且同龄`);
@@ -1351,6 +1357,7 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
     [5,'teen-study',[['q-example-start','看懂一个例题，紧接着独立试一道'],['q-example-fade','逐渐减少示范，先让他自己完成']]],
     [5,'teen-login-code',[['auth-code-request','不发码，先停下；需核实时另找已确认渠道'],['auth-code-own-login','按已确认的登录流程自己填，不转给别人']]],
     [5,'teen-apology',[['parent-apology-own','说清是自己收的、刚才错怪了孩子，并道歉'],['parent-apology-act','先查自己放书的位置，再询问孩子是否见过']]],
+    [5,'teen-draw-rule',[['draw-replace','2/5，放回后仍有2张星卡、共5张'],['draw-remove','2/4＝1/2，剩2张星卡、共4张'],['draw-exhausted','0/4＝0，剩下4张都是圆卡'],['draw-rule-unknown','不能确定；先问第一张圆卡是否放回']]],
     [6,'adult-percent',[['percent-share-count','甲占比高，但乙选拼图的实际人数更多'],['percent-missing-total','甲的占比较高；人数谁多，要再知道两场总人数']]],
     [6,'adult-sharing',[['adult-share-group','先让本人看拟分享内容和群组对象，未获同意就不发个人细节'],['adult-share-scope','按原约定只给姨妈；要转亲友群，先另问本人']]],
   ]){

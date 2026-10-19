@@ -31,6 +31,7 @@ export const problemPaths = [
   { id: "teen-study", age: "teen", title: "看懂了却不会用", unitIds: ["k23", "q-example-start", "q-example-fade", "q-explain-reason", "q-explain-uncertain"] },
   { id: "teen-login-code", age: "teen", title: "验证码，什么时候能用", unitIds: ["auth-code-request", "auth-code-own-login"] },
   { id: "teen-apology", age: "teen", title: "错怪孩子后，怎么补救", unitIds: ["parent-apology-own", "parent-apology-act"] },
+  { id: "teen-draw-rule", age: "teen", title: "再抽一次，机会会变吗", unitIds: ["draw-replace", "draw-remove", "draw-exhausted", "draw-rule-unknown"] },
   { id: "adult-support", age: "adult", title: "想帮忙，先问什么", unitIds: ["k25", "k26"] },
   { id: "adult-home", age: "adult", title: "返家同住，怎样商量", unitIds: ["adult-return-first", "adult-return-change"] },
   { id: "adult-contact", age: "adult", title: "异地联系，怎样安排", unitIds: ["adult-contact-start", "adult-contact-shift"] },
