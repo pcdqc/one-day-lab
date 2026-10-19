@@ -10,8 +10,8 @@ Astra原建议沿用编辑清hint；主线选择将本批k2帮助明确改为可
 
 ## 精确展示和行为
 
-1. 只在k2 game、未served、非demo、当前合法任务身份下，help把hint翻转，不改KitchenState、selected、taskToken、checked、correct、feedback、index或贴纸。按钮文字随状态为“💡 看图提示／收起提示”，带aria-expanded。不开帮助时不提前显示差额。
-2. 每客盘下仅一个反馈区域，优先级：guest.checked保持既有核对反馈（匹配✓/还差图/多了图），否则hint显示帮助。帮助为“＋ 放入 [guest.missing水果图]”“↶ 取回 [guest.extra水果图]”；零项隐藏，两项皆零显示“这盘摆好啦，等你送出”。不在帮助态使用收到✓、笑脸或送达动画，不自动correct。
+1. 只在k2 game、未served、非demo、当前合法任务身份下，help把hint翻转，不改KitchenState、selected、taskToken、checked、correct、feedback、index或贴纸。按钮文字随状态为“💡 开启帮助／关闭帮助”，带aria-expanded。不开帮助时不提前显示差额。
+2. 每客盘下仅一个反馈区域，优先级：guest.checked保持既有核对反馈（匹配✓/还差图/多了图），加短标签“核对结果”；否则hint显示标为“图示帮助”的区域。帮助为“＋ 放入 [guest.missing水果图]”“↶ 取回 [guest.extra水果图]”；零项隐藏，两项皆零显示“这盘摆好啦，等你送出”。不在帮助态使用收到✓、笑脸或送达动画，不自动correct。关闭帮助不会擦去刚刚主动送出的核对结果，标签和开关文案应区分两者，不表现为“收起”失效。
 3. 删除通用①②③长句。hint开启时仅一行“照着每盘下面的水果图改一改”。总差额为零也不替孩子送出；不新增确认页、自动选盘/添果或成绩判断。
 4. help开启后，选盘、合法add/remove/changeOrder保留hint、按新KitchenState实时派生missing/extra；编辑仍清旧checked/feedback，显示新的帮助。主动错送的核对区域优先于帮助，帮助开关仍可关闭；再次编辑后按当前hint决定显示。成功送出清hint，结果保持原奖励链。
 5. 同题示范打开/关闭/重播不写真实hint或作品；后台保留静态同题hint，返回不恢复示范。换题/新一组初始化清hint；离开game进入menu/rest清hint，home/unload离开时清hint。沿用task token/index/id守卫和预算；无新持久化、计时器或身份计数。旧help事件跨选盘/改单/示范/隐藏/换题/退出/休息均沿原身份失效；同一代次快速两次help按两次主动切换处理。
@@ -28,6 +28,7 @@ Astra原建议沿用编辑清hint；主线选择将本批k2帮助明确改为可
 
 - 明确订单/作品覆盖缺少、过量、错种、单盘摆齐、两盘摆齐未送；帮助投影分客人/图准确。help开关本身不改权威状态、题号、身份、checked/correct或贴纸；默认不提前揭示。
 - 经实际模板条件/循环求值，验证help图示真实来自各guest数组、反馈优先且仅一处，按钮开关文字、成功态disabled及隐藏箭头；不以静态正则数量冒充实际可见。
+- 显式覆盖help开→错送checked优先→关闭help：保留标为“核对结果”的区域且开关回“开启帮助”，不存在“图示帮助”区域；再编辑后未开启帮助时不显示差额。
 - help开启→选盘/增减/改单持续更新；错送核对优先→编辑清核对后回帮助；关闭后编辑不再显示；摆齐未送不得next/领奖。
 - 示范开关/重播/全部帧保留玩家帮助与作品，第10帧语义一致，复用既有10.8s/旧回调回归；后台静态保留但旧help无效，换题/menu/rest/home清帮助与身份边界不绕预算，旧单盘/其他游戏不变。
 - 受影响定向、npm run check、family:packet/review实际成功，新manifest/37产物/未签收审核包冻结、库/投影/音频不变，再做精确代码提交独立新上下文评审与必要修复复评。仅docs改动可复用有效检查。无阻断按既有授权PR/CI合入、保护主树同步、官方CLI内部预览。
