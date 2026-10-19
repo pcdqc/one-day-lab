@@ -1,0 +1,34 @@
+<view class="family snack-page">
+ <view class="topbar"><button class="nav-button" data-action="exit" data-snack-token="{{snackToken}}" catchtap="snackAction">← 回游戏屋</button><text>水果点心店</text></view>
+ <block wx:if="{{view==='rest'}}"><view class="celebration">🌿</view><view class="headline">一起休息一下</view><view class="body">放下手机，到生活里玩。</view><button class="primary" data-action="exit" data-snack-token="{{snackToken}}" catchtap="snackAction">结束，去休息 →</button></block>
+ <block wx:else>
+  <view class="snack-hint" role="status">{{hint}}</view>
+  <view wx:for="{{cues}}" wx:for-item="cue" wx:for-index="cueIndex" wx:key="key" class="snack-scene snack-phase-{{shop.phase}} snack-method-{{shop.method}} snack-cue-{{cue.kind}}">
+   <view class="snack-backdrop" aria-hidden="true"><view class="snack-window"><view></view></view><view class="snack-bunting">● ◇ ● ◇ ●</view></view>
+   <view class="snack-rabbit" aria-label="{{canTaste?(shop.method==='skewer'?'兔子拿着水果串':'兔子托着果泥杯'):finished?'兔子吃完了，留下空容器':'兔子等着尝点心'}}">
+    <view class="snack-ear snack-ear-left"><view></view></view><view class="snack-ear snack-ear-right"><view></view></view>
+    <view class="snack-head"><view class="snack-eye snack-eye-left"></view><view class="snack-eye snack-eye-right"></view><view class="snack-cheek snack-cheek-left"></view><view class="snack-cheek snack-cheek-right"></view><view class="snack-nose"></view><view class="snack-mouth"></view></view>
+    <view class="snack-body"></view><view class="snack-arm snack-arm-left"></view><view class="snack-arm snack-arm-right"></view>
+    <view wx:if="{{!editing && shop.method==='mash' && shop.phase!=='ready'}}" class="snack-spoon" aria-hidden="true"><view><view wx:if="{{cue.kind==='taste'}}" class="snack-spoonful"><view wx:for="{{mashColors}}" wx:for-item="scoopBand" wx:for-index="scoopIndex" wx:key="key" style="background-color:{{scoopBand.color}}"></view></view></view></view>
+   </view>
+   <view class="snack-table" aria-hidden="true"><view class="snack-table-edge"></view></view>
+   <view wx:if="{{editing}}" class="snack-work" aria-label="{{'工作台，已放'+total+'份水果'}}">
+    <view class="snack-recipe"><view wx:for="{{[0,1,2]}}" wx:for-item="slot" wx:for-index="slotIndex" wx:key="*this" class="snack-slot">
+     <button wx:if="{{recipe[slot]}}" class="snack-piece" data-action="remove" data-index="{{slot}}" data-food="{{recipe[slot].food}}" data-snack-token="{{snackToken}}" catchtap="snackAction" aria-label="{{'取回第'+(slot+1)+'份'+recipe[slot].name}}"><text aria-hidden="true">{{recipe[slot].icon}}</text><view class="snack-take">取回</view></button><text wx:else class="snack-empty" aria-hidden="true">＋</text>
+    </view></view>
+   </view>
+   <button wx:else class="snack-product snack-product-{{shop.method}} {{canTaste?'snack-product-held':''}} {{finished?'snack-product-empty':''}}" disabled="{{!canTaste}}" data-action="taste" data-snack-token="{{snackToken}}" catchtap="snackAction" aria-label="{{canTaste?'尝一口，'+objectLabel:objectLabel}}">
+    <view wx:if="{{shop.method==='skewer'}}" class="snack-skewer" aria-hidden="true"><view class="snack-stick"></view><view class="snack-skewer-fruit"><view wx:for="{{remaining}}" wx:for-item="piece" wx:for-index="pieceIndex" wx:key="key" class="snack-on-stick snack-food-{{piece.food}}"><text>{{piece.icon}}</text></view></view><view wx:if="{{remainingCount}}" class="snack-bite-end">← 这一口</view></view>
+    <view wx:else class="snack-cup" aria-hidden="true"><view class="snack-cup-content" style="height:{{fillPercent}}%"><view wx:for="{{mashColors}}" wx:for-item="band" wx:for-index="bandIndex" wx:key="key" class="snack-mash-band" style="background-color:{{band.color}}"></view></view><view class="snack-cup-rim"></view><view class="snack-cup-shine"></view><view class="snack-cup-base"></view></view>
+    <view class="snack-product-caption">{{finished?(shop.method==='skewer'?'空签啦':'空杯啦'):canTaste?'☝ 尝一口':label}}</view>
+   </button>
+   <view wx:if="{{cue.bite}}" class="snack-bite" aria-hidden="true">{{cue.bite}}</view>
+  </view>
+  <block wx:if="{{editing}}">
+   <view class="snack-supply"><button wx:for="{{foods}}" wx:for-item="food" wx:for-index="foodIndex" wx:key="id" class="snack-food-button" disabled="{{total===3}}" data-action="add" data-food="{{food.id}}" data-snack-token="{{snackToken}}" catchtap="snackAction" aria-label="{{'放一份'+food.name}}"><text aria-hidden="true">{{food.icon}}</text><view>{{food.name}}</view></button></view>
+   <view class="snack-tools"><button class="snack-tool" disabled="{{!total}}" data-action="make" data-method="skewer" data-snack-token="{{snackToken}}" catchtap="snackAction"><view class="snack-tool-picture" aria-hidden="true">🍎—🍓</view><view>串起来</view></button><button class="snack-tool" disabled="{{!total}}" data-action="make" data-method="mash" data-snack-token="{{snackToken}}" catchtap="snackAction"><view class="snack-tool-picture" aria-hidden="true">🥣</view><view>压一压</view></button></view>
+   <view wx:if="{{total===3}}" class="snack-note">放满啦。点台上的水果可以取回。</view>
+  </block>
+  <block wx:else><button wx:if="{{shop.phase==='ready'}}" class="primary" data-action="serve" data-snack-token="{{snackToken}}" catchtap="snackAction">送给兔子 →</button><view wx:elif="{{canTaste}}" class="snack-note">{{shop.method==='skewer'?'点水果串，一份一份尝。':'点杯子，一勺一勺尝。'}}</view><view wx:else class="snack-finished" role="status">✓ 这一份吃完啦</view><button class="{{finished?'primary':'secondary'}}" data-action="remake" data-snack-token="{{snackToken}}" catchtap="snackAction">↻ 换个做法</button></block>
+ </block>
+</view>

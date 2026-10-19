@@ -94,6 +94,13 @@ function serveKitchen(page) {
   }
 }
 const root = new URL("..", import.meta.url).pathname;
+function snackDo(h, page, action, extra = {}) {
+  h.render();
+  const button=templateElements(page,'snack-shop').find(n=>n.name==='button' && n.dataset.action===action && Object.entries(extra).every(([k,v])=>String(n.dataset[k])===String(v)));
+  assert.ok(button&&!button.disabled,`${action} 必须取自当前已渲染的可用按钮`);
+  page.snackAction({currentTarget:{dataset:button.dataset}});
+  return {currentTarget:{dataset:button.dataset}};
+}
 const version = JSON.parse(readFileSync(new URL("../miniprogram/src/lib/family-publication.json", import.meta.url))).catalog.version;
 function storyEvent(page, id) {
   return { currentTarget: { dataset: { id, session: page.data.storySession, turn: page.data.storyTurn } } };
@@ -3023,4 +3030,64 @@ test('小店首次创作示范入口只在guide，覆盖层不切kind且旧入�
  try{for(const mode of ['picture','mystery'])for(const stage of ['order','handoff','cook','served']){const {cafe:p,event,timers}=await preparedCafe();if(mode==='mystery')cafeDo(p,'mode',{mode});const old=event(cafeButton(p,'demo-create').dataset);cafeDo(p,'begin');cafeOrders(p);if(stage!=='order'){cafeDo(p,'commit');if(stage!=='handoff'){cafeDo(p,'start');if(stage==='served'){if(mode==='mystery'){for(const guest of ['rabbit','bear']){cafeDo(p,'select',{guest});cafeDo(p,'add',{food:'apple'});cafeDo(p,'serveGuest',{guest});}}else cafeCook(p);}}}const snapshot=JSON.stringify(p.data.cafe);p.cafeAction(old);p.cafeAction(event({action:'demo-create',cafeToken:p.data.cafeToken}));p.openDemo('duet');assert.equal(p.data.demo,false);assert.equal(p.data.cafe.phase,stage);assert.equal(JSON.stringify(p.data.cafe),snapshot);assert.equal(timers.size,1);p.onUnload();}
  for(const mode of ['picture','mystery']){const {cafe:p,timers,event,storage}=await preparedCafe();if(mode==='mystery')cafeDo(p,'mode',{mode});cafeDo(p,'demo');assert.equal(p.data.demoKind,'shop');assert.equal(p.data.demoTotal,mode==='picture'?16:20);cafeDo(p,'next-demo');const run=p.data.demoRun;p.cafeAction(event({action:'demo-create',cafeToken:p.data.cafeToken,demoRun:run,demoControlEpoch:p.data.demoControlEpoch}));assert.equal(p.data.demoKind,'shop');assert.equal(p.data.demoFrame,1);assert.equal(p.data.demoRun,run);cafeDo(p,'close-demo');cafeDo(p,'demo-create');cafeDo(p,'play-demo');const stale=timers.get(p._demoTimer);p.onHide();p.onShow();stale();assert.equal(p.data.demo,false);assert.equal(p.data.view,'guide');assert.equal(p.data.duetOpen,false);cafeDo(p,'demo-create');cafeDo(p,'play-demo');const tick=timers.get(p._demoTimer),state=storage.get('family-play:v1');state.limit=5;state.budget.used=299500;storage.set('family-play:v1',state);now+=600;tick();assert.equal(p.data.view,'rest');assert.equal(p.data.demo,false);assert.equal(p._demoTimer,null);tick();assert.equal(p.data.cafe.orders.rabbit.apple,0);p.onUnload();}
  }finally{Date.now=original;}
+});
+
+test('水果点心店从真实入口制作两种物件，逐口使用后留下空签或空杯',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();
+ const kids=await h.page('kids');kids.onLoad();kids.onShow();h.render();
+ const buttons=templateElements(kids,'kids').filter(n=>n.name==='button'&&n.className?.includes('game-door'));
+ assert.deepEqual(buttons.filter(n=>n.className?.includes('play-feature')).map(n=>n.handler),['openSnackShop','openMotion']);
+ assert.equal(buttons.find(n=>n.handler==='openCafe').className.includes('play-explore'),true);
+ kids.openSnackShop();assert.equal(h.navigation.at(-1),'/pages/family-snack-shop/family-snack-shop');assert.equal(kids._visible,false);
+ const p=await h.page('snack-shop');p.onLoad();p.onShow();h.render();assert.equal(p.data.shop.phase,'editing');assert.equal(p.data.total,0);
+ assert.ok(templateElements(p,'snack-shop').filter(n=>n.dataset?.action==='make').every(n=>n.disabled));
+ snackDo(h,p,'add',{food:'strawberry'});snackDo(h,p,'add',{food:'apple'});
+ assert.deepEqual(Array.from(p.data.recipe,x=>x.food),['strawberry','apple']);
+ snackDo(h,p,'make',{method:'skewer'});assert.equal(p.data.shop.phase,'ready');assert.equal(p.data.canTaste,false);
+ snackDo(h,p,'serve');h.render();assert.equal(p.data.shop.phase,'served');assert.ok(templateElements(p,'snack-shop').some(n=>n.className?.includes('snack-product-held')));
+ const oldTaste=snackDo(h,p,'taste');assert.equal(p.data.remainingCount,1);assert.deepEqual(Array.from(p.data.remaining,x=>x.food),['apple']);assert.equal(p.data.cues[0].bite,'🍓');
+ p.snackAction(oldTaste);assert.equal(p.data.shop.consumed,1,'未刷新连续旧事件不能多吃');h.render();p.snackAction(oldTaste);assert.equal(p.data.shop.consumed,1,'刷新后旧dataset仍无效');
+ assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-bite'&&n.text==='🍓'));
+ snackDo(h,p,'taste');h.render();assert.equal(p.data.shop.phase,'finished');assert.equal(p.data.remaining.length,0);assert.match(p.data.objectLabel,/空签/);
+ assert.equal(templateElements(p,'snack-shop').filter(n=>n.className?.includes('snack-on-stick')).length,0);
+ snackDo(h,p,'remake');assert.deepEqual(Array.from(p.data.shop.recipe),['strawberry','apple']);assert.equal(p.data.shop.consumed,0);
+ snackDo(h,p,'make',{method:'mash'});snackDo(h,p,'serve');snackDo(h,p,'taste');h.render();
+ assert.equal(p.data.fillPercent,50);assert.equal(p.data.mashColors.length,2,'混合配色不冒充逐颗取食');
+ assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-spoon'));assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-spoonful'));
+ snackDo(h,p,'taste');h.render();assert.equal(p.data.fillPercent,0);assert.equal(p.data.shop.phase,'finished');assert.match(p.data.objectLabel,/空杯/);
+ assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-cup'));
+ assert.equal(h.audios.length,0);assert.equal(h.timers.size,1,'只有本页预算时钟，无表演或自动进食时钟');
+ assert.deepEqual(JSON.parse(JSON.stringify(p.onShareAppMessage())),{title:'一起长大 · 家庭游戏屋',path:'/pages/family-home/family-home'});
+ p.onUnload();assert.equal(h.timers.size,0);
+});
+
+test('点心编辑上限及渲染确认拒绝未来身份和过期删除，后台保持已实际消耗状态',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ const future=templateElements(p,'snack-shop').find(n=>n.dataset?.action==='add');p.snackAction({currentTarget:{dataset:future.dataset}});assert.equal(p.data.total,0,'初始setData未完成不能用逻辑层未来dataset操作');
+ snackDo(h,p,'add',{food:'apple'});h.render();const oldRemove=templateElements(p,'snack-shop').find(n=>n.dataset?.action==='remove');
+ snackDo(h,p,'add',{food:'strawberry'});snackDo(h,p,'add',{food:'apple'});h.render();assert.equal(p.data.total,3);assert.ok(templateElements(p,'snack-shop').filter(n=>n.dataset?.action==='add').every(n=>n.disabled));
+ p.snackAction({currentTarget:{dataset:oldRemove.dataset}});assert.equal(p.data.total,3);
+ snackDo(h,p,'remove',{index:1});assert.deepEqual(Array.from(p.data.shop.recipe),['apple','apple']);
+ snackDo(h,p,'make',{method:'mash'});h.render();assert.equal(templateElements(p,'snack-shop').filter(n=>n.dataset?.action==='add').length,0);
+ for(const stage of ['ready','served','finished']){
+  if(stage==='served')snackDo(h,p,'serve');if(stage==='finished'){snackDo(h,p,'taste');snackDo(h,p,'taste');}
+  const state=JSON.stringify(p.data.shop);p.onHide();h.render();assert.equal(p.data.cues[0].kind,'');assert.equal(h.timers.size,0);p.onShow();h.render();assert.equal(JSON.stringify(p.data.shop),state);assert.equal(p.data.cues[0].bite,'');assert.equal(h.timers.size,1);
+ }
+ snackDo(h,p,'remake');snackDo(h,p,'make',{method:'skewer'});snackDo(h,p,'serve');const stale=snackDo(h,p,'taste');
+ const half=JSON.stringify(p.data.shop);p.onHide();p.onShow();h.render();assert.equal(JSON.stringify(p.data.shop),half);p.snackAction(stale);assert.equal(JSON.stringify(p.data.shop),half);
+ snackDo(h,p,'remake');p.snackAction(stale);assert.equal(p.data.shop.phase,'editing');assert.equal(p.data.shop.consumed,0);
+ const markup=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxml'),'utf8');assert.doesNotMatch(markup,/animationend|bindtouch|longpress/);
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/prefers-reduced-motion/);assert.match(css,/snack-bite[^}]*forwards/);
+ p.onUnload();
+});
+
+test('点心页旧渲染回调与退出失败不复活隐藏页，休息清作品且只主动操作推进',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ p.onHide();h.render();assert.equal(p._renderedToken,0,'旧渲染完成不确认隐藏页面');p.onShow();h.render();
+ snackDo(h,p,'add',{food:'apple'});snackDo(h,p,'make',{method:'skewer'});snackDo(h,p,'serve');
+ let back,launch;h.wx.navigateBack=o=>{back=o;};h.wx.reLaunch=o=>{launch=o;};snackDo(h,p,'exit');assert.equal(p._visible,false);back.fail();launch.fail();assert.equal(p._visible,true);h.render();assert.equal(p.data.shop.phase,'served');
+ const restored=p.data.snackToken;launch.fail();assert.equal(p.data.snackToken,restored,'重复旧失败不再恢复');p.onHide();launch.fail();assert.equal(p._visible,false);
+ p.onShow();h.render();const state=h.storage.get('family-play:v1');state.budget={used:300000,active:null,restUntil:Date.now()+60000};h.storage.set('family-play:v1',state);p.clock();h.render();assert.equal(p.data.view,'rest');assert.equal(p.data.total,0);
+ const before=JSON.stringify(p.data.shop);p.snackAction({currentTarget:{dataset:{action:'taste',snackToken:p.data.snackToken}}});assert.equal(JSON.stringify(p.data.shop),before);assert.equal(h.audios.length,0);
+ p.onUnload();
 });

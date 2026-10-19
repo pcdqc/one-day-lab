@@ -1,0 +1,86 @@
+/** 水果点心店纯规则；制作、送出、尝和重做均由主动操作推进。 */
+export type SnackFood = 'apple' | 'strawberry';
+export type SnackMethod = 'skewer' | 'mash';
+export interface SnackShopState {
+  readonly phase: 'editing' | 'ready' | 'served' | 'finished';
+  readonly recipe: readonly SnackFood[];
+  readonly method: SnackMethod | null;
+  readonly consumed: number;
+}
+export type SnackShopAction =
+  | { type: 'add'; food: SnackFood }
+  | { type: 'remove'; index: number }
+  | { type: 'make'; method: SnackMethod }
+  | { type: 'serve' }
+  | { type: 'taste' }
+  | { type: 'remake' };
+export interface SnackPiece {
+  readonly key: number;
+  readonly index: number;
+  readonly food: SnackFood;
+  readonly icon: string;
+  readonly name: string;
+}
+export interface SnackShopView {
+  readonly recipe: SnackPiece[];
+  readonly remaining: SnackPiece[];
+  readonly total: number;
+  readonly remainingCount: number;
+  readonly fillPercent: number;
+  readonly mashColors: { key: number; food: SnackFood; color: string }[];
+}
+const isFood = (value: unknown): value is SnackFood => value === 'apple' || value === 'strawberry';
+const isMethod = (value: unknown): value is SnackMethod => value === 'skewer' || value === 'mash';
+const has = (value: object, key: string): boolean => Object.prototype.hasOwnProperty.call(value, key);
+const plain = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
+  && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+
+export function createSnackShop(): SnackShopState {
+  return { phase: 'editing', recipe: [], method: null, consumed: 0 };
+}
+
+export function reduceSnackShop(state: SnackShopState, action: SnackShopAction): SnackShopState {
+  if (!plain(action) || !has(action, 'type')) return state;
+  switch (action.type) {
+    case 'add':
+      return state.phase === 'editing' && state.recipe.length < 3 && has(action, 'food') && isFood(action.food)
+        ? { ...state, recipe: [...state.recipe, action.food] } : state;
+    case 'remove':
+      return state.phase === 'editing' && has(action, 'index') && Number.isInteger(action.index)
+        && action.index >= 0 && action.index < state.recipe.length
+        ? { ...state, recipe: state.recipe.filter((_, index) => index !== action.index) } : state;
+    case 'make':
+      return state.phase === 'editing' && state.recipe.length >= 1 && state.recipe.length <= 3
+        && has(action, 'method') && isMethod(action.method)
+        ? { ...state, phase: 'ready', method: action.method } : state;
+    case 'serve':
+      return state.phase === 'ready' ? { ...state, phase: 'served' } : state;
+    case 'taste': {
+      if (state.phase !== 'served') return state;
+      const consumed = state.consumed + 1;
+      return { ...state, consumed, phase: consumed === state.recipe.length ? 'finished' : 'served' };
+    }
+    case 'remake':
+      return state.phase === 'ready' || state.phase === 'served' || state.phase === 'finished'
+        ? { ...state, phase: 'editing', method: null, consumed: 0 } : state;
+    default:
+      return state;
+  }
+}
+
+export function snackShopView(state: SnackShopState): SnackShopView {
+  const recipe = state.recipe.map((food, index): SnackPiece => ({
+    key: index, index, food, icon: food === 'apple' ? '🍎' : '🍓', name: food === 'apple' ? '苹果' : '草莓',
+  }));
+  const total = recipe.length;
+  const remainingCount = total - state.consumed;
+  return {
+    recipe,
+    remaining: recipe.slice(state.consumed),
+    total,
+    remainingCount,
+    fillPercent: total === 0 ? 0 : remainingCount / total * 100,
+    // 果泥只显示原配料构成；颜色不随逐口消耗而冒充逐颗顺序。
+    mashColors: state.recipe.map((food, key) => ({ key, food, color: food === 'apple' ? '#ed8554' : '#c94d66' })),
+  };
+}

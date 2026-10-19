@@ -4,11 +4,12 @@
   <view wx:if="{{inviteMessage}}" class="feedback">{{inviteMessage}}<button wx:if="{{invite}}" class="primary" bindtap="invited">打开同题挑战 →</button></view>
   <view class="menu-group-title">和家人一起玩</view>
   <view class="game-doors play-feature-doors">
-   <button class="game-door play-feature cafe-entry"  bindtap="openCafe" aria-label="你点单，我来做，两个人开小店，点兔熊演一演"><view class="door-art " aria-hidden="true">🍽</view><view class="door-copy"><view class="role-title">你点单，我来做</view><view class="role-desc">两个人开小店，点兔熊演一演</view></view><text class="door-arrow" aria-hidden="true">→</text></button>
+   <button class="game-door play-feature snack-entry" bindtap="openSnackShop" aria-label="水果点心店，做一份，送给兔子尝一尝"><view class="door-art" aria-hidden="true">🍎🥣</view><view class="door-copy"><view class="role-title">水果点心店</view><view class="role-desc">做一份，送给兔子尝一尝</view></view><text class="door-arrow" aria-hidden="true">→</text></button>
    <button class="game-door play-feature motion-entry"  bindtap="openMotion" aria-label="动作火车，和家人编动作，跟着节拍动一动"><view class="door-art " aria-hidden="true">👏</view><view class="door-copy"><view class="role-title">动作火车</view><view class="role-desc">和家人编动作，跟着节拍动一动</view></view><text class="door-arrow" aria-hidden="true">→</text></button>
   </view>
   <view class="menu-group-title">再选一个玩</view>
   <view class="game-doors play-explore-doors">
+   <button class="game-door play-explore cafe-entry" bindtap="openCafe" aria-label="你点单，我来做，两个人开小店，点兔熊演一演"><view class="door-art" aria-hidden="true">🍽</view><view class="door-copy"><view class="role-title">你点单，我来做</view><view class="role-desc">两个人开小店，点兔熊演一演</view></view><text class="door-arrow" aria-hidden="true">→</text></button>
    <button class="game-door play-explore kitchen-door" data-game="kitchen" bindtap="start" aria-label="兔熊小厨房，看订单，给兔熊分点心"><view class="door-art " aria-hidden="true">🍎</view><view class="door-copy"><view class="role-title">兔熊小厨房</view><view class="role-desc">看订单，给兔熊分点心</view></view><text class="door-arrow" aria-hidden="true">→</text></button>
    <button class="game-door play-explore train-door" data-game="train" bindtap="start" aria-label="规律小火车，找规律，补上空的一节"><view class="door-art door-art-pattern" aria-hidden="true">● □ ●</view><view class="door-copy"><view class="role-title">规律小火车</view><view class="role-desc">找规律，补上空的一节</view></view><text class="door-arrow" aria-hidden="true">→</text></button>
    <button class="game-door play-explore garden-door" data-game="garden" bindtap="start" aria-label="图字小花园，看图找字，种一朵小花"><view class="door-art " aria-hidden="true">🌳 木</view><view class="door-copy"><view class="role-title">图字小花园</view><view class="role-desc">看图找字，种一朵小花</view></view><text class="door-arrow" aria-hidden="true">→</text></button>
