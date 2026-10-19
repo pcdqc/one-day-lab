@@ -160,6 +160,12 @@ function duetDemoFrames() {
   });
 }
 const duetDemonstration = duetDemoFrames();
+const creationExamples = [
+  { rabbit: { apple: 1, strawberry: 0 }, bear: { apple: 1, strawberry: 0 } },
+  { rabbit: { apple: 1, strawberry: 0 }, bear: { apple: 0, strawberry: 1 } },
+  { rabbit: { apple: 0, strawberry: 1 }, bear: { apple: 0, strawberry: 1 } },
+].map((orders, index) => ({ id: index, ...duetPicture(cafeDuetFrames(orders)[1]),
+  rabbit: pictures(orders.rabbit)[0], bear: pictures(orders.bear)[0] }));
 const scroll = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 Page({
   _visible: false, _clockRun: 0, _epoch: 0, _clearEpoch: 0, _demoRun: 0, _cueRun: 0,
@@ -169,7 +175,7 @@ Page({
   _performRun: 0, _performSoundRun: 0, _audioOptionEpoch: 0, _configuredAudioRun: -1,
   _performTimer: null as ReturnType<typeof setInterval> | null,
   _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
-  data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
+  data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, creationExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
     performRun: 0, soundEnabled: false, soundMessage: '', duetOpen: false, duetWorkEpoch: 0, duetResult: null as DuetResult | null,
     duetPresentation: 'draft' as 'draft' | 'actual', duetTarget: null as DuetTarget | null, ...duetEditor(createCafe(), 0, null), demoKind: 'shop' as 'shop' | 'duet',
     demo: false, demoPlaying: false, demoControlEpoch: 0, demoFinished: false, demoFrame: 0, demoRun: 0, demoBoard: demonstration[0] },
@@ -328,6 +334,7 @@ Page({
       return;
     }
     if (type === 'demo') { this.openDemo(); return; }
+    if (type === 'demo-create') { if (this.data.view === 'guide') this.openDemo('duet'); return; }
     if (type === 'mode') {
       if (this.data.view !== 'guide' || (d.mode !== 'picture' && d.mode !== 'mystery') || d.mode === this.data.mode) return;
       this.stopDemo(); this.setData({ ...board(this.data.cafe, emptyCues(), null, d.mode), notice: '', cafeToken: ++this._epoch }, scroll); return;
@@ -455,9 +462,9 @@ Page({
     ++this._demoClockRun;
     if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null;
   },
-  openDemo() {
-    if (!this._visible || this.data.view === 'rest') return;
-    const kind = this.data.demo ? this.data.demoKind : this.data.duetOpen ? 'duet' : 'shop';
+  openDemo(requested?: 'duet') {
+    if (!this._visible || this.data.view === 'rest' || (requested && this.data.view !== 'guide')) return;
+    const kind = this.data.demo ? this.data.demoKind : requested ?? (this.data.duetOpen ? 'duet' : 'shop');
     this.stopDemo(); const run = ++this._demoRun, frames = kind === 'duet' ? duetDemonstration : this.data.mode === 'mystery' ? mysteryDemonstration : demonstration;
     this.setData({ demoKind: kind, demo: true, demoPlaying: false, demoFinished: false, demoFrame: 0, demoRun: run, demoControlEpoch: ++this._demoControlEpoch, demoTotal: frames.length, demoBoard: frames[0], cafeToken: ++this._epoch });
   },
