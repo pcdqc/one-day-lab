@@ -1,5 +1,8 @@
 # 验证证据
 
+直接点盘子候选已实现：合同fea4b26经独立Astra通过；空盘整盘可选、有水果用盘内盘沿与独立取回，收到改整盘拿回且水果静态，中性桌面从装盘开始可见。新增三项回归在基线0/3；父线样式复核发现空盘选中边框被基础按钮覆盖，新增层叠回归旧1/1失败、提高选择器特异性修复。最终19/19定向、263/263完整检查实际0，68摘要00eb20473a50a8fc32a59ec28e5ad290bee31528f57dbbe5fd73c967d436ecdd，37产物962214 bytes增2086；固定family-review-v58-kitchen-pantry-border-00eb2047.md、894168 bytes/SHA363c47f42bfb3b84097232ade49482a59318b918c846aba3b61b62ff1797c999，未签收。有效冻结kitchen-pantry-border-freeze.json，初7b877c54为未交付中间件，失败日志均保留。库/pub/纯规则/Page TS/音频/存储及其他产物逐字保持rev90/v58。精确6759094实现由另一fresh 6.1 Sol独立审查无P0–P3、逐项核源码/产物/审核包与40备份；当前进入授权PR/双CI及官方预览，最终以本机kitchen-pantry-delivery.md回执为准，真实趣味/原生对齐仍待验；验收acceptance-kitchen-direct-plates.md。上一#104已实际合入main087b9a8、双CI成功、20:16:01 SGT官方产码。日历扩充后置于本轮体验修正，整体规模目标及原UI/资源STOP、真人/家庭/双端/分享/平台门槛保持。
+
+
 2026-10-19点心会原生编译补验：PR #102合入7168597，PR CI39246180920与main CI39246367138成功，主树实际build/packet/review与冻结一致。官方CLI open/preview退出0，preview实际返回WXSS编译错误：减少动态规则的通配选择器`*`不被接受，未产生二维码；不是预览成功或原生效果通过。仅留非敏感错误投影kitchen-wxss-native-failure.json，原始CLI日志/info不复制出主树。
 
 根因修复仅把该选择器改为耳/脸/手/新食物四个明确类。新增真实源选择器兼容回归在旧CSS单项失败，修后完整npm run check实际0、251/251，无失败/跳过/取消；其余产品代码、库/投影、音频和五题/邀请/奖励不变。有效kitchen-wxss-freeze.json：68摘要312a97a5e36b59e4a17c59072369a25c35dcd7a95bffadf5f9b2a2ff4f63bb12；37产物958882 bytes，只有kids WXSS增30；固定family-review-v58-kitchen-wxss-312a97a5.md，892622 bytes/SHA82110ff7cad4de2dc88f1ac8b9fb950ecc47e68a429e599a20d3641643e504ab，unsigned。精确独立代码评审与修复交付、新官方预览以本机kitchen-wxss回执为准，尚不据本地检查声称微信编译修复通过。真人/家庭/双端/分享/平台条件保持。
