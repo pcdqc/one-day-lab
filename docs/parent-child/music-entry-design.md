@@ -12,8 +12,8 @@
 
 1. kids新增openMotion，仅_visible且view=menu接受。先clock检查预算；已转休息则不导航。调用onHide结算并停止源页计时，使旧事件失效，再固定navigateTo `/pages/family-team/family-team?activity=motion`。原生重复onHide幂等；不从dataset拼URL，不把motion加入Game/GAMES或邀请协议，不保存花园草稿或改变原本机记录。
 2. team新增onLoad，仅q.activity严格等于字符串motion时设置私有_pendingMotion=true，其他值false。普通无参数入口不变。不持久化query，不使用真实身份或来源参数。
-3. onShow未playReady时，复制合法pending值后立即清空，按原reLaunch首页准备，只在该值为真时附固定 `&activity=motion`。不启动活动、奖励或声音。
-4. 首页解析后destination=team时才接收activity=motion。合法challenge始终优先目的kids，activity清空；无效邀请沿原忽略逻辑。openPlay只向team输出固定activity，不透传任意字符串；kids仍只输出原合法challenge。home的back/adult/preparePlay/onHide均清activity，确认写playReady失败不得导航。
+3. onShow未playReady时，复制合法pending值后立即清空；仅有合法请求时先childBudget(false)结算检查，正在休息则丢弃，不附activity。按原reLaunch首页准备，仅未休息才附固定 `&activity=motion`。不启动活动、奖励或声音；无请求的旧路径不增加预算调用。
+4. 首页解析后destination=team时才接收activity=motion；接收、onShow以及openPlay确认转交时，仅有合法请求才childBudget(false)复查，遇到休息立即永久清空本次activity。这样初始休息中到准备页、等休息结束再确认，不会重新出现请求；也覆盖准备期间预算到期，普通菜单仍可进入以显示休息页。合法challenge始终优先目的kids，activity清空；无效邀请沿原忽略逻辑。openPlay只向team输出固定activity，不透传任意字符串；kids仍只输出原合法challenge。home的back/adult/preparePlay/onHide均清activity，确认写playReady失败不得导航。不声称能观察准备页不可见期间外部未观测的任意状态历史。
 5. 准备完成的team onShow先取出并清空_pendingMotion，再clock；只有当前非休息且view=menu才能选择motion，进入已有c3 handoff。当前休息也消费丢弃请求，十分钟后只回普通菜单，不能延迟自动进入。后续onShow不再重放query，不重置作品、阶段、帮助或用户声音偏好。
 6. 把select的查mission、初始化handoff、childBudget(true)提为内部selectMission(id:unknown)，手动select与合法初始入口复用，不伪造TouchEvent。内部保留_visible、clock、rest及合法mission检查。不调用start/direct/play/demo/sound，不设置correct或发贴纸；原c4家庭自述及主动收贴纸链不变。
 
@@ -25,7 +25,7 @@
 
 - 已准备的儿童菜单真实按钮→记录URL→team onLoad/onShow→motion/c3 handoff→真实直接编动作按钮→c4 edit，只有一个新增菜单按钮；没有播放/示范计时器、音频上下文、correct或奖励。
 - 未准备的固定activity URL→首页准备→确认→team handoff；保存失败不导航，返回/切成人/普通kids/team/首页隐藏清activity，不串入旧选择。合法旧邀请与activity同在仍到原挑战；未知、大小写、数组、对象等畸形activity忽略，不回显到URL。
-- kids隐藏、非菜单、预算到期旧入口拒绝；源页计时停止，原生再次hide不重结算。初始休息/准备期间到期/跨休息后不会自动开场；进入后后台返回不重置c4作品，不自动恢复播放；保存过声音开启也不因导航发声。
+- kids隐藏、非菜单、预算到期旧入口拒绝；源页计时停止，原生再次hide不重结算。完整覆盖playReady=false且初始休息→team→准备页等休息结束→确认，以及直接准备URL初始休息、准备期间确认时到期：请求不得跨休息进入活动。准备后的首次team也消费请求，即使正在休息，休息结束只回菜单。进入后后台返回不重置c4作品，不自动恢复播放；保存过声音开启也不因导航发声。
 - 原形状创作/难度/三游戏/普通合作菜单/热身仍可达；旧邀请、预算、花园未存草稿、原主动确认/贴纸链保持。首次准备不修改成人年龄/角色或绕过playReady，门槛不是身份识别。
 
 定向Page检查、完整npm run check、packet/review，核对库/投影/规则/音频逐字同、68项manifest及1.5MiB真实预算。精确代码新上下文独立评审，修复复评后按已有授权PR/双CI合入、主树同步和官方CLI内部预览。编译产码不等于真实界面已验，原UI/资源STOP不绕过。
