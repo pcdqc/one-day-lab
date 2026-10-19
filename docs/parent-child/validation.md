@@ -1266,3 +1266,10 @@ PR #84于2026-10-19 06:59:01 SGT合入main e5e8b79ae3dfa5d226e47fe251fc21504c16c
 3项新Page定向3/3：35完整标题×7年龄精确题集、顺序/未映射与错龄同ID隔离；固定“吃饭”/完整标题/空白AND和原“进食”仅3题，反例/未新增词仍空；主题、当前龄/全龄收藏、显式入口范围与清空、真实跨龄集合三页以上分页/展开/末页、40字/不落存储。入口内搜索控件在原模板隐藏，相关项仅Page方法范围核查，不冒称原UI操作。另完整走新搜索→三题各自方法/依据→往返→原Unit单题练习/回顾→返回/字号，原question/answer/boundary与无派生字段严格比较。原151项保留，完整npm run check实际退出0、154/154、0失败/跳过，实际build729757 bytes后才写success/freeze。
 
 实际35文件旧产物备份pre-problem-title-build与before-build记录逐字核对；32路径集不变，仅成人JS增加185 bytes，其他31产物逐字不变。canonical SHA1aa969ca49bbdc7b86675bad2ab6314b36a59e2b38e4ff48b61735d3d053a9ea、publication SHAe701479f091e1ba78db55a3300a903a5f03795c0fe9f213c237511f5d715b01f均保持，104知识188题103来源35入口94直达100书51节选0全文不变。58文件摘要6ca0bfad8e78a3c95989248f1dde356b3cadbb5513ca7fd519123d4647fbf924；family-packet-v54-problem-title.json与family-review-v54-problem-title-6ca0bfad.md 844340 bytes、SHAa76ae910c6d9978a5c6135419a8d84b1287f7a8cef9ae5cda9e226e9de55f996、unsigned。problem-title-check.log/check-success/verification.log/verify.mjs/freeze.json保留真实检查链。精确实现独立评审、PR/CI/官方预览待完成；未有实际原生UI或手机/家庭/真人/平台证据，原边界保持。
+
+
+### 标题检索精确实现独立评审
+
+独立本地新会话01a15179-d6a6-7652-ae11-501741f8dcd4评审b9355b25bb936094f7a5dc8f4fefe7b6f1d09675（基线e5e8b79），无P0/P1/P2/P3；problem-title-code-review.md完整已读。另重跑3定向退出0、3/3，原publication/入口映射独立内存核1206组查询，覆盖七年龄35标题、五旧字段与空词；内存夹具核大小写、同题多标题/跨标题AND与错龄隔离。复用154/154完整日志，核success前真实退出码/计数/build及非零/null状态均拒绝写冻结；未重复全量检查。
+
+35旧备份/旧32项dist与feeding冻结匹配，原打包函数write:false重建8JS加24静态逐字吻合当前32产物729757 bytes，仅成人JS增185。基线canonical内存投影与publication全同，58项6ca0bfad与目标Git源码、packet/freeze一致；审核包844340 bytes、SHAa76ae910正确、unsigned。实际实现未增加原生搜索控件，显式入口内方法调用范围测试不冒称UI。此后仅评审证据文档，不改变manifest；PR/CI/对应预览待执行，实际布局/输入法/手机/分享/家庭/真人/平台及原STOP保持。
