@@ -1409,3 +1409,12 @@ npm run check实际spawn0后才解析并写成功/冻结：156/156，失败/跳�
 修正仅为取回循环命名plateIndex、两选项循环命名optionIndex，保留原wx:key及其他显示/任务、严格事件守卫。新增第3项回归，从实际六处按钮的简单路径表达式与wx:for局部变量求字段，逐一核Page题序/代次/ID，再以这些事件完成三游戏全部五题和任意盘子位置取回。它不是完整WXML渲染器或真机证明。先在坏实现运行，实际exit1、remove的1≠0，kids-events-bindings-red.log/-exit.json保留；改别名后21相关检查exit0，新增3/总159完整npm run check实际spawn0、0失败/跳过/取消。没有为通过放宽缺字段/错索引验证。
 
 修正候选全部采用kids-events-fixed-*新文件，不覆盖旧冻结/失败。库/publication及全部对象、计数/版本/核对逐字不变；32产物753804 bytes、较基线增1056，只有儿童JS/WXML变，其他30同。58manifest仅儿童TS/WXML，新摘要47380f91c332a8b181a07dc00469dceb2342fe16f42d0973c9a77a24b672bc18；family-packet-v56-kids-events-fixed.json及family-review-v56-kids-events-fixed-47380f91.md 873933 bytes、SHA c239c581cca32aabe695956c4393f23e537f71142a8b6f90e56152b594f291c1 unsigned。packet/review/真实changes实际0，API/CLI1106 bytes同、sameSnapshot=true/projection=false/reset=[]/needsreview0；旧两组35备份复用不重建。新精确修复提交仍须独立复评，无阻断再按授权集成/官方预览。真人、原生UI、家庭/手机/分享与平台发布均待，原全部STOP保持。
+
+
+### 儿童任务事件修正精确独立复评
+
+新会话01a152a7-fe02-79e0-bdff-616dc05ca241对精确145c67e945e4b101c83920638990cfbcb13a5335、实际merge-base e1924015c2e83950402a303a273b958c82d0bc53复评无P0/P1/P2/P3，旧P1已关闭；kids-events-fixed-code-review.md完整已读，外层实际exit0。实际11定向全过，另三游戏×三难度×三seed共27轮135题、1853次真实字段核验、450次盘子位置取回、417次旧事件拒绝断言均通过，含第4/5题；不是原生渲染器。原156名/语义保留、3新增共159及21相关、真实spawn0均核符，未重复全量。
+
+原bundler内存32项753804 bytes、基线增1056，仅儿童JS/WXML；相对拒收件只WXML多80 bytes。原审核器873933-byte包/SHA c239c581及58目标Git/packet/freeze摘要47380f91逐字同；两组35旧备份、库/publication/rev86/v56/所有计数与核对不变，API/保存真实CLI1106 bytes同。非0/null注入在成功/冻结前拒绝；43ddc93f拒收件和两类失败exit1均保留，不以158绿灯代替当前交付。其后只补status/本段证据，不改应用或数据摘要，实际Git/CI/主树/官方CLI预览见本机kids-events-fixed-*回执。
+
+补核[微信WXML列表官方说明](https://developers.weixin.qq.com/miniprogram/dev/reference/wxml/list.html)的临时变量和key字段范围：列表内生成item/index，可用wx:for-index命名；key是字段名字符串而非数据绑定，本修复保持原key设置。web工具同URL无法打开未报403/429/captcha，随后同一公开URL一次普通请求HTTP200，39476 bytes、SHA9e4892eaa154bba628f5d03463bab1877b1a484dc1986ef6b11e257ae4caa5df；原HTML/提取文本/HTTP记录仅本机保存。实际采用提取文本165–183与282–309附近说明，未称全手册已读或真机验证，不另计育儿来源/知识/书目；没有新资源STOP。所有旧STOP、原生UI/家庭/手机/实际分享、具名真人与平台发布门槛保持，总目标未完成。
