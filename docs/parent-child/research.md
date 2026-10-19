@@ -1,5 +1,14 @@
 # 研究台账与编辑判断
 
+## 2026-10-19 008第1章20页补读
+
+实际补读并复读[出版社官方样章](https://www.guilford.com/excerpts/nichols_ch1.pdf?t=1)：2021第三版，PDF物理1–20/印刷pp9–28；pp9–27正文、p19框内反思、pp27–28九项编号练习及p28版权。仅完整第1章样章，不是全书；主线逐页视觉读20页，fresh独立来源审查读全文并视觉核对七个关键完整页。原10-17局部范围与不留存选择作为历史逐字保留，本次PDF仅本机核验、不随仓库/应用分发；没有转载改编授权。
+
+倾听与k21相邻，成人关系解释和案例不能直接推出儿童年龄或因果效果；积极分享、回应焦点和数字交流只留后续线索。不采用未追原始研究的群体比较/设备普及率或临床归因，不改编原案例、框内反思或练习。只追加008 notes/checkedAt，仍candidate/claimEligible=false；100作品54节选0全文，知识/题/来源均不增加。实际PDF/SHA、阅读范围、来源审查输入及导入回放记录在本机listening-chapter-*，验收acceptance-listening-chapter.md。
+
+另，前次Mindstorms公开PDF读取只取得26787445/62763910 bytes：首次200后超时，原链接续传不支持范围，已停止该次下载。未读、未升级076，非403/429/captcha；不完整文件明确标记incomplete，技术失败记录保留，不把可见链接当实读。
+
+
 ## 2026-10-19 蒙台梭利历史版的有限正文核读
 
 沿candidate-063已记录的出版社旧名线索，实际读取[Project Gutenberg 39863](https://www.gutenberg.org/ebooks/39863)所载1912年美国英文版《The Montessori Method》的题名/版权页、美国版序vii–viii及第VI章“How the Lessons Should be Given”印刷页107–118（同次工具L1094–1163）。Anne E. George译，Henry W. Holmes作导言，纽约Frederick A. Stokes Company出版；2012-05-31为电子发布日，网页HTML ISBN不当1912纸本ISBN。

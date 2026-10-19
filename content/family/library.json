@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 90,
+  "revision": 91,
   "contentVersion": 58,
   "status": "draft",
   "editor": "Codex",
@@ -167,11 +167,11 @@
       ],
       "metadataUrl": "https://www.guilford.com/books/The-Lost-Art-of-Listening/Nichols-Straus/9781462542741/prior-editions",
       "topic": "倾听",
-      "checkedAt": "2026-10-17",
+      "checkedAt": "2026-10-19",
       "status": "candidate",
       "access": "excerpt",
       "claimEligible": false,
-      "notes": "2026-10-17由metadata-only更新为excerpt候选。实际读Guilford官方第三版第1章样章的印刷pp.9–15（PDF物理1–7页），另核对p.28版权：https://www.guilford.com/excerpts/nichols_ch1.pdf?t=1 。未读完20页样章/整章/370页全书。作品页再次核对2021平装、ISBN9781462542741。正文是关系解释及经验案例，非本轮核验的独立试验；以成人关系案例为主，无统一儿童研究年龄。待研究：安静不等于理解（与k21高度相邻）；自己的相似故事可能转移焦点（需直接证据）；积极经历也需要倾听（需分龄核对，与k08/k14区分）。版权限制复制/翻译/传播；仅原创短概述，不保存PDF或复制案例/练习，未获转载许可。书目保持candidate/claimEligible=false，详细阅读证据和重复判断见docs/parent-child/research.md；非真人签收。",
+      "notes": "2026-10-17由metadata-only更新为excerpt候选。实际读Guilford官方第三版第1章样章的印刷pp.9–15（PDF物理1–7页），另核对p.28版权：https://www.guilford.com/excerpts/nichols_ch1.pdf?t=1 。未读完20页样章/整章/370页全书。作品页再次核对2021平装、ISBN9781462542741。正文是关系解释及经验案例，非本轮核验的独立试验；以成人关系案例为主，无统一儿童研究年龄。待研究：安静不等于理解（与k21高度相邻）；自己的相似故事可能转移焦点（需直接证据）；积极经历也需要倾听（需分龄核对，与k08/k14区分）。版权限制复制/翻译/传播；仅原创短概述，不保存PDF或复制案例/练习，未获转载许可。书目保持candidate/claimEligible=false，详细阅读证据和重复判断见docs/parent-child/research.md；非真人签收。 2026-10-19补读：重新取得并逐页读完同一2021第三版第1章官方20页样章，PDF物理1–20/印刷pp.9–28，含pp.27–28九项编号练习、p.19框内反思及p.28版权；前述“未读完/不保存PDF”记录的是10-17范围与当时留存选择，本次仅本机留存官方PDF供范围核验，不提交仓库或对外分发。仍非全书。核心与k21相邻；积极分享、回应焦点与数字交流仅作后续研究线索，未核追原始研究，不采用临床归因、群体比较或设备普及率。无新增知识/题/来源，不复制改编案例、框内反思或九项练习，未获转载改编授权，保持candidate/claimEligible=false。",
       "publisher": "Guilford Press",
       "editionYear": 2021,
       "isbn": "9781462542741"
