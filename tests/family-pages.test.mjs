@@ -3123,3 +3123,49 @@ test('点碗中具体水果只压这一份，半成品可恢复且最后一份�
  const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/snack-pulp\{/);assert.match(css,/snack-phase-making \.snack-arm/);assert.match(css,/prefers-reduced-motion/);
  assert.equal(h.audios.length,0);assert.equal(h.timers.size,1);p.onUnload();
 });
+
+test('点心花纹从压制保留到杯勺与两翼胡子，换压序能改变作品而不重排配料',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ const nodes=()=>templateElements(p,'snack-shop');
+ const region=cls=>nodes().find(n=>n.className?.split(' ').includes(cls));
+ const bands=n=>n.children.filter(x=>x.className?.split(' ').includes('snack-pattern-band'));
+ const foods=n=>bands(n).map(x=>x.className.match(/snack-band-(apple|strawberry)/)[1]);
+ const pattern=['strawberry','apple','apple'];
+ for(const food of ['apple','strawberry','apple'])snackDo(h,p,'add',{food});snackDo(h,p,'make',{method:'mash'});
+ snackDo(h,p,'press',{index:1,food:'strawberry'});h.render();assert.deepEqual(foods(region('snack-mash-mixture')),['strawberry']);
+ snackDo(h,p,'press',{index:0,food:'apple'});h.render();assert.deepEqual(foods(region('snack-mash-mixture')),['strawberry','apple']);
+ snackDo(h,p,'press',{index:2,food:'apple'});h.render();
+ assert.deepEqual(foods(region('snack-cup-content')),pattern);assert.equal(region('snack-moustache'),undefined);
+ assert.match(p.data.objectLabel,/花纹从左到右：草莓籽纹、苹果圈纹、苹果圈纹/);
+ snackDo(h,p,'serve');h.render();assert.equal(region('snack-moustache'),undefined,'未尝不能提前长胡子');
+ for(let consumed=1;consumed<=3;consumed++){
+  snackDo(h,p,'taste');h.render();assert.equal(p.data.moustacheSize,consumed);assert.equal(p.data.remainingCount,3-consumed);
+  assert.deepEqual(foods(region('snack-cup-content')),pattern,'杯量下降而不删某种配料纹带');
+  assert.deepEqual(foods(region('snack-spoonful')),pattern,'每一勺保留完整花纹');
+  const wings=region('snack-moustache').children.filter(n=>n.className?.includes('snack-moustache-wing'));assert.equal(wings.length,2);
+  for(const wing of wings){assert.deepEqual(foods(wing),pattern,'两翼各自从左到右，不能镜像倒序');for(const band of bands(wing))assert.equal(band.children.filter(n=>n.className==='snack-pattern-mark').length,1);}
+  assert.match(region('snack-rabbit').ariaLabel,/花纹小胡子，花纹从左到右：草莓籽纹、苹果圈纹、苹果圈纹/);
+ }
+ assert.equal(p.data.shop.phase,'finished');assert.match(p.data.objectLabel,/空杯/);assert.ok(region('snack-moustache'));
+ snackDo(h,p,'remake');h.render();assert.equal(region('snack-moustache'),undefined);assert.deepEqual(Array.from(p.data.shop.recipe),['apple','strawberry','apple']);
+ snackDo(h,p,'make',{method:'mash'});for(const [index,food]of ['apple','strawberry','apple'].entries())snackDo(h,p,'press',{index,food});h.render();
+ assert.deepEqual(foods(region('snack-cup-content')),['apple','strawberry','apple']);assert.equal(p.data.moustacheSize,0);
+ assert.equal(h.audios.length,0);assert.equal(h.timers.size,1);p.onUnload();
+});
+
+test('点心胡子后台保持静态，重做清除且未渲染与旧尝事件不能添回，休息清作品',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ for(const food of ['apple','strawberry'])snackDo(h,p,'add',{food});snackDo(h,p,'make',{method:'mash'});snackDo(h,p,'press',{index:1,food:'strawberry'});snackDo(h,p,'press',{index:0,food:'apple'});snackDo(h,p,'serve');
+ const oldTaste=snackDo(h,p,'taste'),state=JSON.stringify(p.data.shop);p.onHide();p.onShow();h.render();
+ assert.equal(JSON.stringify(p.data.shop),state);assert.equal(p.data.moustacheSize,1);assert.equal(p.data.cues[0].kind,'');
+ let tree=templateElements(p,'snack-shop');assert.ok(tree.some(n=>n.className==='snack-moustache snack-moustache-1'));assert.ok(!tree.some(n=>n.className==='snack-spoonful'));
+ p.snackAction(oldTaste);assert.equal(JSON.stringify(p.data.shop),state);assert.equal(p.data.moustacheSize,1);
+ snackDo(h,p,'remake');assert.equal(p.data.moustacheSize,0);assert.equal(p.data.patternLabel,'');
+ const future=templateElements(p,'snack-shop').find(n=>n.dataset?.action==='make'&&n.dataset.method==='mash');p.snackAction({currentTarget:{dataset:future.dataset}});assert.equal(p.data.shop.phase,'editing','逻辑新按钮未渲染时仍拒绝');
+ h.render();p.snackAction(oldTaste);assert.equal(p.data.moustacheSize,0);assert.equal(p.data.shop.phase,'editing');
+ snackDo(h,p,'make',{method:'mash'});finishSnackMash(h,p);snackDo(h,p,'serve');snackDo(h,p,'taste');h.render();assert.equal(p.data.moustacheSize,1);
+ const saved=h.storage.get('family-play:v1');saved.budget={used:300000,active:null,restUntil:Date.now()+60000};h.storage.set('family-play:v1',saved);p.clock();h.render();
+ assert.equal(p.data.view,'rest');assert.equal(p.data.total,0);assert.equal(p.data.moustacheSize,0);assert.equal(p.data.patternLabel,'');assert.ok(!templateElements(p,'snack-shop').some(n=>n.className?.includes('snack-moustache')));
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/snack-band-apple>\.snack-pattern-mark\{[^}]*border:[^}]*solid/);assert.match(css,/snack-band-strawberry>\.snack-pattern-mark\{[^}]*box-shadow/);assert.match(css,/snack-cup-content\{[^}]*flex-direction:row/);assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.equal(h.audios.length,0);assert.equal(h.timers.size,1);p.onUnload();
+});

@@ -41,14 +41,14 @@
 .snack-skewer-fruit{display:flex;position:relative;align-items:center;gap:7rpx;z-index:1}
 .snack-on-stick{font-size:65rpx;line-height:1.1;transform:rotate(-5deg)}
 .snack-bite-end{position:absolute;left:2rpx;top:89rpx;font-size:23rpx;color:#785a3d}
-.snack-cup{position:relative;width:132rpx;height:128rpx;box-sizing:border-box;margin:0 auto;border:7rpx solid #a77b68;border-top-width:10rpx;border-radius:12rpx 12rpx 32rpx 32rpx;background:#fff9e9;overflow:hidden}
-.snack-cup-content{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;overflow:hidden}
+.snack-cup{position:relative;width:180rpx;height:128rpx;box-sizing:border-box;margin:0 auto;border:7rpx solid #a77b68;border-top-width:10rpx;border-radius:12rpx 12rpx 32rpx 32rpx;background:#fff9e9;overflow:hidden}
+.snack-cup-content{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:row;overflow:hidden}
 .snack-mash-band{flex:1;min-height:0}
 .snack-cup-rim{position:absolute;top:0;left:0;right:0;height:7rpx;background:#dbc5ad}
 .snack-cup-shine{position:absolute;top:12rpx;left:10rpx;bottom:18rpx;width:11rpx;border-radius:10rpx;background:rgba(255,255,255,.5)}
 .snack-cup-base{position:absolute;bottom:0;left:0;right:0;height:7rpx;background:#dbc5ad}
 .snack-spoon{position:absolute;top:170rpx;right:-15rpx;width:13rpx;height:85rpx;border-radius:7rpx;background:#b9c4be;transform:rotate(-35deg);z-index:9}
-.snack-spoon view{position:absolute;top:-17rpx;left:-10rpx;width:33rpx;height:38rpx;border-radius:50%;background:#e1e5d8;border:3rpx solid #9faaa3}
+.snack-spoon>view{position:absolute;top:-17rpx;left:-10rpx;width:33rpx;height:38rpx;border-radius:50%;background:#e1e5d8;border:3rpx solid #9faaa3}
 .snack-phase-served .snack-arm-left,.snack-phase-finished .snack-arm-left{transform:rotate(-32deg);top:158rpx}
 .snack-phase-served .snack-arm-right,.snack-phase-finished .snack-arm-right{transform:rotate(32deg);top:158rpx}
 .snack-phase-served .snack-product,.snack-phase-finished .snack-product{top:273rpx}
@@ -65,7 +65,7 @@
 .snack-cue-serve .snack-product{animation:snack-receive .5s ease-out 1}
 .snack-bite{position:absolute;left:50%;margin-left:-110rpx;top:285rpx;font-size:65rpx;line-height:1;z-index:10;animation:snack-bite .55s ease-in 1 forwards}
 .snack-spoon .snack-spoonful{position:absolute;inset:4rpx;display:flex;border:0;border-radius:50%;overflow:hidden;animation:snack-spoonful .55s ease-in 1 forwards}
-.snack-spoon .snack-spoonful view{position:static;flex:1;width:auto;height:auto;border:0;border-radius:0}
+.snack-spoon .snack-spoonful>view{position:relative;flex:1;width:auto;height:auto;border:0;border-right:1rpx solid #7e4e3b;border-radius:0}
 .snack-cue-taste.snack-method-mash .snack-spoon{animation:snack-scoop .55s ease-in-out 1}
 .snack-cue-taste .snack-mouth{animation:snack-mouth .55s ease-in-out 1}
 @keyframes snack-made{0%{transform:translateX(-50%) scale(.7)}
@@ -93,7 +93,7 @@
 .snack-mash-bowl{position:absolute;left:28rpx;right:28rpx;top:315rpx;height:165rpx;background:#fff3d9;border:7rpx solid #c9986c;border-top-width:12rpx;border-radius:18rpx 18rpx 110rpx 110rpx;z-index:6;box-sizing:border-box}
 .snack-mash-rim{position:absolute;top:-12rpx;left:-7rpx;right:-7rpx;height:20rpx;border:6rpx solid #d8b189;border-radius:50%;background:#fff8e9;z-index:1}
 .snack-mash-mixture{position:absolute;bottom:5rpx;left:24rpx;right:24rpx;display:flex;overflow:hidden;border-radius:25rpx 25rpx 80rpx 80rpx;min-height:0}
-.snack-mash-mixture view{flex:1;min-width:0;opacity:.8}
+.snack-mash-mixture>view{flex:1;min-width:0}
 .snack-mash-pieces{position:absolute;left:10rpx;right:10rpx;top:-30rpx;display:flex;align-items:center;justify-content:space-evenly;gap:10rpx;z-index:2}
 .snack-mash-slot{width:125rpx;min-height:124rpx;display:flex;align-items:center;justify-content:center}
 .snack-page .snack-mash-fruit{margin:0;padding:8rpx 4rpx;min-width:115rpx;min-height:120rpx;border:3rpx solid #d9bb84;border-radius:30rpx;background:#fff9e9;color:#25473d;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:25rpx}
@@ -111,3 +111,24 @@
 .snack-mash-hit .snack-pulp{animation:snack-press .4s ease-out 1}
 .snack-cue-press.snack-phase-ready .snack-product{animation:snack-made .45s ease-out 1}
 @keyframes snack-press{0%{transform:scale(.7,1.8)}65%{transform:scale(1.1,.8)}100%{transform:scale(1,1)}}
+.snack-pattern-band{position:relative;flex:1;min-width:0;box-sizing:border-box;border-right:2rpx solid #7e4e3b;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.snack-pattern-mark{position:relative;box-sizing:border-box;flex:none}
+.snack-band-apple>.snack-pattern-mark{width:18rpx;height:18rpx;border:3rpx solid #603c2e;border-radius:50%;background:transparent}
+.snack-band-strawberry>.snack-pattern-mark{width:4rpx;height:9rpx;background:#fff2d3;border-radius:50%;transform:rotate(18deg);box-shadow:-7rpx -5rpx 0 #fff2d3,7rpx 5rpx 0 #fff2d3}
+.snack-moustache{position:absolute;top:83rpx;left:22rpx;width:112rpx;height:24rpx;display:flex;gap:2rpx;z-index:4}
+.snack-moustache-wing{position:relative;display:flex;flex:1;min-width:0;overflow:hidden;border:2rpx solid #774d3c;box-sizing:border-box}
+.snack-wing-0{border-radius:70% 15% 60% 35%;transform:rotate(5deg)}
+.snack-wing-1{border-radius:15% 70% 35% 60%;transform:rotate(-5deg)}
+.snack-moustache-2{left:16rpx;width:124rpx;height:28rpx}
+.snack-moustache-3{left:10rpx;width:136rpx;height:32rpx}
+.snack-moustache-3 .snack-wing-0{transform:rotate(12deg);border-radius:80% 15% 65% 10%}
+.snack-moustache-3 .snack-wing-1{transform:rotate(-12deg);border-radius:15% 80% 10% 65%}
+.snack-moustache .snack-band-apple>.snack-pattern-mark{width:10rpx;height:10rpx;border-width:2rpx}
+.snack-moustache .snack-band-strawberry>.snack-pattern-mark{width:3rpx;height:5rpx;box-shadow:-4rpx -4rpx 0 #fff2d3,4rpx 4rpx 0 #fff2d3}
+.snack-spoonful .snack-band-apple>.snack-pattern-mark{width:5rpx;height:7rpx;border-width:1rpx}
+.snack-spoonful .snack-band-strawberry>.snack-pattern-mark{width:2rpx;height:4rpx;box-shadow:-2rpx -5rpx 0 #fff2d3,2rpx 5rpx 0 #fff2d3}
+.snack-beard-1 .snack-mouth,.snack-beard-2 .snack-mouth,.snack-beard-3 .snack-mouth{top:116rpx;height:7rpx}
+.snack-beard-1 .snack-eye,.snack-beard-2 .snack-eye,.snack-beard-3 .snack-eye{transform:translateY(4rpx)}
+.snack-cue-taste .snack-moustache{animation:snack-moustache .45s ease-out 1}
+@keyframes snack-moustache{0%{margin-top:3rpx}60%{margin-top:-3rpx}100%{margin-top:0}}
+.snack-page .primary,.snack-page .secondary,.snack-page .nav-button{display:flex;align-items:center;justify-content:center;text-align:center}

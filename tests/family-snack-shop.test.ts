@@ -21,7 +21,7 @@ test('空台独立、最多三份；取回按索引保留真实加入顺序', ()
   const empty = freeze(createSnackShop());
   assert.deepEqual(empty, { phase: 'editing', recipe: [], method: null, consumed: 0, pressedIndices: [] });
   assert.notStrictEqual(createSnackShop().recipe, empty.recipe);
-  assert.deepEqual(snackShopView(empty), { recipe: [], remaining: [], total: 0, remainingCount: 0, fillPercent: 0, mashColors: [], makingPieces: [], makingColors: [], makingPercent: 0 });
+  assert.deepEqual(snackShopView(empty), { recipe: [], remaining: [], total: 0, remainingCount: 0, fillPercent: 0, mashColors: [], makingPieces: [], makingColors: [], makingPercent: 0, patternLabel: '', moustacheSize: 0 });
   assert.strictEqual(reduceSnackShop(empty, { type: 'make', method: 'skewer' }), empty);
   assert.strictEqual(reduceSnackShop(empty, { type: 'make', method: 'mash' }), empty);
   const full = freeze(recipe('strawberry', 'apple', 'strawberry'));
@@ -190,7 +190,9 @@ test('任意压序按原索引区分同名水果，只有末份主动压下才�
       assert.equal(view.makingPercent, 100);
       assert.equal(view.fillPercent, (3 - current.consumed) / 3 * 100);
       assert.deepEqual(view.remaining, view.recipe.slice(current.consumed));
-      assert.deepEqual(view.mashColors, snackShopView(authored).mashColors);
+      assert.deepEqual(view.mashColors, order.map(key => ({
+        key, food: authored.recipe[key], color: authored.recipe[key] === 'apple' ? '#ed8554' : '#c94d66',
+      })));
       assert.strictEqual(reduceSnackShop(current, { type: 'press', index: 0, food: 'strawberry' }), current);
     }
   }
@@ -227,4 +229,102 @@ test('非法压制同引用；半途换做法清制作进度并保原序制作�
   assert.deepEqual(skewer.pressedIndices, []);
   assert.deepEqual(snackShopView(skewer).recipe.map(piece => piece.food), ['strawberry', 'apple', 'strawberry']);
   assert.strictEqual(reduceSnackShop(skewer, { type: 'press', index: 0, food: 'strawberry' }), skewer);
+});
+
+
+test('全部一至三份有序配方和压序：完整花纹随每口保留，胡子只按真实口数长大', () => {
+  const foods: SnackFood[] = ['apple', 'strawberry'];
+  const patterns = { apple: '苹果圈纹', strawberry: '草莓籽纹' };
+  const colors = { apple: '#ed8554', strawberry: '#c94d66' };
+  const permutations = (indices: number[]): number[][] => indices.length === 0 ? [[]]
+    : indices.flatMap(index => permutations(indices.filter(other => other !== index)).map(tail => [index, ...tail]));
+  const recipes: SnackFood[][] = [];
+  let next: SnackFood[][] = [[]];
+  for (let total = 1; total <= 3; total += 1) {
+    next = next.flatMap(prefix => foods.map(food => [...prefix, food]));
+    recipes.push(...next);
+  }
+  let checkedOrders = 0;
+  for (const ingredients of recipes) {
+    const authored = freeze(recipe(...ingredients));
+    const originalBands = ingredients.map((food, key) => ({ key, food, color: colors[food] }));
+    for (const order of permutations(ingredients.map((_, index) => index))) {
+      checkedOrders += 1;
+      const bands = order.map(key => ({ key, food: ingredients[key], color: colors[ingredients[key]] }));
+      const label = order.map(key => patterns[ingredients[key]]).join('、');
+      const observe = (state: SnackShopState) => {
+        freeze(state);
+        const before = JSON.stringify(state);
+        const view = snackShopView(state);
+        assert.equal(JSON.stringify(state), before);
+        assert.strictEqual(state.recipe, authored.recipe);
+        assert.deepEqual(view.recipe.map(piece => piece.food), ingredients);
+        assert.deepEqual(view.recipe.map(piece => piece.key), ingredients.map((_, index) => index));
+        assert.deepEqual(state.recipe, ingredients);
+        return view;
+      };
+      assert.equal(observe(authored).patternLabel, '');
+      assert.equal(observe(authored).moustacheSize, 0);
+      let state = freeze(reduceSnackShop(authored, { type: 'make', method: 'mash' }));
+      assert.deepEqual(observe(state).mashColors, originalBands);
+      assert.equal(observe(state).patternLabel, '');
+      assert.equal(observe(state).moustacheSize, 0);
+      for (const [step, index] of order.entries()) {
+        state = freeze(reduceSnackShop(state, freeze({ type: 'press', index, food: ingredients[index] } as const)));
+        const view = observe(state);
+        assert.deepEqual(view.makingColors, bands.slice(0, step + 1));
+        assert.equal(view.moustacheSize, 0);
+        if (step + 1 < ingredients.length) {
+          assert.equal(state.phase, 'making');
+          assert.equal(view.patternLabel, '');
+          assert.deepEqual(view.mashColors, originalBands);
+        } else {
+          assert.equal(state.phase, 'ready');
+          assert.deepEqual(view.mashColors, bands);
+          assert.equal(view.patternLabel, label);
+        }
+      }
+      state = freeze(reduceSnackShop(state, { type: 'serve' }));
+      assert.equal(observe(state).moustacheSize, 0);
+      assert.deepEqual(observe(state).mashColors, bands);
+      assert.equal(observe(state).patternLabel, label);
+      for (let consumed = 1; consumed <= ingredients.length; consumed += 1) {
+        state = freeze(reduceSnackShop(state, { type: 'taste' }));
+        const view = observe(state);
+        assert.equal(state.phase, consumed === ingredients.length ? 'finished' : 'served');
+        assert.equal(view.remainingCount, ingredients.length - consumed);
+        assert.equal(view.fillPercent, (ingredients.length - consumed) / ingredients.length * 100);
+        assert.equal(view.moustacheSize, consumed);
+        assert.equal(view.patternLabel, label);
+        assert.deepEqual(view.mashColors, bands);
+        assert.equal(view.mashColors.length, ingredients.length);
+        assert.deepEqual(view.makingColors, bands);
+      }
+      assert.strictEqual(reduceSnackShop(state, { type: 'taste' }), state);
+      const remade = freeze(reduceSnackShop(state, { type: 'remake' }));
+      const remadeView = observe(remade);
+      assert.equal(remade.phase, 'editing');
+      assert.equal(remadeView.patternLabel, '');
+      assert.equal(remadeView.moustacheSize, 0);
+      assert.deepEqual(remade.pressedIndices, []);
+      assert.deepEqual(remadeView.makingColors, []);
+      assert.deepEqual(remadeView.mashColors, originalBands);
+      let skewer = freeze(reduceSnackShop(remade, { type: 'make', method: 'skewer' }));
+      for (let consumed = 0; consumed <= ingredients.length; consumed += 1) {
+        const view = observe(skewer);
+        assert.equal(view.patternLabel, '');
+        assert.equal(view.moustacheSize, 0);
+        assert.deepEqual(view.mashColors, originalBands);
+        assert.deepEqual(view.remaining.map(piece => piece.food), ingredients.slice(consumed));
+        if (consumed === 0) {
+          skewer = freeze(reduceSnackShop(skewer, { type: 'serve' }));
+          assert.equal(observe(skewer).patternLabel, '');
+          assert.equal(observe(skewer).moustacheSize, 0);
+        }
+        skewer = freeze(reduceSnackShop(skewer, { type: 'taste' }));
+      }
+    }
+  }
+  assert.equal(recipes.length, 14);
+  assert.equal(checkedOrders, 58);
 });

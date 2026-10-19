@@ -1,5 +1,7 @@
 # 水果点心店内部候选验收
 
+后续花纹果泥/兔子小胡子以[花纹合同](snack-pattern-design.md)和[增量验收](acceptance-snack-pattern.md)为准：成杯按实际压序保留完整花纹，尝后胡子为真实口数的静态派生，串和原配方顺序保持。下文保留此前交付记录，不沿用旧成杯回recipe顺序的假设。
+
 后续压泥制作过程以[逐份压泥合同](snack-mash-design.md)及[增量验收](acceptance-snack-mash.md)为准：选择压一压后需逐份点水果，末份才形成成品；以下保留#123的已交付基线记录，不将其瞬间制作假设用于新阶段。
 
 2026-10-20，rev96/v60内容未变。81摘要eecb02e54c7b150bcb4a3307731baded86a85732e7662b6bb991844f38387069，46产物1121036 bytes，完整452/452实际0。固定审核包family-review-v60-snack-shop-eecb02e5.md，943784 bytes/SHAf99011aea7bda564c59fc398096dd413a29edac6b8749d2e660bce88d1d9924c，未签收。合同1755619经独立Astra修复复评通过；实现独立审查/必要修复复评、PR/双CI/主树同步/官方预览最终见本机artifacts/snack-shop-delivery.md。以下真机和家庭条目尚无通过记录。

@@ -292,10 +292,11 @@ test('点心与旧页在真实共享缓存中清除再准备，首旧入口和�
  const prepare=()=>{const p=page('home');p.onLoad();p.kids();p.confirmPlay();};
  const mine=page('mine');
  const start=()=>{const p=page('snack-shop');p.onLoad();p.onShow();flush();return p;};
- for(const boundary of ['add','remove','make','serve','taste','remake','budget','hide','unload','back-fail','launch-fail','press','making-budget','making-hide','making-unload','making-render','making-back-fail','making-launch-fail']){
+ for(const boundary of ['add','remove','make','serve','taste','remake','budget','hide','unload','back-fail','launch-fail','press','making-budget','making-hide','making-unload','making-render','making-back-fail','making-launch-fail','beard-taste','beard-remake','beard-render','beard-budget','beard-hide','beard-unload','beard-back-fail','beard-launch-fail']){
   mine.clear();prepare();const old=start();act(old,'add',{food:'apple'});act(old,'add',{food:'strawberry'});
-  const making=boundary==='press'||boundary.startsWith('making-'),kind=boundary.startsWith('making-')?boundary.slice(7):boundary;
-  if(making){act(old,'make',{method:'mash'});act(old,'press',{index:0,food:'apple'});assert.equal(old.data.shop.phase,'making');}
+  const making=boundary==='press'||boundary.startsWith('making-'),beard=boundary.startsWith('beard-'),kind=boundary.startsWith('making-')?boundary.slice(7):beard?boundary.slice(6):boundary;
+  if(beard){act(old,'add',{food:'apple'});act(old,'make',{method:'mash'});act(old,'press',{index:1,food:'strawberry'});act(old,'press',{index:2,food:'apple'});act(old,'press',{index:0,food:'apple'});act(old,'serve');act(old,'taste');act(old,'taste');assert.equal(old.data.shop.phase,'served');assert.equal(old.data.moustacheSize,2);}
+  else if(making){act(old,'make',{method:'mash'});act(old,'press',{index:0,food:'apple'});assert.equal(old.data.shop.phase,'making');}
   else{if(!['add','remove','make'].includes(boundary))act(old,'make',{method:'skewer'});if(!['add','remove','make','serve'].includes(boundary))act(old,'serve');}
   const stale=event({action:kind,snackToken:old.data.snackToken,food:making?'strawberry':'apple',index:making?1:0,method:'mash'}),tick=timers.get(old._timer),oldRender=kind==='render'?renders.pop():null;
   const back=wx.navigateBack,launch=wx.reLaunch;let delayed;
@@ -303,7 +304,7 @@ test('点心与旧页在真实共享缓存中清除再准备，首旧入口和�
   mine.clear();prepare();const fresh=start(),saved=JSON.stringify([...storage]),nav=navigation.length,write=writes;
   if(kind==='budget')tick();else if(kind==='hide')old.onHide();else if(kind==='unload')old.onUnload();else if(oldRender)oldRender();else if(delayed)delayed();else old.snackAction(stale);
   if(kind==='render'){assert.equal(old._renderedToken,0,'清除后的旧render不能确认旧身份');assert.equal(writes,write);assert.equal(navigation.length,nav);old.snackAction(event({action:'press',snackToken:old.data.snackToken,index:1,food:'strawberry'}));}
-  flush();assert.equal(writes,write,boundary+'零额外写');assert.equal(JSON.stringify([...storage]),saved);assert.equal(navigation.length,nav);assert.equal(old._visible,false);assert.equal(old.data.total,0);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
+  flush();assert.equal(writes,write,boundary+'零额外写');assert.equal(JSON.stringify([...storage]),saved);assert.equal(navigation.length,nav);assert.equal(old._visible,false);assert.equal(old.data.total,0);assert.equal(old.data.moustacheSize,0);assert.equal(old.data.patternLabel,'');assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
   old.snackAction(stale);tick();delayed?.();old.onHide();old.onUnload();flush();assert.equal(writes,write);assert.equal(navigation.length,nav);assert.equal(timers.size,1);wx.navigateBack=back;wx.reLaunch=launch;fresh.onUnload();
  }
  // The new kids entry itself, not an earlier cleanup call, must be first after clear.
