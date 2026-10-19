@@ -667,3 +667,14 @@ quantity-source-nrc-tool.txt仅本机留存原工具文字（31173 bytes，SHA2f
 实际前提为成人讨论题设16–22个月平稳日常、已有安全适宜食物/稳妥坐姿/成人近旁且无特别方案；0–2仅导航，不供幼儿独立看屏幕。无个人菜单/份量/频率，不适先照护，摄入担忧问医生/护士。三题是原创模拟，非真实进食记录，不要求家庭照着喂养试验或提交数据。公众建议与话术设计不当效果研究，139字符共同边界及39/43/45字符题干不等于易读/适龄/家庭验收已过。
 
 新增资源STOP：WHO2023《Guideline for complementary feeding of infants and young children 6–23 months of age》，ISBN9789240081864，经NCBI https://www.ncbi.nlm.nih.gov/books/NBK596423/ 返回reCAPTCHA，只有3个工具位置，没有指南正文；未观察或编造403状态。依原规则整部资源停止，不开WHO站/PDF/reader/镜像/译本等替路，未用其推荐、证据等级或收益，不加书目/节选计数。两CDC页是同次初始批量请求中成功读取的不同资源，非该指南镜像或替路；此STOP不扩大到WHO全部域名或无关合法资料。实际记录feeding-resource-stop.json与feeding-source-captured.txt保留。
+
+
+## 2026-10-19 书036同作品英译节选补读
+
+沿既有《爱弥儿》作品记录，实际读[PG5427题名/译者与公开正文](https://www.gutenberg.org/ebooks/5427)，题名Emile、Jean-Jacques Rousseau著、Barbara Foxley译。完整精读作者序言8正文段及BOOK I开头31段，截止以Our wisdom is slavish prejudice开头段；原HTML机械段15–22、26–56各自连续，题名/作者/译者及章节标题另计，共44块24139 bytes。没有印刷页定位，未核纸书版权页/原法文底本/英译纸书版年；HTML页内2004/2018是电子发布/更新信息，不将二手1911线索填成已核。2017商务印书馆中文版本仍未读，旧完整书目与notes原字保留为带日期的历史；当前主索引对齐实读英文，撤下当前中文publisher/year/isbn，作品ID不变、不重复增一本。
+
+序言区分意见/论证、方案内在可取与特定环境可实行；第一卷开头以自然、人、事物三类教育讨论控制局限，以个人/公民的目标张力讨论公共与家庭教育，提出面向多变生活而非家长预定职业的方向。这是历史哲学、修辞和古典轶事，未核古典史实或任何底层研究，不当作现代发展常模、教育干预或家庭效果验证。段27的母职归责和惩戒暴力、段38–42的民族/公民价值判断及段22/52–54的阶层背景须保留批判性边界；不把片段当对今日照护者的规范。网页后续已触及历史婴儿护理断言，未采用为医疗/喂养或安全建议。未读完第一卷、第二至五卷或全书，也不凭保存整个HTML判定全文阅读。
+
+普通同URL公开200归档emile-source-archive.html 1579975 bytes、SHA7c9fb8e76b29932f8becb80e94b53066d2c693aff28f83d1c5a785fc2f2b6d0e；不是原web工具逐字日志。HTMLParser提取1908块，只指定39正文段为本次精读，emile-selected-reading.txt SHA3c1e06a66a7c616afa869648051bb8b46a1a303befc3016d85f4b4d72d297892；来源状态/归档时间、段索引/截止点在emile-source-fetch.json及emile-reading-provenance.json。PG目录标美国公域，不外推其他地区、现代中文译本或图片许可，完整许可仍未核；未有新访问STOP，原所有STOP保持。
+
+精确候选e2e30593175f76ed4dfe3d995823ad19ce6a5b98e561dcd53f804c247bdf3d15经独立新会话01a151cf-7539-79d2-80b4-2aca6f7a9c64无P0/P1/P2/P3。实读39正文段、独立HTMLParser核1908块与44块精选逐字一致，八字段变更及旧notes保留准确；其余99书/全部root对象顺序保持。评审不重新联网，也不凭文件证明历史请求全过程、父代理阅读动作或真人签收。标准importLibrary实际保存rev80/v54后主线复读完整保存书行，仍candidate/claimEligible=false；100作品52节选0全文，不新建source/K/Q，不冒充新增知识或现代证据。
