@@ -132,12 +132,13 @@ Page({
   _visible: false, _clockRun: 0, _epoch: 0, _clearEpoch: 0, _demoRun: 0, _cueRun: 0,
   _timer: null as ReturnType<typeof setInterval> | null,
   _demoTimer: null as ReturnType<typeof setInterval> | null,
+  _demoControlEpoch: 0, _demoClockRun: 0, _demoObservedAt: 0,
   _performRun: 0, _performSoundRun: 0, _audioOptionEpoch: 0, _configuredAudioRun: -1,
   _performTimer: null as ReturnType<typeof setInterval> | null,
   _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
   data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
     performRun: 0, soundEnabled: false, soundMessage: '',
-    demo: false, demoFinished: false, demoFrame: 0, demoRun: 0, demoBoard: demonstration[0] },
+    demo: false, demoPlaying: false, demoControlEpoch: 0, demoFinished: false, demoFrame: 0, demoRun: 0, demoBoard: demonstration[0] },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
   onShow() {
     this._visible = false; this._clockRun++; this.stopDemo();
@@ -253,8 +254,12 @@ Page({
     const type = d.action;
     if (this.data.demo) {
       if (d.demoRun !== this.data.demoRun && d.demoRun !== String(this.data.demoRun)) return;
-      if (type === 'close-demo') this.stopDemo();
+      if (type === 'close-demo') { this.stopDemo(); return; }
+      if (d.demoControlEpoch !== this.data.demoControlEpoch && d.demoControlEpoch !== String(this.data.demoControlEpoch)) return;
       if (type === 'replay-demo') this.openDemo();
+      if (type === 'next-demo') this.nextDemo();
+      if (type === 'play-demo') this.playDemo();
+      if (type === 'pause-demo') this.pauseDemo();
       return;
     }
     if (type === 'exit') { this.exit(); return; }
@@ -342,22 +347,46 @@ Page({
     const cues: Cues = { ...this.data.cues, [guest]: [{ run: ++this._cueRun, kind, snackKey }] };
     return this.playerBoard(cafe, cues, performance === undefined ? this.data.performance : performance, revealed);
   },
+  clearDemoClock() {
+    ++this._demoClockRun;
+    if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null;
+  },
   openDemo() {
     if (!this._visible || this.data.view === 'rest') return;
     this.stopDemo(); const run = ++this._demoRun, frames = this.data.mode === 'mystery' ? mysteryDemonstration : demonstration;
-    this.setData({ demo: true, demoFinished: false, demoFrame: 0, demoRun: run, demoTotal: frames.length, demoBoard: frames[0], cafeToken: ++this._epoch });
+    this.setData({ demo: true, demoPlaying: false, demoFinished: false, demoFrame: 0, demoRun: run, demoControlEpoch: ++this._demoControlEpoch, demoTotal: frames.length, demoBoard: frames[0], cafeToken: ++this._epoch });
+  },
+  nextDemo() {
+    if (!this._visible || !this.data.demo || this.data.demoPlaying || this.data.demoFinished || this.data.view === 'rest') return;
+    this.clearDemoClock(); const frames = this.data.mode === 'mystery' ? mysteryDemonstration : demonstration;
+    const next = Math.min(this.data.demoFrame + 1, frames.length - 1);
+    this.setData({ demoFrame: next, demoBoard: frames[next], demoFinished: next === frames.length - 1, demoControlEpoch: ++this._demoControlEpoch });
+  },
+  pauseDemo() {
+    if (!this._visible || !this.data.demo || !this.data.demoPlaying || this.data.demoFinished || this.data.view === 'rest') return;
+    this.clearDemoClock();
+    this.setData({ demoPlaying: false, demoFinished: this.data.demoFrame === this.data.demoTotal - 1, demoControlEpoch: ++this._demoControlEpoch });
+  },
+  playDemo() {
+    if (!this._visible || !this.data.demo || this.data.demoPlaying || this.data.demoFinished || this.data.view === 'rest') return;
+    this.clearDemoClock(); const run = this._demoRun, clock = this._demoClockRun, show = this._clockRun;
+    const frames = this.data.mode === 'mystery' ? mysteryDemonstration : demonstration;
+    let lastSampleAt = Date.now(); this._demoObservedAt = lastSampleAt;
+    this.setData({ demoPlaying: true, demoControlEpoch: ++this._demoControlEpoch });
+    const current = () => this._visible && run === this._demoRun && clock === this._demoClockRun && show === this._clockRun && this.data.demo && this.data.demoPlaying;
     this._demoTimer = setInterval(() => {
-      if (!this._visible || run !== this._demoRun || !this.data.demo) return; this.clock();
-      if (run !== this._demoRun || !this.data.demo || this.data.view === 'rest') return;
-      const next = this.data.demoFrame + 1;
-      if (next >= frames.length) { if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null; this.setData({ demoFinished: true }); return; }
+      if (!current()) return; this.clock();
+      if (!current() || this.data.view === 'rest') return;
+      const now = Date.now(); if (now < lastSampleAt) { this.pauseDemo(); return; } lastSampleAt = now;
+      if (now - this._demoObservedAt < 900) return;
+      this._demoObservedAt = now; const next = this.data.demoFrame + 1;
+      if (next >= frames.length) { this.clearDemoClock(); this.setData({ demoFinished: true, demoPlaying: false }); return; }
       this.setData({ demoFrame: next, demoBoard: frames[next] });
     }, 900);
   },
   stopDemo() {
-    this.stopPerformance();
-    this._demoRun++; if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null;
-    this.setData({ ...this.playerBoard(this.data.cafe), demo: false, demoFinished: false, cafeToken: ++this._epoch });
+    this.stopPerformance(); this.clearDemoClock(); this._demoRun++;
+    this.setData({ ...this.playerBoard(this.data.cafe), demo: false, demoPlaying: false, demoFinished: false, demoControlEpoch: ++this._demoControlEpoch, cafeToken: ++this._epoch });
   },
   holdDemo() {},
   exit() {
