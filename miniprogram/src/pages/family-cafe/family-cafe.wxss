@@ -5,7 +5,17 @@
 .cafe-sign { margin: 20px 0 8px; text-align: center; font-size: 50px; }
 .cafe-page .headline { font-size: 29px; text-align: center; margin: 12px 0; }
 .cafe-page .lead { font-size: 19px; text-align: center; margin: 12px 0; }
-.cafe-guide { padding: 14px 12px; border-radius: 20px; background: #edf2df; font-size: 18px; line-height: 1.8; }
+.cafe-guide-examples { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; background: #edf2df; }
+.cafe-guide-example { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.cafe-guide-foods, .cafe-guide-beats { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; }
+.cafe-guide-foods { min-width: 72px; font-size: 28px; }
+.cafe-guide-beats { min-width: 56px; }
+.cafe-guide-arrow { font-size: 22px; }
+.cafe-guide-caption { flex: 1; min-width: 76px; font-size: 16px; line-height: 1.5; }
+.cafe-guide-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 16px; }
+.cafe-guide-steps > view { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 10px 4px; border-radius: 16px; background: #edf2df; font-size: 16px; line-height: 1.5; text-align: center; }
+.cafe-guide-steps text { font-size: 25px; line-height: 1.4; }
+.cafe-page .cafe-roles button { display: flex; align-items: center; justify-content: center; min-height: 48px; }
 .cafe-roles { display: flex; gap: 10px; }
 .cafe-page .cafe-roles button { flex: 1; min-width: 0; font-size: 18px; }
 .cafe-steps { margin: 14px 0 4px; color: #5d6d51; font-size: 16px; text-align: center; }
@@ -136,3 +146,23 @@
 @media (prefers-reduced-motion: reduce) {
  .cafe-page .cafe-face, .cafe-page .cafe-ear, .cafe-page .cafe-hand, .cafe-page .cafe-prop, .family.cafe-page .cafe-fresh { animation: none !important; }
 }
+
+.cafe-demo-example-note { font-size: 14px; line-height: 1.5; text-align: center; color: #536447; }
+.cafe-demo-handoff { padding: 8px; text-align: center; font-size: 23px; border-radius: 12px; background: #edf2df; }
+.cafe-demo-friend { padding: 4px 0; border: 2px solid transparent; border-radius: 16px; font-size: 15px; line-height: 1.5; }
+.cafe-demo-target { border: 2px solid #a94324; background: #fff1d9; }
+.cafe-demo-pointer { font-size: 14px; font-weight: 700; line-height: 1.5; color: #81371f; }
+.cafe-demo-receipt { font-size: 14px; line-height: 1.5; }
+.cafe-demo-supply { display: flex; gap: 10px; margin-top: 10px; }
+.cafe-demo-supply > view { flex: 1; min-width: 0; padding: 5px; border: 2px solid transparent; border-radius: 12px; background: #edf2df; text-align: center; font-size: 15px; line-height: 1.5; }
+.cafe-demo-supply > .cafe-demo-target { border-color: #a94324; background: #fff1d9; }
+.cafe-demo-supply text { font-size: 28px; }
+
+.cafe-demo-panel { display: flex; flex-direction: column; overflow: hidden; }
+.cafe-demo-content { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.cafe-demo-controls { flex-shrink: 0; }
+.cafe-page .cafe-demo-controls button { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; padding: 8px; font-size: 18px; }
+
+.cafe-demo-action-strip { margin-top: 10px; padding: 10px; border: 2px solid #a94324; border-radius: 14px; background: #fff1d9; color: #81371f; text-align: center; line-height: 1.5; }
+.cafe-demo-action-strip view { font-size: 14px; }
+.cafe-demo-action-strip text { font-size: 18px; font-weight: 700; }

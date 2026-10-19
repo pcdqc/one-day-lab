@@ -1,6 +1,6 @@
 import { childBudget, readState, patchState, familyClearEpoch } from '../../lib/family.ts';
 import { createCafe, reduceCafe, cafeFeedback, type CafeState, type CafeAction, type CafeRole } from '../../../../packages/family/cafe.ts';
-import { cafePlay, type CafeBeat } from '../../../../packages/family/cafe-play.ts';
+import { cafePlay, cafeBeats, type CafeBeat } from '../../../../packages/family/cafe-play.ts';
 import { createMotionAudio, type MotionAudio } from '../../../../packages/family/motion-audio.ts';
 import type { Counts, GuestId, FoodId } from '../../../../packages/family/kitchen.ts';
 const friends = [{ id: 'rabbit', name: '兔子', icon: '🐰' }, { id: 'bear', name: '小熊', icon: '🐻' }] as const;
@@ -26,14 +26,55 @@ function board(cafe: CafeState, cues: Cues = emptyCues(), performance: Performan
       order: pictures(cafe.orders[g.id]), work: pictures((editing ? cafe.orders : cafe.plates)[g.id]), missing: pictures(f.guests[g.id].missing), extra: pictures(f.guests[g.id].extra) })),
   };
 }
+const guideExamples = [
+  { id: 'one', label: '一份', counts: { apple: 1, strawberry: 0 } },
+  { id: 'two', label: '多一份，多一拍', counts: { apple: 1, strawberry: 1 } },
+].map(example => ({ id: example.id, label: example.label, foods: pictures(example.counts), beats: cafeBeats(example.counts) }));
+interface DemoStep {
+  action?: CafeAction;
+  stage: string;
+  focus: 'order' | 'handoff' | 'dish' | 'food' | 'serve' | 'perform' | 'none';
+  guest?: GuestId;
+  food?: FoodId;
+  beat?: number;
+  prompt?: string;
+  line: string;
+}
 function demoFrames() {
   let state = createCafe();
-  const actions: (CafeAction | null)[] = [null, { type: 'add', guest: 'rabbit', food: 'apple' }, { type: 'select', guest: 'bear' },
-    { type: 'add', guest: 'bear', food: 'apple' }, { type: 'commit' }, { type: 'start' }, { type: 'select', guest: 'rabbit' },
-    { type: 'add', guest: 'rabbit', food: 'apple' }, { type: 'serveGuest', guest: 'rabbit' }, { type: 'select', guest: 'bear' },
-    { type: 'add', guest: 'bear', food: 'apple' }, { type: 'serveGuest', guest: 'bear' }, { type: 'swap' }, null];
-  const lines = ['孩子先点单，兔子这张亮着', '给兔子点一个苹果', '点小熊的订单', '小熊也点苹果，两张可以一样', '点好了，主动交给伙伴', '家人接好手机，开始装盘', '先点兔子的盘子', '给兔子放一个苹果', '点送出，兔子收到了', '再点小熊的盘子', '给小熊放一个苹果', '点送出，这一桌送到了', '换角色，这次家人点单', '可以改一份，也可以照这单再做'];
-  return actions.map((action, index) => { if (action) state = reduceCafe(state, action); return { ...board(state), line: lines[index] }; });
+  for (const action of [
+    { type: 'add', guest: 'rabbit', food: 'apple' }, { type: 'select', guest: 'bear' },
+    { type: 'add', guest: 'bear', food: 'strawberry' }, { type: 'select', guest: 'rabbit' },
+  ] as const) state = reduceCafe(state, action);
+  const steps: DemoStep[] = [
+    { stage: '① 改订单', focus: 'order', line: '示例订单已放好：兔子苹果，小熊草莓' },
+    { action: { type: 'add', guest: 'rabbit', food: 'strawberry' }, stage: '① 改订单', focus: 'order', guest: 'rabbit', food: 'strawberry', prompt: '☝ 加一份草莓', line: '兔子加草莓，表演多一拍' },
+    { action: { type: 'commit' }, stage: '② 交给伙伴', focus: 'handoff', line: '点好了，把手机交给家人' },
+    { action: { type: 'start' }, stage: '③ 装盘送出', focus: 'handoff', line: '家人接好手机，开始装盘' },
+    { action: { type: 'select', guest: 'rabbit' }, stage: '③ 装盘送出', focus: 'dish', guest: 'rabbit', prompt: '☝ 点这个盘子', line: '先点兔子的盘子' },
+    { action: { type: 'add', guest: 'rabbit', food: 'apple' }, stage: '③ 装盘送出', focus: 'food', guest: 'rabbit', food: 'apple', prompt: '☝ 放苹果', line: '照订单，放一个苹果' },
+    { action: { type: 'add', guest: 'rabbit', food: 'strawberry' }, stage: '③ 装盘送出', focus: 'food', guest: 'rabbit', food: 'strawberry', prompt: '☝ 放草莓', line: '再放一个草莓' },
+    { action: { type: 'serveGuest', guest: 'rabbit' }, stage: '③ 装盘送出', focus: 'serve', guest: 'rabbit', prompt: '☝ 送给兔子', line: '点送出，兔子收到了，还没开演' },
+    { stage: '④ 点客人演', focus: 'perform', guest: 'rabbit', beat: 0, prompt: '☝ 点兔子演', line: '点兔子，第一拍圆圆' },
+    { stage: '④ 点客人演', focus: 'perform', guest: 'rabbit', beat: 1, line: '跟着看，第二拍尖尖' },
+    { stage: '④ 点客人演', focus: 'none', line: '两拍演完啦，随时可以再点' },
+    { action: { type: 'select', guest: 'bear' }, stage: '③ 装盘送出', focus: 'dish', guest: 'bear', prompt: '☝ 点这个盘子', line: '再点小熊的盘子' },
+    { action: { type: 'add', guest: 'bear', food: 'strawberry' }, stage: '③ 装盘送出', focus: 'food', guest: 'bear', food: 'strawberry', prompt: '☝ 放草莓', line: '给小熊放一个草莓' },
+    { action: { type: 'serveGuest', guest: 'bear' }, stage: '③ 装盘送出', focus: 'serve', guest: 'bear', prompt: '☝ 送给小熊', line: '小熊也收到了，还没开演' },
+    { stage: '④ 点客人演', focus: 'perform', guest: 'bear', beat: 0, prompt: '☝ 点小熊演', line: '点小熊，只演一拍尖尖' },
+    { stage: '轮到你们', focus: 'none', line: '换人改一份，再点客人演' },
+  ];
+  return steps.map((step, index) => {
+    if (step.action) state = reduceCafe(state, step.action);
+    const cues = emptyCues();
+    let performance: Performance | null = null;
+    if (step.guest && step.beat !== undefined) {
+      const beats = cafePlay(state)[step.guest].beats;
+      performance = { run: index + 1, guest: step.guest, beats, index: step.beat, startedAt: 0, observedAt: 0 };
+      cues[step.guest] = [{ run: index + 1, kind: 'perform', snackKey: '' }];
+    }
+    return { ...board(state, cues, performance), stage: step.stage, focus: step.focus, guest: step.guest ?? '', food: step.food ?? '', prompt: step.prompt ?? '', line: step.line };
+  });
 }
 const demonstration = demoFrames();
 const scroll = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
@@ -44,7 +85,7 @@ Page({
   _performRun: 0, _performSoundRun: 0, _audioOptionEpoch: 0, _configuredAudioRun: -1,
   _performTimer: null as ReturnType<typeof setInterval> | null,
   _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
-  data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
+  data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
     performRun: 0, soundEnabled: false, soundMessage: '',
     demo: false, demoFinished: false, demoFrame: 0, demoRun: 0, demoBoard: demonstration[0] },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
