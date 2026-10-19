@@ -70,6 +70,7 @@ function findBoard(selector: FindRole = "孩子") {
   };
 }
 Page({
+  _pendingMotion: false,
   _timer: null as ReturnType<typeof setInterval> | null,
   _visible: false,
   _clockRun: 0,
@@ -99,6 +100,9 @@ Page({
     this.haltMotion();
     this.setData(values, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
+  onLoad(q: Record<string, string | undefined> = {}) {
+    this._pendingMotion = q.activity === "motion";
+  },
   onShow() {
     this.haltMotion();
     this.removeAudioListener();
@@ -110,7 +114,10 @@ Page({
     this.setData({ soundEnabled, soundMessage: "" });
     this._audio?.setEnabled(soundEnabled);
     if (!state.playReady) {
-      wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=team" });
+      const pending = this._pendingMotion;
+      this._pendingMotion = false;
+      const activity = pending && childBudget(false).restUntil <= Date.now() ? "&activity=motion" : "";
+      wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=team" + activity });
       return;
     }
     this._audio ??= createMotionAudio({
@@ -143,7 +150,10 @@ Page({
     try {
       if (typeof wx.onAudioInterruptionBegin === "function") wx.onAudioInterruptionBegin(this._audioInterruption);
     } catch { this.setData({ soundMessage: "声音中断提示不可用，可随时关声音。" }); }
+    const pending = this._pendingMotion;
+    this._pendingMotion = false;
     this.clock();
+    if (pending && !this.data.rest && this.data.view === "menu") this.selectMission("motion");
     if (!this._timer) {
       const run = this._clockRun;
       this._timer = setInterval(() => {
@@ -172,10 +182,13 @@ Page({
     }
   },
   select(e: WechatMiniprogram.TouchEvent) {
+    this.selectMission(e.currentTarget.dataset.id);
+  },
+  selectMission(id: unknown) {
     if (!this._visible) return;
     this.clock();
     if (this.data.rest) return;
-    const mission = missions.find(item => item.id === e.currentTarget.dataset.id);
+    const mission = missions.find(item => item.id === id);
     if (!mission) return;
     const task = taskAt(mission, 0);
     this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(), index: 0, view: "handoff", correct: false, feedback: "" });

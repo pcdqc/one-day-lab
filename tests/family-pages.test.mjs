@@ -2413,3 +2413,67 @@ test('微信WXSS减少动态层叠实际压过全部角色和新增食物动画'
  let animated=0;for(const tree of fixtures){const cascade=reduced=>rules.filter(r=>(reduced||!r.reduced)&&matches(r.selector,tree)).sort((a,b)=>Number(a.important)-Number(b.important)||a.specificity-b.specificity||a.index-b.index).at(-1)?.value;const normal=cascade(false);if(normal&&normal!=='none'){animated++;assert.equal(cascade(true),'none',tree.map(n=>n.join('.')).join(' > '));}}
  assert.ok(animated>=12,'覆盖真实普通模式存在的角色、示范和食物动画');
 });
+
+const playEntryQuery=url=>Object.fromEntries(new URL(url,'https://test.invalid').searchParams);
+function motionEntryButton(kids){const buttons=templateElements(kids,'kids').filter(n=>n.handler==='openMotion');assert.equal(buttons.length,1);return buttons[0];}
+
+test('儿童动作入口按真实菜单和URL到怎么玩，再主动编动作，导航不播放或领奖',async()=>{
+ for(const enabled of [false,true]){
+  const {page,event,storage,navigation,timers,audios}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const state=storage.get('family-play:v1');state.soundEnabled=enabled;state.age='adult';storage.set('family-play:v1',state);
+  const kids=await page('kids');kids.onLoad();kids.onShow();const b=motionEntryButton(kids);assert.match(b.text,/动作火车.*和家人/);kids[b.handler](event(b.dataset));assert.equal(navigation.at(-1),'/pages/family-team/family-team?activity=motion');assert.equal(kids._visible,false);assert.equal(kids._timer,null);assert.equal(timers.size,0);
+  const team=await page('team');team.onLoad(playEntryQuery(navigation.at(-1)));team.onShow();assert.equal(team.data.view,'handoff');assert.equal(team.data.mission.id,'motion');assert.equal(team.data.task.id,'c3');assert.equal(team._pendingMotion,false);assert.equal(team.data.soundEnabled,enabled);assert.equal(audios.length,0);assert.equal(team._motionTimer,null);assert.equal(team._demoTimer,null);assert.equal(timers.size,1);assert.equal(team.data.correct,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);assert.ok(templateElements(team,'team').some(n=>n.text.includes('怎么玩')));
+  const direct=visibleTeamButtons(team).find(n=>n.dataset.action==='direct');assert.ok(direct);team.motionAction(event(direct.dataset));assert.equal(team.data.task.id,'c4');assert.equal(team.data.motion.phase,'edit');assert.equal(audios.length,0);assert.equal(storage.get('family-play:v1').age,'adult');
+  motionDo(team,'pick',{move:'clap'});motionDo(team,'pick',{move:'wave'});assert.equal(team.data.correct,false);motionDo(team,'confirm');assert.deepEqual(storage.get('family-play:v1').stickers,[]);motionDo(team,'complete');assert.equal(team.data.view,'done');assert.deepEqual(storage.get('family-play:v1').stickers,['team']);team.onUnload();kids.onUnload();
+ }
+});
+
+test('动作入口首次准备完整往返且保存失败不导航，不绕过成人确认',async()=>{
+ const {page,event,storage,navigation,timers,audios,faults}=harness();const first=await page('team');first.onLoad({activity:'motion'});first.onShow();assert.equal(first._pendingMotion,false);assert.equal(first._visible,false);assert.equal(timers.size,0);assert.equal(audios.length,0);assert.match(navigation.at(-1),/prepare=1&destination=team&activity=motion$/);assert.notEqual(storage.get('family-play:v1')?.playReady,true);
+ const home=await page('home');home.onLoad(playEntryQuery(navigation.at(-1)));home.onShow();assert.equal(home.data.mode,'prepare');assert.equal(home.data.activity,'motion');const count=navigation.length;faults.save=true;home.confirmPlay();assert.equal(navigation.length,count);assert.notEqual(storage.get('family-play:v1')?.playReady,true);
+ faults.save=false;home.confirmPlay();assert.equal(navigation.at(-1),'/pages/family-team/family-team?activity=motion');const query=playEntryQuery(navigation.at(-1));home.onHide();assert.equal(home.data.activity,'');const next=await page('team');next.onLoad(query);next.onShow();assert.equal(next.data.view,'handoff');assert.equal(next.data.mission.id,'motion');assert.equal(audios.length,0);next.onUnload();first.onUnload();
+});
+
+test('动作入口白名单和首页清理保持旧邀请优先，取消或切普通入口不串动作',async()=>{
+ for(const activity of ['MOTION',' motion','find','motion&x=1',['motion'],{id:'motion'},null,undefined]){
+  const {page,navigation}=harness();const home=await page('home');home.onLoad({prepare:'1',destination:'team',activity});assert.equal(home.data.activity,'');home.confirmPlay();assert.equal(navigation.at(-1),'/pages/family-team/family-team');const team=await page('team');team.onLoad({activity});team.onShow();assert.equal(team.data.view,'menu');team.onUnload();
+ }
+ for(const action of ['back','adult','kids','team','onHide']){
+  const {page,navigation}=harness();const home=await page('home');home.onLoad({prepare:'1',destination:'team',activity:'motion'});assert.equal(home.data.activity,'motion');home[action]();assert.equal(home.data.activity,'',action);home.confirmPlay();assert.ok(!navigation.some(url=>url.includes('activity=')),action);
+ }
+ const {page,navigation}=harness();const code=`${version}.train.2.17`,home=await page('home');home.onLoad({prepare:'1',destination:'team',activity:'motion',challenge:code});assert.equal(home.data.destination,'kids');assert.equal(home.data.activity,'');home.confirmPlay();assert.equal(navigation.at(-1),'/pages/family-kids/family-kids?challenge='+code);
+ const kids=await page('kids');kids.onLoad(playEntryQuery(navigation.at(-1)));kids.onShow();assert.equal(kids.data.invite.game,'train');assert.equal(kids.data.invite.level,2);assert.equal(kids.data.invite.seed,17);kids.onUnload();
+});
+
+test('动作入口不能携带请求跨过首次准备中的休息期，确认时到期也丢弃',async()=>{
+ const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
+ try{for(const route of ['team-unready','home-direct','ready-team','expires-at-confirm']){
+  const {page,storage,navigation,audios}=harness();storage.set('family-play:v1',{playReady:route==='ready-team',budget:route==='expires-at-confirm'?{used:0,active:null,restUntil:0}:{used:600000,active:null,restUntil:now+10000}});
+  let team;
+  if(route==='ready-team'){team=await page('team');team.onLoad({activity:'motion'});team.onShow();assert.equal(team.data.rest,true);assert.equal(team._pendingMotion,false);team.onHide();now+=600001;team.onShow();assert.equal(team.data.view,'menu');assert.equal(team.data.rest,false);}
+  else{
+   let query={prepare:'1',destination:'team',activity:'motion'};
+   if(route==='team-unready'){const first=await page('team');first.onLoad({activity:'motion'});first.onShow();assert.ok(!navigation.at(-1).includes('activity='));query=playEntryQuery(navigation.at(-1));first.onUnload();}
+   const home=await page('home');home.onLoad(query);home.onShow();
+   if(route==='expires-at-confirm'){assert.equal(home.data.activity,'motion');const s=storage.get('family-play:v1');s.budget={used:600000,active:null,restUntil:0};storage.set('family-play:v1',s);}
+   else{assert.equal(home.data.activity,'');now+=600001;}
+   home.confirmPlay();assert.equal(navigation.at(-1),'/pages/family-team/family-team');team=await page('team');team.onLoad(playEntryQuery(navigation.at(-1)));team.onShow();assert.equal(team.data.view,'menu');assert.notEqual(team.data.mission.id,'motion');
+   if(route==='expires-at-confirm'){assert.equal(team.data.rest,true);team.onHide();now+=600001;team.onShow();assert.equal(team.data.view,'menu');assert.equal(team.data.rest,false);}
+  }
+  assert.equal(audios.length,0);assert.equal(team._motionTimer,null);assert.equal(team._demoTimer,null);team.onUnload();
+ }}finally{Date.now=originalNow;}
+});
+
+test('动作入口一次消费，后台回来保留作品和暂停状态，普通合作与热身不变',async()=>{
+ const {page,event,storage,audios}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const raw=storage.get('family-play:v1');raw.soundEnabled=true;storage.set('family-play:v1',raw);
+ const team=await page('team');team.onLoad({activity:'motion'});team.onShow();motionDo(team,'direct');motionDo(team,'pick',{move:'wave'});motionDo(team,'pick',{move:'clap'});motionDo(team,'play');assert.equal(team.data.motion.phase,'playing');assert.ok(audios.length>0);team.onHide();const work=JSON.stringify(team.data.motion.moves),audioCount=audios.length;assert.equal(team.data.motion.phase,'paused');team.onShow();assert.equal(team.data.task.id,'c4');assert.equal(JSON.stringify(team.data.motion.moves),work);assert.equal(team.data.motion.phase,'paused');assert.equal(audios.length,audioCount);assert.ok(audios.every(a=>a.destroyed));assert.equal(team._motionTimer,null);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
+ team.menu();team.onHide();team.onShow();assert.equal(team.data.view,'menu');team.select(event({id:'motion'}));team.start();assert.equal(team.data.task.id,'c3');assert.equal(team.data.view,'play');team.menu();team.select(event({id:'snack'}));assert.equal(team.data.mission.id,'snack');team.onUnload();
+});
+
+test('儿童动作导航仅菜单可用，预算到期拒绝且往返不替花园保存失败草稿',async()=>{
+ const {page,event,storage,navigation,faults,timers}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();
+ assert.deepEqual(templateElements(kids,'kids').filter(n=>n.handler==='start').map(n=>n.dataset.game),['kitchen','train','garden']);assert.ok(templateElements(kids,'kids').find(n=>n.handler==='openMaker').text.includes('编一列形状火车'));assert.ok(templateElements(kids,'kids').some(n=>n.text.includes('厨房 / 规律火车，选个难度')));
+ kids.begin('train',1,17);let count=navigation.length;kids.openMotion();assert.equal(navigation.length,count);kids.menu();kids.onHide();kids.openMotion();assert.equal(navigation.length,count);kids.onShow();
+ const saved=JSON.stringify(storage.get('family-play:v1').gardenLayout);gardenDo(kids,'open');faults.save=true;gardenDo(kids,'place',{gardenIndex:0});assert.equal(kids.data.gardenUnsaved,true);gardenDo(kids,'menu');faults.save=false;const draft=JSON.stringify(kids.data.gardenLayout);kids.openMotion();assert.equal(timers.size,0);assert.equal(JSON.stringify(storage.get('family-play:v1').gardenLayout),saved);assert.equal(kids.data.gardenUnsaved,true);kids.onHide();
+ const team=await page('team');team.onLoad(playEntryQuery(navigation.at(-1)));team.onShow();team.onHide();kids.onShow();assert.equal(JSON.stringify(kids.data.gardenLayout),draft);assert.equal(kids.data.gardenUnsaved,true);assert.equal(JSON.stringify(storage.get('family-play:v1').gardenLayout),saved);
+ const s=storage.get('family-play:v1');s.budget={used:600000,active:null,restUntil:0};storage.set('family-play:v1',s);count=navigation.length;kids.openMotion();assert.equal(kids.data.view,'rest');assert.equal(navigation.length,count);team.onUnload();kids.onUnload();
+});

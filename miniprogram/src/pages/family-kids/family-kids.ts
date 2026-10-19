@@ -270,6 +270,13 @@ Page({
     const n = Number(e.currentTarget.dataset.value);
     if ([1, 2, 3].includes(n)) this.setData({ level: n });
   },
+  openMotion() {
+    if (!this._visible || this.data.view !== "menu") return;
+    this.clock();
+    if (this.data.view !== "menu") return;
+    this.onHide();
+    wx.navigateTo({ url: "/pages/family-team/family-team?activity=motion" });
+  },
   start(e: WechatMiniprogram.TouchEvent) {
     const game = e.currentTarget.dataset.game as Game;
     if (!GAMES.includes(game)) return;
