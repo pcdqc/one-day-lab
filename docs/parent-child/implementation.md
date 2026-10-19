@@ -1,5 +1,7 @@
 # 实施与验收清单
 
+举水果串玩法候选已实现：在served串上直接单指拿起，连续位置驱动兔子头眼手跟随；外区松手停留，实际下一颗中心落入固定宽容嘴区且有实际位移才沿原taste吃一份并回手边。caption原生尝一口与拖动面分离，果泥原轻点/压序/花纹胡子保持。四布局框同次测量，接取动画先取消再测；当前已渲染token/show/clear与同引用会话隔离，终止轮token、move不写budget/存储、不重挂舞台，无新timer/声音/数据/权限。纯几何9项和真实Page三项新回归、共享cache十种旧手势首回调已加入；完整检查、精确实现独立审查/必要修复复评、授权PR/双CI/主树与官方预览最终见本机artifacts/snack-play-delivery.md。合同snack-drag-design.md、验收acceptance-snack-drag.md。库/pub rev97/v60、109知识205场景题109来源、100作品56节选0全文保持；toy-selection只保留本机候选不导入。真实触感/滚动/坐标/小屏/读屏及孩子主动再举仍待，不以工程提高60分；不同具名人签/家庭/双端分享/平台、UI/资源STOP与AppID保护及长期整体目标保持。
+
 当前可交付范围与剩余优先级见 [status.md](status.md)；下面保留实施批次记录。
 
 基线 origin/main 0030f1b；工作目录 /Users/johnsig/github/one-day-lab-family，分支 codex/family-play。原目录账号配置不动。本仓库嵌在另一仓库内，宿主工作树工具不能指定嵌套仓库，因此按 Git 建立独立工作树。
