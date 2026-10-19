@@ -12,7 +12,7 @@
 
 Page只增加data.demoPlaying/demoControlEpoch、私有_demoControlEpoch/_demoClockRun/_demoObservedAt；复用demoRun/_demoRun、frame/board/finished/total和唯一_demoTimer。无通用播放器或存储schema。每次启动/取消/结束前先递增clockRun，即使timer已经null也使排队回调失效。
 
-启动/继续记录当前Date.now，创建唯一900ms setInterval；不立即前进。回调捕获demoRun、demoClockRun、页面_clockRun，先验身份/visible/demo/playing，只有当前回调才调用clock()，随后复核身份和非rest；原clearEpoch/playReady检查顺序保持。距上次真正展示不足900ms不前进，合格时最多一帧并以本次时间更新observedAt，迟到不补发多帧。时间倒退转为当前帧静态停留，不跳帧；末帧按上述主动暂停规则完成。
+启动/继续记录当前Date.now，创建唯一900ms setInterval；不立即前进。回调捕获demoRun、demoClockRun、页面_clockRun，先验身份/visible/demo/playing，只有当前回调才调用clock()，随后复核身份和非rest；原clearEpoch/playReady检查顺序保持。timer闭包另存独立lastSampleAt：启动时与_demoObservedAt同值，每次当前且有效的回调都先比较本次时间与lastSampleAt，正常时立即更新lastSampleAt，即使本次不足900ms；这样早到1100后再到1050（仍晚于帧起点1000）也能观察倒退。_demoObservedAt仅表示本帧真正开始展示时间，距它不足900ms不前进，合格时最多一帧并以本次时间更新它，迟到不补发多帧。时间倒退转为当前帧静态停留，不跳帧；末帧按上述主动暂停规则完成。
 
 全部示范静音，不创建音频context/监听；打开沿原stopDemo→stopPerformance效果隔离真人表演。示范变化不写真人cafe/mode/revealed/作品/奖励。手动/暂停/末帧均继续同一前台休息预算，不延长可玩时间。
 
@@ -30,7 +30,7 @@ Page只增加data.demoPlaying/demoControlEpoch、私有_demoControlEpoch/_demoCl
 
 ## 验证与交付
 
-扩原16/20帧回归：打开先断言静态首帧且无demo timer，再经真实WXML play-demo显式连看；保留五阶段隔离、每帧指向/遮罩、音频为零、末帧900ms、旧会话和滚动外关闭全部语义，将原两按钮断言改为本合同精确控件。至少新增三个参数化回归：两模式手动全程与重复旧next/预算不前进；真perform帧暂停/早到迟到倒退/旧clock/继续900ms/旧play与pause/末帧主动暂停；关闭跨控制有效与重播跨会话旧事件拒绝。扩原前台预算case的demo-auto/demo-paused与hide不续播。
+扩原16/20帧回归：打开先断言静态首帧且无demo timer，再经真实WXML play-demo显式连看；保留五阶段隔离、每帧指向/遮罩、音频为零、末帧900ms、旧会话和滚动外关闭全部语义，将原两按钮断言改为本合同精确控件。至少新增三个参数化回归：两模式手动全程与重复旧next/预算不前进；真perform帧暂停/早到迟到倒退（含1000→早到1100→1050的小幅倒退）/旧clock/继续900ms/旧play与pause/末帧主动暂停；关闭跨控制有效与重播跨会话旧事件拒绝。扩原前台预算case的demo-auto/demo-paused与hide不续播。
 
 实际bundle共享cache原clear→reprepare矩阵的demo需显式play以取timer，保留所有旧断言，新增旧页next/play/pause作为首次入口：clear→新准备→freshPeer真实预算启动后旧事件零写回/零导航，不干扰新页和其唯一预算timer；重复旧timer仍无效。隔离Page harness不能代替这个用例。修改范围Page三件套/两个测试文件、审核说明及文档，规则/投影/真人播放器/库/pub/存储/邀请/路由不改。
 
