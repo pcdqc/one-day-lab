@@ -278,6 +278,23 @@
 @keyframes k2-snack-pop { 0% { transform: scale(.8); } 65% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .k2-game .k2-ear, .k2-game .k2-face, .k2-game .k2-hand, .k2-game .k2-fresh { animation: none !important; } }
 
+/* Seven existing doors, with shared play first; never constrain wrapped text. */
+.family.menu-page .menu-group-title { margin: 18px 0 10px; font-size: 20px; font-weight: 750; line-height: 1.4; }
+.family.menu-page .game-doors { display: flex; flex-direction: column; gap: 10px; }
+.family.menu-page .game-door { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-width: 0; min-height: 72px; margin: 0; padding: 10px; text-align: left; white-space: normal; }
+.family.menu-page .play-feature { min-height: 88px; border-width: 2px; }
+.family.menu-page .cafe-entry { background: #f8dfad; border-color: #856229; box-shadow: 0 3px 0 #856229; }
+.family.menu-page .motion-entry { background: #dcebdd; border-color: #436551; }
+.family.menu-page .maker-entry { background: #e5f2f6; }
+.family.menu-page .garden-entry { background: #e7efcf; }
+.family.menu-page .door-art { display: flex; align-items: center; justify-content: center; flex: 0 0 56px; width: 56px; min-height: 48px; font-size: 30px; font-weight: 400; line-height: 1.3; text-align: center; }
+.family.menu-page .door-art-pattern { font-size: 16px; white-space: nowrap; }
+.family.menu-page .door-copy { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.family.menu-page .game-door .role-title { font-size: 20px; font-weight: 800; line-height: 1.35; }
+.family.menu-page .game-door .role-desc { margin-top: 4px; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.family.menu-page .entry-count { display: block; margin-top: 4px; color: #596b4a; font-size: 14px; font-weight: 400; line-height: 1.4; }
+.family.menu-page .door-arrow { flex: 0 0 16px; margin-left: 0; font-size: 24px; font-weight: 400; line-height: 1.2; text-align: center; }
+
 .family .garden-entry { display: flex; flex-direction: column; justify-content: center; min-height: 64px; margin: 12px 0; padding: 10px; background: #e7efcf; border: 2px solid #78966a; }
 .garden-entry view { font-size: 20px; font-weight: 700; }.garden-entry text { font-size: 15px; }
 .garden-title { font-size: 24px; font-weight: 700; margin: 10px 0; }
