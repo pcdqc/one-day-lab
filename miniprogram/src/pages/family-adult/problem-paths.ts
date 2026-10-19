@@ -35,5 +35,6 @@ export const problemPaths = [
   { id: "adult-review", age: "adult", title: "练习失误怎么复盘", unitIds: ["k28"] },
   { id: "adult-information", age: "adult", title: "家人转发的消息怎么核对", unitIds: ["notice-original-full", "notice-scope-mismatch", "notice-correction-update"] },
   { id: "adult-percent", age: "adult", title: "活动简报里的百分数怎么看", unitIds: ["percent-share-count", "percent-missing-total", "percent-point-change"] },
+  { id: "adult-survey", age: "adult", title: "问卷结果，能代表谁", unitIds: ["survey-volunteer", "survey-frame", "survey-complete"] },
   { id: "adult-sharing", age: "adult", title: "近况和作品，能转发吗", unitIds: ["adult-share-group", "adult-share-scope"] },
 ];
