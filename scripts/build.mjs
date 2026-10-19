@@ -37,6 +37,13 @@ const files = walk(source).filter((file) => {
     routes.some((route) => relative.startsWith(route + "."))
   );
 });
+const audioDirectory = join(source, "assets/family-audio");
+const audioFiles = walk(audioDirectory);
+const audioNames = new Set(["melody.wav", "clap.wav", "wave.wav", "palms.wav", "rights.json"]);
+if (audioFiles.length !== audioNames.size || audioFiles.some(file => !audioNames.has(file.slice(audioDirectory.length + 1))))
+  throw Error("Family audio assets must match the reviewed four WAVs and rights record");
+const audioBytes = audioFiles.filter(file => file.endsWith(".wav")).reduce((total, file) => total + statSync(file).size, 0);
+if (audioBytes > 128 * 1024) throw Error(`Family audio ${audioBytes} bytes exceeds 128 KiB budget`);
 for (const file of files.filter((path) => !path.endsWith(".ts") && path !== join(source, "lib/family-publication.json"))) {
   const target = join(output, file.slice(source.length + 1));
   mkdirSync(dirname(target), { recursive: true });

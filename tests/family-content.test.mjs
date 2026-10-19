@@ -12,7 +12,10 @@ import {
 import { makeServer } from "../tools/family-cms/server.mjs";
 import { once } from "node:events";
 import { request } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 const { catalog, sources } = loadFamily();
 test("all age groups, answers and source references validate; malformed CMS data is rejected", () => {
   assert.deepEqual(validateFamily(catalog, sources), []);
@@ -66,6 +69,10 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
     "miniprogram/src/lib/avatar.ts",
     "miniprogram/src/assets/home.png",
     "miniprogram/src/pages/family-kids/family-kids.wxml",
+    "packages/family/motion.ts",
+    "packages/family/motion-audio.ts",
+    "scripts/generate-family-audio.mjs",
+    ...["melody.wav", "clap.wav", "wave.wav", "palms.wav", "rights.json"].map(name => "miniprogram/src/assets/family-audio/" + name),
   ])
     assert.ok(packet.files.some((f) => f.path === path));
   const approval = {
@@ -78,6 +85,20 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
     ageSafetyChecked: true,
   };
   assert.deepEqual(releaseErrors(approval, packet), []);
+  // Replay the real manifest with only one source read altered in memory.
+  // This proves future module/rights-only edits invalidate approval without touching disk.
+  const source = readFileSync(new URL('../scripts/family-content.mjs', import.meta.url), 'utf8');
+  const manifestBody = source.slice(source.indexOf('export function manifest()'), source.indexOf('export function releaseErrors(')).replace('export function manifest()', 'function manifest()');
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+  const walk = directory => readdirSync(directory, {withFileTypes:true}).flatMap(entry => entry.isDirectory() ? walk(join(directory,entry.name)) : [join(directory,entry.name)]);
+  const replay = new Function('root','join','relative','walk','existsSync','readFileSync','readdirSync','createHash','loadFamily',manifestBody+'\nreturn manifest();');
+  assert.deepEqual(replay(repoRoot,join,relative,walk,existsSync,readFileSync,readdirSync,createHash,loadFamily),packet);
+  for(const path of ['packages/family/motion.ts','packages/family/motion-audio.ts','scripts/generate-family-audio.mjs',...['melody.wav','clap.wav','wave.wav','palms.wav','rights.json'].map(name=>'miniprogram/src/assets/family-audio/'+name)]){
+    const changed = replay(repoRoot,join,relative,walk,existsSync,(file,...args)=>file===join(repoRoot,path)?Buffer.concat([readFileSync(file),Buffer.from('\n')]):readFileSync(file,...args),readdirSync,createHash,loadFamily);
+    assert.notEqual(changed.hash,packet.hash,path);
+    assert.equal(changed.files.filter((entry,index)=>entry.sha256!==packet.files[index].sha256).length,1,path);
+    assert.ok(releaseErrors(approval,changed).some(error=>error.includes('旧签收失效')));
+  }
   assert.ok(releaseErrors({ ...approval, reviewer: "Codex" }, packet).length);
   assert.ok(releaseErrors({ ...approval, hash: "stale" }, packet).length);
   assert.ok(

@@ -1,7 +1,9 @@
-import { catalog, readState, childBudget, addSticker, goHome } from "../../lib/family.ts";
+import { catalog, readState, patchState, childBudget, addSticker, goHome } from "../../lib/family.ts";
+import { createMotion, reduceMotion, motionFrame, motionActor, type MotionState, type MotionAction, type MoveId } from "../../../../packages/family/motion.ts";
+import { createMotionAudio, type MotionAudio } from "../../../../packages/family/motion-audio.ts";
 const missions = [
   { id: "snack", title: "分点心", icon: "🍎", detail: "孩子分一分，大人跟着学", tasks: ["c1", "c2"] },
-  { id: "motion", title: "动作火车", icon: "🚂", detail: "孩子接火车，一起编动作", tasks: ["c3", "c4"] },
+  { id: "motion", title: "动作火车", icon: "🚂", detail: "编动作、听节拍，再补一节", tasks: ["c3", "c4"] },
   { id: "find", title: "找一找", icon: "🏡", detail: "你选我找，再交换角色", tasks: ["c5", "c6"] },
 ];
 function taskAt(mission: typeof missions[number], index: number) {
@@ -22,13 +24,32 @@ const motionChoices = [
   { id: "wave", icon: "👋", label: "挥挥手" },
   { id: "palms", icon: "🤲", label: "摊开手" },
 ];
-function motionBoard() {
+function moveCard(id: MoveId | null) { return motionChoices.find(move => move.id === id) ?? null; }
+function motionBoard(motion: MotionState = createMotion()) {
+  const frame = motionFrame(motion);
   return {
-    motionMoves: [] as typeof motionChoices,
-    motionPattern: [] as (typeof motionChoices[number] & { position: number })[],
-    motionStep: -1,
-    motionCurrent: null as typeof motionChoices[number] | null,
+    motion,
+    motionReady: motion.moves.every(move => move !== null),
+    motionSlots: motion.moves.map((id, index) => ({ index, icon: moveCard(id)?.icon ?? "＋", actor: motionActor(motion, index) === "adult" ? "大人" : "孩子" })),
+    motionGroups: [0, 1].map(group => ({ index: group, beats: frame.filter(beat => beat.group === group).map(beat => ({ ...beat, icon: moveCard(beat.move)?.icon ?? "？" })) })),
+    motionCurrent: motion.cursor >= 0 ? moveCard(frame[motion.cursor]?.move ?? null) : null,
+    motionActor: motionActor(motion, motion.slot) === "adult" ? "大人" : "孩子",
+    motionChallengeMessage: motion.challenge?.status === "wrong" ? "看看第一组同一节，再选一次。" : motion.challenge?.status === "right" ? "补回来了！这只是屏幕上的小挑战。" : motion.challenge?.status === "skipped" ? "这轮先过，换人再编也可以。" : "第二组少了一节，选哪个动作？",
   };
+}
+const demoFrames = [
+  { line: "大人先点一个动作", icons: "＋　＋", move: null },
+  { line: "再交给孩子选", icons: "👋　＋", move: null },
+  { line: "编好了，点开火车", icons: "👋　👏", move: null },
+  { line: "第1拍 · 挥挥手", icons: "👋", move: "wave" },
+  { line: "第2拍 · 拍拍手", icons: "👏", move: "clap" },
+  { line: "第3拍 · 挥挥手", icons: "👋", move: "wave" },
+  { line: "第4拍 · 拍拍手", icons: "👏", move: "clap" },
+  { line: "对照第一组，补回空的一节", icons: "👋 👏　👋 ？", move: null },
+  { line: "选拍拍手，补回来了", icons: "👋 👏　👋 👏", move: null },
+] as const;
+function integer(value: unknown) {
+  return typeof value === "number" && Number.isSafeInteger(value) ? value : typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : NaN;
 }
 const findShapes = [
   { id: "circle", icon: "○", label: "圆形" },
@@ -51,24 +72,74 @@ Page({
   _timer: null as ReturnType<typeof setInterval> | null,
   _visible: false,
   _clockRun: 0,
+  _motionToken: 0,
+  _playEpoch: 0,
+  _demoEpoch: 0,
+  _motionTimer: null as ReturnType<typeof setInterval> | null,
+  _demoTimer: null as ReturnType<typeof setInterval> | null,
+  _audio: null as MotionAudio | null,
+  _audioInterruption: null as (() => void) | null,
+  _challengeCount: 0,
+  _configuredAudioRun: -1,
+  _audioOptionEpoch: 0,
   data: {
     missions, mission: missions[0], view: "menu", index: 0, rest: false,
     task: taskAt(missions[0], 0), options: optionsFor(taskAt(missions[0], 0)),
     feedback: "", correct: false,
     ...snackBoard(taskAt(missions[0], 0)),
     motionChoices, ...motionBoard(),
+    motionToken: 0, soundEnabled: false, soundMessage: "", motionDemo: false,
+    motionDemoFrame: 0, motionDemoLine: "", motionDemoIcons: "",
     findShapes, ...findBoard(),
   },
   scene(values: Record<string, unknown>) {
+    this.haltMotion();
     this.setData(values, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
   onShow() {
+    this.haltMotion();
+    this.removeAudioListener();
+    if (this._timer) clearInterval(this._timer);
+    this._timer = null;
+    this._clockRun++;
     this._visible = false;
-    if (!readState().playReady) {
+    const state = readState(), soundEnabled = state.soundEnabled;
+    this.setData({ soundEnabled, soundMessage: "" });
+    this._audio?.setEnabled(soundEnabled);
+    if (!state.playReady) {
       wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=team" });
       return;
     }
+    this._audio ??= createMotionAudio({
+      createContext: () => {
+        const run = this._playEpoch;
+        if (run !== this._configuredAudioRun && typeof wx.setInnerAudioOption === "function") {
+          this._configuredAudioRun = run;
+          const optionEpoch = ++this._audioOptionEpoch;
+          wx.setInnerAudioOption({ obeyMuteSwitch: true, fail: () => {
+            if (!this._visible || run !== this._playEpoch || optionEpoch !== this._audioOptionEpoch || !this.data.soundEnabled) return;
+            this._audio?.stop();
+            this.setData({ soundMessage: "声音暂不可用，可以继续看图玩。" });
+          } });
+        }
+        return wx.createInnerAudioContext();
+      },
+      onFailure: run => {
+        if (this._visible && run === this._playEpoch && !this.data.rest)
+          this.setData({ soundMessage: "声音暂不可用，可以继续看图玩。" });
+      },
+    });
+    this._audio.setEnabled(soundEnabled);
     this._visible = true;
+    const showRun = this._clockRun;
+    this._audioInterruption = () => {
+      if (!this._visible || showRun !== this._clockRun) return;
+      this.haltMotion();
+      this.setData({ soundMessage: "播放暂停，准备好再点播放。" });
+    };
+    try {
+      if (typeof wx.onAudioInterruptionBegin === "function") wx.onAudioInterruptionBegin(this._audioInterruption);
+    } catch { this.setData({ soundMessage: "声音中断提示不可用，可随时关声音。" }); }
     this.clock();
     if (!this._timer) {
       const run = this._clockRun;
@@ -81,18 +152,20 @@ Page({
     const wasVisible = this._visible;
     this._visible = false;
     this._clockRun++;
+    this.haltMotion();
+    this.removeAudioListener();
     // Hiding can itself exhaust the budget. Clear the scene now so an entire
     // rest period spent in the background cannot leave an old report alive.
     if (wasVisible) this.clock();
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
   },
-  onUnload() { this.onHide(); },
+  onUnload() { this.onHide(); this._audio?.destroy(); this._audio = null; },
   clock() {
     const b = childBudget(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest);
     const rest = b.restUntil > Date.now();
     if (rest !== this.data.rest) {
-      this.scene({ rest, view: "menu", ...findBoard(), correct: false, feedback: "" });
+      this.scene({ rest, view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
     }
   },
   select(e: WechatMiniprogram.TouchEvent) {
@@ -154,39 +227,119 @@ Page({
     if (!this.snackActive()) return;
     this.setData({ ...snackBoard(this.data.task), correct: false, feedback: "" });
   },
+  removeAudioListener() {
+    const listener = this._audioInterruption;
+    this._audioInterruption = null;
+    try { if (listener && typeof wx.offAudioInterruptionBegin === "function") wx.offAudioInterruptionBegin(listener); } catch { /* playback is stopped independently */ }
+  },
+  motionUpdate(motion: MotionState) {
+    this.setData({ ...motionBoard(motion), motionToken: ++this._motionToken });
+  },
+  haltMotion() {
+    ++this._playEpoch;
+    ++this._demoEpoch;
+    if (this._motionTimer) clearInterval(this._motionTimer);
+    if (this._demoTimer) clearInterval(this._demoTimer);
+    this._motionTimer = this._demoTimer = null;
+    this._audio?.stop();
+    const motion = reduceMotion(this.data.motion, { type: "pause" });
+    this.setData({ ...motionBoard(motion), motionDemo: false, motionToken: ++this._motionToken });
+  },
   motionActive() {
     if (!this._visible) return false;
     this.clock();
     return !this.data.rest && this.data.view === "play" && this.data.task.id === "c4";
   },
-  pickMotion(e: WechatMiniprogram.TouchEvent) {
-    if (!this.motionActive() || this.data.correct || this.data.motionMoves.length >= 2) return;
-    const choice = motionChoices.find(item => item.id === e.currentTarget.dataset.id);
-    if (!choice) return;
-    const motionMoves = [...this.data.motionMoves, choice];
-    const motionPattern = motionMoves.length === 2 ? [...motionMoves, ...motionMoves].map((move, position) => ({ ...move, position })) : [];
-    this.setData({ motionMoves, motionPattern, feedback: "" });
+  playMotion() {
+    const run = ++this._playEpoch;
+    if (this._motionTimer) clearInterval(this._motionTimer);
+    this._audio?.setEnabled(this.data.soundEnabled);
+    this._audio?.start(run);
+    const first = this.data.motionCurrent;
+    if (first) this._audio?.beat(first.id as MoveId, run);
+    this._motionTimer = setInterval(() => {
+      if (run !== this._playEpoch || !this._visible || this.data.motionDemo) return;
+      if (!this.motionActive() || this.data.correct || run !== this._playEpoch || this.data.motion.phase !== "playing") return;
+      const motion = reduceMotion(this.data.motion, { type: "tick" });
+      this.motionUpdate(motion);
+      if (motion.phase !== "playing") {
+        this.haltMotion();
+      } else if (this.data.motionCurrent) this._audio?.beat(this.data.motionCurrent.id as MoveId, run);
+    }, 900);
   },
-  undoMotion() {
-    if (!this.motionActive() || this.data.correct || !this.data.motionMoves.length) return;
-    this.setData({ motionMoves: this.data.motionMoves.slice(0, -1), motionPattern: [], motionStep: -1, motionCurrent: null });
+  openMotionDemo() {
+    this.haltMotion();
+    const epoch = ++this._demoEpoch, run = ++this._playEpoch;
+    this.setData({ motionDemo: true, motionDemoFrame: 0, motionDemoLine: demoFrames[0].line, motionDemoIcons: demoFrames[0].icons });
+    this._audio?.setEnabled(this.data.soundEnabled);
+    this._audio?.start(run);
+    this._demoTimer = setInterval(() => {
+      if (epoch !== this._demoEpoch || run !== this._playEpoch || !this._visible || !this.data.motionDemo) return;
+      if (!this.motionActive() || epoch !== this._demoEpoch || this.data.correct) return;
+      const index = this.data.motionDemoFrame + 1;
+      if (index >= demoFrames.length) { this.haltMotion(); return; }
+      const frame = demoFrames[index];
+      this.setData({ motionDemoFrame: index, motionDemoLine: frame.line, motionDemoIcons: frame.icons, motionToken: ++this._motionToken });
+      if (frame.move) this._audio?.beat(frame.move, run);
+    }, 900);
   },
-  resetMotion() {
+  holdMotionDemo() {},
+  motionAction(e: WechatMiniprogram.TouchEvent) {
+    if (!this._visible) return;
+    this.clock();
+    const data = e.currentTarget.dataset;
+    if (this.data.rest || integer(data.motionToken) !== this.data.motionToken || this.data.mission.id !== "motion") return;
+    const action = data.action;
+    if (action === "direct" && this.data.task.id === "c3" && ["handoff", "play"].includes(this.data.view)) {
+      const task = taskAt(missions[1], 1);
+      this.scene({ task, index: 1, options: optionsFor(task), ...motionBoard(), view: "play", correct: false, feedback: "" });
+      return;
+    }
     if (!this.motionActive()) return;
-    this.setData({ ...motionBoard(), correct: false, feedback: "" });
-  },
-  startMotion() {
-    if (!this.motionActive() || this.data.correct || this.data.motionMoves.length !== 2) return;
-    this.setData({ motionStep: 0, motionCurrent: this.data.motionPattern[0] });
-  },
-  stepMotion() {
-    if (!this.motionActive() || this.data.correct || this.data.motionStep < 0 || this.data.motionStep >= 4) return;
-    const motionStep = this.data.motionStep + 1;
-    this.setData({ motionStep, motionCurrent: this.data.motionPattern[motionStep] ?? null });
-  },
-  finishMotion() {
-    if (!this.motionActive() || this.data.correct || this.data.motionMoves.length !== 2) return;
-    this.setData({ correct: true, feedback: this.data.task.feedback });
+    if (action === "sound") {
+      const soundEnabled = !this.data.soundEnabled;
+      if (!soundEnabled) ++this._audioOptionEpoch;
+      this._audio?.setEnabled(soundEnabled);
+      this.setData({ soundEnabled, motionToken: ++this._motionToken, soundMessage: soundEnabled ? "下次点播放时有声音。" : "声音已关，继续看图也能玩。" });
+      patchState({ soundEnabled });
+      return;
+    }
+    if (action === "close-demo" && this.data.motionDemo) { this.haltMotion(); return; }
+    if (this.data.motionDemo) return;
+    if (action === "end") { this.menu(); return; }
+    if (this.data.correct) {
+      if (action === "reset") { this.haltMotion(); this.setData({ ...motionBoard(), correct: false, feedback: "" }); }
+      if (action === "complete") this.next(e);
+      return;
+    }
+    if (action === "demo") { this.openMotionDemo(); return; }
+    if (action === "confirm") {
+      if (!this.data.motionReady) return;
+      this.haltMotion();
+      this.setData({ correct: true, feedback: this.data.task.feedback });
+      return;
+    }
+    const state = this.data.motion;
+    let event: MotionAction;
+    if (action === "pick" || action === "answer") {
+      const move = motionChoices.find(item => item.id === data.move)?.id as MoveId | undefined;
+      if (!move) return;
+      event = { type: action, move };
+    } else if (action === "slot") event = { type: "slot", index: integer(data.index) };
+    else if (action === "length") {
+      const value = integer(data.value);
+      if (value !== 2 && value !== 3) return;
+      event = { type: "length", value };
+    } else if (action === "challenge") event = { type: "challenge", gap: this._challengeCount % state.length };
+    else if (["play", "pause", "resume", "replay", "step", "hint", "skip", "edit", "swap"].includes(action))
+      event = { type: action as "play" | "pause" | "resume" | "replay" | "step" | "hint" | "skip" | "edit" | "swap" };
+    else return;
+    const motion = reduceMotion(state, event);
+    if (motion === state) return;
+    this.haltMotion();
+    this.motionUpdate(motion);
+    if (event.type === "challenge") this._challengeCount++;
+    if (motion.phase === "playing") this.playMotion();
   },
   findActive(phases: FindPhase[]) {
     if (!this._visible) return false;
@@ -223,16 +376,17 @@ Page({
       feedback: found ? "你们确认找到了一个像的形状。" : "没找到也没关系，这轮先到这里。",
     });
   },
-  next() {
+  next(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
     this.clock();
     if (this.data.rest || this.data.view !== "play" || !this.data.correct) return;
+    if (this.data.task.id === "c4" && (!e || integer(e.currentTarget.dataset.motionToken) !== this.data.motionToken || this.data.motionDemo)) return;
     if (this.data.mission.id === "find" && this.data.findPhase !== "result") return;
     const index = this.data.index + 1;
     if (index >= this.data.mission.tasks.length) {
       addSticker("team");
       childBudget(false);
-      this.scene({ view: "done" });
+      this.scene({ view: "done", ...motionBoard() });
       return;
     }
     const task = taskAt(this.data.mission, index);
@@ -242,12 +396,12 @@ Page({
     if (!this._visible) return;
     this.clock();
     childBudget(false);
-    this.scene({ view: "menu", ...findBoard(), correct: false, feedback: "" });
+    this.scene({ view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
   },
   home() {
     if (!this._visible) return;
     this.onHide();
-    this.setData({ view: "menu", ...findBoard(), correct: false, feedback: "" });
+    this.setData({ view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
     goHome();
   },
 });

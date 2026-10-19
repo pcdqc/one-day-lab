@@ -115,21 +115,22 @@ test("合作点心、选择和动作流程拒绝后台事件，返回后仍可�
     if (phase === "snack") p.moveSnack(event({index:0,action:"give"}));
     if (phase === "motion") {
       p.choose(event({index:p.data.task.answer})); p.next(); p.start();
-      p.pickMotion(event({id:"clap"})); p.pickMotion(event({id:"wave"}));
+      p.motionAction(event({action:"pick",move:"clap",motionToken:p.data.motionToken})); p.motionAction(event({action:"pick",move:"wave",motionToken:p.data.motionToken}));
     }
     const pending=timers.get(p._timer); advance(1000); p.onHide();
     const before=JSON.stringify(p.data);
     p.choose(event({index:p.data.task.answer})); p.moveSnack(event({index:0,action:"take"}));
-    p.checkSnack(); p.resetSnack(); p.hintSnack(); p.pickMotion(event({id:"palms"}));
-    p.undoMotion(); p.resetMotion(); p.startMotion(); p.stepMotion(); p.finishMotion(); p.next(); pending();
+    p.checkSnack(); p.resetSnack(); p.hintSnack();
+    for(const action of ['pick','play','pause','step','challenge','answer','confirm','complete','end','sound','demo'])p.motionAction(event({action,move:'palms',motionToken:p.data.motionToken}));
+    p.next(); pending();
     assert.equal(JSON.stringify(p.data),before,phase);
     assert.equal(storage.get(key).budget.active,null);
     const other=storage.get(key); other.budget.active=42; storage.set(key,other);
-    pending(); p.choose(event({index:0})); p.finishMotion();
+    pending(); p.choose(event({index:0})); p.motionAction(event({action:'confirm',motionToken:p.data.motionToken}));
     assert.equal(storage.get(key).budget.active,42);
     other.budget.active=null; storage.set(key,other);
     p.onShow();
-    if (phase === "motion") { p.finishMotion(); p.next(); assert.equal(p.data.view,"done"); }
+    if (phase === "motion") { p.motionAction(event({action:'confirm',motionToken:p.data.motionToken})); p.motionAction(event({action:'complete',motionToken:p.data.motionToken})); assert.equal(p.data.view,"done"); }
     else if (phase === "choice") { p.choose(event({index:p.data.task.answer})); assert.equal(p.data.correct,true); }
     else { p.moveSnack(event({index:0,action:"take"})); assert.equal(p.data.plates[0].count,0); }
   }
