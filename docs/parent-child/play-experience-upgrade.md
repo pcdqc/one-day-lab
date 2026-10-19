@@ -1,5 +1,8 @@
 # 体验升级提案：动作、音乐与短挑战
 
+轮流小店候选已实现：合同64b12d7经fresh Astra复评关闭连续点击身份P2；独立family-cafe页，编两位1–3份订单（同单/纯品/混搭均可）→主动交接→伙伴逐客送出→换人或同人重编。无新奖励/作品存储/订单分享，旧k2/c1c2/邀请/存储/库与rev90/v58保持。纯规则8项含9配方81对×双角色/先后、页面与实际共用构建10项定向、最终完整281/281实际0。首全检279/280为旧缓存用例遗漏新路由，已补真实小店循环且保留cache==files断言；父线另复现休息后说明首段1500ms漏算，旧0/1失败后立即恢复预算修复。初38cd23fa中间候选未交付；有效cafe-roleplay-resume-freeze.json，73摘要2bb760b3c75bda6c8f8a891ddb5168ecc6d0dc6620f87918b8eb09d1a0118b5e，41产物987753 bytes增25539；固定family-review-v58-cafe-roleplay-resume-2bb760b3.md、895179 bytes/SHA8cbb2760b9a09303ca7d5f20f29aaeee964200dc9b1e9de80c57c2cf5e3936ce，未签收。当前待精确实现独立评审及授权集成/官方预览，真实UI/家庭趣味仍待验；见acceptance-cafe-roleplay.md。上一#105已合入main6041bb6、双CI成功、20:40官方产码，历史保留。原UI/资源STOP、真人/家庭/双端分享/平台及长期内容规模目标保持，整体未完成。
+
+
 直接点盘子候选已实现：合同fea4b26经独立Astra通过；空盘整盘可选、有水果用盘内盘沿与独立取回，收到改整盘拿回且水果静态，中性桌面从装盘开始可见。新增三项回归在基线0/3；父线样式复核发现空盘选中边框被基础按钮覆盖，新增层叠回归旧1/1失败、提高选择器特异性修复。最终19/19定向、263/263完整检查实际0，68摘要00eb20473a50a8fc32a59ec28e5ad290bee31528f57dbbe5fd73c967d436ecdd，37产物962214 bytes增2086；固定family-review-v58-kitchen-pantry-border-00eb2047.md、894168 bytes/SHA363c47f42bfb3b84097232ade49482a59318b918c846aba3b61b62ff1797c999，未签收。有效冻结kitchen-pantry-border-freeze.json，初7b877c54为未交付中间件，失败日志均保留。库/pub/纯规则/Page TS/音频/存储及其他产物逐字保持rev90/v58。精确6759094实现由另一fresh 6.1 Sol独立审查无P0–P3、逐项核源码/产物/审核包与40备份；当前进入授权PR/双CI及官方预览，最终以本机kitchen-pantry-delivery.md回执为准，真实趣味/原生对齐仍待验；验收acceptance-kitchen-direct-plates.md。上一#104已实际合入main087b9a8、双CI成功、20:16:01 SGT官方产码。日历扩充后置于本轮体验修正，整体规模目标及原UI/资源STOP、真人/家庭/双端/分享/平台门槛保持。
 
 

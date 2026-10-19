@@ -7,6 +7,7 @@
    <button class="game-door train-door" data-game="train" bindtap="start"><view class="door-art"><text>🚂</text><text class="door-mini">● ▲ ●</text></view><view class="door-copy"><view class="role-title">规律小火车</view><view class="role-desc">接一节，开火车</view></view><text class="door-arrow">▶</text></button>
    <button class="game-door garden-door" data-game="garden" bindtap="start"><view class="door-art"><text>🌳</text><text class="door-mini">木</text></view><view class="door-copy"><view class="role-title">图字小花园</view><view class="role-desc">看图找字，种小花</view></view><text class="door-arrow">▶</text></button>
   </view>
+  <button class="secondary cafe-entry" bindtap="openCafe" aria-label="你点单，我来做，和家人轮流开小店">🍽 你点单，我来做 · 两个人开小店 →</button>
   <button class="secondary motion-entry" bindtap="openMotion" aria-label="和家人玩动作火车，先看怎么玩">👏 动作火车 · 和家人一起玩 →</button>
   <button class="secondary maker-entry" bindtap="openMaker">🛠 编一列形状火车 →</button>
   <view class="footnote">第一次玩？进入游戏后点“看示范”，看完再自己试。不会也能重试，随时可以换一个玩。</view>

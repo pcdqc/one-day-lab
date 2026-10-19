@@ -156,6 +156,10 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   assert.equal(team.data.motionCurrent.id,'clap');move('pause');move('step');
   assert.equal(team.data.motionCurrent.id,'wave');move('confirm');
   assert.equal(team.data.correct,true);
+  team.onHide(); const cafe=page('cafe');cafe.onLoad();cafe.onShow();
+  const cafeAct=(action,extra={})=>cafe.cafeAction(event({action,cafeToken:cafe.data.cafeToken,...extra}));
+  cafeAct('begin');for(const guest of ['rabbit','bear']){cafeAct('select',{guest});cafeAct('add',{guest,food:'apple'});}cafeAct('commit');assert.equal(cafe.data.cafe.phase,'handoff');cafeAct('start');
+  for(const guest of ['rabbit','bear']){cafeAct('select',{guest});cafeAct('add',{guest,food:'apple'});cafeAct('serveGuest',{guest});}assert.equal(cafe.data.cafe.phase,'served');cafeAct('swap');assert.equal(cafe.data.cafe.orderer,'family');assert.equal(cafe.data.cafe.plates.rabbit.apple,0);cafe.onUnload();
   app.onHide();
   assert.equal(storage.get('family-play:v1').adultUntil, 0);
   assert.equal(storage.get('family-play:v1').budget.active, null);
@@ -199,4 +203,20 @@ test('实际共用模块在写失败时跨花园和共玩累计休息，清除�
   faults.remove=false;mine.clear();assert.equal(storage.has(key),false);kids.gardenAction(event({action:'place',gardenToken:kids.data.gardenToken,gardenIndex:0}));
   assert.deepEqual(Array.from(kids.data.gardenLayout),Array(9).fill(null));assert.equal(kids._gardenPrevious,null);assert.equal(kids.data.gardenUnsaved,false);assert.match(navigation.at(-1),/prepare=1&destination=kids/);assert.equal(storage.has(key),false,'清除后的旧页不回写旧草稿或默认预算');
   const home=page('home');home.onLoad();home.kids();home.confirmPlay();const fresh=page('kids');fresh.onLoad();fresh.onShow();garden(fresh,'open');assert.equal(fresh.data.view,'decorate');assert.deepEqual(Array.from(fresh.data.gardenLayout),Array(9).fill(null));assert.equal(storage.get(key).budget.used,0);fresh.onUnload();kids.onUnload();team.onUnload();
+});
+
+test('实际小店与儿童页共用写失败预算及clearEpoch，旧隐藏页不暂停新页也不复活订单',async()=>{
+ const outdir=join(tmpdir(),'family-cafe-shared-budget-bundle'),result=await bundleMiniProgram({entryPoints:['app',...routes].map(p=>join(source,p+'.ts')),outbase:source,outdir,define:{__FAMILY_REVIEWED__:'false',__EVENTS_ENDPOINT__:'""'}});
+ assert.equal(Object.values(result.metafile.outputs).filter(o=>Object.keys(o.inputs).some(p=>p.endsWith('miniprogram/src/lib/family.ts'))).length,1);
+ const files=new Map(result.files.map(f=>[f.path,f.contents])),cache=new Map(),definitions=new Map(),storage=new Map(),navigation=[],timers=new Map();let definition,now=1000,nextTimer=0;
+ const faults={write:false,remove:false};class ClockDate extends Date{static now(){return now;}}
+ const wx={env:{USER_DATA_PATH:'/local'},getFileSystemManager:()=>({accessSync(){throw Error('Missing');}}),canIUse:()=>false,getStorageSync:k=>structuredClone(storage.get(k)),setStorageSync(k,v){if(faults.write)throw Error('Full');storage.set(k,structuredClone(v));},removeStorageSync(k){if(faults.remove&&k==='family-play:v1')throw Error('Busy');storage.delete(k);},showToast(){},showModal:({success})=>success({confirm:true}),pageScrollTo(){},navigateTo:({url})=>navigation.push(url),reLaunch:({url})=>navigation.push(url),request(){throw Error('Offline only');}};
+ const context=vm.createContext({wx,Date:ClockDate,Page:p=>{definition=p;},App(){},setInterval:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)});
+ function load(p){if(cache.has(p))return cache.get(p).exports;assert.ok(files.has(p));const mod={exports:{}};cache.set(p,mod);vm.runInContext('(function(require,module,exports){'+files.get(p)+'\n})',context)(spec=>{assert.ok(spec.startsWith('.'));return load(resolve(dirname(p),spec));},mod,mod.exports);return mod.exports;}
+ function page(name){if(!definitions.has(name)){definition=null;load(join(outdir,`pages/family-${name}/family-${name}.js`));assert.ok(definition);definitions.set(name,definition);}const p={...definitions.get(name),data:structuredClone(definitions.get(name).data)};p.setData=(v,done)=>{Object.assign(p.data,v);done?.();};return p;}
+ const event=dataset=>({currentTarget:{dataset}}),act=(p,action,extra={})=>p.cafeAction(event({action,cafeToken:p.data.cafeToken,...extra})),key='family-play:v1';storage.set(key,{ready:true,playReady:true,age:'preschool',limit:5,budget:{used:0,active:null,restUntil:0}});
+ const kids=page('kids');kids.onLoad();kids.onShow();faults.write=true;kids.begin('train',1,17);const stale=timers.get(kids._timer);now+=120000;kids.clock();kids.onHide();const cafe=page('cafe');cafe.onLoad();cafe.onShow();act(cafe,'begin');act(cafe,'add',{guest:'rabbit',food:'apple'});stale();kids.onHide();kids.onUnload();now+=180001;cafe.clock();assert.equal(cafe.data.view,'rest');assert.equal(cafe.data.cafe.orders.rabbit.apple,0);assert.equal(storage.get(key).budget.used,0,'磁盘仍失败，不能用磁盘值冒充已累计');
+ faults.write=false;const mine=page('mine');mine.onShow();mine.chooseRole(event({id:'caregiver'}));cafe.clock();assert.equal(storage.get(key).budget.used,300000);assert.ok(storage.get(key).budget.restUntil>now);assert.equal(storage.get(key).role,'caregiver');assert.deepEqual(storage.get(key).stickers,[]);
+ now+=600001;cafe.onShow();assert.equal(cafe.data.view,'guide');act(cafe,'begin');act(cafe,'add',{guest:'rabbit',food:'strawberry'});cafe.onHide();faults.remove=true;mine.clear();cafe.onShow();assert.equal(cafe.data.cafe.orders.rabbit.strawberry,1,'删除失败保留内存订单');cafe.onHide();faults.remove=false;mine.clear();assert.equal(storage.has(key),false);cafe.onShow();assert.equal(cafe.data.view,'guide');assert.equal(cafe._visible,false);assert.equal(cafe.data.cafe.orders.rabbit.strawberry,0);assert.match(navigation.at(-1),/prepare=1&destination=kids/);assert.equal(storage.has(key),false,'旧页不回写清除后的订单或默认预算');
+ const home=page('home');home.onLoad();home.kids();home.confirmPlay();const fresh=page('cafe');fresh.onLoad();fresh.onShow();now+=1500;fresh.clock();const budget=JSON.stringify(storage.get(key).budget);cafe.onHide();cafe.onUnload();cafe.clock();assert.equal(JSON.stringify(storage.get(key).budget),budget,'旧卸载及旧clock不暂停新页');assert.equal(storage.get(key).budget.used,1500);fresh.onUnload();
 });
