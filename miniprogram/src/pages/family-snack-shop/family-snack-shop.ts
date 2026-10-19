@@ -4,6 +4,7 @@ import { projectSnackDrag, type SnackRect, type SnackDragProjection } from '../.
 
 const foods = [{ id: 'apple', name: '苹果', icon: '🍎' }, { id: 'strawberry', name: '草莓', icon: '🍓' }] as const;
 type Cue = '' | 'make' | 'serve' | 'taste' | 'press';
+type HelpTab = 'basics' | 'skewer' | 'mash';
 type Finger = { id: number; x: number; y: number };
 type DragSession = {
   token: number; show: number; clear: number; finger: Finger; latest: Finger;
@@ -43,14 +44,14 @@ Page({
   _visible: false, _clearEpoch: 0, _showRun: 0, _epoch: 0, _renderedToken: 0,
   _timer: null as ReturnType<typeof setInterval> | null,
   _drag: null as DragSession | null,
-  data: { view: 'play' as 'play' | 'rest', ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [{ key: 0, kind: '' as Cue, bite: '', index: -1, look: 0 }] },
+  data: { view: 'play' as 'play' | 'rest', help: null as HelpTab | null, ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [{ key: 0, kind: '' as Cue, bite: '', index: -1, look: 0 }] },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
   validSession() { return this._clearEpoch === familyClearEpoch() && readState().playReady; },
   stopClock() { if (this._timer) clearInterval(this._timer); this._timer = null; },
   invalidate() {
     this._drag = null;
     this._visible = false; ++this._showRun; this.stopClock(); this._renderedToken = 0;
-    this.setData({ ...board(createSnackShop()), ...restingDrag(), view: 'play', snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
+    this.setData({ ...board(createSnackShop()), ...restingDrag(), view: 'play', help: null, snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
   },
   publish(shop: SnackShopState, cue: Cue = '', index = -1, position = restingDrag()) {
     this._drag = null;
@@ -59,12 +60,14 @@ Page({
     const bite = cue === 'taste' && shop.method === 'skewer' ? foods.find(f => f.id === shop.recipe[shop.consumed - 1])!.icon : '';
     const look = cue === 'press' && shop.phase === 'making' ? index * 2 - (shop.recipe.length - 1) : 0;
     this.setData({ ...board(shop), ...position, snackToken: token, cues: [{ key: token, kind: cue, bite, index, look }] }, () => {
-      if (this._visible && show === this._showRun && clear === this._clearEpoch && this.validSession() && token === this.data.snackToken)
-        this._renderedToken = token;
+      if (!this._visible || show !== this._showRun || clear !== this._clearEpoch || token !== this.data.snackToken) return;
+      if (!this.validSession()) { this.invalidate(); return; }
+      this._renderedToken = token;
     });
   },
   onShow() {
     this._visible = false; ++this._showRun; this.stopClock();
+    this.setData({ help: null });
     if (this._clearEpoch !== familyClearEpoch()) { this._clearEpoch = familyClearEpoch(); this.setData({ ...board(createSnackShop()), view: 'play' }); }
     if (!readState().playReady) {
       this.invalidate(); wx.reLaunch({ url: '/pages/family-home/family-home?prepare=1&destination=kids' }); return;
@@ -80,7 +83,7 @@ Page({
     this._visible = false; ++this._showRun; this.stopClock(); this._renderedToken = 0;
     if (!this.validSession()) { this.invalidate(); return; }
     if (wasVisible) childBudget(false);
-    this.setData({ ...restingDrag(), snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
+    this.setData({ ...restingDrag(), help: null, snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
   },
   onUnload() { this.onHide(); this.invalidate(); },
   clock() {
@@ -88,7 +91,7 @@ Page({
     if (!this.validSession()) { this.invalidate(); return; }
     const budget = childBudget(this.data.view === 'play');
     if (budget.restUntil > Date.now()) {
-      if (this.data.view !== 'rest') { this.setData({ view: 'rest' }); this.publish(createSnackShop()); }
+      if (this.data.view !== 'rest') { this.setData({ view: 'rest', help: null }); this.publish(createSnackShop()); }
     } else if (this.data.view === 'rest') {
       this.setData({ view: 'play' }); this.publish(createSnackShop()); childBudget(true);
     }
@@ -97,7 +100,7 @@ Page({
     if (this._drag !== g || !this._visible) return false;
     if (!this.validSession()) { this.invalidate(); return false; }
     const token = e?.currentTarget?.dataset?.snackToken;
-    return g.show === this._showRun && g.clear === this._clearEpoch && g.token === this.data.snackToken
+    return !this.data.help && g.show === this._showRun && g.clear === this._clearEpoch && g.token === this.data.snackToken
       && this._renderedToken === g.token && this.data.view === 'play' && this.data.draggable
       && (!e || token === g.token || token === String(g.token));
   },
@@ -136,7 +139,7 @@ Page({
     if (!this.validSession()) { this.invalidate(); return; }
     const token = this.data.snackToken, d = e?.currentTarget?.dataset;
     if (!d || (d.snackToken !== token && d.snackToken !== String(token)) || this._renderedToken !== token
-      || this.data.view !== 'play' || !this.data.draggable) return;
+      || this.data.view !== 'play' || this.data.help || !this.data.draggable) return;
     if (this._drag) { this.finishDrag(this._drag); return; }
     const point = finger(e);
     if (!point) return;
@@ -179,9 +182,28 @@ Page({
     const g = this.dragEvent(e);
     if (g) this.finishDrag(g);
   },
+  helpAction(e?: WechatMiniprogram.TouchEvent) {
+    if (!this._visible) return;
+    if (!this.validSession()) { this.invalidate(); return; }
+    const d = e?.currentTarget?.dataset, token = this.data.snackToken;
+    if (!d || this._renderedToken !== token || (d.snackToken !== token && d.snackToken !== String(token))
+      || this.data.view !== 'play' || this._drag || this.data.dragging) return;
+    let help: HelpTab | null;
+    if (d.action === 'help-open' && !this.data.help) help = this.data.editing ? 'basics' : this.data.shop.method === 'mash' ? 'mash' : 'skewer';
+    else if (d.action === 'help-close' && this.data.help) help = null;
+    else if (d.action === 'help-tab' && this.data.help && (d.tab === 'basics' || d.tab === 'skewer' || d.tab === 'mash') && d.tab !== this.data.help) help = d.tab;
+    else return;
+    this.clock();
+    if (!this._visible || !this.validSession() || this.data.view !== 'play' || this.data.snackToken !== token || this._renderedToken !== token) return;
+    const position = { dragX: this.data.dragX, dragY: this.data.dragY,
+      followX: this.data.followX, followY: this.data.followY, dragging: false };
+    this.setData({ help });
+    this.publish(this.data.shop, '', -1, position);
+  },
   snackAction(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
     if (!this.validSession()) { this.invalidate(); return; }
+    if (this.data.help && e?.currentTarget?.dataset?.action !== 'exit') return;
     this.clock();
     if (!this._visible) return;
     const d = e?.currentTarget?.dataset, token = this.data.snackToken;

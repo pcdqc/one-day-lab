@@ -322,6 +322,20 @@ test('点心与旧页在真实共享缓存中清除再准备，首旧入口和�
   flush();assert.equal(writes,write,kind+'旧手势零写');assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.strictEqual(fresh._drag,active);assert.equal(JSON.stringify(fresh.data),freshData);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
   old.onUnload();flush();assert.equal(writes,write);assert.equal(timers.size,1);wx.navigateBack=back;wx.reLaunch=launch;fresh.onUnload();assert.equal(measurements.length,0);
  }
+ // Optional help shares the same real cache and must reject the very first stale callback.
+ const helpAct=(p,action,extra={})=>{flush();p.helpAction(event({action,snackToken:p.data.snackToken,...extra}));};
+ for(const kind of ['open','tab','close','render','budget','hide','unload','back-fail','launch-fail']){
+  mine.clear();prepare();const old=start();act(old,'add',{food:'apple'});act(old,'make',{method:'mash'});act(old,'press',{index:0,food:'apple'});
+  if(kind!=='open')helpAct(old,'help-open');
+  const stale=event({action:kind==='open'?'help-open':kind==='tab'?'help-tab':'help-close',tab:'basics',snackToken:old.data.snackToken});
+  const tick=timers.get(old._timer),render=kind==='render'?renders.pop():null;let delayed;
+  const back=wx.navigateBack,launch=wx.reLaunch;
+  if(kind==='back-fail'||kind==='launch-fail'){let backFail,launchFail;wx.navigateBack=o=>{backFail=o.fail;};wx.reLaunch=o=>{navigation.push(o.url);launchFail=o.fail;};act(old,'exit');if(kind==='launch-fail')backFail();delayed=kind==='back-fail'?backFail:launchFail;}
+  mine.clear();prepare();const fresh=start();act(fresh,'add',{food:'strawberry'});helpAct(fresh,'help-open');flush();const freshData=JSON.stringify(fresh.data),saved=JSON.stringify([...storage]),write=writes,nav=navigation.length;
+  if(render)render();else if(kind==='budget')tick();else if(kind==='hide')old.onHide();else if(kind==='unload')old.onUnload();else if(delayed)delayed();else old.helpAction(stale);
+  flush();assert.equal(writes,write,kind+'旧说明首回调零写');assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.equal(JSON.stringify(fresh.data),freshData);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
+  old.helpAction(stale);tick();old.onHide();old.onUnload();flush();assert.equal(old.data.help,null);assert.equal(writes,write);assert.equal(navigation.length,nav);assert.equal(timers.size,1);wx.navigateBack=back;wx.reLaunch=launch;fresh.onUnload();
+ }
  // The new kids entry itself, not an earlier cleanup call, must be first after clear.
  for(const boundary of ['first-entry','navigate-fail']){
   mine.clear();prepare();const old=page('kids');old.onLoad();old.onShow();flush();assert.equal(old.data.view,'menu');let delayed;
