@@ -1,6 +1,6 @@
 # 内部候选体验与真人验收
 
-2026-10-19。本文为跨版本通用验收说明；当前内容rev89/v58，逐客送餐候选固定材料见[操作清单](acceptance-checklist.md)和[本批步骤](acceptance-kitchen-serving.md)。集成/预览状态以[status.md](status.md)及本机交付回执为准；实际UI、家庭/手机与人签仍待补核，v17或旧v54材料不覆盖当前代码摘要。尚未正式发布。精确应用提交、检查、独立评审和界面验证范围见[validation.md](validation.md)文末；未记录通过的项不能因说明列出步骤就视为通过。
+2026-10-19。本文为跨版本通用验收说明；当前内容rev90/v58，书093阅读范围候选固定材料见[操作清单](acceptance-checklist.md)和[本批步骤](acceptance-trelease-sample.md)。集成/预览状态以[status.md](status.md)及本机交付回执为准；实际UI、家庭/手机与人签仍待补核，v17或旧v54材料不覆盖当前代码摘要。尚未正式发布。精确应用提交、检查、独立评审和界面验证范围见[validation.md](validation.md)文末；未记录通过的项不能因说明列出步骤就视为通过。
 
 用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，进食互动历史见[条件题清单](acceptance-v54.md)，均值历史见[条件题清单](acceptance-v53.md)，儿童控件历史见[路由修正清单](acceptance-kids-routing.md)，书目核对历史见[历史版节选清单](acceptance-montessori-edition.md)，搜索展开见[acceptance-search-method.md](acceptance-search-method.md)，回顾历史见[acceptance-quiz-review.md](acceptance-quiz-review.md)、数量内容见[acceptance-v52.md](acceptance-v52.md)，邀约与停止条件历史见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
 
@@ -33,7 +33,7 @@
 
 ## 精确内容审核包
 
-实际签收请使用[操作清单](acceptance-checklist.md)指定固定包与摘要，勿签收随时可能重生成的默认文件。`npm run family:review`生成`artifacts/family-review.md`，`node scripts/family-content.mjs packet > artifacts/family-packet.json`生成精确摘要。rev89/v58包包含100部候选作品（53部明确范围节选、0全文）、106来源、107知识、197场景/题、8个四回合情境、6项合作任务，以及当前游戏/图示帮助/贴纸摆放/原创音频规则。候选数量不等于读完经典书，1000场景、2000–3000知识、5000题尚未达到。
+实际签收请使用[操作清单](acceptance-checklist.md)指定固定包与摘要，勿签收随时可能重生成的默认文件。`npm run family:review`生成`artifacts/family-review.md`，`node scripts/family-content.mjs packet > artifacts/family-packet.json`生成精确摘要。rev90/v58包包含100部候选作品（54部明确范围节选、0全文）、106来源、107知识、197场景/题、8个四回合情境、6项合作任务，以及当前游戏/图示帮助/贴纸摆放/原创音频规则。候选数量不等于读完经典书，1000场景、2000–3000知识、5000题尚未达到。
 
 与编辑者不同的具名真人须核对完整包及实际界面：来源是否支持具体主张，研究依赖是否重复计算，原创表达/素材权利，年龄与文化外推，以及风险和可退出边界。签收须明确内容版本和完整摘要；在真实声明到位前，不生成签名文件或填“通过”。内容、规则、页面或构建依赖改变摘要后，旧签收不得沿用。AI评审和绿色测试均不等于真人签收。
 
