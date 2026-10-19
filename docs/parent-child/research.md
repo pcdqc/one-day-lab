@@ -705,3 +705,12 @@ quantity-source-nrc-tool.txt仅本机留存原工具文字（31173 bytes，SHA2f
 ## 2026-10-19 新增整书资源 STOP：candidate-095
 
 Proust and the Squid：旧Icon Books具体详情内部加载错误，本次未取得正文；随后作者站主页、Books、本书页只读简介/书评/翻译名单，HarperCollins产品页web正文仅模板。对同一公开URL https://www.harpercollins.com/products/proust-and-the-squid-maryanne-wolf 一次普通HTML请求实际HTTP403，wolf-publisher-http.json留本地回执；从该点整本STOP，禁止改工具/路径/身份或第三方副本继续。检索所示大学书店/Google Books/其他复制品均未打开或采用，不把搜索摘要当阅读。本次无可升级的书内正文/章页/完整章，保持metadata-only/candidate/claimEligible=false，100作品52节选0全文不增加；不由作者/出版社简介推导神经、阅读障碍、训练或屏幕效果。具体Icon版次、ISBN/出版年及中文译本未核实，不猜补。书095的旧notes逐字保留；已由单次标准导入至rev85/v56，只更新checkedAt/追加STOP说明，publication逐字不变；当前方案及精确候选见empty-toolbox-recovery.md和本机empty-book-candidate.json。原全部STOP/UI、人签/家庭/真机/平台门槛保持。
+
+
+## 2026-10-19 书054《Untangled》同 ISBN 官网节选
+
+实际读取[出版社同一公开页](https://www.penguinrandomhouse.com/books/246248/untangled-by-lisa-damour-phd/)的 Read Sample：第1章 Parting with Childhood，两行标题后的14连续正文段，止于作者职业回忆末，随后2016版权行；无印刷页码，不是完整章或全书。内容是临床个案、作者解释与职业回忆，未核底层研究，不转成育儿效果、年龄常模、自测或排除求助的依据；英美女孩语境不泛化所有家庭。不复制或翻译案例/台词/练习，未取得正文再利用许可。
+
+同 ISBN9780553393071 页面列 Ballantine Books、2017-04-04、384页，简介另标2025修订，样章却标2016版权。三类日期分开记录，不补猜 editionYear、不声称实体印本或2025全部修订已核。普通同URL HTTP200存档390354 bytes、SHA9758680b5225e9ed4c48fec10831e76fea0772ff114a7b9f2bc4743f91a38a58；公开HTML excerpt_text_list的四格式值完全相同，只算一个作品节选。同ISBN样章9496 bytes、SHA639e76e9cf9a22bc2d5e95cb561fbfc28dc73a1be0b7e657787382fdda920487；提取17块（2标题/14正文/1版权）9075 bytes、SHA582221d8853db3ff3f78bed56a356630118815c9ab58ce14dbc77ce574a5892d。档案只本机保存，未发布来源全文；095及原全部STOP保持，无新受阻资源。
+
+精确候选fe498debedae86ea54a0f43373fb56b9ab0af54c5cc8f6e2d5079a6f784ca30c经独立新会话01a1527c-5298-7be2-8509-9306078b695d逐段实读、重做映射/抽取/日期及全库差异核对，无P0/P1/P2/P3，主线完整读报告。只读评审者称无法写报告，实际-o由外层CLI保存；原文不改，退出码未保留，不虚构0。此评审不认证历史网络过程或父代理阅读动作，也不是真人批准。标准CLI/importLibrary实际单次exit0保存rev86/v56，主线复读完整保存书行；仅checkedAt/access/notes及revision变化，旧notes逐字前缀保留，其余对象/键序/数组序/版本/核对保持。书仍candidate/claimEligible=false；100作品53明确范围节选0全文，106知识194题106来源不变。资料范围核对不是内容主张通过或100书目标完成。
