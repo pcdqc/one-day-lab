@@ -2,7 +2,7 @@
 
 2026-10-19。本文为跨版本通用验收说明；当前内容rev89/v58，厨房图示帮助候选固定材料见[操作清单](acceptance-checklist.md)和[本批步骤](acceptance-kitchen-picture-help.md)。集成/预览状态以[status.md](status.md)及本机交付回执为准；实际UI、家庭/手机与人签仍待补核，v17或旧v54材料不覆盖当前代码摘要。尚未正式发布。精确应用提交、检查、独立评审和界面验证范围见[validation.md](validation.md)文末；未记录通过的项不能因说明列出步骤就视为通过。
 
-用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，本轮进食互动见[条件题清单](acceptance-v54.md)，均值历史见[条件题清单](acceptance-v53.md)，儿童控件历史见[路由修正清单](acceptance-kids-routing.md)，书目核对历史见[历史版节选清单](acceptance-montessori-edition.md)，搜索展开见[acceptance-search-method.md](acceptance-search-method.md)，回顾历史见[acceptance-quiz-review.md](acceptance-quiz-review.md)、数量内容见[acceptance-v52.md](acceptance-v52.md)，邀约与停止条件历史见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
+用户操作勾选表见 [acceptance-checklist.md](acceptance-checklist.md)，进食互动历史见[条件题清单](acceptance-v54.md)，均值历史见[条件题清单](acceptance-v53.md)，儿童控件历史见[路由修正清单](acceptance-kids-routing.md)，书目核对历史见[历史版节选清单](acceptance-montessori-edition.md)，搜索展开见[acceptance-search-method.md](acceptance-search-method.md)，回顾历史见[acceptance-quiz-review.md](acceptance-quiz-review.md)、数量内容见[acceptance-v52.md](acceptance-v52.md)，邀约与停止条件历史见[acceptance-v48.md](acceptance-v48.md)，来源说明精简见[acceptance-v47.md](acceptance-v47.md)，原文核对入口见[acceptance-v46.md](acceptance-v46.md)，两组条件对照见[acceptance-contrast-pilot.md](acceptance-contrast-pilot.md)，CMS修复路径见[acceptance-v22.md](acceptance-v22.md)。用户已表示具备iOS/Android并可承担验收；实际结果与具名签收仍待记录。
 
 ## 开始体验
 

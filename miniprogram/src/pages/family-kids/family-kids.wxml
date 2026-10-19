@@ -24,7 +24,7 @@
     <view wx:if="{{guest.changed && kitchenChange}}" class="k2-change-note">{{kitchenChange.from}} → {{kitchenChange.to}}</view>
     <button class="k2-select" disabled="{{correct}}" data-action="select" data-guest="{{guest.id}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">{{correct?'✓ 已送到':guest.selected?'▼ 正在装盘':'点这里选盘'}}</button>
     <view class="k2-dish" aria-label="{{guest.name}}的盘子">
-     <button wx:for="{{guest.plate}}" wx:for-item="snack" wx:for-index="snackIndex" wx:key="id" class="k2-snack" disabled="{{correct}}" data-action="remove" data-guest="{{guest.id}}" data-food="{{snack.food}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction" aria-label="从{{guest.name}}盘中取回一个{{snack.name}}">{{snack.icon}}<text wx:if="{{!correct}}">↶</text></button>
+     <button wx:for="{{guest.plate}}" wx:for-item="snack" wx:for-index="snackIndex" wx:key="id" class="k2-snack" disabled="{{correct}}" data-action="remove" data-guest="{{guest.id}}" data-food="{{snack.food}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction" aria-label="{{correct?'已送给'+guest.name+'的'+snack.name:'从'+guest.name+'盘中取回一个'+snack.name}}">{{snack.icon}}<text wx:if="{{!correct}}">↶</text></button>
      <text wx:if="{{!guest.plate.length}}" class="k2-empty">{{guest.selected?'＋':'空盘'}}</text>
     </view>
     <view wx:if="{{guest.checked || hint}}" class="k2-plate-result" role="status">

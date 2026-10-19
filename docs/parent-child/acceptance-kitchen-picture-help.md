@@ -1,6 +1,6 @@
 # 厨房水果图示帮助 · 待实际体验
 
-2026-10-19，内容仍rev89/v58；本批67摘要3f28e0fe0552b6d33836a2e3d683efbe7e2b2e2df9d3a8d160780ad4c8d4bb5b，37产物943760 bytes。固定未签收审核包family-review-v58-kitchen-picture-help-3f28e0fe.md（888596 bytes）、摘要包family-packet-v58-kitchen-picture-help.json。方案0e9467bc经独立Astra复评；223/223实际检查通过，精确代码评审/集成/本轮预览进度看status与本机交付回执。不是原生、家庭或真人验收通过。
+2026-10-19，内容仍rev89/v58；本批67摘要2649106c25b0c2de4267b5422fd7b0df008c4e08e757b473d6ab0291b8e6fddc，37产物943811 bytes。固定未签收审核包family-review-v58-kitchen-picture-help-a11y-2649106c.md（888596 bytes）、摘要包family-packet-v58-kitchen-picture-help-a11y.json。方案0e9467bc经独立Astra复评；223/223实际检查通过，精确代码评审/集成/本轮预览进度看status与本机交付回执。不是原生、家庭或真人验收通过。
 
 孩子的游戏屋 → 兔熊小厨房：
 

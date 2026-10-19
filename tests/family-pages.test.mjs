@@ -65,7 +65,7 @@ function templateElements(page, pageName) {
         const dataset={};for(const [key,text]of Object.entries(a))if(key.startsWith('data-'))dataset[key.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=value(text,local);
         const children=walk(node.children,local);
         result.push({name:node.name,handler:value(a.bindtap,local),dataset,disabled:!!value(a.disabled,local),attrs:a,
-          className:interpolate(a.class??'',local),text:children.map(n=>n.text).join(''),children});
+          className:interpolate(a.class??'',local),ariaLabel:interpolate(a['aria-label']??'',local),text:children.map(n=>n.text).join(''),children});
       }
     }
     return result;
@@ -2194,7 +2194,11 @@ test("厨房图示帮助按实际模板显示水果，关闭后核对结果保�
   kitchenDo(kids,'remove',{guest:'rabbit',food:'apple'});assert.equal(regions('k2-plate-result').length,0);
   click('help');fillKitchen(kids);assert.equal(regions('k2-picture-help').length,2);for(const n of regions('k2-picture-help')){assert.match(n.text,/等你送出/);assert.ok(!n.text.includes('✓'));}
   click('serve');assert.equal(regions('k2-picture-help').length,0);for(const n of regions('k2-select')){assert.equal(n.text,'✓ 已送到');assert.equal(n.disabled,true);}
-  for(const n of regions('k2-snack')){assert.equal(n.disabled,true);assert.ok(!n.text.includes('↶'));}kids.onUnload();
+  for(const n of regions('k2-snack')){
+    assert.equal(n.disabled,true);assert.ok(!n.text.includes('↶'));assert.ok(!n.ariaLabel.includes('取回'));
+    const guest=kids.data.kitchenGuests.find(g=>g.id===n.dataset.guest),food=kids.data.kitchenFoods.find(f=>f.id===n.dataset.food);
+    assert.equal(n.ariaLabel,`已送给${guest.name}的${food.name}`);
+  }kids.onUnload();
 });
 
 test("厨房帮助在示范后台保持静态，退出休息清除，旧帮助事件无效",async()=>{
