@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { transformSync } from "esbuild";
+import { createKitchen } from "../packages/family/kitchen.ts";
 import {
   startStory,
   resolveStoryRound,
@@ -11,6 +14,7 @@ import {
   storyEnding,
   makeTasks,
   parseInvite,
+  formatInvite,
   tickBudget,
   GAMES,
   type Game,
@@ -64,6 +68,49 @@ test("family stories have reachable tradeoffs, four-step termination and replay-
     assert.equal(playCard(story, lowSpace, "help").progress, 1);
     assert.equal(playCard(story, initial, "help").progress, 2);
   }
+});
+
+test("新厨房显式k2而旧三游戏45组完整对象及三参默认保持", () => {
+  const fixture = JSON.parse(readFileSync(new URL("./fixtures/family-legacy-puzzles-v58.json", import.meta.url), "utf8"));
+  assert.equal(fixture.baseCommit, "795168790a2cc70b3221ae34763333577e862961");
+  assert.equal(fixture.rows.length, 45);
+  for (const row of fixture.rows as { game: Game; level: number; seed: number; sha256: string }[]) {
+    const old = makeTasks(row.game, row.level, row.seed);
+    assert.equal(createHash("sha256").update(JSON.stringify(old)).digest("hex"), row.sha256);
+    assert.deepEqual(makeTasks(row.game, row.level, row.seed, 1), old);
+    if (row.game !== "kitchen") assert.deepEqual(makeTasks(row.game, row.level, row.seed, 2), old);
+    else {
+      const tasks = makeTasks("kitchen", row.level, row.seed, 2);
+      assert.equal(tasks.length, 5);
+      for (const [index, task] of tasks.entries()) {
+        assert.equal(task.id, `k${index}`); assert.equal(task.game, "kitchen");
+        assert.equal(task.target, 0); assert.equal(task.answer, ""); assert.deepEqual(task.visual, []);
+        assert.ok(createKitchen(task.kitchen)); assert.equal(task.kitchen?.level, row.level);
+      }
+    }
+  }
+  assert.deepEqual(makeTasks("kitchen", 1, 17, 3 as never), []);
+});
+
+test("新旧邀请严格往返，真实旧解析源码拒绝k2，非厨房不带新后缀", () => {
+  const fixture = JSON.parse(readFileSync(new URL("./fixtures/family-legacy-invite-v58.json", import.meta.url), "utf8"));
+  assert.equal(fixture.baseCommit, "795168790a2cc70b3221ae34763333577e862961");
+  assert.equal(Buffer.byteLength(fixture.source), 409);
+  const legacy = { exports: {} as { parseInvite: (value: unknown, version: number) => unknown } };
+  runInNewContext(transformSync(fixture.source, { loader: "ts", format: "cjs", target: "es2020" }).code, { module: legacy });
+  for (const version of [1, 58, 999]) for (const level of [1, 2, 3]) for (const seed of [1, 17, 999999999]) {
+    for (const game of GAMES) {
+      const invite = { game, level, seed }, code = `${version}.${game}.${level}.${seed}`;
+      assert.equal(formatInvite(invite, version), code); assert.deepEqual(parseInvite(code, version), invite);
+      assert.equal(JSON.stringify(legacy.exports.parseInvite(code, version)), JSON.stringify(invite));
+    }
+    const invite = { game: "kitchen" as const, level, seed, kitchenRules: 2 as const }, code = `${version}.kitchen.${level}.${seed}.k2`;
+    assert.equal(formatInvite(invite, version), code); assert.deepEqual(parseInvite(code, version), invite);
+    assert.equal(legacy.exports.parseInvite(code, version), null);
+  }
+  for (const raw of ["58.train.1.17.k2", "58.garden.1.17.k2", "58.kitchen.1.17.k1", "58.kitchen.1.17.k3", "58.kitchen.1.17.k2.k2", "58.kitchen.1.17.K2", "57.kitchen.1.17.k2", "58.kitchen.1.0.k2", "58.kitchen.1.1000000000.k2", "58.kitchen.1.17.k2&x=y"]) assert.equal(parseInvite(raw, 58), null, raw);
+  for (const invite of [null, [], {}, { game: "train", level: 1, seed: 17, kitchenRules: 2 }, { game: "kitchen", level: 1, seed: 17, kitchenRules: 1 }, { game: "kitchen", level: 1, seed: 17, kitchenRules: null }, { game: "kitchen", level: "1", seed: 17 }, { game: "kitchen", level: 1, seed: "17" }, { game: "kitchen", level: 1, seed: NaN }, { game: "kitchen", level: 1, seed: 1.5 }, { game: "__proto__", level: 1, seed: 17 }]) assert.equal(formatInvite(invite as never, 58), null);
+  for (const version of [0, -1, NaN, Infinity, 1.5]) assert.equal(formatInvite({ game: "kitchen", level: 1, seed: 17 }, version), null);
 });
 test("child puzzles have deterministic solvable tasks, varied patterns and strict invitations", () => {
   for (const g of GAMES)

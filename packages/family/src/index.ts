@@ -1,4 +1,5 @@
 import { startStory, resolveStoryRound, availableCards, playCard } from "./story.mjs";
+import { makeKitchenTasks, type KitchenTask } from "../kitchen.ts";
 export { startStory, resolveStoryRound, availableCards, playCard };
 export type Age =
   | "baby"
@@ -168,6 +169,7 @@ export interface Task {
   answer: string;
   reference: string;
   symbol: string;
+  kitchen?: KitchenTask;
 }
 const WORDS = [
   { word: "山", symbol: "⛰" },
@@ -176,7 +178,11 @@ const WORDS = [
   { word: "月", symbol: "☾" },
   { word: "木", symbol: "🌳" },
 ];
-export function makeTasks(game: Game, level: number, seed: number): Task[] {
+export function makeTasks(game: Game, level: number, seed: number, kitchenRules: 1 | 2 = 1): Task[] {
+  if (game === "kitchen" && kitchenRules !== 1 && kitchenRules !== 2) return [];
+  if (game === "kitchen" && kitchenRules === 2) return makeKitchenTasks(level, seed).map((kitchen, index) => ({
+    id: `k${index}`, game: "kitchen", target: 0, visual: [], options: [], answer: "", reference: "", symbol: "🍎", kitchen,
+  }));
   const safeLevel = [1, 2, 3].includes(level) ? level : 1;
   const random = rng(seed);
   const words = shuffled(WORDS, seed);
@@ -247,16 +253,28 @@ export function makeTasks(game: Game, level: number, seed: number): Task[] {
     };
   });
 }
+export type Invite =
+  | { game: Game; level: number; seed: number; kitchenRules?: never }
+  | { game: "kitchen"; level: number; seed: number; kitchenRules: 2 };
 export function parseInvite(
   value: unknown,
   version: number,
-): { game: Game; level: number; seed: number } | null {
+): Invite | null {
   if (typeof value !== "string" || value.length > 45) return null;
-  const m = /^(\d+)\.(kitchen|train|garden)\.([123])\.([1-9]\d{0,8})$/.exec(
+  const m = /^(\d+)\.(kitchen|train|garden)\.([123])\.([1-9]\d{0,8})(?:\.(k2))?$/.exec(
     value,
   );
   if (!m || Number(m[1]) !== version) return null;
+  if (m[5]) return m[2] === "kitchen" ? { game: "kitchen", level: Number(m[3]), seed: Number(m[4]), kitchenRules: 2 } : null;
   return { game: m[2] as Game, level: Number(m[3]), seed: Number(m[4]) };
+}
+export function formatInvite(invite: Invite, version: number): string | null {
+  if (!invite || typeof invite !== "object" || Array.isArray(invite) ||
+    !Number.isSafeInteger(version) || version < 1 || !GAMES.includes(invite.game) ||
+    ![1, 2, 3].includes(invite.level) || !Number.isSafeInteger(invite.seed) || invite.seed < 1 || invite.seed > 999999999 ||
+    (invite.kitchenRules !== undefined && (invite.game !== "kitchen" || invite.kitchenRules !== 2))) return null;
+  const value = `${version}.${invite.game}.${invite.level}.${invite.seed}${invite.kitchenRules === 2 ? ".k2" : ""}`;
+  return parseInvite(value, version) ? value : null;
 }
 export interface Budget {
   used: number;

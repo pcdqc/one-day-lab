@@ -1,0 +1,5 @@
+{
+  "baseCommit": "795168790a2cc70b3221ae34763333577e862961",
+  "path": "packages/family/src/index.ts",
+  "source": "export function parseInvite(\n  value: unknown,\n  version: number,\n): { game: Game; level: number; seed: number } | null {\n  if (typeof value !== \"string\" || value.length > 45) return null;\n  const m = /^(\\d+)\\.(kitchen|train|garden)\\.([123])\\.([1-9]\\d{0,8})$/.exec(\n    value,\n  );\n  if (!m || Number(m[1]) !== version) return null;\n  return { game: m[2] as Game, level: Number(m[3]), seed: Number(m[4]) };\n}\n"
+}

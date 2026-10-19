@@ -177,3 +177,73 @@
 .train-reference { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .train-reference text { min-width: 27px; }
 .train-reference .train-reference-answer { outline: 2px solid #526f85; border-radius: 4px; }
+.k2-game { padding-left: 14px; padding-right: 14px; }
+.k2-game .journey { display: none; }
+.k2-game .progress-label { margin-top: 4px; }
+.k2-shop-sign { margin: 6px 0 4px; padding: 6px; border-radius: 18px 18px 5px 5px; background: #dcebdc; border-bottom: 4px solid #95b39c; text-align: center; font-size: 19px; font-weight: 700; }
+.playing .k2-instruction { margin: 6px 0; text-align: center; font-size: 19px; }
+.k2-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; margin: 10px 0; }
+.k2-card { min-width: 0; padding: 6px; border: 2px solid #d5d7c4; border-radius: 24px; background: #fffdf4; text-align: center; box-sizing: border-box; }
+.k2-card.k2-selected { border-color: #b64b27; box-shadow: 0 3px 0 #b64b27; background: #fff5dc; }
+.k2-character { position: relative; width: 80px; height: 90px; margin: 0 auto 4px; }
+.k2-guest-header { position: relative; display: flex; align-items: center; justify-content: center; min-height: 62px; padding-left: 55px; box-sizing: border-box; }
+.k2-guest-header .k2-character { position: absolute; left: 0; top: 0; margin: 0; transform: scale(.65); transform-origin: left top; }
+.k2-ear { position: absolute; z-index: 0; width: 19px; height: 51px; top: 0; border: 2px solid #725548; border-radius: 65% 65% 40% 40%; background: #fff1dd; box-sizing: border-box; }
+.k2-ear.ear-left { left: 10px; transform: rotate(-9deg); }
+.k2-ear.ear-right { right: 10px; transform: rotate(9deg); }
+.k2-ear view { width: 7px; height: 33px; margin: 6px auto; border-radius: 60%; background: #eab4a5; }
+.k2-face { position: absolute; z-index: 1; width: 66px; height: 59px; left: 7px; bottom: 0; background: #fff1dd; border: 2px solid #725548; border-radius: 48% 48% 46% 46%; box-sizing: border-box; }
+.k2-eye { position: absolute; top: 19px; width: 6px; height: 8px; background: #3f3c32; border-radius: 50%; }
+.k2-eye.eye-left { left: 16px; }.k2-eye.eye-right { right: 16px; }
+.k2-cheek { position: absolute; top: 30px; width: 12px; height: 7px; border-radius: 50%; background: #e9b3a1; }
+.k2-cheek.cheek-left { left: 6px; }.k2-cheek.cheek-right { right: 6px; }
+.k2-nose { position: absolute; top: 29px; left: 27px; width: 8px; height: 5px; background: #a96c60; border-radius: 50%; }
+.k2-mouth { position: absolute; top: 34px; left: 24px; width: 14px; height: 8px; border-bottom: 2px solid #725548; border-radius: 50%; }
+.k2-hand { position: absolute; z-index: 0; bottom: 1px; width: 16px; height: 24px; border: 2px solid #725548; border-radius: 55%; background: #fff1dd; transform-origin: center bottom; }
+.k2-hand.hand-left { left: 0; transform: rotate(-28deg); }.k2-hand.hand-right { right: 0; transform: rotate(28deg); }
+.k2-character.bear .k2-face, .k2-character.bear .k2-ear, .k2-character.bear .k2-hand { background: #d9b47f; }
+.k2-character.bear .k2-ear { width: 27px; height: 27px; top: 25px; border-radius: 50%; }
+.k2-character.bear .ear-left { left: 0; }.k2-character.bear .ear-right { right: 0; }
+.k2-character.bear .k2-ear view { width: 13px; height: 13px; margin: 4px auto; background: #b78b64; }
+.k2-character.bear .k2-nose { background: #614c3b; }
+.k2-thinking .k2-face { animation: k2-think .8s ease-in-out 1; }
+.k2-thinking .k2-order { border: 2px dashed #b64b27; }
+.k2-matched .k2-mouth { height: 11px; }
+.k2-served .k2-hand.hand-right { animation: k2-wave .9s ease-in-out 2; }
+.k2-guest-name { font-size: 16px; font-weight: 700; line-height: 1.4; margin: 4px 0; }
+.k2-guest-name text { color: #306b4b; }
+.k2-order { border: 2px solid #d1dec9; border-radius: 14px; background: #edf4e5; padding: 4px 3px; }
+.k2-order-label { font-size: 13px; line-height: 1.4; }
+.k2-food-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; min-height: 30px; }
+.k2-food-row text { font-size: 25px; line-height: 1.3; }
+.family .k2-select { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 4px 0; padding: 6px 2px; background: #e7e9db; color: #29483b; border: 1px solid #bcc8b9; border-radius: 13px; font-size: 15px; line-height: 1.4; }
+.k2-selected .k2-select { background: #a94324; border-color: #a94324; color: #fff; }
+.k2-dish { display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 3px; min-height: 98px; padding: 6px 2px; background: #fff; border: 3px solid #d8bf97; border-radius: 40%; box-sizing: border-box; }
+.family .k2-snack { display: flex; align-items: center; justify-content: center; position: relative; width: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 2px; border: 0; border-radius: 12px; background: #fff5d5; color: #29483b; font-size: 27px; line-height: 1.2; }
+.k2-snack text { position: absolute; bottom: 0; right: 1px; color: #765d43; font-size: 13px; line-height: 1; }
+.k2-empty { font-size: 21px; color: #80725d; line-height: 1.5; }
+.k2-plate-result { margin-top: 8px; font-size: 15px; line-height: 1.5; color: #315c40; }
+.k2-plate-result text { font-size: 20px; }
+.k2-pantry { display: flex; justify-content: center; gap: 12px; margin: 10px 0 4px; padding: 6px; border-radius: 20px; background: #e8e9d6; }
+.family .k2-food-button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 60px; margin: 0; padding: 6px; border: 2px solid #c7b58e; border-radius: 19px; background: #fffaf0; font-size: 16px; line-height: 1.4; }
+.k2-food-button text { font-size: 34px; line-height: 1.2; }
+.family .k2-food-button[disabled] { opacity: .5; color: #746b5b; }
+.family .k2-select[disabled], .family .k2-snack[disabled] { color: #29483b; opacity: 1; }
+.k2-note, .k2-change-note { text-align: center; font-size: 15px; line-height: 1.5; margin: 5px 0; }
+.k2-change-note { border-radius: 10px; background: #ffe7ba; font-size: 21px; }
+.k2-help { border-radius: 15px; background: #e4eddf; padding: 12px; font-size: 17px; line-height: 1.6; margin: 8px 0; }
+.family .k2-send { display: flex; align-items: center; justify-content: center; min-height: 60px; font-size: 21px; }
+.family .k2-change { min-height: 48px; color: #315c40; font-size: 16px; }
+.k2-game .demo-panel { max-height: 88vh; overflow-y: auto; box-sizing: border-box; padding: 16px 12px; }
+.k2-demo-tables { gap: 8px; margin: 8px 0; }
+.k2-demo-tables .k2-card { padding: 8px 3px; }
+.k2-demo-tables .k2-character { transform: scale(.6); margin: 0; }
+.k2-demo-order { border-radius: 10px; background: #edf4e5; }
+.k2-demo-select { font-size: 14px; line-height: 1.5; margin: 6px 0; }
+.k2-demo-snack { position: relative; font-size: 27px; line-height: 1.5; border-radius: 10px; }
+.k2-demo-snack text { position: absolute; bottom: 0; right: -1px; font-size: 14px; }
+.k2-demo-send { padding: 10px 4px; margin: 8px 0; border: 2px solid #9fb79e; border-radius: 14px; background: #e4eddf; font-size: 18px; line-height: 1.5; }
+.k2-demo-line { min-height: 50px; font-size: 19px; font-weight: 700; line-height: 1.5; margin: 10px 0; }
+@keyframes k2-think { 0%,100% { transform: rotate(0); } 40% { transform: rotate(-7deg); } 70% { transform: rotate(3deg); } }
+@keyframes k2-wave { 0%,100% { transform: rotate(28deg); } 50% { transform: rotate(65deg); } }
+@media (prefers-reduced-motion: reduce) { .k2-thinking .k2-face, .k2-served .k2-hand.hand-right { animation: none; } }

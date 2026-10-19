@@ -10,9 +10,11 @@ import {
   GAMES,
   makeTasks,
   parseInvite,
+  formatInvite,
   type Game,
   type Task,
 } from "../../../../packages/family/src/index.ts";
+import { createKitchen, reduceKitchen, kitchenFeedback, type Counts, type KitchenState, type KitchenAction } from "../../../../packages/family/kitchen.ts";
 const names = {
   kitchen: "数量小厨房",
   train: "规律小火车",
@@ -20,6 +22,43 @@ const names = {
 };
 // In-page scenes share the native scroll offset. Reset after the new view renders.
 const scrollStart = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+const kitchenFoods = [{ id: "apple", icon: "🍎", name: "苹果" }, { id: "strawberry", icon: "🍓", name: "草莓" }] as const;
+const kitchenFriends = [{ id: "rabbit", name: "兔子" }, { id: "bear", name: "小熊" }] as const;
+function foodPictures(counts: Counts) {
+  return kitchenFoods.flatMap(food => Array.from({ length: counts[food.id] }, (_, index) => ({ id: `${food.id}-${index}`, food: food.id, icon: food.icon, name: food.name })));
+}
+function kitchenBoard(kitchen: KitchenState | null) {
+  const feedback = kitchen ? kitchenFeedback(kitchen) : null;
+  const selected = kitchenFriends.find(friend => friend.id === kitchen?.selected);
+  const change = kitchen?.orderChanged ? kitchen.task.changedOrder : null;
+  const from = change && kitchenFoods.find(food => kitchen!.task.orders[change.guest][food.id] > change.order[food.id]);
+  const to = change && kitchenFoods.find(food => kitchen!.task.orders[change.guest][food.id] < change.order[food.id]);
+  return {
+    kitchen,
+    kitchenGuests: kitchen && feedback ? kitchenFriends.map(friend => ({
+      ...friend, selected: kitchen.selected === friend.id, checked: kitchen.checked,
+      matched: kitchen.checked && feedback.guests[friend.id].matched,
+      order: foodPictures(feedback.orders[friend.id]), plate: foodPictures(kitchen.plates[friend.id]),
+      missing: foodPictures(feedback.guests[friend.id].missing), extra: foodPictures(feedback.guests[friend.id].extra),
+      changed: kitchen.orderChanged && change?.guest === friend.id,
+    })) : [],
+    kitchenSelectedName: selected?.name ?? "",
+    kitchenCanAdd: !!kitchen && !!selected && kitchen.phase === "edit" && kitchen.plates[selected.id].apple + kitchen.plates[selected.id].strawberry < 4,
+    kitchenCanChange: kitchen?.task.level === 3 && !kitchen.orderChanged && kitchen.phase === "edit",
+    kitchenChange: change && from && to ? { guest: change.guest, name: kitchenFriends.find(friend => friend.id === change.guest)!.name, from: from.icon, to: to.icon } : null,
+  };
+}
+function kitchenDemoFrames() {
+  let state = createKitchen({ rules: 2, level: 1, orders: { rabbit: { apple: 2, strawberry: 0 }, bear: { apple: 0, strawberry: 1 } }, changedOrder: null })!;
+  const actions: (KitchenAction | null)[] = [null,
+    { type: "select", guest: "rabbit" }, { type: "add", guest: "rabbit", food: "apple" },
+    { type: "add", guest: "rabbit", food: "strawberry" }, { type: "remove", guest: "rabbit", food: "strawberry" },
+    { type: "add", guest: "rabbit", food: "apple" }, { type: "select", guest: "bear" },
+    { type: "add", guest: "bear", food: "strawberry" }, null, { type: "serve" }, null, null];
+  const lines = ["先看两张小订单", "点兔子的盘子", "放一个苹果", "这份草莓放错了，点它拿回来", "拿回草莓，盘子保留", "再放一个苹果", "换到小熊的盘子", "放一颗草莓", "两盘摆好了，点送点心", "送到了，两位朋友都收到了", "可以点水果拿回来改", "准备好，就自己试试"];
+  return actions.map((action, index) => { if (action) state = reduceKitchen(state, action); return { guests: kitchenBoard(state).kitchenGuests, line: lines[index], send: index === 8, served: index >= 9 }; });
+}
+const kitchenDemo = kitchenDemoFrames();
 Page({
   _timer: null as ReturnType<typeof setInterval> | null,
   _demoTimer: null as ReturnType<typeof setInterval> | null,
@@ -42,6 +81,9 @@ Page({
     index: 0,
     count: 0,
     plate: [] as string[],
+    kitchenRules: 1 as 1 | 2,
+    kitchenFoods, ...kitchenBoard(null),
+    kitchenDemoGuests: kitchenDemo[0].guests, kitchenDemoLine: "", kitchenDemoSend: false, kitchenDemoServed: false, kitchenDemoFrame: 0, kitchenDemoRun: 0,
     correct: false,
     hint: false,
     demo: false,
@@ -76,9 +118,8 @@ Page({
     const s = readState();
     if (!s.playReady) {
       const i = this.data.invite;
-      const challenge = i
-        ? `&challenge=${catalog.version}.${i.game}.${i.level}.${i.seed}`
-        : "";
+      const code = i ? formatInvite(i, catalog.version) : null;
+      const challenge = code ? `&challenge=${code}` : "";
       wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=kids" + challenge });
       return;
     }
@@ -140,16 +181,19 @@ Page({
   start(e: WechatMiniprogram.TouchEvent) {
     const game = e.currentTarget.dataset.game as Game;
     if (!GAMES.includes(game)) return;
-    this.begin(game, this.data.level, 1 + Math.floor(Math.random() * 99999999));
+    this.begin(game, this.data.level, 1 + Math.floor(Math.random() * 99999999), game === "kitchen" ? 2 : 1);
   },
   invited() {
     if (this.data.invite) {
-      const { game, level, seed } = this.data.invite;
-      this.begin(game, level, seed);
+      const { game, level, seed, kitchenRules } = this.data.invite;
+      this.begin(game, level, seed, kitchenRules ?? 1);
     }
   },
-  begin(game: Game, level: number, seed: number) {
+  begin(game: Game, level: number, seed: number, kitchenRules: 1 | 2 = 1) {
     if (!this._visible) return;
+    if (!GAMES.includes(game) || (game === "kitchen" && kitchenRules !== 1 && kitchenRules !== 2)) return;
+    const tasks = makeTasks(game, level, seed, kitchenRules);
+    if (tasks.length !== 5) return;
     this.stopMaker();
     if (childBudget(false).restUntil > Date.now()) {
       this.showView("rest");
@@ -159,8 +203,9 @@ Page({
       game,
       level,
       seed,
-      name: names[game],
-      tasks: makeTasks(game, level, seed),
+      kitchenRules: game === "kitchen" ? kitchenRules : 1,
+      name: game === "kitchen" && kitchenRules === 2 ? "兔熊小厨房" : names[game],
+      tasks,
       index: 0,
       view: "game",
       shareReady: false,
@@ -180,6 +225,10 @@ Page({
       this.setData({ view: "done", stickers: readState().stickers }, scrollStart);
       return;
     }
+    const kitchen = task.kitchen ? createKitchen(task.kitchen) : null;
+    if (this.data.game === "kitchen" && this.data.kitchenRules === 2 && !kitchen) {
+      childBudget(false); this.showView("menu"); return;
+    }
     this.setData({
       task,
       count: 0,
@@ -189,11 +238,13 @@ Page({
       demo: false,
       picked: "",
       feedback: "",
+      ...kitchenBoard(kitchen),
     }, scrollStart);
   },
   add(e?: WechatMiniprogram.TouchEvent) {
     if (
       !this.taskEvent(e) ||
+      !!this.data.task?.kitchen ||
       this.data.demo ||
       this.data.correct ||
       this.data.game !== "kitchen" ||
@@ -209,7 +260,7 @@ Page({
     });
   },
   remove(e?: WechatMiniprogram.TouchEvent) {
-    if (!this.taskEvent(e) ||
+    if (!this.taskEvent(e) || !!this.data.task?.kitchen ||
       this.data.demo || this.data.correct || this.data.game !== "kitchen" ||
       this.data.task?.game !== "kitchen" || this.data.count <= 0)
       return;
@@ -221,7 +272,7 @@ Page({
     });
   },
   serve(e?: WechatMiniprogram.TouchEvent) {
-    if (!this.taskEvent(e) ||
+    if (!this.taskEvent(e) || !!this.data.task?.kitchen ||
       this.data.demo || this.data.correct || this.data.game !== "kitchen" ||
       this.data.task?.game !== "kitchen")
       return;
@@ -252,8 +303,67 @@ Page({
         : this.data.game === "garden" ? "对照上面的字，再试试。" : "再看看上面的参照，换一个试试。",
     });
   },
+  kitchenAction(e: WechatMiniprogram.TouchEvent) {
+    if (!this.taskEvent(e) || this.data.kitchenRules !== 2 || !this.data.task?.kitchen || !this.data.kitchen) return;
+    const data = e.currentTarget.dataset, action = data.action;
+    if (this.data.demo) {
+      if (data.demoRun !== this.data.kitchenDemoRun && data.demoRun !== String(this.data.kitchenDemoRun)) return;
+      if (action === "close-demo") this.closeDemo();
+      if (action === "replay-demo") this.openKitchenDemo();
+      return;
+    }
+    if (action === "menu") { this.menu(); return; }
+    if (action === "home") { this.home(); return; }
+    const state = this.data.kitchen;
+    if (state.phase === "served") return;
+    if (action === "help") { this.setData({ hint: true }); return; }
+    if (action === "demo") { this.openKitchenDemo(); return; }
+    let event: KitchenAction;
+    if (action === "select" || action === "add" || action === "remove") {
+      const friend = kitchenFriends.find(friend => friend.id === data.guest);
+      if (!friend) return;
+      if (action === "select") event = { type: "select", guest: friend.id };
+      else {
+        const food = kitchenFoods.find(food => food.id === data.food);
+        if (!food) return;
+        event = { type: action, guest: friend.id, food: food.id };
+      }
+    } else if (action === "serve" || action === "changeOrder") event = { type: action };
+    else return;
+    const next = reduceKitchen(state, event);
+    if (next === state) return;
+    const boundary = next.selected !== state.selected || next.orderChanged !== state.orderChanged || next.phase !== state.phase;
+    const edited = event.type === "add" || event.type === "remove" || event.type === "changeOrder";
+    this.setData({ ...kitchenBoard(next), taskToken: boundary ? ++this._taskEpoch : this._taskEpoch,
+      correct: next.phase === "served", hint: edited ? false : this.data.hint,
+      feedback: event.type === "serve" ? next.phase === "served" ? "送到啦，两位朋友都收到了！" : "看看各自的小订单，拿回来改一改也可以。" : edited ? "" : this.data.feedback,
+    });
+  },
+  showKitchenDemoFrame(index: number) {
+    const frame = kitchenDemo[index];
+    if (frame) this.setData({ kitchenDemoFrame: index, kitchenDemoGuests: frame.guests, kitchenDemoLine: frame.line, kitchenDemoSend: frame.send, kitchenDemoServed: frame.served });
+  },
+  openKitchenDemo() {
+    if (!this.active("game") || this.data.correct || !this.data.task?.kitchen || !this.data.kitchen) return;
+    this.closeDemo();
+    const run = this._demoRun, token = this.data.taskToken, taskId = this.data.task.id, taskIndex = this.data.index;
+    this.setData({ demo: true, demoFinished: false, kitchenDemoRun: run });
+    this.showKitchenDemoFrame(0);
+    this._demoTimer = setInterval(() => {
+      if (run !== this._demoRun || !this._visible || !this.data.demo || this.data.demoFinished) return;
+      if (!this.active("game") || run !== this._demoRun || this.data.taskToken !== token || this.data.task?.id !== taskId || this.data.index !== taskIndex) return;
+      const next = this.data.kitchenDemoFrame + 1;
+      if (next >= kitchenDemo.length) {
+        if (this._demoTimer) clearInterval(this._demoTimer);
+        this._demoTimer = null;
+        this.setData({ demoFinished: true });
+        return;
+      }
+      this.showKitchenDemoFrame(next);
+    }, 900);
+  },
   help() {
-    if (!this.active("game") || this.data.demo || this.data.correct) return;
+    if (!this.active("game") || this.data.demo || this.data.correct || this.data.task?.kitchen) return;
     this.setData({ hint: true });
   },
   openMaker() {
@@ -313,6 +423,7 @@ Page({
   demo() {
     if (!this._visible) return;
     this.clock();
+    if (this.data.view === "game" && this.data.task?.kitchen) return;
     if (this.data.view === "maker") {
       this.stopMaker();
       this.closeDemo();
@@ -330,6 +441,7 @@ Page({
   advanceDemo() {
     if (!this._visible) return;
     this.clock();
+    if (this.data.view === "game" && this.data.task?.kitchen) return;
     if (this.data.demo && this.data.view === "maker") {
       const step = Math.min(this.data.demoStep + 1, 3);
       this.setData({ demoStep: step, demoFinished: step === 3 });
@@ -355,7 +467,8 @@ Page({
       this._demoTimer = null;
     }
   },
-  closeDemo() {
+  closeDemo(e?: WechatMiniprogram.TouchEvent) {
+    if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     this._demoRun++;
     if (this._demoTimer) clearInterval(this._demoTimer);
     this._demoTimer = null;
@@ -364,20 +477,22 @@ Page({
   holdDemo() {},
   next(e?: WechatMiniprogram.TouchEvent) {
     if (!this.taskEvent(e) ||
-      this.data.demo || !this.data.correct) return;
+      this.data.demo || !this.data.correct || (this.data.task?.kitchen && this.data.kitchen?.phase !== "served")) return;
     this.setData({ index: this.data.index + 1 });
     this.task();
   },
-  menu() {
+  menu(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
+    if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     this.stopMaker();
     this.closeDemo();
     childBudget(false);
     this.showView("menu");
     this.clock();
   },
-  home() {
+  home(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
+    if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     this.onHide();
     goHome();
   },
@@ -393,9 +508,11 @@ Page({
   onShareAppMessage() {
     if (this.data.view === "maker") return { title: "一起长大 · 家庭游戏屋", path: "/pages/family-home/family-home" };
     const { game, level, seed } = this.data;
+    const code = formatInvite(game === "kitchen" && this.data.kitchenRules === 2 ? { game: "kitchen", level, seed, kitchenRules: 2 } : { game, level, seed }, catalog.version);
+    if (!code) return { title: "一起长大 · 家庭游戏屋", path: "/pages/family-home/family-home" };
     return {
       title: `一起玩${names[game]}，试试同一组小挑战`,
-      path: `/pages/family-kids/family-kids?challenge=${catalog.version}.${game}.${level}.${seed}`,
+      path: `/pages/family-kids/family-kids?challenge=${code}`,
     };
   },
 });
