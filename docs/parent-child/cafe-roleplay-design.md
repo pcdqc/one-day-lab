@@ -20,14 +20,14 @@ reduceCafe(state,action)不可变；无效载荷/场景/无变化返回原引用
 - handoff：只主动start进入cook；不自动装盘/送出。editOrder回order、保留订单、清全部装盘/回执/帮助并选兔。界面说明“重编订单 · 清空装盘”。
 - cook：select仅未received客人；add仅当前客人且盘总数<4，remove任一未received客人且对应数>0，真实增减只清目标retry。serveGuest仅当前未received客人；比较各食物数量，错则retry且保留作品，可重试/帮助；对则received并selected=null。两位received才served，不按matched自动成功。重复无变化retry仍原引用。
 - takeBack仅cook且目标received：只撤此回执、选中此客人，原食物保留，须再次主动送出。editOrder可在cook使用，明确清全部装盘，订单保留。
-- served：编辑、送出、takeBack均锁定。swap自愿换orderer，回order并保留原订单供改一份，清盘/回执/帮助、selected=rabbit；不会自动提交旧订单或自动开新轮。
+- served：增减、送出、takeBack均锁定；editOrder可保持同一位点单者重编，保留订单、清全部装盘/回执/帮助并选兔。swap自愿换orderer，回order并保留原订单供改一份，清盘/回执/帮助、selected=rabbit；不会自动提交旧订单或自动开新轮。
 - help仅cook自愿开关，不代填/送出，served后false。cafeFeedback(state)返回ready（两订单均1–3份）、matched（两盘数量匹配）、guests[guest]的matched/missing/extra Counts；收到状态始终由receipts驱动，不由此matched推断。
 
 ## 页面、事件与生命周期
 
 新页view='guide'|'play'|'rest'，play根据cafe.phase显示。每屏一句当前行动，订单图/客人和盘子区分；编单与装盘都有明确选中客人。点盘/订单边沿仅select，水果按钮remove，与选择触点为兄弟、无父tap/嵌套button/覆盖命中，触点≥48px。收到盘为整盘takeBack、静态水果；双方收到禁用。保留手动主送出按钮。回退/重编、看我做和静态帮助均可找到；不用文字解释代替可视订单/缺多图。
 
-所有控件走cafeAction并带cafeToken；guest/food值显式白名单。先_visible→同步familyClearEpoch/readState().playReady→clock→当前token→合法view/phase/action。任何真实状态变化、进入/离开、后台/前台、重编/交接/换角色及示范开关轮换token；无变化不轮换。旧排队事件不能跨选客/移除/交接/轮次/后台继续作用。示范帧不轮换玩家控件token，关闭/重播按钮在当前示范run内可持续使用。
+所有控件走cafeAction并带cafeToken；guest/food值显式白名单。先_visible→同步familyClearEpoch/readState().playReady→clock→当前token→合法view/phase/action。选客、阶段/回执边界、进入/离开、后台/前台、重编/交接/换角色及示范开关轮换token；普通同客人连续add/remove保持身份，避免吞连续点击，载荷始终明确guest/food且纯规则限制容量/非空。无变化不轮换；旧排队事件不能跨选客/送出/交接/轮次/后台继续作用。示范帧不轮换玩家控件token，关闭/重播按钮在当前示范run内可持续使用。
 
 所有前台guide/order/handoff/cook/served/示范/静态观察均计入同一childBudget；按既有limit/休息规则。一个1000ms预算时钟，run与_visible守卫；每个动作/示范帧先clock。到期先停示范/使身份失效、清本轮订单/装盘/回执并进入rest；休息结束回guide新局，不能恢复旧报告。onHide先visible=false、作废epoch、停示范，再仅wasVisible时结算最后前台预算，清预算计时器；重复hide不暂停另一页。普通hide/show保留玩家静态阶段/作品，示范关闭，不自动续演/交接/送出。onUnload等同hide。
 
@@ -37,7 +37,7 @@ reduceCafe(state,action)不可变；无效载荷/场景/无变化返回原引用
 
 ## 独立示范
 
-12帧×900ms，共10.8秒，最后一帧保持完整900ms后停计时，覆盖层可立即关/重播。固定独立createCafe作品：开始编单→兔苹果1→兔苹果2→选熊→熊草莓1→主动交接→伙伴开始→给兔装两苹果→主动送兔→给熊装草莓→主动送熊→交换角色并回编单。合并装盘动作只用于示范，不写玩家或冒充真实操作。示范用独立投影/短文字和盘/订单位置，玩家状态不变，不记录成绩/贴纸/偏好，不发声。示范期间除关闭/重播与预算外，底层玩家事件一律拒绝；后台/退出/休息停止并作废旧回调。
+14帧×900ms，共12.6秒，最后一帧保持完整900ms后停计时，覆盖层可立即关/重播。固定独立createCafe作品：兔订单→兔苹果1→熊订单→熊苹果1→主动交接→伙伴接好→选兔盘→放苹果→送兔→选熊盘→放苹果→送熊→交换角色保留订单→提示可自行改单。两张一样的订单也能玩；不写玩家或冒充真实操作。示范用独立投影/短文字和盘/订单位置，玩家状态不变，不记录成绩/贴纸/偏好，不发声。示范期间除关闭/重播与预算外，底层玩家事件一律拒绝；后台/退出/休息停止并作废旧回调。
 
 ## 分工、验证与交付
 
