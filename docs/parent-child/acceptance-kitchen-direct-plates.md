@@ -1,6 +1,6 @@
 # 直接点盘子 · 待真实体验
 
-2026-10-19；内容仍rev90/v58。当前批次固定审核包/精确摘要及实际集成以artifacts/kitchen-pantry-freeze.json、kitchen-pantry-delivery.md为准；审核包未签收，不据工程检查上调60分。
+2026-10-19；内容仍rev90/v58。本批263/263完整检查、19/19定向实际0；有效摘要00eb20473a50a8fc32a59ec28e5ad290bee31528f57dbbe5fd73c967d436ecdd，固定artifacts/family-review-v58-kitchen-pantry-border-00eb2047.md，894168 bytes/SHA363c47f42bfb3b84097232ade49482a59318b918c846aba3b61b62ff1797c999。冻结以artifacts/kitchen-pantry-border-freeze.json、实际集成以kitchen-pantry-delivery.md为准；审核包未签收，不据工程检查上调60分。
 
 孩子的游戏屋→兔熊小厨房：
 
