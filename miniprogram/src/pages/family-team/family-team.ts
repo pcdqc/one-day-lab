@@ -74,6 +74,7 @@ Page({
   _visible: false,
   _clockRun: 0,
   _motionToken: 0,
+  _motionOptionsEpoch: 0,
   _playEpoch: 0,
   _demoEpoch: 0,
   _motionTimer: null as ReturnType<typeof setInterval> | null,
@@ -89,7 +90,8 @@ Page({
     feedback: "", correct: false,
     ...snackBoard(taskAt(missions[0], 0)),
     motionChoices, ...motionBoard(),
-    motionToken: 0, soundEnabled: false, soundMessage: "", motionDemo: false,
+    motionToken: 0, motionOptionsOpen: false, motionOptionsEpoch: 0,
+    soundEnabled: false, soundMessage: "", motionDemo: false,
     motionDemoFrame: 0, motionDemoLine: "", motionDemoIcons: "",
     findShapes, ...findBoard(),
   },
@@ -244,7 +246,8 @@ Page({
     this._motionTimer = this._demoTimer = null;
     this._audio?.stop();
     const motion = reduceMotion(this.data.motion, { type: "pause" });
-    this.setData({ ...motionBoard(motion), motionDemo: false, motionToken: ++this._motionToken });
+    this.setData({ ...motionBoard(motion), motionDemo: false, motionToken: ++this._motionToken,
+      motionOptionsOpen: false, motionOptionsEpoch: ++this._motionOptionsEpoch });
   },
   motionActive() {
     if (!this._visible) return false;
@@ -298,6 +301,32 @@ Page({
       return;
     }
     if (!this.motionActive()) return;
+    // Disclosure has its own identity: opening it must not invalidate live
+    // pause/mute/exit controls or stop audio. Hidden controls need both identities.
+    const phase = this.data.motion.phase;
+    const panelActions: Record<MotionState["phase"], readonly string[]> = {
+      edit: this.data.motionReady ? ["length", "swap", "demo", "challenge", "step"] : ["length", "swap", "demo"],
+      playing: [], paused: ["replay", "challenge", "edit", "demo"],
+      finished: ["step", "edit", "demo"], challenge: ["edit", "demo"], "challenge-result": ["edit", "demo"],
+    };
+    if (action === "options") {
+      if (this.data.correct || this.data.motionDemo || phase === "playing" || data.motionSource !== "toggle"
+        || integer(data.motionOptionsEpoch) !== this.data.motionOptionsEpoch) return;
+      this.setData({ motionOptionsOpen: !this.data.motionOptionsOpen, motionOptionsEpoch: ++this._motionOptionsEpoch });
+      return;
+    }
+    if (data.motionSource === "options") {
+      if (this.data.correct || this.data.motionDemo || !this.data.motionOptionsOpen
+        || integer(data.motionOptionsEpoch) !== this.data.motionOptionsEpoch || !panelActions[phase].includes(action)) return;
+    } else {
+      if (data.motionSource !== undefined) return;
+      const mainActions: Record<MotionState["phase"], readonly string[]> = {
+        edit: ["pick", "slot", "play"], playing: ["pause"], paused: ["resume", "step"],
+        finished: ["challenge", "swap"], challenge: ["answer", "hint", "skip"], "challenge-result": ["swap"],
+      };
+      const allowed = this.data.correct ? ["reset", "complete"] : mainActions[phase];
+      if (!["sound", "end", "confirm", "close-demo"].includes(action) && !allowed.includes(action)) return;
+    }
     if (action === "sound") {
       const soundEnabled = !this.data.soundEnabled;
       if (!soundEnabled) ++this._audioOptionEpoch;
