@@ -5,7 +5,8 @@
     "pages/family-adult/family-adult",
     "pages/family-kids/family-kids",
     "pages/family-team/family-team",
-    "pages/family-evidence/family-evidence"
+    "pages/family-evidence/family-evidence",
+    "pages/family-cafe/family-cafe"
   ],
   "window": {
     "navigationBarTitleText": "一起长大",
