@@ -1,4 +1,4 @@
-<view class="family kid-page {{view==='menu'?'menu-page':''}} {{view==='game' || view==='maker'?'playing':''}} {{view==='game' && game==='garden'?'garden-game':''}} {{view==='game' && task.kitchen?'k2-game':''}}"><view class="topbar"><button wx:if="{{view==='game' && task.kitchen}}" class="nav-button" data-action="menu" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">← 换一个玩</button><button wx:else class="nav-button" bindtap="{{view==='menu'?'home':'menu'}}">← {{view==='menu'?'回家':'换一个玩'}}</button><button class="nav-button" bindlongpress="parent">长按 · 大人区</button></view>
+<view class="family kid-page {{view==='menu'?'menu-page':''}} {{view==='game' || view==='maker' || view==='decorate'?'playing':''}} {{view==='game' && game==='garden'?'garden-game':''}} {{view==='game' && task.kitchen?'k2-game':''}}"><view class="topbar"><button wx:if="{{view==='decorate'}}" class="nav-button" data-action="menu" data-garden-token="{{gardenToken}}" bindtap="gardenAction">← 换一个玩</button><button wx:elif="{{view==='game' && task.kitchen}}" class="nav-button" data-action="menu" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">← 换一个玩</button><button wx:else class="nav-button" bindtap="{{view==='menu'?'home':'menu'}}">← {{view==='menu'?'回家':'换一个玩'}}</button><button class="nav-button" bindlongpress="parent">长按 · 大人区</button></view>
  <block wx:if="{{view==='menu'}}">
   <view class="play-welcome"><text class="welcome-bear">🐻</text><view class="headline">今天想玩哪个？</view></view>
   <view wx:if="{{inviteMessage}}" class="feedback">{{inviteMessage}}<button wx:if="{{invite}}" class="primary" bindtap="invited">打开同题挑战 →</button></view>
@@ -9,8 +9,9 @@
   </view>
   <button class="secondary maker-entry" bindtap="openMaker">🛠 自己编一列 →</button>
   <view class="footnote">第一次玩？进入游戏后点“看示范”，看完再自己试。不会也能重试，随时可以换一个玩。</view>
+  <button class="secondary garden-entry" data-action="open" data-garden-token="{{gardenToken}}" bindtap="gardenAction"><view>🌱 小花园 · 摆一摆 →</view><text>{{stickers.length}} 种探索贴纸 · 基础材料随时玩</text></button>
   <view class="menu-settings"><view class="section-heading">厨房 / 火车，选个难度</view><view class="chips"><button wx:for="{{[1,2,3]}}" wx:key="*this" class="chip {{level===item?'selected':''}}" data-value="{{item}}" bindtap="selectLevel">{{item===1?'🌱 初试':item===2?'🌿 进阶':'🌳 挑战'}}</button></view><view class="footnote">{{level===1?'厨房每盘 1–2 份 · 两种形状轮流':level===2?'厨房混搭 2–3 份 · 三节一组':'厨房可换一种 · 三种形状轮流'}}<view>图字固定 5 项 · 随时可以换游戏</view></view></view>
-  <view class="footnote">🌼 已收集 {{stickers.length}} 种探索贴纸 · 所有游戏都能玩</view>
+
  </block>
  <block wx:elif="{{view==='game'}}"><view class="progress-label">{{name}}　{{index+1}} / 5</view><view class="journey"><text wx:for="{{[0,1,2,3,4]}}" wx:for-index="step" wx:key="*this" class="journey-dot {{index>item || index===item && correct?'done':''}}">{{index>item || index===item && correct?'✿':'○'}}</text></view>
  <block wx:if="{{game==='kitchen' && task.kitchen}}">
@@ -56,6 +57,21 @@
  <block wx:else><view class="kid-instruction">看一看，找一样的字</view><view class="reference"><text class="reference-picture">{{task.symbol}}</text><text class="reference-link">{{correct?'🌼':'→'}}</text><text class="reference-word {{hint?'pulse':''}}">{{task.reference}}</text></view><view class="picture-options"><button wx:for-index="optionIndex" wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose" class="picture-option {{picked===item?(correct?'choice-right':'choice-retry'):''}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}">{{item}}<text wx:if="{{picked===item}}" class="choice-mark">{{correct?'✓':'↻'}}</text></button></view></block>
  <view wx:if="{{feedback}}" class="feedback {{correct?'success':''}}">{{correct?'✓':'↻'}} {{feedback}}</view><button wx:if="{{correct}}" class="primary" bindtap="next" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}">{{index===4?'收下小发现':'再来一个'}} →</button><view wx:elif="{{task.kitchen}}" class="helper-row"><button class="secondary" data-action="demo" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">☝ 看我做</button><button class="secondary" aria-expanded="{{hint}}" data-action="help" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">{{hint?'关闭帮助':'💡 开启帮助'}}</button></view>
 <view wx:else class="helper-row"><button class="secondary" bindtap="demo">☝ 看示范</button><button class="secondary" bindtap="help">💡 帮帮我</button></view><button wx:if="{{task.kitchen}}" class="text-button" data-action="home" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">🌿 我想休息了</button><button wx:else class="text-button" bindtap="home">🌿 我想休息了</button></block>
+ <block wx:elif="{{view==='decorate'}}">
+  <view class="garden-title">我的贴纸小花园</view>
+  <view class="garden-instruction">{{gardenTool==='take'?'↶ 点地块拿下来':gardenToolIcon+' 选一个 → 点地块'}}</view>
+  <view class="garden-land" aria-label="九格贴纸花园">
+   <button wx:for="{{gardenCells}}" wx:for-item="cell" wx:for-index="cellIndex" wx:key="index" class="garden-plot" data-action="place" data-garden-index="{{cell.index}}" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="{{cell.label}}">{{cell.icon}}</button>
+  </view>
+  <view class="garden-materials">
+   <button wx:for="{{gardenPalette}}" wx:for-item="material" wx:for-index="materialIndex" wx:key="id" class="garden-material {{gardenTool===material.id?'garden-selected':''}}" data-action="tool" data-tool="{{material.id}}" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="{{gardenTool===material.id?'已选，':'选择'}}{{material.name}}"><view>{{material.icon}}</view><text>{{gardenTool===material.id?'已选':material.name}}</text></button>
+   <button class="garden-material {{gardenTool==='take'?'garden-selected':''}}" data-action="tool" data-tool="take" data-garden-token="{{gardenToken}}" bindtap="gardenAction" aria-label="{{gardenTool==='take'?'已选，取回工具':'选择取回工具'}}"><view>↶</view><text>{{gardenTool==='take'?'已选':'取回'}}</text></button>
+  </view>
+  <button class="secondary garden-undo" disabled="{{!gardenCanUndo}}" data-action="undo" data-garden-token="{{gardenToken}}" bindtap="gardenAction">↶ 撤回刚才</button>
+  <view wx:if="{{gardenUnsaved}}" class="garden-save-warning" role="status">这次摆好了，还没存到本机；离开本页可能丢失。<button class="secondary" data-action="retry" data-garden-token="{{gardenToken}}" bindtap="gardenAction">再试保存</button></view>
+  <view wx:else class="footnote">摆放只存在这台手机，可以随时改。清除本机记录也会移除它。</view>
+  <button class="text-button" data-action="home" data-garden-token="{{gardenToken}}" bindtap="gardenAction">🌿 我想休息了</button>
+ </block>
  <block wx:elif="{{view==='maker'}}">
   <view class="kid-instruction">点形状，放 2–3 节</view>
   <view wx:if="{{makerPlaying || makerCount}}" class="maker-preview"><view class="maker-caption">🚂 <text wx:for="{{makerPattern}}" wx:key="index">{{item}} </text></view><view wx:for="{{[0,1,2]}}" wx:for-item="groupIndex" wx:key="*this" class="maker-group"><text class="maker-group-arrow">→</text><view wx:for="{{makerPattern}}" wx:for-index="shapeIndex" wx:key="index" class="carriage">{{makerGroups[groupIndex] && makerGroups[groupIndex][shapeIndex] || '·'}}</view></view></view>
@@ -66,7 +82,7 @@
 
   <button class="secondary" bindtap="demo">☝ 看示范</button><button class="text-button" bindtap="home">🌿 我想休息了</button>
  </block>
- <block wx:elif="{{view==='done'}}"><view class="celebration">🌼 🏡 🌼</view><view class="headline">完成一次小探索！</view><view class="paper body">{{game==='kitchen'?'去现实里，和大人一起给家人摆一份点心吧。':game==='train'?'放下手机，用拍手和举手编一个规律吧。':'放下手机，和大人找找生活里的图画和文字吧。'}}</view><button class="primary" bindtap="home">去生活里玩 →</button><button class="secondary" bindtap="menu">换一个小游戏</button><button wx:if="{{game==='train'}}" class="secondary" bindtap="openMaker">🚂 自己编一列 →</button><button class="text-button" bindlongpress="share">长按 · 请大人帮我邀请</button><button wx:if="{{shareReady}}" class="secondary" open-type="share">邀请家人玩同一组题 ↗</button><view wx:if="{{shareReady}}" class="footnote">异步同题挑战，不同步身份或成绩。</view></block>
+ <block wx:elif="{{view==='done'}}"><view class="celebration">🌼 🏡 🌼</view><view class="headline">完成一次小探索！</view><view class="paper body">{{game==='kitchen'?'去现实里，和大人一起给家人摆一份点心吧。':game==='train'?'放下手机，用拍手和举手编一个规律吧。':'放下手机，和大人找找生活里的图画和文字吧。'}}</view><button class="primary" bindtap="home">去生活里玩 →</button><button class="secondary" bindtap="menu">换一个小游戏</button><button class="secondary" data-action="open" data-garden-token="{{gardenToken}}" bindtap="gardenAction">🌱 去小花园摆一摆</button><button wx:if="{{game==='train'}}" class="secondary" bindtap="openMaker">🚂 自己编一列 →</button><button class="text-button" bindlongpress="share">长按 · 请大人帮我邀请</button><button wx:if="{{shareReady}}" class="secondary" open-type="share">邀请家人玩同一组题 ↗</button><view wx:if="{{shareReady}}" class="footnote">异步同题挑战，不同步身份或成绩。</view></block>
  <block wx:else><view class="celebration">🌿 ☀ 🌿</view><view class="headline">小花园休息啦</view><view class="body">放下手机，走一走、看看远处。约十分钟后可以开启下一次探索。</view><button class="primary" bindtap="home">回家，去现实里玩 →</button></block>
 
  <view wx:if="{{demo}}" class="demo-overlay" catchtouchmove="holdDemo">

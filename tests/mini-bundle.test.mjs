@@ -174,3 +174,29 @@ test('构建拒绝动态加载或外部运行时模块，避免把内容误当�
     }), /packaged, synchronous/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('实际共用模块在写失败时跨花园和共玩累计休息，清除使旧作品失效',async()=>{
+  const outdir=join(tmpdir(),'family-garden-failed-storage-bundle');
+  const result=await bundleMiniProgram({entryPoints:['app',...routes].map(p=>join(source,p+'.ts')),outbase:source,outdir,define:{__FAMILY_REVIEWED__:'false',__EVENTS_ENDPOINT__:'""'}});
+  assert.equal(Object.values(result.metafile.outputs).filter(o=>Object.keys(o.inputs).some(p=>p.endsWith('miniprogram/src/lib/family.ts'))).length,1,'预算/clearEpoch只有一个共享模块实例');
+  const files=new Map(result.files.map(f=>[f.path,f.contents])),cache=new Map(),definitions=new Map(),storage=new Map(),navigation=[],timers=new Map();let definition,app,now=1000,nextTimer=0;
+  const faults={write:false,remove:false};class ClockDate extends Date{static now(){return now;}}
+  const wx={env:{USER_DATA_PATH:'/local'},getFileSystemManager:()=>({accessSync(){throw Error('Missing');}}),canIUse:()=>false,
+    getStorageSync:k=>structuredClone(storage.get(k)),setStorageSync(k,v){if(faults.write)throw Error('Full');storage.set(k,structuredClone(v));},
+    removeStorageSync(k){if(faults.remove&&k==='family-play:v1')throw Error('Busy');storage.delete(k);},showToast(){},showModal:({success})=>success({confirm:true}),
+    pageScrollTo(){},navigateTo:({url})=>navigation.push(url),reLaunch:({url})=>navigation.push(url),onAudioInterruptionBegin(){},offAudioInterruptionBegin(){},request(){throw Error('Offline only');}};
+  const context=vm.createContext({wx,Date:ClockDate,Page:p=>{definition=p;},App:p=>{app=p;},setInterval:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)});
+  function load(p){if(cache.has(p))return cache.get(p).exports;assert.ok(files.has(p));const mod={exports:{}};cache.set(p,mod);vm.runInContext('(function(require,module,exports){'+files.get(p)+'\n})',context)(spec=>{assert.ok(spec.startsWith('.'));return load(resolve(dirname(p),spec));},mod,mod.exports);return mod.exports;}
+  function page(name){if(!definitions.has(name)){definition=null;load(join(outdir,`pages/family-${name}/family-${name}.js`));assert.ok(definition);definitions.set(name,definition);}const p={...definitions.get(name),data:structuredClone(definitions.get(name).data)};p.setData=(v,done)=>{Object.assign(p.data,v);done?.();};return p;}
+  const event=dataset=>({currentTarget:{dataset}}),garden=(p,action,extra={})=>p.gardenAction(event({gardenToken:p.data.gardenToken,action,...extra}));
+  const key='family-play:v1';storage.set(key,{ready:true,playReady:true,age:'preschool',limit:5,budget:{used:0,active:null,restUntil:0}});load(join(outdir,'app.js'));
+  const kids=page('kids');kids.onLoad();kids.onShow();garden(kids,'open');faults.write=true;garden(kids,'place',{gardenIndex:4});assert.equal(kids.data.gardenUnsaved,true);
+  const staleTimer=timers.get(kids._timer);now+=120000;kids.clock();kids.onHide();const team=page('team');team.onShow();team.select(event({id:'find'}));team.start();
+  staleTimer();kids.onHide();kids.onUnload();now+=180001;team.clock();assert.equal(team.data.rest,true,'首次写active失败也不能跨页重置已用时间');assert.equal(storage.get(key).gardenLayout[4],null,'失败作品未进入预算缓存');
+  faults.write=false;const mine=page('mine');mine.onShow();mine.chooseRole(event({id:'caregiver'}));team.clock();assert.equal(storage.get(key).budget.used,300000);assert.ok(storage.get(key).budget.restUntil>now);assert.equal(storage.get(key).role,'caregiver');assert.equal(storage.get(key).gardenLayout[4],null);
+  app.onHide();assert.equal(storage.get(key).budget.active,null);team.onHide();
+  faults.remove=true;mine.clear();assert.equal(storage.has(key),true);kids.onShow();assert.equal(kids.data.gardenLayout[4],'sprout','清除失败不伪称删除草稿');assert.equal(kids.data.view,'rest');
+  faults.remove=false;mine.clear();assert.equal(storage.has(key),false);kids.gardenAction(event({action:'place',gardenToken:kids.data.gardenToken,gardenIndex:0}));
+  assert.deepEqual(Array.from(kids.data.gardenLayout),Array(9).fill(null));assert.equal(kids._gardenPrevious,null);assert.equal(kids.data.gardenUnsaved,false);assert.match(navigation.at(-1),/prepare=1&destination=kids/);assert.equal(storage.has(key),false,'清除后的旧页不回写旧草稿或默认预算');
+  const home=page('home');home.onLoad();home.kids();home.confirmPlay();const fresh=page('kids');fresh.onLoad();fresh.onShow();garden(fresh,'open');assert.equal(fresh.data.view,'decorate');assert.deepEqual(Array.from(fresh.data.gardenLayout),Array(9).fill(null));assert.equal(storage.get(key).budget.used,0);fresh.onUnload();kids.onUnload();team.onUnload();
+});
