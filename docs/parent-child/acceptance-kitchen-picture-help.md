@@ -1,5 +1,7 @@
 # 厨房水果图示帮助 · 待实际体验
 
+下文为原批次历史步骤与摘要；当前逐客送出、拿回修改及固定材料见[acceptance-kitchen-serving.md](acceptance-kitchen-serving.md)，旧全局一起送出不作为当前操作。
+
 2026-10-19，内容仍rev89/v58；本批67摘要2649106c25b0c2de4267b5422fd7b0df008c4e08e757b473d6ab0291b8e6fddc，37产物943811 bytes。固定未签收审核包family-review-v58-kitchen-picture-help-a11y-2649106c.md（888596 bytes）、摘要包family-packet-v58-kitchen-picture-help-a11y.json。方案0e9467bc经独立Astra复评，代码67a405f修复成功态无障碍名称P3后由另一新上下文复评通过；最终223/223实际检查通过。集成/本轮预览进度看status与本机交付回执。不是原生、家庭或真人验收通过。
 
 孩子的游戏屋 → 兔熊小厨房：

@@ -16,13 +16,14 @@ export interface KitchenState {
   readonly plates: Orders;
   readonly orderChanged: boolean;
   readonly phase: 'edit' | 'served';
-  readonly checked: boolean;
+  readonly receipts: Readonly<Record<GuestId, 'editing' | 'retry' | 'received'>>;
 }
 export type KitchenAction =
   | { type: 'select'; guest: GuestId }
   | { type: 'add'; guest: GuestId; food: FoodId }
   | { type: 'remove'; guest: GuestId; food: FoodId }
-  | { type: 'serve' }
+  | { type: 'serveGuest'; guest: GuestId }
+  | { type: 'takeBack'; guest: GuestId }
   | { type: 'changeOrder' };
 export interface KitchenFeedback {
   readonly orders: Orders;
@@ -119,7 +120,7 @@ export function createKitchen(task: unknown): KitchenState | null {
   return {
     task: { rules: 2, level: task.level, orders: copyOrders(initial), changedOrder },
     selected: null, plates: { rabbit: { apple: 0, strawberry: 0 }, bear: { apple: 0, strawberry: 0 } },
-    orderChanged: false, phase: 'edit', checked: false,
+    orderChanged: false, phase: 'edit', receipts: { rabbit: 'editing', bear: 'editing' },
   };
 }
 
@@ -139,19 +140,33 @@ export function reduceKitchen(state: KitchenState, action: KitchenAction): Kitch
   if (state.phase !== 'edit' || !record(action) || !has(action, 'type')) return state;
   switch (action.type) {
     case 'select':
-      return has(action, 'guest') && isGuest(action.guest) && action.guest !== state.selected ? { ...state, selected: action.guest } : state;
+      return has(action, 'guest') && isGuest(action.guest) && state.receipts[action.guest] !== 'received' && action.guest !== state.selected ? { ...state, selected: action.guest } : state;
     case 'add':
     case 'remove': {
-      if (!own(action, ['guest', 'food']) || !isGuest(action.guest) || !isFood(action.food)) return state;
+      if (!own(action, ['guest', 'food']) || !isGuest(action.guest) || !isFood(action.food) || state.receipts[action.guest] === 'received') return state;
       const plate = state.plates[action.guest];
       if (action.type === 'add' ? action.guest !== state.selected || plate.apple + plate.strawberry >= 4 : plate[action.food] === 0) return state;
-      return { ...state, plates: { ...state.plates, [action.guest]: { ...plate, [action.food]: plate[action.food] + (action.type === 'add' ? 1 : -1) } }, checked: false };
+      return {
+        ...state,
+        plates: { ...state.plates, [action.guest]: { ...plate, [action.food]: plate[action.food] + (action.type === 'add' ? 1 : -1) } },
+        receipts: state.receipts[action.guest] === 'retry' ? { ...state.receipts, [action.guest]: 'editing' } : state.receipts,
+      };
     }
-    case 'serve':
-      if (state.checked) return state;
-      return { ...state, checked: true, phase: kitchenFeedback(state).matched ? 'served' : 'edit' };
-    case 'changeOrder':
-      return state.task.level === 3 && !state.orderChanged ? { ...state, orderChanged: true, checked: false } : state;
+    case 'serveGuest': {
+      if (!has(action, 'guest') || !isGuest(action.guest) || action.guest !== state.selected || state.receipts[action.guest] === 'received') return state;
+      const receipt = kitchenFeedback(state).guests[action.guest].matched ? 'received' : 'retry';
+      if (receipt === state.receipts[action.guest]) return state;
+      const receipts = { ...state.receipts, [action.guest]: receipt };
+      return { ...state, receipts, selected: receipt === 'received' ? null : state.selected, phase: receipts.rabbit === 'received' && receipts.bear === 'received' ? 'served' : 'edit' };
+    }
+    case 'takeBack':
+      return has(action, 'guest') && isGuest(action.guest) && state.receipts[action.guest] === 'received'
+        ? { ...state, selected: action.guest, receipts: { ...state.receipts, [action.guest]: 'editing' } } : state;
+    case 'changeOrder': {
+      const change = state.task.changedOrder;
+      return state.task.level === 3 && change && !state.orderChanged
+        ? { ...state, orderChanged: true, receipts: state.receipts[change.guest] === 'editing' ? state.receipts : { ...state.receipts, [change.guest]: 'editing' } } : state;
+    }
     default:
       return state;
   }

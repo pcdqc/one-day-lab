@@ -88,6 +88,11 @@ function fillKitchen(page) {
     for (const snack of guest.order) kitchenDo(page, 'add', { guest: guest.id, food: snack.food });
   }
 }
+function serveKitchen(page) {
+  for (const guest of ['rabbit','bear']) if (page.data.kitchen.receipts[guest] !== 'received') {
+    kitchenDo(page,'select',{guest});kitchenDo(page,'serveGuest',{guest});
+  }
+}
 const root = new URL("..", import.meta.url).pathname;
 const version = JSON.parse(readFileSync(new URL("../miniprogram/src/lib/family-publication.json", import.meta.url))).catalog.version;
 function storyEvent(page, id) {
@@ -2044,18 +2049,18 @@ test("双客人普通入口、连续点按、选盘隔离和改单保持作品�
   assert.equal(JSON.stringify(kids.data.kitchen),empty);assert.equal(kids.data.correct,false);assert.equal(kids.data.demo,false);
   kitchenDo(kids,'select',{guest:'rabbit'});const token=kids.data.taskToken,rapid=kitchenEvent(kids,{action:'add',guest:'rabbit',food:'apple'});
   kids.kitchenAction(rapid);kids.kitchenAction(rapid);assert.equal(kids.data.kitchen.plates.rabbit.apple,2);assert.equal(kids.data.taskToken,token);
-  kitchenDo(kids,'serve');assert.equal(kids.data.correct,false);assert.equal(kids.data.kitchen.checked,true);
-  const plate=JSON.stringify(kids.data.kitchen.plates);kitchenDo(kids,'select',{guest:'bear'});assert.equal(kids.data.kitchen.checked,true);
+  kitchenDo(kids,'serveGuest',{guest:'rabbit'});assert.equal(kids.data.correct,false);assert.equal(kids.data.kitchen.receipts.rabbit,'retry');
+  const plate=JSON.stringify(kids.data.kitchen.plates);kitchenDo(kids,'select',{guest:'bear'});assert.equal(kids.data.kitchen.receipts.rabbit,'retry');
   kids.kitchenAction(rapid);assert.equal(JSON.stringify(kids.data.kitchen.plates),plate,'切盘后旧点击不能误放');
   const take=kitchenEvent(kids,{action:'remove',guest:'rabbit',food:'apple'});kids.kitchenAction(take);kids.kitchenAction(take);
-  assert.equal(kids.data.kitchen.plates.rabbit.apple,0);assert.equal(kids.data.kitchen.selected,'bear');assert.equal(kids.data.kitchen.checked,false);
+  assert.equal(kids.data.kitchen.plates.rabbit.apple,0);assert.equal(kids.data.kitchen.selected,'bear');assert.equal(kids.data.kitchen.receipts.rabbit,'editing');
   kitchenDo(kids,'add',{guest:'bear',food:'strawberry'});
   const beforeChange=JSON.stringify(kids.data.kitchen.plates),oldAdd=kitchenEvent(kids,{action:'add',guest:'bear',food:'apple'});
   kitchenDo(kids,'changeOrder');assert.equal(kids.data.kitchen.orderChanged,true);assert.equal(JSON.stringify(kids.data.kitchen.plates),beforeChange);
   assert.ok(kids.data.kitchenChange);kids.kitchenAction(oldAdd);assert.equal(JSON.stringify(kids.data.kitchen.plates),beforeChange);
   const changed=JSON.stringify(kids.data.kitchen);kitchenDo(kids,'changeOrder');assert.equal(JSON.stringify(kids.data.kitchen),changed);
   fillKitchen(kids);assert.equal(kids.data.correct,false);assert.equal(kids.data.kitchen.phase,'edit');kids.next(kidsEvent(kids));assert.equal(kids.data.index,0);
-  const beforeServe=kitchenEvent(kids,{action:'remove',guest:'rabbit',food:'apple'});kitchenDo(kids,'serve');assert.equal(kids.data.correct,true);assert.equal(kids.data.kitchen.phase,'served');
+  const beforeServe=kitchenEvent(kids,{action:'remove',guest:'rabbit',food:'apple'});serveKitchen(kids);assert.equal(kids.data.correct,true);assert.equal(kids.data.kitchen.phase,'served');
   assert.ok(kids.data.kitchenGuests.every(guest=>guest.matched));const served=JSON.stringify(kids.data.kitchen);kids.kitchenAction(beforeServe);assert.equal(JSON.stringify(kids.data.kitchen),served);
   const next=kidsEvent(kids);kids.next(next);assert.equal(kids.data.index,1);kids.next(next);assert.equal(kids.data.index,1);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
   for(const invalid of [null,{},event({}),kitchenEvent(kids,{action:'add',guest:'__proto__',food:'apple'}),kitchenEvent(kids,{action:'add',guest:'rabbit',food:{}})]){const snapshot=JSON.stringify(kids.data.kitchen);kids.kitchenAction(invalid);assert.equal(JSON.stringify(kids.data.kitchen),snapshot);}
@@ -2064,7 +2069,9 @@ test("双客人普通入口、连续点按、选盘隔离和改单保持作品�
 
 test("双客人10.8秒示范独立逐帧，帧前按钮有效且重播与后台隔离旧回调",async()=>{
   const {page,event,timers,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
-  const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);kitchenDo(kids,'select',{guest:'rabbit'});kitchenDo(kids,'add',{guest:'rabbit',food:'strawberry'});kitchenDo(kids,'changeOrder');kitchenDo(kids,'help');
+  const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);fillKitchen(kids);
+  const pending=kids.data.kitchen.task.changedOrder.guest,first=pending==='rabbit'?'bear':'rabbit';kitchenDo(kids,'select',{guest:first});kitchenDo(kids,'serveGuest',{guest:first});kitchenDo(kids,'select',{guest:pending});kitchenDo(kids,'changeOrder');
+  const pendingPlate=[...kids.data.kitchenGuests.find(g=>g.id===pending).plate];for(const snack of pendingPlate)kitchenDo(kids,'remove',{guest:pending,food:snack.food});kitchenDo(kids,'serveGuest',{guest:pending});kitchenDo(kids,'help');assert.equal(kids.data.kitchen.receipts[first],'received');assert.equal(kids.data.kitchen.receipts[pending],'retry');
   const work=()=>JSON.stringify({kitchen:kids.data.kitchen,index:kids.data.index,correct:kids.data.correct,hint:kids.data.hint,feedback:kids.data.feedback}),original=work();
   kitchenDo(kids,'demo');let tick=timers.get(kids._demoTimer);const heldClose=kitchenEvent(kids,{action:'close-demo'}),token=kids.data.taskToken;
   tick();assert.equal(kids.data.taskToken,token);kids.kitchenAction(heldClose);assert.equal(kids.data.demo,false);assert.equal(work(),original);
@@ -2072,13 +2079,13 @@ test("双客人10.8秒示范独立逐帧，帧前按钮有效且重播与后台�
   assert.equal(kids.data.kitchenDemoFrame,0);assert.equal(timers.size,2);const newRun=kids.data.kitchenDemoRun;
   oldTick();kids.kitchenAction(heldReplay);kids.kitchenAction(heldClose);assert.equal(kids.data.kitchenDemoFrame,0);assert.equal(kids.data.kitchenDemoRun,newRun);
   const close=kitchenEvent(kids,{action:'close-demo'});tick=timers.get(kids._demoTimer);
-  const counts=[[0,0],[0,0],[1,0],[2,0],[1,0],[2,0],[2,0],[2,1],[2,1],[2,1],[2,1],[2,1]];
+  const counts=[[0,0],[0,0],[1,0],[2,0],[1,0],[2,0],[2,0],[2,0],[2,1],[2,1],[2,1],[2,1]];
   for(let frame=0;frame<12;frame++){
     if(frame)tick();assert.equal(kids.data.kitchenDemoFrame,frame);assert.equal(kids.data.demo,true);assert.equal(kids.data.demoFinished,false);
     assert.deepEqual(Array.from(kids.data.kitchenDemoGuests,g=>g.plate.length),counts[frame]);assert.equal(work(),original);
     if(frame===3)assert.ok(kids.data.kitchenDemoGuests[0].plate.some(food=>food.food==='strawberry'));
     if(frame===4)assert.ok(kids.data.kitchenDemoGuests[0].plate.every(food=>food.food==='apple'));
-    if(frame===8)assert.equal(kids.data.kitchenDemoSend,true);
+    assert.equal(kids.data.kitchenDemoSend,frame===5||frame===8);assert.deepEqual(Array.from(kids.data.kitchenDemoGuests,g=>g.received),[frame>=6,frame>=9]);
     assert.equal(kids.data.kitchenDemoServed,frame>=9);
   }
   assert.ok(kids._demoTimer,'9900ms末帧还须保持900ms');tick();assert.equal(kids._demoTimer,null);assert.equal(kids.data.demoFinished,true);assert.equal(kids.data.demo,true);assert.equal(work(),original);
@@ -2105,12 +2112,12 @@ test("双客人新旧邀请经首次准备、重分享及跨游戏保持明确�
 test("双客人所有前台阶段及第五题预算临界先休息，跨完整休息旧事件不补发贴纸",async()=>{
   const oldNow=Date.now;let now=oldNow();Date.now=()=>now;
   try{
-    for(const phase of ['edit','checked','matched','changed','demo','demo-finished','served']){
+    for(const phase of ['edit','checked','matched','partial','changed','demo','demo-finished','served']){
       const {page,event,storage,timers}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();
       const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);
-      if(phase==='checked')kitchenDo(kids,'serve');
-      if(['matched','served'].includes(phase))fillKitchen(kids);
-      if(phase==='served')kitchenDo(kids,'serve');
+      if(phase==='checked'){kitchenDo(kids,'select',{guest:'rabbit'});kitchenDo(kids,'serveGuest',{guest:'rabbit'});}
+      if(['matched','partial','served'].includes(phase))fillKitchen(kids);if(phase==='partial'){kitchenDo(kids,'select',{guest:'rabbit'});kitchenDo(kids,'serveGuest',{guest:'rabbit'});assert.equal(kids.data.kitchen.receipts.rabbit,'received');}
+      if(phase==='served')serveKitchen(kids);
       if(phase==='changed')kitchenDo(kids,'changeOrder');
       if(phase.startsWith('demo')){kitchenDo(kids,'demo');if(phase==='demo-finished'){const tick=timers.get(kids._demoTimer);for(let i=0;i<12;i++)tick();}}
       const old=kitchenEvent(kids,{action:'add',guest:'rabbit',food:'apple'}),next=kidsEvent(kids),callbacks=[...timers.values()];
@@ -2121,7 +2128,7 @@ test("双客人所有前台阶段及第五题预算临界先休息，跨完整�
       kids.onHide();const other=await page('kids');other.onShow();other.begin('train',1,17);const budget=JSON.stringify(storage.get('family-play:v1').budget);kids.onUnload();assert.equal(JSON.stringify(storage.get('family-play:v1').budget),budget);other.onUnload();
     }
     const {page,storage}=harness(),home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',1,17,2);
-    for(let i=0;i<5;i++){fillKitchen(kids);kitchenDo(kids,'serve');assert.equal(kids.data.correct,true);if(i<4)kids.next(kidsEvent(kids));}
+    for(let i=0;i<5;i++){fillKitchen(kids);serveKitchen(kids);assert.equal(kids.data.correct,true);if(i<4)kids.next(kidsEvent(kids));}
     const last=kidsEvent(kids),state=storage.get('family-play:v1');state.limit=5;state.budget={used:300000,active:null,restUntil:0};storage.set('family-play:v1',state);kids.next(last);assert.equal(kids.data.view,'rest');assert.deepEqual(storage.get('family-play:v1').stickers,[]);
     now+=600001;kids.clock();kids.next(last);assert.equal(kids.data.view,'menu');assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
   }finally{Date.now=oldNow;}
@@ -2141,9 +2148,9 @@ test("双客人按钮按真实嵌套WXML作用域送食物与客人身份，五�
   for(const {node,parents}of controls){for(const key of ['task-token','task-index','task-id'])assert.ok(node.attrs['data-'+key]);for(const loop of [...parents,node].filter(n=>n.attrs['wx:for']))assert.ok(loop.attrs['wx:for-index']&&loop.attrs['wx:for-index']!=='index');}
   const get=(scope,path)=>path.split('.').reduce((v,k)=>v?.[k],scope);
   function button(action,positions={}){
-    const entry=buttons.find(b=>action==='next'?b.node.attrs.bindtap==='next':b.node.attrs['data-action']===action);assert.ok(entry,action);const scope={...kids.data};
+    const entry=buttons.find(b=>action==='next'?b.node.attrs.bindtap==='next':(b.node.attrs['data-action']===action || action==='select' && b.node.attrs['data-action']?.includes("'select'")));assert.ok(entry,action);const scope={...kids.data};
     for(const node of [...entry.parents,entry.node])if(node.attrs['wx:for']){const rows=get(scope,node.attrs['wx:for'].slice(2,-2)),key=node.attrs['wx:for-index']??'index',position=positions[key]??0;assert.ok(Array.isArray(rows));scope[key]=position;scope[node.attrs['wx:for-item']??'item']=rows[position];}
-    const dataset={};for(const [key,value]of Object.entries(entry.node.attrs))if(key.startsWith('data-'))dataset[key.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=value.startsWith('{{')?get(scope,value.slice(2,-2)):value;
+    const dataset={};for(const [key,value]of Object.entries(entry.node.attrs))if(key.startsWith('data-'))dataset[key.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=value.startsWith('{{')?vm.runInNewContext(value.slice(2,-2),scope):value;
     assert.equal(dataset.taskIndex,kids.data.index);assert.equal(dataset.taskId,kids.data.task.id);assert.equal(dataset.taskToken,kids.data.taskToken);return event(dataset);
   }
   for(let turn=0;turn<5;turn++){
@@ -2151,9 +2158,9 @@ test("双客人按钮按真实嵌套WXML作用域送食物与客人身份，五�
       kids.kitchenAction(button('select',{guestIndex}));
       for(const snack of [...kids.data.kitchenGuests[guestIndex].order])kids.kitchenAction(button('add',{foodIndex:kids.data.kitchenFoods.findIndex(food=>food.id===snack.food)}));
       const before=kids.data.kitchenGuests[guestIndex].plate.length;kids.kitchenAction(button('remove',{guestIndex,snackIndex:before-1}));assert.equal(kids.data.kitchenGuests[guestIndex].plate.length,before-1);
-      const snack=kids.data.kitchenGuests[guestIndex].order.at(-1);kids.kitchenAction(button('add',{foodIndex:kids.data.kitchenFoods.findIndex(food=>food.id===snack.food)}));
+      const snack=kids.data.kitchenGuests[guestIndex].order.at(-1);kids.kitchenAction(button('add',{foodIndex:kids.data.kitchenFoods.findIndex(food=>food.id===snack.food)}));kids.kitchenAction(button('serveGuest'));assert.equal(kids.data.kitchen.receipts[kids.data.kitchenGuests[guestIndex].id],'received');assert.equal(kids.data.correct,guestIndex===1);
     }
-    assert.equal(kids.data.correct,false);kids.kitchenAction(button('serve'));assert.equal(kids.data.correct,true);const next=button('next');kids.next(next);kids.next(next);assert.equal(kids.data.index,turn+1);
+    assert.equal(kids.data.correct,true);const next=button('next');kids.next(next);kids.next(next);assert.equal(kids.data.index,turn+1);
   }
   assert.equal(kids.data.view,'done');assert.equal(storage.get('family-play:v1').stickers.filter(s=>s==='kitchen').length,1);kids.onUnload();
 });
@@ -2171,11 +2178,11 @@ test("厨房图示帮助可开关，分客人随装盘改单更新，摆齐仍�
     }assert.equal(kids.data.hint,true);
   }
   check();kitchenDo(kids,'select',{guest:'rabbit'});for(let i=0;i<4;i++){kitchenDo(kids,'add',{guest:'rabbit',food:'strawberry'});check();}
-  assert.ok(kids.data.kitchenGuests[0].extra.length);kitchenDo(kids,'serve');assert.equal(kids.data.kitchen.checked,true);check();
-  kitchenDo(kids,'select',{guest:'bear'});check();kitchenDo(kids,'remove',{guest:'rabbit',food:'strawberry'});assert.equal(kids.data.kitchen.selected,'bear');assert.equal(kids.data.kitchen.checked,false);check();
+  assert.ok(kids.data.kitchenGuests[0].extra.length);kitchenDo(kids,'serveGuest',{guest:'rabbit'});assert.equal(kids.data.kitchen.receipts.rabbit,'retry');check();
+  kitchenDo(kids,'select',{guest:'bear'});check();kitchenDo(kids,'remove',{guest:'rabbit',food:'strawberry'});assert.equal(kids.data.kitchen.selected,'bear');assert.equal(kids.data.kitchen.receipts.rabbit,'editing');check();
   kitchenDo(kids,'changeOrder');assert.equal(kids.data.kitchen.orderChanged,true);check();fillKitchen(kids);check();
   assert.ok(kids.data.kitchenGuests.every(g=>!g.missing.length&&!g.extra.length));assert.equal(kids.data.correct,false);assert.equal(kids.data.kitchen.phase,'edit');kids.next(kidsEvent(kids));assert.equal(kids.data.index,0);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
-  const filled=authority();kitchenDo(kids,'help');assert.equal(kids.data.hint,false);assert.equal(authority(),filled);kitchenDo(kids,'help');kitchenDo(kids,'serve');assert.equal(kids.data.correct,true);assert.equal(kids.data.hint,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
+  const filled=authority();kitchenDo(kids,'help');assert.equal(kids.data.hint,false);assert.equal(authority(),filled);kitchenDo(kids,'help');serveKitchen(kids);assert.equal(kids.data.correct,true);assert.equal(kids.data.hint,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);
   kids.next(kidsEvent(kids));assert.equal(kids.data.index,1);assert.equal(kids.data.hint,false);kids.onUnload();
 });
 
@@ -2190,12 +2197,12 @@ test("厨房图示帮助按实际模板显示水果，关闭后核对结果保�
     for(const icon of ['🍎','🍓'])assert.equal(region.text.split(icon).length-1,guest.missing.filter(f=>f.icon===icon).length);
   }
   kitchenDo(kids,'select',{guest:'rabbit'});for(let i=0;i<4;i++)kitchenDo(kids,'add',{guest:'rabbit',food:'apple'});
-  assert.match(regions('k2-picture-help')[0].text,/取回/);click('serve');assert.equal(regions('k2-picture-help').length,0);
-  assert.equal(regions('k2-result-label').filter(n=>n.text==='核对结果').length,2);click('help');assert.equal(kids.data.hint,false);assert.match(nodes().find(n=>n.dataset?.action==='help').text,/开启帮助/);
-  assert.equal(regions('k2-plate-result').length,2);assert.equal(regions('k2-picture-help').length,0);
+  assert.match(regions('k2-picture-help')[0].text,/取回/);click('serveGuest');assert.equal(regions('k2-picture-help').length,1);
+  assert.equal(regions('k2-result-label').filter(n=>n.text==='核对结果').length,1);click('help');assert.equal(kids.data.hint,false);assert.match(nodes().find(n=>n.dataset?.action==='help').text,/开启帮助/);
+  assert.equal(regions('k2-plate-result').length,1);assert.equal(regions('k2-picture-help').length,0);
   kitchenDo(kids,'remove',{guest:'rabbit',food:'apple'});assert.equal(regions('k2-plate-result').length,0);
   click('help');fillKitchen(kids);assert.equal(regions('k2-picture-help').length,2);for(const n of regions('k2-picture-help')){assert.match(n.text,/等你送出/);assert.ok(!n.text.includes('✓'));}
-  click('serve');assert.equal(regions('k2-picture-help').length,0);for(const n of regions('k2-select')){assert.equal(n.text,'✓ 已送到');assert.equal(n.disabled,true);}
+  serveKitchen(kids);assert.equal(regions('k2-picture-help').length,0);for(const n of regions('k2-select')){assert.equal(n.text,'✓ 已送到');assert.equal(n.disabled,true);}
   for(const n of regions('k2-snack')){
     assert.equal(n.disabled,true);assert.ok(!n.text.includes('↶'));assert.ok(!n.ariaLabel.includes('取回'));
     const guest=kids.data.kitchenGuests.find(g=>g.id===n.dataset.guest),food=kids.data.kitchenFoods.find(f=>f.id===n.dataset.food);
@@ -2208,7 +2215,7 @@ test("厨房帮助在示范后台保持静态，退出休息清除，旧帮助�
   try{for(const boundary of ['menu','home','parent','unload','rest']){
     const {page,event,storage,timers}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);kitchenDo(kids,'help');
     const oldHelp=kitchenEvent(kids,{action:'help'}),work=JSON.stringify(kids.data.kitchen);kitchenDo(kids,'demo');const tick=timers.get(kids._demoTimer);
-    for(let frame=1;frame<=10;frame++)tick();assert.equal(kids.data.kitchenDemoServed,true);assert.match(kids.data.kitchenDemoLine,/送出之前/);assert.equal(kids.data.hint,true);assert.equal(JSON.stringify(kids.data.kitchen),work);
+    for(let frame=1;frame<=10;frame++)tick();assert.equal(kids.data.kitchenDemoServed,true);assert.match(kids.data.kitchenDemoLine,/先送一位/);assert.equal(kids.data.hint,true);assert.equal(JSON.stringify(kids.data.kitchen),work);
     kitchenDo(kids,'close-demo');assert.equal(kids.data.hint,true);kids.kitchenAction(oldHelp);assert.equal(kids.data.hint,true);
     const beforeHide=kitchenEvent(kids,{action:'help'});kids.onHide();assert.equal(kids.data.hint,true);kids.onShow();kids.kitchenAction(beforeHide);assert.equal(kids.data.hint,true);assert.equal(kids.data.demo,false);
     const beforeExit=kitchenEvent(kids,{action:'help'});
@@ -2257,7 +2264,7 @@ test('花园拒绝旧菜单完成页入口和旧摆放控件，旧入口到期�
 
 test('已有奖励成为可重复材料，花园不修改原题组邀请或奖励并保留失败撤回',async()=>{
   const {page,event,storage,faults}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const raw=storage.get('family-play:v1');raw.stickers=['kitchen','train','garden','team'];storage.set('family-play:v1',raw);
-  const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);const tasks=JSON.stringify(kids.data.tasks),share=kids.onShareAppMessage().path;for(let i=0;i<5;i++){fillKitchen(kids);kitchenDo(kids,'serve');kids.next(kidsEvent(kids));}
+  const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);const tasks=JSON.stringify(kids.data.tasks),share=kids.onShareAppMessage().path;for(let i=0;i<5;i++){fillKitchen(kids);serveKitchen(kids);kids.next(kidsEvent(kids));}
   assert.equal(kids.data.view,'done');gardenDo(kids,'open');assert.equal(kids.data.shareReady,false);assert.deepEqual(Array.from(kids.data.gardenPalette,m=>m.id),['sprout','tree','sun','kitchen','train','garden','team']);gardenDo(kids,'tool',{tool:'train'});gardenDo(kids,'place',{gardenIndex:0});gardenDo(kids,'place',{gardenIndex:1});
   faults.save=true;gardenDo(kids,'tool',{tool:'take'});gardenDo(kids,'place',{gardenIndex:0});gardenDo(kids,'undo');assert.equal(kids.data.gardenLayout[0],'train');assert.equal(kids.data.gardenUnsaved,true);assert.equal(kids.data.gardenCanUndo,false);
   faults.save=false;gardenDo(kids,'retry');assert.deepEqual(storage.get('family-play:v1').stickers,['kitchen','train','garden','team']);assert.equal(JSON.stringify(kids.data.tasks),tasks);assert.ok(share.endsWith('.17.k2'));gardenDo(kids,'menu');assert.equal(kids.onShareAppMessage().path,share);kids.onUnload();
@@ -2276,4 +2283,42 @@ test('花园材料与取回的真实无障碍名称包含当前选中状态',asy
     const b=nodes().find(n=>n.dataset.tool===tool);assert.ok(b);kids.gardenAction(event(b.dataset));assertLabels(tool);
   }
   kids.onUnload();
+});
+
+
+test('逐客送餐真实按钮绑定当前客人，独立收到可撤回，旧核对与增减事件不能越界',async()=>{
+  for(const first of ['rabbit','bear']){
+    const {page,event,storage}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',2,17,2);
+    const nodes=()=>templateElements(kids,'kids');
+    const button=(action,guest)=>{const b=nodes().find(n=>n.name==='button'&&n.handler==='kitchenAction'&&n.dataset.action===action&&(guest===undefined||n.dataset.guest===guest));assert.ok(b,action+' '+guest);return b;};
+    const click=(action,guest)=>{const b=button(action,guest);assert.equal(b.disabled,false);kids.kitchenAction(event(b.dataset));};
+    assert.equal(button('serveGuest').disabled,true);fillKitchen(kids);assert.equal(kids.data.correct,false);
+    click('select',first);const name=kids.data.kitchenGuests.find(g=>g.id===first).name;assert.match(button('serveGuest',first).text,new RegExp(name));
+    const oldAdd=kitchenEvent(kids,{action:'add',guest:first,food:'apple'}),oldRemove=kitchenEvent(kids,{action:'remove',guest:first,food:kids.data.kitchenGuests.find(g=>g.id===first).order[0].food}),oldServe=event(button('serveGuest').dataset);
+    click('serveGuest',first);assert.equal(kids.data.kitchen.receipts[first],'received');assert.equal(kids.data.correct,false);
+    const notice=()=>nodes().find(n=>n.className?.split(' ').includes('feedback'));assert.ok(notice().text.startsWith('✓'));assert.ok(notice().className.split(' ').includes('success'));assert.equal(kids.data.kitchen.selected,null);assert.equal(button('serveGuest').disabled,true);assert.ok(!nodes().some(n=>n.handler==='next'));
+    const kept=JSON.stringify(kids.data.kitchen);for(const old of [oldAdd,oldRemove,oldServe])kids.kitchenAction(old);assert.equal(JSON.stringify(kids.data.kitchen),kept);
+    for(const n of nodes().filter(n=>n.className?.split(' ').includes('k2-snack')&&n.dataset.guest===first)){assert.equal(n.disabled,true);assert.ok(!n.text.includes('↶'));assert.ok(n.ariaLabel.startsWith('已送给'));}
+    const other=first==='rabbit'?'bear':'rabbit';click('select',other);kitchenDo(kids,'add',{guest:other,food:'apple'});
+    const failedAdd=kitchenEvent(kids,{action:'add',guest:other,food:'strawberry'}),failedRemove=kitchenEvent(kids,{action:'remove',guest:other,food:'apple'});click('serveGuest',other);assert.equal(kids.data.kitchen.receipts[other],'retry');assert.equal(kids.data.kitchen.receipts[first],'received');assert.ok(notice().text.startsWith('↻'));assert.ok(!notice().className.split(' ').includes('success'));
+    const retried=JSON.stringify(kids.data.kitchen);kids.kitchenAction(failedAdd);kids.kitchenAction(failedRemove);assert.equal(JSON.stringify(kids.data.kitchen),retried);
+    const rapidRemove=kitchenEvent(kids,{action:'remove',guest:other,food:'apple'}),rapidAdd=kitchenEvent(kids,{action:'add',guest:other,food:'apple'}),token=kids.data.taskToken;
+    kids.kitchenAction(rapidRemove);kids.kitchenAction(rapidAdd);kids.kitchenAction(rapidRemove);assert.equal(kids.data.taskToken,token);assert.equal(kids.data.kitchen.receipts[other],'editing');assert.equal(kids.data.kitchen.receipts[first],'received');
+    const plates=JSON.stringify(kids.data.kitchen.plates),recall=event(button('takeBack',first).dataset);click('takeBack',first);assert.equal(kids.data.kitchen.receipts[first],'editing');assert.equal(kids.data.kitchen.selected,first);assert.equal(JSON.stringify(kids.data.kitchen.plates),plates);assert.equal(kids.data.correct,false);
+    click('serveGuest',first);kids.kitchenAction(recall);assert.equal(kids.data.kitchen.receipts[first],'received');click('select',other);click('serveGuest',other);assert.equal(kids.data.correct,true);assert.equal(kids.data.kitchen.phase,'served');
+    const final=JSON.stringify(kids.data.kitchen);for(const action of ['takeBack','serveGuest','select','serve'])kitchenDo(kids,action,{guest:first});assert.equal(JSON.stringify(kids.data.kitchen),final);assert.deepEqual(storage.get('family-play:v1').stickers,[]);kids.onUnload();
+  }
+});
+
+test('逐客改单仅失效目标，保留另一人的收到或重试以及选中和两盘作品',async()=>{
+  for(const targetReceived of [false,true]){
+    const {page,event}=harness();const home=await page('home');home.onLoad();home.kids();home.confirmPlay();const kids=await page('kids');kids.onLoad();kids.onShow();kids.begin('kitchen',3,17,2);fillKitchen(kids);
+    const target=kids.data.kitchen.task.changedOrder.guest,other=target==='rabbit'?'bear':'rabbit',first=targetReceived?target:other,pending=targetReceived?other:target;
+    kitchenDo(kids,'select',{guest:first});kitchenDo(kids,'serveGuest',{guest:first});assert.equal(kids.data.kitchen.receipts[first],'received');
+    kitchenDo(kids,'select',{guest:pending});kitchenDo(kids,'remove',{guest:pending,food:kids.data.kitchenGuests.find(g=>g.id===pending).order[0].food});kitchenDo(kids,'serveGuest',{guest:pending});assert.equal(kids.data.kitchen.receipts[pending],'retry');
+    const plates=JSON.stringify(kids.data.kitchen.plates),oldSend=kitchenEvent(kids,{action:'serveGuest',guest:pending}),oldRecall=kitchenEvent(kids,{action:'takeBack',guest:first}),otherReceipt=kids.data.kitchen.receipts[other];
+    kitchenDo(kids,'changeOrder');assert.equal(kids.data.kitchen.receipts[target],'editing');assert.equal(kids.data.kitchen.receipts[other],otherReceipt);assert.equal(kids.data.kitchen.selected,pending);assert.equal(JSON.stringify(kids.data.kitchen.plates),plates);assert.equal(kids.data.correct,false);
+    const after=JSON.stringify(kids.data.kitchen);kids.kitchenAction(oldSend);kids.kitchenAction(oldRecall);kitchenDo(kids,'serve',{guest:pending});kids.serve(kidsEvent(kids));assert.equal(JSON.stringify(kids.data.kitchen),after);
+    const targetCard=templateElements(kids,'kids').find(n=>n.className?.split(' ').includes('k2-card')&&n.text.includes(kids.data.kitchenGuests.find(g=>g.id===target).name));assert.ok(targetCard);assert.ok(!targetCard.text.includes('✓ 已送到'));assert.ok(targetCard.text.includes('新订单'));kids.onUnload();
+  }
 });

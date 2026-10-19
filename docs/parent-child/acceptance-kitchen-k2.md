@@ -1,5 +1,7 @@
 # v58 双客人厨房k2：内部候选验收
 
+下文为原批次历史步骤与摘要；当前逐客送出、拿回修改及固定材料见[acceptance-kitchen-serving.md](acceptance-kitchen-serving.md)，旧全局一起送出不作为当前操作。
+
 内容库保持rev89/v58，玩法标记k2；67摘要d06481d02e56c664836ff13fea51d20d0c4b34618b56979da8e04f7aaf3e9ab0，完整未签收包family-review-v58-kitchen-k2-compact-d06481d0.md（888001 bytes）。精确c5e9b56独立实现评审通过，PR #96合入main335be74、PR/main CI成功；17:20:27 SGT官方内部预览已交付。217项检查通过不是原生显示、家庭喜好或具名真人签收通过；下列实际验收均仍待记录。
 
 从孩子入口选择“兔熊小厨房”：
