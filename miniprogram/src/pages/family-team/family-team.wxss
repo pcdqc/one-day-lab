@@ -118,12 +118,97 @@
 .motion-play .motion-workshop .motion-link { position: absolute; left: -8px; top: 50%; width: 6px; height: 3px; background: #526b50; }
 .motion-play .motion-workshop .motion-wheels { display: flex; justify-content: center; gap: 12px; height: 8px; }
 .motion-play .motion-workshop .motion-wheel { width: 8px; height: 8px; border-radius: 50%; background: #526b50; }
-.motion-play .motion-workshop .motion-stage-icon.motion-pulse-a { animation: motion-stage-a .26s ease-out 1; }
-.motion-play .motion-workshop .motion-stage-icon.motion-pulse-b { animation: motion-stage-b .26s ease-out 1; }
-@keyframes motion-stage-a { 0%,100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-3px) scale(1.03); } }
-@keyframes motion-stage-b { 0%,100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-3px) scale(1.03); } }
-@media (prefers-reduced-motion: reduce) {
-  .motion-play .motion-workshop .motion-stage-icon,
-  .motion-play .motion-workshop .motion-stage-icon.motion-pulse-a,
-  .motion-play .motion-workshop .motion-stage-icon.motion-pulse-b { animation: none; transition: none; }
+/* One stable actor; the pose is entirely derived from the existing score. */
+.motion-play .motion-stage-icon{position:relative;width:144px;height:120px;flex:none}
+.motion-play .motion-bunny{position:absolute;inset:0}
+.motion-play .motion-bunny-ear{position:absolute;top:5px;width:13px;height:36px;border:2px solid #a9826b;border-radius:55% 55% 30% 30%;background:#fff1da;box-sizing:border-box;z-index:0}
+.motion-play .motion-bunny-ear-left{left:53px;transform:rotate(-12deg)}
+.motion-play .motion-bunny-ear-right{left:79px;transform:rotate(12deg)}
+.motion-play .motion-bunny-ear>view{position:absolute;inset:6px 3px;background:#e9b8aa;border-radius:50%}
+.motion-play .motion-bunny-body{position:absolute;left:53px;top:64px;width:38px;height:49px;border:2px solid #8a7253;border-radius:42% 42% 20% 20%;box-sizing:border-box;background:#e4bd71;z-index:1}
+.motion-play .motion-bunny-face{position:absolute;left:48px;top:27px;width:48px;height:42px;border:2px solid #a9826b;border-radius:45%;box-sizing:border-box;background:#fff1da;z-index:2}
+.motion-play .motion-bunny-eye{position:absolute;top:14px;width:4px;height:6px;border-radius:50%;background:#35483f}
+.motion-play .motion-bunny-eye-left{left:11px}
+.motion-play .motion-bunny-eye-right{right:11px}
+.motion-play .motion-bunny-nose{position:absolute;left:19px;top:23px;width:6px;height:4px;border-radius:50%;background:#a36560}
+.motion-play .motion-bunny-mouth{position:absolute;left:17px;top:27px;width:10px;height:5px;border-bottom:2px solid #805a4b;border-radius:0 0 50% 50%}
+.motion-play .motion-bunny-arm{position:absolute;width:0;height:0;z-index:3}
+.motion-play .motion-bunny-upper,.motion-play .motion-bunny-forearm-line{position:absolute;left:0;top:-3px;height:6px;border:1px solid #a9826b;border-radius:4px;box-sizing:border-box;background:#fff1da;transform-origin:left center}
+.motion-play .motion-bunny-forearm,.motion-play .motion-bunny-swing{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:4}
+.motion-play .motion-bunny-hand{position:absolute;top:-9px;width:12px;height:18px;border:1px solid #a9826b;border-radius:5px 5px 6px 6px;box-sizing:border-box;background:#fff1da;transform-origin:center;z-index:5}
+.motion-play .motion-bunny-fingers{position:absolute;left:3px;top:2px;width:1px;height:6px;background:#bd9b7e;box-shadow:3px 0 0 #bd9b7e}
+.motion-play .motion-bunny-thumb{position:absolute;left:-3px;top:7px;width:4px;height:7px;border:1px solid #a9826b;border-radius:3px;box-sizing:border-box;background:#fff1da}
+.motion-play .motion-bunny-left{left:48px;top:88px}
+.motion-play .motion-bunny-right{left:96px;top:88px}
+.motion-play .motion-bunny-left .motion-bunny-upper{width:16.492px;transform:rotate(-75.964deg)}
+.motion-play .motion-bunny-right .motion-bunny-upper{width:16.492px;transform:rotate(-104.036deg)}
+.motion-play .motion-bunny-forearm{transform:rotate(90deg)}
+.motion-play .motion-bunny-forearm-line{width:14px}
+.motion-play .motion-bunny-hand{left:8px;transform:rotate(-90deg)}
+/* Clap: the two 12px palms meet at x72; forearms end at their centers. */
+.motion-play .motion-pose-clap .motion-bunny-left{left:44px;top:87px}
+.motion-play .motion-pose-clap .motion-bunny-right{left:100px;top:87px}
+.motion-play .motion-pose-clap .motion-bunny-left .motion-bunny-upper{width:17px;transform:rotate(-61.928deg)}
+.motion-play .motion-pose-clap .motion-bunny-right .motion-bunny-upper{width:17px;transform:rotate(-118.072deg)}
+.motion-play .motion-pose-clap .motion-bunny-left .motion-bunny-forearm{transform:rotate(-7.765deg)}
+.motion-play .motion-pose-clap .motion-bunny-right .motion-bunny-forearm{transform:rotate(-172.235deg)}
+.motion-play .motion-pose-clap .motion-bunny-forearm-line{width:22.204px}
+.motion-play .motion-pose-clap .motion-bunny-hand{left:16.204px}
+.motion-play .motion-pose-clap .motion-bunny-left .motion-bunny-hand{transform:rotate(7.765deg)}
+.motion-play .motion-pose-clap .motion-bunny-right .motion-bunny-hand{transform:rotate(172.235deg)}
+/* Wave: only the right hand is beside the face. */
+.motion-play .motion-pose-wave .motion-bunny-left .motion-bunny-forearm-line{width:13px}
+.motion-play .motion-pose-wave .motion-bunny-left .motion-bunny-hand{left:7px}
+.motion-play .motion-pose-wave .motion-bunny-right{left:111px;top:67px}
+.motion-play .motion-pose-wave .motion-bunny-right .motion-bunny-upper{width:19.647px;transform:rotate(165.256deg)}
+.motion-play .motion-pose-wave .motion-bunny-right .motion-bunny-forearm{transform:rotate(-75.379deg)}
+.motion-play .motion-pose-wave .motion-bunny-right .motion-bunny-forearm-line{width:23.77px}
+.motion-play .motion-pose-wave .motion-bunny-right .motion-bunny-hand{left:17.77px;transform:rotate(75.379deg)}
+/* Palms: open upward, separated, below the shoulders. */
+.motion-play .motion-pose-palms .motion-bunny-left{left:40px;top:87px}
+.motion-play .motion-pose-palms .motion-bunny-right{left:104px;top:87px}
+.motion-play .motion-pose-palms .motion-bunny-left .motion-bunny-upper{width:19.209px;transform:rotate(-51.34deg)}
+.motion-play .motion-pose-palms .motion-bunny-right .motion-bunny-upper{width:19.209px;transform:rotate(-128.66deg)}
+.motion-play .motion-pose-palms .motion-bunny-left .motion-bunny-forearm{transform:rotate(-138.366deg)}
+.motion-play .motion-pose-palms .motion-bunny-right .motion-bunny-forearm{transform:rotate(-41.634deg)}
+.motion-play .motion-pose-palms .motion-bunny-forearm-line{width:12.042px}
+.motion-play .motion-pose-palms .motion-bunny-hand{left:3.042px;top:-4.5px;width:18px;height:9px;border-top:0;border-radius:0 0 9px 9px}
+.motion-play .motion-pose-palms .motion-bunny-left .motion-bunny-hand{transform:rotate(138.366deg)}
+.motion-play .motion-pose-palms .motion-bunny-right .motion-bunny-hand{transform:rotate(41.634deg)}
+.motion-play .motion-pose-palms .motion-bunny-fingers{left:4px;top:2px;width:9px;height:1px;box-shadow:0 3px 0 #bd9b7e}
+.motion-play .motion-pose-palms .motion-bunny-thumb{left:-3px;top:0;height:5px}
+.motion-play .motion-bunny-marker{position:absolute;left:110px;top:9px;display:flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;padding:2px;border:1px solid #acbaa2;border-radius:14px;background:#fffdf5;font-size:27px;line-height:1.2;z-index:6}
+.motion-play .motion-marker-hidden{display:none}
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-a .motion-bunny-left .motion-bunny-swing{animation:motion-clap-left-a .26s ease-out 1}
+@keyframes motion-clap-left-a{0%{transform:rotate(-28deg)}55%,100%{transform:rotate(0deg)}}
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-b .motion-bunny-left .motion-bunny-swing{animation:motion-clap-left-b .26s ease-out 1}
+@keyframes motion-clap-left-b{0%{transform:rotate(-28deg)}55%,100%{transform:rotate(0deg)}}
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-a .motion-bunny-right .motion-bunny-swing{animation:motion-clap-right-a .26s ease-out 1}
+@keyframes motion-clap-right-a{0%{transform:rotate(28deg)}55%,100%{transform:rotate(0deg)}}
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-b .motion-bunny-right .motion-bunny-swing{animation:motion-clap-right-b .26s ease-out 1}
+@keyframes motion-clap-right-b{0%{transform:rotate(28deg)}55%,100%{transform:rotate(0deg)}}
+.motion-play .motion-workshop .motion-pose-wave.motion-pulse-a .motion-bunny-right .motion-bunny-swing{animation:motion-wave-right-a .26s ease-out 1}
+@keyframes motion-wave-right-a{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-12deg)}65%{transform:rotate(12deg)}}
+.motion-play .motion-workshop .motion-pose-wave.motion-pulse-b .motion-bunny-right .motion-bunny-swing{animation:motion-wave-right-b .26s ease-out 1}
+@keyframes motion-wave-right-b{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-12deg)}65%{transform:rotate(12deg)}}
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-a .motion-bunny-left .motion-bunny-swing{animation:motion-palms-left-a .26s ease-out 1}
+@keyframes motion-palms-left-a{0%{transform:rotate(10deg)}65%,100%{transform:rotate(0deg)}}
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-b .motion-bunny-left .motion-bunny-swing{animation:motion-palms-left-b .26s ease-out 1}
+@keyframes motion-palms-left-b{0%{transform:rotate(10deg)}65%,100%{transform:rotate(0deg)}}
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-a .motion-bunny-right .motion-bunny-swing{animation:motion-palms-right-a .26s ease-out 1}
+@keyframes motion-palms-right-a{0%{transform:rotate(-10deg)}65%,100%{transform:rotate(0deg)}}
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-b .motion-bunny-right .motion-bunny-swing{animation:motion-palms-right-b .26s ease-out 1}
+@keyframes motion-palms-right-b{0%{transform:rotate(-10deg)}65%,100%{transform:rotate(0deg)}}
+@media(prefers-reduced-motion:reduce){
+.motion-play .motion-workshop .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-a .motion-bunny-left .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-b .motion-bunny-left .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-a .motion-bunny-right .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-clap.motion-pulse-b .motion-bunny-right .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-wave.motion-pulse-a .motion-bunny-right .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-wave.motion-pulse-b .motion-bunny-right .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-a .motion-bunny-left .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-b .motion-bunny-left .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-a .motion-bunny-right .motion-bunny-swing,
+.motion-play .motion-workshop .motion-pose-palms.motion-pulse-b .motion-bunny-right .motion-bunny-swing{animation:none;transition:none}
 }

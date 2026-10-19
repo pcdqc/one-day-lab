@@ -2047,6 +2047,10 @@ test("动作作品舞台逐拍对应两组车厢，相同动作交替落拍且�
     for(let pos=0;pos<moves.length*2;pos++){
       const card=team.data.motionChoices.find(c=>c.id===moves[pos%moves.length]);
       assert.equal(team.data.motionStage.position,pos);assert.equal(team.data.motionStage.icon,card.icon);
+      assert.equal(team.data.motionStage.pose,card.id);assert.equal(nodes('motion-pose-'+card.id).length,1);
+      const actor=nodes('motion-bunny')[0];assert.ok(actor);assert.equal(actor.attrs['wx:if'],undefined);assert.equal(actor.attrs['wx:key'],undefined);
+      const parts=nodes('motion-bunny-arm');assert.equal(parts.length,2);assert.ok(parts.every(n=>!n.handler&&!n.attrs['wx:if']&&!n.attrs['wx:key']));assert.equal(nodes('motion-bunny-swing').length,2);
+      assert.equal(nodes('motion-bunny-marker')[0].text,'');assert.equal(nodes('motion-stage-icon')[0].attrs['aria-hidden'],'true');
       assert.equal(team.data.motionStage.label,`第${pos+1}/${moves.length*2}拍 · ${card.label}`);
       const pulse=pos%2===0?'a':'b';assert.equal(team.data.motionStage.pulse,pulse);assert.equal(nodes('motion-pulse-'+pulse).length,1);
       assert.equal(nodes('motion-workshop').length,1);assert.equal(nodes('motion-work-group').length,2);
@@ -2054,10 +2058,10 @@ test("动作作品舞台逐拍对应两组车厢，相同动作交替落拍且�
       assert.ok(nodes('motion-car').every(n=>n.attrs['wx:key']==='position'&&!n.handler));
       timers.get(team._motionTimer)();
     }
-    assert.equal(team.data.motion.phase,'finished');assert.equal(team.data.motionStage.kind,'arrived');assert.equal(team.data.motionStage.pulse,'');assert.equal(nodes('motion-current').length,1);
+    assert.equal(team.data.motion.phase,'finished');assert.equal(team.data.motionStage.kind,'arrived');assert.equal(team.data.motionStage.pose,'neutral');assert.equal(nodes('motion-bunny-marker')[0].text,'🚉');assert.equal(team.data.motionStage.pulse,'');assert.equal(nodes('motion-current').length,1);
     motionDo(team,'swap');motionDo(team,'play');const heldPause=motionEvent(team,{action:'pause'});timers.get(team._motionTimer)();team.motionAction(heldPause);
-    assert.equal(team.data.motion.phase,'paused');assert.equal(nodes('motion-pulse-a').length+nodes('motion-pulse-b').length,0);
-    motionDo(team,'step');assert.equal(team.data.motionStage.position,2);assert.equal(team.data.motionStage.pulse,'');
+    assert.equal(team.data.motion.phase,'paused');assert.equal(team.data.motionStage.pose,moves[1]);assert.equal(nodes('motion-pulse-a').length+nodes('motion-pulse-b').length,0);
+    motionDo(team,'step');assert.equal(team.data.motionStage.position,2);assert.equal(team.data.motionStage.pose,moves[2%moves.length]);assert.equal(team.data.motionStage.pulse,'');
     motionDo(team,'resume');assert.equal(team.data.motionStage.pulse,'a');team.onHide();team.onShow();
     assert.equal(team.data.motion.phase,'paused');assert.equal(team.data.motionStage.pulse,'');assert.equal(team._motionTimer,null);
     motionDo(team,'demo');assert.equal(team.data.motionDemo,true);assert.equal(nodes('motion-pulse-a').length+nodes('motion-pulse-b').length,0);motionDo(team,'close-demo');
@@ -2072,18 +2076,31 @@ test("动作作品舞台补格仅正确后恢复第二组，错选提示跳过�
     const nodes=c=>templateElements(team,'team').filter(n=>n.className?.split(/\s+/).includes(c));
     for(let gap=0;gap<moves.length;gap++){
       motionDo(team,'challenge');assert.equal(team.data.motion.challenge.gap,gap);
-      const hidden=()=>{assert.equal(team.data.motionStage.icon,'？');assert.equal(team.data.motionStage.position,-1);assert.equal(team.data.motionGroups[1].beats[gap].move,null);assert.equal(nodes('motion-gap').length,1);assert.equal(nodes('motion-current').length,0);assert.equal(nodes('motion-stage-icon')[0].text,'？');assert.deepEqual(Array.from(team.data.motionGroups[0].beats,b=>b.move),moves);};
+      const hidden=()=>{assert.equal(team.data.motionStage.pose,'neutral');assert.equal(nodes('motion-pose-neutral').length,1);assert.equal(nodes('motion-bunny-marker')[0].text,'？');assert.equal(team.data.motionStage.icon,'？');assert.equal(team.data.motionStage.position,-1);assert.equal(team.data.motionGroups[1].beats[gap].move,null);assert.equal(nodes('motion-gap').length,1);assert.equal(nodes('motion-current').length,0);assert.equal(nodes('motion-stage-icon')[0].text.trim(),'？');assert.deepEqual(Array.from(team.data.motionGroups[0].beats,b=>b.move),moves);};
       hidden();assert.equal(nodes('motion-reference').length,0);
       const wrong=team.data.motionChoices.find(c=>c.id!==moves[gap]).id;motionDo(team,'answer',{move:wrong});assert.equal(team.data.motion.challenge.status,'wrong');hidden();
       motionDo(team,'hint');hidden();assert.equal(nodes('motion-reference').length,1);assert.match(nodes('motion-reference')[0].text,/看这里/);
       if(outcome==='right'){
-        motionDo(team,'answer',{move:moves[gap]});assert.equal(team.data.motionStage.kind,'restored');assert.equal(team.data.motionGroups[1].beats[gap].move,moves[gap]);assert.equal(nodes('motion-gap').length,0);
+        motionDo(team,'answer',{move:moves[gap]});assert.equal(team.data.motionStage.pose,moves[gap]);assert.equal(nodes('motion-pose-'+moves[gap]).length,1);assert.equal(nodes('motion-bunny-marker')[0].text,'');assert.equal(team.data.motionStage.kind,'restored');assert.equal(team.data.motionGroups[1].beats[gap].move,moves[gap]);assert.equal(nodes('motion-gap').length,0);
         const restored=nodes('motion-car').filter(n=>n.ariaLabel.includes('补回了'));assert.equal(restored.length,1);assert.match(restored[0].ariaLabel,new RegExp(`第2组，第${gap+1}节`));assert.match(restored[0].text,/补回了/);
       }else{motionDo(team,'skip');assert.equal(team.data.motionStage.kind,'skipped');hidden();assert.equal(nodes('motion-car').filter(n=>n.ariaLabel.includes('补回了')).length,0);}
       assert.equal(team.data.motionStage.pulse,'');assert.equal(team.data.correct,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);assert.equal(audios.length,0);motionDo(team,'swap');assert.deepEqual(Array.from(team.data.motion.moves),moves);
     }
     team.onUnload();
   }
+});
+
+test('小兔编辑预览跟随当前槽，改一节只改变该位置两组演出，换人保留作品且不加时钟或声音',async()=>{
+ const {page,event,timers,audios,storage}=harness(),home=await page('home');home.onLoad();home.kids();home.confirmPlay();const p=await page('team');p.onShow();p.select(event({id:'motion'}));motionDo(p,'direct');motionDo(p,'length',{value:3});
+ const pose=()=>p.data.motionStage.pose,actor=()=>templateElements(p,'team').find(n=>n.className?.split(' ').includes('motion-bunny'));
+ assert.equal(pose(),'neutral');assert.equal(p.data.motionStage.icon,'＋');
+ for(const move of ['clap','wave']){motionDo(p,'pick',{move});assert.equal(pose(),'neutral','自动转到下一空槽应预览空位，不缓存刚选动作');assert.equal(p.data.motionStage.pulse,'');}
+ motionDo(p,'pick',{move:'palms'});assert.equal(pose(),'palms');assert.match(p.data.motionStage.label,/摊开手/);
+ motionDo(p,'slot',{index:0});assert.equal(pose(),'clap');motionDo(p,'slot',{index:1});assert.equal(pose(),'wave');motionDo(p,'pick',{move:'clap'});assert.equal(pose(),'clap');assert.deepEqual(Array.from(p.data.motion.moves),['clap','clap','palms']);
+ assert.equal(actor().children.filter(n=>n.className?.split(' ').includes('motion-bunny-arm')).length,2);assert.equal(timers.size,1);assert.equal(audios.length,0);motionDo(p,'play');const tick=timers.get(p._motionTimer),token=p.data.motionToken,run=p._playEpoch,frames=[];
+ for(let i=0;i<6;i++){frames.push(pose());assert.equal(p.data.motionToken,token);assert.equal(p._playEpoch,run);assert.equal(timers.size,2);tick();}
+ assert.deepEqual(frames,['clap','clap','palms','clap','clap','palms']);assert.equal(p.data.motion.phase,'finished');assert.equal(pose(),'neutral');assert.equal(timers.size,1);
+ motionDo(p,'swap');assert.equal(p.data.motion.leader,'child');assert.deepEqual(Array.from(p.data.motion.moves),['clap','clap','palms']);assert.equal(pose(),'clap');assert.equal(p.data.correct,false);assert.deepEqual(storage.get('family-play:v1').stickers,[]);assert.equal(audios.length,0);p.onUnload();
 });
 
 test("玩法面板独立代次拒绝收起重开旧操作，核心控制不因开合失效",async()=>{
