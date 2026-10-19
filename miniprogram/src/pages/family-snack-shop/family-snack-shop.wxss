@@ -139,3 +139,68 @@
 .snack-mouth-target{position:absolute;left:50%;top:188rpx;width:100rpx;height:90rpx;transform:translateX(-50%);box-sizing:border-box;border:3rpx dashed transparent;border-radius:50%;pointer-events:none;z-index:5}
 .snack-mouth-open{border-color:#b27e58;background:rgba(255,248,233,.22)}
 .snack-dragging .snack-product{animation:none}
+.snack-page .topbar>text{flex:1;min-width:0;text-align:center}
+.snack-page .snack-help-open{font-size:26rpx;padding:12rpx 16rpx;flex:none}
+.snack-page .snack-help-open[disabled]{opacity:.5}
+.snack-help-page{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}
+.snack-help-page .topbar{flex:none}
+.snack-help{display:flex;flex:1;flex-direction:column;min-height:0;margin-top:18rpx}
+.snack-help-tabs{display:flex;gap:8rpx;flex:none}
+.snack-page .snack-help-tab{display:flex;align-items:center;justify-content:center;flex:1;width:0;padding:12rpx 5rpx;min-height:48px;border:2rpx solid #bdccba;border-radius:20rpx;background:#fffdf5;font-size:26rpx;text-align:center;line-height:1.35}
+.snack-page .snack-help-selected{background:#25473d;color:#fff;border-color:#25473d}
+.snack-help-scroll{flex:1;height:0;min-height:0;margin-top:12rpx}
+.snack-help-caption{text-align:center;color:#566958;font-size:26rpx;margin:12rpx 0}
+.snack-help-footer{flex:none;padding-bottom:env(safe-area-inset-bottom)}
+.snack-help-footer .primary{margin:12rpx 0 5rpx}
+.guide-step{background:#fffdf5;border:2rpx solid #d8dfce;border-radius:28rpx;margin:0 0 16rpx;overflow:hidden}
+.guide-step-title{font-size:30rpx;font-weight:700;padding:12rpx 18rpx}
+.guide-scene{position:relative;height:280rpx;background:#e8efdf;overflow:hidden}
+.guide-art{position:absolute;inset:0}
+.guide-bunny{left:auto;right:24rpx;top:30rpx;transform:scale(.8);transform-origin:top right}
+.guide-bunny .snack-arm{top:190rpx;transform:rotate(-35deg)}
+.guide-bunny .snack-eye{transform:translate(-3rpx,3rpx)}
+.guide-pair{position:relative;width:140rpx;height:70rpx;z-index:7}
+.guide-stick{position:absolute;left:-10rpx;right:-10rpx;top:32rpx;height:8rpx;background:#a37147;border-radius:5rpx}
+.guide-pair-fruit{display:flex;gap:10rpx;position:relative}
+.guide-fruit{width:64rpx;height:64rpx;font-size:58rpx;line-height:64rpx;display:flex;align-items:center;justify-content:center;flex:none}
+.guide-hand{position:absolute;width:40rpx;height:42rpx;background:#edc18d;border:2rpx solid #805f42;border-radius:12rpx 12rpx 16rpx 16rpx;box-sizing:border-box;z-index:12;transform-origin:top center}
+.guide-finger{position:absolute;left:12rpx;top:-25rpx;width:12rpx;height:32rpx;border:2rpx solid #805f42;background:#edc18d;border-radius:9rpx;box-sizing:border-box}
+.guide-thumb{position:absolute;left:-11rpx;top:3rpx;width:15rpx;height:25rpx;background:#edc18d;border:2rpx solid #805f42;border-radius:9rpx;transform:rotate(-25deg)}
+.guide-contact{position:absolute;left:9rpx;top:-34rpx;width:18rpx;height:18rpx;box-sizing:border-box;border:3rpx solid #25473d;border-radius:50%;background:#fff5c8}
+.guide-grip{left:14rpx;top:57rpx}
+.guide-hold{position:absolute;left:-185rpx;top:185rpx}
+.guide-aim{position:absolute;left:63rpx;top:109rpx}
+.guide-held{position:absolute;left:63rpx;top:190rpx}
+.guide-mouth-ring{position:absolute;left:45rpx;top:94rpx;width:100rpx;height:90rpx;border:3rpx dashed #916747;border-radius:50%;box-sizing:border-box;z-index:6}
+.guide-lift-path{position:absolute;left:-153rpx;top:217rpx;width:260rpx;height:0;border-top:5rpx dotted #4b6956;transform:rotate(-17deg);transform-origin:left center;z-index:5}
+.guide-lift-path::after{content:'';position:absolute;right:0;top:-9rpx;width:12rpx;height:12rpx;border-top:4rpx solid #4b6956;border-right:4rpx solid #4b6956;transform:rotate(45deg)}
+.guide-return-path{position:absolute;left:76rpx;top:148rpx;height:50rpx;font-size:46rpx;line-height:1;color:#4b6956;z-index:5}
+.guide-released{left:-105rpx;top:168rpx;transform:rotate(-25deg)}
+.guide-pantry{display:flex;justify-content:center;gap:80rpx;padding-top:15rpx}
+.guide-source{position:relative;width:104rpx;height:76rpx;background:#fffdf5;border:3rpx solid #c9d6c3;border-radius:20rpx;text-align:center;font-size:58rpx;line-height:76rpx}
+.guide-tap{left:63rpx;top:65rpx}
+.guide-place-path{position:absolute;left:calc(50% - 100rpx);top:104rpx;height:50rpx;font-size:46rpx;line-height:1;color:#4b6956}
+.guide-table{display:flex;justify-content:center;gap:16rpx;margin-top:65rpx;padding:10rpx;background:#f4d29a;border-top:6rpx solid #ffedc9}
+.guide-slot{display:flex;align-items:center;justify-content:center;width:105rpx;height:82rpx;border:3rpx dashed #bf956b;border-radius:20rpx;background:#fff1d3;font-size:52rpx}
+.guide-tools{display:flex;align-items:center;justify-content:center;gap:14rpx;height:100%}
+.guide-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;width:205rpx;height:210rpx;border:3rpx solid #ddc88f;border-radius:24rpx;background:#f4e4bb;font-size:28rpx;font-weight:700;gap:22rpx}
+.guide-or{font-size:24rpx;color:#566958;writing-mode:vertical-rl}
+.snack-page .guide-cup{width:130rpx;height:100rpx;margin:0;border-width:5rpx;border-top-width:7rpx;border-radius:10rpx 10rpx 25rpx 25rpx;z-index:7}
+.guide-send-source{position:absolute;left:20rpx;top:65rpx;display:flex;align-items:center;flex-direction:column;gap:25rpx}
+.guide-fake-button{display:flex;align-items:center;justify-content:center;padding:10rpx 16rpx;min-height:55rpx;box-sizing:border-box;background:#b94722;color:#fff;border-radius:18rpx;font-size:26rpx;font-weight:700;text-align:center}
+.guide-send-path{position:absolute;left:42%;top:105rpx;color:#4b6956;font-size:48rpx}
+.guide-alternative{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12rpx;margin:18rpx 0;font-size:26rpx}
+.guide-press-pair{display:flex;align-items:center;justify-content:center;gap:12rpx;height:100%}
+.guide-press-example{position:relative;width:235rpx;height:260rpx;flex:none}
+.guide-press-source{position:absolute;left:50rpx;top:8rpx;font-size:62rpx;line-height:76rpx;width:90rpx;text-align:center}
+.guide-press-source .guide-tap{left:43rpx;top:65rpx}
+.guide-press-arrow{position:absolute;left:90rpx;top:108rpx;font-size:42rpx;line-height:1;color:#4b6956}
+.guide-bowl{position:absolute;left:2rpx;right:2rpx;bottom:5rpx;height:94rpx;box-sizing:border-box;background:#fff3d9;border:6rpx solid #c9986c;border-top-width:10rpx;border-radius:16rpx 16rpx 60rpx 60rpx}
+.guide-mixture{position:absolute;left:15rpx;right:15rpx;bottom:5rpx;height:35rpx;display:flex;border-radius:10rpx 10rpx 32rpx 32rpx;overflow:hidden}
+.guide-bowl .snack-pulp{position:absolute;left:20rpx;top:-20rpx;margin:0;width:80rpx;height:30rpx}
+.guide-bowl .snack-pulp text{font-size:54rpx;left:8rpx;top:-18rpx}
+.guide-bowl .guide-pulp-apple{left:120rpx}
+.guide-whole{position:absolute;right:18rpx;top:-45rpx;font-size:58rpx}
+.guide-then{font-size:24rpx;color:#566958}
+.snack-page .guide-held-cup{position:absolute;left:32rpx;top:180rpx}
+.guide-cup-tap{left:79rpx;top:245rpx}
