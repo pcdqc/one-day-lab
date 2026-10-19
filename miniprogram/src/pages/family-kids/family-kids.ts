@@ -51,13 +51,14 @@ function kitchenBoard(kitchen: KitchenState | null) {
   return {
     kitchen,
     kitchenGuests: kitchen && feedback ? kitchenFriends.map(friend => ({
-      ...friend, selected: kitchen.selected === friend.id, checked: kitchen.checked,
-      matched: kitchen.checked && feedback.guests[friend.id].matched,
+      ...friend, selected: kitchen.selected === friend.id, checked: kitchen.receipts[friend.id] !== "editing",
+      received: kitchen.receipts[friend.id] === "received", matched: kitchen.receipts[friend.id] === "received",
       order: foodPictures(feedback.orders[friend.id]), plate: foodPictures(kitchen.plates[friend.id]),
       missing: foodPictures(feedback.guests[friend.id].missing), extra: foodPictures(feedback.guests[friend.id].extra),
       changed: kitchen.orderChanged && change?.guest === friend.id,
     })) : [],
     kitchenSelectedName: selected?.name ?? "",
+    kitchenCanSend: !!kitchen && !!selected && kitchen.phase === "edit" && kitchen.receipts[selected.id] !== "received",
     kitchenCanAdd: !!kitchen && !!selected && kitchen.phase === "edit" && kitchen.plates[selected.id].apple + kitchen.plates[selected.id].strawberry < 4,
     kitchenCanChange: kitchen?.task.level === 3 && !kitchen.orderChanged && kitchen.phase === "edit",
     kitchenChange: change && from && to ? { guest: change.guest, name: kitchenFriends.find(friend => friend.id === change.guest)!.name, from: from.icon, to: to.icon } : null,
@@ -68,10 +69,16 @@ function kitchenDemoFrames() {
   const actions: (KitchenAction | null)[] = [null,
     { type: "select", guest: "rabbit" }, { type: "add", guest: "rabbit", food: "apple" },
     { type: "add", guest: "rabbit", food: "strawberry" }, { type: "remove", guest: "rabbit", food: "strawberry" },
-    { type: "add", guest: "rabbit", food: "apple" }, { type: "select", guest: "bear" },
-    { type: "add", guest: "bear", food: "strawberry" }, null, { type: "serve" }, null, null];
-  const lines = ["先看两张小订单", "点兔子的盘子", "放一个苹果", "这份草莓放错了，点它拿回来", "拿回草莓，盘子保留", "再放一个苹果", "换到小熊的盘子", "放一颗草莓", "两盘摆好了，点送点心", "送到了，两位朋友都收到了", "送出之前，点水果可以拿回来改", "准备好，就自己试试"];
-  return actions.map((action, index) => { if (action) state = reduceKitchen(state, action); return { guests: kitchenBoard(state).kitchenGuests, line: lines[index], send: index === 8, served: index >= 9 }; });
+    { type: "add", guest: "rabbit", food: "apple" }, { type: "serveGuest", guest: "rabbit" },
+    { type: "select", guest: "bear" }, { type: "add", guest: "bear", food: "strawberry" },
+    { type: "serveGuest", guest: "bear" }, null, null];
+  const lines = ["先看两张小订单", "点兔子的盘子", "放一个苹果", "这份草莓放错了，点它拿回来", "拿回草莓，盘子保留", "兔子的摆好了，点送给兔子", "兔子收到了，再选另一位", "换到小熊的盘子", "点送给小熊", "送到了，两位朋友都收到了", "先送一位，再照顾另一位", "准备好，就自己试试"];
+  return actions.map((action, index) => {
+    if (action) state = reduceKitchen(state, action);
+    const board = kitchenBoard(state);
+    return { guests: board.kitchenGuests, line: lines[index], send: index === 5 || index === 8, served: state.phase === "served",
+      button: board.kitchenSelectedName ? `🍽 送给${board.kitchenSelectedName} →` : state.phase === "served" ? "✓ 两位朋友收到了" : state.receipts.rabbit === "received" ? "✓ 兔子收到了" : "先选一个盘子" };
+  });
 }
 const kitchenDemo = kitchenDemoFrames();
 Page({
@@ -102,7 +109,7 @@ Page({
     plate: [] as string[],
     kitchenRules: 1 as 1 | 2,
     kitchenFoods, ...kitchenBoard(null),
-    kitchenDemoGuests: kitchenDemo[0].guests, kitchenDemoLine: "", kitchenDemoSend: false, kitchenDemoServed: false, kitchenDemoFrame: 0, kitchenDemoRun: 0,
+    kitchenDemoGuests: kitchenDemo[0].guests, kitchenDemoLine: "", kitchenDemoButton: "", kitchenDemoSend: false, kitchenDemoServed: false, kitchenDemoFrame: 0, kitchenDemoRun: 0,
     correct: false,
     hint: false,
     demo: false,
@@ -401,29 +408,29 @@ Page({
     if (action === "help") { this.setData({ hint: !this.data.hint }); return; }
     if (action === "demo") { this.openKitchenDemo(); return; }
     let event: KitchenAction;
-    if (action === "select" || action === "add" || action === "remove") {
+    if (action === "select" || action === "takeBack" || action === "serveGuest" || action === "add" || action === "remove") {
       const friend = kitchenFriends.find(friend => friend.id === data.guest);
       if (!friend) return;
-      if (action === "select") event = { type: "select", guest: friend.id };
+      if (action === "select" || action === "takeBack" || action === "serveGuest") event = { type: action, guest: friend.id };
       else {
         const food = kitchenFoods.find(food => food.id === data.food);
         if (!food) return;
         event = { type: action, guest: friend.id, food: food.id };
       }
-    } else if (action === "serve" || action === "changeOrder") event = { type: action };
+    } else if (action === "changeOrder") event = { type: action };
     else return;
     const next = reduceKitchen(state, event);
     if (next === state) return;
-    const boundary = next.selected !== state.selected || next.orderChanged !== state.orderChanged || next.phase !== state.phase;
-    const edited = event.type === "add" || event.type === "remove" || event.type === "changeOrder";
+    const boundary = next.selected !== state.selected || next.orderChanged !== state.orderChanged || next.phase !== state.phase || event.type === "serveGuest" || event.type === "takeBack";
+    const recipient = event.type === "serveGuest" ? kitchenFriends.find(friend => friend.id === event.guest)!.name : "";
     this.setData({ ...kitchenBoard(next), taskToken: boundary ? ++this._taskEpoch : this._taskEpoch,
       correct: next.phase === "served", hint: next.phase === "served" ? false : this.data.hint,
-      feedback: event.type === "serve" ? next.phase === "served" ? "送到啦，两位朋友都收到了！" : "看看各自的小订单，拿回来改一改也可以。" : edited ? "" : this.data.feedback,
+      feedback: event.type === "serveGuest" ? next.phase === "served" ? "送到啦，两位朋友都收到了！" : next.receipts[event.guest] === "received" ? `送到啦，${recipient}收到了。再选另一位。` : `看看${recipient}的小订单，拿回来改一改也可以。` : "",
     });
   },
   showKitchenDemoFrame(index: number) {
     const frame = kitchenDemo[index];
-    if (frame) this.setData({ kitchenDemoFrame: index, kitchenDemoGuests: frame.guests, kitchenDemoLine: frame.line, kitchenDemoSend: frame.send, kitchenDemoServed: frame.served });
+    if (frame) this.setData({ kitchenDemoFrame: index, kitchenDemoGuests: frame.guests, kitchenDemoLine: frame.line, kitchenDemoButton: frame.button, kitchenDemoSend: frame.send, kitchenDemoServed: frame.served });
   },
   openKitchenDemo() {
     if (!this.active("game") || this.data.correct || !this.data.task?.kitchen || !this.data.kitchen) return;

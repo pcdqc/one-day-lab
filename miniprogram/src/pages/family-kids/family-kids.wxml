@@ -18,18 +18,18 @@
   <view class="k2-shop-sign">🍎 点心开张啦 🍓</view>
   <view class="kid-instruction k2-instruction">{{correct?'两位朋友都收到了！':kitchenSelectedName?'给'+kitchenSelectedName+'放点心':'先选一个盘子'}}</view>
   <view class="k2-tables">
-   <view wx:for="{{kitchenGuests}}" wx:for-item="guest" wx:for-index="guestIndex" wx:key="id" class="k2-card {{guest.selected?'k2-selected':''}} {{guest.checked?(guest.matched?'k2-matched':'k2-thinking'):''}} {{correct?'k2-served':''}}">
+   <view wx:for="{{kitchenGuests}}" wx:for-item="guest" wx:for-index="guestIndex" wx:key="id" class="k2-card {{guest.selected?'k2-selected':''}} {{guest.checked?(guest.matched?'k2-matched':'k2-thinking'):''}} {{guest.received?'k2-served':''}}">
     <view class="k2-guest-header"><view class="k2-character {{guest.id}}" aria-hidden="true"><view class="k2-ear ear-left"><view></view></view><view class="k2-ear ear-right"><view></view></view><view class="k2-hand hand-left"></view><view class="k2-hand hand-right"></view><view class="k2-face"><view class="k2-eye eye-left"></view><view class="k2-eye eye-right"></view><view class="k2-cheek cheek-left"></view><view class="k2-cheek cheek-right"></view><view class="k2-nose"></view><view class="k2-mouth"></view></view></view>
     <view class="k2-guest-name">{{guest.name}} <text wx:if="{{guest.checked}}">{{guest.matched?'✓':'👇'}}</text></view></view>
     <view class="k2-order"><view class="k2-order-label">{{guest.changed?'新订单':'想吃这些'}}</view><view class="k2-food-row"><text wx:for="{{guest.order}}" wx:for-item="orderFood" wx:for-index="orderIndex" wx:key="id">{{orderFood.icon}}</text></view></view>
     <view wx:if="{{guest.changed && kitchenChange}}" class="k2-change-note">{{kitchenChange.from}} → {{kitchenChange.to}}</view>
-    <button class="k2-select" disabled="{{correct}}" data-action="select" data-guest="{{guest.id}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">{{correct?'✓ 已送到':guest.selected?'▼ 正在装盘':'点这里选盘'}}</button>
+    <button class="k2-select" disabled="{{correct}}" data-action="{{guest.received?'takeBack':'select'}}" data-guest="{{guest.id}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">{{guest.received?(correct?'✓ 已送到':'↶ 拿回来改'):guest.selected?'▼ 正在装盘':'点这里选盘'}}</button>
     <view class="k2-dish" aria-label="{{guest.name}}的盘子">
-     <button wx:for="{{guest.plate}}" wx:for-item="snack" wx:for-index="snackIndex" wx:key="id" class="k2-snack" disabled="{{correct}}" data-action="remove" data-guest="{{guest.id}}" data-food="{{snack.food}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction" aria-label="{{correct?'已送给'+guest.name+'的'+snack.name:'从'+guest.name+'盘中取回一个'+snack.name}}">{{snack.icon}}<text wx:if="{{!correct}}">↶</text></button>
+     <button wx:for="{{guest.plate}}" wx:for-item="snack" wx:for-index="snackIndex" wx:key="id" class="k2-snack" disabled="{{guest.received}}" data-action="remove" data-guest="{{guest.id}}" data-food="{{snack.food}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction" aria-label="{{guest.received?'已送给'+guest.name+'的'+snack.name:'从'+guest.name+'盘中取回一个'+snack.name}}">{{snack.icon}}<text wx:if="{{!guest.received}}">↶</text></button>
      <text wx:if="{{!guest.plate.length}}" class="k2-empty">{{guest.selected?'＋':'空盘'}}</text>
     </view>
     <view wx:if="{{guest.checked || hint}}" class="k2-plate-result" role="status">
-     <block wx:if="{{guest.checked}}"><view class="k2-result-label">核对结果</view><view wx:if="{{guest.matched}}">✓ 这盘配好啦</view><block wx:else><view wx:if="{{guest.missing.length}}">还差 <text wx:for="{{guest.missing}}" wx:for-item="missingFood" wx:for-index="missingIndex" wx:key="id">{{missingFood.icon}}</text></view><view wx:if="{{guest.extra.length}}">多了 <text wx:for="{{guest.extra}}" wx:for-item="extraFood" wx:for-index="extraIndex" wx:key="id">{{extraFood.icon}}</text></view></block></block>
+     <block wx:if="{{guest.received}}"><view class="k2-result-label">✓ 已送到</view></block><block wx:elif="{{guest.checked}}"><view class="k2-result-label">核对结果</view><view wx:if="{{guest.matched}}">✓ 这盘配好啦</view><block wx:else><view wx:if="{{guest.missing.length}}">还差 <text wx:for="{{guest.missing}}" wx:for-item="missingFood" wx:for-index="missingIndex" wx:key="id">{{missingFood.icon}}</text></view><view wx:if="{{guest.extra.length}}">多了 <text wx:for="{{guest.extra}}" wx:for-item="extraFood" wx:for-index="extraIndex" wx:key="id">{{extraFood.icon}}</text></view></block></block>
      <view wx:else class="k2-picture-help"><view class="k2-result-label">图示帮助</view><view wx:if="{{guest.missing.length}}">＋ 放入 <text wx:for="{{guest.missing}}" wx:for-item="neededFood" wx:for-index="neededIndex" wx:key="id">{{neededFood.icon}}</text></view><view wx:if="{{guest.extra.length}}">↶ 取回 <text wx:for="{{guest.extra}}" wx:for-item="returnFood" wx:for-index="returnIndex" wx:key="id">{{returnFood.icon}}</text></view><view wx:if="{{!guest.missing.length && !guest.extra.length}}">这盘摆好啦，等你送出</view></view>
     </view>
    </view>
@@ -38,7 +38,7 @@
    <view class="k2-pantry"><button wx:for="{{kitchenFoods}}" wx:for-item="food" wx:for-index="foodIndex" wx:key="id" class="k2-food-button" disabled="{{!kitchenCanAdd}}" data-action="add" data-guest="{{kitchen.selected}}" data-food="{{food.id}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction" aria-label="给{{kitchenSelectedName}}放一个{{food.name}}"><text>{{food.icon}}</text><view>＋ {{food.name}}</view></button></view>
    <view class="k2-note">{{!kitchen.selected?'选好盘子，就能放水果。':!kitchenCanAdd?'盘子满啦，点食物可以拿回来。':'点盘里的食物，可以拿回来改。'}}</view>
    <view wx:if="{{hint}}" class="k2-help">照着每盘下面的水果图改一改。</view>
-   <button class="primary k2-send" data-action="serve" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">🍽 送给两位朋友 →</button>
+   <button class="primary k2-send" disabled="{{!kitchenCanSend}}" data-action="serveGuest" data-guest="{{kitchen.selected}}" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">{{kitchenSelectedName?'🍽 送给'+kitchenSelectedName+' →':'先选一个盘子'}}</button>
    <button wx:if="{{kitchenCanChange}}" class="text-button k2-change" data-action="changeOrder" data-task-token="{{taskToken}}" data-task-index="{{index}}" data-task-id="{{task.id}}" bindtap="kitchenAction">⇄ 客人换一种 · 可选</button>
   </block>
  </block>
@@ -95,14 +95,14 @@
    </block>
    <block wx:elif="{{game==='kitchen' && task.kitchen}}">
     <view class="k2-tables k2-demo-tables">
-     <view wx:for="{{kitchenDemoGuests}}" wx:for-item="guest" wx:for-index="demoGuestIndex" wx:key="id" class="k2-card {{guest.selected?'k2-selected':''}} {{guest.matched?'k2-matched':''}} {{kitchenDemoServed?'k2-served':''}}">
+     <view wx:for="{{kitchenDemoGuests}}" wx:for-item="guest" wx:for-index="demoGuestIndex" wx:key="id" class="k2-card {{guest.selected?'k2-selected':''}} {{guest.matched?'k2-matched':''}} {{guest.received?'k2-served':''}}">
       <view class="k2-guest-header"><view class="k2-character {{guest.id}}" aria-hidden="true"><view class="k2-ear ear-left"><view></view></view><view class="k2-ear ear-right"><view></view></view><view class="k2-hand hand-left"></view><view class="k2-hand hand-right"></view><view class="k2-face"><view class="k2-eye eye-left"></view><view class="k2-eye eye-right"></view><view class="k2-cheek cheek-left"></view><view class="k2-cheek cheek-right"></view><view class="k2-nose"></view><view class="k2-mouth"></view></view></view>
       <view class="k2-guest-name">{{guest.name}} {{guest.matched?'✓':''}}</view></view><view class="k2-food-row k2-demo-order"><text wx:for="{{guest.order}}" wx:for-item="orderFood" wx:for-index="demoOrderIndex" wx:key="id">{{orderFood.icon}}</text></view>
-      <view class="k2-demo-select">{{guest.selected?'▼ 这个盘子':'小订单 ↑'}}</view>
+      <view class="k2-demo-select">{{guest.received?'✓ 已送到':guest.selected?'▼ 这个盘子':'小订单 ↑'}}</view>
       <view class="k2-dish"><view wx:for="{{guest.plate}}" wx:for-item="snack" wx:for-index="demoSnackIndex" wx:key="id" class="k2-demo-snack {{kitchenDemoFrame===3 && guest.id==='rabbit' && snack.food==='strawberry'?'demo-focus':''}}">{{snack.icon}}<text wx:if="{{kitchenDemoFrame===3 && guest.id==='rabbit' && snack.food==='strawberry'}}">↶</text></view><text wx:if="{{!guest.plate.length}}" class="k2-empty">○</text></view>
      </view>
     </view>
-    <view class="k2-demo-send {{kitchenDemoSend?'demo-focus':''}}">{{kitchenDemoServed?'✓ 两位朋友收到了':'🍽 送给两位朋友 →'}}</view>
+    <view class="k2-demo-send {{kitchenDemoSend?'demo-focus':''}}">{{kitchenDemoButton}}</view>
     <view class="k2-demo-line" role="status">{{kitchenDemoLine}}</view>
    </block>
    <block wx:elif="{{game==='kitchen'}}">

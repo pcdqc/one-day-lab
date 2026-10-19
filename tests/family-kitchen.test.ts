@@ -140,32 +140,51 @@ test('多seed生成始终合法、五题不重复且镜像方向交替，输入s
   assert.deepEqual(makeKitchenTasks(2, 1.8), makeKitchenTasks(2, 1));
 });
 
-test('每客人每种分别核对：客人互换、同总量错食物均拒绝，错单保留两盘', () => {
+test('每客人每种分别核对：互换、同总量错食物均重试，错单保留两盘', () => {
   const initial = start();
   const swapped = fill(initial, { rabbit: sample.orders.bear, bear: sample.orders.rabbit });
-  const checked = reduceKitchen(deepFreeze(swapped), { type: 'serve' });
+  const checked = reduceKitchen(deepFreeze(swapped), { type: 'serveGuest', guest: 'bear' });
   assert.equal(checked.phase, 'edit');
-  assert.equal(checked.checked, true);
+  assert.deepEqual(checked.receipts, { rabbit: 'editing', bear: 'retry' });
   assert.strictEqual(checked.plates, swapped.plates);
   assert.deepEqual(kitchenFeedback(checked).guests.rabbit, { matched: false, missing: count([0, 2]), extra: count([1, 0]) });
   assert.deepEqual(kitchenFeedback(checked).guests.bear, { matched: false, missing: count([1, 0]), extra: count([0, 2]) });
-  assert.strictEqual(reduceKitchen(checked, { type: 'serve' }), checked);
+  assert.strictEqual(reduceKitchen(checked, { type: 'serveGuest', guest: 'bear' }), checked);
+  assert.strictEqual(reduceKitchen(checked, { type: 'serveGuest', guest: 'rabbit' }), checked);
+  const bothRetry = reduceKitchen(reduceKitchen(checked, { type: 'select', guest: 'rabbit' }), { type: 'serveGuest', guest: 'rabbit' });
+  assert.deepEqual(bothRetry.receipts, { rabbit: 'retry', bear: 'retry' });
   const wrong = fill(initial, { rabbit: count([2, 1]), bear: count([1, 1]) });
-  assert.equal(reduceKitchen(wrong, { type: 'serve' }).phase, 'edit');
+  assert.equal(reduceKitchen(wrong, { type: 'serveGuest', guest: 'bear' }).phase, 'edit');
   assert.equal(kitchenFeedback(wrong).matched, false);
-  const matched = fill(initial, sample.orders);
-  assert.equal(kitchenFeedback(matched).matched, true);
-  assert.equal(matched.phase, 'edit');
-  assert.equal(matched.checked, false);
-  const served = reduceKitchen(deepFreeze(matched), { type: 'serve' });
-  assert.equal(served.phase, 'served');
-  assert.equal(served.checked, true);
-  for (const action of [{ type: 'select', guest: 'rabbit' }, { type: 'add', guest: 'bear', food: 'apple' }, { type: 'remove', guest: 'rabbit', food: 'apple' }, { type: 'serve' }, { type: 'changeOrder' }] as const) assert.strictEqual(reduceKitchen(served, action), served);
 });
 
-test('主动选盘、连续增减、容量4、按种取回非选盘，选盘保留核对而编辑清除', () => {
+test('双向先后主动送餐：摆对不自动收到，最终两人收到才锁定全部操作', () => {
+  for (const first of guests) {
+    const second = first === 'rabbit' ? 'bear' : 'rabbit';
+    const matched = fill(start(), sample.orders);
+    assert.equal(kitchenFeedback(matched).matched, true);
+    assert.equal(matched.phase, 'edit');
+    assert.deepEqual(matched.receipts, { rabbit: 'editing', bear: 'editing' });
+    const selected = reduceKitchen(matched, { type: 'select', guest: first });
+    assert.strictEqual(reduceKitchen(selected, { type: 'serveGuest', guest: second }), selected);
+    const received = reduceKitchen(deepFreeze(selected), { type: 'serveGuest', guest: first });
+    assert.equal(received.phase, 'edit');
+    assert.equal(received.selected, null);
+    assert.equal(received.receipts[first], 'received');
+    assert.equal(received.receipts[second], 'editing');
+    for (const action of [{ type: 'select', guest: first }, { type: 'add', guest: first, food: 'apple' }, { type: 'remove', guest: first, food: 'apple' }, { type: 'serveGuest', guest: first }] as const) assert.strictEqual(reduceKitchen(received, action), received);
+    const served = reduceKitchen(reduceKitchen(received, { type: 'select', guest: second }), { type: 'serveGuest', guest: second });
+    assert.equal(served.phase, 'served');
+    assert.equal(served.selected, null);
+    assert.deepEqual(served.receipts, { rabbit: 'received', bear: 'received' });
+    for (const guest of guests) for (const action of [{ type: 'select', guest }, { type: 'add', guest, food: 'apple' }, { type: 'remove', guest, food: 'apple' }, { type: 'serveGuest', guest }, { type: 'takeBack', guest }, { type: 'changeOrder' }] as const) assert.strictEqual(reduceKitchen(deepFreeze(served), action), served);
+  }
+});
+
+test('主动选盘、连续增减、容量4、按种取回非选盘，仅真实编辑清本客重试', () => {
   let state = start();
   assert.equal(state.selected, null);
+  assert.deepEqual(state.receipts, { rabbit: 'editing', bear: 'editing' });
   assert.deepEqual(state.plates, { rabbit: count([0, 0]), bear: count([0, 0]) });
   assert.strictEqual(reduceKitchen(state, { type: 'add', guest: 'rabbit', food: 'apple' }), state);
   state = reduceKitchen(state, { type: 'select', guest: 'rabbit' });
@@ -173,13 +192,15 @@ test('主动选盘、连续增减、容量4、按种取回非选盘，选盘保�
   assert.strictEqual(reduceKitchen(state, { type: 'add', guest: 'bear', food: 'apple' }), state);
   for (const food of ['apple', 'strawberry', 'apple', 'strawberry'] as const) state = reduceKitchen(deepFreeze(state), { type: 'add', guest: 'rabbit', food });
   assert.deepEqual(state.plates.rabbit, count([2, 2]));
+  state = reduceKitchen(state, { type: 'serveGuest', guest: 'rabbit' });
   assert.strictEqual(reduceKitchen(state, { type: 'add', guest: 'rabbit', food: 'apple' }), state);
-  state = reduceKitchen(state, { type: 'serve' });
   state = reduceKitchen(state, { type: 'select', guest: 'bear' });
-  assert.equal(state.checked, true);
+  state = reduceKitchen(state, { type: 'serveGuest', guest: 'bear' });
+  assert.deepEqual(state.receipts, { rabbit: 'retry', bear: 'retry' });
+  assert.strictEqual(reduceKitchen(state, { type: 'remove', guest: 'bear', food: 'apple' }), state);
   state = reduceKitchen(deepFreeze(state), { type: 'remove', guest: 'rabbit', food: 'strawberry' });
   assert.equal(state.selected, 'bear');
-  assert.equal(state.checked, false);
+  assert.deepEqual(state.receipts, { rabbit: 'editing', bear: 'retry' });
   assert.deepEqual(state.plates.rabbit, count([2, 1]));
   state = reduceKitchen(state, { type: 'remove', guest: 'rabbit', food: 'strawberry' });
   assert.deepEqual(state.plates.rabbit, count([2, 0]));
@@ -187,30 +208,74 @@ test('主动选盘、连续增减、容量4、按种取回非选盘，选盘保�
   state = reduceKitchen(state, { type: 'add', guest: 'bear', food: 'strawberry' });
   state = reduceKitchen(state, { type: 'add', guest: 'bear', food: 'strawberry' });
   assert.deepEqual(state.plates.bear, count([0, 2]));
+  assert.deepEqual(state.receipts, { rabbit: 'editing', bear: 'editing' });
 });
 
-test('改单仅一次，保留作品与选盘、清核对，不自动送出；可跳过改单送出原订单', () => {
-  const value = task({ rabbit: count([1, 1]), bear: count([1, 2]) }, 3, { guest: 'bear', order: count([0, 3]) });
-  const initial = start(value);
-  const matched = fill(initial, value.orders);
-  assert.equal(reduceKitchen(matched, { type: 'serve' }).phase, 'served');
-  const wrong = reduceKitchen(initial, { type: 'serve' });
-  const selected = reduceKitchen(wrong, { type: 'select', guest: 'rabbit' });
-  const changed = reduceKitchen(deepFreeze(selected), { type: 'changeOrder' });
-  assert.strictEqual(changed.plates, selected.plates);
-  assert.strictEqual(changed.task, selected.task);
-  assert.equal(changed.selected, 'rabbit');
-  assert.equal(changed.checked, false);
-  assert.equal(changed.orderChanged, true);
-  assert.equal(changed.phase, 'edit');
-  assert.strictEqual(reduceKitchen(changed, { type: 'changeOrder' }), changed);
-  const after = fill(changed, { rabbit: count([1, 1]), bear: count([0, 3]) });
-  assert.equal(after.phase, 'edit');
-  assert.equal(reduceKitchen(after, { type: 'serve' }).phase, 'served');
-  const changedMatched = reduceKitchen(matched, { type: 'changeOrder' });
-  assert.strictEqual(changedMatched.plates, matched.plates);
-  assert.equal(kitchenFeedback(changedMatched).matched, false);
-  assert.deepEqual(changedMatched.task.orders, value.orders);
+test('拿回来改保留食物并选中，独立保留另一位重试，摆对仍须重新送出', () => {
+  for (const guest of guests) {
+    const other = guest === 'rabbit' ? 'bear' : 'rabbit';
+    let state = fill(start(), sample.orders);
+    state = reduceKitchen(reduceKitchen(state, { type: 'select', guest }), { type: 'serveGuest', guest });
+    state = reduceKitchen(state, { type: 'remove', guest: other, food: 'apple' });
+    state = reduceKitchen(reduceKitchen(state, { type: 'select', guest: other }), { type: 'serveGuest', guest: other });
+    assert.equal(state.receipts[other], 'retry');
+    const taken = reduceKitchen(deepFreeze(state), { type: 'takeBack', guest });
+    assert.strictEqual(taken.plates, state.plates);
+    assert.strictEqual(taken.task, state.task);
+    assert.equal(taken.selected, guest);
+    assert.equal(taken.receipts[guest], 'editing');
+    assert.equal(taken.receipts[other], 'retry');
+    assert.equal(kitchenFeedback(taken).guests[guest].matched, true);
+    assert.equal(taken.phase, 'edit');
+    assert.strictEqual(reduceKitchen(taken, { type: 'takeBack', guest }), taken);
+    const resent = reduceKitchen(deepFreeze(taken), { type: 'serveGuest', guest });
+    assert.equal(resent.receipts[guest], 'received');
+    assert.equal(resent.receipts[other], 'retry');
+    assert.equal(resent.phase, 'edit');
+  }
+});
+
+test('改单仅一次、只重置目标收到或重试，保留另一位选中与重试及两盘', () => {
+  for (const guest of guests) {
+    const other = guest === 'rabbit' ? 'bear' : 'rabbit';
+    const value = task({ rabbit: count([1, 1]), bear: count([1, 2]) }, 3, { guest, order: guest === 'bear' ? count([0, 3]) : count([2, 0]) });
+    const matched = fill(start(value), value.orders);
+    let state = reduceKitchen(reduceKitchen(matched, { type: 'select', guest }), { type: 'serveGuest', guest });
+    state = reduceKitchen(state, { type: 'remove', guest: other, food: 'apple' });
+    state = reduceKitchen(reduceKitchen(state, { type: 'select', guest: other }), { type: 'serveGuest', guest: other });
+    const changed = reduceKitchen(deepFreeze(state), { type: 'changeOrder' });
+    assert.strictEqual(changed.plates, state.plates);
+    assert.strictEqual(changed.task, state.task);
+    assert.equal(changed.selected, other);
+    assert.equal(changed.receipts[guest], 'editing');
+    assert.equal(changed.receipts[other], 'retry');
+    assert.equal(changed.orderChanged, true);
+    assert.equal(changed.phase, 'edit');
+    assert.strictEqual(reduceKitchen(changed, { type: 'changeOrder' }), changed);
+    assert.deepEqual(changed.task.orders, value.orders);
+    assert.equal(kitchenFeedback(changed).guests[guest].matched, false);
+    let retry = reduceKitchen(reduceKitchen(start(value), { type: 'select', guest }), { type: 'serveGuest', guest });
+    retry = reduceKitchen(retry, { type: 'changeOrder' });
+    assert.equal(retry.receipts[guest], 'editing');
+    // 改单命中尚未收到者，另一位已收到的盘和回执保持。
+    const otherReceived = reduceKitchen(reduceKitchen(matched, { type: 'select', guest: other }), { type: 'serveGuest', guest: other });
+    const targetRetry = reduceKitchen(reduceKitchen(reduceKitchen(otherReceived, { type: 'remove', guest, food: 'apple' }), { type: 'select', guest }), { type: 'serveGuest', guest });
+    const changedRetry = reduceKitchen(deepFreeze(targetRetry), { type: 'changeOrder' });
+    assert.equal(changedRetry.receipts[guest], 'editing');
+    assert.equal(changedRetry.receipts[other], 'received');
+    assert.equal(changedRetry.selected, guest);
+    assert.strictEqual(changedRetry.plates, targetRetry.plates);
+    const changedInitial = reduceKitchen(start(value), { type: 'changeOrder' });
+    const after = fill(changedInitial, kitchenFeedback(changedInitial).orders);
+    const first = reduceKitchen(reduceKitchen(after, { type: 'select', guest }), { type: 'serveGuest', guest });
+    assert.equal(first.phase, 'edit');
+    assert.equal(reduceKitchen(reduceKitchen(first, { type: 'select', guest: other }), { type: 'serveGuest', guest: other }).phase, 'served');
+    // 可跳过改单，按原订单逐一送出；最终锁定也禁止改单。
+    const originalFirst = reduceKitchen(matched, { type: 'serveGuest', guest: 'bear' });
+    const originalServed = reduceKitchen(reduceKitchen(originalFirst, { type: 'select', guest: 'rabbit' }), { type: 'serveGuest', guest: 'rabbit' });
+    assert.equal(originalServed.phase, 'served');
+    assert.strictEqual(reduceKitchen(originalServed, { type: 'changeOrder' }), originalServed);
+  }
   for (const level of [1, 2] as const) {
     const state = start(makeKitchenTasks(level, 1)[0]);
     assert.strictEqual(reduceKitchen(state, { type: 'changeOrder' }), state);
@@ -238,10 +303,10 @@ test('构造器拒绝非法任务/计数/ID，显式字段必需，克隆每层�
 test('非法action与ID、所有无变化返回同引用，所有操作均不修改冻结输入', () => {
   const initial = deepFreeze(start());
   const selected = deepFreeze(reduceKitchen(initial, { type: 'select', guest: 'rabbit' }));
-  const checked = deepFreeze(reduceKitchen(selected, { type: 'serve' }));
-  const invalid: unknown[] = [null, undefined, [], 'serve', 1, {}, { type: 'unknown' }, { type: '__proto__' }, { type: {} }, { type: ['serve'] }, Object.assign([], { type: 'serve' }), Object.create({ type: 'serve' }), Object.assign(Object.create({ guest: 'rabbit' }), { type: 'select' }), Object.assign(Object.create({ guest: 'rabbit', food: 'apple' }), { type: 'add' })];
+  const checked = deepFreeze(reduceKitchen(selected, { type: 'serveGuest', guest: 'rabbit' }));
+  const invalid: unknown[] = [null, undefined, [], 'serve', 1, {}, { type: 'serve' }, { type: 'unknown' }, { type: '__proto__' }, { type: {} }, { type: ['serve'] }, Object.assign([], { type: 'serve' }), Object.create({ type: 'serve' }), Object.assign(Object.create({ guest: 'rabbit' }), { type: 'select' }), Object.assign(Object.create({ guest: 'rabbit' }), { type: 'serveGuest' }), Object.assign(Object.create({ guest: 'rabbit' }), { type: 'takeBack' }), { type: 'serveGuest' }, { type: 'takeBack' }, Object.assign(Object.create({ guest: 'rabbit', food: 'apple' }), { type: 'add' })];
   for (const id of ['__proto__', 'constructor', 'toString', 0, 1, null, undefined, {}, [], ['rabbit'], new String('rabbit')]) {
-    invalid.push({ type: 'select', guest: id }, { type: 'add', guest: id, food: 'apple' }, { type: 'remove', guest: id, food: 'apple' });
+    invalid.push({ type: 'serveGuest', guest: id }, { type: 'takeBack', guest: id }, { type: 'select', guest: id }, { type: 'add', guest: id, food: 'apple' }, { type: 'remove', guest: id, food: 'apple' });
   }
   for (const id of ['__proto__', 'constructor', 'pear', 0, null, undefined, {}, [], ['apple'], new String('apple')]) {
     invalid.push({ type: 'add', guest: 'rabbit', food: id }, { type: 'remove', guest: 'rabbit', food: id });
@@ -249,7 +314,7 @@ test('非法action与ID、所有无变化返回同引用，所有操作均不修
   for (const state of [initial, selected, checked]) {
     const before = JSON.stringify(state);
     for (const action of invalid) assert.strictEqual(reduceKitchen(state, action as KitchenAction), state);
-    for (const action of [{ type: 'select', guest: 'bear' }, { type: 'add', guest: 'rabbit', food: 'apple' }, { type: 'remove', guest: 'rabbit', food: 'apple' }, { type: 'serve' }, { type: 'changeOrder' }] as const) {
+    for (const action of [{ type: 'select', guest: 'bear' }, { type: 'add', guest: 'rabbit', food: 'apple' }, { type: 'remove', guest: 'rabbit', food: 'apple' }, { type: 'serveGuest', guest: 'rabbit' }, { type: 'takeBack', guest: 'rabbit' }, { type: 'changeOrder' }] as const) {
       reduceKitchen(state, deepFreeze(action));
       assert.equal(JSON.stringify(state), before);
     }
