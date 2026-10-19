@@ -73,7 +73,13 @@
           <view class="motion-workshop">
             <view class="motion-turn">{{motion.phase==='edit'?(motionReady?'编好了，开火车一起做':motionActor+'，选个动作放进第'+(motion.slot+1)+'节'):motion.phase==='playing'?'跟着亮起的车厢做':motion.phase==='paused'?'停下来看看，再接着开':motion.phase==='finished'?'到站啦！补一节试试？':motionChallengeMessage}}</view>
             <view class="motion-stage" aria-label="{{motionStage.label}}">
-              <view class="motion-stage-icon {{!motionDemo && motionStage.pulse?'motion-pulse-'+motionStage.pulse:''}}" aria-hidden="true">{{motionStage.icon}}</view>
+              <view class="motion-stage-icon motion-pose-{{motionStage.pose}} {{!motionDemo && motionStage.pulse?'motion-pulse-'+motionStage.pulse:''}}" aria-hidden="true">
+                <view class="motion-bunny"><view class="motion-bunny-ear motion-bunny-ear-left"><view></view></view><view class="motion-bunny-ear motion-bunny-ear-right"><view></view></view><view class="motion-bunny-body"></view><view class="motion-bunny-face"><view class="motion-bunny-eye motion-bunny-eye-left"></view><view class="motion-bunny-eye motion-bunny-eye-right"></view><view class="motion-bunny-nose"></view><view class="motion-bunny-mouth"></view></view>
+                <view class="motion-bunny-arm motion-bunny-left"><view class="motion-bunny-upper"></view><view class="motion-bunny-forearm"><view class="motion-bunny-swing"><view class="motion-bunny-forearm-line"></view><view class="motion-bunny-hand"><view class="motion-bunny-fingers"></view><view class="motion-bunny-thumb"></view></view></view></view></view>
+                <view class="motion-bunny-arm motion-bunny-right"><view class="motion-bunny-upper"></view><view class="motion-bunny-forearm"><view class="motion-bunny-swing"><view class="motion-bunny-forearm-line"></view><view class="motion-bunny-hand"><view class="motion-bunny-fingers"></view><view class="motion-bunny-thumb"></view></view></view></view></view>
+                </view>
+                <text class="motion-bunny-marker {{motionStage.pose!=='neutral'?'motion-marker-hidden':''}}">{{motionStage.pose==='neutral'?motionStage.icon:''}}</text>
+              </view>
               <text class="motion-stage-label">{{motionStage.label}}</text>
             </view>
             <block wx:for="{{motionGroups}}" wx:for-item="group" wx:key="index">

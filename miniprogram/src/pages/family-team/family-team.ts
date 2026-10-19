@@ -41,12 +41,15 @@ function motionBoard(motion: MotionState = createMotion()) {
       : motion.phase === "finished"
         ? { kind: "arrived", icon: "🚉", label: "你们的动作火车到站啦" }
         : { kind: "beat", icon: current?.icon ?? "＋", label: `第${position + 1}/${motion.length * 2}拍 · ${current?.label ?? "看车厢"}` };
+  const pose: MoveId | 'neutral' = motion.phase === 'edit' ? motion.moves[motion.slot] ?? 'neutral'
+    : motion.challenge ? restored ? frame[motion.length + gapIndex]?.move ?? 'neutral' : 'neutral'
+    : motion.phase === 'finished' ? 'neutral' : frame[position]?.move ?? 'neutral';
   return {
     motion,
     motionReady: motion.moves.every(move => move !== null),
     motionSlots: motion.moves.map((id, index) => ({ index, icon: moveCard(id)?.icon ?? "＋", label: moveCard(id)?.label ?? "还没选动作", actor: motionActor(motion, index) === "adult" ? "大人" : "孩子" })),
     motionGroups: [0, 1].map(group => ({ index: group, beats: frame.filter(beat => beat.group === group).map(beat => ({ ...beat, icon: moveCard(beat.move)?.icon ?? "？", label: moveCard(beat.move)?.label ?? "缺一节" })) })),
-    motionStage: { ...stage, position, gapIndex, pulse: motion.phase === "playing" && position >= 0 ? position % 2 === 0 ? "a" : "b" : "" },
+    motionStage: { ...stage, pose, position, gapIndex, pulse: motion.phase === "playing" && position >= 0 ? position % 2 === 0 ? "a" : "b" : "" },
     motionCurrent: motion.cursor >= 0 ? moveCard(frame[motion.cursor]?.move ?? null) : null,
     motionActor: motionActor(motion, motion.slot) === "adult" ? "大人" : "孩子",
     motionChallengeMessage: motion.challenge?.status === "wrong" ? "看看第一组同一节，再选一次。" : motion.challenge?.status === "right" ? "补回来了！这只是屏幕上的小挑战。" : motion.challenge?.status === "skipped" ? "这轮先过，换人再编也可以。" : "第二组少了一节，选哪个动作？",
