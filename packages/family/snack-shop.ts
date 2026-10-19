@@ -33,6 +33,8 @@ export interface SnackShopView {
   readonly makingColors: { key: number; food: SnackFood; color: string }[];
   readonly makingPercent: number;
   readonly mashColors: { key: number; food: SnackFood; color: string }[];
+  readonly patternLabel: string;
+  readonly moustacheSize: number;
 }
 const foodColor = (food: SnackFood): string => food === 'apple' ? '#ed8554' : '#c94d66';
 const isFood = (value: unknown): value is SnackFood => value === 'apple' || value === 'strawberry';
@@ -88,6 +90,10 @@ export function snackShopView(state: SnackShopState): SnackShopView {
   }));
   const total = recipe.length;
   const remainingCount = total - state.consumed;
+  const completedMash = state.method === 'mash'
+    && (state.phase === 'ready' || state.phase === 'served' || state.phase === 'finished');
+  const mashColors = (completedMash ? state.pressedIndices : state.recipe.map((_, key) => key))
+    .map(key => ({ key, food: state.recipe[key], color: foodColor(state.recipe[key]) }));
   return {
     recipe,
     remaining: recipe.slice(state.consumed),
@@ -97,7 +103,10 @@ export function snackShopView(state: SnackShopState): SnackShopView {
     makingPieces: recipe.map(piece => ({ ...piece, pressed: state.pressedIndices.includes(piece.index), color: foodColor(piece.food) })),
     makingColors: state.pressedIndices.map(key => ({ key, food: state.recipe[key], color: foodColor(state.recipe[key]) })),
     makingPercent: total === 0 ? 0 : state.pressedIndices.length / total * 100,
-    // 果泥只显示原配料构成；颜色不随逐口消耗而冒充逐颗顺序。
-    mashColors: state.recipe.map((food, key) => ({ key, food, color: foodColor(food) })),
+    // 完成果泥保留完整压序花纹，不随逐口消耗删去某种水果。
+    mashColors,
+    patternLabel: completedMash ? mashColors.map(({ food }) => food === 'apple' ? '苹果圈纹' : '草莓籽纹').join('、') : '',
+    moustacheSize: state.method === 'mash' && (state.phase === 'served' || state.phase === 'finished')
+      && state.consumed > 0 ? state.consumed : 0,
   };
 }

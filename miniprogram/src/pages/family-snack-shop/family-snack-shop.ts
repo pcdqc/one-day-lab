@@ -7,15 +7,21 @@ function board(shop: SnackShopState) {
   const picture = snackShopView(shop);
   const label = shop.method === 'skewer' ? '水果串' : '果泥杯';
   const making = shop.phase === 'making';
+  const pattern = picture.patternLabel ? `，花纹从左到右：${picture.patternLabel}` : '';
+  const makingPattern = picture.makingColors.map(band => band.food === 'apple' ? '苹果圈纹' : '草莓籽纹').join('、');
   return { shop, ...picture, label, editing: shop.phase === 'editing', making,
     canTaste: shop.phase === 'served', finished: shop.phase === 'finished',
     hint: shop.phase === 'editing' ? (picture.total ? '串起来，还是压一压？' : '放点水果，做给兔子尝尝。')
-      : making ? '点碗里的水果，一份一份压一压。'
+      : making ? '先压哪颗，花纹就从左边开始。'
       : shop.phase === 'ready' ? '做好啦，送给兔子吧。'
-      : shop.phase === 'served' ? '点兔子手里的点心，尝一口。' : '吃完啦！换个做法再试试？',
-    objectLabel: making ? `制作碗，${picture.total}份水果，已压${shop.pressedIndices.length}份`
+      : shop.phase === 'served' ? (picture.moustacheSize ? '咦，花胡子！再点杯子尝一口。' : '点兔子手里的点心，尝一口。')
+      : shop.method === 'mash' ? '换个压的顺序，看看新花纹？' : '吃完啦！换个做法再试试？',
+    rabbitLabel: picture.moustacheSize ? `兔子嘴边有${picture.moustacheSize === 1 ? '' : picture.moustacheSize === 2 ? '展开的' : '翘起的'}花纹小胡子${pattern}`
+      : making ? '兔子扶着制作碗' : shop.phase === 'served' ? (shop.method === 'skewer' ? '兔子拿着水果串' : '兔子托着果泥杯')
+      : shop.phase === 'finished' ? '兔子吃完了，留下空容器' : '兔子等着尝点心',
+    objectLabel: making ? `制作碗，${picture.total}份水果，已压${shop.pressedIndices.length}份${makingPattern ? '，已压花纹从左到右：' + makingPattern : ''}`
       : shop.method === 'skewer' ? (picture.remainingCount ? `水果串，剩${picture.remainingCount}份，下一口${picture.remaining[0].name}` : '空签，水果吃完了')
-      : picture.remainingCount ? `果泥杯，剩${picture.remainingCount}口，共${picture.total}口` : '空杯，果泥吃完了' };
+      : (picture.remainingCount ? `果泥杯，剩${picture.remainingCount}口，共${picture.total}口` : '空杯，果泥吃完了') + pattern };
 }
 
 Page({
