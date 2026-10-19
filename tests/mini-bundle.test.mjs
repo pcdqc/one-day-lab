@@ -160,6 +160,10 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   const cafeAct=(action,extra={})=>cafe.cafeAction(event({action,cafeToken:cafe.data.cafeToken,...extra}));
   cafeAct('begin');for(const guest of ['rabbit','bear']){cafeAct('select',{guest});cafeAct('add',{guest,food:'apple'});}cafeAct('commit');assert.equal(cafe.data.cafe.phase,'handoff');cafeAct('start');
   for(const guest of ['rabbit','bear']){cafeAct('select',{guest});cafeAct('add',{guest,food:'apple'});cafeAct('serveGuest',{guest});}assert.equal(cafe.data.cafe.phase,'served');cafeAct('swap');assert.equal(cafe.data.cafe.orderer,'family');assert.equal(cafe.data.cafe.plates.rabbit.apple,0);cafe.onUnload();
+  const snack=page('snack-shop');snack.onLoad();snack.onShow();
+  const snackAct=(action,extra={})=>snack.snackAction(event({action,snackToken:snack.data.snackToken,...extra}));
+  snackAct('add',{food:'apple'});snackAct('make',{method:'mash'});snackAct('serve');snackAct('taste');
+  assert.equal(snack.data.shop.phase,'finished');assert.equal(snack.data.fillPercent,0);snack.onUnload();
   app.onHide();
   assert.equal(storage.get('family-play:v1').adultUntil, 0);
   assert.equal(storage.get('family-play:v1').budget.active, null);
@@ -272,4 +276,45 @@ test('实际小店与儿童页共用写失败预算及clearEpoch，旧隐藏页�
   old.cafeAction(interaction);demoTick?.();budgetTick();old.onHide();old.onUnload();assert.equal(writes,0);assert.equal(JSON.stringify(storage.get(key)),before);wx.setStorageSync=write;fresh.onUnload();
  }
 
+});
+
+test('点心与旧页在真实共享缓存中清除再准备，首旧入口和失败回调不抢新页预算',async()=>{
+ const outdir=join(tmpdir(),'family-snack-shop-cache'),result=await bundleMiniProgram({entryPoints:['app',...routes].map(p=>join(source,p+'.ts')),outbase:source,outdir,define:{__FAMILY_REVIEWED__:'false',__EVENTS_ENDPOINT__:'""'}});
+ assert.equal(Object.values(result.metafile.outputs).filter(o=>Object.keys(o.inputs).some(p=>p.endsWith('miniprogram/src/lib/family.ts'))).length,1);
+ const files=new Map(result.files.map(f=>[f.path,f.contents])),cache=new Map(),definitions=new Map(),storage=new Map(),navigation=[],timers=new Map(),renders=[];let definition,now=1000,timer=0,writes=0;
+ class ClockDate extends Date{static now(){return now;}}
+ const wx={env:{USER_DATA_PATH:'/local'},getFileSystemManager:()=>({accessSync(){throw Error('Missing');}}),canIUse:()=>false,getStorageSync:k=>structuredClone(storage.get(k)),setStorageSync(k,v){writes++;storage.set(k,structuredClone(v));},removeStorageSync:k=>storage.delete(k),showToast(){},showModal:({success})=>success({confirm:true}),pageScrollTo(){},navigateTo:({url})=>navigation.push(url),navigateBack:()=>navigation.push('back'),reLaunch:({url})=>navigation.push(url),request(){throw Error('Offline');}};
+ const context=vm.createContext({wx,Date:ClockDate,Page:p=>{definition=p;},App(){},setInterval:fn=>{const id=++timer;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)});
+ function load(p){if(cache.has(p))return cache.get(p).exports;const mod={exports:{}};cache.set(p,mod);vm.runInContext('(function(require,module,exports){'+files.get(p)+'\n})',context)(spec=>load(resolve(dirname(p),spec)),mod,mod.exports);return mod.exports;}
+ function page(name){if(!definitions.has(name)){definition=null;load(join(outdir,`pages/family-${name}/family-${name}.js`));assert.ok(definition);definitions.set(name,definition);}const p={...definitions.get(name),data:structuredClone(definitions.get(name).data)};p.setData=(v,done)=>{Object.assign(p.data,v);if(done)renders.push(done);};return p;}
+ const flush=()=>{while(renders.length)renders.shift()();},event=d=>({currentTarget:{dataset:d}});
+ const act=(p,action,extra={})=>{flush();p.snackAction(event({action,snackToken:p.data.snackToken,...extra}));};
+ const prepare=()=>{const p=page('home');p.onLoad();p.kids();p.confirmPlay();};
+ const mine=page('mine');
+ const start=()=>{const p=page('snack-shop');p.onLoad();p.onShow();flush();return p;};
+ for(const boundary of ['add','remove','make','serve','taste','remake','budget','hide','unload','back-fail','launch-fail']){
+  mine.clear();prepare();const old=start();act(old,'add',{food:'apple'});act(old,'add',{food:'strawberry'});
+  if(!['add','remove','make'].includes(boundary))act(old,'make',{method:'skewer'});
+  if(!['add','remove','make','serve'].includes(boundary))act(old,'serve');
+  const stale=event({action:boundary,snackToken:old.data.snackToken,food:'apple',index:0,method:'mash'}),tick=timers.get(old._timer);
+  const back=wx.navigateBack,launch=wx.reLaunch;let delayed;
+  if(boundary==='back-fail'||boundary==='launch-fail'){let failBack,failLaunch;wx.navigateBack=o=>{failBack=o.fail;};wx.reLaunch=o=>{navigation.push(o.url);failLaunch=o.fail;};act(old,'exit');if(boundary==='launch-fail')failBack();delayed=boundary==='back-fail'?failBack:failLaunch;}
+  mine.clear();prepare();const fresh=start(),saved=JSON.stringify([...storage]),nav=navigation.length,write=writes;
+  if(boundary==='budget')tick();else if(boundary==='hide')old.onHide();else if(boundary==='unload')old.onUnload();else if(delayed)delayed();else old.snackAction(stale);
+  flush();assert.equal(writes,write,boundary+'零额外写');assert.equal(JSON.stringify([...storage]),saved);assert.equal(navigation.length,nav);assert.equal(old._visible,false);assert.equal(old.data.total,0);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
+  old.snackAction(stale);tick();delayed?.();old.onHide();old.onUnload();flush();assert.equal(writes,write);assert.equal(navigation.length,nav);assert.equal(timers.size,1);wx.navigateBack=back;wx.reLaunch=launch;fresh.onUnload();
+ }
+ // The new kids entry itself, not an earlier cleanup call, must be first after clear.
+ for(const boundary of ['first-entry','navigate-fail']){
+  mine.clear();prepare();const old=page('kids');old.onLoad();old.onShow();flush();assert.equal(old.data.view,'menu');let delayed;
+  const navigate=wx.navigateTo;if(boundary==='navigate-fail'){wx.navigateTo=o=>{delayed=o.fail;};old.openSnackShop();assert.equal(old._visible,false);}
+  mine.clear();prepare();const fresh=start(),saved=JSON.stringify([...storage]),nav=navigation.length,write=writes;
+  if(delayed)delayed();else old.openSnackShop();flush();assert.equal(writes,write);assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.equal(old._visible,false);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
+  old.openSnackShop();delayed?.();assert.equal(writes,write);assert.equal(navigation.length,nav);assert.equal(timers.size,1);wx.navigateTo=navigate;fresh.onUnload();old.onUnload();
+ }
+ // Existing cafe guards protect a new snack page as the fresh budget owner too.
+ mine.clear();prepare();const old=page('cafe');old.onLoad();old.onShow();const cafeTick=timers.get(old._timer),staleCafe=event({action:'begin-create',cafeToken:old.data.cafeToken});
+ mine.clear();prepare();const fresh=start(),saved=JSON.stringify([...storage]),write=writes,nav=navigation.length;
+ old.cafeAction(staleCafe);cafeTick();old.onHide();old.onUnload();flush();assert.equal(writes,write);assert.equal(JSON.stringify([...storage]),saved);assert.equal(navigation.length,nav);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));fresh.onUnload();
+ assert.equal(timers.size,0);
 });

@@ -291,6 +291,24 @@ Page({
     const restore = () => { if (this._clockRun === run && !this._visible) this.onShow(); };
     try { wx.navigateTo({ url: "/pages/family-cafe/family-cafe", fail: restore }); } catch { restore(); }
   },
+  openSnackShop() {
+    if (!this._visible || this.data.view !== "menu") return;
+    const clear = this._gardenClearEpoch;
+    const invalidate = () => {
+      this._visible = false; ++this._clockRun;
+      if (this._timer) clearInterval(this._timer); this._timer = null;
+      this.stopMaker(); this.closeDemo(); this.invalidateGarden();
+    };
+    if (clear !== familyClearEpoch() || !readState().playReady) { invalidate(); return; }
+    this.clock(); if (this.data.view !== "menu") return;
+    this.onHide(); const run = this._clockRun;
+    const restore = () => {
+      if (run !== this._clockRun || this._visible) return;
+      if (clear !== familyClearEpoch() || !readState().playReady) { invalidate(); return; }
+      this.onShow();
+    };
+    try { wx.navigateTo({ url: "/pages/family-snack-shop/family-snack-shop", fail: restore }); } catch { restore(); }
+  },
   start(e: WechatMiniprogram.TouchEvent) {
     const game = e.currentTarget.dataset.game as Game;
     if (!GAMES.includes(game)) return;

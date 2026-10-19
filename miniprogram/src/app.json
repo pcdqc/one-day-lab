@@ -6,7 +6,8 @@
     "pages/family-kids/family-kids",
     "pages/family-team/family-team",
     "pages/family-evidence/family-evidence",
-    "pages/family-cafe/family-cafe"
+    "pages/family-cafe/family-cafe",
+    "pages/family-snack-shop/family-snack-shop"
   ],
   "window": {
     "navigationBarTitleText": "一起长大",
