@@ -49,7 +49,7 @@ function kitchenBoard(kitchen: KitchenState | null) {
   const from = change && kitchenFoods.find(food => kitchen!.task.orders[change.guest][food.id] > change.order[food.id]);
   const to = change && kitchenFoods.find(food => kitchen!.task.orders[change.guest][food.id] < change.order[food.id]);
   return {
-    kitchen,
+    kitchen, kitchenNoticeSuccess: false,
     kitchenGuests: kitchen && feedback ? kitchenFriends.map(friend => ({
       ...friend, selected: kitchen.selected === friend.id, checked: kitchen.receipts[friend.id] !== "editing",
       received: kitchen.receipts[friend.id] === "received", matched: kitchen.receipts[friend.id] === "received",
@@ -424,6 +424,7 @@ Page({
     const boundary = next.selected !== state.selected || next.orderChanged !== state.orderChanged || next.phase !== state.phase || event.type === "serveGuest" || event.type === "takeBack";
     const recipient = event.type === "serveGuest" ? kitchenFriends.find(friend => friend.id === event.guest)!.name : "";
     this.setData({ ...kitchenBoard(next), taskToken: boundary ? ++this._taskEpoch : this._taskEpoch,
+      kitchenNoticeSuccess: event.type === "serveGuest" && next.receipts[event.guest] === "received",
       correct: next.phase === "served", hint: next.phase === "served" ? false : this.data.hint,
       feedback: event.type === "serveGuest" ? next.phase === "served" ? "送到啦，两位朋友都收到了！" : next.receipts[event.guest] === "received" ? `送到啦，${recipient}收到了。再选另一位。` : `看看${recipient}的小订单，拿回来改一改也可以。` : "",
     });

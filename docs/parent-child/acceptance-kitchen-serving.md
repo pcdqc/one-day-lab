@@ -1,6 +1,6 @@
 # 一位一位送点心 · 待实际体验
 
-2026-10-19，内容rev89/v58不变；68摘要b89643ffa74047b7256f1ddb7f9bcaa346c7bf788e21b08bcd61d1bafedfca45，37产物954391 bytes。固定包artifacts/family-review-v58-kitchen-serving-b89643ff.md，889970 bytes/SHA7e4bf6d72d8ec08c4eb0a4eb9ce6e66ba8e2eef61e0a88ec9632e01f451ac481，unsigned；摘要family-packet-v58-kitchen-serving.json。完整244/244实际退出0；精确实现独立评审、集成和预览以status/validation及kitchen-serving本机交付回执为准。不是原生或家庭通过记录。
+2026-10-19，内容rev89/v58不变；68摘要405a58899d2a6b339bfcec222dc4b3d3daa6a09603407abe41bdc8f0b7ace5f5，37产物954540 bytes。固定包artifacts/family-review-v58-kitchen-serving-notice-405a5889.md，889970 bytes/SHA724e8b0738949f012943d521bf77156214dfcb40a190da3b5e22e9f749baf654，unsigned；摘要family-packet-v58-kitchen-serving-notice.json。完整244/244实际退出0；精确实现独立评审、集成和预览以status/validation及kitchen-serving本机交付回执为准。不是原生或家庭通过记录。
 
 孩子的游戏屋→兔熊小厨房：
 
