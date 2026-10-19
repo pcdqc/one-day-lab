@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 93,
+  "revision": 94,
   "contentVersion": 59,
   "status": "draft",
   "editor": "Codex",
@@ -1287,11 +1287,11 @@
       ],
       "metadataUrl": "https://www.hachettebookgroup.com/titles/seymour-a-papert/mindstorms/9781541675124/",
       "topic": "建造式学习与计算思维",
-      "checkedAt": "2026-10-17",
+      "checkedAt": "2026-10-20",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品Mindstorms: Children, Computers, and Powerful Ideas，Seymour A. Papert。官方https://www.hachettebookgroup.com/titles/seymour-a-papert/mindstorms/9781541675124/核对Basic Books 2020-10-06修订平装、ISBN9781541675124、288页。实读书目、出版简介和作者介绍；简介附Mitchel Resnick介绍但本轮未核版权页/贡献者职务，不将其加为主作者。普通公开HTML200未发现可读节选。两次定向检索只见出版目录及其他作品评论/文章，没有取得本版明确正文，不混入The Children's Machine、Logo文章或同名玩具材料。未读实质章节、全书或原研究，无正文页码；2020版日期不是理论诞生年，作者计算教育主张不能证明屏幕时间增加、编程或本产品改善认知/社交。保持metadata-only、status=candidate、claimEligible=false；未取得正文、图表、代码例子或翻译改编许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。",
+      "notes": "候选作品Mindstorms: Children, Computers, and Powerful Ideas，Seymour A. Papert。官方https://www.hachettebookgroup.com/titles/seymour-a-papert/mindstorms/9781541675124/核对Basic Books 2020-10-06修订平装、ISBN9781541675124、288页。实读书目、出版简介和作者介绍；简介附Mitchel Resnick介绍但本轮未核版权页/贡献者职务，不将其加为主作者。普通公开HTML200未发现可读节选。两次定向检索只见出版目录及其他作品评论/文章，没有取得本版明确正文，不混入The Children's Machine、Logo文章或同名玩具材料。未读实质章节、全书或原研究，无正文页码；2020版日期不是理论诞生年，作者计算教育主张不能证明屏幕时间增加、编程或本产品改善认知/社交。保持metadata-only、status=candidate、claimEligible=false；未取得正文、图表、代码例子或翻译改编许可，需人工审核。 本轮核查及上文明确列出的实际阅读范围由研究会话01a147fe-af09-7bc1-bdb6-baadb42b98ee完成；未读正文的书仍仅核书目等已列材料。主线仅核对研究记录、映射和限制，未重新阅读书正文或PDF页图。 2026-10-20新增正文阅读（以上未读描述为旧记录，逐字保留）：实读MIT Learning Creative Learning公开的同名作品第8章Images of the Learning Society独立PDF，https://lcl.media.mit.edu/resources/readings/mindstorms-ch8-images.pdf，136814 bytes/SHA256 d3a2f816a403dbe28b5340a1ca096549ba268e245f5a5d6863551381d36a43f8；PDF物理1–13页/印刷177–189页连续，全部逐页图核并对照文本，含章标题、末页完整结束段，无图表或可见脚注；不称读完整本。该节选没有封面/版权页/ISBN，未证它与本条2020修订平装同版；原ISBN/版年/出版社字段仅保留原书目身份，不当本PDF版次。另实读MIT Media Lab作品说明https://www.media.mit.edu/publications/mindstorms/，区分1980首版与1993第二版；其家属允许MIT张贴正文的说明不构成本项目复制、翻译、改编或素材再用许可。只作作者理论/设计史阅读：177–180页以共同活动和作品交流讨论学习环境，181–189页讨论文化、学科表达和制度条件，并反对把计算机本身当自动改变教育的保证。此非本产品试验、分龄处方或学习/社交效果证明；不把历史设备数字、滑雪类比、学校取代主张、Piaget阶段或团体学习描写变成产品承诺/新知识题。此前整本PDF仅下载部分且已停止，本次未重试整本、不使用不完整文件作阅读证据。本13页节选阅读仅升级access=excerpt；status=candidate、claimEligible=false、无真人权利/适龄签收保持，未新添知识/来源/场景/题或应用玩法。",
       "isbn": "9781541675124",
       "editionYear": "2020",
       "publisher": "Basic Books"

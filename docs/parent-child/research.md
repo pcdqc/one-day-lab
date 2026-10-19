@@ -1,5 +1,7 @@
 # 研究台账与编辑判断
 
+书076《Mindstorms》第8章节选补读已标准导入：fresh6.1 Sol对精确合同c4bdc41和候选3245628c独立来源/范围审查无发现，主线与评审均实际逐页图核MIT LCL公开13页PDF（印刷177–189、含末页完整结束段）。PDF无封面/版权页/ISBN，未证同2020修订平装；原ISBN/版年/出版社只保留书目身份。MIT作品说明另核1980首版/1993第二版及仅允许MIT张贴，不给本项目转载翻译改编许可。只作作者理论/设计史，不转产品效果/分龄建议/学校替代或历史数字题。本次不重试此前停止的整本PDF、不用incomplete文件作实读。标准单次import实际0到rev94/v59，只076 access/checkedAt/notes及revision变化，旧notes逐字前缀和其余全部对象/键序/核对保持；100作品55节选0全文、108知识201场景题107来源，sourceChecked108保持。API/CLI报告5969 bytes逐字一致，reset=[]/needsReview=0/projection.changed=false。完整432/432实际0，76摘要f413dc6a66758c3942bb0e95ac742a4c6f7205254c299eb3ed62d6e1e8ebdf1b仅library改变；42产物1068551 bytes与pub逐字同#117，音频不变，不重复预览。固定未签收包family-review-v59-mindstorms-ch8-f413dc6a.md，920580 bytes/SHA0dfeb9e24545aa90eab2848bd35eb60032a366895b28536a02eb179168b5f494，两树45旧件保留。精确实现审查/授权PR/双CI/主树同步最终以本机artifacts/mindstorms-ch8-delivery.md为准，见mindstorms-chapter-eight-design.md/acceptance-mindstorms-chapter-eight.md；原生/家庭/双端分享/不同具名人签/平台与长期规模目标仍待，原UI/资源STOP保持，整体未完成。
+
 2026-10-20公历月卡补充：采用E.G.Richards《Calendars》官方公开章 https://aa.usno.navy.mil/downloads/c15_usb_online.pdf ，实际本机305122-byte/40页PDF图核物理5/13/15整页（印刷589/597/599），七日周、Table15.5月长/脚注c与15.4.2完整4/100/400规则。仅转述现代公历事实，题设直接给定平闰；不教四年必闰，不复制表格/图像/历史案例，不采用宗教/其他历法/节假日/期限或教育效果。文件元数据不当出版年，公开可读不等于再用许可，不称全章/全书实读，不增100书计数。k108四条件为周月换算、已给闰年下一日、月末跨月、平闰信息不足；8–9岁及画格/口述为编辑安排，6–9仅导航。精确candidate0714f286经独立6.1 Sol图核同三页与范围/数学/旧对象复核通过；实际两次标准导入与冻结、后续精确实现审查和交付见calendar-days本机证据及acceptance-v59.md。旧NCETM源及k106/107不动，全部旧核对保持；原STOP与真人签收/家庭/设备/平台边界不变。
 
 ## 2026-10-19 008第1章20页补读
