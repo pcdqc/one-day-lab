@@ -714,3 +714,14 @@ Proust and the Squid：旧Icon Books具体详情内部加载错误，本次未�
 同 ISBN9780553393071 页面列 Ballantine Books、2017-04-04、384页，简介另标2025修订，样章却标2016版权。三类日期分开记录，不补猜 editionYear、不声称实体印本或2025全部修订已核。普通同URL HTTP200存档390354 bytes、SHA9758680b5225e9ed4c48fec10831e76fea0772ff114a7b9f2bc4743f91a38a58；公开HTML excerpt_text_list的四格式值完全相同，只算一个作品节选。同ISBN样章9496 bytes、SHA639e76e9cf9a22bc2d5e95cb561fbfc28dc73a1be0b7e657787382fdda920487；提取17块（2标题/14正文/1版权）9075 bytes、SHA582221d8853db3ff3f78bed56a356630118815c9ab58ce14dbc77ce574a5892d。档案只本机保存，未发布来源全文；095及原全部STOP保持，无新受阻资源。
 
 精确候选fe498debedae86ea54a0f43373fb56b9ab0af54c5cc8f6e2d5079a6f784ca30c经独立新会话01a1527c-5298-7be2-8509-9306078b695d逐段实读、重做映射/抽取/日期及全库差异核对，无P0/P1/P2/P3，主线完整读报告。只读评审者称无法写报告，实际-o由外层CLI保存；原文不改，退出码未保留，不虚构0。此评审不认证历史网络过程或父代理阅读动作，也不是真人批准。标准CLI/importLibrary实际单次exit0保存rev86/v56，主线复读完整保存书行；仅checkedAt/access/notes及revision变化，旧notes逐字前缀保留，其余对象/键序/数组序/版本/核对保持。书仍candidate/claimEligible=false；100作品53明确范围节选0全文，106知识194题106来源不变。资料范围核对不是内容主张通过或100书目标完成。
+
+
+## 2026-10-19 围边与铺面：同周长/同面积与信息不足
+
+复用既有[NCETM Measurement with Reasoning](https://www.ncetm.org.uk/media/dghcz1js/7_progression_map_measurement_reasoning.pdf)原档案time-source.pdf，359373 bytes、SHA c9219dece10f0de97a0c0f7b00d2c72cb7cfddcc8409a7451f52d510e5f2196b。本批未新联网，不重取原资源；原HTTP元数据仍time-pdf-http.json。提取第4–6页文字、渲染4/5/6，主线实际图看第1/4/6页：列头Year1–6；第4页Year6明确同面积可异周长、反之亦然；第6页Year4数方格、Year5长方形/正方形面积。第5页只见钱币文字、未图核/采用；裁切、拼接、体积、三角形及其他链接/原研究未采用。旧时间范围复用原六页图/精确PDF身份与独立time-source-review.md，不假称本轮重看全部旧页。英国年级不作中国年龄常模，课程不是家庭效果试验；不复制课件/图表/原例，未取得素材再利用许可。
+
+去重全部106旧claim/action及194题：k37/38图形特征组合、k40长度比较、k90同一整体等面积分半、配比/均值/时间均不含本批两种量不能互相唯一决定的关系。只新增k107一个知识、3不同判断点，不按算例拆理论。同周长20厘米的6×4和5×5面积24/25平方厘米；同面积24的6×4和8×3周长20/22厘米；仅面积24不能唯一求周长。答案b/c/a，题干45/49/42字，共同边界124字；11–12岁具备长宽/加乘前提的家庭讨论，9–12仅导航，不需真实剪贴/购买/测量或个人数据；画格、口述/求助为编辑提示，不承诺效果。source仍同一ID time-sixty-ncetm/同URL，不新增来源或书目；只扩充title/locator/boundary/access四字段，旧源原文完整在before/Git保留，家庭端说明精简。
+
+精确最终候选1082935 bytes、SHA d0f51df87b2abb43bed2ca0e526f9b6e2864f45df7b6b68e83a81373dd08b987，经独立新会话01a152be-96ea-7c71-b8e9-9c30e0f44067无P0/P1/P2/P3、外层actual0。实看三图，原PDF直接渲染stdout与指定PNG逐字同；全旧claim/action/题干去重、数学/边界和全部对象差异已核；原importLibrary内存预估87/v57与两条待核，再明确标注占位核对的次保存88/v57，仅验证合约、不冒充真实AI核对。完整报告主线已读；本机记录不能认证历史网络/主线阅读全过程。
+
+实际CLI首存exit0至rev87/v57，旧k106因源四字段改变自动needs-review/核对人日期空，新k107本来待核，两者且仅两者。主线复读实际保存两知识的主张/边界/完整支持、六题全部选项反馈/边界与当前source，确认时间80/25/10:35和新几何关系均保持采用范围，再仅两知识明确记录AI核对、第二次标准保存exit0至rev88/v57。新k107 v1；k106的原完整对象/版本/核对元数据最终逐字恢复，其他全部旧对象/键序/数组序不变；两次输入/保存精确hash与readback在area-perimeter-import-record.json等。相对基线reset仍[k106]，当前needsreview0，不篡改比较器消掉提示。107知识197题106来源，100作品53节选0全文/signed0，未扩正式发布批准。

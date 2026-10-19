@@ -1418,3 +1418,16 @@ npm run check实际spawn0后才解析并写成功/冻结：156/156，失败/跳�
 原bundler内存32项753804 bytes、基线增1056，仅儿童JS/WXML；相对拒收件只WXML多80 bytes。原审核器873933-byte包/SHA c239c581及58目标Git/packet/freeze摘要47380f91逐字同；两组35旧备份、库/publication/rev86/v56/所有计数与核对不变，API/保存真实CLI1106 bytes同。非0/null注入在成功/冻结前拒绝；43ddc93f拒收件和两类失败exit1均保留，不以158绿灯代替当前交付。其后只补status/本段证据，不改应用或数据摘要，实际Git/CI/主树/官方CLI预览见本机kids-events-fixed-*回执。
 
 补核[微信WXML列表官方说明](https://developers.weixin.qq.com/miniprogram/dev/reference/wxml/list.html)的临时变量和key字段范围：列表内生成item/index，可用wx:for-index命名；key是字段名字符串而非数据绑定，本修复保持原key设置。web工具同URL无法打开未报403/429/captcha，随后同一公开URL一次普通请求HTTP200，39476 bytes、SHA9e4892eaa154bba628f5d03463bab1877b1a484dc1986ef6b11e257ae4caa5df；原HTML/提取文本/HTTP记录仅本机保存。实际采用提取文本165–183与282–309附近说明，未称全手册已读或真机验证，不另计育儿来源/知识/书目；没有新资源STOP。所有旧STOP、原生UI/家庭/手机/实际分享、具名真人与平台发布门槛保持，总目标未完成。
+
+
+## 2026-10-19 v57 周长与面积候选
+
+基线main204d93273f32ac385becdbdf572a80b12cc49833，干净隔离分支codex/area-perimeter；两树分别在修改前实备份库/publication/通用审核包/32产物共35项，pre-area-perimeter-build/pre-area-perimeter-main-build和两份before-build记录保留，已有area-perimeter-before.json先逐字验证而不重写。主树仅原AppID配置WIP，未直接读/hash/复制/覆盖；旧历史全部保留。
+
+来源/算术精确d0f51df8由独立01a152be-96ea-7c71-b8e9-9c30e0f44067核页图与差异无P0/P1/P2/P3，actual0；完整报告已读。原source ID复用、四字段扩充，107K197场景题106来源，100作品53节选0全文、8剧情6合作2对照/signed0。首次标准family:import actual0至87/v57实际清旧k106核对，和新k107恰两条待核；主线读保存的两知识/六题/源后仅核对元数据另存，第二次actual0至88/v57。k106最终原完整对象/版本/核对元数据逐字同；所有其余旧根字段/对象/键序/数组序保留，仅1旧源四字段、新1K/3scene/3Q和根revision/contentVersion变化。独立评审中的占位演算仅验证合约；这里记录两次实际保存与主线复读，仍非具名真人签收。
+
+新增显式junior-area-perimeter入口，三个runtime IDs精确area-same-border/perimeter-same-area/area-insufficient；旧37入口对象及相对顺序保留。现38入口103去重直达，余94仍全部/搜索可达；不建新引擎或扩两对照。扩展既有问题入口和每题方法卡两项Page回归，2/2实际0，验证全龄/当前范围、三题不同明确建议、原情境/完整边界/真实原题练习、依据往返和原存储不变。未新增镜像算式测试；159原测试全部保留。完整npm run check实际spawn0、159/159、0fail/skipped/cancelled，通过后才生成成功/packet/review/冻结。
+
+实际32产物762161 bytes，较基线增8357；24静态文件逐字同，7既有JS引用/正文变化，原shared/chunk-HWT54TAJ.js替换为shared/chunk-5BNTXJQ3.js，8JS总数保持。旧194个应用Unit、8剧情、6合作、2对照投影逐字同；全publication仅新3Unit、source四字段与内容版本变化。库SHA3b4fceead4fe85e9c4124f293f72f9548aa80387ccdf4c794e3aac2bc02b1a2a，publication SHAb822b75b88185a647e67bf89decb4674c7442bf10d68700093f078b256ac58e1；58manifest仅library及problem-paths.ts变化，摘要80036b4e6e42e7855e7566af0a4b63278ab984a75d3f2a5613eff6ff6c545a81。family-packet-v57-area-perimeter.json和family-review-v57-area-perimeter-80036b4e.md884112 bytes、SHA8472d4d0147a3afc03976364cf6dbc6d5ae65fef9125b1bf1563ae53741598f3 unsigned。packet/review/changes均actual0；API/真实CLI131669 bytes逐字同、projection=true、resetRelativeToBase=[k106]、currentNeedsReviewCount=0；相对失效与当前完成复核是两个不同字段，未强行清除提醒。现包仍低于原硬预算，不代表5000题容量已验证。
+
+精确实现独立评审/后续实际Git/CI/主树同步/官方预览以追加记录、本机area-perimeter-*交付回执为准；真实原生UI/家庭/手机/实际分享、不同于编辑者具名来源/权利/适龄签收和平台正式发布未通过，所有原UI/资源STOP保持，无定时任务。总目标继续，验收见acceptance-v57.md。
