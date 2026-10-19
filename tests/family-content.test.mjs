@@ -70,6 +70,7 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
     "miniprogram/src/assets/home.png",
     "miniprogram/src/pages/family-kids/family-kids.wxml",
     "packages/family/motion.ts",
+    "packages/family/kitchen.ts",
     "packages/family/motion-audio.ts",
     "scripts/generate-family-audio.mjs",
     ...["melody.wav", "clap.wav", "wave.wav", "palms.wav", "rights.json"].map(name => "miniprogram/src/assets/family-audio/" + name),
@@ -93,7 +94,7 @@ test("family approval covers dependencies and cannot inherit legacy approvals or
   const walk = directory => readdirSync(directory, {withFileTypes:true}).flatMap(entry => entry.isDirectory() ? walk(join(directory,entry.name)) : [join(directory,entry.name)]);
   const replay = new Function('root','join','relative','walk','existsSync','readFileSync','readdirSync','createHash','loadFamily',manifestBody+'\nreturn manifest();');
   assert.deepEqual(replay(repoRoot,join,relative,walk,existsSync,readFileSync,readdirSync,createHash,loadFamily),packet);
-  for(const path of ['packages/family/motion.ts','packages/family/motion-audio.ts','scripts/generate-family-audio.mjs',...['melody.wav','clap.wav','wave.wav','palms.wav','rights.json'].map(name=>'miniprogram/src/assets/family-audio/'+name)]){
+  for(const path of ['packages/family/kitchen.ts','packages/family/motion.ts','packages/family/motion-audio.ts','scripts/generate-family-audio.mjs',...['melody.wav','clap.wav','wave.wav','palms.wav','rights.json'].map(name=>'miniprogram/src/assets/family-audio/'+name)]){
     const changed = replay(repoRoot,join,relative,walk,existsSync,(file,...args)=>file===join(repoRoot,path)?Buffer.concat([readFileSync(file),Buffer.from('\n')]):readFileSync(file,...args),readdirSync,createHash,loadFamily);
     assert.notEqual(changed.hash,packet.hash,path);
     assert.equal(changed.files.filter((entry,index)=>entry.sha256!==packet.files[index].sha256).length,1,path);

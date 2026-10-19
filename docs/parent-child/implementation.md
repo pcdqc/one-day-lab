@@ -386,3 +386,10 @@ serve原本只查可见/游戏视图/示范/成功/task，未限定厨房，火�
 新增baby-feeding“吃饭有信号，怎样回应”，精确绑定三runtimeId，复用原方法/依据/单题/回顾。35入口94直达，剩94题仍搜索/全部访问；既有两Page测试体扩展为七年龄/35入口及三题建议/原题边界/依据往返/字号/练习原Unit，不删弱旧主体。完整151项检查通过，135876-byte CLI/API报告逐字相同，projection.changed=true、resetRelativeToBase=[]、currentNeedsReviewCount=0。
 
 32产物729572 bytes、增11842，7旧JS变化及共享chunk替换，24非JS保持；58项新摘要28c57eddbc8b44a2c7e165eea2c7d937def75243b4cfdce45b8a31dd78cd635c、未签收包844340 bytes。无实时喂养指导、份量/食物推荐、健康数据采集、诊断或新权限，原幼儿游戏/剧情/合作机制保持；WHO受阻指南整资源STOP，不作为本批依据或阅读成果。
+## 双客人厨房k2
+
+在main7951687之上按精确96b646d独立复评合同实施。packages/family/kitchen.ts纯模块负责有限池8/30/26、固定LCG消费、五题镜像交替、不可变任务/盘与可选一次改单；current orders仅由task+orderChanged派生，phase served为唯一完成判据。主线将构造器的自有字段检查改为ES2020可用hasOwnProperty.call，未提高编译目标或加依赖。
+
+makeTasks三参默认旧行为，第四参2只对厨房启用；旧45组完整JSON和基线解析源码实捕夹具进入回归。新普通start显式2，begin默认1保留旧内部调用，invited按解析规则，formatter集中生成分享和首次准备后缀；非厨房归一1，格式失败回普通入口，不降成旧厨房。旧add/remove/serve拒绝新任务，next额外要求served。新kitchenAction严格任务/食物/客人身份，选盘/改单/成功/示范/生命周期旋转token，同盘连续增减和错单检查保持身份；回调按run、任务及预算守卫。
+
+原创WXSS角色与订单、盘子固定对应，核对后有限回应，不以动画判题；示范使用独立固定任务、12帧共10800ms，末帧9900后再900ms清计时但保留覆盖层，不改玩家工作。代码布局自查将角色卡头及食品工具栏压紧、保留44px取回触点和自动高度，原生显示仍待。新模块自动纳入递归摘要，单文件内存变更使旧签收失效，审核描述更新且仍unsigned；canonical库/投影/音频/动作页均保持，CMS流程未改。
