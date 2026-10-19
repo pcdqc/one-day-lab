@@ -1,6 +1,6 @@
 # 动作火车作品舞台 · 内部候选验收
 
-基线#109，rev91/v58。方案合同motion-scene-design.md（精确3cda8ed）经fresh 6.1 Sol独立方案审查无P0–P3；实现独立审查及PR/CI/预览最终见本机artifacts/motion-scene-delivery.md。完整294/294实际0、定向4项；74摘要c41b13926f73ea381bcb96926e375a3877e85c22a4d6271beefe593511c69a46，41产物1009653 bytes/增5467，旧38逐字保持。固定未签收审核包family-review-v58-motion-scene-c41b1392.md，898801 bytes/SHAecd0575ad6cef84d8a18622eecde9278d4d5ddd94358232ed692b03469771f6c；两树44旧件保留。
+基线#109，rev91/v58。方案合同motion-scene-design.md（精确3cda8ed）经fresh 6.1 Sol独立方案审查无P0–P3；精确d2c2d6f经另一fresh Astra独立实现审查无P0–P3；PR/CI/预览最终见本机artifacts/motion-scene-delivery.md。完整294/294实际0、定向4项；74摘要c41b13926f73ea381bcb96926e375a3877e85c22a4d6271beefe593511c69a46，41产物1009653 bytes/增5467，旧38逐字保持。固定未签收审核包family-review-v58-motion-scene-c41b1392.md，898801 bytes/SHAecd0575ad6cef84d8a18622eecde9278d4d5ddd94358232ed692b03469771f6c；两树44旧件保留。
 
 1. 首页选动作火车，先到怎么玩，再主动编动作。编辑只出现第一组2/3节；车头、连接杆和轮子是装饰，原车厢整按钮可选。空位加号、已选图、谁选/第几节及正在选标记一致；读屏应含动作或空位，不重复装饰。
 2. 试AB、AA、ABC、AAA，开车后第一组留在原处、第二组重复同一作品。每拍只有一个当前位置，和大动作/第n拍一致，三节无横向滚动。音乐默认关，开启后下次主动播放生效；静音仍完整可玩。
