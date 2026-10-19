@@ -1,5 +1,6 @@
 import { childBudget, readState, patchState, familyClearEpoch } from '../../lib/family.ts';
 import { createCafe, reduceCafe, cafeFeedback, type CafeState, type CafeAction, type CafeRole } from '../../../../packages/family/cafe.ts';
+import { cafeView, cafePerformanceAllowed, type CafeMode, type CafePurpose, type CafeRevealed, type CafeCurrent } from '../../../../packages/family/cafe-view.ts';
 import { cafePlay, cafeBeats, type CafeBeat } from '../../../../packages/family/cafe-play.ts';
 import { createMotionAudio, type MotionAudio } from '../../../../packages/family/motion-audio.ts';
 import type { Counts, GuestId, FoodId } from '../../../../packages/family/kitchen.ts';
@@ -11,19 +12,23 @@ type CueKind = '' | 'select' | 'add' | 'remove' | 'retry' | 'received' | 'perfor
 interface Cue { run: number; kind: CueKind; snackKey: string }
 type Cues = Record<GuestId, Cue[]>;
 const emptyCues = (): Cues => ({ rabbit: [{ run: 0, kind: '', snackKey: '' }], bear: [{ run: 0, kind: '', snackKey: '' }] });
-interface Performance { run: number; guest: GuestId; beats: readonly CafeBeat[]; index: number; startedAt: number; observedAt: number }
-function board(cafe: CafeState, cues: Cues = emptyCues(), performance: Performance | null = null) {
+interface Performance extends CafeCurrent { run: number; beats: readonly CafeBeat[]; startedAt: number; observedAt: number }
+const emptyRevealed = (): Record<GuestId, boolean> => ({ rabbit: false, bear: false });
+function board(cafe: CafeState, cues: Cues = emptyCues(), performance: Performance | null = null, mode: CafeMode = 'picture', revealed: CafeRevealed = emptyRevealed()) {
   const f = cafeFeedback(cafe), selected = friends.find(g => g.id === cafe.selected), editing = cafe.phase === 'order';
-  const play = cafePlay(cafe);
-  const chef = cafe.orderer === 'child' ? 'family' : 'child';
-  return { cafe, cues, performance, ordererName: roleName(cafe.orderer), chefName: roleName(chef), selectedName: selected?.name ?? '',
+  const views = cafeView(cafe, mode, revealed, performance), chef = cafe.orderer === 'child' ? 'family' : 'child';
+  return { cafe, mode, revealed, cues, performance, ordererName: roleName(cafe.orderer), chefName: roleName(chef), selectedName: selected?.name ?? '',
     ready: f.ready, canAdd: !!selected && (editing || cafe.phase === 'cook') && cafe.receipts[selected.id] !== 'received'
       && (editing ? cafe.orders : cafe.plates)[selected.id].apple + (editing ? cafe.orders : cafe.plates)[selected.id].strawberry < (editing ? 3 : 4),
     canSend: cafe.phase === 'cook' && !!selected && cafe.receipts[selected.id] !== 'received',
-    guests: friends.map(g => ({ ...g, play: play[g.id], performing: performance?.guest === g.id, performIndex: performance?.guest === g.id ? performance.index : -1,
-      displayTrick: performance?.guest === g.id ? performance.beats[performance.index].shape : play[g.id].trick,
-      cues: cues[g.id], freshKey: cues[g.id][0].kind === 'add' ? cues[g.id][0].snackKey : '', selected: cafe.selected === g.id, received: cafe.receipts[g.id] === 'received', retry: cafe.receipts[g.id] === 'retry',
-      order: pictures(cafe.orders[g.id]), work: pictures((editing ? cafe.orders : cafe.plates)[g.id]), missing: pictures(f.guests[g.id].missing), extra: pictures(f.guests[g.id].extra) })),
+    guests: friends.map(g => {
+      const v = views[g.id], received = v.play.canPerform, retry = cafe.receipts[g.id] === 'retry', performing = v.currentShape !== null;
+      return { ...g, ...v, performing, performIndex: performing ? performance!.index : -1, canAct: v.canRequest || v.play.canPerform,
+        cues: cues[g.id], freshKey: cues[g.id][0].kind === 'add' ? cues[g.id][0].snackKey : '', selected: cafe.selected === g.id, received, retry,
+        order: v.order ? pictures(v.order) : [], work: pictures((editing ? cafe.orders : cafe.plates)[g.id]), missing: pictures(v.missing), extra: pictures(v.extra),
+        showDifference: cafe.phase === 'cook' && !received && v.answerVisible && (retry || (mode === 'picture' ? cafe.help : revealed[g.id])),
+        showRetry: cafe.phase === 'cook' && !received && retry && !v.answerVisible };
+    }),
   };
 }
 const guideExamples = [
@@ -33,7 +38,8 @@ const guideExamples = [
 interface DemoStep {
   action?: CafeAction;
   stage: string;
-  focus: 'order' | 'handoff' | 'dish' | 'food' | 'serve' | 'perform' | 'none';
+  focus: 'order' | 'handoff' | 'dish' | 'food' | 'serve' | 'perform' | 'reveal' | 'none';
+  reveal?: GuestId;
   guest?: GuestId;
   food?: FoodId;
   beat?: number;
@@ -70,13 +76,57 @@ function demoFrames() {
     let performance: Performance | null = null;
     if (step.guest && step.beat !== undefined) {
       const beats = cafePlay(state)[step.guest].beats;
-      performance = { run: index + 1, guest: step.guest, beats, index: step.beat, startedAt: 0, observedAt: 0 };
+      performance = { run: index + 1, purpose: 'result', guest: step.guest, beats, index: step.beat, startedAt: 0, observedAt: 0 };
       cues[step.guest] = [{ run: index + 1, kind: 'perform', snackKey: '' }];
     }
     return { ...board(state, cues, performance), stage: step.stage, focus: step.focus, guest: step.guest ?? '', food: step.food ?? '', prompt: step.prompt ?? '', line: step.line };
   });
 }
 const demonstration = demoFrames();
+function mysteryDemoFrames() {
+  let state = createCafe(), revealed = emptyRevealed();
+  for (const action of [
+    { type: 'add', guest: 'rabbit', food: 'apple' }, { type: 'add', guest: 'rabbit', food: 'strawberry' },
+    { type: 'select', guest: 'bear' }, { type: 'add', guest: 'bear', food: 'strawberry' }, { type: 'select', guest: 'rabbit' },
+  ] as const) state = reduceCafe(state, action);
+  const steps: DemoStep[] = [
+    { stage: '① 编秘密订单', focus: 'order', line: '示例订单已放好，马上藏起来' },
+    { action: { type: 'commit' }, stage: '② 藏好交给伙伴', focus: 'handoff', line: '藏好订单，主动交给家人' },
+    { action: { type: 'start' }, stage: '③ 看表演来猜', focus: 'none', line: '家人接好，先看看客人怎么演' },
+    { stage: '③ 看表演来猜', focus: 'perform', guest: 'rabbit', beat: 0, prompt: '☝ 点兔子演', line: '点兔子，第一拍圆圆' },
+    { stage: '③ 看表演来猜', focus: 'perform', guest: 'rabbit', beat: 1, line: '第二拍尖尖，不用再点' },
+    { stage: '③ 看表演来猜', focus: 'none', line: '演完了，订单还藏着，猜猜看' },
+    { action: { type: 'select', guest: 'rabbit' }, stage: '④ 装盘试一试', focus: 'dish', guest: 'rabbit', prompt: '☝ 点这个盘子', line: '先选兔子的盘子' },
+    { action: { type: 'add', guest: 'rabbit', food: 'apple' }, stage: '④ 装盘试一试', focus: 'food', guest: 'rabbit', food: 'apple', line: '先试一个苹果' },
+    { action: { type: 'serveGuest', guest: 'rabbit' }, stage: '④ 装盘试一试', focus: 'serve', guest: 'rabbit', prompt: '☝ 送给兔子', line: '还没猜中，可以再看表演' },
+    { stage: '③ 再看一遍', focus: 'perform', guest: 'rabbit', beat: 0, prompt: '☝ 再点兔子', line: '再点兔子看，先圆圆' },
+    { stage: '③ 再看一遍', focus: 'perform', guest: 'rabbit', beat: 1, line: '再尖尖，想一想怎么改' },
+    { stage: '④ 改一改再送', focus: 'none', line: '演完啦，盘里可以继续改' },
+    { action: { type: 'add', guest: 'rabbit', food: 'strawberry' }, stage: '④ 改一改再送', focus: 'food', guest: 'rabbit', food: 'strawberry', line: '加一个草莓，再试试' },
+    { action: { type: 'serveGuest', guest: 'rabbit' }, stage: '④ 改一改再送', focus: 'serve', guest: 'rabbit', prompt: '☝ 送给兔子', line: '兔子收到啦，揭开看看这一单' },
+    { reveal: 'bear', stage: '也能直接看订单', focus: 'reveal', guest: 'bear', prompt: '☝ 揭开这单', line: '不想猜也可以，只揭开小熊这单' },
+    { action: { type: 'select', guest: 'bear' }, stage: '④ 装盘试一试', focus: 'dish', guest: 'bear', prompt: '☝ 点这个盘子', line: '选小熊的盘子' },
+    { action: { type: 'add', guest: 'bear', food: 'strawberry' }, stage: '④ 装盘试一试', focus: 'food', guest: 'bear', food: 'strawberry', line: '照揭开的订单放草莓' },
+    { action: { type: 'serveGuest', guest: 'bear' }, stage: '这一桌送到啦', focus: 'serve', guest: 'bear', prompt: '☝ 送给小熊', line: '两位都收到了，不会自动开演' },
+    { action: { type: 'swap' }, stage: '换家人编秘密订单', focus: 'none', line: '换人点单，盘子清空，订单留着改' },
+    { stage: '轮到你们', focus: 'none', line: '换一份，再藏好让伙伴猜' },
+  ];
+  return steps.map((step, index) => {
+    if (step.action) {
+      state = reduceCafe(state, step.action);
+      if (step.action.type === 'commit' || step.action.type === 'swap') revealed = emptyRevealed();
+      if (step.action.type === 'serveGuest' && state.receipts[step.action.guest] === 'received') revealed = { ...revealed, [step.action.guest]: true };
+    }
+    if (step.reveal) revealed = { ...revealed, [step.reveal]: true };
+    const cues = emptyCues(); let performance: Performance | null = null;
+    if (step.guest && step.beat !== undefined) {
+      performance = { run: index + 1, purpose: 'request', guest: step.guest, beats: cafePlay(state)[step.guest].beats, index: step.beat, startedAt: 0, observedAt: 0 };
+      cues[step.guest] = [{ run: index + 1, kind: 'perform', snackKey: '' }];
+    }
+    return { ...board(state, cues, performance, 'mystery', revealed), stage: step.stage, focus: step.focus, guest: step.guest ?? '', food: step.food ?? '', prompt: step.prompt ?? '', line: step.line };
+  });
+}
+const mysteryDemonstration = mysteryDemoFrames();
 const scroll = () => wx.pageScrollTo({ scrollTop: 0, duration: 0 });
 Page({
   _visible: false, _clockRun: 0, _epoch: 0, _clearEpoch: 0, _demoRun: 0, _cueRun: 0,
@@ -156,16 +206,16 @@ Page({
     try { if (listener && typeof wx.offAudioInterruptionBegin === 'function') wx.offAudioInterruptionBegin(listener); } catch { /* run was invalidated first */ }
     this._audio?.stop();
     const cues = active ? { ...this.data.cues, [active.guest]: [{ run: 0, kind: '' as const, snackKey: '' }] } : this.data.cues;
-    this.setData({ ...board(this.data.cafe, cues), performRun: this._performRun, ...(rotateToken ? { cafeToken: ++this._epoch } : {}) });
+    this.setData({ ...this.playerBoard(this.data.cafe, cues), performRun: this._performRun, ...(rotateToken ? { cafeToken: ++this._epoch } : {}) });
   },
-  startPerformance(guest: GuestId) {
+  startPerformance(guest: GuestId, purpose: CafePurpose) {
     const play = cafePlay(this.data.cafe)[guest];
-    if (!this._visible || this.data.view !== 'play' || this.data.demo || !play.canPerform) return;
+    if (!this._visible || this.data.view !== 'play' || this.data.demo || !cafePerformanceAllowed(this.data.cafe, this.data.mode, guest, purpose)) return;
     this.stopPerformance();
     const run = ++this._performRun, now = Date.now(), show = this._clockRun;
-    const performance: Performance = { run, guest, beats: play.beats.map(beat => ({ ...beat })), index: 0, startedAt: now, observedAt: now };
+    const performance: Performance = { run, purpose, guest, beats: play.beats.map(beat => ({ ...beat })), index: 0, startedAt: now, observedAt: now };
     this.setData({ ...this.cuedBoard(this.data.cafe, guest, 'perform', '', performance), performRun: run, cafeToken: ++this._epoch,
-      notice: `${friends.find(g => g.id === guest)!.name}照着这一单演，点客人可以停。`, soundMessage: '' });
+      notice: purpose === 'request' ? '跟着看圆圆和尖尖，再选盘子试一试。' : `${friends.find(g => g.id === guest)!.name}照着这一单演，点客人可以停。`, soundMessage: '' });
     this._performTimer = setInterval(() => this.performTick(run), 900);
     this._performSoundRun = this.data.soundEnabled ? run : 0;
     this._audioInterruption = () => {
@@ -186,7 +236,7 @@ Page({
     if (this._clearEpoch !== familyClearEpoch() || !readState().playReady) { this.invalidateCafe(); return; }
     this.clock(); const active = this.data.performance;
     if (!this._visible || !active || run !== this._performRun || this.data.view !== 'play' || this.data.demo) return;
-    if (!cafePlay(this.data.cafe)[active.guest].canPerform) { this.stopPerformance(); return; }
+    if (!cafePerformanceAllowed(this.data.cafe, this.data.mode, active.guest, active.purpose)) { this.stopPerformance(); return; }
     const now = Date.now(), elapsed = now - active.startedAt, expected = Math.floor(elapsed / 900);
     if (now < active.observedAt || elapsed >= active.beats.length * 900 || expected > active.index + 1) { this.stopPerformance(); return; }
     if (expected === active.index) { this.setData({ performance: { ...active, observedAt: now } }); return; }
@@ -217,8 +267,20 @@ Page({
       return;
     }
     if (type === 'demo') { this.openDemo(); return; }
+    if (type === 'mode') {
+      if (this.data.view !== 'guide' || (d.mode !== 'picture' && d.mode !== 'mystery') || d.mode === this.data.mode) return;
+      this.stopDemo(); this.setData({ ...board(this.data.cafe, emptyCues(), null, d.mode), notice: '', cafeToken: ++this._epoch }, scroll); return;
+    }
     if (type === 'begin') { if (this.data.view === 'guide') this.setData({ view: 'play', notice: '', cafeToken: ++this._epoch }, scroll); return; }
     if (this.data.view !== 'play' && !(type === 'role' && this.data.view === 'guide')) return;
+    if (type === 'reveal') {
+      if (this.data.view !== 'play' || (d.guest !== 'rabbit' && d.guest !== 'bear')) return;
+      const guest: GuestId = d.guest;
+      if (!cafeView(this.data.cafe, this.data.mode, this.data.revealed)[guest].canReveal) return;
+      if (this.data.performance?.purpose === 'request' && this.data.performance.guest === guest) this.stopPerformance();
+      const revealed = { ...this.data.revealed, [guest]: true };
+      this.setData({ ...this.playerBoard(this.data.cafe, this.data.cues, this.data.performance, revealed), notice: friends.find(g => g.id === guest)!.name + '的订单揭开啦，可以照图继续做。', cafeToken: ++this._epoch }); return;
+    }
     if (type === 'perform' || type === 'stop-perform') {
       if (this.data.view !== 'play' || (d.guest !== 'rabbit' && d.guest !== 'bear')) return;
       if (d.performRun !== this.data.performRun && d.performRun !== String(this.data.performRun)) return;
@@ -227,10 +289,12 @@ Page({
         if (this.data.performance?.guest === guest && this.data.performance.run === this.data.performRun) this.stopPerformance(true);
         return;
       }
-      if (!play.canPerform) return;
-      this.startPerformance(guest);
+      const purpose: CafePurpose = play.canPerform ? 'result' : 'request';
+      if (!cafePerformanceAllowed(this.data.cafe, this.data.mode, guest, purpose)) return;
+      this.startPerformance(guest, purpose);
       return;
     }
+    if (type === 'help' && this.data.mode !== 'picture') return;
     let action: CafeAction;
     if (type === 'role') {
       if (d.role !== 'child' && d.role !== 'family') return; action = { type, role: d.role };
@@ -240,49 +304,64 @@ Page({
       else action = { type, guest };
     } else if (type === 'commit' || type === 'start' || type === 'editOrder' || type === 'swap' || type === 'help') action = { type };
     else return;
-    const previous = this.data.cafe, next = reduceCafe(previous, action); if (previous === next) return;
+    const previous = this.data.cafe, next = reduceCafe(previous, action), active = this.data.performance;
+    if (active?.purpose === 'request' && 'guest' in action && action.guest === active.guest) {
+      const legalServe = type === 'serveGuest' && previous.phase === 'cook' && previous.selected === action.guest && previous.receipts[action.guest] !== 'received';
+      if (legalServe || (previous !== next && (type === 'select' || type === 'add' || type === 'remove'))) this.stopPerformance();
+    }
+    if (previous === next) return;
+    const revealed = ['commit', 'editOrder', 'swap'].includes(type) ? emptyRevealed() : { ...this.data.revealed };
+    if (type === 'serveGuest' && 'guest' in action && next.receipts[action.guest] === 'received' && this.data.mode === 'mystery') revealed[action.guest] = true;
     if (['commit', 'start', 'editOrder', 'swap'].includes(type) || (type === 'takeBack' && 'guest' in action && action.guest === this.data.performance?.guest)) this.stopPerformance();
     const boundary = type !== 'add' && type !== 'remove';
     const name = 'guest' in action ? friends.find(g => g.id === action.guest)!.name : '';
     const notice = type === 'serveGuest' && 'guest' in action
-      ? next.receipts[action.guest] === 'received' ? `${name}收到啦${next.phase === 'served' ? '，这一桌送到了！' : '，再看看另一位。'}` : `看看${name}还差什么，盘里的点心可以改。` : '';
-    let nextBoard = board(next, this.data.cues, this.data.performance);
-    if (type === 'commit' || type === 'start' || type === 'editOrder' || type === 'swap') nextBoard = board(next);
+      ? next.receipts[action.guest] === 'received' ? `${name}收到啦${next.phase === 'served' ? '，这一桌送到了！' : '，再看看另一位。'}` : this.data.mode === 'mystery' && !revealed[action.guest] ? '这盘再试试，可以再看表演或揭开这单。' : `看看${name}还差什么，盘里的点心可以改。` : '';
+    let nextBoard = this.playerBoard(next, this.data.cues, this.data.performance, revealed);
+    if (type === 'commit' || type === 'start' || type === 'editOrder' || type === 'swap') nextBoard = this.playerBoard(next, emptyCues(), null, revealed);
     else if ('guest' in action) {
       const guest = action.guest;
-      if (type === 'takeBack') nextBoard = board(next, { ...this.data.cues, [guest]: [{ run: 0, kind: '', snackKey: '' }] }, this.data.performance);
-      else if (type === 'serveGuest') nextBoard = this.cuedBoard(next, guest, next.receipts[guest] === 'received' ? 'received' : 'retry');
+      if (type === 'takeBack') nextBoard = this.playerBoard(next, { ...this.data.cues, [guest]: [{ run: 0, kind: '', snackKey: '' }] }, this.data.performance, revealed);
+      else if (type === 'serveGuest') nextBoard = this.cuedBoard(next, guest, next.receipts[guest] === 'received' ? 'received' : 'retry', '', undefined, revealed);
       else if (type === 'select' || type === 'add' || type === 'remove') {
         const key = type === 'add' && 'food' in action ? action.food + ((next.phase === 'order' ? next.orders : next.plates)[guest][action.food] - 1) : '';
-        nextBoard = this.cuedBoard(next, guest, type, key);
+        nextBoard = this.cuedBoard(next, guest, type, key, undefined, revealed);
       }
     }
     this.setData({ ...nextBoard, notice, cafeToken: boundary ? ++this._epoch : this._epoch }, previous.phase !== next.phase ? scroll : undefined);
   },
-  cuedBoard(cafe: CafeState, guest: GuestId, kind: CueKind, snackKey = '', performance?: Performance | null) {
+  playerBoard(cafe: CafeState, cues: Cues = emptyCues(), performance: Performance | null = null, revealed?: CafeRevealed) {
+    return board(cafe, cues, performance, this.data.mode, revealed ?? this.data.revealed);
+  },
+  cuedBoard(cafe: CafeState, guest: GuestId, kind: CueKind, snackKey = '', performance?: Performance | null, revealed?: CafeRevealed) {
     const cues: Cues = { ...this.data.cues, [guest]: [{ run: ++this._cueRun, kind, snackKey }] };
-    return board(cafe, cues, performance === undefined ? this.data.performance : performance);
+    return this.playerBoard(cafe, cues, performance === undefined ? this.data.performance : performance, revealed);
   },
   openDemo() {
     if (!this._visible || this.data.view === 'rest') return;
-    this.stopDemo(); const run = ++this._demoRun;
-    this.setData({ demo: true, demoFinished: false, demoFrame: 0, demoRun: run, demoBoard: demonstration[0], cafeToken: ++this._epoch });
+    this.stopDemo(); const run = ++this._demoRun, frames = this.data.mode === 'mystery' ? mysteryDemonstration : demonstration;
+    this.setData({ demo: true, demoFinished: false, demoFrame: 0, demoRun: run, demoTotal: frames.length, demoBoard: frames[0], cafeToken: ++this._epoch });
     this._demoTimer = setInterval(() => {
       if (!this._visible || run !== this._demoRun || !this.data.demo) return; this.clock();
       if (run !== this._demoRun || !this.data.demo || this.data.view === 'rest') return;
       const next = this.data.demoFrame + 1;
-      if (next >= demonstration.length) { if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null; this.setData({ demoFinished: true }); return; }
-      this.setData({ demoFrame: next, demoBoard: demonstration[next] });
+      if (next >= frames.length) { if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null; this.setData({ demoFinished: true }); return; }
+      this.setData({ demoFrame: next, demoBoard: frames[next] });
     }, 900);
   },
   stopDemo() {
     this.stopPerformance();
     this._demoRun++; if (this._demoTimer) clearInterval(this._demoTimer); this._demoTimer = null;
-    this.setData({ ...board(this.data.cafe), demo: false, demoFinished: false, cafeToken: ++this._epoch });
+    this.setData({ ...this.playerBoard(this.data.cafe), demo: false, demoFinished: false, cafeToken: ++this._epoch });
   },
   holdDemo() {},
   exit() {
-    this.onHide(); const run = this._clockRun, current = () => run === this._clockRun && !this._visible;
+    this.onHide(); const run = this._clockRun, clear = this._clearEpoch;
+    const current = () => {
+      if (run !== this._clockRun || this._visible) return false;
+      if (clear !== familyClearEpoch() || clear !== this._clearEpoch || !readState().playReady) { this.invalidateCafe(); return false; }
+      return true;
+    };
     const restore = () => { if (current()) this.onShow(); };
     const home = () => { if (!current()) return; try { wx.reLaunch({ url: '/pages/family-home/family-home', fail: restore }); } catch { restore(); } };
     try { wx.navigateBack({ fail: home }); } catch { home(); }
