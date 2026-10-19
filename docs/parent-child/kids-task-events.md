@@ -10,7 +10,7 @@ artifacts/kids-events-before.json及原复现脚本保存同一真实Page/esbuil
 
 ## 行为合同
 
-1. 五种处理器add/remove/serve/choose/next的全部实际WXML按钮，绑定当前任务代次、index和task.id。helper先执行active("game")，保留不可见和到期休息规则；再核当前view/game/任务与tasks[index]的ID和游戏一致、三个事件字段准确。缺失/错字段、旧任务/旧轮同ID、隐藏/卸载或其他视图事件不能修改数量、选择、结果、反馈、进度或贴纸；到期时仍必须先进入休息，不为了无效输入绕过计时。
+1. 五种处理器add/remove/serve/choose/next的全部实际WXML按钮，绑定当前任务代次、index和task.id。循环按钮必须显式使用不同于index的局部索引名，不能把选项/点心位置传成任务索引。helper先执行active("game")，保留不可见和到期休息规则；再核当前view/game/任务与tasks[index]的ID和游戏一致、三个事件字段准确。缺失/错字段、旧任务/旧轮同ID、隐藏/卸载或其他视图事件不能修改数量、选择、结果、反馈、进度或贴纸；到期时仍必须先进入休息，不为了无效输入绕过计时。
 2. 每次加载任务、新一轮、隐藏/恢复、退出至菜单/搭建/休息及示范的开启/关闭使旧作答事件失效。复用task()和closeDemo()等既有转换点刷新页面内存计数；不依赖时钟、随机ID、网络或本机存储。onShow刷新事件代次并保留任务、count/plate、picked、hint/correct/feedback、index、同题seed和贴纸。新轮同ID不能沿用旧事件。
 3. 厨房仍逐个加/取、0–10上限，数量相等后须主动送出；错送可调整重试。火车/花园仍按原options/answer判断、错后可换选、帮助与示范不代答。一次正确后重复旧作答不改结果，推进须用当前题的当前按钮；新题reset correct=false，五题完成才按原规则发贴纸。合法同题连续点心增减/错后重试不因自身setData而丢失事件资格；不在每次增减时换代次。
 4. 保留既有active/demo/correct/游戏与task类型、选项合法性限制。普通game任务和tasks[index]必须相符，不以缺字段或只比选项的兼容后门迁就旧测试。测试调用绑定当前真实渲染字段，旧事件则在转换前保存完整dataset。

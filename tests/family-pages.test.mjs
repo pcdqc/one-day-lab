@@ -1728,3 +1728,54 @@ test("厨房数量与下一题拒绝旧任务及示范前事件，非法输入�
   unchanged(()=>{for(const name of actions)kids[name](kidsEvent(kids));});
   kids.onUnload();
 });
+
+
+test("儿童六处按钮按实际WXML循环作用域传任务字段，三游戏五题可完成", async () => {
+  const {page,storage,event}=harness();
+  const home=await page("home");home.onLoad();home.kids();home.confirmPlay();
+  const kids=await page("kids");kids.onLoad();kids.onShow();
+  const xml=readFileSync(new URL("../miniprogram/src/pages/family-kids/family-kids.wxml",import.meta.url),"utf8");
+  const tags=[...xml.matchAll(/<button\b[^>]*\bbindtap="(add|remove|serve|choose|next)"[^>]*>/g)];
+  const get=(scope,path)=>path.split(".").reduce((value,key)=>value?.[key],scope);
+  function button(name,position=0) {
+    const choices=tags.filter(t=>t[1]===name);
+    const tag=choices[name==="choose"&&kids.data.game==="garden"?1:0]?.[0];
+    assert.ok(tag,name);
+    const scope={...kids.data},loop=tag.match(/wx:for="{{([\w.]+)}}"/);
+    if(loop) {
+      const rows=get(scope,loop[1]);assert.ok(Array.isArray(rows));
+      scope[tag.match(/wx:for-index="([^"]+)"/)?.[1]??"index"]=position;
+      scope[tag.match(/wx:for-item="([^"]+)"/)?.[1]??"item"]=rows[position];
+    }
+    const dataset={};
+    for(const [attribute,key]of [["task-token","taskToken"],["task-index","taskIndex"],["task-id","taskId"],["value","value"]]) {
+      const binding=tag.match(new RegExp('data-'+attribute+'="{{([\\w.]+)}}"'));
+      if(attribute!=="value")assert.ok(binding,attribute);
+      if(binding)dataset[key]=get(scope,binding[1]);
+    }
+    assert.equal(dataset.taskToken,kids.data.taskToken,name);
+    assert.equal(dataset.taskIndex,kids.data.index,name+"不得把循环位置当成任务序号");
+    assert.equal(dataset.taskId,kids.data.task.id,name);
+    return event(dataset);
+  }
+  for(const game of ["kitchen","train","garden"]) {
+    kids.begin(game,1,17);
+    for(let turn=0;turn<5;turn++) {
+      if(game==="kitchen") {
+        kids.add(button("add"));kids.add(button("add"));
+        for(const position of [1,0]){const count=kids.data.count;kids.remove(button("remove",position));assert.equal(kids.data.count,count-1);}
+        const target=kids.data.task.target;for(let n=0;n<target;n++)kids.add(button("add"));
+        assert.equal(kids.data.correct,false);kids.serve(button("serve"));
+      } else {
+        for(let position=0;position<kids.data.task.options.length;position++)button("choose",position);
+        const wrong=kids.data.task.options.findIndex(v=>v!==kids.data.task.answer);
+        kids.choose(button("choose",wrong));assert.equal(kids.data.correct,false);
+        kids.choose(button("choose",kids.data.task.options.indexOf(kids.data.task.answer)));
+      }
+      assert.equal(kids.data.correct,true);kids.next(button("next"));
+      assert.equal(kids.data.index,turn+1);
+    }
+    assert.equal(kids.data.view,"done");assert.equal(storage.get("family-play:v1").stickers.filter(s=>s===game).length,1);
+  }
+  kids.onUnload();
+});

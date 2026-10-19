@@ -1398,3 +1398,14 @@ npm run check实际spawn0后才解析并写成功/冻结：156/156，失败/跳�
 库SHA1d38df73745fac8fb9fa43a8715f6628049ae1059bd6b4a7ad757189e39f06b6、publication SHA c3616937702e7b33abb7b900a14300ccf868b3753a736a6b7b04e6e3ca16b0e1逐字同；100作品53明确范围节选0全文、106知识194题106来源、37入口100直达/8剧情6合作2对照/signed0不变。32实际产物753724 bytes，增976，仅儿童JS/WXML变化，其他30逐字同；58manifest仅儿童TS/WXML两文件变化，摘要43ddc93fe84fad8339160beea0f9b104d92e06e4dacda13a70469ec8c1fa014e。family-packet-v56-kids-events.json及family-review-v56-kids-events-43ddc93f.md 873933 bytes、SHAda29675bbc5095e9dddcb2e0907262a95ca20f75857ce6bc42f53def23b35699 unsigned。packet/review/真实changes实际0，API/CLI1106 bytes逐字同、sameSnapshot=true/projection=false/reset=[]/needsreview0。
 
 精确实现独立评审/后续Git、CI、主树同步和对应官方CLI预览以追加记录、本机kids-events-*回执为准。原生UI/手机/家庭/实际分享、人签/新主题类目隐私/平台发布均未通过，原资源/UI STOP及总体规模目标保持，不创建定时任务。
+
+
+### 初次实现 P1 拒收与循环绑定修正
+
+新会话01a1529e-bedc-79b2-bb45-9653f4815d95对精确92e52ca4501484df411e1918e387f809714df53a发现1项P1，无其他P0/P2/P3，外层CLI实际0（评审进程成功不等于实现通过），完整kids-events-code-review.md已读。三个wx:for未指定局部索引名，data-task-index="{{index}}"实际取选项/点心位置；火车/花园第4、5题所有选项均无法匹配题序，厨房部分取回也被拒绝。已有helper直接取Page index、静态属性断言只核文本，未覆盖此绑定。独立实际字段探针与主线kids-events-loop-binding-before.json均确认；后者为到达末题的测试准备使用合法内部字段，不冒充可通过实际坏按钮达到末题或原生UI记录。
+
+原43ddc93f/158通过冻结及完整证据保留，kids-events-review-blocked.json明确拒收、未合入/同步/预览，不沿用为有效交付。评审同时核原156名称/语义、10+10定向、非0/null注入、35×2实际备份/32原bundler/58目标Git/原审核器/比较器均一致；这些绿灯不抵消P1。
+
+修正仅为取回循环命名plateIndex、两选项循环命名optionIndex，保留原wx:key及其他显示/任务、严格事件守卫。新增第3项回归，从实际六处按钮的简单路径表达式与wx:for局部变量求字段，逐一核Page题序/代次/ID，再以这些事件完成三游戏全部五题和任意盘子位置取回。它不是完整WXML渲染器或真机证明。先在坏实现运行，实际exit1、remove的1≠0，kids-events-bindings-red.log/-exit.json保留；改别名后21相关检查exit0，新增3/总159完整npm run check实际spawn0、0失败/跳过/取消。没有为通过放宽缺字段/错索引验证。
+
+修正候选全部采用kids-events-fixed-*新文件，不覆盖旧冻结/失败。库/publication及全部对象、计数/版本/核对逐字不变；32产物753804 bytes、较基线增1056，只有儿童JS/WXML变，其他30同。58manifest仅儿童TS/WXML，新摘要47380f91c332a8b181a07dc00469dceb2342fe16f42d0973c9a77a24b672bc18；family-packet-v56-kids-events-fixed.json及family-review-v56-kids-events-fixed-47380f91.md 873933 bytes、SHA c239c581cca32aabe695956c4393f23e537f71142a8b6f90e56152b594f291c1 unsigned。packet/review/真实changes实际0，API/CLI1106 bytes同、sameSnapshot=true/projection=false/reset=[]/needsreview0；旧两组35备份复用不重建。新精确修复提交仍须独立复评，无阻断再按授权集成/官方预览。真人、原生UI、家庭/手机/分享与平台发布均待，原全部STOP保持。
