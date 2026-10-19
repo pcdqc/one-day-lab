@@ -16,6 +16,7 @@ export type CafeAction =
   | { type: 'role'; role: CafeRole }
   | { type: 'select'; guest: GuestId }
   | { type: 'add' | 'remove'; guest: GuestId; food: FoodId }
+  | { type: 'replace'; guest: GuestId; from: FoodId; to: FoodId }
   | { type: 'commit' | 'start' | 'editOrder' | 'swap' | 'help' }
   | { type: 'serveGuest' | 'takeBack'; guest: GuestId };
 export interface CafeFeedback {
@@ -69,6 +70,16 @@ export function reduceCafe(state: CafeState, action: CafeAction): CafeState {
     case 'select':
       return (state.phase === 'order' || state.phase === 'cook') && has(action, 'guest') && isGuest(action.guest)
         && state.receipts[action.guest] !== 'received' && action.guest !== state.selected ? { ...state, selected: action.guest } : state;
+    case 'replace': {
+      if (state.phase !== 'order' || !has(action, 'guest') || !has(action, 'from') || !has(action, 'to')
+        || !isGuest(action.guest) || !isFood(action.from) || !isFood(action.to) || action.from === action.to) return state;
+      const value = state.orders[action.guest];
+      if (value[action.from] < 1) return state;
+      return {
+        ...state,
+        orders: { ...state.orders, [action.guest]: { ...value, [action.from]: value[action.from] - 1, [action.to]: value[action.to] + 1 } },
+      };
+    }
     case 'add':
     case 'remove': {
       if ((state.phase !== 'order' && state.phase !== 'cook') || !has(action, 'guest') || !has(action, 'food') || !isGuest(action.guest) || !isFood(action.food)) return state;

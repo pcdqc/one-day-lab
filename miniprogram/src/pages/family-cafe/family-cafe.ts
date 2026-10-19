@@ -1,7 +1,7 @@
 import { childBudget, readState, patchState, familyClearEpoch } from '../../lib/family.ts';
 import { createCafe, reduceCafe, cafeFeedback, type CafeState, type CafeAction, type CafeRole } from '../../../../packages/family/cafe.ts';
 import { cafeView, cafePerformanceAllowed, type CafeMode, type CafePurpose, type CafeRevealed, type CafeCurrent } from '../../../../packages/family/cafe-view.ts';
-import { cafeDuetFrames, type CafeDuetFrame } from '../../../../packages/family/cafe-duet.ts';
+import { cafeDuetFrames, cafeDuetDraftScenes, type CafeDuetFrame } from '../../../../packages/family/cafe-duet.ts';
 import { cafePlay, cafeBeats, type CafeBeat } from '../../../../packages/family/cafe-play.ts';
 import { createMotionAudio, type MotionAudio } from '../../../../packages/family/motion-audio.ts';
 import type { Counts, GuestId, FoodId } from '../../../../packages/family/kitchen.ts';
@@ -17,12 +17,22 @@ interface GuestPerformance extends CafeCurrent { kind: 'guest'; run: number; bea
 interface DuetPerformance { kind: 'duet'; run: number; frames: readonly CafeDuetFrame[]; index: number; startedAt: number; observedAt: number; workEpoch: number }
 type Performance = GuestPerformance | DuetPerformance;
 interface DuetResult { workEpoch: number; frame: CafeDuetFrame }
+interface DuetTarget { guest: GuestId; food: FoodId; workEpoch: number }
 const duetAllowed = (cafe: CafeState) => cafe.phase === 'order' || (cafe.phase === 'served' && cafe.receipts.rabbit === 'received' && cafe.receipts.bear === 'received');
 function duetPicture(frame: CafeDuetFrame | null, playing = false, run = 0) {
   const names = { friend: '圆圆小伙伴', kite: '菱形风筝', shelter: '屋顶下的球', 'solo-round': '伙伴的圆圆', 'solo-roof': '伙伴的尖尖' };
   return { duetFrame: frame, duetPlaying: playing, duetCaption: frame ? frame.step === 'take' ? '各拿下一份' : names[frame.scene.result] : '每位点1–3份，试试一起搭什么',
     duetNodes: frame ? [{ key: run + '-' + frame.index, step: frame.step, result: frame.scene.result,
       parts: friends.flatMap(g => frame.scene[g.id] ? [{ guest: g.id, shape: frame.scene[g.id]!, name: g.name }] : []) }] : [] };
+}
+function duetEditor(cafe: CafeState, index: number, target: DuetTarget | null) {
+  const scenes = cafeDuetDraftScenes(cafe.orders), sceneIndex = Math.max(0, Math.min(index, scenes.length - 1)), scene = scenes[sceneIndex];
+  return { duetSceneIndex: sceneIndex, duetDrafts: scenes.map(s => ({ ...s, ...duetPicture({ index: s.index * 2 + 1, step: 'join', scene: s }) })),
+    duetSources: friends.map(g => {
+      const shape = scene?.[g.id], food = shape === 'round' ? 'apple' : shape === 'roof' ? 'strawberry' : '';
+      return { ...g, food, snack: foods.find(f => f.id === food), count: cafe.orders[g.id].apple + cafe.orders[g.id].strawberry,
+        chosen: target?.guest === g.id && target.food === food, adding: !target && cafe.selected === g.id };
+    }) };
 }
 const emptyRevealed = (): Record<GuestId, boolean> => ({ rabbit: false, bear: false });
 function board(cafe: CafeState, cues: Cues = emptyCues(), performance: Performance | null = null, mode: CafeMode = 'picture', revealed: CafeRevealed = emptyRevealed()) {
@@ -141,13 +151,12 @@ const mysteryDemonstration = mysteryDemoFrames();
 function duetDemoFrames() {
   let cafe = createCafe();
   for (const guest of ['rabbit', 'bear'] as const) { cafe = reduceCafe(cafe, { type: 'select', guest }); cafe = reduceCafe(cafe, { type: 'add', guest, food: 'apple' }); }
-  const stages = ['两位各一份苹果', '各拿一个圆', '合成圆圆小伙伴', '取回小熊的苹果', '给小熊换一份草莓', '各拿下一份', '合成屋顶下的球', '换家人先点', '轮到家人改一处'];
+  const stages = ['两位各一份苹果，看这桌草图', '各拿一个圆', '合成圆圆小伙伴', '点小熊的这一份', '选草莓，直接换掉苹果', '主动演这一桌，各拿下一份', '合成屋顶下的球', '交给家人接着改', '轮到家人改一处'];
   return stages.map((stage, index) => {
-    if (index === 3) cafe = reduceCafe(cafe, { type: 'remove', guest: 'bear', food: 'apple' });
-    if (index === 4) { cafe = reduceCafe(cafe, { type: 'select', guest: 'bear' }); cafe = reduceCafe(cafe, { type: 'add', guest: 'bear', food: 'strawberry' }); }
+    if (index === 4) cafe = reduceCafe(cafe, { type: 'replace', guest: 'bear', from: 'apple', to: 'strawberry' });
     if (index === 7) cafe = reduceCafe(cafe, { type: 'role', role: 'family' });
-    const frame = index === 1 || index === 5 ? cafeDuetFrames(cafe.orders)[0] : index === 2 || index === 6 ? cafeDuetFrames(cafe.orders)[1] : null;
-    return { ...board(cafe), ...duetPicture(frame), stage, focus: 'none' as const, guest: '', food: '', prompt: '', line: stage };
+    const actual = [1, 2, 5, 6].includes(index), frame = cafeDuetFrames(cafe.orders)[index === 1 || index === 5 ? 0 : 1];
+    return { ...board(cafe), ...duetPicture(frame), ...(!actual ? { duetFrame: null } : {}), draft: !actual, picked: index === 3, stage, focus: 'none' as const, guest: '', food: '', prompt: '', line: stage };
   });
 }
 const duetDemonstration = duetDemoFrames();
@@ -161,7 +170,8 @@ Page({
   _performTimer: null as ReturnType<typeof setInterval> | null,
   _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
   data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
-    performRun: 0, soundEnabled: false, soundMessage: '', duetOpen: false, duetWorkEpoch: 0, duetResult: null as DuetResult | null, demoKind: 'shop' as 'shop' | 'duet',
+    performRun: 0, soundEnabled: false, soundMessage: '', duetOpen: false, duetWorkEpoch: 0, duetResult: null as DuetResult | null,
+    duetPresentation: 'draft' as 'draft' | 'actual', duetTarget: null as DuetTarget | null, ...duetEditor(createCafe(), 0, null), demoKind: 'shop' as 'shop' | 'duet',
     demo: false, demoPlaying: false, demoControlEpoch: 0, demoFinished: false, demoFrame: 0, demoRun: 0, demoBoard: demonstration[0] },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
   onShow() {
@@ -235,7 +245,8 @@ Page({
   },
   clearDuet(close = false) {
     if (this.data.performance?.kind === 'duet') this.stopPerformance();
-    this.setData({ duetWorkEpoch: this.data.duetWorkEpoch + 1, duetResult: null, ...duetPicture(null), ...(close ? { duetOpen: false } : {}) });
+    this.setData({ duetWorkEpoch: this.data.duetWorkEpoch + 1, duetResult: null, duetTarget: null, duetPresentation: 'draft', ...duetPicture(null),
+      ...(close ? { duetOpen: false, duetLabel: '', ...duetEditor(createCafe(), 0, null) } : {}) });
   },
   startPerformance(guest: GuestId, purpose: CafePurpose) {
     const play = cafePlay(this.data.cafe)[guest];
@@ -247,7 +258,7 @@ Page({
   startDuet() {
     if (!this._visible || this.data.view !== 'play' || this.data.demo || !this.data.duetOpen || !duetAllowed(this.data.cafe)) return;
     const frames = cafeDuetFrames(this.data.cafe.orders); if (!frames.length) return;
-    this.stopPerformance(); const now = Date.now();
+    this.stopPerformance(); this.setData({ duetPresentation: 'actual', duetTarget: null }); const now = Date.now();
     this.beginPerformance({ kind: 'duet', run: ++this._performRun, frames: frames.map(f => ({ ...f, scene: { ...f.scene } })), index: 0, startedAt: now, observedAt: now, workEpoch: this.data.duetWorkEpoch }, '各拿下一份，看看一起搭什么。');
   },
   beginPerformance(performance: Performance, notice: string) {
@@ -321,11 +332,39 @@ Page({
       if (this.data.view !== 'guide' || (d.mode !== 'picture' && d.mode !== 'mystery') || d.mode === this.data.mode) return;
       this.stopDemo(); this.setData({ ...board(this.data.cafe, emptyCues(), null, d.mode), notice: '', cafeToken: ++this._epoch }, scroll); return;
     }
-    if (type === 'begin') { if (this.data.view === 'guide') this.setData({ view: 'play', notice: '', cafeToken: ++this._epoch }, scroll); return; }
+    if (type === 'begin' || type === 'begin-create') {
+      if (this.data.view === 'guide') { this.setData({ view: 'play', duetOpen: type === 'begin-create', duetPresentation: 'draft', notice: '', cafeToken: ++this._epoch }); this.setData(this.playerBoard(this.data.cafe), scroll); } return;
+    }
     if (this.data.view !== 'play' && !(type === 'role' && this.data.view === 'guide')) return;
     if (type === 'duet') {
       if (this.data.view !== 'play' || !duetAllowed(this.data.cafe)) return;
-      this.stopPerformance(); this.clearDuet(); this.setData({ duetOpen: !this.data.duetOpen, cafeToken: ++this._epoch, notice: '' }, scroll); return;
+      this.stopPerformance(); this.clearDuet(); this.setData({ duetOpen: !this.data.duetOpen, cafeToken: ++this._epoch, notice: '' }); this.setData(this.playerBoard(this.data.cafe), scroll); return;
+    }
+    if (type === 'duet-add') {
+      if (!this.data.duetOpen || this.data.cafe.phase !== 'order' || (d.guest !== 'rabbit' && d.guest !== 'bear') || (d.workEpoch !== this.data.duetWorkEpoch && d.workEpoch !== String(this.data.duetWorkEpoch))) return;
+      this.stopPerformance(); this.setData({ duetPresentation: 'draft', duetTarget: null, cafeToken: ++this._epoch, notice: '' });
+      this.setData(this.playerBoard(reduceCafe(this.data.cafe, { type: 'select', guest: d.guest }))); return;
+    }
+    if (type === 'duet-scene' || type === 'pick-duet-part' || type === 'replace') {
+      if (!this.data.duetOpen || this.data.cafe.phase !== 'order' || (d.workEpoch !== this.data.duetWorkEpoch && d.workEpoch !== String(this.data.duetWorkEpoch))) return;
+      const scenes = cafeDuetDraftScenes(this.data.cafe.orders);
+      const index = scenes.findIndex(s => d.sceneIndex === s.index || d.sceneIndex === String(s.index));
+      const currentIndex = this.data.duetPresentation === 'actual' ? this.data.duetFrame?.scene.index : this.data.duetSceneIndex;
+      if (index < 0 || (type !== 'duet-scene' && index !== currentIndex)) return;
+      if (type === 'duet-scene') {
+        this.stopPerformance(); this.setData({ duetPresentation: 'draft', duetSceneIndex: index, duetTarget: null, cafeToken: ++this._epoch, notice: '' }); this.setData(this.playerBoard(this.data.cafe)); return;
+      }
+      if (d.guest !== 'rabbit' && d.guest !== 'bear') return;
+      const guest: GuestId = d.guest, food = scenes[index][guest] === 'round' ? 'apple' : scenes[index][guest] === 'roof' ? 'strawberry' : '';
+      if (!food || this.data.cafe.orders[guest][food] < 1) return;
+      if (type === 'pick-duet-part') {
+        if (d.food !== food) return;
+        this.stopPerformance(); this.setData({ duetPresentation: 'draft', duetSceneIndex: index, duetTarget: { guest, food, workEpoch: this.data.duetWorkEpoch }, cafeToken: ++this._epoch, notice: '' }); this.setData(this.playerBoard(this.data.cafe)); return;
+      }
+      const target = this.data.duetTarget;
+      if (!target || target.workEpoch !== this.data.duetWorkEpoch || target.guest !== guest || target.food !== food || d.from !== food || (d.to !== 'apple' && d.to !== 'strawberry')) return;
+      const next = reduceCafe(this.data.cafe, { type: 'replace', guest, from: food, to: d.to }); if (next === this.data.cafe) return;
+      this.clearDuet(); this.setData({ ...this.playerBoard(next), cafeToken: ++this._epoch, notice: '' }); return;
     }
     if (type === 'play-duet' || type === 'stop-duet') {
       if (this.data.view !== 'play' || !this.data.duetOpen || !duetAllowed(this.data.cafe) || (d.performRun !== this.data.performRun && d.performRun !== String(this.data.performRun))) return;
@@ -376,6 +415,7 @@ Page({
       return;
     }
     if ((previous.phase === 'order' && ['add', 'remove', 'role'].includes(type)) || ['commit', 'start', 'editOrder', 'swap'].includes(type)) this.clearDuet(type === 'commit' || type === 'start');
+    if (type === 'select' && previous.phase === 'order' && this.data.duetOpen) { this.stopPerformance(); this.setData({ duetTarget: null, duetPresentation: 'draft' }); }
     const revealed = ['commit', 'editOrder', 'swap'].includes(type) ? emptyRevealed() : { ...this.data.revealed };
     if (type === 'serveGuest' && 'guest' in action && next.receipts[action.guest] === 'received' && this.data.mode === 'mystery') revealed[action.guest] = true;
     if (['commit', 'start', 'editOrder', 'swap'].includes(type) || (type === 'takeBack' && 'guest' in action && this.data.performance?.kind === 'guest' && action.guest === this.data.performance.guest)) this.stopPerformance();
@@ -398,7 +438,14 @@ Page({
   },
   playerBoard(cafe: CafeState, cues: Cues = emptyCues(), performance: Performance | null = null, revealed?: CafeRevealed) {
     const frame = this.data.duetOpen && duetAllowed(cafe) ? performance?.kind === 'duet' && performance.workEpoch === this.data.duetWorkEpoch ? performance.frames[performance.index] : this.data.duetResult?.workEpoch === this.data.duetWorkEpoch ? this.data.duetResult.frame : null : null;
-    return { ...board(cafe, cues, performance, this.data.mode, revealed ?? this.data.revealed), ...duetPicture(frame, performance?.kind === 'duet', performance?.run ?? this._performRun) };
+    const visible = this.data.duetOpen && duetAllowed(cafe), editing = visible && cafe.phase === 'order';
+    const draft = editing && this.data.duetPresentation === 'draft';
+    const editor = duetEditor(cafe, !draft && frame ? frame.scene.index : this.data.duetSceneIndex, this.data.duetTarget);
+    const preview = draft ? editor.duetDrafts[editor.duetSceneIndex] : null;
+    return { ...board(cafe, cues, performance, this.data.mode, revealed ?? this.data.revealed), ...duetPicture(frame, performance?.kind === 'duet', performance?.run ?? this._performRun),
+      ...(editing ? editor : duetEditor(createCafe(), 0, null)),
+      ...(draft ? { duetFrame: null, duetPlaying: false, duetNodes: preview?.duetNodes ?? [], duetCaption: preview?.duetCaption ?? '给两位选水果，看看会搭什么' } : {}),
+      duetLabel: visible ? draft ? '这桌草图' : performance?.kind === 'duet' ? '正在搭' : '刚才演到' : '' };
   },
   cuedBoard(cafe: CafeState, guest: GuestId, kind: CueKind, snackKey = '', performance?: Performance | null, revealed?: CafeRevealed) {
     const cues: Cues = { ...this.data.cues, [guest]: [{ run: ++this._cueRun, kind, snackKey }] };

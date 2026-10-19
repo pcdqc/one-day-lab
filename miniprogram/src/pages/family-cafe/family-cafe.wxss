@@ -252,3 +252,27 @@
 
 .cafe-duet-result-shelter.cafe-duet-join.cafe-duet-moving .cafe-duet-piece-bear.cafe-duet-shape-round { animation: cafe-duet-peek-right .6s ease-out 1; }
 @keyframes cafe-duet-peek-right { 0%,100% { margin-left: 0; } 50% { margin-left: 12px; } }
+
+/* Stable source controls sit beside their shared draft, never inside animated nodes. */
+.cafe-duet-label { margin: 6px 0; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.5; color: #536447; }
+.cafe-duet-scenes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 10px 0; }
+.family .cafe-scene-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 90px; margin: 0; padding: 4px 2px; border: 2px solid #bdc8a6; border-radius: 14px; background: #fffaf0; font-size: 13px; line-height: 1.5; white-space: normal; }
+.cafe-mini-canvas { position: relative; width: 70px; height: 62px; }
+.cafe-mini-canvas .cafe-duet-object { width: 200px; height: 164px; left: calc(50% - 100px); top: 0; transform: scale(.35); transform-origin: center top; }
+.cafe-duet-editors { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+.cafe-source { min-width: 0; padding: 6px; border-radius: 16px; background: #fffaf0; text-align: center; }
+.cafe-source-name { font-size: 18px; font-weight: 700; line-height: 1.5; }
+.family .cafe-source-part, .family .cafe-source-add { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 48px; margin: 6px 0 0; padding: 6px 2px; border: 2px solid #bdc8a6; border-radius: 12px; background: #edf2df; color: #203d35; font-size: 14px; line-height: 1.5; white-space: normal; }
+.cafe-source-part text { font-size: 30px; line-height: 1.4; }
+.cafe-source-empty { display: flex; align-items: center; justify-content: center; min-height: 90px; margin-top: 6px; font-size: 15px; line-height: 1.5; }
+.family .cafe-choice-selected { border-color: #a94324; background: #fff1d9; }
+.cafe-duet-handoff { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 16px; line-height: 1.5; }
+.cafe-duet-handoff > view { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cafe-page .cafe-duet-handoff button { flex: 2; min-width: 0; min-height: 48px; margin: 0; padding: 8px; white-space: normal; font-size: 16px; line-height: 1.5; }
+
+.cafe-demo-replace { margin-top: 10px; padding: 6px; border-radius: 16px; background: #fff8e9; }
+.cafe-demo-source-part { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 90px; margin-top: 6px; padding: 6px 2px; border: 2px solid #bdc8a6; border-radius: 12px; background: #edf2df; font-size: 14px; line-height: 1.5; }
+.cafe-demo-source-part text, .cafe-demo-option > text { font-size: 30px; line-height: 1.4; }
+.cafe-demo-palette { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+.cafe-demo-option { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 80px; padding: 6px 2px; border: 2px solid #bdc8a6; border-radius: 14px; background: #fffaf0; font-size: 15px; line-height: 1.5; }
+.cafe-demo-palette .cafe-demo-target { border-color: #a94324; background: #fff1d9; }
