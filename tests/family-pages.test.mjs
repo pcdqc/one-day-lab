@@ -3237,16 +3237,17 @@ test('点心图卡可直接切三种物件说明，接触路径与松手前后�
   assert.ok(controls.every(n=>n.handler==='helpAction'));assert.equal(all.filter(n=>n.name==='scroll-view').length,1);
   assert.equal(all.filter(n=>snackHas(n,'snack-scene')||snackHas(n,'snack-drag-surface')||snackHas(n,'snack-on-stick')||snackHas(n,'snack-mouth-target')).length,0);
   const scenes=all.filter(n=>snackHas(n,'guide-scene'));assert.equal(scenes.length,3);assert.ok(scenes.every(n=>n.ariaLabel.startsWith('图示：')&&n.children.find(x=>x.name==='view').attrs['aria-hidden']==='true'));
+  for(const scene of scenes){const key=scene.className.split(' ').find(c=>c!=='guide-scene');assert.ok(key.startsWith('guide-scene-'));assert.equal(all.filter(n=>snackHas(n,key)).length,1,'场景语义类只匹配外框，不得把内部物件的定位高度施加到外框');}
   assert.equal(all.filter(n=>n.handler==='snackAction').length,1,'说明里只有顶部原返回能走业务入口');
   assert.equal(snackSnapshot(p),before);assert.equal(h.timers.size,1);assert.equal(h.audios.length,0);
  }
- assertPanel();assert.equal(illustration('guide-place').filter(n=>snackHas(n,'guide-slot')).length,3);
- assert.equal(illustration('guide-place').filter(n=>snackHas(n,'guide-contact')).length,1);
- assert.deepEqual(fruits('guide-tools'),['apple','strawberry']);assert.deepEqual(fruits('guide-send'),['apple','strawberry','apple','strawberry']);
+ assertPanel();assert.equal(illustration('guide-scene-place').filter(n=>snackHas(n,'guide-slot')).length,3);
+ assert.equal(illustration('guide-scene-place').filter(n=>snackHas(n,'guide-contact')).length,1);
+ assert.deepEqual(fruits('guide-scene-tools'),['apple','strawberry']);assert.deepEqual(fruits('guide-scene-send'),['apple','strawberry','apple','strawberry']);
  snackDo(h,p,'help-tab',{tab:'skewer'});h.render();assertPanel();
- assert.deepEqual(fruits('guide-hold'),['apple','strawberry']);assert.deepEqual(fruits('guide-move'),['apple','strawberry']);assert.deepEqual(fruits('guide-release'),['strawberry']);
- assert.equal(illustration('guide-hold').filter(n=>snackHas(n,'guide-contact')).length,1);assert.equal(illustration('guide-move').filter(n=>snackHas(n,'guide-contact')).length,1);assert.equal(illustration('guide-release').filter(n=>snackHas(n,'guide-contact')).length,0);
- assert.ok(illustration('guide-release').find(n=>snackHas(n,'guide-released')));assert.ok(illustration('guide-move').find(n=>snackHas(n,'guide-mouth-ring')));
+ assert.deepEqual(fruits('guide-scene-hold'),['apple','strawberry']);assert.deepEqual(fruits('guide-scene-move'),['apple','strawberry']);assert.deepEqual(fruits('guide-scene-release'),['strawberry']);
+ assert.equal(illustration('guide-scene-hold').filter(n=>snackHas(n,'guide-contact')).length,1);assert.equal(illustration('guide-scene-move').filter(n=>snackHas(n,'guide-contact')).length,1);assert.equal(illustration('guide-scene-release').filter(n=>snackHas(n,'guide-contact')).length,0);
+ assert.ok(illustration('guide-scene-release').find(n=>snackHas(n,'guide-released')));assert.ok(illustration('guide-scene-move').find(n=>snackHas(n,'guide-mouth-ring')));
  const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');
  const rule=c=>css.match(new RegExp('\\.'+c+'\\{([^}]+)\\}'))?.[1];
  const num=(c,key)=>Number(rule(c).match(new RegExp('(?:^|;)'+key+':(-?[\\d.]+)rpx'))[1]);
@@ -3258,11 +3259,11 @@ test('点心图卡可直接切三种物件说明，接触路径与松手前后�
  assert.equal(num('guide-grip','left')+num('guide-contact','left')+num('guide-contact','width')/2,32);assert.equal(num('guide-grip','top')+num('guide-contact','top')+num('guide-contact','height')/2,32);
  assert.match(rule('snack-help-page'),/height:100vh/);assert.match(rule('snack-help'),/min-height:0/);assert.match(rule('snack-help-scroll'),/height:0/);assert.match(rule('snack-help-footer'),/flex:none/);
  snackDo(h,p,'help-tab',{tab:'mash'});h.render();assertPanel();
- const examples=illustration('guide-press').filter(n=>snackHas(n,'guide-press-example'));assert.equal(examples.length,2);
+ const examples=illustration('guide-scene-press').filter(n=>snackHas(n,'guide-press-example'));assert.equal(examples.length,2);
  assert.deepEqual(examples.map(patterns),[['strawberry'],['strawberry','apple']]);assert.ok(examples.every(n=>snackFlatten(n.children).some(x=>snackHas(x,'guide-contact'))));
- for(const c of ['guide-cup-send','guide-sip'])for(const n of illustration(c).filter(n=>snackHas(n,'snack-cup-content')))assert.deepEqual(patterns(n),['strawberry','apple']);
- assert.equal(illustration('guide-sip').find(n=>snackHas(n,'snack-cup-content')).style,'height:50%');
- const wings=illustration('guide-sip').filter(n=>snackHas(n,'snack-moustache-wing'));assert.equal(wings.length,2);assert.ok(wings.every(n=>JSON.stringify(patterns(n))==='["strawberry","apple"]'));
+ for(const c of ['guide-scene-cup-send','guide-scene-sip'])for(const n of illustration(c).filter(n=>snackHas(n,'snack-cup-content')))assert.deepEqual(patterns(n),['strawberry','apple']);
+ assert.equal(illustration('guide-scene-sip').find(n=>snackHas(n,'snack-cup-content')).style,'height:50%');
+ const wings=illustration('guide-scene-sip').filter(n=>snackHas(n,'snack-moustache-wing'));assert.equal(wings.length,2);assert.ok(wings.every(n=>JSON.stringify(patterns(n))==='["strawberry","apple"]'));
  const token=p.data.snackToken;snackDo(h,p,'help-tab',{tab:'mash'});assert.equal(p.data.snackToken,token,'同卡不能推进');
  p.helpAction({currentTarget:{dataset:{action:'help-tab',tab:'bad',snackToken:token}}});assert.equal(p.data.snackToken,token);
  snackDo(h,p,'help-close');h.render();assert.equal(p.data.help,null);assert.equal(snackSnapshot(p),before);p.onUnload();
