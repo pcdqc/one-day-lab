@@ -142,9 +142,11 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   kids.onLoad({ challenge }); assert.equal(kids.data.invite.seed, 17);
   kids.onLoad({ challenge: `${publication.catalog.version - 1}.train.1.17` });
   assert.equal(kids.data.invite, null); assert.match(kids.data.inviteMessage, /已失效/);
-  kids.onHide();
-  const team = page('team'); team.onShow();
-  team.select({ currentTarget: { dataset: { id: 'snack' } } }); team.start();
+  kids.menu(); kids.openMotion();
+  assert.equal(navigation.at(-1),'/pages/family-team/family-team?activity=motion');assert.equal(kids._visible,false);
+  const team = page('team');team.onLoad(Object.fromEntries(new URL(navigation.at(-1),'https://test.invalid').searchParams));team.onShow();
+  assert.equal(team.data.mission.id,'motion');assert.equal(team.data.task.id,'c4');assert.equal(team.data.view,'play');assert.equal(team.data.motion.phase,'edit');assert.deepEqual(Array.from(team.data.motion.moves),[null,null]);assert.equal(team._motionTimer,null);assert.equal(team._demoTimer,null);assert.equal(team.data.correct,false);assert.equal(team._pendingMotion,false);
+  team.menu();team.select({ currentTarget: { dataset: { id: 'snack' } } }); team.start();
   for (let index = 0; index < 3; index++) team.moveSnack({ currentTarget: { dataset: { index, action: 'give' } } });
   team.checkSnack();
   assert.equal(team.data.correct, true);
