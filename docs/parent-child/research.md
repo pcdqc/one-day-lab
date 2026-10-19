@@ -725,3 +725,13 @@ Proust and the Squid：旧Icon Books具体详情内部加载错误，本次未�
 精确最终候选1082935 bytes、SHA d0f51df87b2abb43bed2ca0e526f9b6e2864f45df7b6b68e83a81373dd08b987，经独立新会话01a152be-96ea-7c71-b8e9-9c30e0f44067无P0/P1/P2/P3、外层actual0。实看三图，原PDF直接渲染stdout与指定PNG逐字同；全旧claim/action/题干去重、数学/边界和全部对象差异已核；原importLibrary内存预估87/v57与两条待核，再明确标注占位核对的次保存88/v57，仅验证合约、不冒充真实AI核对。完整报告主线已读；本机记录不能认证历史网络/主线阅读全过程。
 
 实际CLI首存exit0至rev87/v57，旧k106因源四字段改变自动needs-review/核对人日期空，新k107本来待核，两者且仅两者。主线复读实际保存两知识的主张/边界/完整支持、六题全部选项反馈/边界与当前source，确认时间80/25/10:35和新几何关系均保持采用范围，再仅两知识明确记录AI核对、第二次标准保存exit0至rev88/v57。新k107 v1；k106的原完整对象/版本/核对元数据最终逐字恢复，其他全部旧对象/键序/数组序不变；两次输入/保存精确hash与readback在area-perimeter-import-record.json等。相对基线reset仍[k106]，当前needsreview0，不篡改比较器消掉提示。107知识197题106来源，100作品53节选0全文/signed0，未扩正式发布批准。
+
+## 2026-10-19 书093：2013年官方朗读手册节选与2019年索引分开
+
+实读[PRH官方2013平装页](https://www.penguinrandomhouse.com/books/310944/the-read-aloud-handbook-by-jim-trelease/)公开Read Sample：Introduction开头连续12正文段，另有两标题/题记/版权。分块0/9标题、1题记、2–8及10–14正文、15版权；止于后续案例预告，未读完整序言/其他章/全书。官方元数据列Jim Trelease、Penguin Books、ISBN9780143121602、2013-06-25/384页，样章版权2013相符；未核完整版权页/印次/版次序号。正文为作者美国教育/考试评论与家庭个案，不核底层数据或因果，不采用其时长、成绩、家庭归因、汉字教学或效果主张；不转载/翻译案例、台词或练习，公开样章不是再利用许可。
+
+同一作品主索引对齐实读2013版本，原2019第8版Jim Trelease/Cyndi Giorgis、ISBN9780143133797/官网URL及旧notes完整逐字保留，2019及中文译本仍未读，不据旧标题把节选迁为新版核验。作品ID/count不变，status=candidate/claimEligible=false；没有新知识/题/来源或书籍科学证据资格，54有范围节选0全文仍非100书实质研究完成。
+
+普通公开HTML实际HTTP200，258694 bytes/SHA5719f0c279f4c94451ada0f057f431cb7b0ae99f19d577e1bd7ff7afcb479921；样章HTML7209 bytes/SHAd2caa543dad5c5a72415265a4d856e7c780dfe60189ea3c2223a9205fa467400，两个ISBN格式值完全相同只算一次。text SHA36b37b17931bc874d8e288f9d9ccc67c9e4b30ca1e6aa4321f39d30622e4f393，16块JSON6751 bytes/SHAff4b43363a681e7bc03b9be47f4d8ef1b3f243da6090302d80ef75e9555ee691。原文只本机留存，不入Git/应用；本轮没有403/429/captcha，不操作登录/付费或原STOP资源。
+
+精确候选bd3a50f56dba11273607fdeef395ceffe9fd9fa92884bb920c5d5c49b95a27bb/1084920 bytes经独立fresh-context 6.1 Sol/medium逐块实读、原JSON提取/版次/全库差异核对，无P0–P3。复核留存而非第二次网络或主线阅读过程认证；标准CLI单次实际0至rev90/v58，保存SHA52d336dd2209309b716aa479db4375551bb8d34c7d5e54580dc674470b25307f，主线已实际复读保存书行。只改093九字段+revision，其他全值/键序/数组序/版本核对保持，publication cc13d01b逐字同。检查/冻结/独立实现与交付见validation/status及本机trelease-sample回执；原外部门槛保持。

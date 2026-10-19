@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 89,
+  "revision": 90,
   "contentVersion": 58,
   "status": "draft",
   "editor": "Codex",
@@ -1557,20 +1557,20 @@
     },
     {
       "id": "candidate-093",
-      "title": "Jim Trelease’s Read-Aloud Handbook",
+      "title": "The Read-Aloud Handbook",
       "authors": [
-        "Jim Trelease",
-        "Cyndi Giorgis"
+        "Jim Trelease"
       ],
-      "metadataUrl": "https://www.penguinrandomhouse.com/books/595354/jim-treleases-read-aloud-handbook-by-edited-and-revised-by-cyndi-giorgis/",
+      "metadataUrl": "https://www.penguinrandomhouse.com/books/310944/the-read-aloud-handbook-by-jim-trelease/",
       "topic": "亲子朗读与阅读环境",
-      "checkedAt": "2026-10-17",
+      "checkedAt": "2026-10-19",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；核对2019年第8版，ISBN9780143133797，Trelease原著、Giorgis编辑修订，与旧版合计一部。官方PRH书页https://www.penguinrandomhouse.com/books/595354/jim-treleases-read-aloud-handbook-by-edited-and-revised-by-cyndi-giorgis/普通公开HTML中excerpt_text_list=[]，没有该版可读样章；同ISBN官方零售页亦未提供Excerpt正文。搜索发现的2013年第7版ISBN9780143121602序言不能替代2019版实质样章，未据此升级。未读全书，未认定经典资格或科学共识，底层研究未核验；英语共读倡议不能直接作为汉字或年龄达标要求。保持status=candidate、claimEligible=false，需人工审核及另行确认内容使用权。",
-      "editionYear": "2019",
-      "isbn": "9780143133797"
+      "notes": "候选作品；核对2019年第8版，ISBN9780143133797，Trelease原著、Giorgis编辑修订，与旧版合计一部。官方PRH书页https://www.penguinrandomhouse.com/books/595354/jim-treleases-read-aloud-handbook-by-edited-and-revised-by-cyndi-giorgis/普通公开HTML中excerpt_text_list=[]，没有该版可读样章；同ISBN官方零售页亦未提供Excerpt正文。搜索发现的2013年第7版ISBN9780143121602序言不能替代2019版实质样章，未据此升级。未读全书，未认定经典资格或科学共识，底层研究未核验；英语共读倡议不能直接作为汉字或年龄达标要求。保持status=candidate、claimEligible=false，需人工审核及另行确认内容使用权。\n2026-10-19补读：仍同一作品ID，不新增一本。当前主索引改为实际读到的2013年平装The Read-Aloud Handbook，Jim Trelease，Penguin Books，ISBN9780143121602，官网列2013-06-25/384页；2013样章版权相符。上段为旧2019年索引及当时未读范围的历史记录，原文逐字保留；原题名Jim Trelease’s Read-Aloud Handbook、Jim Trelease/Cyndi Giorgis署名、2019年及ISBN9780143133797与原官网URL均保留，不把本次阅读迁为2019版或中文译本内容/修订核验。2019版及中文译本仍未读。未由本页核实完整版权页、印次或版次序号。\n实际读官方https://www.penguinrandomhouse.com/books/310944/the-read-aloud-handbook-by-jim-trelease/内Read Sample的Introduction开头连续节选：2标题、1题记、12正文段、版权说明（机械块0–15，正文2–8及10–14）。正文从本书三十年变化谈起，转入作者对美国教育/考试的评论及一个家庭的朗读经历；止于作者预告后续案例，未读完整Introduction/其他章/全书。样章无印刷页码，两个ISBN格式值相同只算同一次节选。年代数据、考试解释、作者转述/个案及单亲/家庭环境归因未核底层证据，不能推出因果、时长处方、成绩保证、家庭优劣或汉字教学标准；不复制案例/台词/练习进应用，不新增知识/题或科学效果主张。\n普通公开HTML实际HTTP200无403/429/captcha，样章HTML7209 bytes/SHAd2caa543dad5c5a72415265a4d856e7c780dfe60189ea3c2223a9205fa467400；仅本机研究留存，不发布正文。版权2013并明确保留权利，公开样章不是转载/翻译改编许可。仍status=candidate、claimEligible=false，access=excerpt仅表示上述精确范围，不代表已研究全书或2019版；需不同具名真人核对来源/权利/适龄。",
+      "editionYear": "2013",
+      "isbn": "9780143121602",
+      "publisher": "Penguin Books"
     },
     {
       "id": "candidate-094",
