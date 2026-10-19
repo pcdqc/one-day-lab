@@ -90,4 +90,3 @@
 @media(prefers-reduced-motion:reduce){.snack-bite,.snack-spoon .snack-spoonful{display:none}
 .snack-scene,.snack-scene view,.snack-scene button{animation:none!important;transition:none!important}
 }
-
