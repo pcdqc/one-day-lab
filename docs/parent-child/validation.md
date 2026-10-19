@@ -1347,3 +1347,21 @@ canonical SHAa211d379133b76f3bec59fd8c4a5d42653cec4f0a139cf5e76efeb1c6271d548，
 实跑3项指定回归3/3；新3卡各自原题/原建议/完整边界、单份内部课程依据、返回/字号/收藏/切龄、单题按真实quizToken/索引/运行ID错后纠正和回顾再回工具箱均通过；完整标题/小时/分钟精确3题。复用有效156/156完整日志及actual spawn0，另内存注入退出2/null均在写success/freeze前停止。35真实before、原bundler内存32产物/752344 bytes与磁盘逐字同，24非JS保持；58项4b862b70逐项与精确Git匹配，原审核器VM重建872058-byte unsigned包/SHA709a20f9正确，API/真实CLI重现121793-byte报告。
 
 本次复用既有六页独立资料评审、只核PDF哈希及图档，不冒称再次实读页图或第4–6页/全文。评审辅助工具有缓冲上限/VM环境差异及只读缓存拒绝，调整同一进程的核对方式后完成，非产品测试失败；父代理文档/观察脚本生成亦曾字符串语法失败，修正后才成功写入/观测，未改变已通过应用与库，原坏观察脚本单独留存。此后仅评审证据文档，不改4b862b70应用摘要；集成/对应官方预览按实际Git及本机交付回执，真实UI/家庭/设备/分享/人签/平台与STOP保持。
+
+
+## 工具箱空结果恢复（2026-10-19，rev85/v56）
+
+基线c025bdd实际Page组合筛选0→仅清词仍0→全部主题1收藏→取消收藏22当前龄，WXML空块无恢复按钮，empty-reproduction.json留证据；初版观察先选主题再开收藏，后者按原设计重置主题，导致预期0实际1；修正输入顺序才完成有效复现，保留原脚本，不把原假设计产品故障。方案f2976561e04c3639cc70b3824dd8af79fa439f03经独立新会话01a15264-347c-7a31-a887-608a25a1da55无P0/P1/P2/P3，完整empty-plan-review.md已读；独立Page亦核0→0→1→22，原allTools恢复22且存储0写入。
+
+实现仅新增resetEmptyTools四条件守卫后复用原allTools，空结果且当前龄units非空才显示主按钮/明确当前ageLabel及“收藏会保留”。扩展原组合筛选测试1/1：从真实WXML提取绑定，验证仅清词语义保持、组合条件恢复、渲染后滚顶部、当前龄原序/12分页、实际收藏及全storage逐字不变、跨龄收藏回当前偏好年龄、隐藏/非空新检索/练习旧事件拒绝。未新增镜像测试、引擎、schema、权限/存储或后端。完整npm run check actual spawn退出0、156/156、0失败/跳过/取消，实际build752748 bytes；先真实退出/日志/投影核查后才packet/review/freeze，本批仓库检查无失败。
+
+书095访问403新STOP见research；精确empty-book-candidate.json be077ffb287fbf4b52bed6575f9bc77fa1962c58cfc37dc73a8c732cd14f2d91（1069873 bytes）由同一方案评审核范围/差异而非正文通过。单次标准import exit0，rev85/v56，仅该书checkedAt/notes；保存SHA50dc8f6a692f701c760fb1aaf76701a2262dd448e1b69f0f4ac01f26b0aae869，旧notes逐字前缀、其他全值/键序/数组序/版本/核对保持。publication SHA仍c3616937702e7b33abb7b900a14300ccf868b3753a736a6b7b04e6e3ca16b0e1，106知识194题106来源、106AI核对/signed0、100作品52节选0全文、8剧情6合作2对照/37入口100直达不变，不将未读取的正文计数或核准。
+
+32产物增404，仅成人JS/WXML改变，其他30逐字同；35旧实际备份已核。58摘要5f0cb6bdb55346da8a689a67b4714b7399da63f23b6a1cff7c2956c0543c907f，仅library及两成人页面变化。family-review-v56-empty-5f0cb6bd.md 872870 bytes、SHAf83f4fd376351b158f44bd73148c95f11abcbe780505fba98541ad7142c83d88 unsigned。API/真实CLI比较3249 bytes逐字同，projection.changed=false/reset=[]/needsReview0。精确实现独立评审/PR/CI和对应新官方预览待执行；实际原生UI、家庭/设备/分享、人签与平台、原UI/所有资源STOP保持。
+
+
+### 空结果恢复精确实现独立评审
+
+新会话01a1526b-0cae-77e0-8d95-e05a1734b02b对精确d2de279374752d52ad42c722d91dcc35dc34c719无P0/P1/P2/P3，empty-code-review.md完整已读。实跑3相关回归3/3，另真实Page/WXML绑定验证组合0→仅清词仍0→当前龄22、原序12分页/渲染后滚动/年龄字号和全storage不变、跨龄收藏恢复保留其他龄收藏；无收藏无query、非空新检索/隐藏/卸载/其他视图/当前龄无内容拒绝旧恢复。查方法/依据导航/严格真实quizToken索引ID错后纠正/回顾返回通过，缺字段答题仍拒绝。VM/导航不等于真实原生依据页或手机操作。
+
+原importLibrary内存完整单次重放逐字对应保存件和目标Git，只有书095两字段和revision变化，其他全值/键序/数组序/版本/核对及publication保持。35真实备份、原bundler内存32产物752748 bytes逐字一致，2文件变化/404增量其余30不变。58摘要5f0cb6bd与目标Git/packet/freeze同，原审核器VM重建872870-byte unsigned包/SHAf83f4fd3同，API/真实CLI比较3249 bytes同。复用156/156及actual spawn0；内存注入退出2/null在写success/freeze前拒绝，没有重复整套检查。403本地记录一致性不认证历史网络/主线阅读，无正文或科学主张通过。其后仅补评审证据文档，不改应用摘要；集成和对应预览以实际Git及本机交付回执。人签/原生UI/手机/家庭/分享/平台、095及既有全部STOP保持。

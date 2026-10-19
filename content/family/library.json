@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 84,
+  "revision": 85,
   "contentVersion": 56,
   "status": "draft",
   "editor": "Codex",
@@ -1597,11 +1597,11 @@
       ],
       "metadataUrl": "https://www.iconbooks.com/ib-title/proust-and-the-squid-2/",
       "topic": "阅读发展与阅读脑科学",
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-10-19",
       "status": "candidate",
       "access": "metadata-only",
       "claimEligible": false,
-      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Icon Books官方索引核对题名、作者及简介；直访未取得可核对的作品详情，不混用目录相邻作品的ISBN，版次年份留空。科普综合与个人叙事须追溯原研究，不据脑科学术语承诺训练效果或诊断阅读障碍。"
+      "notes": "候选作品；未读全书，未认定经典资格或科学共识。Icon Books官方索引核对题名、作者及简介；直访未取得可核对的作品详情，不混用目录相邻作品的ISBN，版次年份留空。科普综合与个人叙事须追溯原研究，不据脑科学术语承诺训练效果或诊断阅读障碍。 2026-10-19补查：主线实际读作者站主页、Books与本书页的介绍/书评/Translations列表，以及HarperCollins书页的产品模板，未取得书内正文。对同一HarperCollins公开URL https://www.harpercollins.com/products/proust-and-the-squid-maryanne-wolf 作一次普通HTML请求返回HTTP403，已整本STOP；不得换工具、路径、身份或第三方副本继续。未打开检索所示大学书店节选、Google Books或其他复制品，不计作本轮正文阅读；未核实Icon Books具体版次、ISBN、出版年或中文译本，不借用其他载体数据。本记录仍metadata-only、candidate、claimEligible=false；不据介绍推导阅读脑、读写困难、识字年龄、训练或屏幕效果结论，也未取得正文再利用许可。旧notes逐字保留。"
     },
     {
       "id": "candidate-096",
