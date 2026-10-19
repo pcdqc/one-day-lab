@@ -1514,3 +1514,5 @@ v58动作音乐交付：PR #95于16:30:53 SGT合入main795168790a2cc70b3221ae347
 精确cbb2709bde2bd88a8dce2c7535d82252a7eb779e由另一fresh Astra上下文/root/kitchen_reactions_code_review只读评审，无P0–P3。实际对照68 Git blobs/manifest、37产物、固定审核包与40旧备份；检查临时回应/守卫/next/示范/奖励合同并复核250实际0，不重跑有效全套检查。报告kitchen-reactions-code-review.md及-result.json。进入既有授权PR/CI集成及官方内部预览；集成回执另记，原生/家庭/人签与正式发布仍未验。
 
 独立6.1 Sol审查fa5698d指出base旧/新减少动态规则特异性均低于部分角色动画。主线未将遗留缺口带入交付：新增实际CSS类选择器/特异性/顺序/important层叠回归，旧修复1/1失败，明确类动画关闭加!important后完整252/252实际0。覆盖普通模式确实有动画的兔/熊各节点、示范和新增食物；这是源级层叠检查，不冒称系统偏好或真机动效通过。有效冻结改为kitchen-wxss-motion-freeze.json，初312a97a5保留且未交付；68摘要9857ded2be1af4fad9bf975e9367c476e79ff3373d6a3d101e5ab8b72744fad2，37产物958893 bytes（比#102增41），固定family-review-v58-kitchen-wxss-motion-9857ded2.md、892622 bytes/SHA08da6a09b93bacf844379c6869ed1b060b3b5b1a8c44b42a22aa191fb357b81c。修后精确独立复评/CI与官方编译另记。
+
+精确2981a596f705c7fc9f800445a04ee2fa4326e74c经同一独立fresh 6.1 Sol复评，原减少动态层叠P2关闭、无新增P0–P3，68Git blobs/manifest、37产物和固定审核包/252实际0独立核符。初审/复评报告本机kitchen-wxss-code-review-initial.md与-code-rereview.md及-result.json；源码证据不能先称官方修后预览成功。当前进入授权PR/CI与官方预览补验，最终见kitchen-wxss交付回执。
