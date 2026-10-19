@@ -201,3 +201,7 @@
 .cafe-demo-ticket .cafe-demo-order.cafe-demo-target { border: 2px solid #a94324; background: #fff1d9; }
 .cafe-demo-place { margin-top: auto; }
 .cafe-demo-workbench { min-width: 0; margin-top: 8px; padding: 6px; border-radius: 14px; background: #fff8e9; }
+
+.cafe-demo-pacing { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; min-width: 0; }
+.cafe-page .cafe-demo-pacing button { width: 100%; min-width: 0; margin-bottom: 0; }
+.cafe-demo-static .cafe-face, .cafe-demo-static .cafe-ear, .cafe-demo-static .cafe-hand, .cafe-demo-static .cafe-prop, .cafe-demo-static .cafe-fresh { animation: none !important; }

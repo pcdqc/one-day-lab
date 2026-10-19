@@ -54,8 +54,8 @@
   <view class="cafe-tools"><button data-action="demo" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">☝ 看我做</button><button wx:if="{{cafe.phase==='cook' && mode==='picture'}}" data-action="help" data-cafe-token="{{cafeToken}}" catchtap="cafeAction" aria-expanded="{{cafe.help}}">{{cafe.help?'收起帮助':'💡 看缺什么'}}</button><button wx:if="{{cafe.phase==='order'}}" data-action="role" data-role="{{cafe.orderer==='child'?'family':'child'}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">换{{chefName}}先点</button></view>
   <button wx:if="{{cafe.phase==='handoff' || cafe.phase==='cook'}}" class="text-button" data-action="editOrder" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">重编订单 · 清空装盘</button>
  </block>
- <view wx:if="{{demo}}" class="cafe-overlay" catchtouchmove="holdDemo"><view class="cafe-demo-panel"><view class="cafe-demo-content">
-  <view class="section-heading">{{demoFinished?'看完了，轮到你们':'看我做 · '+(demoFrame+1)+'/'+demoTotal}}</view>
+ <view wx:if="{{demo}}" class="cafe-overlay" catchtouchmove="holdDemo"><view class="cafe-demo-panel {{!demoPlaying?'cafe-demo-static':''}}"><view class="cafe-demo-content">
+  <view class="section-heading">{{demoFinished?'看完了，轮到你们':(demoPlaying?'连着看':'一步步看')+' · '+(demoFrame+1)+'/'+demoTotal}}</view>
   <view class="cafe-demo-example-note">{{demoBoard.mode==='mystery'?'猜单示例 · 初始订单已放好':'示例订单已放好'}} · 不会改你们的作品</view>
   <view class="cafe-demo-role">{{demoBoard.stage}}</view>
   <view wx:if="{{demoBoard.focus==='handoff'}}" class="cafe-demo-handoff">🧒 → 📱 → 家人</view>
@@ -78,6 +78,8 @@
   </view></view>
   <view class="cafe-demo-line" role="status">{{demoBoard.line}}</view>
  </view><view class="cafe-demo-controls">
-  <button class="primary" data-action="close-demo" data-demo-run="{{demoRun}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">关示范，我来玩 →</button><button class="secondary" data-action="replay-demo" data-demo-run="{{demoRun}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">↻ 再看一遍</button>
+  <button class="primary" data-action="close-demo" data-demo-run="{{demoRun}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">关示范，我来玩 →</button>
+  <view wx:if="{{!demoFinished}}" class="cafe-demo-pacing"><button class="secondary" data-action="{{demoPlaying?'pause-demo':'play-demo'}}" data-demo-run="{{demoRun}}" data-demo-control-epoch="{{demoControlEpoch}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction" aria-label="{{demoPlaying?'停住看当前示范':'从当前一步连着看示范'}}">{{demoPlaying?'Ⅱ 停住看':'▶ 连着看'}}</button><button class="secondary" data-action="next-demo" disabled="{{demoPlaying}}" data-demo-run="{{demoRun}}" data-demo-control-epoch="{{demoControlEpoch}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">下一步 →</button></view>
+  <button class="secondary" data-action="replay-demo" data-demo-run="{{demoRun}}" data-demo-control-epoch="{{demoControlEpoch}}" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">↻ 从头看</button>
  </view></view></view>
 </view>
