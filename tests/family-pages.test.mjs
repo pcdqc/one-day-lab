@@ -65,7 +65,7 @@ function templateElements(page, pageName) {
         const dataset={};for(const [key,text]of Object.entries(a))if(key.startsWith('data-'))dataset[key.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=value(text,local);
         const children=walk(node.children,local);
         result.push({name:node.name,handler:value(a.catchtap??a.bindtap,local),dataset,disabled:!!value(a.disabled,local),attrs:a,
-          className:interpolate(a.class??'',local),ariaLabel:interpolate(a['aria-label']??'',local),text:children.map(n=>n.text).join(''),children});
+          className:interpolate(a.class??'',local),ariaLabel:interpolate(a['aria-label']??'',local),style:interpolate(a.style??'',local),touchHandlers:Object.fromEntries(['start','move','end','cancel'].map(k=>[k,interpolate(a['catchtouch'+k]??'',local)])),text:children.map(n=>n.text).join(''),children});
       }
     }
     return result;
@@ -3084,7 +3084,7 @@ test('点心编辑上限及渲染确认拒绝未来身份和过期删除，后�
  snackDo(h,p,'remake');snackDo(h,p,'make',{method:'skewer'});snackDo(h,p,'serve');const stale=snackDo(h,p,'taste');
  const half=JSON.stringify(p.data.shop);p.onHide();p.onShow();h.render();assert.equal(JSON.stringify(p.data.shop),half);p.snackAction(stale);assert.equal(JSON.stringify(p.data.shop),half);
  snackDo(h,p,'remake');p.snackAction(stale);assert.equal(p.data.shop.phase,'editing');assert.equal(p.data.shop.consumed,0);
- const markup=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxml'),'utf8');assert.doesNotMatch(markup,/animationend|bindtouch|longpress/);
+ const markup=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxml'),'utf8');assert.doesNotMatch(markup,/animationend|bindtouch|longpress/);assert.equal((markup.match(/catchtouch(start|move|end|cancel)=/g)??[]).length,4);
  const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/prefers-reduced-motion/);assert.match(css,/snack-bite[^}]*forwards/);
  p.onUnload();
 });
@@ -3168,4 +3168,50 @@ test('点心胡子后台保持静态，重做清除且未渲染与旧尝事件�
  assert.equal(p.data.view,'rest');assert.equal(p.data.total,0);assert.equal(p.data.moustacheSize,0);assert.equal(p.data.patternLabel,'');assert.ok(!templateElements(p,'snack-shop').some(n=>n.className?.includes('snack-moustache')));
  const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/snack-band-apple>\.snack-pattern-mark\{[^}]*border:[^}]*solid/);assert.match(css,/snack-band-strawberry>\.snack-pattern-mark\{[^}]*box-shadow/);assert.match(css,/snack-cup-content\{[^}]*flex-direction:row/);assert.match(css,/prefers-reduced-motion:reduce/);
  assert.equal(h.audios.length,0);assert.equal(h.timers.size,1);p.onUnload();
+});
+
+async function preparedSnackDrag() {
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ for(const food of ['strawberry','apple','strawberry'])snackDo(h,p,'add',{food});snackDo(h,p,'make',{method:'skewer'});snackDo(h,p,'serve');h.render();
+ const queries=[];h.wx.createSelectorQuery=()=>{const selectors=[],q={select(s){selectors.push(s);return {boundingClientRect:()=>q};},exec(done){queries.push({selectors,done});}};return q;};
+ const surface=()=>templateElements(p,'snack-shop').find(n=>n.className?.split(' ').includes('snack-drag-surface'));
+ const event=(kind,x=150,y=330,id=1,extra={})=>{h.render();const n=surface();assert.ok(n);assert.equal(n.touchHandlers[kind],'drag'+kind[0].toUpperCase()+kind.slice(1));assert.equal(n.handler,undefined,'拖动面不能绑定tap消费');const point={identifier:id,clientX:x,clientY:y};return {currentTarget:{dataset:n.dataset},touches:kind==='end'||kind==='cancel'?[]:[point],changedTouches:[point],...extra};};
+ const act=(kind,...args)=>{const e=event(kind,...args);p['drag'+kind[0].toUpperCase()+kind.slice(1)](e);return e;};
+ const measure=()=>{h.render();const q=queries.shift();assert.ok(q);assert.deepEqual(q.selectors,['.snack-scene','.snack-drag-surface','.snack-on-stick','.snack-mouth-target']);const x=p.data.dragX,y=p.data.dragY;q.done([{left:0,top:0,width:400,height:500},{left:100+x,top:300+y,width:200,height:60},{left:120+x,top:310+y,width:40,height:40},{left:180,top:180,width:80,height:80}]);return q;};
+ return {...h,p,queries,surface,event,act,measure};
+}
+
+test('举水果串左右上移驱动头眼手，外区松手停留，再从当前位置送到嘴边只吃首颗',async()=>{
+ const h=await preparedSnackDrag(),{p}=h,token=p.data.snackToken,key=p.data.cues[0].key;
+ h.act('start');h.measure();h.act('move',100,330);assert.equal(p.data.dragX,-50);assert.ok(p.data.followX<0);assert.equal(p.data.snackToken,token);assert.equal(p.data.cues[0].key,key);
+ h.act('move',250,330);assert.equal(p.data.dragX,100);assert.ok(p.data.followX>0);h.act('move',150,180);assert.equal(p.data.dragY,-150);assert.ok(p.data.followY>0);
+ let nodes=templateElements(p,'snack-shop');for(const cls of ['snack-head','snack-eye-left','snack-arm-left','snack-arm-right'])assert.match(nodes.find(n=>n.className?.split(' ').includes(cls)).style,/transform:/);assert.match(h.surface().style,/translate\(0px,-150px\)/);
+ h.act('move',100,330);const old=h.act('end',100,330);h.render();assert.equal(p.data.dragX,-50);assert.equal(p.data.shop.consumed,0);assert.equal(p.data.dragging,false);assert.ok(p.data.snackToken>token);
+ h.act('start',100,330);h.measure();const fresh=p._drag;p.dragEnd(old);p.dragCancel(old);assert.strictEqual(p._drag,fresh,'上一手势同id旧结束不能清新手势');
+ h.act('move',230,220);assert.equal(p.data.dragX,80);h.act('end',230,220);h.render();assert.equal(p.data.shop.consumed,1);assert.equal(p.data.cues[0].bite,'🍓');assert.deepEqual(Array.from(p.data.remaining,x=>x.food),['apple','strawberry']);assert.equal(p.data.dragX,0);assert.equal(p.data.followX,0);
+ assert.ok(templateElements(p,'snack-shop').some(n=>n.name==='button'&&n.className==='snack-taste'&&n.dataset.action==='taste'));
+ snackDo(h,p,'taste');assert.equal(p.data.cues[0].bite,'🍎');snackDo(h,p,'taste');h.render();assert.equal(p.data.shop.phase,'finished');assert.equal(h.surface(),undefined);assert.match(p.data.objectLabel,/空签/);assert.equal(p.data.remaining.length,0);assert.equal(h.audios.length,0);assert.equal(h.timers.size,1);p.onUnload();
+});
+
+test('举串查询前松手、重复end、取消和多指不吃，旧查询与未来身份不能侵入后续手势',async()=>{
+ const h=await preparedSnackDrag(),{p}=h;
+ const start=h.act('start');h.render();const oldQuery=h.queries.shift();assert.ok(oldQuery);const oldEnd=h.act('end',230,220);assert.equal(p.data.shop.consumed,0);h.render();
+ h.act('start');h.measure();const fresh=p._drag,token=p.data.snackToken;oldQuery.done([null,null,null,null]);p.dragStart(start);p.dragEnd(oldEnd);assert.strictEqual(p._drag,fresh);assert.equal(p.data.snackToken,token);
+ h.act('cancel');assert.equal(p._drag,null);assert.equal(p.data.shop.consumed,0);assert.equal(p.data.dragX,0);
+ h.act('start');h.measure();const multi=h.event('move');multi.touches.push({identifier:2,clientX:151,clientY:331});p.dragMove(multi);assert.equal(p._drag,null);assert.equal(p.data.shop.consumed,0);
+ h.act('start');h.measure();h.act('move',230,220);const end=h.act('end',230,220);assert.equal(p.data.shop.consumed,1);p.dragEnd(end);h.render();p.dragEnd(end);assert.equal(p.data.shop.consumed,1);
+ snackDo(h,p,'remake');snackDo(h,p,'make',{method:'skewer'});snackDo(h,p,'serve');const future=templateElements(p,'snack-shop').find(n=>n.className?.includes('snack-drag-surface'));p.dragStart({...start,currentTarget:{dataset:future.dataset}});assert.equal(p._drag,null,'setData未确认不能开始未来身份手势');h.render();p.dragEnd(end);assert.equal(p.data.shop.consumed,0);
+ h.act('start');h.render();h.queries.shift().done([null,null,null,null]);assert.equal(p._drag,null);assert.equal(p.data.shop.consumed,0);snackDo(h,p,'taste');assert.equal(p.data.shop.consumed,1,'测量失败仍可轻点尝');p.onUnload();
+});
+
+test('举串后台和重做回手边，旧测量/取消零影响，休息清作品且不补吃',async()=>{
+ const h=await preparedSnackDrag(),{p}=h;h.act('start');h.measure();h.act('move',100,330);h.act('end',100,330);assert.equal(p.data.dragX,-50);
+ h.act('start',100,330);h.render();const query=h.queries.shift(),cancel=h.event('cancel',100,330),saved=JSON.stringify(p.data.shop);p.onHide();p.onShow();h.render();query.done([null,null,null,null]);p.dragCancel(cancel);assert.equal(JSON.stringify(p.data.shop),saved);assert.equal(p.data.dragX,0);assert.equal(p.data.followY,0);assert.equal(p.data.cues[0].kind,'');
+ h.act('start');h.measure();h.act('move',230,220);snackDo(h,p,'remake');assert.equal(p._drag,null);assert.equal(p.data.dragX,0);assert.equal(p.data.shop.phase,'editing');assert.deepEqual(Array.from(p.data.shop.recipe),['strawberry','apple','strawberry']);
+ snackDo(h,p,'make',{method:'skewer'});snackDo(h,p,'serve');h.act('start');h.measure();const end=h.event('end',230,220),state=h.storage.get('family-play:v1');state.budget={used:300000,active:null,restUntil:Date.now()+60000};h.storage.set('family-play:v1',state);p.dragEnd(end);h.render();assert.equal(p.data.view,'rest');assert.equal(p.data.total,0);assert.equal(p.data.dragX,0);assert.equal(p._drag,null);p.dragEnd(end);assert.equal(p.data.total,0);
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/snack-dragging \.snack-product\{animation:none\}/);assert.match(css,/prefers-reduced-motion:reduce/);
+ const combined=readFileSync(join(root,'miniprogram/src/app.wxss'),'utf8')+'\n'+css,rules=[];
+ for(const m of combined.matchAll(/([^{}]+)\{([^{}]*)\}/g)){const selector=m[1].trim();if(!['.family button','.snack-cup','.snack-page .snack-cup'].includes(selector))continue;const specificity=(selector.match(/\./g)||[]).length*100+(selector.endsWith('button')?1:0);for(const d of m[2].matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g))rules.push({key:d[1],value:d[2],specificity,order:rules.length});}
+ const effective={};for(const r of rules.sort((a,b)=>a.specificity-b.specificity||a.order-b.order))effective[r.key]=r.value;
+ assert.equal(effective.border,'7rpx solid #a77b68','杯改成原生button后不能被全局button的border:0覆盖');assert.equal(effective['border-radius'],'12rpx 12rpx 32rpx 32rpx');p.onUnload();
 });

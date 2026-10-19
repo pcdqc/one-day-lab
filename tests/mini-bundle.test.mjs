@@ -307,6 +307,21 @@ test('点心与旧页在真实共享缓存中清除再准备，首旧入口和�
   flush();assert.equal(writes,write,boundary+'零额外写');assert.equal(JSON.stringify([...storage]),saved);assert.equal(navigation.length,nav);assert.equal(old._visible,false);assert.equal(old.data.total,0);assert.equal(old.data.moustacheSize,0);assert.equal(old.data.patternLabel,'');assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
   old.snackAction(stale);tick();delayed?.();old.onHide();old.onUnload();flush();assert.equal(writes,write);assert.equal(navigation.length,nav);assert.equal(timers.size,1);wx.navigateBack=back;wx.reLaunch=launch;fresh.onUnload();
  }
+ // Gesture callbacks share the real module cache with a freshly prepared peer.
+ const measurements=[];wx.createSelectorQuery=()=>{const q={select(){return {boundingClientRect:()=>q};},exec(done){measurements.push(done);}};return q;};
+ const dragEvent=(p,end=false)=>{const point={identifier:1,clientX:end?220:150,clientY:end?220:330};return {currentTarget:{dataset:{snackToken:p.data.snackToken}},touches:end?[]:[point],changedTouches:[point]};};
+ const geometry=[{left:0,top:0,width:400,height:500},{left:100,top:300,width:200,height:60},{left:120,top:310,width:40,height:40},{left:180,top:180,width:80,height:80}];
+ for(const kind of ['start','move','end','cancel','query','render','hide','unload','back-fail','launch-fail']){
+  mine.clear();prepare();const old=start();act(old,'add',{food:'strawberry'});act(old,'add',{food:'apple'});act(old,'make',{method:'skewer'});act(old,'serve');flush();
+  const stale=dragEvent(old,kind==='end');let delayed,query,render;
+  if(kind!=='start'){old.dragStart(dragEvent(old));if(kind==='render')render=renders.pop();else{flush();query=measurements.shift();assert.ok(query);if(kind!=='query')query(geometry);}}
+  const back=wx.navigateBack,launch=wx.reLaunch;
+  if(kind==='back-fail'||kind==='launch-fail'){let backFail,launchFail;wx.navigateBack=o=>{backFail=o.fail;};wx.reLaunch=o=>{navigation.push(o.url);launchFail=o.fail;};act(old,'exit');if(kind==='launch-fail')backFail();delayed=kind==='back-fail'?backFail:launchFail;}
+  mine.clear();prepare();const fresh=start();act(fresh,'add',{food:'apple'});act(fresh,'make',{method:'skewer'});act(fresh,'serve');flush();fresh.dragStart(dragEvent(fresh));flush();measurements.shift()(geometry);const active=fresh._drag,freshData=JSON.stringify(fresh.data),saved=JSON.stringify([...storage]),write=writes,nav=navigation.length;
+  if(kind==='query')query(geometry);else if(kind==='render')render();else if(kind==='hide')old.onHide();else if(kind==='unload')old.onUnload();else if(delayed)delayed();else old['drag'+kind[0].toUpperCase()+kind.slice(1)](stale);
+  flush();assert.equal(writes,write,kind+'旧手势零写');assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.strictEqual(fresh._drag,active);assert.equal(JSON.stringify(fresh.data),freshData);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
+  old.onUnload();flush();assert.equal(writes,write);assert.equal(timers.size,1);wx.navigateBack=back;wx.reLaunch=launch;fresh.onUnload();assert.equal(measurements.length,0);
+ }
  // The new kids entry itself, not an earlier cleanup call, must be first after clear.
  for(const boundary of ['first-entry','navigate-fail']){
   mine.clear();prepare();const old=page('kids');old.onLoad();old.onShow();flush();assert.equal(old.data.view,'menu');let delayed;
