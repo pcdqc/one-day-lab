@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 96,
+  "revision": 97,
   "contentVersion": 60,
   "status": "draft",
   "editor": "Codex",
@@ -1659,11 +1659,11 @@
       ],
       "metadataUrl": "https://www.nationalacademies.org/publications/6023",
       "topic": "早期阅读支持与学习差异",
-      "checkedAt": "2026-10-17",
+      "checkedAt": "2026-10-20",
       "status": "candidate",
-      "access": "metadata-only",
+      "access": "excerpt",
       "claimEligible": false,
-      "notes": "候选作品；1998年National Research Council报告，Snow、Burns、Griffin为编辑；未读全书，未认定经典资格或科学共识。官方第5章https://www.nationalacademies.org/read/6023/chapter/10的正文页面加载失败，旧版139页整页链接也重定向到相同错误。仅看到官方Chapter Skim在137—171页范围自动抽选的零散文字（包括139、145页家庭互动/共读片段），不是连续正文或完整段落核验，不作为excerpt升级依据。PDF入口要求登录或访客邮件登记，未提交信息或绕过。1998年美国英语阅读背景须补查更新，不能直接套为汉字学习标准、筛查诊断或预防效果保证；底层研究未核验。保持status=candidate、claimEligible=false，公开片段不代表转载授权。",
+      "notes": "候选作品；1998年National Research Council报告，Snow、Burns、Griffin为编辑；未读全书，未认定经典资格或科学共识。官方第5章https://www.nationalacademies.org/read/6023/chapter/10的正文页面加载失败，旧版139页整页链接也重定向到相同错误。仅看到官方Chapter Skim在137—171页范围自动抽选的零散文字（包括139、145页家庭互动/共读片段），不是连续正文或完整段落核验，不作为excerpt升级依据。PDF入口要求登录或访客邮件登记，未提交信息或绕过。1998年美国英语阅读背景须补查更新，不能直接套为汉字学习标准、筛查诊断或预防效果保证；底层研究未核验。保持status=candidate、claimEligible=false，公开片段不代表转载授权。\n\n2026-10-20补读：另由美国教育部ERIC独立公开馆藏https://files.eric.ed.gov/fulltext/ED416465.pdf取得1998年报告扫描件；原出版社登录/邮件入口未使用，旧失败页面未重试，ERIC记录页曾超时，身份以PDF内ERIC记录、书名页及版权页核对。PDF共446页，只图核物理1/3/4及151–161共14页；正文连续为第5章开头印刷137–147，含家庭影响、家长行为、Box5-1（140–141完整两页例子）、家长项目、对话式阅读、家庭识字项目，末页Preschools仅开头一段；不是第5章全文或全书。书名页列Snow、Burns、Griffin为编辑，National Academy Press/Washington DC/1998；版权页ISBN 0-309-06418-X（cloth）、Copyright 1998 National Academy of Sciences/保留全部权利；2012是扫描PDF元数据日期，不是出版新版。139页的两名儿童观察及Box5-1中5岁/3岁互动例子不当作代表性试验或现行教养范本；145页对所述对话式阅读项目记录主要语言结果、未见一二年级阅读成绩效应、缺二年级后充分随访，不能扩大为所有共读有效或无效。146页Even Start段强调难单归因于项目，147页所述11个项目不是11名儿童，146页脚注75笔1989年拨款也非儿童样本；底层研究未另读。仅作1998年美国英语阅读背景的历史研究记录，须补新研究，不能据此给中国儿童识字年龄/筛查诊断、照搬项目频次或承诺预防/本产品效果。公开馆藏不授予本项目转载/翻译/改编或复用例子人物、对话和图画的权利；原PDF及图页仅本机留存。status=candidate、claimEligible=false保持，无新知识或题。",
       "editionYear": "1998"
     },
     {
