@@ -20,7 +20,7 @@ Page data只存dragX/Y、followX/Y、dragging展示字段，私有手势存当�
 
 假设→机制→不变量→失败方式→验证：触摸/测量/渲染可异步迟到→会话对象同一引用且绑定已渲染token、showRun、clearEpoch、可见/prepared/served-skewer，先校此身份再可能clock/budget→每手势最多消费一次、旧页零额外写/导航→旧query/move/end/cancel或同一手势尾随tap多吃/抢新预算→真实Page异步查询及共享bundle/cache复现。
 
-start仅当前已渲染拖动面、恰一指且有限坐标可建会话；start先合法身份再clock，并重核阶段/预算。query迟到仅该同一会话仍当前才采用。move恰同一指，其他指/非法事件取消；可缓存最新pointer供query完成后投影，若end先于query则取消、不延迟吃。end须changedTouches恰原id且touches为空；直接用实际结束坐标重算，超过8px实际位移且inMouth才先清会话，再沿现有clock/token/phase守卫taste一次。移动/旧query不得调用onShow、导航或预算写回。cancel不吃，清当前展示；无当前会话的旧cancel不能清新手势。所有事件携带开始时的snackToken；现有publish/显示轮换让旧事件失效。
+start仅当前已渲染拖动面、恰一指且有限坐标可建会话；start先合法身份再clock，并重核阶段/预算。query迟到仅该同一会话仍当前才采用。move恰同一指，其他指/非法事件取消；可缓存最新pointer供query完成后投影，若end先于query则取消、不延迟吃。end须changedTouches恰原id且touches为空；直接用实际结束坐标重算，超过8px实际位移且inMouth才先清会话，再沿现有clock/token/phase守卫taste一次。移动/旧query不得调用onShow、导航或预算写回。cancel不吃，清当前展示；无当前会话的旧cancel不能清新手势。所有事件携带开始时的snackToken；每次有效手势结束/取消（包括测量失败或过早end）均以现有publish轮换token，外区结束仅恢复刚才的展示位置，不改业务；移动中不轮换。这样下一次拖动使用新token，上一手势同id的旧end/cancel/start/query不能碰新手势。现有publish/显示轮换让旧事件失效。
 
 正常hide/show保原recipe/method/consumed/pressedIndices，但取消拖动并静态回手边，不回放、不补吃。清除/撤销准备/休息/unload沿原合同清作品；clear之后的旧手势/测量只局部清理自己的页，不写默认预算/不抢freshPeer。重做仍回editing保配方并清进度/消费。触摸区域用catchtouchmove限制局部滚动，区域外正常滚动；不使用长按或动画完成事件。
 
