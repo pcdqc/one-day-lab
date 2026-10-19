@@ -5,6 +5,7 @@ import {
   catalog,
   reviewed,
   goHome,
+  saveGarden, familyClearEpoch,
 } from "../../lib/family.ts";
 import {
   GAMES,
@@ -15,6 +16,20 @@ import {
   type Task,
 } from "../../../../packages/family/src/index.ts";
 import { createKitchen, reduceKitchen, kitchenFeedback, type Counts, type KitchenState, type KitchenAction } from "../../../../packages/family/kitchen.ts";
+import { availableDecorations, normalizeGarden, reduceGarden, type DecorationId, type GardenLayout } from "../../../../packages/family/decorate.ts";
+const decorations: Record<DecorationId, { icon: string; name: string }> = {
+  sprout: { icon: "🌱", name: "小芽" }, tree: { icon: "🌳", name: "小树" }, sun: { icon: "☀", name: "太阳" },
+  kitchen: { icon: "🍎", name: "苹果贴纸" }, train: { icon: "🚂", name: "火车贴纸" },
+  garden: { icon: "🌼", name: "小花贴纸" }, team: { icon: "🤝", name: "合作贴纸" },
+};
+function gardenBoard(layout: GardenLayout, tool: DecorationId | "take", earned: readonly string[], undo = false) {
+  const selected = tool === "take" ? { icon: "↶", name: "取回" } : decorations[tool];
+  return { gardenLayout: layout, gardenTool: tool, gardenToolIcon: selected.icon,
+    gardenPalette: availableDecorations(earned).map(id => ({ id, ...decorations[id] })), gardenCanUndo: undo,
+    gardenCells: layout.map((id, index) => ({ index, icon: id ? decorations[id].icon : "＋",
+      label: `第${index + 1}块，${id ? decorations[id].name : "空地"}，${tool === "take" ? "点此取回" : "放入" + selected.name}` })),
+  };
+}
 const names = {
   kitchen: "数量小厨房",
   train: "规律小火车",
@@ -68,6 +83,10 @@ Page({
   _makerRun: 0,
   _demoRun: 0,
   _taskEpoch: 0,
+  _gardenEpoch: 0,
+  _gardenClearEpoch: 0,
+  _gardenLoaded: false,
+  _gardenPrevious: null as GardenLayout | null,
   data: {
     reviewed,
     view: "menu",
@@ -94,6 +113,8 @@ Page({
     picked: "",
     feedback: "",
     stickers: [] as string[],
+    ...gardenBoard(normalizeGarden(undefined, []), "sprout", []),
+    gardenToken: 0, gardenUnsaved: false,
     invite: null as ReturnType<typeof parseInvite>,
     inviteMessage: "",
     shareReady: false,
@@ -115,6 +136,7 @@ Page({
   },
   onShow() {
     this._visible = false;
+    this.syncGardenClear();
     const s = readState();
     if (!s.playReady) {
       const i = this.data.invite;
@@ -125,6 +147,7 @@ Page({
     }
     this._visible = true;
     this.setData({ stickers: s.stickers, taskToken: ++this._taskEpoch });
+    this.invalidateGarden();
     this.clock();
     if (!this._timer) {
       const run = this._clockRun;
@@ -137,6 +160,7 @@ Page({
     const wasVisible = this._visible;
     this._visible = false;
     this._clockRun++;
+    this.invalidateGarden();
     this.stopMaker();
     this.closeDemo();
     // Account for the final foreground interval before preserving the scene.
@@ -149,7 +173,7 @@ Page({
     if (this.data.task?.kitchen) this.setData({ hint: false });
   },
   clock() {
-    const b = childBudget(this._visible && (this.data.view === "game" || this.data.view === "maker"));
+    const b = childBudget(this._visible && ["game", "maker", "decorate"].includes(this.data.view));
     if (b.restUntil > Date.now()) {
       this.stopMaker();
       this.closeDemo();
@@ -172,7 +196,62 @@ Page({
       (d.taskIndex === index || d.taskIndex === String(index)) && d.taskId === task.id;
   },
   showView(view: "menu" | "rest") {
-    if (this.data.view !== view) this.setData({ view, ...(this.data.task?.kitchen ? { hint: false } : {}) }, scrollStart);
+    if (this.data.view !== view) { this.invalidateGarden(); this.setData({ view, ...(this.data.task?.kitchen ? { hint: false } : {}) }, scrollStart); }
+  },
+  invalidateGarden() { this.setData({ gardenToken: ++this._gardenEpoch }); },
+  syncGardenClear() {
+    const epoch = familyClearEpoch();
+    if (epoch === this._gardenClearEpoch) return false;
+    this._gardenClearEpoch = epoch; this._gardenLoaded = false; this._gardenPrevious = null;
+    this.setData({ ...gardenBoard(normalizeGarden(undefined, []), "sprout", []), gardenUnsaved: false });
+    this.invalidateGarden(); return true;
+  },
+  gardenAction(e?: WechatMiniprogram.TouchEvent) {
+    if (!this._visible) return;
+    if (this.syncGardenClear() || !readState().playReady) { this.onShow(); return; }
+    this.clock();
+    const d = e?.currentTarget?.dataset;
+    if (!d || (d.gardenToken !== this.data.gardenToken && d.gardenToken !== String(this.data.gardenToken))) return;
+    const action = d.action;
+    if (action === "open" && ["menu", "done"].includes(this.data.view)) {
+      this.stopMaker(); this.closeDemo();
+      const s = readState();
+      if (!this._gardenLoaded) {
+        this._gardenPrevious = null; this._gardenLoaded = true;
+        this.setData({ ...gardenBoard(s.gardenLayout, "sprout", s.stickers), gardenUnsaved: false });
+      } else this.setData(gardenBoard(this.data.gardenLayout, this.data.gardenTool, s.stickers, !!this._gardenPrevious));
+      this.invalidateGarden(); this.setData({ view: "decorate", shareReady: false, stickers: s.stickers }, scrollStart);
+      childBudget(true); return;
+    }
+    if (this.data.view !== "decorate") return;
+    if (action === "menu" || action === "home") {
+      this.invalidateGarden(); this.stopMaker(); this.closeDemo(); childBudget(false);
+      if (action === "menu") this.setData({ view: "menu" }, scrollStart);
+      else { this.onHide(); goHome(); }
+      return;
+    }
+    if (action === "retry") {
+      if (this.data.gardenUnsaved) this.setData({ gardenUnsaved: !saveGarden(this.data.gardenLayout) });
+      return;
+    }
+    if (action === "tool") {
+      const tool = d.tool;
+      if ((tool !== "take" && !this.data.gardenPalette.some(item => item.id === tool)) || tool === this.data.gardenTool) return;
+      this.setData(gardenBoard(this.data.gardenLayout, tool, this.data.stickers, !!this._gardenPrevious));
+      this.invalidateGarden(); return;
+    }
+    let layout: GardenLayout;
+    if (action === "undo") {
+      if (!this._gardenPrevious) return;
+      layout = this._gardenPrevious; this._gardenPrevious = null;
+    } else if (action === "place") {
+      const index = typeof d.gardenIndex === "number" ? d.gardenIndex : typeof d.gardenIndex === "string" && /^[0-8]$/.test(d.gardenIndex) ? Number(d.gardenIndex) : NaN;
+      layout = reduceGarden(this.data.gardenLayout, { type: "place", index, decoration: this.data.gardenTool === "take" ? null : this.data.gardenTool }, this.data.gardenPalette.map(item => item.id));
+      if (layout === this.data.gardenLayout) return;
+      this._gardenPrevious = this.data.gardenLayout;
+    } else return;
+    this.setData(gardenBoard(layout, this.data.gardenTool, this.data.stickers, !!this._gardenPrevious));
+    this.invalidateGarden(); this.setData({ gardenUnsaved: !saveGarden(layout) });
   },
   selectLevel(e: WechatMiniprogram.TouchEvent) {
     if (!this._visible || this.data.view !== "menu") return;
@@ -192,9 +271,11 @@ Page({
   },
   begin(game: Game, level: number, seed: number, kitchenRules: 1 | 2 = 1) {
     if (!this._visible) return;
+    if (this.data.view === "decorate") { this.clock(); return; }
     if (!GAMES.includes(game) || (game === "kitchen" && kitchenRules !== 1 && kitchenRules !== 2)) return;
     const tasks = makeTasks(game, level, seed, kitchenRules);
     if (tasks.length !== 5) return;
+    this.invalidateGarden();
     this.stopMaker();
     if (childBudget(false).restUntil > Date.now()) {
       this.showView("rest");
@@ -369,6 +450,8 @@ Page({
   },
   openMaker() {
     if (!this._visible) return;
+    if (this.data.view === "decorate") { this.clock(); return; }
+    this.invalidateGarden();
     this.stopMaker();
     this.closeDemo();
     if (childBudget(false).restUntil > Date.now()) {
@@ -484,6 +567,7 @@ Page({
   },
   menu(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
+    if (this.data.view === "decorate") { this.clock(); return; }
     if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     this.stopMaker();
     this.closeDemo();
@@ -493,6 +577,7 @@ Page({
   },
   home(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
+    if (this.data.view === "decorate") { this.clock(); return; }
     if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     if (this.data.task?.kitchen) this.setData({ hint: false });
     this.onHide();
@@ -509,7 +594,7 @@ Page({
     this.setData({ shareReady: true });
   },
   onShareAppMessage() {
-    if (this.data.view === "maker") return { title: "一起长大 · 家庭游戏屋", path: "/pages/family-home/family-home" };
+    if (this.data.view === "maker" || this.data.view === "decorate") return { title: "一起长大 · 家庭游戏屋", path: "/pages/family-home/family-home" };
     const { game, level, seed } = this.data;
     const code = formatInvite(game === "kitchen" && this.data.kitchenRules === 2 ? { game: "kitchen", level, seed, kitchenRules: 2 } : { game, level, seed }, catalog.version);
     if (!code) return { title: "一起长大 · 家庭游戏屋", path: "/pages/family-home/family-home" };

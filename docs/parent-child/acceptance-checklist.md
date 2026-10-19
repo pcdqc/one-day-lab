@@ -4,9 +4,9 @@
 
 ## 先固定版本
 
-当前固定候选为rev89/v58厨房图示帮助版，摘要`2649106c25b0c2de4267b5422fd7b0df008c4e08e757b473d6ab0291b8e6fddc`。223项完整检查通过；精确实现评审/PR/CI/官方预览进度见[status.md](status.md)、[validation.md](validation.md)和本机交付回执。固定材料是artifacts/family-review-v58-kitchen-picture-help-a11y-2649106c.md（888596 bytes，unsigned）与family-packet-v58-kitchen-picture-help-a11y.json。内容版本同为v58也不代表旧代码包可沿用：音频、厨房k2、动作聚焦及当前帮助均须核对当前摘要；旧v54包/二维码不作本轮签收或界面证据。工具未给有效期则记未提供，不提供账号密码、AppID或儿童身份。
+当前固定候选为rev89/v58贴纸小花园版，摘要`7e4a539dd45a5e9a4148e38966ddcd6c1c3c0c7c9f08392610f2bd3fc6f27a81`。239项完整检查通过；精确实现评审/PR/CI/官方预览进度见[status.md](status.md)、[validation.md](validation.md)和本机交付回执。固定材料是artifacts/family-review-v58-sticker-garden-7e4a539d.md（889260 bytes，unsigned）与family-packet-v58-sticker-garden.json。内容版本同为v58也不代表旧代码包可沿用：音频、厨房k2、动作聚焦及当前帮助均须核对当前摘要；旧v54包/二维码不作本轮签收或界面证据。工具未给有效期则记未提供，不提供账号密码、AppID或儿童身份。
 
-本轮重点按[厨房图示帮助](acceptance-kitchen-picture-help.md)、[双客人厨房](acceptance-kitchen-k2.md)、[动作火车聚焦](acceptance-motion-focus.md)及[动作音乐合同](play-experience-upgrade.md)验收；历史文档中的旧摘要只说明历史范围。
+本轮重点按[贴纸花园](acceptance-sticker-garden.md)、[厨房图示帮助](acceptance-kitchen-picture-help.md)、[双客人厨房](acceptance-kitchen-k2.md)、[动作火车聚焦](acceptance-motion-focus.md)及[动作音乐合同](play-experience-upgrade.md)验收；历史文档中的旧摘要只说明历史范围。
 
 通用步骤之外，进食互动按[条件题清单](acceptance-v54.md)，均值历史按[条件题清单](acceptance-v53.md)，儿童操作历史按[路由修正清单](acceptance-kids-routing.md)，书063历史按[历史版节选清单](acceptance-montessori-edition.md)，搜索展开按[当前界面清单](acceptance-search-method.md)，回顾修正历史按[当前界面清单](acceptance-quiz-review.md)、数量内容按[数量比较清单](acceptance-v52.md)验收，CMS操作副本按[CMS修复清单](acceptance-v22.md)。旧版验证范围保留在validation.md，不作为当前未测项的通过记录。
 
@@ -42,7 +42,7 @@ A8等待期间可先测另一台手机或查看内容包。清除记录不是上
 
 ## 第四轮：内容与上线核对（与手机功能验收分开）
 
-1. 阅读本轮固定材料artifacts/family-review-v58-kitchen-picture-help-a11y-2649106c.md与family-packet-v58-kitchen-picture-help-a11y.json及其中来源（不要混用历史包或可能重生成的默认文件）。逐项核对主张支持、具体位置/适龄/文化外推、题目合理多解、素材/原创代码角色/程序化音乐及改写权利。100候选作品/53节选/0全文不等于已读100本，107知识/197场景/197题也不是规模目标完成。
+1. 阅读本轮固定材料artifacts/family-review-v58-sticker-garden-7e4a539d.md与family-packet-v58-sticker-garden.json及其中来源（不要混用历史包或可能重生成的默认文件）。逐项核对主张支持、具体位置/适龄/文化外推、题目合理多解、素材/原创代码角色/程序化音乐及改写权利。100候选作品/53节选/0全文不等于已读100本，107知识/197场景/197题也不是规模目标完成。
 2. 由不同于内容编辑者的具名真人给出结论，明确精确内容版本、完整摘要、姓名/日期以及来源/权利/适龄三项核对结果。有未解决项就写具体条目ID，不能先勾选全部通过。用户同意承担验收不等于已签收。
 3. 管理员在公众平台核实新主题名称、服务类目、隐私说明及提交审核所需条件，提供实际页面结果；旧一日实验室审核不能沿用。遇到平台安全阻断保留原状，不绕过。
 

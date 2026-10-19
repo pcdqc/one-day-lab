@@ -1,5 +1,6 @@
 import { clearAvatar } from "./avatar.ts";
 import publication from "./family-publication.json";
+import { normalizeGarden, type GardenLayout } from "../../../packages/family/decorate.ts";
 const data = publication.catalog;
 const sourceData = publication.sources;
 import {
@@ -37,6 +38,9 @@ export const catalog = data as unknown as {
 export const sources = sourceData;
 const unitIds = new Set(catalog.units.map(u => u.id));
 const KEY = "family-play:v1";
+let failedBudget: Budget | null = null;
+let clearEpoch = 0;
+export function familyClearEpoch() { return clearEpoch; }
 export interface LocalState {
   ready: boolean;
   playReady: boolean;
@@ -47,6 +51,7 @@ export interface LocalState {
   limit: number;
   favorites: string[];
   stickers: string[];
+  gardenLayout: GardenLayout;
   adultUntil: number;
   budget: Budget;
   stories: Record<string, unknown>;
@@ -62,6 +67,7 @@ export function readState(): LocalState {
     limit: 10,
     favorites: [],
     stickers: [],
+    gardenLayout: normalizeGarden(undefined, []),
     adultUntil: 0,
     budget: { used: 0, active: null, restUntil: 0 },
     stories: {},
@@ -72,6 +78,8 @@ export function readState(): LocalState {
     const finite = (v: unknown): v is number =>
       typeof v === "number" && Number.isFinite(v) && v >= 0;
     const b = raw.budget;
+    const stickers: string[] = Array.isArray(raw.stickers)
+      ? raw.stickers.filter((x: unknown) => typeof x === "string" && ["kitchen", "train", "garden", "team"].includes(x)).slice(0, 4) : [];
     return {
       ready: raw.ready === true,
       playReady: Object.prototype.hasOwnProperty.call(raw, "playReady")
@@ -91,13 +99,8 @@ export function readState(): LocalState {
                 typeof x === "string" && unitIds.has(x),
             ))]
         : [],
-      stickers: Array.isArray(raw.stickers)
-        ? raw.stickers
-            .filter((x: unknown) =>
-              ["kitchen", "train", "garden", "team"].includes(String(x)),
-            )
-            .slice(0, 4)
-        : [],
+      stickers,
+      gardenLayout: normalizeGarden(raw.gardenLayout, stickers),
       adultUntil: finite(raw.adultUntil) ? raw.adultUntil : 0,
       stories:
         raw.stories &&
@@ -117,17 +120,22 @@ export function readState(): LocalState {
     return defaults;
   }
 }
-export function writeState(s: LocalState): boolean {
+export function writeState(s: LocalState, notify = true): boolean {
   try {
     wx.setStorageSync(KEY, s);
     return true;
   } catch {
-    wx.showToast({ title: "本机空间不足，记录未保存", icon: "none" });
+    if (notify) wx.showToast({ title: "本机空间不足，记录未保存", icon: "none" });
     return false;
   }
 }
 export function patchState(p: Partial<LocalState>) {
   return writeState({ ...readState(), ...p });
+}
+export function saveGarden(layout: GardenLayout): boolean {
+  const state = readState(), normalized = normalizeGarden(layout, state.stickers);
+  if (!Array.isArray(layout) || layout.length !== 9 || normalized.some((cell, i) => cell !== layout[i])) return false;
+  return writeState({ ...state, gardenLayout: normalized });
 }
 export function adultAccess() {
   return readState().adultUntil > Date.now();
@@ -143,15 +151,20 @@ export function needAdult(): boolean {
 export function childBudget(active: boolean): Budget {
   const state = readState(),
     now = Date.now();
-  const budget = tickBudget(state.budget, now, state.limit * 60_000);
+  const budget = tickBudget(failedBudget ?? state.budget, now, state.limit * 60_000);
   budget.active = active && budget.restUntil === 0 ? now : null;
-  patchState({ budget });
+  // Keep only failed budget writes in the shared runtime. Page drafts never
+  // enter this cache or get saved as a side effect of a later clock tick.
+  const saved = writeState({ ...state, budget }, failedBudget === null);
+  failedBudget = saved ? null : { ...budget };
   return budget;
 }
 export function clearFamily() {
   if (!clearAvatar()) return false;
   try {
     wx.removeStorageSync(KEY);
+    failedBudget = null;
+    ++clearEpoch;
   } catch {
     wx.showToast({ title: "清除失败，请重试", icon: "none" });
     return false;
