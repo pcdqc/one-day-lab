@@ -6,6 +6,9 @@ import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
+function kidsEvent(page, data = {}) {
+  return { currentTarget: { dataset: { taskToken: page.data.taskToken, taskIndex: page.data.index, taskId: page.data.task?.id, ...data } } };
+}
 const root = fileURLToPath(new URL('..', import.meta.url));
 const source = join(root, 'miniprogram/src');
 const publication = JSON.parse(readFileSync(join(source, 'lib/family-publication.json'), 'utf8'));
@@ -127,12 +130,12 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   const kids = page('kids'); kids.onLoad(); kids.onShow(); kids.begin('train', 1, 17);
   assert.equal(kids.data.task.game, 'train');
   assert.equal(kids.data.task.gapIndex, 4);
-  kids.choose({currentTarget:{dataset:{value:kids.data.task.answer}}}); kids.next();
+  kids.choose(kidsEvent(kids,{value:kids.data.task.answer})); kids.next(kidsEvent(kids));
   assert.equal(kids.data.task.gapIndex, 3);
   assert.equal(kids.data.task.visual.length, 5);
   assert.equal(kids.data.task.visual[3], '');
   kids.help(); kids.demo(); kids.closeDemo();
-  kids.choose({currentTarget:{dataset:{value:kids.data.task.answer}}});
+  kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));
   assert.equal(kids.data.correct, true);
   const challenge = kids.onShareAppMessage().path.split('challenge=')[1];
   assert.equal(challenge, `${publication.catalog.version}.train.1.17`);

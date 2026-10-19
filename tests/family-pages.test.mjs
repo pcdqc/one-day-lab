@@ -4,6 +4,9 @@ import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import { join } from "node:path";
+function kidsEvent(page, data = {}) {
+  return { currentTarget: { dataset: { taskToken: page.data.taskToken, taskIndex: page.data.index, taskId: page.data.task?.id, ...data } } };
+}
 function quizEvent(page, data = {}) {
   return { currentTarget: { dataset: { quizToken: page.data.quizToken, quizIndex: page.data.qi, quizId: page.data.question?.id, ...data } } };
 }
@@ -111,15 +114,15 @@ test("儿童游戏切换场景后从顶部开始，提示和重试保留当前�
     for (let i = 0; i < 5; i++) {
       viewport.top = 180;
       kids.help(); kids.demo(); kids.advanceDemo(); kids.closeDemo();
-      if (game === "kitchen") kids.serve();
-      else kids.choose(event({ value: kids.data.task.options.find(o => o !== kids.data.task.answer) }));
+      if (game === "kitchen") kids.serve(kidsEvent(kids));
+      else kids.choose(kidsEvent(kids,{ value: kids.data.task.options.find(o => o !== kids.data.task.answer) }));
       render(); assert.equal(viewport.top, 180, "提示、示范和错误反馈不抢滚动位置");
       if (game === "kitchen") {
-        while (kids.data.count < kids.data.task.target) kids.add();
-        kids.serve();
-      } else kids.choose(event({ value: kids.data.task.answer }));
+        while (kids.data.count < kids.data.task.target) kids.add(kidsEvent(kids));
+        kids.serve(kidsEvent(kids));
+      } else kids.choose(kidsEvent(kids,{ value: kids.data.task.answer }));
       render(); assert.equal(viewport.top, 180, "成功反馈仍停留在当前操作处");
-      kids.next(); render(); assert.equal(viewport.top, 0, "下一题或完成页回到顶部");
+      kids.next(kidsEvent(kids)); render(); assert.equal(viewport.top, 0, "下一题或完成页回到顶部");
     }
     assert.equal(kids.data.view, "done");
     viewport.top = 220;
@@ -209,17 +212,17 @@ test("family pages complete caregiver, child and cooperative paths offline witho
       assert.equal(kids.data.demo, true);
       kids.closeDemo();
       if (game === "kitchen") {
-        kids.serve();
+        kids.serve(kidsEvent(kids));
         assert.equal(kids.data.correct, false);
-        for (let n = 0; n < t.target; n++) kids.add();
-        kids.serve();
+        for (let n = 0; n < t.target; n++) kids.add(kidsEvent(kids));
+        kids.serve(kidsEvent(kids));
       } else {
-        kids.choose(event({ value: t.options.find((o) => o !== t.answer) }));
+        kids.choose(kidsEvent(kids,{ value: t.options.find((o) => o !== t.answer) }));
         assert.equal(kids.data.hint, true);
-        kids.choose(event({ value: t.answer }));
+        kids.choose(kidsEvent(kids,{ value: t.answer }));
       }
       assert.equal(kids.data.correct, true);
-      kids.next();
+      kids.next(kidsEvent(kids));
     }
     assert.equal(kids.data.view, "done");
     const share = kids.onShareAppMessage();
@@ -276,7 +279,7 @@ test("示范使用当前任务且不代答；重播、退出、后台与休息�
   for (const game of ["kitchen", "train", "garden"]) {
     const kids = await page("kids");
     kids.onLoad(); kids.onShow(); kids.begin(game, 3, 17);
-    if (game === "kitchen") kids.add();
+    if (game === "kitchen") kids.add(kidsEvent(kids));
     const before = { count: kids.data.count, plate: [...kids.data.plate], index: kids.data.index };
     const stickers = JSON.stringify(storage.get("family-play:v1").stickers);
     kids.demo();
@@ -292,16 +295,16 @@ test("示范使用当前任务且不代答；重播、退出、后台与休息�
     assert.deepEqual([...kids.data.plate], before.plate);
     assert.equal(kids.data.index, before.index);
     assert.equal(JSON.stringify(storage.get("family-play:v1").stickers), stickers);
-    kids.serve(); kids.add(); kids.choose(event({value:kids.data.task.answer})); kids.next();
+    kids.serve(kidsEvent(kids)); kids.add(kidsEvent(kids)); kids.choose(kidsEvent(kids,{value:kids.data.task.answer})); kids.next(kidsEvent(kids));
     assert.equal(kids.data.correct, false, "示范中不接受底层游戏操作");
     assert.equal(kids.data.count, before.count);
     kids.closeDemo();
     if (game === "kitchen") {
-      while (kids.data.count < kids.data.task.target) kids.add();
-      kids.serve();
-    } else kids.choose(event({value:kids.data.task.answer}));
+      while (kids.data.count < kids.data.task.target) kids.add(kidsEvent(kids));
+      kids.serve(kidsEvent(kids));
+    } else kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));
     assert.equal(kids.data.correct, true, "关闭示范后可以自行完成");
-    kids.next();
+    kids.next(kidsEvent(kids));
     kids.demo(); const hiddenTimer = kids._demoTimer;
     kids.onHide();
     assert.equal(kids.data.demo, false);
@@ -339,12 +342,12 @@ test("火车三难度的试接选择在帮助、示范与后台保持，换选�
       const task = JSON.stringify(kids.data.task);
       const stickers = JSON.stringify(storage.get("family-play:v1").stickers);
       const wrong = kids.data.task.options.filter(value => value !== kids.data.task.answer);
-      kids.choose(event({ value: wrong[0] }));
+      kids.choose(kidsEvent(kids,{ value: wrong[0] }));
       assert.equal(kids.data.picked, wrong[0]);
       assert.equal(kids.data.correct, false);
       kids.help();
       assert.equal(kids.data.picked, wrong[0]);
-      kids.next();
+      kids.next(kidsEvent(kids));
       assert.equal(kids.data.index, index, "错选不推进");
       {
         kids.demo(); const old = timers.get(kids._demoTimer);
@@ -352,33 +355,33 @@ test("火车三难度的试接选择在帮助、示范与后台保持，换选�
         assert.equal(kids.data.demoStep, 0);
         const tick = timers.get(kids._demoTimer);
         tick(); tick();
-        kids.choose(event({ value: kids.data.task.answer }));
+        kids.choose(kidsEvent(kids,{ value: kids.data.task.answer }));
         assert.equal(kids.data.picked, wrong[0], "示范及底层点击不覆盖孩子的尝试");
         assert.equal(kids.data.correct, false);
         kids.closeDemo(); old();
         assert.equal(kids.data.picked, wrong[0]);
         kids.onHide();
-        kids.choose(event({ value: kids.data.task.answer }));
+        kids.choose(kidsEvent(kids,{ value: kids.data.task.answer }));
         kids.onShow();
         assert.equal(kids.data.picked, wrong[0], "未到休息的前后台往返保留尝试");
         assert.equal(kids.data.correct, false);
       }
-      kids.choose(event({ value: wrong[1] }));
+      kids.choose(kidsEvent(kids,{ value: wrong[1] }));
       assert.equal(kids.data.picked, wrong[1]);
       assert.equal(kids.data.correct, false);
       assert.equal(JSON.stringify(kids.data.task), task, "尝试不改变参照、选项或答案");
       assert.equal(JSON.stringify(storage.get("family-play:v1").stickers), stickers);
-      kids.choose(event({ value: kids.data.task.answer }));
+      kids.choose(kidsEvent(kids,{ value: kids.data.task.answer }));
       assert.equal(kids.data.picked, kids.data.task.answer);
       assert.equal(kids.data.correct, true);
-      kids.choose(event({ value: wrong[0] }));
+      kids.choose(kidsEvent(kids,{ value: wrong[0] }));
       assert.equal(kids.data.picked, kids.data.task.answer, "成功后仍锁定原结果");
-      kids.next();
+      kids.next(kidsEvent(kids));
     }
     assert.equal(kids.data.view, "done");
     assert.deepEqual(storage.get("family-play:v1").stickers, ["train"]);
     kids.menu(); kids.begin("train", level, 17);
-    kids.choose(event({ value: kids.data.task.options.find(value => value !== kids.data.task.answer) }));
+    kids.choose(kidsEvent(kids,{ value: kids.data.task.options.find(value => value !== kids.data.task.answer) }));
     kids.menu(); kids.begin("kitchen", level, 17);
     assert.equal(kids.data.picked, "");
     kids.menu(); kids.begin("garden", level, 17);
@@ -397,7 +400,8 @@ test("新内容版本火车同题经过首次准备和再次分享保持全题�
     const sender = harness([], nextVersion), receiver = harness([], nextVersion);
     const home = await sender.page("home"); home.onLoad(); home.kids(); home.confirmPlay();
     const first = await sender.page("kids"); first.onLoad(); first.onShow(); first.begin("train", level, 17);
-    for (let i = 0; i < 5; i++) { first.choose(sender.event({ value: first.data.task.answer })); first.next(); }
+    for (let i = 0; i < 5; i++) { first.choose(kidsEvent(first,{ value: first.data.task.answer })); first.next(kidsEvent(first)); }
+    assert.equal(first.data.view,"done");
     const invite = first.onShareAppMessage().path;
     assert.equal(invite, `/pages/family-kids/family-kids?challenge=${nextVersion}.train.${level}.17`);
     first.onHide();
@@ -409,7 +413,8 @@ test("新内容版本火车同题经过首次准备和再次分享保持全题�
     assert.equal(forwarded.challenge, preparation.challenge);
     const second = await receiver.page("kids"); second.onLoad(forwarded); second.onShow(); second.invited();
     assert.equal(JSON.stringify(second.data.tasks), JSON.stringify(first.data.tasks));
-    for (let i = 0; i < 5; i++) { second.choose(receiver.event({ value: second.data.task.answer })); second.next(); }
+    for (let i = 0; i < 5; i++) { second.choose(kidsEvent(second,{ value: second.data.task.answer })); second.next(kidsEvent(second)); }
+    assert.equal(second.data.view,"done");
     assert.equal(second.onShareAppMessage().path, invite); second.onHide();
     const expired = await receiver.page("kids"); expired.onLoad({ challenge: `${oldVersion}.train.${level}.17` }); expired.onShow();
     assert.equal(expired.data.invite, null); assert.match(expired.data.inviteMessage, /已失效/);
@@ -1493,17 +1498,17 @@ test("厨房旧送出事件不能在火车或花园判对、前进或发贴纸",
   const kids=await page("kids");kids.onLoad();kids.onShow();
   for(const game of ["train","garden"]) {
     kids.begin("kitchen",1,17);
-    const oldServe=kids.serve.bind(kids),oldAdd=kids.add.bind(kids),oldRemove=kids.remove.bind(kids);
+    const oldServe=kids.serve.bind(kids,kidsEvent(kids)),oldAdd=kids.add.bind(kids,kidsEvent(kids)),oldRemove=kids.remove.bind(kids,kidsEvent(kids));
     kids.menu();kids.begin(game,1,17);
     const before=JSON.stringify(kids.data),stickers=JSON.stringify(storage.get("family-play:v1").stickers);
-    oldServe();oldAdd();oldRemove();kids.next();
+    oldServe();oldAdd();oldRemove();kids.next(kidsEvent(kids));
     assert.equal(JSON.stringify(kids.data),before,game);
     assert.equal(JSON.stringify(storage.get("family-play:v1").stickers),stickers);
     const wrong=kids.data.task.options.find(value=>value!==kids.data.task.answer);
-    kids.choose(event({value:wrong}));assert.equal(kids.data.correct,false);assert.equal(kids.data.picked,wrong);
-    kids.choose(event({value:kids.data.task.answer}));assert.equal(kids.data.correct,true);
+    kids.choose(kidsEvent(kids,{value:wrong}));assert.equal(kids.data.correct,false);assert.equal(kids.data.picked,wrong);
+    kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));assert.equal(kids.data.correct,true);
     assert.doesNotMatch(kids.data.feedback,/送到了|朋友一份/);
-    kids.next();assert.equal(kids.data.index,1);assert.equal(kids.data.correct,false);
+    kids.next(kidsEvent(kids));assert.equal(kids.data.index,1);assert.equal(kids.data.correct,false);
   }
   kids.onUnload();
 });
@@ -1512,26 +1517,26 @@ test("儿童仅接受当前选择游戏的当前选项，厨房仍逐个增减�
   const {page,event}=harness();
   const home=await page("home");home.onLoad();home.kids();home.confirmPlay();
   const kids=await page("kids");kids.onLoad();kids.onShow();
-  const invalid=[undefined,{},event({}),event({value:42}),event({value:null}),event({value:{}}),event({value:"不在当前选项里"})];
+  const invalid=()=>[undefined,{},event({}),kidsEvent(kids,{value:42}),kidsEvent(kids,{value:null}),kidsEvent(kids,{value:{}}),kidsEvent(kids,{value:"不在当前选项里"})];
   for(const game of ["kitchen","train","garden"]) {
     kids.begin(game,3,17);
     const before=JSON.stringify(kids.data);
-    for(const input of invalid)kids.choose(input);
-    if(game==="kitchen")kids.choose(event({value:kids.data.task.answer}));
+    for(const input of invalid())kids.choose(input);
+    if(game==="kitchen")kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));
     assert.equal(JSON.stringify(kids.data),before,game);
     if(game==="kitchen") {
-      kids.remove();assert.equal(kids.data.count,0);
-      for(let i=0;i<11;i++)kids.add();assert.equal(kids.data.count,10);assert.equal(kids.data.plate.length,10);
-      while(kids.data.count>kids.data.task.target)kids.remove();
+      kids.remove(kidsEvent(kids));assert.equal(kids.data.count,0);
+      for(let i=0;i<11;i++)kids.add(kidsEvent(kids));assert.equal(kids.data.count,10);assert.equal(kids.data.plate.length,10);
+      while(kids.data.count>kids.data.task.target)kids.remove(kidsEvent(kids));
       assert.equal(kids.data.correct,false,"达到数量仍须主动送出");
-      kids.serve();assert.equal(kids.data.correct,true);assert.equal(kids.data.count,kids.data.task.target);
+      kids.serve(kidsEvent(kids));assert.equal(kids.data.correct,true);assert.equal(kids.data.count,kids.data.task.target);
     } else {
       const wrong=kids.data.task.options.find(value=>value!==kids.data.task.answer);
-      kids.choose(event({value:wrong}));assert.equal(kids.data.correct,false);assert.equal(kids.data.hint,true);
-      const retry=JSON.stringify(kids.data);for(const input of invalid)kids.choose(input);assert.equal(JSON.stringify(kids.data),retry);
-      kids.choose(event({value:kids.data.task.answer}));assert.equal(kids.data.correct,true);
+      kids.choose(kidsEvent(kids,{value:wrong}));assert.equal(kids.data.correct,false);assert.equal(kids.data.hint,true);
+      const retry=JSON.stringify(kids.data);for(const input of invalid())kids.choose(input);assert.equal(JSON.stringify(kids.data),retry);
+      kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));assert.equal(kids.data.correct,true);
     }
-    const correct=JSON.stringify(kids.data);kids.add();kids.remove();kids.serve();kids.choose(event({value:kids.data.task.answer}));
+    const correct=JSON.stringify(kids.data);kids.add(kidsEvent(kids));kids.remove(kidsEvent(kids));kids.serve(kidsEvent(kids));kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));
     assert.equal(JSON.stringify(kids.data),correct,"成功后旧控件不能改写结果");
   }
   kids.onUnload();
@@ -1543,17 +1548,17 @@ test("儿童控件拒绝不匹配任务且无效路由仍先执行到期休息",
   const kids=await page("kids");kids.onLoad();kids.onShow();
   for(const game of ["kitchen","train","garden"]) {
     kids.begin(game,1,17);
-    if(game==="kitchen"){kids.add();kids.add();}
+    if(game==="kitchen"){kids.add(kidsEvent(kids));kids.add(kidsEvent(kids));}
     const task=kids.data.task;
     kids.setData({task:{...task,game:game==="kitchen"?"garden":"kitchen"}});
     const mismatched=JSON.stringify(kids.data);
-    kids.add();kids.remove();kids.serve();kids.choose(event({value:task.answer}));
+    kids.add(kidsEvent(kids));kids.remove(kidsEvent(kids));kids.serve(kidsEvent(kids));kids.choose(kidsEvent(kids,{value:task.answer}));
     assert.equal(JSON.stringify(kids.data),mismatched,game);
   }
   for(const game of ["train","garden"]) {
     kids.begin(game,1,17);
     const state=storage.get("family-play:v1");state.budget={used:1e7,active:null,restUntil:0};storage.set("family-play:v1",state);
-    kids.serve();assert.equal(kids.data.view,"rest");assert.equal(kids.data.correct,false);
+    kids.serve(kidsEvent(kids));assert.equal(kids.data.view,"rest");assert.equal(kids.data.correct,false);
     state.budget={used:0,active:null,restUntil:0};storage.set("family-play:v1",state);kids.clock();
   }
   kids.onUnload();
@@ -1642,4 +1647,84 @@ test("普通练习往返保留本轮，偏好变更和退出清空，旧单题�
   adult.quiz();adult.answer(quizEvent(adult,{id:adult.data.question.answer}));adult.home();cleared();
   adult.quiz();const unload=quizEvent(adult,{id:adult.data.question.answer});adult.onUnload();cleared();const unloaded=JSON.stringify(adult.data);adult.answer(unload);adult.nextQuestion(unload);adult.quizEvidence(unload);assert.equal(JSON.stringify(adult.data),unloaded);
   adult.onShow();adult.quiz();adult.exit();cleared();assert.match(navigation.at(-1),/family-home/);
+});
+
+
+test("儿童作答事件仅对应当前任务，跨题新轮与后台旧点击不代答", async () => {
+  const {page,storage,event}=harness();
+  const home=await page("home");home.onLoad();home.kids();home.confirmPlay();
+  const kids=await page("kids");kids.onLoad();kids.onShow();
+  const unchanged=fn=>{const before=JSON.stringify(kids.data),stickers=JSON.stringify(storage.get("family-play:v1").stickers);fn();assert.equal(JSON.stringify(kids.data),before);assert.equal(JSON.stringify(storage.get("family-play:v1").stickers),stickers);};
+  for(const game of ["train","garden"]) {
+    kids.begin(game,1,17);
+    const nextAnswer=kids.data.tasks[1].answer;
+    assert.ok(kids.data.task.options.includes(nextAnswer),"旧按钮确实是当题可见选项");
+    const staleChoice=kidsEvent(kids,{value:nextAnswer});
+    kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));
+    const staleNext=kidsEvent(kids);
+    kids.next(staleNext);assert.equal(kids.data.index,1);assert.equal(kids.data.correct,false);
+    unchanged(()=>{kids.choose(staleChoice);kids.next(staleNext);});
+    for(const input of [undefined,{},event({}),event({taskToken:kids.data.taskToken,value:kids.data.task.answer}),
+      kidsEvent(kids,{taskId:"not-this-task",value:kids.data.task.answer}),
+      kidsEvent(kids,{taskIndex:0,value:kids.data.task.answer}),
+      kidsEvent(kids,{taskToken:kids.data.taskToken-1,value:kids.data.task.answer}),
+      kidsEvent(kids,{taskToken:[kids.data.taskToken],value:kids.data.task.answer}),
+      kidsEvent(kids,{taskIndex:true,value:kids.data.task.answer})]) unchanged(()=>kids.choose(input));
+    const wrong=kids.data.task.options.find(v=>v!==kids.data.task.answer);
+    kids.choose(kidsEvent(kids,{taskToken:String(kids.data.taskToken),taskIndex:String(kids.data.index),value:wrong}));
+    assert.equal(kids.data.picked,wrong);assert.equal(kids.data.correct,false);
+    kids.help();const fields=()=>{const copy={...kids.data};delete copy.taskToken;return JSON.stringify(copy);};
+    const kept=fields(),hidden=kidsEvent(kids,{value:kids.data.task.answer}),token=kids.data.taskToken;
+    kids.onHide();unchanged(()=>kids.choose(hidden));kids.onShow();
+    assert.equal(fields(),kept);assert.notEqual(kids.data.taskToken,token);
+    unchanged(()=>kids.choose(hidden));
+    kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));assert.equal(kids.data.correct,true);
+    unchanged(()=>{kids.choose(staleChoice);kids.next(staleNext);});
+    kids.next(kidsEvent(kids));assert.equal(kids.data.index,2);
+    kids.begin(game,1,17);const oldRound=kidsEvent(kids,{value:kids.data.task.answer}),sameId=kids.data.task.id;
+    kids.menu();kids.begin(game,1,17);assert.equal(kids.data.task.id,sameId);
+    unchanged(()=>{kids.choose(oldRound);kids.next(oldRound);});
+    for(let i=0;i<5;i++){kids.choose(kidsEvent(kids,{value:kids.data.task.answer}));assert.equal(kids.data.correct,true);kids.next(kidsEvent(kids));}
+    assert.equal(kids.data.view,"done");assert.equal(storage.get("family-play:v1").stickers.filter(s=>s===game).length,1);
+    unchanged(()=>{kids.next(kidsEvent(kids));kids.choose(oldRound);});
+  }
+  const old=kidsEvent(kids,{value:kids.data.task.answer});kids.onUnload();
+  unchanged(()=>{kids.choose(old);kids.next(old);});
+  const wxml=readFileSync(new URL("../miniprogram/src/pages/family-kids/family-kids.wxml",import.meta.url),"utf8");
+  const tags=[...wxml.matchAll(/<button\b[^>]*\bbindtap="(add|remove|serve|choose|next)"[^>]*>/g)];
+  assert.equal(tags.length,6);assert.equal(tags.filter(m=>m[1]==="choose").length,2);
+  for(const [tag] of tags){assert.match(tag,/data-task-token="{{taskToken}}"/);assert.match(tag,/data-task-index="{{index}}"/);assert.match(tag,/data-task-id="{{task.id}}"/);}
+});
+
+test("厨房数量与下一题拒绝旧任务及示范前事件，非法输入仍触发休息", async () => {
+  const {page,storage,event}=harness();
+  const home=await page("home");home.onLoad();home.kids();home.confirmPlay();
+  const kids=await page("kids");kids.onLoad();kids.onShow();kids.begin("kitchen",1,17);
+  const actions=["add","remove","serve","choose","next"];
+  const unchanged=fn=>{const before=JSON.stringify(kids.data),stickers=JSON.stringify(storage.get("family-play:v1").stickers);fn();assert.equal(JSON.stringify(kids.data),before);assert.equal(JSON.stringify(storage.get("family-play:v1").stickers),stickers);};
+  const first=kidsEvent(kids);
+  kids.add(first);kids.add(first);assert.equal(kids.data.count,2);
+  kids.remove(first);assert.equal(kids.data.count,1);assert.equal(kids.data.correct,false);
+  while(kids.data.count<kids.data.task.target)kids.add(first);
+  while(kids.data.count>kids.data.task.target)kids.remove(first);
+  kids.serve(first);assert.equal(kids.data.correct,true);kids.next(kidsEvent(kids));assert.equal(kids.data.count,0);
+  unchanged(()=>{for(const name of actions)kids[name](first);});
+  const beforeDemo=kidsEvent(kids);kids.demo();const duringDemo=kidsEvent(kids);
+  unchanged(()=>{for(const name of actions){kids[name](beforeDemo);kids[name](duringDemo);}});
+  kids.closeDemo();
+  unchanged(()=>{for(const name of actions){kids[name](beforeDemo);kids[name](duringDemo);}});
+  kids.add(kidsEvent(kids));const hidden=kidsEvent(kids),count=kids.data.count,plate=JSON.stringify(kids.data.plate);
+  kids.onHide();unchanged(()=>{for(const name of actions)kids[name](hidden);});kids.onShow();
+  assert.equal(kids.data.count,count);assert.equal(JSON.stringify(kids.data.plate),plate);
+  unchanged(()=>{for(const name of actions)kids[name](hidden);});
+  for(const input of [undefined,{},event({}),kidsEvent(kids,{taskId:"k0"}),kidsEvent(kids,{taskIndex:99}),kidsEvent(kids,{taskToken:-1}),kidsEvent(kids,{taskToken:null}),kidsEvent(kids,{taskIndex:[]})])
+    unchanged(()=>{for(const name of actions)kids[name](input);});
+  while(kids.data.count>0)kids.remove(kidsEvent(kids));kids.serve(kidsEvent(kids));assert.equal(kids.data.correct,false);assert.equal(kids.data.hint,true);
+  while(kids.data.count<kids.data.task.target)kids.add(kidsEvent(kids));
+  assert.equal(kids.data.correct,false);kids.serve(kidsEvent(kids));assert.equal(kids.data.correct,true);kids.next(kidsEvent(kids));
+  const state=storage.get("family-play:v1");state.budget={used:1e7,active:null,restUntil:0};storage.set("family-play:v1",state);
+  kids.add(event({}));assert.equal(kids.data.view,"rest");assert.equal(kids.data.correct,false);
+  state.budget={used:0,active:null,restUntil:0};storage.set("family-play:v1",state);kids.clock();kids.openMaker();
+  unchanged(()=>{for(const name of actions)kids[name](kidsEvent(kids));});
+  kids.onUnload();
 });

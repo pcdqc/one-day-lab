@@ -1383,3 +1383,18 @@ npm run check实际spawn0后才解析并写成功/冻结：156/156，失败/跳�
 新会话01a15282-a6a9-7852-9222-0666aa056b29对精确8027aeb293c9f4e5fb918beb1ab5d3f4307c59bb无P0/P1/P2/P3，untangled-code-review.md完整已读，外层CLI实际exit0。原importLibrary完整内存IO单次重放逐字对应保存件/目标Git，恢复三书字段和revision后整份序列化文本同基线，旧notes/全部其余值及顺序/版本/核对保持。原manifest、原审核器及bundler write:false内存重建核58项d455d2ff/873933-byte unsigned包/SHA1b70ee94及32产物752748 bytes逐字同旧版；两树各35实际旧备份及记录通过。实际只读CLI退出0，API/CLI及旧两份3501-byte报告逐字同，projection=false/reset=[]/needsreview0。
 
 复用156完整检查及actual spawn0，不重复完整check或Page回归；对原验证脚本内存注入1/2/-1/null均在读取pass marker和写success/freeze前拒绝，只留退出记录。资料范围评审复用精确候选结论，不以本机文件认证历史网络或主线阅读。未改库/生成物、未读配置或原始微信CLI/info，不派子代理/联网/UI，全部STOP及真人/家庭/手机/分享/平台条件保持。其后仅补本段和status评审证据，不改应用/数据/摘要；实际集成见本机untangled-*交付回执。
+
+
+## 2026-10-19 儿童五题作答与当前任务对应
+
+基线main e1924015c2e83950402a303a273b958c82d0bc53，rev86/v56，干净复用分支codex/kids-task-events；主树仅原配置WIP，未直接读/hash/复制/覆盖。真实Page/esbuild/VM复现保存kids-events-before.json：火车t0旧选择使t1 correct=true、花园g0旧选择使g1 correct=true、隐藏前旧选择恢复后仍判对、厨房旧add使新题count0→1。不是原生UI或发生率。方案fc6a273b86137c0107c2bf58906810154d161730经新会话01a15291-e029-7a73-a958-ae046aa62980独立重跑原复现和附加新轮/示范/五题/预算探针，无P0/P1/P2/P3、外层CLI实际0；完整报告已读。
+
+五处理器add/remove/serve/choose/next及六实际WXML按钮传当前taskToken/taskIndex/taskId；active("game")先检查可见/预算，随后核任务与tasks[index]ID/游戏及三个字段（数字或其准确字符串；数组/布尔不作数字）。onShow和既有closeDemo转换点递增内存代次，覆盖task()/新轮/后台/退出/休息/示范开关；同题合法连续增减不换代次。保留原游戏、task类型、options、demo/correct和数量上限守卫；任务/选项/缺口/顺序、count/plate/重试/贴纸/邀请和预算语义不变。仅这些作答/进度控件，不宣称所有导航/help/demo入口的迟到协议都解决；无新权限/持久化/网络/内容。
+
+新增2项真实Page回归，原156项保留；既有Page、生命周期和真实CommonJS调用补真实字段，跨龄/成人/合作等原语义不改。首次14相关项通过但未覆盖生命周期文件；完整检查中旧p.add()无字段被正确拒绝，固定假时钟的旧辅助while不前进。经ps核PID69249为本次tests/family-lifecycle.test.mjs、父69233，单独SIGTERM该测试子进程，npm check真实exit1；没有success/packet/freeze。原日志/exit和当时驱动保留kids-events-check-initial-callers*及kids-events-verify-at-initial-callers.mjs，处理记录kids-events-initial-check-interruption.json。随后仅迁移遗留别名first/second及生命周期输入、辅助循环有界且断言正常作答完成，分享用例明确断言双方五题done，不加缺字段后门。最终20相关项全部通过，再完整npm run check实际spawn0：158/158，0失败/跳过/取消，才写成功/冻结。不是将旧失败marker转成功。
+
+两树各35真实旧文件先备份；原备份驱动最后保存库快照时命名与既有复现kids-events-before.json冲突，wx拒绝且原件保持。未重做/覆盖备份，随后逐项核两组记录/当前/备份字节，库改存kids-events-library-before.json；kids-events-backup-verification.json及resume脚本保留。不是产品或库错误，也没有覆盖AppID/历史。
+
+库SHA1d38df73745fac8fb9fa43a8715f6628049ae1059bd6b4a7ad757189e39f06b6、publication SHA c3616937702e7b33abb7b900a14300ccf868b3753a736a6b7b04e6e3ca16b0e1逐字同；100作品53明确范围节选0全文、106知识194题106来源、37入口100直达/8剧情6合作2对照/signed0不变。32实际产物753724 bytes，增976，仅儿童JS/WXML变化，其他30逐字同；58manifest仅儿童TS/WXML两文件变化，摘要43ddc93fe84fad8339160beea0f9b104d92e06e4dacda13a70469ec8c1fa014e。family-packet-v56-kids-events.json及family-review-v56-kids-events-43ddc93f.md 873933 bytes、SHAda29675bbc5095e9dddcb2e0907262a95ca20f75857ce6bc42f53def23b35699 unsigned。packet/review/真实changes实际0，API/CLI1106 bytes逐字同、sameSnapshot=true/projection=false/reset=[]/needsreview0。
+
+精确实现独立评审/后续Git、CI、主树同步和对应官方CLI预览以追加记录、本机kids-events-*回执为准。原生UI/手机/家庭/实际分享、人签/新主题类目隐私/平台发布均未通过，原资源/UI STOP及总体规模目标保持，不创建定时任务。

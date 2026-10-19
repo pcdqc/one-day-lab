@@ -8,6 +8,9 @@ const bundles = new Map(["kids", "team"].map(name => [name, build({
   bundle: true, platform: "browser", format: "cjs", write: false,
   define: { __FAMILY_REVIEWED__: "false" },
 })]));
+function kidsEvent(page, data = {}) {
+  return { currentTarget: { dataset: { taskToken: page.data.taskToken, taskIndex: page.data.index, taskId: page.data.task?.id, ...data } } };
+}
 const event = data => ({ currentTarget: { dataset: data } });
 const key = "family-play:v1";
 async function harness(name = "kids") {
@@ -38,21 +41,23 @@ async function harness(name = "kids") {
 }
 function answer(p) {
   if (p.data.game === "kitchen") {
-    while (p.data.count < p.data.task.target) p.add();
-    p.serve();
-  } else p.choose(event({ value: p.data.task.answer }));
+    const missing = p.data.task.target - p.data.count;
+    for (let n = 0; n < missing; n++) p.add(kidsEvent(p));
+    p.serve(kidsEvent(p));
+  } else p.choose(kidsEvent(p,{ value: p.data.task.answer }));
+  assert.equal(p.data.correct, true, "正常作答必须完成当前任务");
 }
 test("儿童最后一题在计时回调之间到期时先休息，不提交或发贴纸", async () => {
   for (const game of ["kitchen", "train", "garden"]) {
     const { page: p, storage, advance } = await harness();
     p.begin(game, 1, 17);
-    for (let i = 0; i < 4; i++) { answer(p); p.next(); }
-    answer(p); advance(299500); p.clock(); advance(600); p.next();
+    for (let i = 0; i < 4; i++) { answer(p); p.next(kidsEvent(p)); }
+    answer(p); advance(299500); p.clock(); advance(600); p.next(kidsEvent(p));
     assert.equal(p.data.view, "rest", game);
     assert.equal(p.data.index, 4);
     assert.deepEqual(storage.get(key).stickers, []);
     advance(600001); p.clock(); assert.equal(p.data.view, "menu");
-    p.next(); assert.deepEqual(storage.get(key).stickers, []);
+    p.next(kidsEvent(p)); assert.deepEqual(storage.get(key).stickers, []);
     p.begin(game, 1, 17); assert.equal(p.data.index, 0);
   }
 });
@@ -63,7 +68,7 @@ test("儿童隐藏时到期立即切休息，后台休息结束后不能恢复�
     else { p.openMaker(); p.makerAdd(event({ value: "●" })); }
     advance(299500); p.clock(); advance(600); p.onHide();
     assert.equal(p.data.view, "rest");
-    advance(600001); p.onShow(); p.next();
+    advance(600001); p.onShow(); p.next(kidsEvent(p));
     assert.equal(p.data.view, "menu");
     assert.deepEqual(storage.get(key).stickers, []);
   }
@@ -76,7 +81,7 @@ test("儿童后台事件不改现场，迟到时钟不恢复计时也不暂停�
     const pending = timers.get(p._timer);
     advance(1000); p.onHide();
     const before = JSON.stringify(p.data);
-    p.add(); p.remove(); p.serve(); p.choose(event({ value: "anything" })); p.help(); p.next();
+    p.add(kidsEvent(p)); p.remove(kidsEvent(p)); p.serve(kidsEvent(p)); p.choose(kidsEvent(p,{ value: "anything" })); p.help(); p.next(kidsEvent(p));
     p.makerAdd(event({ value: "■" })); p.makerUndo(); p.makerReset(); p.runMaker(); p.demo();
     p.advanceDemo(); p.begin("garden", 1, 17); p.openMaker(); p.menu(); pending();
     assert.equal(JSON.stringify(p.data), before);
@@ -89,13 +94,13 @@ test("儿童后台事件不改现场，迟到时钟不恢复计时也不暂停�
     timers.get(currentTimer)(); assert.equal(storage.get(key).budget.used, 1200);
     p.onHide();
     const other = storage.get(key); other.budget.active = 42; storage.set(key, other);
-    pending(); p.add();
+    pending(); p.add(kidsEvent(p));
     assert.equal(storage.get(key).budget.active, 42, "隐藏页不得停止另一个页面的计时");
   }
 });
 test("儿童作答、提示和搭建操作本身触发预算守卫", async () => {
-  for (const action of [p=>p.add(), p=>p.remove(), p=>p.serve(), p=>p.choose(event({ value:"x" })), p=>p.help(), p=>p.demo()]) {
-    const { page:p, storage, advance } = await harness(); p.begin("kitchen",1,17); p.add();
+  for (const action of [p=>p.add(kidsEvent(p)), p=>p.remove(kidsEvent(p)), p=>p.serve(kidsEvent(p)), p=>p.choose(kidsEvent(p,{ value:"x" })), p=>p.help(), p=>p.demo()]) {
+    const { page:p, storage, advance } = await harness(); p.begin("kitchen",1,17); p.add(kidsEvent(p));
     advance(300001); action(p); assert.equal(p.data.view,"rest"); assert.deepEqual(storage.get(key).stickers,[]);
   }
   for (const action of [p=>p.makerAdd(event({value:"■"})),p=>p.makerUndo(),p=>p.makerReset(),p=>p.runMaker(),p=>p.demo()]) {
