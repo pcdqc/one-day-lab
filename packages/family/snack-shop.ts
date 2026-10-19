@@ -2,15 +2,17 @@
 export type SnackFood = 'apple' | 'strawberry';
 export type SnackMethod = 'skewer' | 'mash';
 export interface SnackShopState {
-  readonly phase: 'editing' | 'ready' | 'served' | 'finished';
+  readonly phase: 'editing' | 'making' | 'ready' | 'served' | 'finished';
   readonly recipe: readonly SnackFood[];
   readonly method: SnackMethod | null;
   readonly consumed: number;
+  readonly pressedIndices: readonly number[];
 }
 export type SnackShopAction =
   | { type: 'add'; food: SnackFood }
   | { type: 'remove'; index: number }
   | { type: 'make'; method: SnackMethod }
+  | { type: 'press'; index: number; food: SnackFood }
   | { type: 'serve' }
   | { type: 'taste' }
   | { type: 'remake' };
@@ -27,8 +29,12 @@ export interface SnackShopView {
   readonly total: number;
   readonly remainingCount: number;
   readonly fillPercent: number;
+  readonly makingPieces: (SnackPiece & { pressed: boolean; color: string })[];
+  readonly makingColors: { key: number; food: SnackFood; color: string }[];
+  readonly makingPercent: number;
   readonly mashColors: { key: number; food: SnackFood; color: string }[];
 }
+const foodColor = (food: SnackFood): string => food === 'apple' ? '#ed8554' : '#c94d66';
 const isFood = (value: unknown): value is SnackFood => value === 'apple' || value === 'strawberry';
 const isMethod = (value: unknown): value is SnackMethod => value === 'skewer' || value === 'mash';
 const has = (value: object, key: string): boolean => Object.prototype.hasOwnProperty.call(value, key);
@@ -36,7 +42,7 @@ const plain = (value: unknown): value is Record<string, unknown> => value !== nu
   && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 
 export function createSnackShop(): SnackShopState {
-  return { phase: 'editing', recipe: [], method: null, consumed: 0 };
+  return { phase: 'editing', recipe: [], method: null, consumed: 0, pressedIndices: [] };
 }
 
 export function reduceSnackShop(state: SnackShopState, action: SnackShopAction): SnackShopState {
@@ -52,7 +58,15 @@ export function reduceSnackShop(state: SnackShopState, action: SnackShopAction):
     case 'make':
       return state.phase === 'editing' && state.recipe.length >= 1 && state.recipe.length <= 3
         && has(action, 'method') && isMethod(action.method)
-        ? { ...state, phase: 'ready', method: action.method } : state;
+        ? { ...state, phase: action.method === 'mash' ? 'making' : 'ready', method: action.method, pressedIndices: [] } : state;
+    case 'press': {
+      if (state.phase !== 'making' || !has(action, 'index') || !Number.isInteger(action.index)
+        || action.index < 0 || action.index >= state.recipe.length || !has(action, 'food')
+        || !isFood(action.food) || state.recipe[action.index] !== action.food
+        || state.pressedIndices.includes(action.index)) return state;
+      const pressedIndices = [...state.pressedIndices, action.index];
+      return { ...state, pressedIndices, phase: pressedIndices.length === state.recipe.length ? 'ready' : 'making' };
+    }
     case 'serve':
       return state.phase === 'ready' ? { ...state, phase: 'served' } : state;
     case 'taste': {
@@ -61,8 +75,8 @@ export function reduceSnackShop(state: SnackShopState, action: SnackShopAction):
       return { ...state, consumed, phase: consumed === state.recipe.length ? 'finished' : 'served' };
     }
     case 'remake':
-      return state.phase === 'ready' || state.phase === 'served' || state.phase === 'finished'
-        ? { ...state, phase: 'editing', method: null, consumed: 0 } : state;
+      return state.phase === 'making' || state.phase === 'ready' || state.phase === 'served' || state.phase === 'finished'
+        ? { ...state, phase: 'editing', method: null, consumed: 0, pressedIndices: [] } : state;
     default:
       return state;
   }
@@ -80,7 +94,10 @@ export function snackShopView(state: SnackShopState): SnackShopView {
     total,
     remainingCount,
     fillPercent: total === 0 ? 0 : remainingCount / total * 100,
+    makingPieces: recipe.map(piece => ({ ...piece, pressed: state.pressedIndices.includes(piece.index), color: foodColor(piece.food) })),
+    makingColors: state.pressedIndices.map(key => ({ key, food: state.recipe[key], color: foodColor(state.recipe[key]) })),
+    makingPercent: total === 0 ? 0 : state.pressedIndices.length / total * 100,
     // 果泥只显示原配料构成；颜色不随逐口消耗而冒充逐颗顺序。
-    mashColors: state.recipe.map((food, key) => ({ key, food, color: food === 'apple' ? '#ed8554' : '#c94d66' })),
+    mashColors: state.recipe.map((food, key) => ({ key, food, color: foodColor(food) })),
   };
 }

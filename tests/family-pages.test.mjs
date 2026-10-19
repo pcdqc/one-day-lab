@@ -101,6 +101,14 @@ function snackDo(h, page, action, extra = {}) {
   page.snackAction({currentTarget:{dataset:button.dataset}});
   return {currentTarget:{dataset:button.dataset}};
 }
+function finishSnackMash(h, page) {
+  while(page.data.shop.phase==='making'){
+    h.render();
+    const button=templateElements(page,'snack-shop').find(n=>n.name==='button'&&n.dataset.action==='press');
+    assert.ok(button&&!button.disabled,'制作中必须有可操作的未压水果');
+    page.snackAction({currentTarget:{dataset:button.dataset}});
+  }
+}
 const version = JSON.parse(readFileSync(new URL("../miniprogram/src/lib/family-publication.json", import.meta.url))).catalog.version;
 function storyEvent(page, id) {
   return { currentTarget: { dataset: { id, session: page.data.storySession, turn: page.data.storyTurn } } };
@@ -3051,7 +3059,7 @@ test('水果点心店从真实入口制作两种物件，逐口使用后留下�
  snackDo(h,p,'taste');h.render();assert.equal(p.data.shop.phase,'finished');assert.equal(p.data.remaining.length,0);assert.match(p.data.objectLabel,/空签/);
  assert.equal(templateElements(p,'snack-shop').filter(n=>n.className?.includes('snack-on-stick')).length,0);
  snackDo(h,p,'remake');assert.deepEqual(Array.from(p.data.shop.recipe),['strawberry','apple']);assert.equal(p.data.shop.consumed,0);
- snackDo(h,p,'make',{method:'mash'});snackDo(h,p,'serve');snackDo(h,p,'taste');h.render();
+ snackDo(h,p,'make',{method:'mash'});finishSnackMash(h,p);snackDo(h,p,'serve');snackDo(h,p,'taste');h.render();
  assert.equal(p.data.fillPercent,50);assert.equal(p.data.mashColors.length,2,'混合配色不冒充逐颗取食');
  assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-spoon'));assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-spoonful'));
  snackDo(h,p,'taste');h.render();assert.equal(p.data.fillPercent,0);assert.equal(p.data.shop.phase,'finished');assert.match(p.data.objectLabel,/空杯/);
@@ -3068,7 +3076,7 @@ test('点心编辑上限及渲染确认拒绝未来身份和过期删除，后�
  snackDo(h,p,'add',{food:'strawberry'});snackDo(h,p,'add',{food:'apple'});h.render();assert.equal(p.data.total,3);assert.ok(templateElements(p,'snack-shop').filter(n=>n.dataset?.action==='add').every(n=>n.disabled));
  p.snackAction({currentTarget:{dataset:oldRemove.dataset}});assert.equal(p.data.total,3);
  snackDo(h,p,'remove',{index:1});assert.deepEqual(Array.from(p.data.shop.recipe),['apple','apple']);
- snackDo(h,p,'make',{method:'mash'});h.render();assert.equal(templateElements(p,'snack-shop').filter(n=>n.dataset?.action==='add').length,0);
+ snackDo(h,p,'make',{method:'mash'});finishSnackMash(h,p);h.render();assert.equal(templateElements(p,'snack-shop').filter(n=>n.dataset?.action==='add').length,0);
  for(const stage of ['ready','served','finished']){
   if(stage==='served')snackDo(h,p,'serve');if(stage==='finished'){snackDo(h,p,'taste');snackDo(h,p,'taste');}
   const state=JSON.stringify(p.data.shop);p.onHide();h.render();assert.equal(p.data.cues[0].kind,'');assert.equal(h.timers.size,0);p.onShow();h.render();assert.equal(JSON.stringify(p.data.shop),state);assert.equal(p.data.cues[0].bite,'');assert.equal(h.timers.size,1);
@@ -3090,4 +3098,28 @@ test('点心页旧渲染回调与退出失败不复活隐藏页，休息清作�
  p.onShow();h.render();const state=h.storage.get('family-play:v1');state.budget={used:300000,active:null,restUntil:Date.now()+60000};h.storage.set('family-play:v1',state);p.clock();h.render();assert.equal(p.data.view,'rest');assert.equal(p.data.total,0);
  const before=JSON.stringify(p.data.shop);p.snackAction({currentTarget:{dataset:{action:'taste',snackToken:p.data.snackToken}}});assert.equal(JSON.stringify(p.data.shop),before);assert.equal(h.audios.length,0);
  p.onUnload();
+});
+
+test('点碗中具体水果只压这一份，半成品可恢复且最后一份前没有送出或吃完',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ for(const food of ['strawberry','apple','strawberry'])snackDo(h,p,'add',{food});snackDo(h,p,'make',{method:'mash'});h.render();
+ assert.equal(p.data.shop.phase,'making');assert.equal(p.data.makingPercent,0);assert.equal(p.data.makingColors.length,0);
+ const whole=()=>templateElements(p,'snack-shop').filter(n=>n.name==='button'&&n.dataset.action==='press');
+ const assertMaking=()=>{const tree=templateElements(p,'snack-shop');assert.ok(tree.some(n=>n.className==='snack-mash-bowl'));assert.ok(!tree.some(n=>n.dataset?.action==='serve'||n.dataset?.action==='taste'));assert.ok(!tree.some(n=>n.className==='snack-spoon'||n.className==='snack-finished'||n.className?.includes('snack-product ')));assert.doesNotMatch(tree.map(n=>n.text).join(''),/剩\d+口|吃完啦/);};
+ assertMaking();assert.equal(whole().length,3);
+ const oldApple=snackDo(h,p,'press',{index:1,food:'apple'});assert.deepEqual(Array.from(p.data.shop.pressedIndices),[1]);assert.deepEqual(Array.from(p.data.makingColors,c=>c.food),['apple']);
+ p.snackAction(oldApple);assert.equal(p.data.shop.pressedIndices.length,1,'未渲染的重复旧苹果不能多压');h.render();p.snackAction(oldApple);assert.equal(p.data.shop.pressedIndices.length,1);
+ assert.deepEqual(whole().map(n=>n.dataset.food),['strawberry','strawberry']);assert.deepEqual(whole().map(n=>n.dataset.index),[0,2]);assertMaking();
+ assert.ok(templateElements(p,'snack-shop').some(n=>n.className?.includes('snack-mash-pulp')&&n.ariaLabel==='第2份苹果，已压好'));
+ const half=JSON.stringify(p.data.shop);p.onHide();h.render();p.onShow();h.render();assert.equal(JSON.stringify(p.data.shop),half);assert.equal(p.data.cues[0].kind,'');assertMaking();
+ const afterShow=p.data.snackToken;p.snackAction(oldApple);assert.equal(p.data.snackToken,afterShow);
+ let back,launch;const navBack=h.wx.navigateBack,reLaunch=h.wx.reLaunch;h.wx.navigateBack=o=>{back=o;};h.wx.reLaunch=o=>{launch=o;};snackDo(h,p,'exit');back.fail();launch.fail();h.render();assert.equal(JSON.stringify(p.data.shop),half,'制作中两层退出均失败时恢复并保留已压份');h.wx.navigateBack=navBack;h.wx.reLaunch=reLaunch;
+ snackDo(h,p,'press',{index:2,food:'strawberry'});h.render();assert.equal(p.data.shop.phase,'making');assert.equal(whole().length,1);assertMaking();
+ snackDo(h,p,'press',{index:0,food:'strawberry'});h.render();assert.equal(p.data.shop.phase,'ready');assert.deepEqual(Array.from(p.data.shop.recipe),['strawberry','apple','strawberry']);assert.equal(p.data.fillPercent,100);
+ assert.equal(whole().length,0);assert.ok(templateElements(p,'snack-shop').some(n=>n.dataset?.action==='serve'));
+ snackDo(h,p,'serve');snackDo(h,p,'taste');h.render();assert.equal(p.data.remainingCount,2);
+ snackDo(h,p,'remake');snackDo(h,p,'make',{method:'mash'});snackDo(h,p,'press',{index:0,food:'strawberry'});snackDo(h,p,'remake');assert.equal(p.data.shop.pressedIndices.length,0);assert.deepEqual(Array.from(p.data.shop.recipe),['strawberry','apple','strawberry']);
+ snackDo(h,p,'make',{method:'skewer'});h.render();assert.equal(p.data.shop.phase,'ready');p.snackAction(oldApple);assert.equal(p.data.shop.phase,'ready');assert.equal(p.data.shop.pressedIndices.length,0);
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/snack-pulp\{/);assert.match(css,/snack-phase-making \.snack-arm/);assert.match(css,/prefers-reduced-motion/);
+ assert.equal(h.audios.length,0);assert.equal(h.timers.size,1);p.onUnload();
 });
