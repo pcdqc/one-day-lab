@@ -1431,3 +1431,12 @@ npm run check实际spawn0后才解析并写成功/冻结：156/156，失败/跳�
 实际32产物762161 bytes，较基线增8357；24静态文件逐字同，7既有JS引用/正文变化，原shared/chunk-HWT54TAJ.js替换为shared/chunk-5BNTXJQ3.js，8JS总数保持。旧194个应用Unit、8剧情、6合作、2对照投影逐字同；全publication仅新3Unit、source四字段与内容版本变化。库SHA3b4fceead4fe85e9c4124f293f72f9548aa80387ccdf4c794e3aac2bc02b1a2a，publication SHAb822b75b88185a647e67bf89decb4674c7442bf10d68700093f078b256ac58e1；58manifest仅library及problem-paths.ts变化，摘要80036b4e6e42e7855e7566af0a4b63278ab984a75d3f2a5613eff6ff6c545a81。family-packet-v57-area-perimeter.json和family-review-v57-area-perimeter-80036b4e.md884112 bytes、SHA8472d4d0147a3afc03976364cf6dbc6d5ae65fef9125b1bf1563ae53741598f3 unsigned。packet/review/changes均actual0；API/真实CLI131669 bytes逐字同、projection=true、resetRelativeToBase=[k106]、currentNeedsReviewCount=0；相对失效与当前完成复核是两个不同字段，未强行清除提醒。现包仍低于原硬预算，不代表5000题容量已验证。
 
 精确实现独立评审/后续实际Git/CI/主树同步/官方预览以追加记录、本机area-perimeter-*交付回执为准；真实原生UI/家庭/手机/实际分享、不同于编辑者具名来源/权利/适龄签收和平台正式发布未通过，所有原UI/资源STOP保持，无定时任务。总目标继续，验收见acceptance-v57.md。
+
+
+### v57 精确实现独立评审
+
+新会话01a152ce-09f3-7252-b1cd-79f0704fe357对精确97df8be7c5e6b54592791581819f4df01e31b79f、基线204d93273f32ac385becdbdf572a80b12cc49833无P0/P1/P2/P3，完整area-perimeter-code-review.md已读，外层actual exit0。原CLI import分支及原importLibrary完整内存IO两次重放保存和日志，86/v56→87/v57→88/v57逐字对应留存/目标Git；首存恰k106/k107待核、次输入仅核对元数据，旧k106全对象/版本/核对最终恢复、其他旧对象及顺序保持，来源四字段和根版本例外明确。relative reset[k106]及当前needsreview0均保持，不混作从未失效。
+
+实跑3定向3/3、0fail/skip/cancel；另真实Page核新三/旧三时间题12个错选、反馈/重试/答对/依据展开返回、当前范围和原storage不变，197题通过全部/搜索可达，旧37入口对象及相对顺序保持。原bundler内存32文件762161 bytes/增8357/24非JS同，58目标Git/实际输入/packet/freeze摘要80036b4e及原审核器884112-byte unsigned包/SHA8472d4d0逐字一致。API/真实只读CLI和保存131669-byte报告同；两树各35实际旧备份核符。原verify脚本注入1/null在成功/包/冻结前拒绝，复用实际159全量spawn0及159原名称，不重复整套。
+
+资料精确候选和原PDF身份复用已通过source review，不扩大页图/适龄/数学/素材权限；readback仅作者阅读操作声明，档案不能认证脑内或历史网络。其后只补本段与status，不改应用/数据摘要。实际集成和对应新官方预览以本机area-perimeter-*交付回执；原生UI、家庭/手机/实际分享、具名真人来源/权利/适龄及平台发布仍待，全部STOP和总目标保持。
