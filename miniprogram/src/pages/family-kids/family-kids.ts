@@ -28,6 +28,7 @@ Page({
   _clockRun: 0,
   _makerRun: 0,
   _demoRun: 0,
+  _taskEpoch: 0,
   data: {
     reviewed,
     view: "menu",
@@ -37,6 +38,7 @@ Page({
     seed: 1,
     tasks: [] as Task[],
     task: null as Task | null,
+    taskToken: 0,
     index: 0,
     count: 0,
     plate: [] as string[],
@@ -81,7 +83,7 @@ Page({
       return;
     }
     this._visible = true;
-    this.setData({ stickers: s.stickers });
+    this.setData({ stickers: s.stickers, taskToken: ++this._taskEpoch });
     this.clock();
     if (!this._timer) {
       const run = this._clockRun;
@@ -117,6 +119,15 @@ Page({
     if (!this._visible) return false;
     this.clock();
     return this.data.view === view;
+  },
+  taskEvent(e?: WechatMiniprogram.TouchEvent) {
+    if (!this.active("game")) return false;
+    const { task, tasks, index, game, taskToken } = this.data;
+    const d = e?.currentTarget?.dataset;
+    return !!task && task.game === game && tasks[index]?.id === task.id &&
+      tasks[index]?.game === game && !!d &&
+      (d.taskToken === taskToken || d.taskToken === String(taskToken)) &&
+      (d.taskIndex === index || d.taskIndex === String(index)) && d.taskId === task.id;
   },
   showView(view: "menu" | "rest") {
     if (this.data.view !== view) this.setData({ view }, scrollStart);
@@ -180,9 +191,9 @@ Page({
       feedback: "",
     }, scrollStart);
   },
-  add() {
+  add(e?: WechatMiniprogram.TouchEvent) {
     if (
-      !this.active("game") ||
+      !this.taskEvent(e) ||
       this.data.demo ||
       this.data.correct ||
       this.data.game !== "kitchen" ||
@@ -197,8 +208,8 @@ Page({
       feedback: "",
     });
   },
-  remove() {
-    if (!this.active("game") ||
+  remove(e?: WechatMiniprogram.TouchEvent) {
+    if (!this.taskEvent(e) ||
       this.data.demo || this.data.correct || this.data.game !== "kitchen" ||
       this.data.task?.game !== "kitchen" || this.data.count <= 0)
       return;
@@ -209,8 +220,8 @@ Page({
       feedback: "",
     });
   },
-  serve() {
-    if (!this.active("game") ||
+  serve(e?: WechatMiniprogram.TouchEvent) {
+    if (!this.taskEvent(e) ||
       this.data.demo || this.data.correct || this.data.game !== "kitchen" ||
       this.data.task?.game !== "kitchen")
       return;
@@ -224,7 +235,7 @@ Page({
     });
   },
   choose(e: WechatMiniprogram.TouchEvent) {
-    if (!this.active("game") ||
+    if (!this.taskEvent(e) ||
       this.data.demo || this.data.correct || !this.data.task ||
       (this.data.game !== "train" && this.data.game !== "garden") ||
       this.data.task.game !== this.data.game)
@@ -348,11 +359,11 @@ Page({
     this._demoRun++;
     if (this._demoTimer) clearInterval(this._demoTimer);
     this._demoTimer = null;
-    this.setData({ demo: false });
+    this.setData({ demo: false, taskToken: ++this._taskEpoch });
   },
   holdDemo() {},
-  next() {
-    if (!this.active("game") ||
+  next(e?: WechatMiniprogram.TouchEvent) {
+    if (!this.taskEvent(e) ||
       this.data.demo || !this.data.correct) return;
     this.setData({ index: this.data.index + 1 });
     this.task();
