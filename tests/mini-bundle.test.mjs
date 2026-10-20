@@ -324,6 +324,21 @@ test('点心与旧页在真实共享缓存中清除再准备，首旧入口和�
   flush();assert.equal(writes,write,kind+'旧手势零写');assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.strictEqual(fresh._drag,active);assert.equal(JSON.stringify(fresh.data),freshData);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));
   old.onUnload();flush();assert.equal(writes,write);assert.equal(timers.size,1);wx.navigateBack=back;wx.reLaunch=launch;fresh.onUnload();assert.equal(measurements.length,0);
  }
+ // Native sound callbacks must be the first old entry after clear, in this same cache.
+ const snackAudios=[],snackOptions=[],snackInterruptions=new Set();
+ wx.setInnerAudioOption=o=>snackOptions.push(o);wx.createInnerAudioContext=()=>{const a={src:'',loop:false,autoplay:false,obeyMuteSwitch:true,volume:1,plays:0,stops:0,destroyed:false,play(){this.plays++;},stop(){this.stops++;},destroy(){this.destroyed=true;},onError(fn){this.error=fn;}};snackAudios.push(a);return a;};
+ wx.onAudioInterruptionBegin=fn=>snackInterruptions.add(fn);wx.offAudioInterruptionBegin=fn=>snackInterruptions.delete(fn);
+ const sound=p=>{flush();p.soundAction(event({snackToken:p.data.snackToken,enabled:p.data.soundEnabled?'on':'off'}));};
+ const mash=p=>{act(p,'add',{food:'apple'});act(p,'add',{food:'strawberry'});act(p,'make',{method:'mash'});act(p,'press',{index:1,food:'strawberry'});act(p,'press',{index:0,food:'apple'});act(p,'serve');};
+ for(const kind of ['error','option','interruption'])for(const peer of ['unprepared','audio','scoop']){
+  mine.clear();prepare();const old=start();mash(old);sound(old);act(old,'taste');flush();
+  const stale=kind==='error'?snackAudios.at(-1).error:kind==='option'?snackOptions.at(-1).fail:[...snackInterruptions][0];assert.equal(typeof stale,'function');
+  mine.clear();let fresh=null;if(peer!=='unprepared'){prepare();fresh=start();mash(fresh);sound(fresh);act(fresh,'taste');flush();if(peer==='scoop'){fresh.dragStart(dragEvent(fresh));flush();measurements.shift()([...geometry,{left:100,top:300,width:200,height:50}]);fresh.dragMove({...dragEvent(fresh),touches:[{identifier:1,clientX:220,clientY:220}]});assert.equal(fresh.data.scoopLoaded,true);}}
+  const saved=JSON.stringify([...storage]),write=writes,nav=navigation.length,snapshot=fresh?JSON.stringify(fresh.data):'',active=fresh?fresh._drag:null,audio=JSON.stringify(snackAudios.map(a=>[a.plays,a.stops,a.destroyed])),listeners=[...snackInterruptions].filter(fn=>fn!==old._audioInterruption);
+  stale();flush();assert.equal(writes,write,kind+'旧声音首回调零预算写');assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.equal(old._visible,false);assert.equal(old.data.total,0);
+  if(fresh){assert.equal(JSON.stringify(fresh.data),snapshot);assert.strictEqual(fresh._drag,active);assert.equal(JSON.stringify(snackAudios.slice(-1).map(a=>[a.plays,a.stops,a.destroyed])),JSON.stringify(JSON.parse(audio).slice(-1)));assert.deepEqual([...snackInterruptions],listeners);assert.ok(timers.has(fresh._timer));}else assert.equal(storage.has('family-play:v1'),false);
+  old.onUnload();flush();assert.equal(writes,write);fresh?.onUnload();assert.equal(snackInterruptions.size,0);
+ }
  // Optional help shares the same real cache and must reject the very first stale callback.
  const helpAct=(p,action,extra={})=>{flush();p.helpAction(event({action,snackToken:p.data.snackToken,...extra}));};
  for(const kind of ['open','tab','close','render','budget','hide','unload','back-fail','launch-fail']){

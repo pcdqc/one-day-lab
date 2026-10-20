@@ -1,4 +1,5 @@
-import { childBudget, readState, familyClearEpoch } from '../../lib/family.ts';
+import { childBudget, readState, familyClearEpoch, patchState } from '../../lib/family.ts';
+import { createMotionAudio, type MotionAudio } from '../../../../packages/family/motion-audio.ts';
 import { createSnackShop, reduceSnackShop, snackShopView, type SnackShopState, type SnackShopAction, type SnackFood } from '../../../../packages/family/snack-shop.ts';
 import { projectSnackDrag, projectSnackScoop, type SnackRect, type SnackDragProjection } from '../../../../packages/family/snack-drag.ts';
 
@@ -47,16 +48,81 @@ Page({
   _visible: false, _clearEpoch: 0, _showRun: 0, _epoch: 0, _renderedToken: 0,
   _timer: null as ReturnType<typeof setInterval> | null,
   _drag: null as DragSession | null,
-  data: { view: 'play' as 'play' | 'rest', help: null as HelpTab | null, ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [{ key: 0, kind: '' as Cue, bite: '', index: -1, look: 0 }] },
+  _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
+  _soundRun: 0, _soundActive: 0, _audioOptionEpoch: 0,
+  data: { view: 'play' as 'play' | 'rest', help: null as HelpTab | null, soundEnabled: false, soundMessage: '', ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [{ key: 0, kind: '' as Cue, bite: '', index: -1, look: 0 }] },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
   validSession() { return this._clearEpoch === familyClearEpoch() && readState().playReady; },
   stopClock() { if (this._timer) clearInterval(this._timer); this._timer = null; },
+  stopSound() {
+    this._soundActive = 0; ++this._soundRun; ++this._audioOptionEpoch;
+    const listener = this._audioInterruption; this._audioInterruption = null;
+    try { if (listener && typeof wx.offAudioInterruptionBegin === 'function') wx.offAudioInterruptionBegin(listener); } catch { /* Sound is optional. */ }
+    this._audio?.stop();
+  },
+  soundCurrent(run: number, show: number, clear: number) {
+    if (!this.validSession()) { this.invalidate(); return false; }
+    return this._visible && this.data.view === 'play' && !this.data.help && this.data.soundEnabled
+      && run === this._soundActive && show === this._showRun && clear === this._clearEpoch;
+  },
+  failSound(run: number, show: number, clear: number, option?: number) {
+    if (!this.soundCurrent(run, show, clear) || (option !== undefined && option !== this._audioOptionEpoch)) return;
+    this.stopSound(); this.setData({ soundMessage: '声音暂不可用，可以继续看图玩。' });
+  },
+  playSound(move: 'wave' | 'clap' | 'palms') {
+    this.stopSound();
+    if (!this.validSession()) { this.invalidate(); return; }
+    if (!this._visible || this.data.view !== 'play' || this.data.help || !this.data.soundEnabled) return;
+    const run = ++this._soundRun, show = this._showRun, clear = this._clearEpoch;
+    this._soundActive = run;
+    this.setData({ soundMessage: '' });
+    this._audio ??= createMotionAudio({ backgroundMelody: false,
+      createContext: () => {
+        const ownRun = this._soundActive, ownShow = this._showRun, ownClear = this._clearEpoch;
+        if (!this.soundCurrent(ownRun, ownShow, ownClear)) throw Error('Sound session ended');
+        const option = ++this._audioOptionEpoch;
+        if (typeof wx.setInnerAudioOption === 'function') wx.setInnerAudioOption({ obeyMuteSwitch: true,
+          fail: () => this.failSound(ownRun, ownShow, ownClear, option) });
+        if (!this.soundCurrent(ownRun, ownShow, ownClear) || option !== this._audioOptionEpoch) throw Error('Sound option unavailable');
+        const context = wx.createInnerAudioContext();
+        if (!this.soundCurrent(ownRun, ownShow, ownClear)) {
+          try { context.stop(); } catch { /* Stale native result. */ }
+          try { context.destroy(); } catch { /* Stale native result. */ }
+          throw Error('Sound session ended');
+        }
+        return context;
+      }, onFailure: failed => this.failSound(failed, this._showRun, this._clearEpoch),
+    });
+    const listener = () => {
+      if (!this.soundCurrent(run, show, clear) || this._audioInterruption !== listener) return;
+      this.stopSound(); this.setData({ soundMessage: '声音中断了，可以继续看图玩。' });
+    };
+    this._audioInterruption = listener;
+    try { if (typeof wx.onAudioInterruptionBegin === 'function') wx.onAudioInterruptionBegin(listener); }
+    catch { this.failSound(run, show, clear); }
+    if (!this.soundCurrent(run, show, clear)) return;
+    this._audio.setEnabled(true); this._audio.start(run); this._audio.beat(move, run);
+  },
+  soundAction(e?: WechatMiniprogram.TouchEvent) {
+    if (!this._visible) return;
+    if (!this.validSession()) { this.invalidate(); return; }
+    const d = e?.currentTarget?.dataset, token = this.data.snackToken;
+    if (!d || this._renderedToken !== token || (d.snackToken !== token && d.snackToken !== String(token))
+      || d.enabled !== (this.data.soundEnabled ? 'on' : 'off') || this.data.help || this.data.view !== 'play') return;
+    this.clock();
+    if (!this._visible || this.data.view !== 'play' || this.data.snackToken !== token) return;
+    const soundEnabled = !this.data.soundEnabled; this.stopSound(); this._audio?.setEnabled(soundEnabled);
+    const saved = patchState({ soundEnabled });
+    this.setData({ soundEnabled, soundMessage: saved ? soundEnabled ? '游戏屋共用本机设置；压水果、尝一口时有声音。' : '声音已关，继续看图也能玩。' : '本次声音设置已生效，下次可能需重新设置。' });
+  },
   invalidate() {
+    this.stopSound(); this._audio?.setEnabled(false);
     this._drag = null;
     this._visible = false; ++this._showRun; this.stopClock(); this._renderedToken = 0;
-    this.setData({ ...board(createSnackShop()), ...restingDrag(), view: 'play', help: null, snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
+    this.setData({ ...board(createSnackShop()), ...restingDrag(), view: 'play', help: null, soundEnabled: false, soundMessage: '', snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
   },
   publish(shop: SnackShopState, cue: Cue = '', index = -1, position = restingDrag()) {
+    this.stopSound();
     this._drag = null;
     const token = ++this._epoch, show = this._showRun, clear = this._clearEpoch;
     this._renderedToken = 0;
@@ -69,8 +135,9 @@ Page({
     });
   },
   onShow() {
+    this.stopSound();
     this._visible = false; ++this._showRun; this.stopClock();
-    this.setData({ help: null });
+    this.setData({ help: null, soundEnabled: readState().soundEnabled, soundMessage: '' });
     if (this._clearEpoch !== familyClearEpoch()) { this._clearEpoch = familyClearEpoch(); this.setData({ ...board(createSnackShop()), view: 'play' }); }
     if (!readState().playReady) {
       this.invalidate(); wx.reLaunch({ url: '/pages/family-home/family-home?prepare=1&destination=kids' }); return;
@@ -81,6 +148,7 @@ Page({
     this._timer = setInterval(() => { if (this._visible && show === this._showRun) this.clock(); }, 1000);
   },
   onHide() {
+    this.stopSound();
     this._drag = null;
     const wasVisible = this._visible;
     this._visible = false; ++this._showRun; this.stopClock(); this._renderedToken = 0;
@@ -88,7 +156,7 @@ Page({
     if (wasVisible) childBudget(false);
     this.setData({ ...restingDrag(), cupDisplayPercent: this.data.fillPercent, help: null, snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
   },
-  onUnload() { this.onHide(); this.invalidate(); },
+  onUnload() { this.onHide(); this.invalidate(); this._audio?.destroy(); this._audio = null; },
   clock() {
     if (!this._visible) return;
     if (!this.validSession()) { this.invalidate(); return; }
@@ -144,6 +212,7 @@ Page({
       followX: position.followX, followY: position.followY } : restingDrag();
     // A terminal publishes a new token even outside the mouth, isolating the next gesture.
     this.publish(next, next === shop ? '' : g.kind === 'mash' ? 'feed' : 'taste', -1, parked);
+    if (next !== shop) this.playSound('palms');
   },
   dragStart(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
@@ -156,6 +225,7 @@ Page({
     if (!point) return;
     this.clock();
     if (!this._visible || !this.data.draggable || this.data.view !== 'play' || this.data.snackToken !== token) return;
+    this.stopSound();
     const g: DragSession = { kind: this.data.shop.method as 'skewer' | 'mash', loaded: false, token, show: this._showRun, clear: this._clearEpoch, finger: point, latest: point,
       origin: { x: this.data.dragX, y: this.data.dragY }, moved: false, geometry: null };
     this._drag = g;
@@ -239,6 +309,8 @@ Page({
     const next = reduceSnackShop(this.data.shop, action);
     if (next === this.data.shop) return;
     this.publish(next, action.type === 'make' || action.type === 'serve' || action.type === 'taste' || action.type === 'press' ? action.type : '', action.type === 'press' ? action.index : -1);
+    if (action.type === 'press') this.playSound(action.food === 'apple' ? 'wave' : 'clap');
+    else if (action.type === 'taste') this.playSound('palms');
   },
   exit() {
     this.onHide(); const show = this._showRun, clear = this._clearEpoch;

@@ -3393,3 +3393,56 @@ test('已舀起的一口后台还杯，重做或休息清临时物件，旧勺�
  h.act('start');h.measure();h.act('move',230,260);const end=h.event('end',230,260),state=h.storage.get('family-play:v1');state.budget={used:300000,active:null,restUntil:Date.now()+60000};h.storage.set('family-play:v1',state);p.dragEnd(end);h.render();
  assert.equal(p.data.view,'rest');assert.equal(p.data.total,0);assert.equal(p.data.scoopLoaded,false);assert.equal(p._drag,null);p.dragEnd(end);assert.equal(p.data.total,0);assert.equal(h.surface(),undefined);p.onUnload();
 });
+
+function snackSound(h,p){h.render();const n=templateElements(p,'snack-shop').find(n=>n.handler==='soundAction');assert.ok(n&&!n.disabled);const e={currentTarget:{dataset:n.dataset}};p.soundAction(e);return e;}
+
+test('点心短音默认关闭且开关不试音，实际两果压制含末份才响对应音，旧控件不重播',async()=>{
+ const h=await preparedSnackScoop(),{p}=h;assert.equal(p.data.soundEnabled,false);assert.equal(h.audios.length,0);
+ const token=p.data.snackToken,off=snackSound(h,p);assert.equal(p.data.snackToken,token);assert.equal(h.audios.length,0);assert.equal(p.data.soundEnabled,true);p.soundAction(off);assert.equal(p.data.soundEnabled,true,'旧enabled不能重复翻转');
+ snackDo(h,p,'remake');snackDo(h,p,'make',{method:'mash'});assert.equal(h.audios.length,0);
+ const first=snackDo(h,p,'press',{index:1,food:'apple'});assert.match(h.audios.at(-1).src,/wave.wav$/);assert.equal(h.audios.at(-1).plays,1);
+ p.snackAction(first);assert.equal(h.audios.length,1);snackDo(h,p,'press',{index:0,food:'strawberry'});assert.match(h.audios.at(-1).src,/clap.wav$/);
+ snackDo(h,p,'press',{index:2,food:'strawberry'});assert.equal(p.data.shop.phase,'ready');assert.equal(h.audios.length,3);assert.match(h.audios.at(-1).src,/clap.wav$/,'最后一份也按实际food');
+ assert.equal(h.audios.filter(a=>!a.destroyed).length,1);assert.ok(h.audios.every(a=>!a.autoplay&&!a.loop&&a.obeyMuteSwitch));assert.equal(h.audioOptions.length,3);assert.ok(h.audioOptions.every(o=>o.obeyMuteSwitch));
+ snackDo(h,p,'serve');assert.ok(h.audios.every(a=>a.destroyed));const count=h.audios.length;snackDo(h,p,'help-open');assert.equal(templateElements(p,'snack-shop').filter(n=>n.handler==='soundAction').length,0);snackDo(h,p,'help-close');p.onHide();p.onShow();h.render();assert.equal(h.audios.length,count,'说明/恢复不续播');assert.equal(h.timers.size,1);p.onUnload();assert.equal(h.interruptions.size,0);
+});
+
+test('四种尝入口只在消费一口时发短音，满勺静音切换保会话，外放取消和移动无声',async()=>{
+ for(const kind of ['cup','scoop','skewer-tap','skewer-drag']){
+  const h=kind.startsWith('skewer')?await preparedSnackDrag():await preparedSnackScoop(),{p}=h;snackSound(h,p);assert.equal(h.audios.length,0);
+  if(kind==='scoop'){
+   h.act('start');h.measure();h.act('move',230,260);const g=p._drag,snapshot=snackSnapshot(p),token=p.data.snackToken;assert.equal(p.data.scoopLoaded,true);assert.equal(h.audios.length,0);
+   snackSound(h,p);assert.strictEqual(p._drag,g);assert.equal(snackSnapshot(p),snapshot);assert.equal(p.data.snackToken,token);snackSound(h,p);assert.strictEqual(p._drag,g);assert.equal(h.audios.length,0);
+   h.act('end',300,360);assert.equal(p.data.shop.consumed,0);assert.equal(h.audios.length,0);h.act('start');h.measure();h.act('cancel');assert.equal(h.audios.length,0);
+   h.act('start');h.measure();h.act('end',230,260);
+  }else if(kind==='skewer-drag'){h.act('start');h.measure();h.act('end',230,220);}else snackDo(h,p,'taste');
+  assert.equal(p.data.shop.consumed,1,kind);assert.equal(h.audios.length,1,kind);assert.match(h.audios[0].src,/palms.wav$/);assert.equal(h.audios[0].plays,1);
+  const stale=h.audios[0].error,option=h.audioOptions[0].fail,interruption=[...h.interruptions][0];snackDo(h,p,'taste');const live=h.audios.at(-1);stale();option();interruption();assert.equal(live.destroyed,false,'前一音回调不能停当前音');
+  snackSound(h,p);assert.ok(h.audios.every(a=>a.destroyed));assert.equal(p.data.shop.consumed,2);assert.equal(h.timers.size,1);p.onUnload();
+ }
+});
+
+test('短音偏好沿用且保存失败诚实提示，同步设置或原生异常不回滚已吃的一口',async()=>{
+ const h=await preparedSnackScoop(),{p}=h;h.faults.save=true;snackSound(h,p);assert.equal(p.data.soundEnabled,true);assert.match(p.data.soundMessage,/本次.*下次/);assert.equal(h.audios.length,0);h.faults.save=false;
+ snackDo(h,p,'taste');assert.equal(h.audios.length,1);p.onHide();const saved=h.storage.get('family-play:v1');saved.soundEnabled=true;h.storage.set('family-play:v1',saved);p.onShow();h.render();assert.equal(p.data.soundEnabled,true);assert.equal(h.audios.length,1);p.onUnload();
+ for(const fault of ['option','factory','onError','play','stop','destroy','listener']){
+  const t=await preparedSnackScoop(),q=t.p;snackSound(t,q);const create=t.wx.createInnerAudioContext,listen=t.wx.onAudioInterruptionBegin;
+  if(fault==='option')t.faults.audioOption=true;
+  else if(fault==='factory')t.faults.audio=true;
+  else if(fault==='listener')t.wx.onAudioInterruptionBegin=()=>{throw Error('Listener');};
+  else t.wx.createInnerAudioContext=()=>{const a=create();a[fault]=()=>{a.error?.();throw Error(fault);};return a;};
+  assert.doesNotThrow(()=>snackDo(t,q,'taste'));assert.equal(q.data.shop.consumed,1);
+  if(fault==='option')assert.equal(t.audios.length,0,'同步option失败不调用工厂');
+  t.faults.audioOption=false;t.faults.audio=false;t.wx.createInnerAudioContext=create;t.wx.onAudioInterruptionBegin=listen;
+  assert.doesNotThrow(()=>snackDo(t,q,'taste'));assert.equal(q.data.shop.consumed,2);
+  assert.equal(t.audios.at(-1).plays,1,'旧清理异常不逃出handler，下一次合法主动操作仍可重试');
+  assert.doesNotThrow(()=>q.onUnload());assert.equal(t.interruptions.size,0);
+ }
+});
+
+test('短音工厂重入隐藏、当前中断和旧失败不改作品，过期与未来开关不触预算',async()=>{
+ const h=await preparedSnackScoop(),{p}=h;snackSound(h,p);const create=h.wx.createInnerAudioContext;h.wx.createInnerAudioContext=()=>{const a=create();p.onHide();return a;};
+ snackDo(h,p,'taste');assert.equal(p.data.shop.consumed,1);assert.equal(h.audios[0].plays,0);assert.equal(h.audios[0].destroyed,true);h.wx.createInnerAudioContext=create;p.onShow();h.render();
+ snackDo(h,p,'taste');const snapshot=JSON.stringify(p.data.shop),interrupt=[...h.interruptions][0];interrupt();assert.equal(JSON.stringify(p.data.shop),snapshot);assert.match(p.data.soundMessage,/中断/);assert.ok(h.audios.every(a=>a.destroyed));
+ const old=snackSound(h,p);p.onHide();p.onShow();const future=templateElements(p,'snack-shop').find(n=>n.handler==='soundAction'),saved=JSON.stringify([...h.storage]);p.soundAction({currentTarget:{dataset:future.dataset}});p.soundAction(old);assert.equal(p.data.soundEnabled,false);assert.equal(JSON.stringify([...h.storage]),saved,'未render或过期控件在clock前拒绝');h.render();p.onUnload();
+});

@@ -1,5 +1,7 @@
 # 验证证据
 
+点心短音按e2ae2bd独立通过合同实施，真实模板/Page四种taste、满勺切换及实际共享cache旧error/option/interruption首入口、工厂与原生异常覆盖；最终完整检查/精确独立实现审查和双CI/内部预览见本机artifacts/snack-sound-delivery.md。原49共享音频测试复用保留，听感/系统静音/原生排版/家庭另验。初两个定向fixture断言与修正根因见本机preparation-note，不沿用失败。
+
 亲手舀勺本批：合同dafa1c4独立方案PASS，纯投影/真实模板/实际共享缓存和源码几何均分别验证，不作原生通过记录；最终精确实现、完整检查/冻结摘要、修复复评及双CI/官方预览见本机artifacts/snack-play-depth-delivery.md。验收acceptance-snack-scoop.md。初typecheck类型收窄失败和旧静态勺/手势绑定计数断言失败日志保留，后者改为核新单勺与两套互斥绑定语义；未删除旧行为覆盖。
 
 动作主卡直达空白编排候选已实现：Astra只读规划后的精确2ce4e5b合同经fresh6.1 Sol独立方案审查PASS。所有严格合法固定activity=motion首次请求通过原准备/休息/一次消费守卫后直接c4空白两节edit，少一屏交接及一次direct点击；不识别来源、不新加query/状态。selectMission默认handoff，显式motion-edit仅motion+menu接受；普通合作菜单/再玩一次仍c3交接、热身/direct与c3后c4handoff保持。仅已有玩法开关收起短文案改玩法与示范，无新按钮，导航零自动音频/播放/示范/确认/奖励，原作品后台/暂停和全部准备/邀请/草稿/旧导航失败守卫保持。真实菜单URL/准备往返/自愿示范/两声音偏好/半成品恢复/错误内部入口及同一实际共享包路径纳入19项定向实际0。完整检查/固定包/精确独立实现复评/授权PR双CI/主树与官方内部预览最终见本机artifacts/motion-direct-entry-delivery.md，验收acceptance-motion-direct-entry.md。库pub rev99/v61与110知识208不同场景题112来源、100作品56节选0全文不变，兔子造型/音频/规则/其他游戏保持。首次上手、姿态辨认/小屏/读屏/听感和家庭趣味仍待，不据用户尚未回复的反馈或工程提高60分；原UI/资源STOP、AppID/全部历史、具名人签/家庭/双端实际分享/平台和长期整体目标保持。

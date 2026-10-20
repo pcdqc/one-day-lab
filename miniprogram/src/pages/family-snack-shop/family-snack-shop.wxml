@@ -1,5 +1,7 @@
 <view class="family snack-page {{help?'snack-help-page':''}}">
- <view class="topbar"><button class="nav-button" data-action="exit" data-snack-token="{{snackToken}}" catchtap="snackAction">← 回游戏屋</button><text>水果点心店</text><button wx:if="{{view==='play' && !help}}" class="nav-button snack-help-open" disabled="{{dragging}}" data-action="help-open" data-snack-token="{{snackToken}}" catchtap="helpAction">☝ 怎么玩</button></view>
+ <view class="snack-title">水果点心店</view>
+ <view class="topbar"><button class="nav-button" data-action="exit" data-snack-token="{{snackToken}}" catchtap="snackAction">← 回游戏屋</button><view wx:if="{{view==='play' && !help}}" class="snack-toolbar"><button class="nav-button snack-help-open" disabled="{{dragging}}" data-action="help-open" data-snack-token="{{snackToken}}" catchtap="helpAction">☝ 怎么玩</button><button class="nav-button snack-sound" data-enabled="{{soundEnabled?'on':'off'}}" data-snack-token="{{snackToken}}" catchtap="soundAction" aria-label="{{soundEnabled?'声音开，点击关闭':'声音关，点击开启；压水果、尝一口时有声音'}}">{{soundEnabled?'♪ 声音开':'♪ 声音关'}}</button></view></view>
+ <view wx:if="{{view==='play' && !help && soundMessage}}" class="snack-sound-message" role="status">{{soundMessage}}</view>
  <block wx:if="{{view==='rest'}}"><view class="celebration">🌿</view><view class="headline">一起休息一下</view><view class="body">放下手机，到生活里玩。</view><button class="primary" data-action="exit" data-snack-token="{{snackToken}}" catchtap="snackAction">结束，去休息 →</button></block>
  <view wx:elif="{{help}}" class="snack-help">
   <view class="snack-help-tabs" role="tablist" aria-label="怎么玩，选择图示">
