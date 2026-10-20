@@ -1,5 +1,10 @@
 .snack-page{background:#fff8e9;min-height:100vh;box-sizing:border-box;color:#25473d}
 .snack-page .topbar{align-items:center;font-size:26rpx}
+.snack-title{text-align:center;font-size:34rpx;font-weight:700;margin-bottom:14rpx}
+.snack-page .topbar{flex-wrap:wrap;justify-content:space-between;gap:8px}
+.snack-toolbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+.snack-page .snack-sound,.snack-page .snack-help-open{min-width:48px;min-height:48px;font-size:26rpx;padding:10rpx 12rpx;white-space:normal}
+.snack-sound-message{font-size:26rpx;line-height:1.5;margin:8rpx 0;color:#5a695b;text-align:center}
 .snack-hint{text-align:center;font-size:34rpx;font-weight:700;line-height:1.5;margin:20rpx 0;min-height:52rpx}
 .snack-scene{position:relative;height:510rpx;background:#e5eee1;border-radius:40rpx;overflow:hidden;border:3rpx solid #d5dfcc}
 .snack-backdrop{position:absolute;inset:0;background:linear-gradient(#edf3e6 0%,#edf3e6 70%,#dfc8a4 70%)}

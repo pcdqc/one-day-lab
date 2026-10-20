@@ -1,5 +1,7 @@
 # 实施与验收清单
 
+点心店声音增量按snack-sound-design.md：仅Page接已有MotionAudio无底乐，成功press按果音/taste按入口消费音，独立run/show/clear/option，lazy工厂、失败/中断和旧回调沿局部失效；不修改共享模块/素材或业务规则。本机偏好开关不试音、不轮业务token，最终见本机artifacts/snack-sound-delivery.md。
+
 亲手舀勺增量以snack-scoop-design.md为准：原业务五阶段/reducer/压序与胡子保持，纯几何新增projectSnackScoop，Page临时装勺与杯量只展示，真正入嘴才taste。单一独立勺、五框测量/冻结、原token/预算与轻点替代保留；最终实现评审和交付见本机artifacts/snack-play-depth-delivery.md。
 
 动作主卡直达空白编排候选已实现：Astra只读规划后的精确2ce4e5b合同经fresh6.1 Sol独立方案审查PASS。所有严格合法固定activity=motion首次请求通过原准备/休息/一次消费守卫后直接c4空白两节edit，少一屏交接及一次direct点击；不识别来源、不新加query/状态。selectMission默认handoff，显式motion-edit仅motion+menu接受；普通合作菜单/再玩一次仍c3交接、热身/direct与c3后c4handoff保持。仅已有玩法开关收起短文案改玩法与示范，无新按钮，导航零自动音频/播放/示范/确认/奖励，原作品后台/暂停和全部准备/邀请/草稿/旧导航失败守卫保持。真实菜单URL/准备往返/自愿示范/两声音偏好/半成品恢复/错误内部入口及同一实际共享包路径纳入19项定向实际0。完整检查/固定包/精确独立实现复评/授权PR双CI/主树与官方内部预览最终见本机artifacts/motion-direct-entry-delivery.md，验收acceptance-motion-direct-entry.md。库pub rev99/v61与110知识208不同场景题112来源、100作品56节选0全文不变，兔子造型/音频/规则/其他游戏保持。首次上手、姿态辨认/小屏/读屏/听感和家庭趣味仍待，不据用户尚未回复的反馈或工程提高60分；原UI/资源STOP、AppID/全部历史、具名人签/家庭/双端实际分享/平台和长期整体目标保持。
