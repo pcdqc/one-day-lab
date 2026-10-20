@@ -1,17 +1,19 @@
 import { childBudget, readState, familyClearEpoch } from '../../lib/family.ts';
 import { createSnackShop, reduceSnackShop, snackShopView, type SnackShopState, type SnackShopAction, type SnackFood } from '../../../../packages/family/snack-shop.ts';
-import { projectSnackDrag, type SnackRect, type SnackDragProjection } from '../../../../packages/family/snack-drag.ts';
+import { projectSnackDrag, projectSnackScoop, type SnackRect, type SnackDragProjection } from '../../../../packages/family/snack-drag.ts';
 
 const foods = [{ id: 'apple', name: '苹果', icon: '🍎' }, { id: 'strawberry', name: '草莓', icon: '🍓' }] as const;
-type Cue = '' | 'make' | 'serve' | 'taste' | 'press';
+type Cue = '' | 'make' | 'serve' | 'taste' | 'press' | 'feed';
 type HelpTab = 'basics' | 'skewer' | 'mash';
 type Finger = { id: number; x: number; y: number };
 type DragSession = {
+  kind: 'skewer' | 'mash'; loaded: boolean;
   token: number; show: number; clear: number; finger: Finger; latest: Finger;
   origin: { x: number; y: number }; moved: boolean;
-  geometry: { scene: SnackRect; object: SnackRect; fruit: SnackRect; mouth: SnackRect } | null;
+  geometry: { scene: SnackRect; object: SnackRect; fruit: SnackRect; mouth: SnackRect; liquid?: SnackRect } | null;
 };
-const restingDrag = () => ({ dragX: 0, dragY: 0, followX: 0, followY: 0, dragging: false });
+type DragProjection = SnackDragProjection & { loaded?: boolean };
+const restingDrag = () => ({ dragX: 0, dragY: 0, followX: 0, followY: 0, dragging: false, scoopLoaded: false, scoopLabel: '' });
 function finger(e?: WechatMiniprogram.TouchEvent, end = false): Finger | null {
   const contacts = end ? e?.changedTouches : e?.touches;
   if (!Array.isArray(contacts) || contacts.length !== 1 || (end && (!Array.isArray(e?.touches) || e.touches.length))) return null;
@@ -26,11 +28,12 @@ function board(shop: SnackShopState) {
   const pattern = picture.patternLabel ? `，花纹从左到右：${picture.patternLabel}` : '';
   const makingPattern = picture.makingColors.map(band => band.food === 'apple' ? '苹果圈纹' : '草莓籽纹').join('、');
   return { shop, ...picture, label, editing: shop.phase === 'editing', making,
-    canTaste: shop.phase === 'served', draggable: shop.phase === 'served' && shop.method === 'skewer', finished: shop.phase === 'finished',
+    canTaste: shop.phase === 'served', draggable: shop.phase === 'served', finished: shop.phase === 'finished',
+    cupDisplayPercent: picture.fillPercent, scoopTop: -3 + 111 * (1 - picture.fillPercent / 100),
     hint: shop.phase === 'editing' ? (picture.total ? '串起来，还是压一压？' : '放点水果，做给兔子尝尝。')
       : making ? '先压哪颗，花纹就从左边开始。'
       : shop.phase === 'ready' ? '做好啦，送给兔子吧。'
-      : shop.phase === 'served' ? (shop.method === 'skewer' ? '举起水果串，送到兔子嘴边。' : picture.moustacheSize ? '咦，花胡子！再点杯子尝一口。' : '点兔子手里的点心，尝一口。')
+      : shop.phase === 'served' ? (shop.method === 'skewer' ? '举起水果串，送到兔子嘴边。' : '从杯里舀一勺，送到兔子嘴边。')
       : shop.method === 'mash' ? '换个压的顺序，看看新花纹？' : '吃完啦！换个做法再试试？',
     rabbitLabel: picture.moustacheSize ? `兔子嘴边有${picture.moustacheSize === 1 ? '' : picture.moustacheSize === 2 ? '展开的' : '翘起的'}花纹小胡子${pattern}`
       : making ? '兔子扶着制作碗' : shop.phase === 'served' ? (shop.method === 'skewer' ? '兔子拿着水果串' : '兔子托着果泥杯')
@@ -83,7 +86,7 @@ Page({
     this._visible = false; ++this._showRun; this.stopClock(); this._renderedToken = 0;
     if (!this.validSession()) { this.invalidate(); return; }
     if (wasVisible) childBudget(false);
-    this.setData({ ...restingDrag(), help: null, snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
+    this.setData({ ...restingDrag(), cupDisplayPercent: this.data.fillPercent, help: null, snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
   },
   onUnload() { this.onHide(); this.invalidate(); },
   clock() {
@@ -102,6 +105,7 @@ Page({
     const token = e?.currentTarget?.dataset?.snackToken;
     return !this.data.help && g.show === this._showRun && g.clear === this._clearEpoch && g.token === this.data.snackToken
       && this._renderedToken === g.token && this.data.view === 'play' && this.data.draggable
+      && g.kind === this.data.shop.method
       && (!e || token === g.token || token === String(g.token));
   },
   dragEvent(e?: WechatMiniprogram.TouchEvent) {
@@ -110,17 +114,24 @@ Page({
     const g = this._drag;
     return g && e && this.dragCurrent(g, e) ? g : null;
   },
-  projectDrag(g: DragSession, point: Finger): SnackDragProjection | null {
+  projectDrag(g: DragSession, point: Finger): DragProjection | null {
     if (!g.geometry) return null;
     const { scene, object, fruit, mouth } = g.geometry;
-    const p = projectSnackDrag(scene, object, fruit, mouth, g.origin, { x: point.x - g.finger.x, y: point.y - g.finger.y });
+    const delta = { x: point.x - g.finger.x, y: point.y - g.finger.y };
+    const p: DragProjection | null = g.kind === 'mash'
+      ? projectSnackScoop(scene, object, fruit, mouth, g.geometry.liquid!, g.origin, delta, g.loaded)
+      : projectSnackDrag(scene, object, fruit, mouth, g.origin, delta);
     if (p) g.moved ||= Math.hypot(p.offsetX - g.origin.x, p.offsetY - g.origin.y) > 8;
+    if (p && g.kind === 'mash') g.loaded = p.loaded === true;
     return p;
   },
-  showDrag(p: SnackDragProjection) {
-    this.setData({ dragX: p.offsetX, dragY: p.offsetY, followX: p.followX, followY: p.followY, dragging: true });
+  showDrag(p: DragProjection) {
+    const loaded = p.loaded === true, remaining = this.data.remainingCount;
+    this.setData({ dragX: p.offsetX, dragY: p.offsetY, followX: p.followX, followY: p.followY, dragging: true,
+      scoopLoaded: loaded, cupDisplayPercent: (remaining - (loaded ? 1 : 0)) / this.data.total * 100,
+      scoopLabel: loaded ? `${remaining === 1 ? '杯中暂空' : `杯中剩${remaining - 1}口`}，勺里1口，共剩${remaining}口，花纹从左到右：${this.data.patternLabel}` : '' });
   },
-  finishDrag(g: DragSession, position: SnackDragProjection | null = null, settle = false) {
+  finishDrag(g: DragSession, position: DragProjection | null = null, settle = false) {
     if (!this.dragCurrent(g)) return;
     this._drag = null;
     // Only a current physical end settles budget; late measurement/move never writes it.
@@ -128,11 +139,11 @@ Page({
     if (!this._visible || !this.validSession() || this.data.view !== 'play' || !this.data.draggable
       || this.data.snackToken !== g.token || this._renderedToken !== g.token) return;
     const shop = this.data.shop;
-    const next = position?.inMouth && g.moved ? reduceSnackShop(shop, { type: 'taste' }) : shop;
-    const parked = next === shop && position ? { dragX: position.offsetX, dragY: position.offsetY,
-      followX: position.followX, followY: position.followY, dragging: false } : restingDrag();
+    const next = position?.inMouth && (g.kind === 'mash' ? g.loaded : g.moved) ? reduceSnackShop(shop, { type: 'taste' }) : shop;
+    const parked = g.kind === 'skewer' && next === shop && position ? { ...restingDrag(), dragX: position.offsetX, dragY: position.offsetY,
+      followX: position.followX, followY: position.followY } : restingDrag();
     // A terminal publishes a new token even outside the mouth, isolating the next gesture.
-    this.publish(next, next === shop ? '' : 'taste', -1, parked);
+    this.publish(next, next === shop ? '' : g.kind === 'mash' ? 'feed' : 'taste', -1, parked);
   },
   dragStart(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
@@ -145,7 +156,7 @@ Page({
     if (!point) return;
     this.clock();
     if (!this._visible || !this.data.draggable || this.data.view !== 'play' || this.data.snackToken !== token) return;
-    const g: DragSession = { token, show: this._showRun, clear: this._clearEpoch, finger: point, latest: point,
+    const g: DragSession = { kind: this.data.shop.method as 'skewer' | 'mash', loaded: false, token, show: this._showRun, clear: this._clearEpoch, finger: point, latest: point,
       origin: { x: this.data.dragX, y: this.data.dragY }, moved: false, geometry: null };
     this._drag = g;
     // Settle the finite receive animation before measuring the object on screen.
@@ -153,11 +164,15 @@ Page({
       if (!this.dragCurrent(g)) return;
       try {
         const q = wx.createSelectorQuery();
-        for (const selector of ['.snack-scene', '.snack-drag-surface', '.snack-on-stick', '.snack-mouth-target']) q.select(selector).boundingClientRect();
+        const selectors = g.kind === 'mash'
+          ? ['.snack-scene', '.snack-scoop', '.snack-scoop-head', '.snack-mouth-target', '.snack-cup-content']
+          : ['.snack-scene', '.snack-drag-surface', '.snack-on-stick', '.snack-mouth-target'];
+        for (const selector of selectors) q.select(selector).boundingClientRect();
         q.exec(results => {
           if (!this.dragCurrent(g)) return;
-          if (!Array.isArray(results) || results.length !== 4) { this.finishDrag(g); return; }
-          g.geometry = { scene: results[0], object: results[1], fruit: results[2], mouth: results[3] };
+          if (!Array.isArray(results) || results.length !== selectors.length) { this.finishDrag(g); return; }
+          g.geometry = { scene: results[0], object: results[1], fruit: results[2], mouth: results[3], liquid: results[4] };
+          if (g.kind === 'mash' && !this.projectDrag(g, g.finger)) { this.finishDrag(g); return; }
           const p = this.projectDrag(g, g.latest);
           if (p) this.showDrag(p); else this.finishDrag(g);
         });
@@ -195,7 +210,7 @@ Page({
     else return;
     this.clock();
     if (!this._visible || !this.validSession() || this.data.view !== 'play' || this.data.snackToken !== token || this._renderedToken !== token) return;
-    const position = { dragX: this.data.dragX, dragY: this.data.dragY,
+    const position = { ...restingDrag(), dragX: this.data.dragX, dragY: this.data.dragY,
       followX: this.data.followX, followY: this.data.followY, dragging: false };
     this.setData({ help });
     this.publish(this.data.shop, '', -1, position);
@@ -208,6 +223,7 @@ Page({
     if (!this._visible) return;
     const d = e?.currentTarget?.dataset, token = this.data.snackToken;
     if (!d || this._renderedToken !== token || (d.snackToken !== token && d.snackToken !== String(token))) return;
+    if (d.action === 'taste' && (this._drag || this.data.dragging)) return;
     if (d.action === 'exit') { this.exit(); return; }
     if (this.data.view !== 'play') return;
     let action: SnackShopAction;
