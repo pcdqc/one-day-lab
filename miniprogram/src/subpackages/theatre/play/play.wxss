@@ -41,3 +41,6 @@ page{height:100%;background:#f4ead8;color:#26383a;overflow:hidden}
 .th-compare-tabs{display:flex;gap:8px;margin:4px 0 10px}.th-compare-tabs .th-choice{flex:1;padding:8px 4px}.th-scene-caption{flex:0 0 auto;font-size:15px;font-weight:700;margin:4px 0}.th-large .th-scene-caption{font-size:19px}
 
 .th-mode-title{flex:0 0 auto;padding:8px 2px;color:#a63b31;font-size:15px;font-weight:700}.th-large .th-mode-title{font-size:19px}
+
+/* Keep scroll-view's native hit layer inside its work area and below the fixed action. */
+.th-work-shell{z-index:0;overflow:hidden}.th-footer{position:relative;z-index:2}
