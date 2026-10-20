@@ -1,6 +1,6 @@
 import { readState, childBudget, familyClearEpoch, prepareTheatre, theatreTrialEvent, readTheatreTrial } from '../../../lib/family-runtime.ts';
-import { THEATRE_CHAPTERS, THEATRE_EVENTS, createTheatre, reduceTheatre, getTheatreFrame, type TheatreState, type TheatreAction, type TheatreChapterId, type TheatreEvent, type TheatreMethod } from '../../../../../packages/family/theatre.ts';
-type Panel = 'read'|'arrange'|'predict'|'watch'|'method'|'places'|'result'|'help'|'hint'|'stage'|'origin';
+import { THEATRE_CHAPTERS, THEATRE_EVENTS, createTheatre, reduceTheatre, getTheatreFrame, getTheatreComparison, THEATRE_DIRECTOR_LINES, type TheatreComparison, type TheatreState, type TheatreAction, type TheatreChapterId, type TheatreEvent, type TheatreMethod } from '../../../../../packages/family/theatre.ts';
+type Panel = 'read'|'arrange'|'predict'|'watch'|'method'|'places'|'result'|'help'|'hint'|'stage'|'origin'|'director'|'compare';
 const shortNames:Record<TheatreEvent,string>={give:'交给阿青',return:'还给阿禾',drop:'木剑掉下',dock:'船到码头',tie:'系上红绳'};
 const locations=[{id:'willow',name:'柳树下'},{id:'bridge',name:'石桥下'},{id:'dock',name:'码头边'}];
 const guideSteps=[
@@ -14,9 +14,11 @@ function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 Page({
  _epoch:-1,_session:0,_visible:false,_round:0,_kind:'rehearsal' as 'rehearsal'|'variant'|'alternative',
  _game:null as TheatreState|null,_panel:'read' as Panel,_focus:'top' as 'top'|'selected',_returnPanel:null as Panel|null,_selected:null as TheatreEvent|null,
+ _previousWork:null as TheatreState|null,_directorLine:'core' as 'core'|'return',_compareSide:'return' as 'core'|'return',
  _lastFeedback:null as TheatreState['feedback'],_previousMethod:null as TheatreMethod|null,_auto:false,_playRun:0,
  _clock:null as ReturnType<typeof setInterval>|null,_play:null as ReturnType<typeof setTimeout>|null,
  data:{view:'cover',large:false,ready:false,token:0,poster:true,coRead:false,guideStep:0,guideSteps,help:0,restSeconds:0,
+  directorLines:THEATRE_DIRECTOR_LINES,directorLine:'core',directorReplay:false,canCompare:false,comparison:null as TheatreComparison|null,comparisonLabel:'',comparisonHolder:'',comparisonPlace:'',comparisonSide:'return',
   panel:'read' as Panel,scrollTarget:'',game:null as TheatreState|null,chapter:THEATRE_CHAPTERS[0],chapters,locations,
   clue:'',clueIndex:0,clueText:'',clueCount:0,selectedIndex:0,selectedName:'',canUp:false,canDown:false,
   plan:[] as {id:TheatreEvent;name:string;full:string;index:number;selected:boolean}[],
@@ -28,7 +30,7 @@ Page({
  onLoad(){this._epoch=familyClearEpoch();},
  onShow(){
   this.stopTimers();this._visible=true;++this._session;const epoch=familyClearEpoch();
-  if(this._epoch!==epoch){this._game=null;this._round=0;this._selected=null;this._returnPanel=null;this._panel='read';this.setData({view:'cover',game:null,guideStep:0,help:0});}
+  if(this._epoch!==epoch){this._game=null;this._previousWork=null;this._round=0;this._selected=null;this._returnPanel=null;this._panel='read';this.setData({view:'cover',game:null,guideStep:0,help:0,comparison:null,canCompare:false,directorReplay:false});}
   this._epoch=epoch;const s=readState();this.setData({large:s.large,ready:s.theatreReady,token:this._session});
   if(s.theatreReady){this.tick();this._clock=setInterval(()=>this.tick(),1000);}if(this._game)this.paint();
  },
@@ -40,7 +42,7 @@ Page({
  stopPlay(){this._auto=false;this.clearPlayback();},
  stopTimers(){this.stopPlay();if(this._clock!==null)clearInterval(this._clock);this._clock=null;},
  onHide(){const active=this.alive()&&this._clock!==null;this._visible=false;++this._session;this.stopTimers();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(active)childBudget(false);if(this._game)this.paint();},
- onUnload(){this.onHide();},
+ onUnload(){this.onHide();this._previousWork=null;this._game=null;this.setData({game:null,comparison:null,canCompare:false,directorReplay:false});},
  tick(){
   if(!this.alive()){this.stopTimers();return;}const b=childBudget(this.data.view==='play'&&this._game!==null);
   if(b.restUntil>Date.now()){this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(this.data.view!=='rest')++this._session;this.setData({view:'rest',guideStep:0,help:0,restSeconds:Math.ceil((b.restUntil-Date.now())/1000),token:this._session});}
@@ -54,18 +56,20 @@ Page({
   this.tick();if((this.data.view as string)==='rest')return;
   this.setData({view:'play',ready:true,guideStep:0,help:0});this.newRound(e.currentTarget.dataset.id==='first'?'first':'core','rehearsal');this.tick();
  },
- newRound(chapter:TheatreChapterId,kind:'rehearsal'|'variant'|'alternative'){
+ newRound(chapter:TheatreChapterId,kind:'rehearsal'|'variant'|'alternative',previous:TheatreState|null=null){
   this.stopPlay();++this._session;this._previousMethod=null;let g=createTheatre(chapter);
   // One deliberately unsorted queue; initial setup is not a player action.
-  for(const event of THEATRE_CHAPTERS.find(c=>c.id===chapter)!.events)g=reduceTheatre(g,{type:'append',event});
-  this._game=g;this._kind=kind;this._panel='read';this._returnPanel=null;this._selected=g.plan[0]??null;this._lastFeedback=null;
+  const replay=chapter==='return'&&previous?.chapter==='core'&&getTheatreComparison(previous)!==null;
+  this._previousWork=replay?previous:null;this._directorLine='core';this._compareSide='return';
+  for(const event of replay?[...previous!.plan,'return' as const]:THEATRE_CHAPTERS.find(c=>c.id===chapter)!.events)g=reduceTheatre(g,{type:'append',event});
+  this._game=g;this._kind=kind;this._panel='read';this._returnPanel=null;this._selected=replay?'return':g.plan[0]??null;this._lastFeedback=null;
   this.setData({help:0,guideStep:0,clue:chapter==='return'?'return':''});this.startTrialRound();this.paint();
  },
  startTrialRound(){const t=readTheatreTrial();this._round=t.enabled?t.round+1:0;if(this._round)theatreTrialEvent({type:'roundStart',round:this._round,date:today()},this._epoch);},
  coRead(e:WechatMiniprogram.TouchEvent){if(this.eventOk(e)&&this.data.guideStep===0&&this.data.view==='cover')this.setData({coRead:!this.data.coRead});},
  switchPanel(panel:Panel,focus:'top'|'selected'='top'){this._panel=panel;this._focus=focus;++this._session;this.paint();},
  peek(e:WechatMiniprogram.TouchEvent){
-  if(!this.gate(e))return;const to=e.currentTarget.dataset.panel;if(to==='places'&&this._panel==='method'&&this._game?.phase==='search'){this.switchPanel('places');return;}if(!['read','stage','origin'].includes(to)||['hint','origin','stage'].includes(this._panel)||(this._panel==='help'&&to!=='read'))return;
+  if(!this.gate(e))return;const to=e.currentTarget.dataset.panel;if(to==='places'&&this._panel==='method'&&this._game?.phase==='search'){this.switchPanel('places');return;}if(!['read','stage','origin'].includes(to)||['hint','origin','stage','director','compare'].includes(this._panel)||(this._panel==='help'&&to!=='read'))return;
   this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});
   if(to==='read'&&this._panel==='arrange'&&this._game?.feedback?.clueId)this.setData({clue:this._game.feedback.clueId});
   if(!this._returnPanel)this._returnPanel=this._panel;this.switchPanel(to as Panel);
@@ -102,7 +106,9 @@ Page({
   if(this.data.guideStep){if(this.data.view==='play'&&!this.playAllowed())return;if(this.data.guideStep<4)this.setData({guideStep:this.data.guideStep+1,token:++this._session,scrollTarget:'th-top-'+this._session});else this.closeGuide(e);return;}
   if(!this.gate(e)||!this._game)return;
   switch(this._panel){
-   case 'read':if(this._returnPanel)this.returnFromPeek();else this.switchPanel('arrange');break;
+   case 'read':if(this._returnPanel)this.returnFromPeek();else this.switchPanel('arrange',this._previousWork?'selected':'top');break;
+   case 'director':if(this._directorLine==='return'&&this._game.chapter==='core'&&getTheatreComparison(this._game))this.newRound('return','variant',this._game);break;
+   case 'compare':this.switchPanel('result');break;
    case 'arrange':this.apply({type:'rehearse'});break;
    case 'predict':this.apply({type:'watch'});if(this._game.phase==='rehearsing')this.apply({type:'pause'});break;
    case 'watch':if(this._auto)this.apply({type:'pause'});else this.step(e);break;
@@ -119,7 +125,24 @@ Page({
   const timer=setTimeout(()=>{if(this._play!==timer||run!==this._playRun||!this._auto||!this.alive()||session!==this._session||epoch!==familyClearEpoch()||this.data.view!=='play'||this.data.guideStep||this._panel!=='watch')return;this._play=null;if(!this.playAllowed()||!this._game)return;this.apply({type:'advance'});if(this._game.phase==='rehearsing'&&this._auto)this.schedule();else{this._auto=false;this.paint();}},1800);this._play=timer;
  },
  another(e:WechatMiniprogram.TouchEvent){if(!this.gate(e,['result'])||this._game?.phase!=='complete')return;this.stopPlay();this._previousMethod=this._game.method;this._kind='alternative';this.apply({type:'another-method'});this.startTrialRound();this.paint();},
- chapterAction(e:WechatMiniprogram.TouchEvent){if(!this.gate(e,['result'])||this._game?.phase!=='complete')return;const id=e.currentTarget.dataset.id;if(!THEATRE_CHAPTERS.some(c=>c.id===id))return;this.newRound(id as TheatreChapterId,id==='return'?'variant':'rehearsal');},
+ chapterAction(e:WechatMiniprogram.TouchEvent){if(!this.gate(e,['result'])||this._game?.phase!=='complete')return;const id=e.currentTarget.dataset.id;if(this._game.chapter==='core'||id!=='core')return;this.newRound(id as TheatreChapterId,id==='return'?'variant':'rehearsal');},
+ director(e:WechatMiniprogram.TouchEvent){
+  if(!this.gate(e,['result'])||this._game?.chapter!=='core'||!getTheatreComparison(this._game))return;
+  this._directorLine='core';this.switchPanel('director');
+ },
+ chooseLine(e:WechatMiniprogram.TouchEvent){
+  if(!this.gate(e,['director'])||this._game?.chapter!=='core'||this._game.phase!=='complete')return;
+  const id=e.currentTarget.dataset.id;if(id!=='core'&&id!=='return')return;this._directorLine=id;++this._session;this.paint();
+ },
+ cancelDirector(e:WechatMiniprogram.TouchEvent){if(this.gate(e,['director']))this.switchPanel('result');},
+ compare(e:WechatMiniprogram.TouchEvent){
+  if(!this.gate(e,['result'])||this._game?.chapter!=='return'||!this._previousWork||!getTheatreComparison(this._previousWork)||!getTheatreComparison(this._game))return;
+  this._compareSide='return';this.switchPanel('compare');
+ },
+ compareTurn(e:WechatMiniprogram.TouchEvent){
+  if(!this.gate(e,['compare'])||this._game?.phase!=='complete'||!this._previousWork)return;
+  const id=e.currentTarget.dataset.id;if(id!=='core'&&id!=='return')return;this._compareSide=id;++this._session;this.paint();
+ },
  guide(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});this.setData({guideStep:1,token:++this._session,scrollTarget:'th-top-'+this._session});if(this._game)this.paint();},
  guideTurn(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||!this.data.guideStep||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;const direction=e.currentTarget.dataset.direction;if(direction!=='back'&&direction!=='next')return;this.setData({guideStep:Math.max(1,Math.min(4,this.data.guideStep+(direction==='back'?-1:1))),token:++this._session,scrollTarget:'th-top-'+this._session});},
  closeGuide(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||!this.data.guideStep||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;this.setData({guideStep:0,token:++this._session});if(this._game)this.paint();},
@@ -131,26 +154,34 @@ Page({
   const ci=Math.max(0,chapter.clues.findIndex(c=>c.id===clue)),si=Math.max(0,g.plan.indexOf(this._selected!));
   const guessed=locations.find(l=>l.id===g.location)?.name??'还没放猜想';const at=g.location==='bridge'?55:g.location==='dock'?86:18;
   const stepNo=this._panel==='read'||this._panel==='stage'?1:g.phase==='planning'?2:g.phase==='predicting'?3:g.phase==='rehearsing'?4:5;
+  const completed=getTheatreComparison(g),previous=this._previousWork?getTheatreComparison(this._previousWork):null;
+  const canCompare=g.chapter==='return'&&!!completed&&!!previous;
+  const comparison=this._panel==='compare'&&canCompare?(this._compareSide==='core'?previous:completed):null;
+  const comparisonHolder=comparison?.beforeDrop.holder==='aqing'?'阿青':'阿禾';
+  const comparisonPlace=locations.find(l=>l.id===comparison?.droppedAt)?.name??'';
   const stepTitle=['读线索','排顺序','猜地点','演一遍','找木剑'][stepNo-1];
-  const labels:Record<Panel,string>={read:this._returnPanel?'回到刚才的操作':'开始排这出戏 →',arrange:g.feedback?'调整后再试 →':'顺序排好了 →',predict:g.location?`就猜${guessed}，开演`:'先放一个地点猜想',watch:this._auto?'暂停演出':g.frame===0?'演第1拍 →':'演下一拍 →',method:g.feedback?'换个地方再试 →':g.method?'用这个办法去找 →':'先选一种找回办法',places:'就去这个地方 →',result:'这次先谢幕',help:'回到刚才的操作',hint:'回去试试',stage:'回到刚才的操作',origin:'回到我的结局'};
+  const labels:Record<Panel,string>={director:this._directorLine==='return'?'用这句排一遍 →':'请选择另一句',compare:'回到我的结局',read:this._returnPanel?'回到刚才的操作':this._previousWork?'去放好新增的一拍 →':'开始排这出戏 →',arrange:g.feedback?'调整后再试 →':'顺序排好了 →',predict:g.location?`就猜${guessed}，开演`:'先放一个地点猜想',watch:this._auto?'暂停演出':g.frame===0?'演第1拍 →':'演下一拍 →',method:g.feedback?'换个地方再试 →':g.method?'用这个办法去找 →':'先选一种找回办法',places:'就去这个地方 →',result:'这次先谢幕',help:'回到刚才的操作',hint:'回去试试',stage:'回到刚才的操作',origin:'回到我的结局'};
   const line=g.frame?({give:'阿青接住了木剑。',return:'阿禾又接回了木剑。',drop:'扑通！木剑藏进布海里了。',dock:'船走到了码头，岸边没有跟着走。',tie:'红绳系好了，船停在这里。'}[g.plan[g.frame-1]]):'按“演第1拍”，纸偶才会开始。';
   const actualName=g.stage.droppedAt==='bridge'?'石桥下':'柳树下';
-  this.setData({panel:this._panel,scrollTarget:(this.data.guideStep||this._panel!=='arrange'||this._focus==='top'?'th-top':`th-beat-${g.plan[si]}`)+'-'+this._session,game:{...g,stage:frame.stage},chapter,token:this._session,clue,clueIndex:ci,clueCount:chapter.clues.length,clueText:chapter.clues[ci].text,
+  // Re-sending scroll-into-view on each clock paint pulls native scrolling back to the anchor.
+  const scrollTarget=(this.data.guideStep||this._panel!=='arrange'||this._focus==='top'?'th-top':`th-beat-${g.plan[si]}`)+'-'+this._session;
+  this.setData({...(scrollTarget!==this.data.scrollTarget?{scrollTarget}:{}),directorLine:this._directorLine,directorReplay:!!this._previousWork,canCompare,comparison,comparisonHolder:comparison?comparisonHolder:'',comparisonPlace,comparisonLabel:comparison?(this._compareSide==='core'?'刚才那句':'改后这句'):'',comparisonSide:this._compareSide,
+   panel:this._panel,game:{...g,stage:frame.stage},chapter,token:this._session,clue,clueIndex:ci,clueCount:chapter.clues.length,clueText:chapter.clues[ci].text,
    selectedIndex:si,selectedName:shortNames[g.plan[si]],canUp:si>0,canDown:si<g.plan.length-1,
    plan:g.plan.map((id,index)=>({id,name:shortNames[id],full:THEATRE_EVENTS[id],index,selected:id===this._selected})),
-   stepNo,stepTitle,primaryLabel:labels[this._panel],primaryDisabled:(this._panel==='predict'&&!g.location)||(this._panel==='method'&&!g.method),
+   stepNo,stepTitle,primaryLabel:labels[this._panel],primaryDisabled:(this._panel==='director'&&this._directorLine!=='return')||(this._panel==='predict'&&!g.location)||(this._panel==='method'&&!g.method),
    task:this._panel==='arrange'?'点选一拍，再用上移／下移换位置。':this._panel==='predict'?'先猜一猜，掉下时木剑会留在哪儿？':this._panel==='method'?'地点有了，你想用哪种办法？':'',
-   showStage:['predict','watch','method','places','result','stage'].includes(this._panel)&&!this.data.guideStep,optionalStage:this._panel==='read',
-   currentLine:line,boatLeft:found&&g.method==='boat'?18:frame.stage.boat==='dock'?54:18,rope:found&&g.method==='boat'?false:frame.stage.redRope,
-   heldBy:found?(g.method==='boat'?(g.stage.droppedAt==='bridge'?'aqing':'ahe'):'ahe'):(frame.stage.holder??''),showSword:false,swordLeft:found?(g.stage.droppedAt==='bridge'?55:18):0,
-   shoreHelper:found&&g.method==='shore',helperLeft:found?at:0,showGuess:!!g.location&&!found&&this._panel!=='read',guessLeft:at,guessName:guessed,
+   showStage:['predict','watch','method','places','result','stage','compare'].includes(this._panel)&&!this.data.guideStep,optionalStage:this._panel==='read',
+   currentLine:line,boatLeft:comparison?18:found&&g.method==='boat'?18:frame.stage.boat==='dock'?54:18,rope:comparison?comparison.beforeDrop.redRope:found&&g.method==='boat'?false:frame.stage.redRope,
+   heldBy:comparison?(comparison.beforeDrop.holder??''):found?(g.method==='boat'?(g.stage.droppedAt==='bridge'?'aqing':'ahe'):'ahe'):(frame.stage.holder??''),showSword:false,swordLeft:found?(g.stage.droppedAt==='bridge'?55:18):0,
+   shoreHelper:!comparison&&found&&g.method==='shore',helperLeft:found?at:0,showGuess:!!g.location&&!found&&this._panel!=='read',guessLeft:at,guessName:guessed,
    foundLine:found?`掉下时${g.stage.droppedAt==='bridge'?'阿青':'阿禾'}拿着，留在${actualName}。`:'',
    feedback:g.feedback?.message??'',feedbackClue:g.feedback?.clueId?chapter.clues.find(c=>c.id===g.feedback!.clueId)?.text??'':'',conflictIndex:g.feedback?.eventIndex??-1,
-   contextLabel:this._panel==='read'?'舞台':this._panel==='result'?'原典':this._panel==='method'&&!g.feedback?'改地点':'线索',contextPanel:this._panel==='read'?'stage':this._panel==='result'?'origin':this._panel==='method'&&!g.feedback?'places':'read',isOverlay:['help','hint','stage','origin'].includes(this._panel),
+   contextLabel:this._panel==='read'?'舞台':this._panel==='result'?'原典':this._panel==='method'&&!g.feedback?'改地点':'线索',contextPanel:this._panel==='read'?'stage':this._panel==='result'?'origin':this._panel==='method'&&!g.feedback?'places':'read',isOverlay:['help','hint','stage','origin','director','compare'].includes(this._panel),
    nextShort:g.chapter==='first'?'双人上场':g.chapter==='core'?'多一句归还':'交接再试',nextChapter:g.chapter==='first'?'core':g.chapter==='core'?'return':'core',nextLabel:g.chapter==='first'?'换两位纸偶，再演一出':g.chapter==='core'?'阿青多说了一句，再试试':'再试交接那一出',autoPlaying:this._auto,returnLabel:this._returnPanel?'回到刚才的操作':'',
   });
  },
- home(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e))return;wx.reLaunch({url:'/pages/family-home/family-home'});},
+ home(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e))return;this._previousWork=null;this.setData({comparison:null,canCompare:false,directorReplay:false});wx.reLaunch({url:'/pages/family-home/family-home'});},
  posterError(){this.setData({poster:false});},
  onShareAppMessage(){return {title:'纸上戏班：先猜一猜，再把木剑找回来',path:'/pages/family-home/family-home'};},
 });
