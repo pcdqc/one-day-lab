@@ -1139,13 +1139,14 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const baseline=JSON.parse(readFileSync(new URL('./fixtures/problem-paths-v50.json',import.meta.url)));
   const oldIds=new Set(baseline.paths.map(p=>p.id));
   assert.deepEqual(problemPaths.filter(p=>oldIds.has(p.id)),baseline.paths,'原28项入口对象和相对顺序保持');
-  assert.equal(problemPaths.length,41);
+  assert.equal(problemPaths.length,42);
   assert.deepEqual(problemPaths.find(p=>p.id==='toddler-toy-selection'),{id:'toddler-toy-selection',age:'toddler',title:'玩具要一次全摆出来吗',unitIds:['toy-select-fewer','toy-select-keep','toy-select-request']});
   assert.deepEqual(problemPaths.find(p=>p.id==='primary-time'),{id:'primary-time',age:'primary',title:'小时和分钟，该怎么算',unitIds:['time-convert','time-elapsed','time-start']});
   assert.deepEqual(problemPaths.find(p=>p.id==='primary-calendar'),{id:'primary-calendar',age:'primary',title:'日历天数，该怎样算',unitIds:['calendar-month-weeks','calendar-leap-next','calendar-month-rollover','calendar-february-unknown']});
+  assert.deepEqual(problemPaths.find(p=>p.id==='primary-capacity'),{id:'primary-capacity',age:'primary',title:'升和毫升，水量该怎么看',unitIds:['capacity-actual-compare','capacity-maximum-unknown','capacity-target-gap','capacity-equal-cups']});
   assert.deepEqual(problemPaths.find(p=>p.id==='adult-survey'),{id:'adult-survey',age:'adult',title:'问卷结果，能代表谁',unitIds:['survey-volunteer','survey-frame','survey-complete']});
   assert.deepEqual(problemPaths.find(p=>p.id==='teen-draw-rule'),{id:'teen-draw-rule',age:'teen',title:'再抽一次，机会会变吗',unitIds:['draw-replace','draw-remove','draw-exhausted','draw-rule-unknown']});
-  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,114,'显式映射的可访问题去重计数，不把导航本身计作新增题');
+  assert.equal(new Set(problemPaths.flatMap(p=>p.unitIds)).size,118,'显式映射的可访问题去重计数，不把导航本身计作新增题');
   assert.deepEqual(problemPaths.find(p=>p.id==='baby-feeding'),{id:'baby-feeding',age:'baby',title:'吃饭有信号，怎样回应',unitIds:['feeding-pause-cue','feeding-ask-more','feeding-video-distraction']});
   assert.deepEqual(problemPaths.find(p=>p.id==='junior-mean'),{id:'junior-mean',age:'junior',title:'平均数怎么算、能说明什么',unitIds:['mean-zero-record','mean-missing-record','mean-unequal-groups','mean-actual-values']});
   const publication=JSON.parse(readFileSync(new URL('../miniprogram/src/lib/family-publication.json',import.meta.url)));
@@ -1155,7 +1156,7 @@ test("问题入口覆盖七年龄且只指向同龄现有情境，不依赖搜�
   const adult=await page('adult');adult.onShow();
   for(let i=0;i<adult.data.ages.length;i++){
     adult.changeAge({detail:{value:i}});render();
-    assert.equal(adult.data.problems.length,({baby:4,toddler:5,preschool:4,primary:7,junior:6,teen:6,adult:9})[adult.data.age]);
+    assert.equal(adult.data.problems.length,({baby:4,toddler:5,preschool:4,primary:8,junior:6,teen:6,adult:9})[adult.data.age]);
     for(const problem of problemPaths.filter(p=>p.age===adult.data.age)){
       assert.equal(new Set(problem.unitIds).size,problem.unitIds.length);
       for(const id of problem.unitIds)assert.ok(publication.catalog.units.some(u=>u.id===id&&u.age===problem.age),`${problem.id}/${id} 必须存在且同龄`);
@@ -1363,6 +1364,7 @@ test("直接方法卡按同一知识的不同条件显示本题建议，往返�
     [1,'toddler-toy-selection',[['toy-select-fewer','一起留下现在想玩的部分，收好暂时不用的，再看看怎么玩。'],['toy-select-keep','先保留停车桥正在用的材料，不为凑数量拆掉玩法。'],['toy-select-request','帮他取出想用的车，再一起调整当前摆放。']]],
     [3,'primary-time',[['time-convert','1小时20分钟＝60＋20＝80分钟'],['time-elapsed','到10:00有15分，再加10分，共25分钟'],['time-start','10:35开始；25分到11:00，再15分到11:15']]],
     [3,'primary-calendar',[['calendar-month-weeks','不能；这张2月卡是4周，4月还多2天'],['calendar-leap-next','2月29日，二月还没结束'],['calendar-month-rollover','5月1日，进入下个月第一天'],['calendar-february-unknown','不能；还需要年份或平闰信息']]],
+    [3,'primary-capacity',[['capacity-actual-compare','甲瓶现在多150 mL。'],['capacity-maximum-unknown','还需知道两瓶实际装了多少，容量标签本身不能确定。'],['capacity-target-gap','还差650 mL。'],['capacity-equal-cups','5杯。']]],
     [6,'adult-survey',[['survey-volunteer','20户回复中18户选周六；其余80户还不知道'],['survey-frame','名单只覆盖10户，其余70户没有进入这次问卷'],['survey-complete','这30户的本次记录中，21户选了室内']]],
     [0,'baby-feeding',[['feeding-pause-cue','先停下送入口的动作，观察需要，不催清盘'],['feeding-ask-more','关注还想吃的信号，可继续提供，并留意变化'],['feeding-video-distraction','先收起分心视频，关注信号，不靠吸引张嘴追喂']]],
     [3,'primary-peer-harm',[['bullying-clarify','单独听孩子说，了解以前是否发生、是否担心再来，再与老师核实'],['bullying-protect','说明不是他的错，联系老师商量保护办法，并继续跟进']]],
