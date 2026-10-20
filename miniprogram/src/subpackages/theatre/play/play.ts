@@ -163,8 +163,10 @@ Page({
   const labels:Record<Panel,string>={director:this._directorLine==='return'?'用这句排一遍 →':'请选择另一句',compare:'回到我的结局',read:this._returnPanel?'回到刚才的操作':this._previousWork?'去放好新增的一拍 →':'开始排这出戏 →',arrange:g.feedback?'调整后再试 →':'顺序排好了 →',predict:g.location?`就猜${guessed}，开演`:'先放一个地点猜想',watch:this._auto?'暂停演出':g.frame===0?'演第1拍 →':'演下一拍 →',method:g.feedback?'换个地方再试 →':g.method?'用这个办法去找 →':'先选一种找回办法',places:'就去这个地方 →',result:'这次先谢幕',help:'回到刚才的操作',hint:'回去试试',stage:'回到刚才的操作',origin:'回到我的结局'};
   const line=g.frame?({give:'阿青接住了木剑。',return:'阿禾又接回了木剑。',drop:'扑通！木剑藏进布海里了。',dock:'船走到了码头，岸边没有跟着走。',tie:'红绳系好了，船停在这里。'}[g.plan[g.frame-1]]):'按“演第1拍”，纸偶才会开始。';
   const actualName=g.stage.droppedAt==='bridge'?'石桥下':'柳树下';
-  this.setData({directorLine:this._directorLine,directorReplay:!!this._previousWork,canCompare,comparison,comparisonHolder:comparison?comparisonHolder:'',comparisonPlace,comparisonLabel:comparison?(this._compareSide==='core'?'刚才那句':'改后这句'):'',comparisonSide:this._compareSide,
-   panel:this._panel,scrollTarget:(this.data.guideStep||this._panel!=='arrange'||this._focus==='top'?'th-top':`th-beat-${g.plan[si]}`)+'-'+this._session,game:{...g,stage:frame.stage},chapter,token:this._session,clue,clueIndex:ci,clueCount:chapter.clues.length,clueText:chapter.clues[ci].text,
+  // Re-sending scroll-into-view on each clock paint pulls native scrolling back to the anchor.
+  const scrollTarget=(this.data.guideStep||this._panel!=='arrange'||this._focus==='top'?'th-top':`th-beat-${g.plan[si]}`)+'-'+this._session;
+  this.setData({...(scrollTarget!==this.data.scrollTarget?{scrollTarget}:{}),directorLine:this._directorLine,directorReplay:!!this._previousWork,canCompare,comparison,comparisonHolder:comparison?comparisonHolder:'',comparisonPlace,comparisonLabel:comparison?(this._compareSide==='core'?'刚才那句':'改后这句'):'',comparisonSide:this._compareSide,
+   panel:this._panel,game:{...g,stage:frame.stage},chapter,token:this._session,clue,clueIndex:ci,clueCount:chapter.clues.length,clueText:chapter.clues[ci].text,
    selectedIndex:si,selectedName:shortNames[g.plan[si]],canUp:si>0,canDown:si<g.plan.length-1,
    plan:g.plan.map((id,index)=>({id,name:shortNames[id],full:THEATRE_EVENTS[id],index,selected:id===this._selected})),
    stepNo,stepTitle,primaryLabel:labels[this._panel],primaryDisabled:(this._panel==='director'&&this._directorLine!=='return')||(this._panel==='predict'&&!g.location)||(this._panel==='method'&&!g.method),

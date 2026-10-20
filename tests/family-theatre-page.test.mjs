@@ -141,3 +141,9 @@ test('导演和比较的帮助/后台/休息/清除与旧事件守卫；浏览�
 test('普通新轮、退出和卸载清掉内存比较；旧作品不串入其他章',async()=>{
  const h=await harness(),p=h.play('core');h.solve(p,'core');p.director(h.event(p));p.chooseLine(h.event(p,{id:'return'}));h.primary(p);assert.ok(p._previousWork);p.newRound('return','variant');assert.equal(p._previousWork,null);assert.equal(p.data.directorReplay,false);h.solve(p,'return');assert.equal(p.data.canCompare,false);p.newRound('core','rehearsal');h.solve(p,'core');p.director(h.event(p));p.chooseLine(h.event(p,{id:'return'}));h.primary(p);p.home(h.event(p));assert.equal(p._previousWork,null);assert.equal(p.data.comparison,null);p.onUnload();assert.equal(p._game,null);
 });
+
+test('每秒预算刷新不重发同一滚动锚点，保留玩家手动滚动；主动换页/选拍仍聚焦',async()=>{
+ const h=await harness(),p=h.play('core');let updates=[];const set=p.setData;p.setData=(v,cb)=>{updates.push(v);set(v,cb);};
+ p.tick();p.tick();assert.ok(updates.length>0);assert.ok(updates.every(v=>!Object.hasOwn(v,'scrollTarget')),'unchanged scroll-into-view must not be sent on clock paints');
+ updates=[];h.primary(p);assert.ok(updates.some(v=>Object.hasOwn(v,'scrollTarget')));updates=[];p.selectBeat(h.event(p,{index:3}));assert.ok(updates.some(v=>v.scrollTarget===`th-beat-dock-${p.data.token}`));updates=[];p.tick();assert.ok(updates.every(v=>!Object.hasOwn(v,'scrollTarget')));
+});
