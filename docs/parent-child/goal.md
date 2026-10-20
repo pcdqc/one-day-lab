@@ -1,5 +1,7 @@
 # 当前目标：一起长大 · 家庭游戏屋（工作名）
 
+2026-10-20本轮接续目标：先把一款中文戏班做到好懂、好操作、有值得主动再玩的因果变化；按原生完整链路→小屏重点→改一句再演推进。当前目标/北极星及全部长期保留项见[gamehouse-iteration-goals.md](gamehouse-iteration-goals.md)，当前交接见[gamehouse-next-session-handoff.md](gamehouse-next-session-handoff.md)。以下既定首版与规模目标保留，不能把历史阶段的“待做”误当当前基线。
+
 2026-10-20增量：用户已批准保低龄、增学龄中文导演解谜，以及序章试玩＋相关本领推荐＋自愿大师远征；当前首款纸上戏班8–9岁短文读者，资源与本机记录按[实施合同](theatre-implementation-contract.md)。下文为首版历史基线，学龄“暂无专用关卡”由本批候选替代，适龄/趣味仍待实际试玩。
 
 当前交付状态、近期上线候选与长期规模目标的分线，以及并行协作规则见 [status.md](status.md)。
