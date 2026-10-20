@@ -45,4 +45,4 @@
 
 [附录：候选库、关卡细则、预算/指标合同、验收与边界](gamehouse-v2-appendices.md) · [研究与参考案例](gamehouse-v2-research-notes.md)
 
-用户审定后进入资源与玩法小样；当前未启动实现、生图或新版本发布。
+用户已审定标杆与本机记录，资源部分按最新指示改为正常分包；当前实施以[实施合同](theatre-implementation-contract.md)为准。
