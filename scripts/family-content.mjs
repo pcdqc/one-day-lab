@@ -49,6 +49,7 @@ export function manifest() {
     "miniprogram/src/app.wxss",
     "scripts/build.mjs",
     "scripts/generate-family-audio.mjs",
+    "scripts/generate-snack-audio.mjs",
     "scripts/mini-bundle.mjs",
     "scripts/family-content.mjs",
     "scripts/family-schema.mjs",

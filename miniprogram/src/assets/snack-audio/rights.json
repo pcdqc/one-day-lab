@@ -1,0 +1,143 @@
+{
+  "title": "点心编小动作原创程序器乐动机",
+  "status": "draft",
+  "authorship": {
+    "aiAssisted": true,
+    "realHumanVoicesUsed": false,
+    "thirdPartyRecordingsUsed": false,
+    "description": "AI 辅助编写标准库程序确定性合成；没有人声、外部录音、歌曲或表演者模仿，不据此宣称法律权利归属。"
+  },
+  "generation": {
+    "script": "scripts/generate-snack-audio.mjs",
+    "sampleRate": 8000,
+    "channels": 1,
+    "bitsPerSample": 16,
+    "beatMs": 320,
+    "motifsHz": {
+      "a": [
+        330,
+        495
+      ],
+      "s": [
+        740,
+        622,
+        554
+      ]
+    },
+    "amplitude": 0.42,
+    "envelope": "每音独立 sin(pi*t)^2；苹果正弦上行双音，草莓基音0.76与二次谐波0.24下行三音；按字母顺序逐拍连接，不去重。"
+  },
+  "files": [
+    {
+      "name": "a.wav",
+      "phrase": "a",
+      "durationSeconds": 0.32,
+      "bytes": 5164,
+      "sha256": "239c8fba296bbe1d59a357ec580f0aeca94383c274b1fe13e83df5f3251c95ab"
+    },
+    {
+      "name": "s.wav",
+      "phrase": "s",
+      "durationSeconds": 0.32,
+      "bytes": 5164,
+      "sha256": "d5b864c568442d0939b63dbf87150f8bc56f2c58d31e647ab4a95b92b29e786b"
+    },
+    {
+      "name": "aa.wav",
+      "phrase": "aa",
+      "durationSeconds": 0.64,
+      "bytes": 10284,
+      "sha256": "14b757d43e79e46fad0b89ac3aa45f73e7327689b18120c6c67cd39863d1065f"
+    },
+    {
+      "name": "as.wav",
+      "phrase": "as",
+      "durationSeconds": 0.64,
+      "bytes": 10284,
+      "sha256": "b6eba87a1aafd1b3e2afbdf83cb68af38036480dd0c093dbfb73a842d09ad5df"
+    },
+    {
+      "name": "sa.wav",
+      "phrase": "sa",
+      "durationSeconds": 0.64,
+      "bytes": 10284,
+      "sha256": "2f085beaa6d9922275eed1961b0eb4b8bd4e3c2b4ee41ac9cfe3fac020497698"
+    },
+    {
+      "name": "ss.wav",
+      "phrase": "ss",
+      "durationSeconds": 0.64,
+      "bytes": 10284,
+      "sha256": "c8fb63d0b82510366d0d410ed9ab4a42b04e9293ffdcac61a662111ed6783057"
+    },
+    {
+      "name": "aaa.wav",
+      "phrase": "aaa",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "7f533de96ceb6de0095680767b6c65ef3303eeeea2e61c321d79b6303934f3c6"
+    },
+    {
+      "name": "aas.wav",
+      "phrase": "aas",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "45d196ae7e62b53aba4688b237806635922d0a037a3500d17d0c0904b7062661"
+    },
+    {
+      "name": "asa.wav",
+      "phrase": "asa",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "25aa4209beb614df4fe0f9652633ffde86567bac2b77938ad9818996f67b00ff"
+    },
+    {
+      "name": "ass.wav",
+      "phrase": "ass",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "44ba37e7a1157826cd2030ea4406847dbf5aef726c8c07afb29155f3a5a7187e"
+    },
+    {
+      "name": "saa.wav",
+      "phrase": "saa",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "4f38305ac9f6258efd90a62e72d239c6d0e508ebd5d3167230a94e91fca7c134"
+    },
+    {
+      "name": "sas.wav",
+      "phrase": "sas",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "05002179febb94a4ad37c40806ad45e933d3197978a2189e9dfc0a888dc16051"
+    },
+    {
+      "name": "ssa.wav",
+      "phrase": "ssa",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "35894adead7a0a6eb996efd1c2703faa862bb230b9e9767f85025774f74da190"
+    },
+    {
+      "name": "sss.wav",
+      "phrase": "sss",
+      "durationSeconds": 0.96,
+      "bytes": 15404,
+      "sha256": "0a2dd31c7321e7ad4726f341f8b71adb58403fd142cd9d8573d4c55f16a79196"
+    }
+  ],
+  "humanRightsReview": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "note": "须由不同具名真人独立检查本批素材；不沿用旧批签收。"
+  },
+  "validation": {
+    "totalAudioBytes": 174696,
+    "maxAudioBytes": 196608,
+    "nativePlayback": "pending",
+    "listeningReview": "pending",
+    "listeningReviewer": null
+  }
+}

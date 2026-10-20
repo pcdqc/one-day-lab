@@ -331,11 +331,11 @@ test('点心与旧页在真实共享缓存中清除再准备，首旧入口和�
  const sound=p=>{flush();p.soundAction(event({snackToken:p.data.snackToken,enabled:p.data.soundEnabled?'on':'off'}));};
  const mash=p=>{act(p,'add',{food:'apple'});act(p,'add',{food:'strawberry'});act(p,'make',{method:'mash'});act(p,'press',{index:1,food:'strawberry'});act(p,'press',{index:0,food:'apple'});act(p,'serve');};
  for(const kind of ['error','option','interruption'])for(const peer of ['unprepared','audio','scoop']){
-  mine.clear();prepare();const old=start();mash(old);sound(old);act(old,'taste');flush();
+  mine.clear();prepare();const old=start();mash(old);sound(old);act(old,'taste');flush();assert.equal(old.data.cues[0].reaction.key,'sa');assert.match(snackAudios.at(-1).src,/snack-audio\/sa.wav$/);
   const stale=kind==='error'?snackAudios.at(-1).error:kind==='option'?snackOptions.at(-1).fail:[...snackInterruptions][0];assert.equal(typeof stale,'function');
   mine.clear();let fresh=null;if(peer!=='unprepared'){prepare();fresh=start();mash(fresh);sound(fresh);act(fresh,'taste');flush();if(peer==='scoop'){fresh.dragStart(dragEvent(fresh));flush();measurements.shift()([...geometry,{left:100,top:300,width:200,height:50}]);fresh.dragMove({...dragEvent(fresh),touches:[{identifier:1,clientX:220,clientY:220}]});assert.equal(fresh.data.scoopLoaded,true);}}
   const saved=JSON.stringify([...storage]),write=writes,nav=navigation.length,snapshot=fresh?JSON.stringify(fresh.data):'',active=fresh?fresh._drag:null,audio=JSON.stringify(snackAudios.map(a=>[a.plays,a.stops,a.destroyed])),listeners=[...snackInterruptions].filter(fn=>fn!==old._audioInterruption);
-  stale();flush();assert.equal(writes,write,kind+'旧声音首回调零预算写');assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.equal(old._visible,false);assert.equal(old.data.total,0);
+  stale();flush();assert.equal(writes,write,kind+'旧声音首回调零预算写');assert.equal(navigation.length,nav);assert.equal(JSON.stringify([...storage]),saved);assert.equal(old._visible,false);assert.equal(old.data.total,0);assert.equal(old.data.reactionPose,'neutral');assert.equal(old.data.cues[0].reaction,null);
   if(fresh){assert.equal(JSON.stringify(fresh.data),snapshot);assert.strictEqual(fresh._drag,active);assert.equal(JSON.stringify(snackAudios.slice(-1).map(a=>[a.plays,a.stops,a.destroyed])),JSON.stringify(JSON.parse(audio).slice(-1)));assert.deepEqual([...snackInterruptions],listeners);assert.ok(timers.has(fresh._timer));}else assert.equal(storage.has('family-play:v1'),false);
   old.onUnload();flush();assert.equal(writes,write);fresh?.onUnload();assert.equal(snackInterruptions.size,0);
  }

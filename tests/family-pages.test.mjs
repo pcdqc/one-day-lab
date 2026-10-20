@@ -3093,13 +3093,13 @@ test('水果点心店从真实入口制作两种物件，逐口使用后留下�
  snackDo(h,p,'serve');h.render();assert.equal(p.data.shop.phase,'served');assert.ok(templateElements(p,'snack-shop').some(n=>n.className?.includes('snack-product-held')));
  const oldTaste=snackDo(h,p,'taste');assert.equal(p.data.remainingCount,1);assert.deepEqual(Array.from(p.data.remaining,x=>x.food),['apple']);assert.equal(p.data.cues[0].bite,'🍓');
  p.snackAction(oldTaste);assert.equal(p.data.shop.consumed,1,'未刷新连续旧事件不能多吃');h.render();p.snackAction(oldTaste);assert.equal(p.data.shop.consumed,1,'刷新后旧dataset仍无效');
- assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-bite'&&n.text==='🍓'));
+ assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-contact-shadow'&&n.text==='🍓'));
  snackDo(h,p,'taste');h.render();assert.equal(p.data.shop.phase,'finished');assert.equal(p.data.remaining.length,0);assert.match(p.data.objectLabel,/空签/);
  assert.equal(templateElements(p,'snack-shop').filter(n=>n.className?.includes('snack-on-stick')).length,0);
  snackDo(h,p,'remake');assert.deepEqual(Array.from(p.data.shop.recipe),['strawberry','apple']);assert.equal(p.data.shop.consumed,0);
  snackDo(h,p,'make',{method:'mash'});finishSnackMash(h,p);snackDo(h,p,'serve');snackDo(h,p,'taste');h.render();
  assert.equal(p.data.fillPercent,50);assert.equal(p.data.mashColors.length,2,'混合配色不冒充逐颗取食');
- assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-scoop'));assert.ok(templateElements(p,'snack-shop').some(n=>n.className?.split(' ').includes('snack-spoonful')));
+ assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-scoop'));assert.ok(templateElements(p,'snack-shop').some(n=>n.className?.split(' ').includes('snack-contact-mash')));
  snackDo(h,p,'taste');h.render();assert.equal(p.data.fillPercent,0);assert.equal(p.data.shop.phase,'finished');assert.match(p.data.objectLabel,/空杯/);
  assert.ok(templateElements(p,'snack-shop').some(n=>n.className==='snack-cup'));
  assert.equal(h.audios.length,0);assert.equal(h.timers.size,1,'只有本页预算时钟，无表演或自动进食时钟');
@@ -3208,7 +3208,7 @@ test('点心花纹从压制保留到杯勺与两翼胡子，换压序能改变�
  for(let consumed=1;consumed<=3;consumed++){
   snackDo(h,p,'taste');h.render();assert.equal(p.data.moustacheSize,consumed);assert.equal(p.data.remainingCount,3-consumed);
   assert.deepEqual(foods(region('snack-cup-content')),pattern,'杯量下降而不删某种配料纹带');
-  assert.deepEqual(foods(region('snack-spoonful')),pattern,'每一勺保留完整花纹');
+  assert.deepEqual(foods(region('snack-contact-mash')),pattern,'轻点到嘴的接触影保完整混合花纹');
   const wings=region('snack-moustache').children.filter(n=>n.className?.includes('snack-moustache-wing'));assert.equal(wings.length,2);
   for(const wing of wings){assert.deepEqual(foods(wing),pattern,'两翼各自从左到右，不能镜像倒序');for(const band of bands(wing))assert.equal(band.children.filter(n=>n.className==='snack-pattern-mark').length,1);}
   assert.match(region('snack-rabbit').ariaLabel,/花纹小胡子，花纹从左到右：草莓籽纹、苹果圈纹、苹果圈纹/);
@@ -3396,7 +3396,7 @@ test('亲手舀勺从杯到勺再到嘴，外放还杯，1到3口花纹和胡子
    assert.equal(p.data.cupDisplayPercent,p.data.fillPercent);assert.deepEqual(bands(region('snack-cup-content')),pattern);p.dragEnd(end);assert.equal(p.data.shop.consumed,consumed);
    for(const wing of nodes().filter(n=>snackHas(n,'snack-moustache-wing')))assert.deepEqual(bands(wing),pattern);
   }
-  assert.equal(p.data.shop.phase,'finished');assert.equal(h.surface(),undefined);assert.match(p.data.objectLabel,/空杯/);assert.equal(nodes().filter(n=>snackHas(n,'snack-spoon')).length,1,'最终只有空勺');assert.equal(h.timers.size,1);assert.equal(h.audios.length,0);p.onUnload();
+  assert.equal(p.data.shop.phase,'finished');assert.equal(h.surface(),undefined);assert.match(p.data.objectLabel,/空杯/);assert.equal(nodes().filter(n=>snackHas(n,'snack-spoon')).length,0,'杯空后不重新出现装饰勺');assert.equal(h.timers.size,1);assert.equal(h.audios.length,0);p.onUnload();
  }
 });
 
@@ -3431,9 +3431,9 @@ test('点心短音默认关闭且开关不试音，实际两果压制含末份�
  const h=await preparedSnackScoop(),{p}=h;assert.equal(p.data.soundEnabled,false);assert.equal(h.audios.length,0);
  const token=p.data.snackToken,off=snackSound(h,p);assert.equal(p.data.snackToken,token);assert.equal(h.audios.length,0);assert.equal(p.data.soundEnabled,true);p.soundAction(off);assert.equal(p.data.soundEnabled,true,'旧enabled不能重复翻转');
  snackDo(h,p,'remake');snackDo(h,p,'make',{method:'mash'});assert.equal(h.audios.length,0);
- const first=snackDo(h,p,'press',{index:1,food:'apple'});assert.match(h.audios.at(-1).src,/wave.wav$/);assert.equal(h.audios.at(-1).plays,1);
- p.snackAction(first);assert.equal(h.audios.length,1);snackDo(h,p,'press',{index:0,food:'strawberry'});assert.match(h.audios.at(-1).src,/clap.wav$/);
- snackDo(h,p,'press',{index:2,food:'strawberry'});assert.equal(p.data.shop.phase,'ready');assert.equal(h.audios.length,3);assert.match(h.audios.at(-1).src,/clap.wav$/,'最后一份也按实际food');
+ const first=snackDo(h,p,'press',{index:1,food:'apple'});assert.match(h.audios.at(-1).src,/snack-audio\/a.wav$/);assert.equal(h.audios.at(-1).plays,1);
+ p.snackAction(first);assert.equal(h.audios.length,1);snackDo(h,p,'press',{index:0,food:'strawberry'});assert.match(h.audios.at(-1).src,/snack-audio\/s.wav$/);
+ snackDo(h,p,'press',{index:2,food:'strawberry'});assert.equal(p.data.shop.phase,'ready');assert.equal(h.audios.length,3);assert.match(h.audios.at(-1).src,/snack-audio\/s.wav$/,'最后一份也按实际food');
  assert.equal(h.audios.filter(a=>!a.destroyed).length,1);assert.ok(h.audios.every(a=>!a.autoplay&&!a.loop&&a.obeyMuteSwitch));assert.equal(h.audioOptions.length,3);assert.ok(h.audioOptions.every(o=>o.obeyMuteSwitch));
  snackDo(h,p,'serve');assert.ok(h.audios.every(a=>a.destroyed));const count=h.audios.length;snackDo(h,p,'help-open');assert.equal(templateElements(p,'snack-shop').filter(n=>n.handler==='soundAction').length,0);snackDo(h,p,'help-close');p.onHide();p.onShow();h.render();assert.equal(h.audios.length,count,'说明/恢复不续播');assert.equal(h.timers.size,1);p.onUnload();assert.equal(h.interruptions.size,0);
 });
@@ -3447,7 +3447,7 @@ test('四种尝入口只在消费一口时发短音，满勺静音切换保会�
    h.act('end',300,360);assert.equal(p.data.shop.consumed,0);assert.equal(h.audios.length,0);h.act('start');h.measure();h.act('cancel');assert.equal(h.audios.length,0);
    h.act('start');h.measure();h.act('end',230,260);
   }else if(kind==='skewer-drag'){h.act('start');h.measure();h.act('end',230,220);}else snackDo(h,p,'taste');
-  assert.equal(p.data.shop.consumed,1,kind);assert.equal(h.audios.length,1,kind);assert.match(h.audios[0].src,/palms.wav$/);assert.equal(h.audios[0].plays,1);
+  assert.equal(p.data.shop.consumed,1,kind);assert.equal(p.data.cues[0].reaction.key,kind.startsWith('skewer')?'s':'ass');assert.equal(p.data.cues[0].contact,kind==='cup'?'mash':kind==='skewer-tap'?'skewer':'');assert.equal(templateElements(p,'snack-shop').filter(n=>snackHas(n,'snack-contact-shadow')).length,kind==='cup'||kind==='skewer-tap'?1:0);assert.equal(h.audios.length,1,kind);assert.equal(h.audios[0].src,'/assets/snack-audio/'+(kind.startsWith('skewer')?'s':'ass')+'.wav');assert.equal(h.audios[0].plays,1);
   const stale=h.audios[0].error,option=h.audioOptions[0].fail,interruption=[...h.interruptions][0];snackDo(h,p,'taste');const live=h.audios.at(-1);stale();option();interruption();assert.equal(live.destroyed,false,'前一音回调不能停当前音');
   snackSound(h,p);assert.ok(h.audios.every(a=>a.destroyed));assert.equal(p.data.shop.consumed,2);assert.equal(h.timers.size,1);p.onUnload();
  }
@@ -3476,4 +3476,46 @@ test('短音工厂重入隐藏、当前中断和旧失败不改作品，过期�
  snackDo(h,p,'taste');assert.equal(p.data.shop.consumed,1);assert.equal(h.audios[0].plays,0);assert.equal(h.audios[0].destroyed,true);h.wx.createInnerAudioContext=create;p.onShow();h.render();
  snackDo(h,p,'taste');const snapshot=JSON.stringify(p.data.shop),interrupt=[...h.interruptions][0];interrupt();assert.equal(JSON.stringify(p.data.shop),snapshot);assert.match(p.data.soundMessage,/中断/);assert.ok(h.audios.every(a=>a.destroyed));
  const old=snackSound(h,p);p.onHide();p.onShow();const future=templateElements(p,'snack-shop').find(n=>n.handler==='soundAction'),saved=JSON.stringify([...h.storage]);p.soundAction({currentTarget:{dataset:future.dataset}});p.soundAction(old);assert.equal(p.data.soundEnabled,false);assert.equal(JSON.stringify([...h.storage]),saved,'未render或过期控件在clock前拒绝');h.render();p.onUnload();
+});
+
+test('点心实际制作顺序成为单颗或整勺的声画，重做改压序同时改变花纹与乐句',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ for(const food of ['apple','strawberry','apple'])snackDo(h,p,'add',{food});snackSound(h,p);snackDo(h,p,'make',{method:'skewer'});snackDo(h,p,'serve');
+ for(const [i,key] of ['a','s','a'].entries()){
+  const old=snackDo(h,p,'taste');assert.equal(p.data.cues[0].reaction.key,key);assert.equal(p.data.cues[0].reaction.durationMs,320);assert.equal(p.data.cues[0].contact,'skewer');assert.equal(p.data.reactionPose,key==='a'?'apple':'strawberry');
+  assert.equal(p.data.remainingCount,2-i);assert.equal(h.audios.at(-1).src,`/assets/snack-audio/${key}.wav`);assert.equal(h.audios.filter(a=>!a.destroyed).length,1);
+  p.snackAction(old);assert.equal(p.data.shop.consumed,i+1);h.render();p.snackAction(old);assert.equal(p.data.shop.consumed,i+1);
+ }
+ for(const [order,key] of [[[1,0,2],'saa'],[[0,1,2],'asa']]){
+  snackDo(h,p,'remake');assert.equal(p.data.reactionPose,'neutral');assert.equal(p.data.cues[0].reaction,null);snackDo(h,p,'make',{method:'mash'});
+  for(const index of order){snackDo(h,p,'press',{index,food:p.data.shop.recipe[index]});assert.equal(h.audios.at(-1).src,`/assets/snack-audio/${p.data.shop.recipe[index]==='apple'?'a':'s'}.wav`);}
+  snackDo(h,p,'serve');const pattern=Array.from(p.data.mashColors,b=>b.food);
+  for(let consumed=1;consumed<=3;consumed++){
+   snackDo(h,p,'taste');h.render();const cue=p.data.cues[0];assert.equal(cue.reaction.key,key);assert.equal(cue.reaction.durationMs,960);assert.deepEqual(Array.from(cue.reaction.foods),pattern);assert.equal(p.data.moustacheSize,consumed);assert.equal(p.data.remainingCount,3-consumed);
+   assert.equal(h.audios.at(-1).src,`/assets/snack-audio/${key}.wav`);assert.match(cue.leftStyle,/animation-delay:0ms,320ms,640ms;/);assert.match(cue.leftStyle,/animation-fill-mode:none,none,forwards;/);
+   const nodes=templateElements(p,'snack-shop');assert.equal(nodes.filter(n=>snackHas(n,'snack-contact-shadow')).length,1);assert.equal(nodes.filter(n=>snackHas(n,'snack-bite')||snackHas(n,'snack-spoonful')||snackHas(n,'snack-spoon')).length,0,'嘴边影替代二次飞入，不叠装饰勺');
+   const bands=nodes.filter(n=>snackHas(n,'snack-moustache-wing'));assert.equal(bands.length,2);for(const wing of bands)assert.deepEqual(wing.children.filter(n=>snackHas(n,'snack-pattern-band')).map(n=>n.className.match(/snack-band-(apple|strawberry)/)[1]),pattern);
+  }
+ }
+ assert.equal(h.timers.size,1);p.onUnload();assert.equal(h.timers.size,0);
+});
+
+test('点心三颗相同水果仍演三拍，身体内层和耳颊承载表演而不改变手势测量节点',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
+ for(let i=0;i<3;i++)snackDo(h,p,'add',{food:'apple'});snackDo(h,p,'make',{method:'mash'});finishSnackMash(h,p);snackDo(h,p,'serve');snackDo(h,p,'taste');h.render();
+ assert.equal(p.data.cues[0].reaction.key,'aaa');const nodes=templateElements(p,'snack-shop'),animated=nodes.filter(n=>n.style?.includes('animation-name:'));
+ assert.equal(animated.length,5);assert.ok(animated.every(n=>snackHas(n,'snack-reaction-ear')||snackHas(n,'snack-reaction-cheek')||snackHas(n,'snack-body-ink')));assert.ok(animated.every(n=>n.style.includes('320ms,320ms,320ms')&&n.style.includes('0ms,320ms,640ms')));
+ for(const cls of ['snack-scene','snack-head','snack-eye-left','snack-arm-left','snack-mouth-target','snack-scoop','snack-scoop-head','snack-cup-content'])assert.ok(nodes.filter(n=>snackHas(n,cls)).every(n=>!n.style?.includes('animation-name:')),cls+'不承载表演动画');
+ const css=readFileSync(join(root,'miniprogram/src/pages/family-snack-shop/family-snack-shop.wxss'),'utf8');assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.snack-reaction-ear,\.snack-reaction-cheek,\.snack-body-ink\{animation:none!important\}\.snack-contact-shadow\{display:none\}\}/);assert.match(css,/snack-pose-apple \.snack-ear-left\{transform:rotate\(-3deg\)/);assert.match(css,/snack-pose-strawberry \.snack-ear-left\{transform:rotate\(-34deg\)/);
+ for(const tab of ['skewer','mash']){snackDo(h,p,'help-open');if(p.data.help!==tab)snackDo(h,p,'help-tab',{tab});assert.equal(templateElements(p,'snack-shop').filter(n=>snackHas(n,'snack-guide-rabbit')).length,2);snackDo(h,p,'help-close');}
+ assert.equal(h.timers.size,1);p.onUnload();
+});
+
+test('点心表演可立刻拿勺或下一口，帮助后台恢复只保静态末态，休息清空且旧声画不重演',async()=>{
+ const h=await preparedSnackScoop(),{p}=h;snackSound(h,p);snackDo(h,p,'taste');h.render();assert.equal(p.data.cues[0].reaction.key,'ass');const oldAudio=h.audios.at(-1),oldError=oldAudio.error,oldOption=h.audioOptions.at(-1).fail,oldInterruption=[...h.interruptions][0],token=p.data.snackToken,key=p.data.cues[0].key;
+ h.act('start');assert.equal(p.data.snackToken,token);assert.equal(p.data.cues[0].key,key);assert.equal(p.data.cues[0].reaction,null);assert.equal(p.data.cues[0].contact,'');assert.equal(p.data.reactionPose,'strawberry');assert.ok(oldAudio.destroyed);h.measure();h.act('cancel');
+ snackDo(h,p,'taste');const live=h.audios.at(-1);oldError();oldOption();oldInterruption();assert.equal(live.destroyed,false);assert.equal(p.data.shop.consumed,2);const snapshot=JSON.stringify(p.data.shop),count=h.audios.length;
+ snackDo(h,p,'help-open');assert.equal(p.data.cues[0].reaction,null);assert.equal(p.data.reactionPose,'strawberry');assert.ok(live.destroyed);snackDo(h,p,'help-close');assert.equal(JSON.stringify(p.data.shop),snapshot);assert.equal(h.audios.length,count);assert.equal(p.data.cues[0].reaction,null);
+ p.onHide();p.onShow();h.render();assert.equal(JSON.stringify(p.data.shop),snapshot);assert.equal(p.data.reactionPose,'strawberry');assert.equal(p.data.cues[0].reaction,null);assert.equal(h.audios.length,count);
+ snackDo(h,p,'taste');assert.equal(p.data.shop.phase,'finished');assert.equal(p.data.cues[0].reaction.key,'ass');const saved=h.storage.get('family-play:v1');saved.budget={used:300000,active:null,restUntil:Date.now()+60000};h.storage.set('family-play:v1',saved);p.clock();h.render();assert.equal(p.data.view,'rest');assert.equal(p.data.reactionPose,'neutral');assert.equal(p.data.cues[0].reaction,null);assert.ok(h.audios.every(a=>a.destroyed));assert.equal(h.timers.size,1);p.onUnload();
 });
