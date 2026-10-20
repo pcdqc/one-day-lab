@@ -95,3 +95,42 @@ test('错误聚焦后仍可自主重读其他证词，预算时钟不会每秒�
  const h=await harness(),p=h.play('core');for(const id of ['dock','give','drop','tie'])h.action(p,'append',{id});h.action(p,'rehearse');assert.equal(p.data.clue,'travel');
  p.clueAction(h.event(p,{id:'river'}));p.tick();assert.equal(p.data.clue,'river');h.action(p,'rehearse');assert.equal(p.data.clue,'travel');
 });
+test('封面四步操作说明不启动游戏；翻页有界，退出不代填答案',async()=>{
+ const h=await harness(),p=h.page('theatre');assert.equal(p.data.guideStep,0);const started=h.api.readTheatreTrial().started;
+ p.guide(h.event(p));assert.equal(p.data.guideStep,1);assert.equal(p.data.view,'cover');assert.equal(p.data.game,null);
+ p.start(h.event(p));assert.equal(p.data.game,null);assert.equal(h.api.readState().theatreReady,false);
+ p.guideTurn(h.event(p,{direction:'back'}));assert.equal(p.data.guideStep,1);
+ for(let i=0;i<6;i++)p.guideTurn(h.event(p,{direction:'next'}));assert.equal(p.data.guideStep,4);
+ p.guideTurn(h.event(p,{direction:'bad'}));assert.equal(p.data.guideStep,4);p.closeGuide(h.event(p));
+ assert.equal(p.data.guideStep,0);assert.equal(p.data.game,null);assert.equal(h.timeouts.size,0);assert.equal(h.api.readTheatreTrial().started,started);
+ p.start(h.event(p));assert.equal(p.data.game.chapter,'core');assert.equal(p.data.game.plan.length,0);
+});
+test('排演中打开操作说明只暂停，后台业务入口不改作品或换章，退出不自动续播',async()=>{
+ const h=await harness(),p=h.play();h.action(p,'append',{id:'drop'});h.action(p,'append',{id:'dock'});h.action(p,'rehearse');const old=[...h.timeouts.values()][0];
+ p.guide(h.event(p));assert.equal(p.data.game.paused,true);assert.equal(h.timeouts.size,0);const frozen=JSON.stringify(p.data.game),clue=p.data.clue;
+ h.action(p,'edit');p.step(h.event(p));p.chapterAction(h.event(p,{id:'core'}));p.clueAction(h.event(p,{id:'travel'}));p.another(h.event(p));p.helpAction(h.event(p));old();
+ assert.equal(JSON.stringify(p.data.game),frozen);assert.equal(p.data.clue,clue);assert.equal(p.data.help,0);
+ for(let i=0;i<3;i++)p.guideTurn(h.event(p,{direction:'next'}));p.onHide();p.onShow();assert.equal(p.data.guideStep,4);p.closeGuide(h.event(p));assert.equal(p.data.game.paused,true);assert.equal(h.timeouts.size,0);
+ h.action(p,'resume');assert.equal(h.timeouts.size,1);
+});
+test('操作说明计入既有活动预算；休息与跨页清除后旧说明事件不能复活作品',async()=>{
+ const h=await harness(),p=h.play();p.guide(h.event(p));h.advance(10*60000+1);p.tick();assert.equal(p.data.view,'rest');assert.equal(p.data.guideStep,0);
+ p.guideTurn(h.event(p,{direction:'next'}));p.closeGuide(h.event(p));assert.equal(p.data.view,'rest');assert.equal(p.data.guideStep,0);
+ h.advance(10*60000+1);p.tick();p.guide(h.event(p));const stale=h.event(p,{direction:'next'});h.page('mine').clear();const fresh=h.play(),writes=h.writes();
+ p.guideTurn(stale);p.closeGuide(stale);p.guide(stale);assert.equal(h.writes(),writes);assert.equal(fresh.data.guideStep,0);assert.equal(fresh.data.game.plan.length,0);
+});
+test('舞台停靠时人物不越边，船返回后两种落点都恢复原船位',async()=>{
+ const h=await harness();for(const chapter of ['first','core','return']){
+  const p=h.play(chapter);h.solve(p,chapter);assert.equal(p.data.boatLeft,18);
+  p.another(h.event(p));assert.equal(p.data.boatLeft,54);h.action(p,'method',{id:'shore'});h.action(p,'search');assert.equal(p.data.boatLeft,54);
+  for(const width of [320,375,430]){const stage=width-2*(width<=350?12:16)-8;const front=stage*(p.data.boatLeft+37)/100;assert.ok(front+12<=stage,'dock front puppet inside stage');}
+ }
+});
+test('戏班类名与主包全局样式隔离，说明及入口不再依赖共享标题间距',()=>{
+ const sheet=fs.readFileSync(path.join(source,'subpackages/theatre/play/play.wxss'),'utf8'),global=fs.readFileSync(path.join(source,'app.wxss'),'utf8');
+ const names=s=>new Set([...s.matchAll(/\.([A-Za-z][\w-]*)/g)].map(m=>m[1]));const own=names(sheet),shared=names(global);
+ assert.deepEqual([...own].filter(c=>shared.has(c)),[]);assert.ok([...own].every(c=>c==='theatre'||c.startsWith('th-')));
+ const wxml=fs.readFileSync(path.join(source,'subpackages/theatre/play/play.wxml'),'utf8');
+ assert.ok(wxml.indexOf('bindtap="start"')<wxml.indexOf('class="th-poster"'),'primary entry precedes poster');
+ assert.ok(wxml.indexOf('class="th-stage-caption"')>wxml.indexOf('class="th-found-stamp"'));
+});
