@@ -65,6 +65,7 @@ Page({
  peek(e:WechatMiniprogram.TouchEvent){
   if(!this.gate(e))return;const to=e.currentTarget.dataset.panel;if(to==='places'&&this._panel==='method'&&this._game?.phase==='search'){this.switchPanel('places');return;}if(!['read','stage','origin'].includes(to)||['hint','origin','stage'].includes(this._panel)||(this._panel==='help'&&to!=='read'))return;
   this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});
+  if(to==='read'&&this._panel==='arrange'&&this._game?.feedback?.clueId)this.setData({clue:this._game.feedback.clueId});
   if(!this._returnPanel)this._returnPanel=this._panel;this.switchPanel(to as Panel);
  },
  returnFromPeek(){const to=this._returnPanel??(this._game?.phase==='planning'?'arrange':this._game?.phase==='predicting'?'predict':this._game?.phase==='rehearsing'?'watch':this._game?.phase==='search'?'method':'result');this._returnPanel=null;this.switchPanel(to,to==='arrange'?'selected':'top');},
@@ -83,7 +84,7 @@ Page({
   if(meaningful&&this._round){const kind=this._kind==='alternative'?(action.type==='select-method'&&next.method!==this._previousMethod?'alternative':'rehearsal'):this._kind;theatreTrialEvent({type:'roundAction',round:this._round,date:today(),kind},this._epoch);}
   if(action.type==='pause'||action.type==='edit')this.stopPlay();
   if(next.phase!==before.phase){this._focus='top';this._returnPanel=null;this._panel=next.phase==='planning'?'arrange':next.phase==='predicting'?'predict':next.phase==='rehearsing'?'watch':next.phase==='search'?'method':'result';}
-  if(next.feedback!==before.feedback&&next.feedback?.eventIndex!==undefined){this._focus='top';this._selected=next.plan[next.feedback.eventIndex]??this._selected;}
+  if(next.feedback!==before.feedback&&next.feedback?.eventIndex!==undefined){this._focus='selected';this._selected=next.plan[next.feedback.eventIndex]??this._selected;}
   if(next.phase==='complete'&&before.phase!=='complete'&&this._round)theatreTrialEvent({type:'roundComplete',round:this._round,date:today()},this._epoch);
   this.paint();
  },
@@ -129,7 +130,7 @@ Page({
   const guessed=locations.find(l=>l.id===g.location)?.name??'还没放猜想';const at=g.location==='bridge'?55:g.location==='dock'?86:18;
   const stepNo=this._panel==='read'||this._panel==='stage'?1:g.phase==='planning'?2:g.phase==='predicting'?3:g.phase==='rehearsing'?4:5;
   const stepTitle=['读线索','排顺序','猜地点','演一遍','找木剑'][stepNo-1];
-  const labels:Record<Panel,string>={read:this._returnPanel?'回到刚才的操作':'开始排这出戏 →',arrange:'顺序排好了 →',predict:g.location?`就猜${guessed}，开演`:'先放一个地点猜想',watch:this._auto?'暂停演出':g.frame===0?'演第1拍 →':'演下一拍 →',method:g.feedback?'换个地方再试 →':g.method?'用这个办法去找 →':'先选一种找回办法',places:'就去这个地方 →',result:'这次先谢幕',help:'回到刚才的操作',hint:'回去试试',stage:'回到刚才的操作',origin:'回到我的结局'};
+  const labels:Record<Panel,string>={read:this._returnPanel?'回到刚才的操作':'开始排这出戏 →',arrange:g.feedback?'调整后再试 →':'顺序排好了 →',predict:g.location?`就猜${guessed}，开演`:'先放一个地点猜想',watch:this._auto?'暂停演出':g.frame===0?'演第1拍 →':'演下一拍 →',method:g.feedback?'换个地方再试 →':g.method?'用这个办法去找 →':'先选一种找回办法',places:'就去这个地方 →',result:'这次先谢幕',help:'回到刚才的操作',hint:'回去试试',stage:'回到刚才的操作',origin:'回到我的结局'};
   const line=g.frame?({give:'阿青接住了木剑。',return:'阿禾又接回了木剑。',drop:'扑通！木剑藏进布海里了。',dock:'船走到了码头，岸边没有跟着走。',tie:'红绳系好了，船停在这里。'}[g.plan[g.frame-1]]):'按“演第1拍”，纸偶才会开始。';
   const actualName=g.stage.droppedAt==='bridge'?'石桥下':'柳树下';
   this.setData({panel:this._panel,scrollTarget:(this.data.guideStep||this._panel!=='arrange'||this._focus==='top'?'th-top':`th-beat-${g.plan[si]}`)+'-'+this._session,game:{...g,stage:frame.stage},chapter,token:this._session,clue,clueIndex:ci,clueCount:chapter.clues.length,clueText:chapter.clues[ci].text,
