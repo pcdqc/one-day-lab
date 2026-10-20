@@ -6,6 +6,23 @@ import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
+
+// All pages in this fixture share the actual production bundle's module cache.
+async function motionEditSessionFixture() {
+ const outdir=join(tmpdir(),'family-motion-edit-session-test'),bundle=await bundleMiniProgram({entryPoints:['app',...routes].map(p=>join(source,p+'.ts')),outbase:source,outdir,define:{__FAMILY_REVIEWED__:'false',__EVENTS_ENDPOINT__:'""'}});
+ assert.equal(Object.values(bundle.metafile.outputs).filter(o=>Object.keys(o.inputs).some(p=>p.endsWith('miniprogram/src/lib/family.ts'))).length,1);
+ const files=new Map(bundle.files.map(f=>[f.path,f.contents])),cache=new Map(),defs=new Map(),storage=new Map(),timers=new Map(),renders=[],navigation=[],audios=[],audioOptions=[],interruptions=new Set();let definition,now=1000,next=0,writes=0,scrolls=0;
+ class ClockDate extends Date{static now(){return now;}}
+ const wx={env:{USER_DATA_PATH:'/mock'},canIUse:()=>false,getFileSystemManager:()=>({accessSync(){throw Error('None');}}),getStorageSync:k=>structuredClone(storage.get(k)),setStorageSync(k,v){writes++;storage.set(k,structuredClone(v));},removeStorageSync:k=>storage.delete(k),showToast(){},showModal:o=>o.success({confirm:true}),pageScrollTo(){scrolls++;},navigateTo:o=>navigation.push(o.url),reLaunch:o=>navigation.push(o.url),navigateBack:()=>navigation.push('back'),onAudioInterruptionBegin:f=>interruptions.add(f),offAudioInterruptionBegin:f=>interruptions.delete(f),setInnerAudioOption:o=>audioOptions.push(o),createInnerAudioContext(){const a={src:'',loop:false,autoplay:false,obeyMuteSwitch:true,volume:0,plays:0,destroyed:false,play(){this.plays++;},stop(){},destroy(){this.destroyed=true;},onError(f){this.error=f;}};audios.push(a);return a;},request(){throw Error('No network');}};
+ const context=vm.createContext({wx,Date:ClockDate,App(){},Page:p=>definition=p,setInterval:fn=>{const id=++next;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)});
+ function load(file){if(cache.has(file))return cache.get(file).exports;assert.ok(files.has(file));const m={exports:{}};cache.set(file,m);vm.runInContext('(function(require,module,exports){'+files.get(file)+'\n})',context)(s=>{assert.ok(s.startsWith('.'));return load(resolve(dirname(file),s));},m,m.exports);return m.exports;}
+ function page(name){if(!defs.has(name)){definition=null;load(join(outdir,'pages/family-'+name+'/family-'+name+'.js'));assert.ok(definition);defs.set(name,definition);}const p={...defs.get(name),data:structuredClone(defs.get(name).data)};p.setData=(v,done)=>{Object.assign(p.data,v);if(done)renders.push(done);};return p;}
+ const flush=()=>{while(renders.length)renders.shift()();},prepare=()=>{const h=page('home');h.onLoad();h.kids();h.confirmPlay();flush();},event=(p,action,extra={})=>({currentTarget:{dataset:{motionToken:p.data.motionToken,action,...extra}}}),act=(p,action,extra={})=>{flush();p.motionAction(event(p,action,extra));},snack=(p,action,extra={})=>{flush();p.snackAction({currentTarget:{dataset:{snackToken:p.data.snackToken,action,...extra}}});};
+ const team=()=>{const p=page('team');p.onLoad({activity:'motion'});p.onShow();act(p,'pick',{move:'wave'});act(p,'pick',{move:'clap'});return p;};
+ const clear=()=>{const p=page('mine');p.onShow();p.clear();};
+ const freshSnack=()=>{prepare();const p=page('snack-shop');p.onLoad();p.onShow();flush();p.soundAction({currentTarget:{dataset:{snackToken:p.data.snackToken,enabled:'off'}}});snack(p,'add',{food:'apple'});snack(p,'add',{food:'strawberry'});snack(p,'make',{method:'mash'});snack(p,'press',{index:0,food:'apple'});snack(p,'press',{index:1,food:'strawberry'});snack(p,'serve');snack(p,'taste');flush();return p;};
+ return{wx,page,flush,prepare,team,clear,freshSnack,event,act,snack,timers,renders,storage,navigation,audios,audioOptions,interruptions,counts:()=>({writes,scrolls}),time:n=>{now=n;}};
+}
 function kidsEvent(page, data = {}) {
   return { currentTarget: { dataset: { taskToken: page.data.taskToken, taskIndex: page.data.index, taskId: page.data.task?.id, ...data } } };
 }
@@ -156,7 +173,9 @@ test('实际共用构建只包含一份题库，并在同步模块加载器中�
   const move=(action,data={})=>team.motionAction({currentTarget:{dataset:{action,motionToken:team.data.motionToken,...data}}});
   move('pick',{move:'clap'});move('pick',{move:'wave'});move('play');
   assert.equal(team.data.motionCurrent.id,'clap');move('pause');move('step');
-  assert.equal(team.data.motionCurrent.id,'wave');move('confirm');
+  assert.equal(team.data.motionCurrent.id,'wave');move('slot',{index:1});move('pick',{move:'palms'});
+  assert.equal(team.data.motion.phase,'edit');assert.deepEqual(Array.from(team.data.motion.moves),['clap','palms']);assert.equal(team._motionTimer,null);
+  move('play');assert.equal(team.data.motion.cursor,0);assert.equal(team.data.motionCurrent.id,'clap');move('pause');move('step');assert.equal(team.data.motionCurrent.id,'palms');move('confirm');
   assert.equal(team.data.correct,true);
   team.onHide(); const cafe=page('cafe');cafe.onLoad();cafe.onShow();
   const cafeAct=(action,extra={})=>cafe.cafeAction(event({action,cafeToken:cafe.data.cafeToken,...extra}));
@@ -366,4 +385,45 @@ test('点心与旧页在真实共享缓存中清除再准备，首旧入口和�
  mine.clear();prepare();const fresh=start(),saved=JSON.stringify([...storage]),write=writes,nav=navigation.length;
  old.cafeAction(staleCafe);cafeTick();old.onHide();old.onUnload();flush();assert.equal(writes,write);assert.equal(JSON.stringify([...storage]),saved);assert.equal(navigation.length,nav);assert.equal(timers.size,1);assert.ok(timers.has(fresh._timer));fresh.onUnload();
  assert.equal(timers.size,0);
+});
+
+test('实际共享cache清除再准备后，团队页旧事件首回调不写新页预算或声音，也不导航滚动',async()=>{
+ for(const first of ['slot','resume','menu','home','budget','playTick','demoTick','hide','unload','error','option','interruption','scene']){
+  const h=await motionEditSessionFixture();h.prepare();const old=h.team();h.act(old,'sound');
+  if(first==='demoTick'){
+   h.act(old,'options',{motionSource:'toggle',motionOptionsEpoch:old.data.motionOptionsEpoch});
+   h.act(old,'demo',{motionSource:'options',motionOptionsEpoch:old.data.motionOptionsEpoch});
+  }else h.act(old,'play');
+  if(['slot','resume'].includes(first))h.act(old,'pause');
+  const callbacks={slot:()=>old.motionAction(staleSlot),resume:()=>old.motionAction(staleResume),menu:()=>old.menu(),home:()=>old.home(),budget:h.timers.get(old._timer),playTick:h.timers.get(old._motionTimer),demoTick:h.timers.get(old._demoTimer),hide:()=>old.onHide(),unload:()=>old.onUnload(),error:h.audios.at(-1)?.error,option:h.audioOptions.at(-1)?.fail,interruption:[...h.interruptions][0]};
+  const staleSlot=h.event(old,'slot',{index:1}),staleResume=h.event(old,'resume');
+  if(first==='scene'){h.flush();old.scene({feedback:'待完成的旧场景'});callbacks.scene=h.renders.pop();}
+  assert.equal(typeof callbacks[first],'function',first);
+  h.clear();const fresh=h.freshSnack();h.time(5000);
+  const saved=JSON.stringify([...h.storage]),data=JSON.stringify(fresh.data),counts=h.counts(),nav=[...h.navigation],audio=h.audios.at(-1),plays=audio.plays,listener=fresh._audioInterruption,timer=fresh._timer;
+  assert.ok(plays>0);assert.equal(audio.destroyed,false);assert.ok(h.interruptions.has(listener));
+  callbacks[first]();h.flush();old.onUnload();h.flush();
+  assert.deepEqual(h.counts(),counts,first+'不能写新预算或滚动');assert.equal(JSON.stringify([...h.storage]),saved,first);assert.equal(JSON.stringify(fresh.data),data,first);assert.deepEqual(h.navigation,nav,first);
+  assert.equal(audio.destroyed,false,first);assert.equal(audio.plays,plays,first);assert.ok(h.interruptions.has(listener),first);assert.ok(h.timers.has(timer),first);assert.equal(h.timers.size,1,first);fresh.onUnload();assert.equal(h.timers.size,0);
+ }
+});
+
+test('实际共享cache同代后台及清除失败保作品，成功清除后真实重显接受新代次但不复活旧请求',async()=>{
+ const h=await motionEditSessionFixture();h.prepare();const old=h.team();h.act(old,'play');h.act(old,'pause');old.onHide();old.onShow();h.flush();
+ assert.equal(old.data.motion.phase,'paused');assert.deepEqual(Array.from(old.data.motion.moves),['wave','clap']);
+ const remove=h.wx.removeStorageSync;h.wx.removeStorageSync=()=>{throw Error('存储不可写');};h.clear();h.wx.removeStorageSync=remove;old.onHide();old.onShow();h.flush();
+ assert.equal(old.data.motion.phase,'paused');assert.deepEqual(Array.from(old.data.motion.moves),['wave','clap']);
+ h.clear();h.prepare();old._pendingMotion=true;old.onShow();h.flush();assert.equal(old.data.view,'menu');assert.equal(old._pendingMotion,false);assert.deepEqual(Array.from(old.data.motion.moves),[null,null]);assert.equal(old._motionTimer,null);assert.equal(old._demoTimer,null);
+ old.onUnload();assert.equal(h.timers.size,0);
+ const next=h.team();h.clear();next._pendingMotion=true;const counts=h.counts();next.onShow();h.flush();assert.equal(next.data.view,'menu');assert.equal(next._pendingMotion,false);assert.equal(h.counts().writes,counts.writes);assert.equal(h.navigation.at(-1),'/pages/family-home/family-home?prepare=1&destination=team');next.onUnload();
+});
+
+test('实际共享cache原生音频工厂同步清除并打开新页后，旧播放不再安装计时器或侵入新音频',async()=>{
+ const h=await motionEditSessionFixture();h.prepare();const old=h.team();h.act(old,'sound');const create=h.wx.createInnerAudioContext;let fresh,snapshot;
+ h.wx.createInnerAudioContext=()=>{
+  const obsolete=create();h.wx.createInnerAudioContext=create;h.clear();fresh=h.freshSnack();
+  snapshot={storage:JSON.stringify([...h.storage]),data:JSON.stringify(fresh.data),counts:h.counts(),nav:[...h.navigation],audio:h.audios.at(-1),plays:h.audios.at(-1).plays};return obsolete;
+ };
+ h.act(old,'play');h.flush();assert.ok(fresh);assert.equal(old._visible,false);assert.equal(old._motionTimer,null);assert.equal(old._demoTimer,null);assert.equal(h.timers.size,1);assert.ok(h.timers.has(fresh._timer));
+ assert.equal(JSON.stringify([...h.storage]),snapshot.storage);assert.equal(JSON.stringify(fresh.data),snapshot.data);assert.deepEqual(h.counts(),snapshot.counts);assert.deepEqual(h.navigation,snapshot.nav);assert.equal(snapshot.audio.destroyed,false);assert.equal(snapshot.audio.plays,snapshot.plays);assert.ok(h.audios[0].destroyed);old.onUnload();fresh.onUnload();assert.equal(h.timers.size,0);
 });

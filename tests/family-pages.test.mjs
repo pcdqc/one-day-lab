@@ -2013,17 +2013,17 @@ test("动作火车实际模板聚焦各阶段操作，旧玩法经可见入口�
   const exit=visibleTeamButtons(team).find(b=>b.handler==='menu');assert.ok(exit);team.menu({currentTarget:{dataset:exit.dataset}});assert.equal(team.data.view,'menu');
   team.select(event({id:'motion'}));motionDo(team,'direct');
   const actions=()=>visibleTeamButtons(team).map(b=>b.dataset.action);
-  function check(count,expected){assert.equal(actions().length,count,team.data.motion.phase);assert.deepEqual(actions().sort(),[...expected].sort());assert.equal(actions().filter(a=>a==='end').length,1);}
+  function check(count,expected){const slots=['paused','finished'].includes(team.data.motion.phase)?Array(team.data.motion.length).fill('slot'):[];assert.equal(actions().length,count+slots.length,team.data.motion.phase);assert.deepEqual(actions().sort(),[...expected,...slots].sort());assert.equal(actions().filter(a=>a==='end').length,1);}
   const edit=['end','sound','slot','slot','pick','pick','pick','play','options'];check(9,edit);
   assert.equal(visibleTeamButtons(team).find(b=>b.dataset.action==='play').disabled,true);
   motionDo(team,'options');assert.equal(actions().length,13);motionDo(team,'length',{value:3});assert.equal(team.data.motionOptionsOpen,false);check(10,[...edit,'slot']);
   for(const move of ['clap','clap','wave'])motionDo(team,'pick',{move});check(11,[...edit,'slot','confirm']);
   motionDo(team,'options');assert.equal(actions().length,17);motionDo(team,'swap');assert.equal(team.data.motion.leader,'child');assert.deepEqual(Array.from(team.data.motion.moves),['clap','clap','wave']);
   motionDo(team,'step');check(6,['end','sound','resume','step','options','confirm']);
-  motionDo(team,'options');assert.equal(actions().length,10);motionDo(team,'replay');check(4,['end','sound','pause','confirm']);
+  motionDo(team,'options');assert.equal(actions().length,12);motionDo(team,'replay');check(4,['end','sound','pause','confirm']);
   motionDo(team,'pause');motionDo(team,'step');motionDo(team,'resume');const tick=timers.get(team._motionTimer);for(let i=0;i<6;i++)tick();
   check(6,['end','sound','challenge','swap','options','confirm']);assert.ok(visibleTeamButtons(team).find(b=>b.dataset.action==='challenge').attrs.class.includes('primary'));
-  motionDo(team,'options');assert.equal(actions().length,9);motionDo(team,'edit');motionDo(team,'challenge');
+  motionDo(team,'options');assert.equal(actions().length,11);motionDo(team,'slot',{index:0});motionDo(team,'challenge');
   check(9,['end','sound','answer','answer','answer','hint','skip','options','confirm']);motionDo(team,'options');assert.equal(actions().length,11);
   motionDo(team,'hint');motionDo(team,'skip');check(5,['end','sound','swap','options','confirm']);motionDo(team,'options');assert.equal(actions().length,7);
   motionDo(team,'demo');assert.deepEqual(actions(),['close-demo']);motionDo(team,'close-demo');assert.equal(team.data.motion.phase,'challenge-result');
@@ -3526,4 +3526,37 @@ test('点心表演可立刻拿勺或下一口，帮助后台恢复只保静态�
  snackDo(h,p,'help-open');assert.equal(p.data.cues[0].reaction,null);assert.equal(p.data.reactionPose,'strawberry');assert.ok(live.destroyed);snackDo(h,p,'help-close');assert.equal(JSON.stringify(p.data.shop),snapshot);assert.equal(h.audios.length,count);assert.equal(p.data.cues[0].reaction,null);
  p.onHide();p.onShow();h.render();assert.equal(JSON.stringify(p.data.shop),snapshot);assert.equal(p.data.reactionPose,'strawberry');assert.equal(p.data.cues[0].reaction,null);assert.equal(h.audios.length,count);
  snackDo(h,p,'taste');assert.equal(p.data.shop.phase,'finished');assert.equal(p.data.cues[0].reaction.key,'ass');const saved=h.storage.get('family-play:v1');saved.budget={used:300000,active:null,restUntil:Date.now()+60000};h.storage.set('family-play:v1',saved);p.clock();h.render();assert.equal(p.data.view,'rest');assert.equal(p.data.reactionPose,'neutral');assert.equal(p.data.cues[0].reaction,null);assert.ok(h.audios.every(a=>a.destroyed));assert.equal(h.timers.size,1);p.onUnload();
+});
+
+test('动作火车暂停或到站可直接改第一组任一节，保整列与先选者后主动从头播放',async()=>{
+ const original=Date.now;Date.now=()=>2000000;
+ try{for(const phase of ['paused','finished'])for(const length of [2,3])for(const leader of ['adult','child'])for(let index=0;index<length;index++){
+  const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('team');p.onLoad({activity:'motion'});p.onShow();
+  if(length===3)motionDo(p,'length',{value:3});if(leader==='child')motionDo(p,'swap');const moves=['wave','clap','palms'].slice(0,length);for(const move of moves)motionDo(p,'pick',{move});
+  motionDo(p,'sound');motionDo(p,'play');const oldTick=h.timers.get(p._motionTimer);if(phase==='paused'){oldTick();motionDo(p,'pause');}else for(let i=0;i<length*2;i++)oldTick();assert.equal(p.data.motion.phase,phase);
+  const nodes=()=>templateElements(p,'team'),buttons=()=>visibleTeamButtons(p);assert.equal(buttons().filter(b=>b.dataset.action==='slot').length,length);assert.equal(nodes().filter(n=>n.className?.split(' ').includes('slot-selected')).length,0);
+  const oldSlot={currentTarget:{dataset:buttons().find(b=>b.dataset.action==='slot'&&b.dataset.index===index).dataset}},snapshot=JSON.stringify(p.data.motion),token=p.data.motionToken;
+  for(const bad of [-1,length,NaN,Infinity,'01','1.0',undefined]){p.motionAction(motionEvent(p,{action:'slot',index:bad}));assert.equal(JSON.stringify(p.data.motion),snapshot);assert.equal(p.data.motionToken,token);}
+  const audioCount=h.audios.length;motionDo(p,'slot',{index});assert.equal(p.data.motion.phase,'edit');assert.equal(p.data.motion.slot,index);assert.equal(p.data.motion.cursor,-1);assert.equal(p.data.motion.leader,leader);assert.deepEqual(Array.from(p.data.motion.moves),moves);assert.equal(p._motionTimer,null);assert.equal(h.audios.length,audioCount);assert.ok(h.audios.every(a=>a.destroyed));
+  assert.equal(nodes().filter(n=>n.className?.split(' ').includes('motion-work-group')).length,2);assert.equal(nodes().filter(n=>n.className?.split(' ').includes('slot-selected')).length,1);assert.equal(nodes().filter(n=>n.className?.split(' ').includes('motion-car-mark')&&n.text==='正在改').length,1);assert.equal(nodes().filter(n=>n.className?.split(' ').includes('motion-car')).length,length);assert.ok(nodes().filter(n=>n.className?.split(' ').includes('motion-car')).every(n=>!n.handler));
+  const altered=moves[index]==='palms'?'wave':'palms';motionDo(p,'pick',{move:altered});const expected=moves.map((move,i)=>i===index?altered:move);assert.equal(p.data.motionStage.pose,altered);assert.equal(p.data.motion.slot,index);assert.deepEqual(Array.from(p.data.motion.moves),expected);
+  p.motionAction(oldSlot);oldTick();assert.deepEqual(Array.from(p.data.motion.moves),expected);assert.equal(p.data.motion.phase,'edit');assert.equal(h.audios.length,audioCount);
+  motionDo(p,'play');const tick=h.timers.get(p._motionTimer);for(let pos=0;pos<length*2;pos++){assert.equal(p.data.motion.cursor,pos);assert.equal(p.data.motionCurrent.id,expected[pos%length]);assert.equal(p.data.motionStage.pose,expected[pos%length]);tick();}assert.equal(p.data.motion.phase,'finished');assert.deepEqual(h.storage.get('family-play:v1').stickers,[]);p.onUnload();assert.equal(h.timers.size,0);
+ }}finally{Date.now=original;}
+});
+
+test('动作车厢快捷编辑不侵入挑战或示范确认，跳过仍留问号，只有明确退出后才能改',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('team');p.onLoad({activity:'motion'});p.onShow();motionDo(p,'length',{value:3});const moves=['wave','clap','palms'];for(const move of moves)motionDo(p,'pick',{move});
+ const blocked=()=>{const before=JSON.stringify(p.data.motion),token=p.data.motionToken;assert.equal(visibleTeamButtons(p).filter(b=>b.dataset.action==='slot').length,0);for(let i=0;i<3;i++)p.motionAction(motionEvent(p,{action:'slot',index:i}));assert.equal(JSON.stringify(p.data.motion),before);assert.equal(p.data.motionToken,token);};
+ for(const result of ['skipped','right'])for(let gap=0;gap<3;gap++){
+  motionDo(p,'challenge');assert.equal(p.data.motion.challenge.gap,gap);blocked();assert.equal(p.data.motionStage.pose,'neutral');motionDo(p,'answer',{move:moves.find(m=>m!==moves[gap])});blocked();motionDo(p,'hint');blocked();
+  const old=motionEvent(p,{action:'answer',move:moves[gap]});if(result==='right')motionDo(p,'answer',{move:moves[gap]});else motionDo(p,'skip');blocked();assert.equal(p.data.motionStage.pose,result==='right'?moves[gap]:'neutral');assert.equal(p.data.motionGroups[1].beats[gap].move,result==='right'?moves[gap]:null);
+  motionDo(p,'edit');assert.equal(p.data.motion.phase,'edit');assert.equal(p.data.motion.challenge,null);p.motionAction(old);assert.equal(p.data.motion.phase,'edit');assert.deepEqual(Array.from(p.data.motion.moves),moves);
+ }
+ motionDo(p,'demo');blocked();motionDo(p,'close-demo');motionDo(p,'confirm');blocked();assert.deepEqual(h.storage.get('family-play:v1').stickers,[]);p.onUnload();
+});
+
+test('动作车厢同代后台保暂停作品，直接编辑后再后台仍保所改位置且不自动播放',async()=>{
+ const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('team');p.onLoad({activity:'motion'});p.onShow();for(const move of ['wave','clap'])motionDo(p,'pick',{move});motionDo(p,'play');motionDo(p,'pause');p.onHide();p.onShow();assert.deepEqual(Array.from(p.data.motion.moves),['wave','clap']);assert.equal(p.data.motion.phase,'paused');
+ motionDo(p,'slot',{index:1});motionDo(p,'pick',{move:'palms'});p.onHide();p.onShow();assert.equal(p.data.motion.phase,'edit');assert.equal(p.data.motion.slot,1);assert.deepEqual(Array.from(p.data.motion.moves),['wave','palms']);assert.equal(p._motionTimer,null);assert.equal(h.audios.length,0);p.onUnload();
 });

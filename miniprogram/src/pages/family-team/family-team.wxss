@@ -212,3 +212,5 @@
 .motion-play .motion-workshop .motion-pose-palms.motion-pulse-a .motion-bunny-right .motion-bunny-swing,
 .motion-play .motion-workshop .motion-pose-palms.motion-pulse-b .motion-bunny-right .motion-bunny-swing{animation:none;transition:none}
 }
+/* Static first-group cars are editable; current playback and editing selection stay distinct. */
+.family.motion-play .motion-workshop .motion-slot.motion-current{border-color:#b94722;background:#fff0d1;box-shadow:0 3px 0 #b94722}
