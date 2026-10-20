@@ -1,5 +1,7 @@
 # 下一阶段：维护效率与条件判断体验
 
+连续点心柜台候选已实现：Astra只读规划后的精确2c622da合同经fresh6.1 Sol独立方案PASS。原510rpx几何舞台与自然流操作架并列在同一柜台，水果篮/做法成组可换行且64px；ready真实成品是唯一serve按钮，内杯/串仅绘图、标签随ready自然扩高，原台外送出取消，帮助同步成品触点。served原手势/杯勺/串和全部Page业务TS/规则/音频/预算/生命周期保持，五阶段不加任务/奖励/资料/网络。24项相关回归及完整493/493实际0，82摘要ab12bb471540d49f6e920c06cce0ed1bdd3567dc8d3f5e844aea805f7d880cf0，46产物1199170bytes增3943，仅点心WXML/WXSS两件变，其余44含全部JS/其它游戏/音频逐字；库pub rev99/v61及110知识208不同场景题112来源、100作品56节选0全文保持。固定未签收包family-review-v61-snack-play-focus-ab12bb47.md，971252bytes/SHA b427c96f8977a2bd263dc725309eb54f495c64bb18b3a74c8f12c2b563ed1a44，两树49旧件保持。精确实现独立审查/必要修复复评、授权PR双CI/主树与官方内部预览最终以本机artifacts/snack-play-focus-delivery.md为准，验收acceptance-snack-play-focus.md。容量研究候选只保本机未导入，本轮优先完整儿童体验；不据工程上调60分，原生排版/读屏/触感与家庭主动复玩仍待。不同具名人签/家庭/双端分享/平台、UI/来源STOP、AppID与全部历史及长期整体目标保持。
+
 点心短音本批以snack-sound-design.md为准：复用资产补主动压/尝反馈，完整静音可玩，独立审查与交付见本机artifacts/snack-sound-delivery.md。下一体验观察仍是孩子能否发现舀勺/退回、主动再试和声音是否舒服；不以新按钮或检查数代替真实反馈。长期来源研究/规模与所有真人/平台条件保持。
 
 当前批次按snack-scoop-design.md实施果泥亲手舀起/举勺/退回，优先直接物件与因果反馈；动作快捷编辑尚未实施。完成精确独立评审和授权交付后，以真实小屏拿勺/浅液面/外放退回与孩子主动再舀为体验观察点，不以新增入口、题数或测试数上调评分。最终以本机artifacts/snack-play-depth-delivery.md及acceptance-snack-scoop.md为准。
