@@ -6,6 +6,7 @@
   <view class="lead">学习、游戏，选一个开始</view>
   <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">大人的学习屋</view><view class="role-desc">分龄知识 · 回应练习</view></view><text class="arrow">→</text></button>
   <button class="role-card child-card" bindtap="kids"><view class="role-icon">🧩</view><view><view class="role-title">孩子的游戏屋</view><view class="role-desc">3–6岁 · 点一点就能玩</view></view><text class="arrow">→</text></button>
+  <button class="role-card theatre-card" bindtap="theatre"><view class="theatre-seal">戏</view><view><view class="role-title">纸上戏班</view><view class="role-desc">8–9岁阅读冒险 · 给故事换个办法</view></view><text class="arrow">→</text></button>
   <button class="secondary" bindtap="team">🤝 我们一起玩 →</button>
   <view class="footnote">不用登录 · 记录留在本机</view>
  </block>

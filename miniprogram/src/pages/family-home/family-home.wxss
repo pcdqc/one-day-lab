@@ -26,3 +26,5 @@
 .play-preparation .headline{font-size:28px}.large .play-preparation .headline{font-size:34px}.prepare-icon{font-size:32px;margin:6px 0}
 
 .home-toolbar .brand{white-space:nowrap;flex-shrink:0}.family .font-toggle{width:auto}.home-toolbar .brand-dot{display:none}@media(max-height:700px){.hero .headline{font-size:22px}.family .role-card{min-height:70px;padding:8px 12px}.role-desc{font-size:15px}.large .role-desc{font-size:18px}.family .secondary{margin:8px 0;padding:8px 12px}.lead{font-size:17px}.family.large .lead{font-size:20px}}
+
+.family .theatre-card{background:#f4ead8;border-color:#a63b31;box-shadow:0 4px 0 #a63b31}.theatre-seal{display:flex;align-items:center;justify-content:center;background:#a63b31;color:#fff4dc;border-radius:4px;min-width:44px;height:48px;font:28px serif;transform:rotate(-4deg)}.theatre-card .role-desc{line-height:1.5}

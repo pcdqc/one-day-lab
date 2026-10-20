@@ -1,0 +1,41 @@
+<view class="theatre {{large?'large':''}}">
+ <view class="mast"><text class="seal">纸</text><text class="brand">纸上戏班</text><button class="home" data-token="{{token}}" bindtap="home">回首页</button></view>
+ <block wx:if="{{view==='cover'}}">
+  <view class="eyebrow">成语里的另一种办法 · 第一出</view><view class="cover-title">木剑<text>失踪记</text></view>
+  <view class="cover-subtitle">读懂一句话，故事就会不一样。</view>
+  <image wx:if="{{poster}}" class="poster" src="/subpackages/theatre/assets/poster.svg" mode="widthFix" binderror="posterError" aria-label="两个纸偶在船上排演"/>
+  <view class="cover-copy"><text class="chapter-number">01</text><view><view class="section-title">这次，你来当导演。</view><text>听纸偶说经过 → 排好时间带 → 开演找木剑</text></view></view>
+  <view class="reader-note">适合8–9岁短文读者：能读两段话，理解“先、后来、他指谁”。家人也可以分角色一起读。</view>
+  <button class="quiet" data-token="{{token}}" bindtap="coRead">{{coRead?'✓ 分角色一起读':'○ 我们分角色一起读'}}</button>
+  <view wx:if="{{coRead}}" class="reader-note">家人读交接证词，孩子读岸边证词；轮流安排一拍，再交换角色。</view>
+  <button class="primary" data-token="{{token}}" bindtap="start">{{ready?'走进纸上戏班 →':'大人确认，走进戏班 →'}}</button>
+  <button class="quiet" data-token="{{token}}" data-id="first" bindtap="start">想先试操作？从两拍开始</button><view class="fine">不用登录 · 可随时停演与退出</view>
+ </block>
+ <block wx:elif="{{view==='rest'}}"><view class="rest-card"><view class="eyebrow">幕间休息</view><view class="cover-title">先歇一会儿</view><view>纸偶把这一幕留在这里。约{{restSeconds}}秒后，可以主动继续。</view><button class="primary" data-token="{{token}}" bindtap="home">先回首页</button></view></block>
+ <block wx:elif="{{game}}">
+  <view class="act-title"><view><view class="eyebrow">{{coRead?'分角色共演':'小导演的舞台'}}</view><view class="section-title">{{chapter.title}}</view></view><button class="quiet help" data-token="{{token}}" bindtap="helpAction">怎么玩</button></view>
+  <view class="stage" aria-label="{{currentLine}}">
+   <view class="moon"></view><view class="curtain left"></view><view class="curtain right"></view>
+   <view class="landmarks"><view class="willow"><view class="tree-crown"></view><view class="trunk"></view><text>柳树</text></view><view class="bridge"><view class="arch"></view><text>石桥</text></view><view class="dock"><view class="pier"></view><text>码头</text></view></view>
+   <view class="river"><view class="wave one"></view><view class="wave two"></view></view>
+   <view class="boat" style="left:{{boatLeft}}%"><view class="puppet ahe"><view class="head"></view><view class="coat red"></view><text>阿禾</text><view wx:if="{{heldBy==='ahe'}}" class="sword held"></view></view><view wx:if="{{game.chapter!=='first'}}" class="puppet aqing"><view class="head"></view><view class="coat blue"></view><text>阿青</text><view wx:if="{{heldBy==='aqing'}}" class="sword held"></view></view><view class="hull"></view><view wx:if="{{rope}}" class="rope"></view></view>
+   <view wx:if="{{showSword}}" class="sword dropped" style="left:{{swordLeft}}%"></view><view wx:if="{{game.phase==='complete'}}" class="found-stamp">木剑找到了</view>
+   <view class="stage-caption">{{currentLine}}</view>
+  </view>
+  <view wx:if="{{help}}" class="help-paper"><view class="section-title">给导演一个小提示</view><view wx:if="{{help===1}}">先找木剑掉下前，拿着它的是谁；再看那个人当时站哪儿。</view><view wx:elif="{{help===2}}">把“交给／归还”的话与岸边证词放在一起看。船头和船尾，对着不同的岸景。</view><view wx:else>例子：“船到码头以后才系红绳”，表示“到码头”要排在“系红绳”前。其余几拍由你决定。</view><view class="fine">再点“怎么玩”可看下一条，最后收起。</view></view>
+  <block wx:if="{{game.phase!=='complete'}}">
+   <view class="section-kicker">证词，随时可以重读</view><view class="clue-tabs"><button wx:for="{{chapter.clues}}" wx:key="id" class="clue-tab {{clue===item.id?'active':''}}" data-token="{{token}}" data-id="{{item.id}}" bindtap="clueAction">线索 {{index+1}}</button></view>
+   <block wx:for="{{chapter.clues}}" wx:key="id"><view wx:if="{{clue===item.id}}" class="clue-paper {{game.feedback.clueId===item.id?'focused':''}}">{{item.text}}</view></block>
+  </block>
+  <view wx:if="{{game.feedback}}" class="feedback" aria-live="polite">{{game.feedback.message}}</view>
+  <block wx:if="{{game.phase==='planning'}}">
+   <view class="section-kicker">把 {{chapter.events.length}} 拍排成一段戏</view>
+   <view class="timeline"><view wx:if="{{!plan.length}}" class="empty-plan">先从下面选一拍，放进时间带。</view><view wx:for="{{plan}}" wx:key="id" class="beat"><text class="beat-no">{{index+1}}</text><text class="beat-name">{{item.name}}</text><button class="small" data-token="{{token}}" data-action="up" data-index="{{index}}" bindtap="action" disabled="{{index===0}}" aria-label="把这一拍上移">↑</button><button class="small" data-token="{{token}}" data-action="remove" data-index="{{index}}" bindtap="action" aria-label="取回这一拍">取回</button></view></view>
+   <view class="palette"><button wx:for="{{palette}}" wx:key="id" class="event-card {{item.used?'used':''}}" data-token="{{token}}" data-action="append" data-id="{{item.id}}" bindtap="action" disabled="{{item.used}}"><text>{{item.used?'✓':'＋'}}</text>{{item.name}}</button></view>
+   <button class="primary" data-token="{{token}}" data-action="rehearse" bindtap="action">按我的时间带开演 →</button>
+  </block>
+  <block wx:elif="{{game.phase==='rehearsing'}}"><view class="section-kicker">{{game.frame}} / {{plan.length}} 拍 · 纸偶照你的安排演</view><view class="row"><button class="primary" data-token="{{token}}" data-action="{{game.paused?'resume':'pause'}}" bindtap="action">{{game.paused?'继续开演':'暂停'}}</button><button class="quiet" data-token="{{token}}" bindtap="step">下一拍 →</button></view><button class="quiet" data-token="{{token}}" data-action="edit" bindtap="action">回时间带改一拍</button></block>
+  <block wx:elif="{{game.phase==='search'}}"><view class="section-kicker">木剑留在哪儿？</view><view class="row"><button wx:for="{{locations}}" wx:key="id" class="place {{game.location===item.id?'selected':''}}" data-token="{{token}}" data-action="location" data-id="{{item.id}}" bindtap="action">{{item.name}}</button></view><view class="section-kicker">你想怎样把它找回来？</view><button class="method {{game.method==='boat'?'selected':''}}" data-token="{{token}}" data-action="method" data-id="boat" bindtap="action"><text class="method-title">让船返回</text><text>回到原格，用舞台提钩取回</text></button><button class="method {{game.method==='shore'?'selected':''}}" data-token="{{token}}" data-action="method" data-id="shore" bindtap="action"><text class="method-title">请岸上纸偶接力</text><text>在原格接力，把道具交回来</text></button><button class="primary" data-token="{{token}}" data-action="search" bindtap="action">按这个办法找 →</button><button class="quiet" data-token="{{token}}" data-action="edit" bindtap="action">再看一次自己的时间带</button></block>
+  <block wx:elif="{{game.phase==='complete'}}"><view class="ending"><view class="eyebrow">这一出，由你演成</view><view class="section-title">{{game.method==='boat'?'船回去了，木剑回来了。':'有人接力，故事接着演。'}}</view><view>{{chapter.originalCard.meaning}}</view></view><view class="original-card"><view class="section-kicker">成语原典 · 刻舟求剑</view>{{chapter.originalCard.adaptation}}</view><button class="quiet" wx:if="{{game.chapter==='first'}}" data-token="{{token}}" data-id="core" bindtap="chapterAction">试试两位纸偶的故事 →</button><button class="quiet" wx:elif="{{game.chapter==='core'}}" data-token="{{token}}" data-id="return" bindtap="chapterAction">换一句证词，再当一次导演 →</button><button class="quiet" data-token="{{token}}" bindtap="another">试试另一种找回办法</button><button class="primary" data-token="{{token}}" bindtap="home">谢幕，先去休息</button></block>
+ </block>
+</view>

@@ -1,3 +1,4 @@
+import { createTrial, normalizeTrial, reduceTrial, type TheatreTrial, type TrialEvent } from '../../../packages/family/theatre-trial.ts';
 import { clearAvatar } from "./avatar.ts";
 import publication from "./family-publication.json";
 import { normalizeGarden, type GardenLayout } from "../../../packages/family/decorate.ts";
@@ -40,10 +41,17 @@ const unitIds = new Set(catalog.units.map(u => u.id));
 const KEY = "family-play:v1";
 let failedBudget: Budget | null = null;
 let clearEpoch = 0;
+let trialFault = false;
+function trialProjection(trial: TheatreTrial): TheatreTrial {
+  return trialFault ? reduceTrial(trial, { type: "writeFailure", date: theatreDate() }) : trial;
+}
+function theatreDate() { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); }
 export function familyClearEpoch() { return clearEpoch; }
 export interface LocalState {
   ready: boolean;
   playReady: boolean;
+  theatreReady: boolean;
+  theatreTrial: TheatreTrial;
   role: Role;
   age: Age;
   large: boolean;
@@ -60,6 +68,8 @@ export function readState(): LocalState {
   const defaults: LocalState = {
     ready: false,
     playReady: false,
+    theatreReady: false,
+    theatreTrial: trialProjection(createTrial()),
     role: "parent",
     age: "preschool",
     large: false,
@@ -82,6 +92,8 @@ export function readState(): LocalState {
       ? raw.stickers.filter((x: unknown) => typeof x === "string" && ["kitchen", "train", "garden", "team"].includes(x)).slice(0, 4) : [];
     return {
       ready: raw.ready === true,
+      theatreReady: raw.theatreReady === true,
+      theatreTrial: trialProjection(normalizeTrial(raw.theatreTrial)),
       playReady: Object.prototype.hasOwnProperty.call(raw, "playReady")
         ? raw.playReady === true
         : raw.ready === true && raw.age === "preschool",
@@ -122,7 +134,9 @@ export function readState(): LocalState {
 }
 export function writeState(s: LocalState, notify = true): boolean {
   try {
-    wx.setStorageSync(KEY, s);
+    const projected = trialFault ? { ...s, theatreTrial: trialProjection(normalizeTrial(s.theatreTrial)) } : s;
+    wx.setStorageSync(KEY, projected);
+    if (trialFault) trialFault = false;
     return true;
   } catch {
     if (notify) wx.showToast({ title: "本机空间不足，记录未保存", icon: "none" });
@@ -164,6 +178,7 @@ export function clearFamily() {
   try {
     wx.removeStorageSync(KEY);
     failedBudget = null;
+    trialFault = false;
     ++clearEpoch;
   } catch {
     wx.showToast({ title: "清除失败，请重试", icon: "none" });
@@ -184,4 +199,30 @@ export function sourceCards(ids: string[]) {
 export function copySource(event: WechatMiniprogram.TouchEvent) {
   const s = sources.find((s) => s.id === event.currentTarget.dataset.id);
   if (s) wx.setClipboardData({ data: s.url });
+}
+
+export function prepareTheatre(epoch: number): boolean {
+  return epoch === clearEpoch && patchState({ theatreReady: true });
+}
+export function readTheatreTrial(): TheatreTrial { return readState().theatreTrial; }
+function saveTrialEvent(event: TrialEvent, epoch: number): boolean {
+  if (epoch !== clearEpoch) return false;
+  // A failed statistic never survives as an old valid window through another
+  // page's successful budget/preferences write. Only a missing window recovers.
+  if (trialFault && !writeState(readState())) return false;
+  const state = readState(), next = reduceTrial(state.theatreTrial, event);
+  if (JSON.stringify(next) === JSON.stringify(state.theatreTrial)) return true;
+  const saved = writeState({ ...state, theatreTrial: next });
+  if (!saved) trialFault = true;
+  return saved;
+}
+export function setTheatreTrial(enabled: boolean, epoch: number): boolean {
+  return saveTrialEvent({ type: enabled ? 'enable' : 'disable', date: theatreDate() }, epoch);
+}
+export function theatreTrialEvent(event: TrialEvent, epoch: number): boolean {
+  if (['enable', 'disable', 'confirmIntegrity', 'reportMissing'].includes(event.type)) return false;
+  return saveTrialEvent(event, epoch);
+}
+export function confirmTheatreIntegrity(valid: boolean, epoch: number): boolean {
+  return saveTrialEvent({ type: valid ? 'confirmIntegrity' : 'reportMissing', date: theatreDate() }, epoch);
 }

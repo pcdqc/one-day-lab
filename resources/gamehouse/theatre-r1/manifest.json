@@ -1,0 +1,20 @@
+{
+  "version": "theatre-r1",
+  "status": "draft",
+  "remote": {
+    "enabled": false,
+    "baseUrl": null
+  },
+  "packageRoot": "subpackages/theatre",
+  "files": [
+    {
+      "id": "poster",
+      "path": "poster.svg",
+      "type": "image/svg+xml",
+      "bytes": 1957,
+      "sha256": "105da86b36c8d1d124e03c0a583143a14d905331646cfabd02a6d37613137df6",
+      "localFallback": "/subpackages/theatre/assets/poster.svg",
+      "rights": "项目原创矢量，AI辅助代码绘制；真人权利签收待完成"
+    }
+  ]
+}
