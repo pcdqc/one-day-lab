@@ -134,3 +134,10 @@ test('戏班类名与主包全局样式隔离，说明及入口不再依赖共�
  assert.ok(wxml.indexOf('bindtap="start"')<wxml.indexOf('class="th-poster"'),'primary entry precedes poster');
  assert.ok(wxml.indexOf('class="th-stage-caption"')>wxml.indexOf('class="th-found-stamp"'));
 });
+test('打开和退出操作说明各轮事件代次，前后旧动作/换章/准备不能穿越说明',async()=>{
+ const h=await harness(),cover=h.page('theatre'),oldStart=h.event(cover);cover.guide(h.event(cover));cover.closeGuide(h.event(cover));cover.start(oldStart);assert.equal(cover.data.game,null);assert.equal(h.api.readState().theatreReady,false);
+ const p=h.play();h.action(p,'append',{id:'drop'});const oldAppend=h.event(p,{action:'append',id:'dock'}),oldChapter=h.event(p,{id:'core'}),before=p.data.token;
+ p.guide(h.event(p));assert.notEqual(p.data.token,before);const fromGuide=h.event(p);p.closeGuide(h.event(p));assert.notEqual(p.data.token,fromGuide.currentTarget.dataset.token);
+ p.action(oldAppend);p.chapterAction(oldChapter);p.guide(fromGuide);assert.deepEqual(Array.from(p.data.game.plan),['drop']);assert.equal(p.data.game.chapter,'first');assert.equal(p.data.guideStep,0);
+ h.action(p,'append',{id:'dock'});assert.deepEqual(Array.from(p.data.game.plan),['drop','dock']);
+});

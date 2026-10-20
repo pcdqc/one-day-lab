@@ -6,7 +6,7 @@
    <view class="th-section-title">{{guideSteps[guideStep-1].title}}</view>
    <view class="th-guide-copy">{{guideSteps[guideStep-1].copy}}</view>
    <view class="th-guide-example">
-    <view class="th-section-kicker">操作示例，与这一局的答案无关</view>
+    <view class="th-section-kicker">两个动作的小例子，不代填你的顺序</view>
     <block wx:if="{{guideStep===1}}"><view class="th-demo-speech">“船到码头以后，才系红绳。”</view><view class="th-demo-note">先找“以后、才”这样的词。</view></block>
     <block wx:elif="{{guideStep===2}}"><view class="th-demo-card">① 船到码头</view><view class="th-demo-arrow">↓ 然后</view><view class="th-demo-card">② 系红绳</view><view class="th-demo-note">点动作卡放入顺序。用“上移”调整，用“取回”重选。</view></block>
     <block wx:elif="{{guideStep===3}}"><view class="th-demo-card">第1拍：船到码头</view><view class="th-demo-arrow">↓ 点“下一拍”</view><view class="th-demo-card">第2拍：给船系绳</view><view class="th-demo-note">排演照着你安排的顺序发生。线索有冲突，就回去改。</view></block>

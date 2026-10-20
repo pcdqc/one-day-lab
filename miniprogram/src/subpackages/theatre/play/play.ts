@@ -129,7 +129,7 @@ Page({
   guide(e:WechatMiniprogram.TouchEvent){
     if(!this.eventOk(e)||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;
     this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});
-    this.setData({guideStep:1,help:0});if(this._game)this.paint();
+    this.setData({guideStep:1,help:0,token:++this._session});if(this._game)this.paint();
   },
   guideTurn(e:WechatMiniprogram.TouchEvent){
     if(!this.eventOk(e)||this.data.guideStep===0||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;
@@ -138,7 +138,7 @@ Page({
   },
   closeGuide(e:WechatMiniprogram.TouchEvent){
     if(!this.eventOk(e)||this.data.guideStep===0||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;
-    this.setData({guideStep:0});if(this._game)this.paint();
+    this.setData({guideStep:0,token:++this._session});if(this._game)this.paint();
   },
   helpAction(e:WechatMiniprogram.TouchEvent){
     if(!this.eventOk(e)||this.data.view!=='play'||this.data.guideStep!==0||!this.playAllowed())return;
