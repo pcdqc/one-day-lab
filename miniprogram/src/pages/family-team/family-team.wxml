@@ -83,17 +83,17 @@
               <text class="motion-stage-label">{{motionStage.label}}</text>
             </view>
             <block wx:for="{{motionGroups}}" wx:for-item="group" wx:key="index">
-              <view wx:if="{{motion.phase!=='edit' || group.index===0}}" class="motion-work-group">
+              <view wx:if="{{motion.phase!=='edit' || group.index===0 || motionReady}}" class="motion-work-group">
                 <view class="motion-row-label">{{group.index===0?'第一组 · 你们的作品':'第二组 · 再来一遍'}}</view>
                 <view class="motion-train-row">
                   <view class="motion-engine" aria-hidden="true">🚂</view>
                   <view class="motion-pattern">
-                    <block wx:if="{{motion.phase==='edit'}}">
-                      <button wx:for="{{motionSlots}}" wx:key="index" class="motion-slot {{motion.slot===item.index?'slot-selected':''}}" data-action="slot" data-index="{{item.index}}" data-motion-token="{{motionToken}}" bindtap="motionAction" aria-label="第{{item.index+1}}节，{{item.actor}}选，{{item.label}}，{{motion.slot===item.index?'正在选，':''}}点击更换">
+                    <block wx:if="{{group.index===0 && (motion.phase==='edit' || motion.phase==='paused' || motion.phase==='finished')}}">
+                      <button wx:for="{{motionSlots}}" wx:key="index" class="motion-slot {{motion.phase==='edit' && motion.slot===item.index?'slot-selected':''}} {{motion.phase==='paused' && motionStage.position===item.index?'motion-current':''}}" data-action="slot" data-index="{{item.index}}" data-motion-token="{{motionToken}}" bindtap="motionAction" aria-label="第一组，第{{item.index+1}}节，{{item.actor}}选，{{item.label}}，{{motion.phase==='edit' && motion.slot===item.index?(motionReady?'正在改，':'正在选，'):''}}点击改这一节">
                         <view class="motion-link" aria-hidden="true"></view>
                         <view class="motion-car-icon" aria-hidden="true">{{item.icon}}</view>
                         <text class="motion-car-caption">{{item.actor}} · {{item.index+1}}</text>
-                        <view class="motion-car-mark"><text>{{motion.slot===item.index?'正在选':''}}</text></view>
+                        <view class="motion-car-mark"><text>{{motion.phase==='edit'?(motion.slot===item.index?(motionReady?'正在改':'正在选'):''):'点我改'}}</text></view>
                         <view class="motion-wheels" aria-hidden="true"><view class="motion-wheel"></view><view class="motion-wheel"></view></view>
                       </button>
                     </block>
@@ -113,7 +113,7 @@
           </view>
           <block wx:if="{{motion.phase==='edit'}}">
             <view class="motion-choices"><button wx:for="{{motionChoices}}" wx:key="id" data-action="pick" data-move="{{item.id}}" data-motion-token="{{motionToken}}" bindtap="motionAction"><view>{{item.icon}}</view><text>{{item.label}}</text></button></view>
-            <button class="primary motion-primary" disabled="{{!motionReady}}" data-action="play" data-motion-token="{{motionToken}}" bindtap="motionAction">▶ 开火车，跟着做</button>
+            <button class="primary motion-primary" disabled="{{!motionReady}}" data-action="play" data-motion-token="{{motionToken}}" bindtap="motionAction">▶ 从头开火车</button>
             <view class="motion-note">点车厢可以换动作，相同动作也能编。</view>
           </block>
           <button wx:if="{{motion.phase==='playing'}}" class="primary motion-primary" data-action="pause" data-motion-token="{{motionToken}}" bindtap="motionAction">Ⅱ 暂停一下</button>
@@ -130,7 +130,7 @@
             <view wx:if="{{motion.phase==='paused'}}" class="motion-tools"><button data-action="replay" data-motion-source="options" data-motion-options-epoch="{{motionOptionsEpoch}}" data-motion-token="{{motionToken}}" bindtap="motionAction">↻ 从头开</button></view>
             <view wx:if="{{motionReady && (motion.phase==='edit' || motion.phase==='paused')}}" class="motion-tools"><button data-action="challenge" data-motion-source="options" data-motion-options-epoch="{{motionOptionsEpoch}}" data-motion-token="{{motionToken}}" bindtap="motionAction">？ 补一节试试</button></view>
             <view wx:if="{{motionReady && (motion.phase==='edit' || motion.phase==='finished')}}" class="motion-tools"><button data-action="step" data-motion-source="options" data-motion-options-epoch="{{motionOptionsEpoch}}" data-motion-token="{{motionToken}}" bindtap="motionAction">一拍一拍看 →</button></view>
-            <view class="motion-tools"><button wx:if="{{motion.phase!=='edit'}}" data-action="edit" data-motion-source="options" data-motion-options-epoch="{{motionOptionsEpoch}}" data-motion-token="{{motionToken}}" bindtap="motionAction">✎ 回去改一节</button><button data-action="demo" data-motion-source="options" data-motion-options-epoch="{{motionOptionsEpoch}}" data-motion-token="{{motionToken}}" bindtap="motionAction">☝ 怎么玩</button></view>
+            <view class="motion-tools"><button wx:if="{{motion.phase==='challenge' || motion.phase==='challenge-result'}}" data-action="edit" data-motion-source="options" data-motion-options-epoch="{{motionOptionsEpoch}}" data-motion-token="{{motionToken}}" bindtap="motionAction">✎ 回去改一节</button><button data-action="demo" data-motion-source="options" data-motion-options-epoch="{{motionOptionsEpoch}}" data-motion-token="{{motionToken}}" bindtap="motionAction">☝ 怎么玩</button></view>
           </view>
           <view class="motion-note">可坐着玩，不舒服就换动作或只看图。由家人确认，手机不识别动作。</view>
           <button wx:if="{{motionReady}}" class="secondary motion-confirm" data-action="confirm" data-motion-token="{{motionToken}}" bindtap="motionAction">我们一起试过了 ✓</button>
