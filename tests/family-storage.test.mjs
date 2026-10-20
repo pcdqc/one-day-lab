@@ -44,3 +44,10 @@ test('失败预算续算读取最新限额，恢复保存后不重复计算旧�
   faults.write=false;api.patchState({limit:10});faults.write=true;advance(180001);const b=api.childBudget(true);assert.equal(b.used,300001);assert.equal(b.restUntil,0);
   faults.write=false;api.childBudget(true);assert.equal(storage.get(key).budget.used,300001);advance(1000);api.childBudget(false);assert.equal(storage.get(key).budget.used,301001);
 });
+
+test('冷启动丢弃旧活动时间戳而保已用时；首写失败后仍按当前进程累计',async()=>{
+ const h=await harness();h.storage.set(key,{limit:10,budget:{used:120000,active:1,restUntil:0}});h.advance(86400000);h.faults.write=true;const b=h.api.childBudget(true);assert.equal(b.used,120000);assert.equal(b.restUntil,0);h.advance(5000);assert.equal(h.api.childBudget(true).used,125000);h.faults.write=false;assert.equal(h.api.childBudget(false).used,125000);assert.equal(h.storage.get(key).budget.used,125000);assert.equal(h.storage.get(key).budget.active,null);
+});
+test('冷启动保留真正休息及到期复位，已结算用满也不能绕过',async()=>{
+ const h=await harness();h.storage.set(key,{limit:5,budget:{used:300000,active:null,restUntil:61000}});assert.equal(h.api.childBudget(true).restUntil,61000);h.advance(60000);assert.equal(h.api.childBudget(false).restUntil,0);assert.equal(h.api.readState().budget.used,0);const full=await harness();full.storage.set(key,{limit:5,budget:{used:300000,active:null,restUntil:0}});assert.equal(full.api.childBudget(false).restUntil,601000);
+});

@@ -111,3 +111,13 @@ test('排错时保留整队列，可选择另一拍纠正；按需读冲突原�
 test('共读选择带入局内具体分角色提示，未选择时不出现',async()=>{
  const h=await harness(),p=h.page('theatre');assert.equal(p.data.coRead,false);p.coRead(h.event(p));p.start(h.event(p));assert.equal(p.data.panel,'read');assert.equal(p.data.coRead,true);const wxml=fs.readFileSync(path.join(source,'subpackages/theatre/play/play.wxml'),'utf8');assert.ok(wxml.includes('wx:if="{{coRead}}" class="th-coread"'));assert.ok(wxml.includes('一个人读这句，另一个人指一指谁在做什么；下一句换人。'));
 });
+
+test('已确认读者再次进入封面或读入口说明，不消耗游戏时长',async()=>{
+ const h=await harness();h.api.prepareTheatre(h.api.familyClearEpoch());const p=h.page('theatre');assert.equal(p.data.view,'cover');h.advance(11*60000);for(const tick of [...h.intervals.values()])tick();assert.equal(p.data.view,'cover');assert.equal(h.api.readState().budget.used,0);p.guide(h.event(p));h.advance(11*60000);for(const tick of [...h.intervals.values()])tick();assert.equal(p.data.view,'cover');p.closeGuide(h.event(p));p.start(h.event(p));assert.equal(p.data.view,'play');h.solve(p,'core');assert.equal(p.data.game.phase,'complete');
+});
+test('首次确认恰逢已有休息时倒计时仍运行，到期回入口主动开始',async()=>{
+ const h=await harness();h.storage.set('family-play:v1',{theatreReady:false,limit:10,budget:{used:600000,active:null,restUntil:new Date(2026,9,20,10).getTime()+10000}});const p=h.page('theatre');p.start(h.event(p));assert.equal(p.data.view,'rest');assert.equal(p.data.game,null);assert.ok(h.intervals.size>0);h.advance(11000);for(const tick of [...h.intervals.values()])tick();assert.equal(p.data.view,'cover');assert.equal(h.api.readState().budget.used,0);p.start(h.event(p));h.solve(p,'core');assert.equal(p.data.game.phase,'complete');
+});
+test('冷启动不把上个进程活动时间戳到现在的间隔算作游戏，已用时仍保留',async()=>{
+ const h=await harness();const now=new Date(2026,9,20,10).getTime();h.storage.set('family-play:v1',{theatreReady:true,limit:10,budget:{used:120000,active:now-86400000,restUntil:0}});const p=h.page('theatre');assert.equal(p.data.view,'cover');assert.equal(h.api.readState().budget.used,120000);assert.equal(h.api.readState().budget.active,null);p.start(h.event(p));assert.equal(p.data.view,'play');h.advance(1000);p.tick();assert.equal(h.api.readState().budget.used,121000);
+});
