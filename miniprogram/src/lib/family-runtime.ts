@@ -1,0 +1,2 @@
+// One stable main-package entry. Normal subpackages share this exact runtime.
+export { readState, childBudget, familyClearEpoch, prepareTheatre, setTheatreTrial, theatreTrialEvent, readTheatreTrial, confirmTheatreIntegrity } from './family.ts';

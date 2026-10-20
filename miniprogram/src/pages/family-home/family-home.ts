@@ -4,12 +4,13 @@ import {
   patchState,
   grantAdult,
   reviewed,
-  childBudget,
+  childBudget, familyClearEpoch,
 } from "../../lib/family.ts";
 import {
   parseInvite,
 } from "../../../../packages/family/src/index.ts";
 Page({
+  _theatreEpoch: -1, _theatreVisible: false,
   data: {
     reviewed,
     mode: "role",
@@ -34,6 +35,7 @@ Page({
     });
   },
   onShow() {
+    this._theatreEpoch=familyClearEpoch();this._theatreVisible=true;
     if (this.data.activity === "motion" && childBudget(false).restUntil > Date.now()) this.setData({ activity: "" });
     this.setData({ state: readState() });
   },
@@ -51,7 +53,15 @@ Page({
     if (patchState({ large: !readState().large })) this.onShow();
   },
   onHide() {
+    this._theatreVisible=false;
     this.setData({ mode: "role", message: "", challenge: "", destination: "adult", activity: "" });
+  },
+  theatre() {
+    const epoch=this._theatreEpoch;
+    if(!this._theatreVisible||epoch!==familyClearEpoch())return;
+    wx.navigateTo({url:'/subpackages/theatre/play/play',fail:()=>{
+      if(this._theatreVisible&&epoch===familyClearEpoch())wx.showToast({title:'戏班暂未打开，首次进入请联网重试',icon:'none'});
+    }});
   },
   kids() {
     this.preparePlay("kids");

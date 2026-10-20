@@ -36,5 +36,13 @@
         "selectedIconPath": "assets/mine-active.png"
       }
     ]
-  }
+  },
+  "subPackages": [
+    {
+      "root": "subpackages/theatre",
+      "pages": [
+        "play/play"
+      ]
+    }
+  ]
 }

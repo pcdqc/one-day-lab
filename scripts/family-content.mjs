@@ -40,6 +40,10 @@ export function manifest() {
     "packages/family",
     "miniprogram/src/lib/family.ts",
     "miniprogram/src/lib/avatar.ts",
+    "miniprogram/src/lib/family-runtime.ts",
+    "miniprogram/src/subpackages",
+    "resources/gamehouse",
+    "scripts/package-layout.mjs",
     "miniprogram/src/assets",
     ...readdirSync(join(root, "miniprogram/src/pages"))
       .filter((n) => n.startsWith("family-"))
