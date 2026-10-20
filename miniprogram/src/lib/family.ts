@@ -40,6 +40,7 @@ export const sources = sourceData;
 const unitIds = new Set(catalog.units.map(u => u.id));
 const KEY = "family-play:v1";
 let failedBudget: Budget | null = null;
+let budgetSessionStarted = false;
 let clearEpoch = 0;
 let trialFault = false;
 function trialProjection(trial: TheatreTrial): TheatreTrial {
@@ -165,7 +166,13 @@ export function needAdult(): boolean {
 export function childBudget(active: boolean): Budget {
   const state = readState(),
     now = Date.now();
-  const budget = tickBudget(failedBudget ?? state.budget, now, state.limit * 60_000);
+  // An active timestamp belongs to its live runtime. A cold launch cannot
+  // charge the unobserved gap after a force-stop or developer-tool rebuild.
+  // Preserve settled usage and any real rest deadline. Same-runtime pages
+  // still share the exact live/failed budget.
+  const previous = failedBudget ?? state.budget;
+  const budget = tickBudget(budgetSessionStarted ? previous : { ...previous, active: null }, now, state.limit * 60_000);
+  budgetSessionStarted = true;
   budget.active = active && budget.restUntil === 0 ? now : null;
   // Keep only failed budget writes in the shared runtime. Page drafts never
   // enter this cache or get saved as a side effect of a later clock tick.

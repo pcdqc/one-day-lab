@@ -42,15 +42,17 @@ Page({
  onHide(){const active=this.alive()&&this._clock!==null;this._visible=false;++this._session;this.stopTimers();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(active)childBudget(false);if(this._game)this.paint();},
  onUnload(){this.onHide();},
  tick(){
-  if(!this.alive()){this.stopTimers();return;}const b=childBudget(true);
+  if(!this.alive()){this.stopTimers();return;}const b=childBudget(this.data.view==='play'&&this._game!==null);
   if(b.restUntil>Date.now()){this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(this.data.view!=='rest')++this._session;this.setData({view:'rest',guideStep:0,help:0,restSeconds:Math.ceil((b.restUntil-Date.now())/1000),token:this._session});}
   else if(this.data.view==='rest'){++this._session;this.setData({view:this._game?'play':'cover',restSeconds:0,token:this._session});}
   if(this._game)this.paint();
  },
  start(e:WechatMiniprogram.TouchEvent){
   if(!this.eventOk(e)||this.data.guideStep!==0||this.data.view!=='cover')return;
-  if(!readState().theatreReady&&!prepareTheatre(this._epoch))return;this.tick();if((this.data.view as string)==='rest')return;
-  this.setData({view:'play',ready:true,guideStep:0,help:0});this.newRound(e.currentTarget.dataset.id==='first'?'first':'core','rehearsal');this.tick();if(this._clock===null)this._clock=setInterval(()=>this.tick(),1000);
+  if(!readState().theatreReady&&!prepareTheatre(this._epoch))return;
+  this.setData({ready:true});if(this._clock===null)this._clock=setInterval(()=>this.tick(),1000);
+  this.tick();if((this.data.view as string)==='rest')return;
+  this.setData({view:'play',ready:true,guideStep:0,help:0});this.newRound(e.currentTarget.dataset.id==='first'?'first':'core','rehearsal');this.tick();
  },
  newRound(chapter:TheatreChapterId,kind:'rehearsal'|'variant'|'alternative'){
   this.stopPlay();++this._session;this._previousMethod=null;let g=createTheatre(chapter);
