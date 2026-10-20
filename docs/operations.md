@@ -1,5 +1,11 @@
 # 家庭游戏屋当前开发与发布方式
 
+
+2026-10-20本机微信工具诊断：2.02.2608080/lib3.17.5首次打开出现simulator launch failed，日志有启动中es6设置切换、构建器重建与stale create；仅重开仍复现，用户在已打开窗口点普通编译后可见首页。故官方CLI open成功或preview二维码不等于模拟器启动通过；open后先等初始化并普通编译，不立即用预览结果替代原生验收。不改受保护配置，不清身份/用户缓存、不自动改工具/基础库版本。原诊断在本机artifacts/theatre-native-build-failure。
+
+戏班四步操作说明不引入数据/网络；局内仍累计原预算，进入只暂停、返回不自动播。新增th-样式隔离与自然换行属于界面修复。用户报WAWorker reportRealtimeAction不受支持，仓库未发现该接口/worker/analytics调用；记录观察，不屏蔽平台日志或宣称本轮已消除。
+
+
 验收中冻结旧候选材料，不用新审核包覆盖旧摘要。各版增量清单见parent-child/status.md；跨版本同题邀请会失效，旧剧情按版本校验重启，测试两端须明确同版。
 
 当前亲子版本与交付缺口以 [parent-child/status.md](parent-child/status.md) 为入口；本文后半为旧主题历史，不能作新主题发布证据。
