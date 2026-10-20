@@ -44,6 +44,15 @@ if (audioFiles.length !== audioNames.size || audioFiles.some(file => !audioNames
   throw Error("Family audio assets must match the reviewed four WAVs and rights record");
 const audioBytes = audioFiles.filter(file => file.endsWith(".wav")).reduce((total, file) => total + statSync(file).size, 0);
 if (audioBytes > 128 * 1024) throw Error(`Family audio ${audioBytes} bytes exceeds 128 KiB budget`);
+const snackDirectory = join(source, "assets/snack-audio");
+const snackNames = new Set(["a", "s", "aa", "as", "sa", "ss", "aaa", "aas", "asa", "ass", "saa", "sas", "ssa", "sss"].map(key => key + ".wav"));
+snackNames.add("rights.json");
+const snackFiles = walk(snackDirectory);
+if (snackFiles.length !== snackNames.size || snackFiles.some(file => !snackNames.has(file.slice(snackDirectory.length + 1))))
+  throw Error("Snack audio assets must match the reviewed fourteen phrases and rights record");
+const snackBytes = snackFiles.filter(file => file.endsWith(".wav")).reduce((total, file) => total + statSync(file).size, 0);
+if (snackBytes > 192 * 1024 || snackBytes + audioBytes > 320 * 1024)
+  throw Error(`Snack audio ${snackBytes} bytes exceeds the 192 KiB/combined 320 KiB budgets`);
 for (const file of files.filter((path) => !path.endsWith(".ts") && path !== join(source, "lib/family-publication.json"))) {
   const target = join(output, file.slice(source.length + 1));
   mkdirSync(dirname(target), { recursive: true });

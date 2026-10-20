@@ -1,11 +1,24 @@
 import { childBudget, readState, familyClearEpoch, patchState } from '../../lib/family.ts';
-import { createMotionAudio, type MotionAudio } from '../../../../packages/family/motion-audio.ts';
+import { createSnackAudio, type SnackAudio } from '../../../../packages/family/snack-audio.ts';
+import { reactionForTaste, reactionPose, reactionSoundForPress, SNACK_BEAT_MS, type SnackPhraseKey, type SnackReaction } from '../../../../packages/family/snack-reactions.ts';
 import { createSnackShop, reduceSnackShop, snackShopView, type SnackShopState, type SnackShopAction, type SnackFood } from '../../../../packages/family/snack-shop.ts';
 import { projectSnackDrag, projectSnackScoop, type SnackRect, type SnackDragProjection } from '../../../../packages/family/snack-drag.ts';
 
 const foods = [{ id: 'apple', name: '苹果', icon: '🍎' }, { id: 'strawberry', name: '草莓', icon: '🍓' }] as const;
 type Cue = '' | 'make' | 'serve' | 'taste' | 'press' | 'feed';
 type HelpTab = 'basics' | 'skewer' | 'mash';
+type Contact = '' | 'skewer' | 'mash';
+function quietCue(key: number) {
+  return { key, kind: '' as Cue, bite: '', index: -1, look: 0, reaction: null as SnackReaction | null, contact: '' as Contact, leftStyle: '', rightStyle: '', cheekStyle: '', bodyStyle: '' };
+}
+function reactionStyle(reaction: SnackReaction | null, part: 'left' | 'right' | 'cheek' | 'body'): string {
+  if (!reaction) return '';
+  return `animation-name:${reaction.foods.map(food => `snack-rx-${food === 'apple' ? 'a' : 's'}-${part}`).join(',')};`
+    + `animation-duration:${reaction.foods.map(() => `${SNACK_BEAT_MS}ms`).join(',')};`
+    + `animation-delay:${reaction.foods.map((_, i) => `${i * SNACK_BEAT_MS}ms`).join(',')};`
+    + `animation-fill-mode:${reaction.foods.map((_, i) => i === reaction.foods.length - 1 ? 'forwards' : 'none').join(',')};`
+    + 'animation-iteration-count:1;animation-timing-function:ease-in-out;';
+}
 type Finger = { id: number; x: number; y: number };
 type DragSession = {
   kind: 'skewer' | 'mash'; loaded: boolean;
@@ -23,22 +36,22 @@ function finger(e?: WechatMiniprogram.TouchEvent, end = false): Finger | null {
     ? { id: p.identifier, x: p.clientX, y: p.clientY } : null;
 }
 function board(shop: SnackShopState) {
-  const picture = snackShopView(shop);
+  const picture = snackShopView(shop), response = reactionForTaste(shop);
   const label = shop.method === 'skewer' ? '水果串' : '果泥杯';
   const making = shop.phase === 'making';
   const pattern = picture.patternLabel ? `，花纹从左到右：${picture.patternLabel}` : '';
   const makingPattern = picture.makingColors.map(band => band.food === 'apple' ? '苹果圈纹' : '草莓籽纹').join('、');
-  return { shop, ...picture, label, editing: shop.phase === 'editing', making,
+  return { shop, ...picture, label, reactionPose: reactionPose(shop) ?? 'neutral', reactionLabel: response?.label ?? '', editing: shop.phase === 'editing', making,
     canTaste: shop.phase === 'served', draggable: shop.phase === 'served', finished: shop.phase === 'finished',
     cupDisplayPercent: picture.fillPercent, scoopTop: -3 + 111 * (1 - picture.fillPercent / 100),
     hint: shop.phase === 'editing' ? (picture.total ? '串起来，还是压一压？' : '放点水果，做给兔子尝尝。')
-      : making ? '先压哪颗，花纹就从左边开始。'
+      : making ? '先压哪颗，就先演哪个小动作。'
       : shop.phase === 'ready' ? '做好啦，送给兔子吧。'
       : shop.phase === 'served' ? (shop.method === 'skewer' ? '举起水果串，送到兔子嘴边。' : '从杯里舀一勺，送到兔子嘴边。')
-      : shop.method === 'mash' ? '换个压的顺序，看看新花纹？' : '吃完啦！换个做法再试试？',
-    rabbitLabel: picture.moustacheSize ? `兔子嘴边有${picture.moustacheSize === 1 ? '' : picture.moustacheSize === 2 ? '展开的' : '翘起的'}花纹小胡子${pattern}`
+      : '换个顺序，会怎样？',
+    rabbitLabel: (picture.moustacheSize ? `兔子嘴边有${picture.moustacheSize === 1 ? '' : picture.moustacheSize === 2 ? '展开的' : '翘起的'}花纹小胡子${pattern}`
       : making ? '兔子扶着制作碗' : shop.phase === 'served' ? (shop.method === 'skewer' ? '兔子拿着水果串' : '兔子托着果泥杯')
-      : shop.phase === 'finished' ? '兔子吃完了，留下空容器' : '兔子等着尝点心',
+      : shop.phase === 'finished' ? '兔子吃完了，留下空容器' : '兔子等着尝点心') + (response ? `，${response.label}` : ''),
     objectLabel: making ? `制作碗，${picture.total}份水果，已压${shop.pressedIndices.length}份${makingPattern ? '，已压花纹从左到右：' + makingPattern : ''}`
       : shop.method === 'skewer' ? (picture.remainingCount ? `水果串，剩${picture.remainingCount}份，下一口${picture.remaining[0].name}` : '空签，水果吃完了')
       : (picture.remainingCount ? `果泥杯，剩${picture.remainingCount}口，共${picture.total}口` : '空杯，果泥吃完了') + pattern };
@@ -48,9 +61,9 @@ Page({
   _visible: false, _clearEpoch: 0, _showRun: 0, _epoch: 0, _renderedToken: 0,
   _timer: null as ReturnType<typeof setInterval> | null,
   _drag: null as DragSession | null,
-  _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
+  _audio: null as SnackAudio | null, _audioInterruption: null as (() => void) | null,
   _soundRun: 0, _soundActive: 0, _audioOptionEpoch: 0,
-  data: { view: 'play' as 'play' | 'rest', help: null as HelpTab | null, soundEnabled: false, soundMessage: '', ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [{ key: 0, kind: '' as Cue, bite: '', index: -1, look: 0 }] },
+  data: { view: 'play' as 'play' | 'rest', help: null as HelpTab | null, soundEnabled: false, soundMessage: '', ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [quietCue(0)] },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
   validSession() { return this._clearEpoch === familyClearEpoch() && readState().playReady; },
   stopClock() { if (this._timer) clearInterval(this._timer); this._timer = null; },
@@ -69,14 +82,14 @@ Page({
     if (!this.soundCurrent(run, show, clear) || (option !== undefined && option !== this._audioOptionEpoch)) return;
     this.stopSound(); this.setData({ soundMessage: '声音暂不可用，可以继续看图玩。' });
   },
-  playSound(move: 'wave' | 'clap' | 'palms') {
+  playSound(phrase: SnackPhraseKey) {
     this.stopSound();
     if (!this.validSession()) { this.invalidate(); return; }
     if (!this._visible || this.data.view !== 'play' || this.data.help || !this.data.soundEnabled) return;
     const run = ++this._soundRun, show = this._showRun, clear = this._clearEpoch;
     this._soundActive = run;
     this.setData({ soundMessage: '' });
-    this._audio ??= createMotionAudio({ backgroundMelody: false,
+    this._audio ??= createSnackAudio({
       createContext: () => {
         const ownRun = this._soundActive, ownShow = this._showRun, ownClear = this._clearEpoch;
         if (!this.soundCurrent(ownRun, ownShow, ownClear)) throw Error('Sound session ended');
@@ -101,7 +114,7 @@ Page({
     try { if (typeof wx.onAudioInterruptionBegin === 'function') wx.onAudioInterruptionBegin(listener); }
     catch { this.failSound(run, show, clear); }
     if (!this.soundCurrent(run, show, clear)) return;
-    this._audio.setEnabled(true); this._audio.start(run); this._audio.beat(move, run);
+    this._audio.setEnabled(true); this._audio.play(phrase, run);
   },
   soundAction(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
@@ -119,16 +132,19 @@ Page({
     this.stopSound(); this._audio?.setEnabled(false);
     this._drag = null;
     this._visible = false; ++this._showRun; this.stopClock(); this._renderedToken = 0;
-    this.setData({ ...board(createSnackShop()), ...restingDrag(), view: 'play', help: null, soundEnabled: false, soundMessage: '', snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
+    this.setData({ ...board(createSnackShop()), ...restingDrag(), view: 'play', help: null, soundEnabled: false, soundMessage: '', snackToken: ++this._epoch, cues: [quietCue(this._epoch)] });
   },
-  publish(shop: SnackShopState, cue: Cue = '', index = -1, position = restingDrag()) {
+  publish(shop: SnackShopState, cue: Cue = '', index = -1, position = restingDrag(), source: 'tap' | 'drag' = 'tap') {
     this.stopSound();
     this._drag = null;
     const token = ++this._epoch, show = this._showRun, clear = this._clearEpoch;
     this._renderedToken = 0;
     const bite = cue === 'taste' && shop.method === 'skewer' ? foods.find(f => f.id === shop.recipe[shop.consumed - 1])!.icon : '';
     const look = cue === 'press' && shop.phase === 'making' ? index * 2 - (shop.recipe.length - 1) : 0;
-    this.setData({ ...board(shop), ...position, snackToken: token, cues: [{ key: token, kind: cue, bite, index, look }] }, () => {
+    const reaction = cue === 'taste' || cue === 'feed' ? reactionForTaste(shop) : null;
+    const contact: Contact = reaction && source === 'tap' ? shop.method! : '';
+    this.setData({ ...board(shop), ...position, snackToken: token, cues: [{ ...quietCue(token), kind: cue, bite, index, look, reaction, contact,
+      leftStyle: reactionStyle(reaction, 'left'), rightStyle: reactionStyle(reaction, 'right'), cheekStyle: reactionStyle(reaction, 'cheek'), bodyStyle: reactionStyle(reaction, 'body') }] }, () => {
       if (!this._visible || show !== this._showRun || clear !== this._clearEpoch || token !== this.data.snackToken) return;
       if (!this.validSession()) { this.invalidate(); return; }
       this._renderedToken = token;
@@ -154,7 +170,7 @@ Page({
     this._visible = false; ++this._showRun; this.stopClock(); this._renderedToken = 0;
     if (!this.validSession()) { this.invalidate(); return; }
     if (wasVisible) childBudget(false);
-    this.setData({ ...restingDrag(), cupDisplayPercent: this.data.fillPercent, help: null, snackToken: ++this._epoch, cues: [{ key: this._epoch, kind: '' as Cue, bite: '', index: -1, look: 0 }] });
+    this.setData({ ...restingDrag(), cupDisplayPercent: this.data.fillPercent, help: null, snackToken: ++this._epoch, cues: [quietCue(this._epoch)] });
   },
   onUnload() { this.onHide(); this.invalidate(); this._audio?.destroy(); this._audio = null; },
   clock() {
@@ -211,8 +227,9 @@ Page({
     const parked = g.kind === 'skewer' && next === shop && position ? { ...restingDrag(), dragX: position.offsetX, dragY: position.offsetY,
       followX: position.followX, followY: position.followY } : restingDrag();
     // A terminal publishes a new token even outside the mouth, isolating the next gesture.
-    this.publish(next, next === shop ? '' : g.kind === 'mash' ? 'feed' : 'taste', -1, parked);
-    if (next !== shop) this.playSound('palms');
+    this.publish(next, next === shop ? '' : g.kind === 'mash' ? 'feed' : 'taste', -1, parked, 'drag');
+    const reaction = next !== shop ? reactionForTaste(next) : null;
+    if (reaction) this.playSound(reaction.key);
   },
   dragStart(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
@@ -230,7 +247,7 @@ Page({
       origin: { x: this.data.dragX, y: this.data.dragY }, moved: false, geometry: null };
     this._drag = g;
     // Settle the finite receive animation before measuring the object on screen.
-    this.setData({ dragging: true }, () => {
+    this.setData({ dragging: true, cues: [quietCue(this.data.cues[0].key)] }, () => {
       if (!this.dragCurrent(g)) return;
       try {
         const q = wx.createSelectorQuery();
@@ -309,8 +326,8 @@ Page({
     const next = reduceSnackShop(this.data.shop, action);
     if (next === this.data.shop) return;
     this.publish(next, action.type === 'make' || action.type === 'serve' || action.type === 'taste' || action.type === 'press' ? action.type : '', action.type === 'press' ? action.index : -1);
-    if (action.type === 'press') this.playSound(action.food === 'apple' ? 'wave' : 'clap');
-    else if (action.type === 'taste') this.playSound('palms');
+    if (action.type === 'press') this.playSound(reactionSoundForPress(action.food));
+    else if (action.type === 'taste') { const reaction = reactionForTaste(next); if (reaction) this.playSound(reaction.key); }
   },
   exit() {
     this.onHide(); const show = this._showRun, clear = this._clearEpoch;

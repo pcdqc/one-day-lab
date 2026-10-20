@@ -1,4 +1,40 @@
 .snack-page{background:#fff8e9;min-height:100vh;box-sizing:border-box;color:#25473d}
+/* The reaction joints never transform the measured scene, head, mouth or utensils. */
+.snack-body.snack-body-frame{width:132rpx;height:106rpx;border:0;background:transparent}
+.snack-body-ink{position:absolute;inset:0;box-sizing:border-box;background:#e3a171;border:3rpx solid #c78d67;border-radius:40% 40% 12% 12%;transform-origin:center bottom}
+.snack-reaction-ear{transform-origin:center 90%}
+.snack-pose-apple .snack-ear-left{transform:rotate(-3deg) scaleY(1.08)}
+.snack-pose-apple .snack-ear-right{transform:rotate(3deg) scaleY(1.08)}
+.snack-pose-apple .snack-cheek{transform:scale(1.15,1.65)}
+.snack-pose-strawberry .snack-ear-left{transform:rotate(-34deg) scaleY(.94)}
+.snack-pose-strawberry .snack-ear-right{transform:rotate(34deg) scaleY(.94)}
+.snack-pose-strawberry .snack-cheek{transform:scale(1.4,.8)}
+.snack-contact-shadow{position:absolute;left:50%;top:76rpx;width:42rpx;height:40rpx;margin-left:-21rpx;z-index:12;pointer-events:none;animation:snack-contact .18s ease-out 1 forwards}
+.snack-contact-shadow>text{font-size:38rpx;line-height:40rpx}
+.snack-contact-mash{display:flex;width:38rpx;height:22rpx;margin-top:8rpx;border:3rpx solid #a77b68;border-radius:50%;overflow:hidden}
+.snack-contact-mash>.snack-pattern-band{flex:1;min-width:0}
+.snack-contact-mash .snack-pattern-mark{transform:scale(.45)}
+.snack-reaction-guide{display:flex;flex-wrap:wrap;justify-content:center;gap:8rpx 20rpx;margin:8rpx 0 18rpx;padding:12rpx;font-size:27rpx;line-height:1.5;text-align:center;background:#e5eee1;border-radius:20rpx}
+.snack-guide-beat{display:flex;align-items:center;gap:8rpx;min-height:100rpx}
+.snack-guide-beat>text{font-size:32rpx}
+.snack-guide-rabbit{position:relative;width:78rpx;height:90rpx}
+.snack-guide-ear{position:absolute;top:0;width:17rpx;height:48rpx;background:#fff5e3;border:2rpx solid #b69c80;border-radius:60%;transform-origin:center bottom}
+.snack-guide-ear-left{left:19rpx;transform:rotate(-3deg)}
+.snack-guide-ear-right{right:19rpx;transform:rotate(3deg)}
+.snack-guide-strawberry .snack-guide-ear-left{transform:rotate(-34deg)}
+.snack-guide-strawberry .snack-guide-ear-right{transform:rotate(34deg)}
+.snack-guide-face{position:absolute;bottom:0;left:7rpx;width:64rpx;height:54rpx;border:2rpx solid #b69c80;border-radius:45%;background:#fff5e3;display:flex;align-items:center;justify-content:center;gap:16rpx}
+.snack-guide-face>view{width:5rpx;height:8rpx;background:#35483f;border-radius:50%}
+.snack-guide-caption{width:100%;font-size:27rpx;line-height:1.5}
+@keyframes snack-contact{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.75)}}
+@keyframes snack-rx-a-left{0%{transform:rotate(-14deg) scaleY(1)}35%{transform:rotate(-2deg) scaleY(1.14)}65%{transform:rotate(-5deg) scaleY(1.04)}100%{transform:rotate(-3deg) scaleY(1.08)}}
+@keyframes snack-rx-a-right{0%{transform:rotate(14deg) scaleY(1)}35%{transform:rotate(2deg) scaleY(1.14)}65%{transform:rotate(5deg) scaleY(1.04)}100%{transform:rotate(3deg) scaleY(1.08)}}
+@keyframes snack-rx-s-left{0%{transform:rotate(-14deg) scaleY(1)}35%{transform:rotate(-42deg) scaleY(.94)}65%{transform:rotate(-26deg) scaleY(.96)}100%{transform:rotate(-34deg) scaleY(.94)}}
+@keyframes snack-rx-s-right{0%{transform:rotate(14deg) scaleY(1)}35%{transform:rotate(42deg) scaleY(.94)}65%{transform:rotate(26deg) scaleY(.96)}100%{transform:rotate(34deg) scaleY(.94)}}
+@keyframes snack-rx-a-cheek{0%{transform:scale(1)}40%{transform:scale(1.2,1.9)}70%{transform:scale(1.1,1.5)}100%{transform:scale(1.15,1.65)}}
+@keyframes snack-rx-s-cheek{0%{transform:scale(1)}40%{transform:scale(1.5,.7)}70%{transform:scale(1.25,.9)}100%{transform:scale(1.4,.8)}}
+@keyframes snack-rx-a-body{0%,100%{transform:scale(1)}35%{transform:scale(1.04,.95)}65%{transform:scale(.98,1.03)}}
+@keyframes snack-rx-s-body{0%,100%{transform:scale(1)}35%{transform:scale(1.04,.97) skewX(-3deg)}65%{transform:scale(.98,1.02) skewX(3deg)}}
 .snack-page .topbar{align-items:center;font-size:26rpx}
 .snack-title{text-align:center;font-size:34rpx;font-weight:700;margin-bottom:14rpx}
 .snack-page .topbar{flex-wrap:wrap;justify-content:space-between;gap:8px}
@@ -215,10 +251,8 @@
 .snack-scoop-fill{position:absolute;inset:2rpx;display:flex;border-radius:50%;overflow:hidden}
 .snack-scoop-fill>.snack-pattern-band{flex:1;min-width:0}
 .snack-mash-caption{width:110rpx;margin-left:120rpx;text-align:center;font-size:24rpx}
-.snack-cue-taste .snack-scoop{animation:snack-scoop-taste .55s ease-in-out 1}
 .snack-scoop .snack-spoonful{animation:snack-spoonful .55s ease-in 1 forwards}
 .snack-dragging .snack-scoop{animation:none}
-@keyframes snack-scoop-taste{0%,100%{transform:translate(0,0)}50%{transform:translate(-75rpx,-110rpx)}}
 .snack-cue-feed .snack-mouth{animation:snack-mouth .35s ease-in-out 1}
 .guide-scoop-path{margin:12rpx 0 18rpx;font-size:26rpx;line-height:1.5;text-align:center}
 .guide-scoop-art{display:flex;align-items:center;justify-content:center;gap:24rpx;height:100rpx;font-size:40rpx}
@@ -257,3 +291,4 @@
 .snack-tool-skewer{position:relative;display:flex;align-items:center;justify-content:center;gap:4px}
 .snack-tool-stick{position:absolute;left:0;right:0;top:50%;height:3px;border-radius:2px;background:#a37147}
 .snack-tool-skewer>text{position:relative;font-size:24px;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.snack-reaction-ear,.snack-reaction-cheek,.snack-body-ink{animation:none!important}.snack-contact-shadow{display:none}}
