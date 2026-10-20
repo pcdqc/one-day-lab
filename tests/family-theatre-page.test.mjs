@@ -79,3 +79,19 @@ test('关闭写失败立即禁记；冷启旧窗只能候选，不能自动算�
  mine.integrityTrial(cold.event(mine,{token:mine.data.trialToken,id:'no'}));assert.equal(cold.api.readTheatreTrial().status,'missing');
  h.fault.write=false;h.api.childBudget(false);assert.equal(h.storage.get('family-play:v1').theatreTrial.status,'missing');
 });
+test('同页后台/重演/换章后旧播放回调不得摘新句柄或跳新一拍',async()=>{
+ const h=await harness(),p=h.play();h.action(p,'append',{id:'drop'});h.action(p,'append',{id:'dock'});h.action(p,'rehearse');const old=[...h.timeouts.values()][0];
+ p.onHide();p.onShow();h.action(p,'resume');const fresh=[...h.timeouts.values()][0];old();h.action(p,'pause');assert.equal(h.timeouts.size,0);assert.equal(p.data.game.frame,0);
+ h.action(p,'resume');assert.equal(h.timeouts.size,1);old();assert.equal(p.data.game.frame,0);fresh();assert.equal(p.data.game.frame,0);
+ const active=[...h.timeouts.values()][0];p.chapterAction(h.event(p,{id:'core'}));for(const id of ['give','drop','dock','tie'])h.action(p,'append',{id});h.action(p,'rehearse');active();assert.equal(p.data.game.frame,0);assert.equal(h.timeouts.size,1);
+ const previous=[...h.timeouts.values()][0];h.action(p,'edit');h.action(p,'rehearse');previous();assert.equal(p.data.game.frame,0);assert.equal(h.timeouts.size,1);
+});
+test('换办法仅在主动选不同方法时计尝试；原地点/原方法不冒充另一种',async()=>{
+ const h=await harness();h.api.setTheatreTrial(true,h.api.familyClearEpoch());const p=h.play();h.solve(p);assert.equal(h.api.readTheatreTrial().alternativeAttempts,0);
+ p.another(h.event(p));h.action(p,'location',{id:'willow'});assert.equal(h.api.readTheatreTrial().alternativeAttempts,0);h.action(p,'method',{id:'boat'});h.action(p,'search');assert.equal(h.api.readTheatreTrial().alternativeAttempts,0);
+ p.another(h.event(p));h.action(p,'method',{id:'shore'});assert.equal(h.api.readTheatreTrial().alternativeAttempts,1);h.action(p,'search');assert.equal(p.data.game.phase,'complete');
+});
+test('错误聚焦后仍可自主重读其他证词，预算时钟不会每秒抢回线索',async()=>{
+ const h=await harness(),p=h.play('core');for(const id of ['dock','give','drop','tie'])h.action(p,'append',{id});h.action(p,'rehearse');assert.equal(p.data.clue,'travel');
+ p.clueAction(h.event(p,{id:'river'}));p.tick();assert.equal(p.data.clue,'river');h.action(p,'rehearse');assert.equal(p.data.clue,'travel');
+});

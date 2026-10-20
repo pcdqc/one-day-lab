@@ -1,5 +1,24 @@
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
 import { build, transform } from 'esbuild';
 import path from 'node:path';
+
+const scannedSources = new Map();
+function assertStaticSource(file) {
+  if (!/\.[cm]?[jt]sx?$/.test(file)) return;
+  const source=readFileSync(file,'utf8');
+  if(scannedSources.get(file)===source)return;
+  const tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
+  function visit(node){
+    if(ts.isCallExpression(node)&&node.expression.kind===ts.SyntaxKind.ImportKeyword)throw Error('Dynamic import is not allowed; bundle must use packaged, synchronous imports');
+    if(ts.isIdentifier(node)&&node.text==='require'){
+      const parent=node.parent;
+      if(!ts.isCallExpression(parent)||parent.expression!==node||parent.arguments.length!==1||!ts.isStringLiteral(parent.arguments[0]))throw Error('Non-static require/alias is not allowed; bundle must use packaged, synchronous imports');
+    }
+    ts.forEachChild(node,visit);
+  }
+  visit(tree);scannedSources.set(file,source);
+}
 
 // A normal subpackage can reference exactly one generated main facade. All
 // other imports remain packaged synchronously in their own dependency graph.
@@ -17,6 +36,7 @@ export async function bundleMiniProgram({ entryPoints, outbase, outdir, define, 
     platform: 'browser', target: 'es2018', charset: 'utf8', minify: true,
     write: false, metafile: true, logLevel: 'silent',
   });
+  for (const input of Object.keys(result.metafile.inputs)) assertStaticSource(path.resolve(input));
   if (bridge) for (const input of Object.keys(result.metafile.inputs)) {
     if (path.resolve(input).startsWith(path.resolve(bridge.mainLib) + path.sep)) throw Error('Subpackage must not duplicate main runtime');
   }

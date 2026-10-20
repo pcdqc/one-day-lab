@@ -5,7 +5,7 @@ const locations = [{id:'willow',name:'柳树下'},{id:'bridge',name:'石桥下'}
 const chapterLabels = { first:'先试两拍', core:'木剑失踪记', return:'换一句证词' };
 Page({
   _epoch: -1, _session: 0, _visible:false, _round:0, _kind:'rehearsal' as 'rehearsal'|'variant'|'alternative',
-  _game:null as TheatreState|null,
+  _game:null as TheatreState|null, _lastFeedback:null as TheatreState["feedback"], _playRun:0, _previousMethod:null as TheatreMethod|null,
   _clock:null as ReturnType<typeof setInterval>|null,
   _play:null as ReturnType<typeof setTimeout>|null,
   data:{ view:'cover', large:false, ready:false, token:0, poster:true, coRead:false, help:0, clue:'', restSeconds:0,
@@ -26,7 +26,7 @@ Page({
   alive(){return this._visible&&this._epoch===familyClearEpoch();},
   playAllowed(){this.tick();return this.alive()&&this.data.view==='play'&&readState().theatreReady;},
   eventOk(e:WechatMiniprogram.TouchEvent){return this.alive()&&String(e.currentTarget.dataset.token)===String(this._session);},
-  stopPlay(){if(this._play!==null)clearTimeout(this._play);this._play=null;},
+  stopPlay(){++this._playRun;if(this._play!==null)clearTimeout(this._play);this._play=null;},
   stopTimers(){this.stopPlay();if(this._clock!==null)clearInterval(this._clock);this._clock=null;},
   onHide(){
     const active=this.alive()&&this._clock!==null;
@@ -54,7 +54,7 @@ Page({
     if(this._clock===null)this._clock=setInterval(()=>this.tick(),1000);
   },
   newRound(chapter:TheatreChapterId,kind:'rehearsal'|'variant'|'alternative'){
-    this.stopPlay();this._game=createTheatre(chapter);this._kind=kind;this.startTrialRound();this.setData({help:0,clue:''});this.paint();
+    this.stopPlay();++this._session;this._previousMethod=null;this._game=createTheatre(chapter);this._kind=kind;this.startTrialRound();this.setData({help:0,clue:''});this.paint();
   },
   startTrialRound(){
     const t=readTheatreTrial();this._round=t.enabled?t.round+1:0;
@@ -84,20 +84,32 @@ Page({
     if(!action)return;
     if(action.type==='edit'&&this._game.paused)this._game=reduceTheatre(this._game,{type:'resume'});
     const before=this._game;this._game=reduceTheatre(before,action);
-    if(this._game!==before&&['append','remove','move','select-method','select-location'].includes(action.type)&&this._round)
-      theatreTrialEvent({type:'roundAction',round:this._round,date:today(),kind:this._kind},this._epoch);
+    const changed = this._game!==before;
+    const meaningful = changed && (['append','remove','move'].includes(action.type)
+      || (action.type==='select-location' && before.location!==this._game.location)
+      || (action.type==='select-method' && before.method!==this._game.method));
+    if(meaningful&&this._round){
+      const kind=this._kind==='alternative'
+        ? action.type==='select-method'&&this._game.method!==this._previousMethod?'alternative':'rehearsal'
+        : this._kind;
+      theatreTrialEvent({type:'roundAction',round:this._round,date:today(),kind},this._epoch);
+    }
+    if(changed)++this._session;
     if(action.type==='pause'||action.type==='edit')this.stopPlay();
     this.paint();
     if((action.type==='rehearse'||action.type==='resume')&&this._game.phase==='rehearsing'&&!this._game.paused)this.schedule();
     if(this._game.phase==='complete'&&before.phase!=='complete'&&this._round)theatreTrialEvent({type:'roundComplete',round:this._round,date:today()},this._epoch);
   },
   schedule(){
-    this.stopPlay();const session=this._session,epoch=this._epoch;
-    this._play=setTimeout(()=>{
-      this._play=null;if(!this.alive()||session!==this._session||epoch!==familyClearEpoch()||this.data.view!=='play'||!this.playAllowed()||!this._game)return;
+    this.stopPlay();const session=this._session,epoch=this._epoch,run=this._playRun;
+    const timer=setTimeout(()=>{
+      if(this._play!==timer||run!==this._playRun||!this.alive()||session!==this._session||epoch!==familyClearEpoch()||this.data.view!=='play')return;
+      this._play=null;
+      if(!this.playAllowed()||!this._game)return;
       this._game=reduceTheatre(this._game,{type:'advance'});this.paint();
       if(this._game.phase==='rehearsing'&&!this._game.paused)this.schedule();
     },900);
+    this._play=timer;
   },
   step(e:WechatMiniprogram.TouchEvent){
     if(!this.eventOk(e)||this.data.view!=='play'||!this.playAllowed()||this._game?.phase!=='rehearsing')return;
@@ -106,7 +118,7 @@ Page({
   },
   another(e:WechatMiniprogram.TouchEvent){
     if(!this.eventOk(e)||this.data.view!=='play'||!this.playAllowed()||this._game?.phase!=='complete')return;
-    this._game=reduceTheatre(this._game,{type:'another-method'});this._kind='alternative';this.startTrialRound();this.paint();
+    this.stopPlay();++this._session;this._previousMethod=this._game.method;this._game=reduceTheatre(this._game,{type:'another-method'});this._kind='alternative';this.startTrialRound();this.paint();
   },
   helpAction(e:WechatMiniprogram.TouchEvent){
     if(!this.eventOk(e)||this.data.view!=='play'||!this.playAllowed())return;
@@ -118,8 +130,10 @@ Page({
     const chapter=THEATRE_CHAPTERS.find(c=>c.id===g.chapter)!;
     const last=g.frame?THEATRE_EVENTS[g.plan[g.frame-1]]:'';
     const found=g.phase==='complete';
+    const clue=g.feedback!==this._lastFeedback&&g.feedback?.clueId?g.feedback.clueId:(chapter.clues.some(c=>c.id===this.data.clue)?this.data.clue:chapter.clues[0].id);
+    this._lastFeedback=g.feedback;
     this.setData({game:g,chapter,token:this._session,
-      clue:g.feedback?.clueId??(this.data.clue||chapter.clues[0].id),
+      clue,
       palette:chapter.events.map(id=>({id,name:THEATRE_EVENTS[id],used:g.plan.includes(id)})),
       plan:g.plan.map((id,index)=>({id,name:THEATRE_EVENTS[id],index})),
       currentLine:g.phase==='planning'?'读证词，把每一拍放进时间带。':g.phase==='rehearsing'?(g.paused?'演出暂停了，按自己的节奏继续。':last||'幕布拉开，演出开始。'):found?'你给故事演出了一个新结局。':'木剑留在原格。选个办法，把它找回来。',
