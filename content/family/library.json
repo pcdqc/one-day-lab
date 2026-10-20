@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 101,
+  "revision": 102,
   "contentVersion": 62,
   "status": "draft",
   "editor": "Codex",
@@ -1304,11 +1304,11 @@
       ],
       "metadataUrl": "https://mitpress.mit.edu/9780262536134/lifelong-kindergarten/",
       "topic": "创造性项目与游戏",
-      "checkedAt": "2026-10-17",
+      "checkedAt": "2026-10-20",
       "status": "candidate",
       "access": "excerpt",
       "claimEligible": false,
-      "notes": "2026-10-17由metadata-only更新为excerpt候选。实际完整阅读MIT作者团队LCL公开第2章Projects节选7页：https://lcl.media.mit.edu/resources/readings/chapter2-excerpt.pdf?pdf=ch2-en 。按PDF物理页定位：1–3页前部Makers of Things；3–5页前部Learning-through-Making；5–7页Fluency及子节。只读此节选，未读整章/全书/基础论文。PDF标MIT Press2017；保留既有2018平装元数据，不声称读过2018全文。正文为作者经验、技术史和教育倡议，无统一实验年龄或本轮核验的对照效果。待研究：预设谜题与自定作品目标不同；制作中的初版/试用/修改（邻近k28/k50/k51）；工具语法与表达不同（与第一项可合并）。不外推0–3岁，不承诺远迁移或建议加屏幕/买设备。每页限制未获作者许可的复制/分发；只保留短原创记录，不保存PDF或复刻实例。保持candidate/claimEligible=false，详见docs/parent-child/research.md；非真人签收。",
+      "notes": "2026-10-17由metadata-only更新为excerpt候选。实际完整阅读MIT作者团队LCL公开第2章Projects节选7页：https://lcl.media.mit.edu/resources/readings/chapter2-excerpt.pdf?pdf=ch2-en 。按PDF物理页定位：1–3页前部Makers of Things；3–5页前部Learning-through-Making；5–7页Fluency及子节。只读此节选，未读整章/全书/基础论文。PDF标MIT Press2017；保留既有2018平装元数据，不声称读过2018全文。正文为作者经验、技术史和教育倡议，无统一实验年龄或本轮核验的对照效果。待研究：预设谜题与自定作品目标不同；制作中的初版/试用/修改（邻近k28/k50/k51）；工具语法与表达不同（与第一项可合并）。不外推0–3岁，不承诺远迁移或建议加屏幕/买设备。每页限制未获作者许可的复制/分发；只保留短原创记录，不保存PDF或复刻实例。保持candidate/claimEligible=false，详见docs/parent-child/research.md；非真人签收。 2026-10-20新增阅读（旧记录逐字保留）：实读MIT作者团队LCL公开英文第5章Play节选，https://lcl.media.mit.edu/resources/readings/chapter5-excerpt.pdf，PDF共8页，可提取正文物理1–8页全部读完，含末页结束段和逐页版权声明；网络PDF截图出现缓存/类型错误，未完成逐页图核，不声称视觉版面或隐藏图表已核。物理1–3页前段Playpens and Playgrounds；3–6页前段Tinkering；6–8页Many Paths, Many Styles。作者以经验叙述和设计倡议讨论示范作为创作起点、试做与修改、不同兴趣和表达路径；不是本程序试验或统一年龄/效果证据。没有核验被引Marina Bers、Wolf/Gardner、Turkle/Papert等底层文献，不能把文中类型分成固定儿童标签、证明按学习风格配教学有效，或推导统一时长/加屏幕/购买设备建议；竞赛通宵叙述不作行为建议。PDF页首标MIT Press2017，没有核2018平装版权页/ISBN，既有2018/ISBN9780262536134仅书目身份，未证同版全文。LCL第5周原页明确链接此英文节选，页脚CC BY4.0附otherwise noted，PDF逐页作者许可限制优先；不下载保存PDF、正文或截图、不复制翻译案例/名单/原活动到产品，仅记此原创范围说明。仍excerpt、candidate/claimEligible=false，无新知识/来源/题/玩法或真人签收，不增书目/节选/全文计数。",
       "isbn": "9780262536134",
       "editionYear": "2018"
     },
