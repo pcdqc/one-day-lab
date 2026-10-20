@@ -204,3 +204,22 @@
 .guide-then{font-size:24rpx;color:#566958}
 .snack-page .guide-held-cup{position:absolute;left:32rpx;top:180rpx}
 .guide-cup-tap{left:79rpx;top:245rpx}
+.snack-page .snack-scoop{position:absolute;left:235rpx;width:100rpx;min-width:48px;height:122rpx;min-height:64px;z-index:10;box-sizing:border-box}
+.snack-scoop-handle{position:absolute;left:44rpx;top:36rpx;width:12rpx;height:80rpx;border:2rpx solid #879d93;border-radius:8rpx;background:#becdc4}
+.snack-scoop-head{position:absolute;left:20rpx;top:5rpx;width:58rpx;height:40rpx;box-sizing:border-box;border:4rpx solid #879d93;border-radius:50%;background:#e1e5d8;overflow:hidden}
+.snack-scoop-fill{position:absolute;inset:2rpx;display:flex;border-radius:50%;overflow:hidden}
+.snack-scoop-fill>.snack-pattern-band{flex:1;min-width:0}
+.snack-mash-caption{width:110rpx;margin-left:120rpx;text-align:center;font-size:24rpx}
+.snack-cue-taste .snack-scoop{animation:snack-scoop-taste .55s ease-in-out 1}
+.snack-scoop .snack-spoonful{animation:snack-spoonful .55s ease-in 1 forwards}
+.snack-dragging .snack-scoop{animation:none}
+@keyframes snack-scoop-taste{0%,100%{transform:translate(0,0)}50%{transform:translate(-75rpx,-110rpx)}}
+.snack-cue-feed .snack-mouth{animation:snack-mouth .35s ease-in-out 1}
+.guide-scoop-path{margin:12rpx 0 18rpx;font-size:26rpx;line-height:1.5;text-align:center}
+.guide-scoop-art{display:flex;align-items:center;justify-content:center;gap:24rpx;height:100rpx;font-size:40rpx}
+.guide-scoop-cup{width:65rpx;height:52rpx;border:5rpx solid #a77b68;border-radius:6rpx 6rpx 18rpx 18rpx;background:linear-gradient(90deg,#d9766c 50%,#e7b653 50%)}
+.guide-scoop-spoon{position:relative;width:70rpx;height:88rpx}
+.guide-scoop-handle{position:absolute;left:30rpx;top:25rpx;width:10rpx;height:62rpx;border-radius:6rpx;background:#879d93}
+.guide-scoop-head{position:absolute;left:8rpx;top:0;width:55rpx;height:35rpx;box-sizing:border-box;border:4rpx solid #879d93;border-radius:50%;display:flex;overflow:hidden;background:#e1e5d8}
+.guide-scoop-head>.snack-pattern-band{flex:1;min-width:0}
+@media(prefers-reduced-motion:reduce){.snack-cue-feed .snack-mouth{animation:none!important}.snack-scoop .snack-spoonful{display:none}}

@@ -69,3 +69,31 @@ export function projectSnackDrag(
       && fruitY >= mouth.top && fruitY <= mouth.top + mouth.height,
   };
 }
+
+export function projectSnackScoop(
+  scene: SnackRect,
+  object: SnackRect,
+  spoonHead: SnackRect,
+  mouth: SnackRect,
+  liquid: SnackRect,
+  origin: { x: number; y: number },
+  delta: { x: number; y: number },
+  loaded: boolean,
+): (SnackDragProjection & { loaded: boolean }) | null {
+  if (!validRect(liquid) || typeof loaded !== 'boolean') return null;
+  const projection = projectSnackDrag(scene, object, spoonHead, mouth, origin, delta);
+  if (!projection) return null;
+
+  const headX = spoonHead.left + spoonHead.width / 2;
+  const headY = spoonHead.top + spoonHead.height / 2;
+  const inLiquid = (x: number, y: number) => x >= liquid.left && x <= liquid.left + liquid.width
+    && y >= liquid.top && y <= liquid.top + liquid.height;
+  if (!inLiquid(headX, headY)) return null;
+
+  const dx = projection.offsetX - origin.x;
+  const dy = projection.offsetY - origin.y;
+  return {
+    ...projection,
+    loaded: loaded || (Math.hypot(dx, dy) > 8 && !inLiquid(headX + dx, headY + dy)),
+  };
+}
