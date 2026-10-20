@@ -39,3 +39,5 @@ page{height:100%;background:#f4ead8;color:#26383a;overflow:hidden}
 .theatre .th-cover-help{flex-basis:64px}.th-conflict{margin-bottom:8px}
 .theatre .th-line{width:100%;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:12px;margin:10px 0;font-size:19px;line-height:1.6}.th-line .th-kicker{color:#72463a;font-weight:700}.th-large .th-line{font-size:23px}
 .th-compare-tabs{display:flex;gap:8px;margin:4px 0 10px}.th-compare-tabs .th-choice{flex:1;padding:8px 4px}.th-scene-caption{flex:0 0 auto;font-size:15px;font-weight:700;margin:4px 0}.th-large .th-scene-caption{font-size:19px}
+
+.th-mode-title{flex:0 0 auto;padding:8px 2px;color:#a63b31;font-size:15px;font-weight:700}.th-large .th-mode-title{font-size:19px}
