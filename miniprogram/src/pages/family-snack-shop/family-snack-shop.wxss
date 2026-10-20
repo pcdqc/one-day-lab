@@ -251,10 +251,8 @@
 .snack-scoop-fill{position:absolute;inset:2rpx;display:flex;border-radius:50%;overflow:hidden}
 .snack-scoop-fill>.snack-pattern-band{flex:1;min-width:0}
 .snack-mash-caption{width:110rpx;margin-left:120rpx;text-align:center;font-size:24rpx}
-.snack-cue-taste .snack-scoop{animation:snack-scoop-taste .55s ease-in-out 1}
 .snack-scoop .snack-spoonful{animation:snack-spoonful .55s ease-in 1 forwards}
 .snack-dragging .snack-scoop{animation:none}
-@keyframes snack-scoop-taste{0%,100%{transform:translate(0,0)}50%{transform:translate(-75rpx,-110rpx)}}
 .snack-cue-feed .snack-mouth{animation:snack-mouth .35s ease-in-out 1}
 .guide-scoop-path{margin:12rpx 0 18rpx;font-size:26rpx;line-height:1.5;text-align:center}
 .guide-scoop-art{display:flex;align-items:center;justify-content:center;gap:24rpx;height:100rpx;font-size:40rpx}
