@@ -1,5 +1,7 @@
 # 家庭游戏屋当前开发与发布方式
 
+戏班r2改用原生scroll-view单工作区和固定主操作；玩法/本机记录版本theatre-r2，旧r1窗口不续算，新版默认关，成人重新自愿开启后才记录新轮。无新网络或权限，主库v62/rev102不变。原生复验和交付以theatre-focused-play.md及本机theatre-single-screen回执为准。
+
 
 2026-10-20本机微信工具诊断：2.02.2608080/lib3.17.5首次打开出现simulator launch failed，日志有启动中es6设置切换、构建器重建与stale create；仅重开仍复现，用户在已打开窗口点普通编译后可见首页。故官方CLI open成功或preview二维码不等于模拟器启动通过；open后先等初始化并普通编译，不立即用预览结果替代原生验收。不改受保护配置，不清身份/用户缓存、不自动改工具/基础库版本。原诊断在本机artifacts/theatre-native-build-failure。
 

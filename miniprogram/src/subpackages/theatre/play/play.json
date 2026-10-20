@@ -1,1 +1,6 @@
-{"navigationBarTitleText":"纸上戏班","navigationBarBackgroundColor":"#f4ead8","backgroundColor":"#f4ead8"}
+{
+  "navigationBarTitleText": "纸上戏班",
+  "navigationBarBackgroundColor": "#f4ead8",
+  "backgroundColor": "#f4ead8",
+  "disableScroll": true
+}

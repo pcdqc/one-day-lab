@@ -1,5 +1,5 @@
 /** Optional installation-local experiment; no platform, clock, or identity access. */
-export const THEATRE_TRIAL_VERSION = 'theatre-r1' as const;
+export const THEATRE_TRIAL_VERSION = 'theatre-r2' as const;
 export const TRIAL_COUNT_LIMIT = 8;
 export type TrialStatus = 'off' | 'waiting' | 'observing' | 'candidate' | 'mature' | 'missing';
 export type TrialMissingReason = 'disabled' | 'withdrawn' | 'writeFailure' | 'dateInvalid' | 'dateReversed' | 'reported';
