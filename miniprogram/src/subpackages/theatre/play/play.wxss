@@ -34,3 +34,8 @@ page{height:100%;background:#f4ead8;color:#26383a;overflow:hidden}
 .th-next-row{display:flex;align-items:stretch;margin:8px -4px}.theatre .th-next-row .th-quiet{flex:1;width:auto;min-height:64px;margin:0 4px;padding:10px 8px}.th-found-copy{font-size:17px;margin:8px 0}.th-large .th-next-row .th-quiet{font-size:20px}
 
 .th-conflict{display:flex;align-items:center;flex:0 0 auto;min-height:48px;background:#e4ecdf;border-left:3px solid #557963;padding:0 6px;font-size:15px}.th-conflict>text{flex:1;min-width:0}.theatre .th-conflict .th-text{flex:0 0 72px;padding:6px 2px}.th-coread{font-size:15px;line-height:1.55;color:#596664;border-left:3px solid #b79565;padding-left:8px;margin:6px 0}.th-large .th-conflict,.th-large .th-coread{font-size:19px}
+
+/* Keep the three-character cover action on one line without shrinking its touch target. */
+.theatre .th-cover-help{flex-basis:64px}.th-conflict{margin-bottom:8px}
+.theatre .th-line{width:100%;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:12px;margin:10px 0;font-size:19px;line-height:1.6}.th-line .th-kicker{color:#72463a;font-weight:700}.th-large .th-line{font-size:23px}
+.th-compare-tabs{display:flex;gap:8px;margin:4px 0 10px}.th-compare-tabs .th-choice{flex:1;padding:8px 4px}.th-scene-caption{flex:0 0 auto;font-size:15px;font-weight:700;margin:4px 0}.th-large .th-scene-caption{font-size:19px}

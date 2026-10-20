@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTheatre, reduceTheatre, getTheatreFrame, THEATRE_CHAPTERS } from '../packages/family/theatre.ts';
+import { createTheatre, reduceTheatre, getTheatreFrame, getTheatreComparison, THEATRE_DIRECTOR_LINES, THEATRE_CHAPTERS } from '../packages/family/theatre.ts';
 import type { TheatreAction, TheatreChapterId, TheatreEvent, TheatreState } from '../packages/family/theatre.ts';
 const scripts: Record<TheatreChapterId, TheatreEvent[]> = {
   first: ['drop', 'dock'], core: ['give', 'drop', 'dock', 'tie'], return: ['give', 'return', 'drop', 'dock', 'tie'],
@@ -343,4 +343,26 @@ test('主动另一解法仅从未暂停谢幕进入寻找，保留已演作品�
   assert.equal(next.phase, 'complete');
   assert.equal(next.method, 'shore');
   assert.match(next.feedback!.message, /岸上纸偶接力/);
+});
+
+test('导演比较只重放合法已完成作品，落剑前持剑事实不受找回方法影响', () => {
+  for (const chapter of ['core', 'return'] as const) {
+    for (const method of ['boat', 'shore'] as const) {
+      const searching = run(chapter);
+      for (const state of [createTheatre(chapter), planned(chapter), watching(chapter), searching]) assert.equal(getTheatreComparison(state), null);
+      let complete = reduceTheatre(searching, {type:'select-location', location:chapter==='core'?'bridge':'willow'});
+      complete = reduceTheatre(complete, {type:'select-method', method});
+      complete = reduceTheatre(complete, {type:'search'});
+      const snap = getTheatreComparison(complete)!;
+      assert.equal(snap.beforeDrop.holder, chapter==='core'?'aqing':'ahe');
+      assert.equal(snap.beforeDrop.boat, 'river');
+      assert.equal(snap.beforeDrop.droppedAt, null);
+      assert.equal(snap.droppedAt, complete.stage.droppedAt);
+      assert.equal(snap.line, THEATRE_DIRECTOR_LINES[chapter]);
+      assert.ok(Object.isFrozen(snap) && Object.isFrozen(snap.beforeDrop));
+      assert.equal(getTheatreComparison(reduceTheatre(complete, {type:'another-method'})), null);
+      for (const patch of [{frame:0}, {plan:[...complete.plan].reverse()}, {location:'dock'}, {method:null}, {stage:{...complete.stage, droppedAt:'dock'}}, {stage:{...complete.stage, holder:'ahe'}}]) assert.equal(getTheatreComparison({...complete,...patch} as TheatreState),null);
+    }
+  }
+  assert.equal(getTheatreComparison(run('first')), null);
 });

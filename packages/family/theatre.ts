@@ -50,6 +50,17 @@ function freeze<T>(value: T): T {
 export const THEATRE_EVENTS = freeze({
   give: '阿禾把木剑交给阿青', return: '阿青把木剑归还阿禾', drop: '木剑落进布海', dock: '船到码头', tie: '给船系红绳',
 });
+/** 同一前提下只改阿青的一句原创台词；地点仍须玩家推理。 */
+export const THEATRE_DIRECTOR_LINES = freeze({
+  core: '我接过木剑，之后木剑才落下。',
+  return: '我接过木剑，又还给阿禾，之后木剑才落下。',
+});
+export interface TheatreComparison {
+  readonly chapter: 'core' | 'return';
+  readonly line: string;
+  readonly beforeDrop: TheatreStage;
+  readonly droppedAt: TheatreLocation;
+}
 const metadata: TheatreChapter['metadata'] = {
   status: 'draft', contentVersion: 'theatre-r2', sourceId: 'R14',
   sourceUrl: 'https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=43&webMd=2',
@@ -177,4 +188,20 @@ export function getTheatreFrame(state: TheatreState) {
     canSearch: state.phase === 'search' && !state.paused,
     feedback: state.feedback,
   });
+}
+/** 只揭示已合法找回的作品；重放事实，不能用找回后的持剑人代替历史。 */
+export function getTheatreComparison(state: TheatreState): TheatreComparison | null {
+  if (!state || !['core', 'return'].includes(state.chapter) || state.phase !== 'complete'
+    || state.frame !== state.plan.length || !['boat', 'shore'].includes(state.method!) || planFeedback(state)) return null;
+  let stage = initialStage();
+  let beforeDrop: TheatreStage | null = null;
+  for (const event of state.plan) {
+    if (event === 'drop') beforeDrop = stage;
+    stage = stageAfter(stage, event);
+  }
+  if (!beforeDrop || !stage.droppedAt || state.location !== stage.droppedAt
+    || stage.boat !== state.stage.boat || stage.holder !== state.stage.holder
+    || stage.droppedAt !== state.stage.droppedAt || stage.redRope !== state.stage.redRope) return null;
+  const chapter = state.chapter as 'core' | 'return';
+  return freeze({ chapter, line: THEATRE_DIRECTOR_LINES[chapter], beforeDrop, droppedAt: stage.droppedAt });
 }
