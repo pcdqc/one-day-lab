@@ -253,3 +253,7 @@
 @keyframes snack-ready-made{0%{transform:scale(.7)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
 .guide-product-send{font-size:24rpx;line-height:1.5;font-weight:700;padding:8rpx 4rpx;color:#a44022;text-align:center}
 @media(prefers-reduced-motion:reduce){.snack-cabinet .snack-scene .snack-serve-product{animation:none!important}}
+
+.snack-tool-skewer{position:relative;display:flex;align-items:center;justify-content:center;gap:4px}
+.snack-tool-stick{position:absolute;left:0;right:0;top:50%;height:3px;border-radius:2px;background:#a37147}
+.snack-tool-skewer>text{position:relative;font-size:24px;line-height:1.6}
