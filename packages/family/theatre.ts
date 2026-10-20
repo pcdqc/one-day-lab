@@ -3,7 +3,7 @@ export type TheatreChapterId = 'first' | 'core' | 'return';
 export type TheatreEvent = 'give' | 'return' | 'drop' | 'dock' | 'tie';
 export type TheatreLocation = 'willow' | 'bridge' | 'dock';
 export type TheatreMethod = 'boat' | 'shore';
-export type TheatrePhase = 'planning' | 'rehearsing' | 'search' | 'complete';
+export type TheatrePhase = 'planning' | 'predicting' | 'rehearsing' | 'search' | 'complete';
 export interface TheatreClue { readonly id: string; readonly text: string }
 export interface TheatreChapter {
   readonly id: TheatreChapterId;
@@ -11,7 +11,7 @@ export interface TheatreChapter {
   readonly clues: readonly TheatreClue[];
   /** 道具盘顺序故意不按故事发生顺序。 */
   readonly events: readonly TheatreEvent[];
-  readonly metadata: { readonly status: 'draft'; readonly contentVersion: 'theatre-r1'; readonly sourceId: 'R14'; readonly sourceUrl: string; readonly rights: string };
+  readonly metadata: { readonly status: 'draft'; readonly contentVersion: 'theatre-r2'; readonly sourceId: 'R14'; readonly sourceUrl: string; readonly rights: string };
   readonly originalCard: { readonly title: string; readonly meaning: string; readonly adaptation: string };
 }
 export interface TheatreStage {
@@ -20,7 +20,7 @@ export interface TheatreStage {
   readonly droppedAt: TheatreLocation | null;
   readonly redRope: boolean;
 }
-export interface TheatreFeedback { readonly clueId: string | null; readonly message: string }
+export interface TheatreFeedback { readonly clueId: string | null; readonly message: string; readonly eventIndex?: number }
 export interface TheatreState {
   readonly chapter: TheatreChapterId;
   readonly phase: TheatrePhase;
@@ -38,7 +38,7 @@ export type TheatreAction =
   | { readonly type: 'move'; readonly from: number; readonly to: number }
   | { readonly type: 'select-location'; readonly location: TheatreLocation }
   | { readonly type: 'select-method'; readonly method: TheatreMethod }
-  | { readonly type: 'rehearse' | 'advance' | 'pause' | 'resume' | 'edit' | 'search' | 'restart' | 'another-method' };
+  | { readonly type: 'rehearse' | 'watch' | 'advance' | 'pause' | 'resume' | 'edit' | 'search' | 'restart' | 'another-method' };
 
 function freeze<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -51,7 +51,7 @@ export const THEATRE_EVENTS = freeze({
   give: '阿禾把木剑交给阿青', return: '阿青把木剑归还阿禾', drop: '木剑落进布海', dock: '船到码头', tie: '给船系红绳',
 });
 const metadata: TheatreChapter['metadata'] = {
-  status: 'draft', contentVersion: 'theatre-r1', sourceId: 'R14',
+  status: 'draft', contentVersion: 'theatre-r2', sourceId: 'R14',
   sourceUrl: 'https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=43&webMd=2',
   rights: '原创舞台改编与中文证词，非原典复现；人物、交接、归还、红绳与寻找方案均为本作虚构。',
 };
@@ -91,13 +91,13 @@ function planFeedback(state: TheatreState): TheatreFeedback | null {
   }
   // 按最早发生的冲突事件定位；不把完整答案排序写进反馈。
   const seen = new Set<TheatreEvent>();
-  for (const event of state.plan) {
+  for (const [eventIndex, event] of state.plan.entries()) {
     let clueId: string | null = null;
     if (event === 'return' && !seen.has('give')) clueId = 'return';
     if (event === 'drop' && state.chapter !== 'first' && !seen.has(state.chapter === 'return' ? 'return' : 'give')) clueId = state.chapter === 'return' ? 'return' : 'handoff';
     if (event === 'dock' && !seen.has('drop')) clueId = 'travel';
     if (event === 'tie' && !seen.has('dock')) clueId = 'rope';
-    if (clueId) return { clueId, message: '这一拍与这句证词的先后关系不同。保留时间带，挪一挪再试。' };
+    if (clueId) return { clueId, eventIndex, message: '这一拍与这句证词的先后关系不同。保留时间带，挪一挪再试。' };
     seen.add(event);
   }
   return null;
@@ -142,15 +142,19 @@ export function reduceTheatre(state: TheatreState, action: TheatreAction): Theat
     case 'rehearse': {
       if (state.paused || state.phase !== 'planning') return state;
       const feedback = planFeedback(state);
-      return feedback ? changed(state, { feedback }) : changed(state, { phase: 'rehearsing', frame: 0, stage: initialStage(), feedback: null, location: null, method: null });
+      return feedback ? changed(state, { feedback }) : changed(state, { phase: 'predicting', frame: 0, stage: initialStage(), feedback: null, location: null, method: null });
     }
+    case 'watch':
+      if (state.paused || state.phase !== 'predicting') return state;
+      if (!state.location) return changed(state, { feedback: { clueId: null, message: '先猜木剑会落在哪一格，再主动看一遍。' } });
+      return changed(state, { phase: 'rehearsing', frame: 0, stage: initialStage(), paused: false, method: null, feedback: null });
     case 'advance': {
       if (state.paused || state.phase !== 'rehearsing' || planFeedback(state) || !indexIn(state.frame, state.plan.length)) return state;
       const frame = state.frame + 1;
       return changed(state, { frame, stage: stageAfter(state.stage, state.plan[state.frame]!), phase: frame === state.plan.length ? 'search' : 'rehearsing' });
     }
     case 'select-location':
-      if (state.paused || state.phase !== 'search' || !Object.prototype.hasOwnProperty.call(action, 'location') || !['willow', 'bridge', 'dock'].includes(action.location)) return state;
+      if (state.paused || !['predicting', 'search'].includes(state.phase) || !Object.prototype.hasOwnProperty.call(action, 'location') || !['willow', 'bridge', 'dock'].includes(action.location)) return state;
       return changed(state, { location: action.location, feedback: null });
     case 'select-method':
       if (state.paused || state.phase !== 'search' || !Object.prototype.hasOwnProperty.call(action, 'method') || !['boat', 'shore'].includes(action.method)) return state;
@@ -163,10 +167,11 @@ export function reduceTheatre(state: TheatreState, action: TheatreAction): Theat
     default: return state;
   }
 }
-/** 舞台呈现只投影已经演到的事实；未开演时不提供推导落点或答案。 */
+/** 完成寻找前隐藏落点；内部舞台保留真实落点，用于核对主动寻找。 */
 export function getTheatreFrame(state: TheatreState) {
   return freeze({ frame: state.frame, event: state.frame > 0 ? state.plan[state.frame - 1] ?? null : null,
-    stage: { ...state.stage }, ahePosition: 'stern' as const, aqingPosition: 'bow' as const,
+    stage: { ...state.stage, droppedAt: state.phase === 'complete' ? state.stage.droppedAt : null }, ahePosition: 'stern' as const, aqingPosition: 'bow' as const,
+    canWatch: state.phase === 'predicting' && state.location !== null && !state.paused,
     canAdvance: state.phase === 'rehearsing' && !state.paused,
     canEdit: state.phase !== 'complete' && !state.paused,
     canSearch: state.phase === 'search' && !state.paused,
