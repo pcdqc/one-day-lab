@@ -228,3 +228,32 @@
 .guide-scoop-head{position:absolute;left:8rpx;top:0;width:55rpx;height:35rpx;box-sizing:border-box;border:4rpx solid #879d93;border-radius:50%;display:flex;overflow:hidden;background:#e1e5d8}
 .guide-scoop-head>.snack-pattern-band{flex:1;min-width:0}
 @media(prefers-reduced-motion:reduce){.snack-cue-feed .snack-mouth{animation:none!important}.snack-scoop .snack-spoonful{display:none}}
+/* One toy counter; the measured feeding stage excludes the flowing tool rack. */
+.snack-cabinet{background:#f4d29a;border:3rpx solid #d5dfcc;border-radius:40rpx;overflow:hidden}
+.snack-cabinet .snack-scene{border:0;border-radius:0}
+.snack-rack{position:relative;padding:16rpx 18rpx 20rpx;background:#e8bc7d;border-top:8rpx solid #ffedc9}
+.snack-rack-edit{display:flex;flex-wrap:wrap;gap:12px}
+.snack-rack-group{flex:1 1 136px;min-width:136px;box-sizing:border-box}
+.snack-rack-label{font-size:16px;font-weight:700;text-align:center;line-height:1.5;margin-bottom:8rpx;color:#64492e}
+.snack-rack .snack-supply,.snack-rack .snack-tools{gap:8px;margin-top:0}
+.snack-rack .snack-food-button,.snack-rack .snack-tool{min-width:64px;min-height:64px;padding:8rpx 4rpx;font-size:16px;line-height:1.4;text-align:center;box-sizing:border-box}
+.snack-rack .snack-food-button{border:3rpx solid #b88249;border-bottom:8rpx solid #b88249;border-radius:22rpx 22rpx 30rpx 30rpx;background:#fff2d3}
+.snack-rack .snack-tool{border:3rpx solid #b6c7b7;background:#f4f5e8;border-radius:22rpx}
+.snack-rack .snack-food-button text{font-size:32px;line-height:1.2}
+.snack-rack .snack-tool-picture{font-size:24px;min-height:0;line-height:1.6}
+.snack-rack .snack-note{margin:0 0 12rpx}
+.snack-rack .snack-full-note{width:100%;margin:0;font-size:16px}
+.snack-rack .primary,.snack-rack .secondary{margin:0;min-height:64px}
+/* Ready has no gesture. Let its actual send target and label grow naturally. */
+.snack-cabinet .snack-phase-ready{height:auto;min-height:510rpx}
+.snack-page .snack-phase-ready .snack-serve-product{position:relative;left:auto;top:auto;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:420rpx;max-width:100%;min-height:64px;margin:302rpx auto 24rpx;padding:10rpx 12rpx;background:#fff9e9;border:3rpx solid #ae734b;border-radius:30rpx;box-shadow:0 4rpx 0 #caa176;font-size:16px;text-align:center;box-sizing:border-box}
+.snack-ready-art{width:100%;min-width:0}
+.snack-serve-label{font-size:18px;font-weight:700;line-height:1.5;padding:8rpx 0;overflow-wrap:anywhere}
+.snack-cue-make.snack-phase-ready .snack-serve-product,.snack-cue-press.snack-phase-ready .snack-serve-product{animation:snack-ready-made .45s ease-out 1}
+@keyframes snack-ready-made{0%{transform:scale(.7)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+.guide-product-send{font-size:24rpx;line-height:1.5;font-weight:700;padding:8rpx 4rpx;color:#a44022;text-align:center}
+@media(prefers-reduced-motion:reduce){.snack-cabinet .snack-scene .snack-serve-product{animation:none!important}}
+
+.snack-tool-skewer{position:relative;display:flex;align-items:center;justify-content:center;gap:4px}
+.snack-tool-stick{position:absolute;left:0;right:0;top:50%;height:3px;border-radius:2px;background:#a37147}
+.snack-tool-skewer>text{position:relative;font-size:24px;line-height:1.6}

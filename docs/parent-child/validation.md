@@ -1,5 +1,7 @@
 # 验证证据
 
+连续点心柜台候选已实现：Astra只读规划后的精确2c622da合同经fresh6.1 Sol独立方案PASS。原510rpx几何舞台与自然流操作架并列在同一柜台，水果篮/做法成组可换行且64px；ready真实成品是唯一serve按钮，内杯/串仅绘图、标签随ready自然扩高，原台外送出取消，帮助同步成品触点。served原手势/杯勺/串和全部Page业务TS/规则/音频/预算/生命周期保持，五阶段不加任务/奖励/资料/网络。24项相关回归及完整493/493实际0，82摘要b8cf0a536897f502603ce3ba69495f3bddbdd7887b52c54b2835f9d5e0aa0874，46产物1199533bytes增4306，仅点心WXML/WXSS两件变，其余44含全部JS/其它游戏/音频逐字；库pub rev99/v61及110知识208不同场景题112来源、100作品56节选0全文保持。固定未签收包family-review-v61-snack-play-focus-fixed-b8cf0a53.md，971252bytes/SHA 9f074a7c2c6dde1c416e0475a25ac7f0e5b8f85f55012d64e96aa1a97ed855a3，两树49旧件保持。初版串工具三字符图在窄组名义宽度不足，已改两水果加背景签52px小图；初冻结只保留未交付，最终固定冻结为fixed。精确实现独立审查/必要修复复评、授权PR双CI/主树与官方内部预览最终以本机artifacts/snack-play-focus-delivery.md为准，验收acceptance-snack-play-focus.md。容量研究候选只保本机未导入，本轮优先完整儿童体验；不据工程上调60分，原生排版/读屏/触感与家庭主动复玩仍待。不同具名人签/家庭/双端分享/平台、UI/来源STOP、AppID与全部历史及长期整体目标保持。
+
 点心短音按e2ae2bd独立通过合同实施，真实模板/Page四种taste、满勺切换及实际共享cache旧error/option/interruption首入口、工厂与原生异常覆盖；最终完整检查/精确独立实现审查和双CI/内部预览见本机artifacts/snack-sound-delivery.md。原49共享音频测试复用保留，听感/系统静音/原生排版/家庭另验。初两个定向fixture断言与修正根因见本机preparation-note，不沿用失败。
 
 亲手舀勺本批：合同dafa1c4独立方案PASS，纯投影/真实模板/实际共享缓存和源码几何均分别验证，不作原生通过记录；最终精确实现、完整检查/冻结摘要、修复复评及双CI/官方预览见本机artifacts/snack-play-depth-delivery.md。验收acceptance-snack-scoop.md。初typecheck类型收窄失败和旧静态勺/手势绑定计数断言失败日志保留，后者改为核新单勺与两套互斥绑定语义；未删除旧行为覆盖。

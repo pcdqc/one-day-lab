@@ -3105,6 +3105,35 @@ test('水果点心店从真实入口制作两种物件，逐口使用后留下�
  p.onUnload();assert.equal(h.timers.size,0);
 });
 
+test('点心连续柜台用真实成品递出，两做法一或三份自然接续且操作架不进入手势舞台',async()=>{
+ for(const method of ['skewer','mash'])for(const total of [1,3]){
+  const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();
+  const p=await h.page('snack-shop');p.onLoad();p.onShow();
+  const all=()=>templateElements(p,'snack-shop'),has=(n,c)=>n.className?.split(' ').includes(c),flat=nodes=>nodes.flatMap(n=>[n,...flat(n.children)]);
+  const cabinet=()=>{
+   const nodes=all(),find=c=>nodes.filter(n=>has(n,c));assert.equal(find('snack-cabinet').length,1);assert.equal(find('snack-scene').length,1);assert.equal(find('snack-rack').length,1);
+   const stage=find('snack-scene')[0],rack=find('snack-rack')[0],counter=find('snack-cabinet')[0];
+   assert.ok(counter.children.includes(stage)&&counter.children.includes(rack),'手势舞台与操作架是同一柜台的两个并列区域');
+   assert.ok(!flat(stage.children).includes(rack),'测量框不能含工具区');
+   const editing=p.data.shop.phase==='editing',serve=nodes.filter(n=>n.dataset?.action==='serve');
+   assert.equal(flat(rack.children).filter(n=>n.dataset?.action==='add'||n.dataset?.action==='make').length,editing?4:0);
+   assert.equal(find('snack-rack-group').length,editing?2:0);assert.equal(serve.length,p.data.shop.phase==='ready'?1:0);
+   if(serve.length){const b=serve[0];assert.equal(b.name,'button');assert.ok(has(b,'snack-serve-product'));assert.ok(flat(stage.children).includes(b));assert.equal(flat(b.children).filter(n=>n.name==='button').length,0);assert.ok(flat(b.children).every(n=>!n.handler&&Object.values(n.touchHandlers??{}).every(x=>!x)));assert.match(b.ariaLabel,/送给兔子/);assert.ok(b.text.includes('送给兔子'));assert.equal(nodes.filter(n=>n.dataset?.action==='taste').length,0);}
+   assert.equal(h.timers.size,1);assert.equal(h.audios.length,0);return nodes;
+  };
+  h.render();cabinet();for(const food of ['apple','strawberry','apple'].slice(0,total))snackDo(h,p,'add',{food});cabinet();
+  snackDo(h,p,'make',{method});if(method==='mash'){cabinet();for(const index of total===1?[0]:[1,2,0]){snackDo(h,p,'press',{index,food:p.data.shop.recipe[index]});cabinet();}}
+  const future=all().find(n=>n.dataset?.action==='serve');p.snackAction({currentTarget:{dataset:future.dataset}});assert.equal(p.data.shop.phase,'ready','成品未完成render不能递出');h.render();
+  const ready=cabinet(),art=ready.find(n=>has(n,'snack-ready-art'));
+  if(method==='skewer')assert.deepEqual(flat(art.children).filter(n=>has(n,'snack-on-stick')).map(n=>n.text),Array.from(p.data.recipe,x=>x.icon));
+  else assert.deepEqual(flat(art.children).filter(n=>has(n,'snack-pattern-band')).map(n=>n.className.match(/snack-band-(apple|strawberry)/)[1]),Array.from(p.data.mashColors,b=>b.food));
+  const work=JSON.stringify(p.data.shop);snackDo(h,p,'help-open');assert.equal(all().filter(n=>has(n,'snack-cabinet')).length,0);snackDo(h,p,'help-close');assert.equal(JSON.stringify(p.data.shop),work);p.onHide();p.onShow();h.render();cabinet();assert.equal(JSON.stringify(p.data.shop),work);
+  const old=snackDo(h,p,'serve');h.render();cabinet();assert.equal(p.data.shop.phase,'served');assert.equal(p.data.shop.consumed,0);p.snackAction(old);assert.equal(p.data.shop.consumed,0);assert.equal(p.data.shop.phase,'served');
+  for(let i=0;i<total;i++){snackDo(h,p,'taste');h.render();cabinet();assert.equal(p.data.shop.consumed,i+1);}
+  assert.equal(p.data.shop.phase,'finished');assert.ok(cabinet().some(n=>n.dataset?.action==='remake'&&has(n,'primary')));snackDo(h,p,'remake');cabinet();assert.equal(p.data.shop.recipe.length,total);assert.equal(p.data.shop.consumed,0);assert.equal(p.data.shop.pressedIndices.length,0);p.onUnload();
+ }
+});
+
 test('点心编辑上限及渲染确认拒绝未来身份和过期删除，后台保持已实际消耗状态',async()=>{
  const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('snack-shop');p.onLoad();p.onShow();
  const future=templateElements(p,'snack-shop').find(n=>n.dataset?.action==='add');p.snackAction({currentTarget:{dataset:future.dataset}});assert.equal(p.data.total,0,'初始setData未完成不能用逻辑层未来dataset操作');
