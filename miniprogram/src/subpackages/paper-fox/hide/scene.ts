@@ -1,4 +1,4 @@
-import { FOX_PARTS, bookRect, foxRect, CURTAIN_RECT, hideSceneTargets, type HideState, type HideObject, type HideWindEffect, type HidePoint, type Rect } from '../../../../../packages/family/paper-hide.ts';
+import { FOX_PARTS, bookRect, foxRect, CURTAIN_RECT, hideSceneTargets, hideGrandmaX, type HideState, type HideObject, type HideWindEffect, type HidePoint, type Rect } from '../../../../../packages/family/paper-hide.ts';
 
 export interface HidePresentation {
   readonly previous?: HideState | null;
@@ -37,7 +37,7 @@ export function drawHide(ctx: CanvasRenderingContext2D, state: HideState, select
     fox = { ...fox, x: mix(a.x, b.x, index % 1), y: mix(a.y, b.y, index % 1) };
   }
   const contact = kind === 'visit' ? smooth(p / .32) : kind === 'restore' ? 1 - smooth((p - .66) / .34) : state.holding ? 1 : 0;
-  const holdingHeadX = state.book.x <= 110 ? state.book.x + 158 : state.book.x - 25;
+  const holdingHeadX = hideGrandmaX({ ...state, holding: true });
   const headX = mix(177, holdingHeadX, kind === 'restore' ? contact : kind === 'visit' ? smooth(p / .32) : state.holding ? 1 : 0);
 
   ctx.clearRect(0, 0, 360, 360); ctx.lineCap = 'round'; ctx.lineJoin = 'round';

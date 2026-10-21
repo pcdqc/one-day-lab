@@ -205,7 +205,7 @@ export function resolveHideWind(state: HideState): Readonly<{ next: HideState; e
   return Object.freeze({ next, effect });
 }
 
-export type HideSceneTargetId = 'book' | 'tuck' | 'curtain' | 'grandma' | 'wind';
+export type HideSceneTargetId = 'book' | 'tuck' | 'curtain' | 'grandma' | 'invite' | 'wind';
 export interface HideSceneTarget {
   readonly id: HideSceneTargetId;
   readonly rect: Rect;
@@ -218,6 +218,10 @@ export function hideTuckRect(state: HideState): Rect {
   const book = bookRect(state);
   return { x: book.x + 76, y: book.y + 34, width: 40, height: 52 };
 }
+/** 人物最终位置与脸部触点共享，手臂动画只在两姿态之间插值。 */
+export function hideGrandmaX(state: HideState): number {
+  return state.holding ? state.book.x <= 110 ? state.book.x + 158 : state.book.x - 25 : 177;
+}
 export function hideSceneTargets(state: HideState): readonly HideSceneTarget[] {
   const book = bookRect(state);
   const target = (id: HideSceneTargetId, rect: Rect, action: HideAction, label: string, enabled = true): HideSceneTarget => Object.freeze({ id, rect: Object.freeze(rect), action: Object.freeze(action), label, enabled });
@@ -225,7 +229,8 @@ export function hideSceneTargets(state: HideState): readonly HideSceneTarget[] {
     target('book', { x: book.x + 8, y: book.y + 8, width: 30, height: 28 }, { type: 'book' }, state.book.open ? '合上书' : '翻开书'),
     ...(hideFrame(state).canTuck ? [target('tuck', hideTuckRect(state), { type: 'tuck' }, '夹入书页')] : []),
     target('curtain', { x: CURTAIN_RECT.x, y: CURTAIN_RECT.y + (state.curtainOpen ? 28 : CURTAIN_RECT.height) - 28, width: CURTAIN_RECT.width, height: 28 }, { type: 'curtain' }, state.curtainOpen ? '放下帘子' : '掀开帘子'),
-    target('grandma', { x: 142, y: 44, width: 78, height: 76 }, { type: state.holding ? 'restore' : 'visit' }, state.holding ? '放回书' : '请奶奶来看'),
+    target('grandma', { x: hideGrandmaX(state) - 24, y: 25, width: 48, height: 64 }, { type: state.holding ? 'restore' : 'visit' }, state.holding ? '放回书' : '请奶奶来看'),
+    ...(!state.holding ? [target('invite', { x: 156, y: 111, width: 44, height: 15 }, { type: 'visit' }, '请奶奶来看')] : []),
     target('wind', { x: 253, y: 26, width: 82, height: 75 }, { type: 'wind' }, state.holding ? '放回书后试风' : '试风', !state.holding),
   ]);
 }

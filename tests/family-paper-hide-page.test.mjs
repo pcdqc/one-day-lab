@@ -591,6 +591,22 @@ function rejectedButton(p, handler, match) {
   return structuredClone(node.event);
 }
 
+test('奶奶脸触点跟随抬书姿态，且不抢走抬起书上可见狐狸的拖动', async () => {
+  const h = await harness(), p = h.enter();
+  p.commit({ type: 'move', object: 'book', x: 110, y: 145 }); h.flush(p);
+  h.act(p, 'visit');
+  worldTouch(h, p, 'start', [[268, 62]]); worldTouch(h, p, 'end', [], [[268, 62]]); h.flush(p);
+  assert.equal(p._game.holding, false, '点击实际挪位后的脸放回书');
+  assert.deepEqual(JSON.parse(JSON.stringify(p._game.fox)), { x: 222, y: 244, place: 'desk' });
+  p.commit({ type: 'move', object: 'book', x: 100, y: 145 }); h.flush(p);
+  h.tucked(p); h.act(p, 'visit');
+  worldTouch(h, p, 'start', [[190, 106]]);
+  assert.equal(p._gesture.object, 'fox'); assert.equal(p._gesture.action, null);
+  worldTouch(h, p, 'move', [[210, 160]]); worldTouch(h, p, 'end', [], [[210, 160]]); h.flush(p);
+  assert.equal(p._game.holding, true, '拖狐不能意外放回书');
+  assert.equal(p._game.fox.place, 'desk');
+});
+
 test('主动作条真实原生48CSS按钮常驻且无overlay依赖，默认无滚动控制台', async () => {
   const h = await harness(), p = h.enter();
   // Walk the parsed template without treating native layout as an emulated device.

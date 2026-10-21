@@ -306,7 +306,7 @@ test('共享风线从348向左，帘关止于348，书只截断同高度线段',
 
 test('场景目标统一书角、夹口、帘沿、奶奶和窗的可见动作与几何', () => {
   const initial = createHide(), targets = hideSceneTargets(initial);
-  assert.deepEqual(targets.map(t => t.id), ['book', 'curtain', 'grandma', 'wind']);
+  assert.deepEqual(targets.map(t => t.id), ['book', 'curtain', 'grandma', 'invite', 'wind']);
   assert.deepEqual(targets.find(t => t.id === 'book')!.rect, { x: 32, y: 153, width: 30, height: 28 });
   assert.deepEqual(targets.find(t => t.id === 'wind')!.rect, { x: 253, y: 26, width: 82, height: 75 });
   assert.deepEqual(targets.find(t => t.id === 'grandma')!.action, { type: 'visit' });
