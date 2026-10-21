@@ -6,7 +6,7 @@ type Touch = { identifier: number; x?: number; y?: number; clientX?: number; cli
 type TouchInput = { currentTarget: { dataset: Record<string, unknown> }; touches: Touch[]; changedTouches: Touch[] };
 type CanvasRect = { left: number; top: number; width: number; height: number };
 type Gesture = { id: number; session: number; object: HideObject | null; start: HidePoint; offset: HidePoint; moved: boolean };
-const wishes: Record<HideWish, string> = { tail: '给奶奶留条尾巴，让她找一找。', stay: '奶奶把书带走，狐狸留在桌上等我。', travel: '让狐狸跟着书，一起去奶奶家。' };
+const wishes: Record<HideWish, string> = { tail: '留条尾巴，让奶奶找。', stay: '书带走，狐狸留桌上。', travel: '狐狸跟着书去奶奶家。' };
 Page({
   _epoch: -1, _session: 0, _visible: false, _leaving: false, _leaveRequest: 0,
   _game: null as HideState | null, _preview: null as HideState | null,
@@ -32,7 +32,9 @@ Page({
     this._epoch = epoch;
     if (!paperHidePrepared()) this._game = null;
     else if (!this._game) this._game = createHide();
-    this.setData({ large: readState().large, token: this._session, view: this._game ? 'play' : 'prepare', game: this._game, canvasError: false });
+    const windowHeight = wx.getSystemInfoSync().windowHeight || 600;
+    const sceneHeight = Math.max(160, Math.min(290, Math.round(windowHeight * 0.4)));
+    this.setData({ sceneHeight, large: readState().large, token: this._session, view: this._game ? 'play' : 'prepare', game: this._game, canvasError: false });
     this.tick(); this.paint();
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
     if (this.data.view === 'play') this.initCanvas();
@@ -83,9 +85,11 @@ Page({
           if (!ctx) throw Error('No canvas context');
           const dpr = Math.min(3, wx.getSystemInfoSync().pixelRatio || 1);
           canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
-          ctx.scale(canvas.width / 360, canvas.height / 360);
-          this.stopDraw(); this._canvas = canvas; this._ctx = ctx; this._rect = { ...r, height: Math.round(r.width) };
-          this.setData({ canvasError: false, sceneHeight: Math.round(r.width) }); this.draw();
+          const side = Math.min(r.width, r.height);
+          ctx.scale(canvas.width / r.width, canvas.height / r.height);
+          ctx.translate((r.width - side) / 2, 0); ctx.scale(side / 360, side / 360);
+          this.stopDraw(); this._canvas = canvas; this._ctx = ctx; this._rect = r;
+          this.setData({ canvasError: false }); this.draw();
         } catch { this.releaseCanvas(); this.setData({ canvasError: true }); }
       });
     } catch { this.setData({ canvasError: true }); }
@@ -150,7 +154,9 @@ Page({
     const x = typeof t.x === 'number' ? t.x : typeof t.clientX === 'number' ? t.clientX - rect.left : NaN;
     const y = typeof t.y === 'number' ? t.y : typeof t.clientY === 'number' ? t.clientY - rect.top : NaN;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !rect.width || !rect.height) return null;
-    return { x: x * 360 / rect.width, y: y * 360 / rect.height };
+    const side = Math.min(rect.width, rect.height), inset = (rect.width - side) / 2;
+    if (x < inset || x > inset + side || y < 0 || y > side) return null;
+    return { x: (x - inset) * 360 / side, y: y * 360 / side };
   },
   touchStart(e: TouchInput) {
     if (!this.valid(e) || this.data.view !== 'play' || !this._game || !this._canvas || !paperHidePrepared()) return;

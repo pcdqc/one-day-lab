@@ -352,11 +352,11 @@ test('原生相对xy快速start/end无move且测量延迟时仍准确提交拖�
   assert.equal(p._preview, null); assert.equal(p._gesture, null);
 });
 
-test('原生xy滚动后不依赖旧left/top，响应式正方形高度与宽度一致', async () => {
+test('原生xy滚动后不依赖旧left/top，固定舞台高度不覆盖实际测量', async () => {
   const h = await harness(); h.rect.width = 180;
   const p = h.enter();
-  assert.equal(p.data.sceneHeight, 180);
-  assert.equal(p._rect.height, p.data.sceneHeight, 'touch换算使用响应式完成后的正方形高度');
+  assert.equal(p.data.sceneHeight, 240, '默认600px窗口按40%收缩舞台');
+  assert.equal(p._rect.height, h.rect.height, '保留真实测量高度，不再强写为Canvas宽度');
   h.rect.left = 777; h.rect.top = -450; h.fault.delay = true;
   nativeTouch(p, 'start', [[125, 135]]);
   nativeTouch(p, 'end', [], [[113, 129]]);
@@ -378,4 +378,46 @@ test('原生xy路径保留第二指、取消、旧token、后台的交互守卫'
   nativeTouch(p, 'start', [[250, 270]]); p.onHide(); const hiddenWrites = h.writes();
   nativeTouch(p, 'end', [], [[226, 258]]);
   assert.equal(p._game, scene); assert.equal(h.writes(), hiddenWrites);
+});
+
+test('非方形360x200 Canvas左右留白80，中心xy点映射到180x180世界坐标', async () => {
+  const h = await harness(); h.rect.height = 200;
+  const p = h.enter();
+  nativeTouch(p, 'start', [[180, 100]]);
+  assert.deepEqual(plain(p._gesture.start), { x: 180, y: 180 });
+  nativeTouch(p, 'end', [], [[180, 100]]);
+  assert.deepEqual(plain(p._game.fox), { x: 140, y: 142, place: 'desk' });
+});
+
+test('非方形Canvas左右留白拒绝native和client点选及越界拖动提交', async () => {
+  const h = await harness(); h.rect.height = 200;
+  const p = h.enter(), scene = p._game;
+  for (const x of [0, 40, 79, 281, 320, 360]) {
+    nativeTouch(p, 'start', [[x, 100]]); nativeTouch(p, 'end', [], [[x, 100]]);
+    assert.equal(p._game, scene); assert.equal(p._gesture, null);
+    h.touch(p, 'start', [[x, 100]]); h.touch(p, 'end', [], [[x, 100]]);
+    assert.equal(p._game, scene); assert.equal(p._gesture, null);
+  }
+  nativeTouch(p, 'start', [[220, 150]]); nativeTouch(p, 'end', [], [[40, 140]]);
+  assert.equal(p._game, scene, '有效区域开始后在留白结束不能误放置');
+});
+
+test('非方形Canvas原生快速drag无move沿letterbox换算提交，不等待重测', async () => {
+  const h = await harness(); h.rect.height = 200;
+  const p = h.enter(); h.fault.delay = true;
+  nativeTouch(p, 'start', [[220, 150]]);
+  assert.deepEqual(plain(p._gesture.start), { x: 252, y: 270 });
+  nativeTouch(p, 'end', [], [[200, 140]]);
+  assert.deepEqual(plain(p._game.fox), { x: 186, y: 226, place: 'desk' });
+  assert.equal(h.measures.length, 0);
+});
+
+test('非方形Canvas clientXY使用滚动后fresh rect并减相同左右inset', async () => {
+  const h = await harness(); h.rect.height = 200;
+  const p = h.enter(); h.rect.left = 90; h.rect.top = -120; h.fault.delay = true;
+  h.touch(p, 'start', [[220, 150]]);
+  assert.equal(p._gesture, null); assert.equal(h.measures.length, 1);
+  h.measures.shift()(); assert.deepEqual(plain(p._gesture.start), { x: 252, y: 270 });
+  h.touch(p, 'end', [], [[200, 140]]);
+  assert.deepEqual(plain(p._game.fox), { x: 186, y: 226, place: 'desk' });
 });
