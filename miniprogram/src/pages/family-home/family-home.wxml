@@ -4,12 +4,14 @@
  <block wx:if="{{mode === 'role'}}">
   <view class="hero"><view class="eyeline">家庭游戏屋</view><view class="headline">今天，<view>一起长大一点。</view></view><view class="mascot"><view class="ear left"></view><view class="ear right"></view><view class="face">● ᴗ ●</view><view class="leaf">✦</view></view></view>
   <view class="lead">学习、游戏，选一个开始</view>
+  <button class="role-card fox-card" bindtap="paperFox"><view class="fox-seal">寻</view><view><view class="role-title">窗边小侦探</view><view class="role-desc">找回纸狐狸 · 动动桌上的东西<view>建议8–9岁短文读者，可共读</view></view></view><text class="arrow">→</text></button>
   <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">大人的学习屋</view><view class="role-desc">分龄知识 · 回应练习</view></view><text class="arrow">→</text></button>
   <button class="role-card child-card" bindtap="kids"><view class="role-icon">🧩</view><view><view class="role-title">孩子的游戏屋</view><view class="role-desc">3–6岁 · 点一点就能玩</view></view><text class="arrow">→</text></button>
   <button class="role-card theatre-card" bindtap="theatre"><view class="theatre-seal">戏</view><view><view class="role-title">纸上戏班</view><view class="role-desc">8–9岁阅读冒险 · 给故事换个办法</view></view><text class="arrow">→</text></button>
   <button class="secondary" bindtap="team">🤝 我们一起玩 →</button>
   <view class="footnote">不用登录 · 记录留在本机</view>
  </block>
+ <block wx:elif="{{mode === 'fox-prepare'}}"><view class="play-preparation"><view class="headline compact">第一次，一起找</view><view class="lead">请大人陪着读第一张纸条，让孩子自己动动桌上的东西。</view><view class="body">随时可以退出；继续使用家里设置的游戏时间和休息。这个确认只记在本次打开期间。</view><button class="primary" bindtap="confirmPaperFox">大人确认，一起找 →</button><button class="secondary" bindtap="back">先返回</button></view></block>
  <block wx:elif="{{mode === 'prepare'}}"><view class="play-preparation"><view class="prepare-icon">🧩</view><view class="headline compact">请大人确认</view><view class="lead">3–6 岁小游戏，可随时重试和退出。</view><view class="body">第一次陪孩子看示范；下次点击就能进入。</view><button class="primary" bindtap="confirmPlay">大人确认，开始玩 →</button><button class="secondary" bindtap="back">先返回</button></view></block>
  <block wx:elif="{{mode === 'gate'}}"><view class="hero small"><view class="big-icon">🌳</view><view class="headline">请大人来帮一下</view></view><view class="lead">{{message || '长按下面按钮，返回大人区。'}}</view><button class="primary" bindlongpress="unlock">长按这里 · 我是大人</button><view class="footnote">仅防止误触，不验证身份。</view><button class="secondary" bindtap="back">返回首页</button></block>
 </view>

@@ -22,6 +22,7 @@
 }
 
 .play-preparation{padding:12px 0}.prepare-icon{font-size:44px;margin:10px 0}.play-preparation .headline{margin:10px 0}.play-preparation .lead{margin:12px 0}
+.family .fox-card{background:#e8eee5;border-color:#385b4b;box-shadow:0 4px 0 #385b4b}.fox-seal{display:flex;align-items:center;justify-content:center;background:#385b4b;color:#fff9e9;border-radius:50% 48% 43% 47%;min-width:44px;height:48px;font:27px serif}.fox-card .role-desc{line-height:1.5}
 
 .play-preparation .headline{font-size:28px}.large .play-preparation .headline{font-size:34px}.prepare-icon{font-size:32px;margin:6px 0}
 

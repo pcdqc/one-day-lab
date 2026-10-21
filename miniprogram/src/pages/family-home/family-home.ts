@@ -4,13 +4,14 @@ import {
   patchState,
   grantAdult,
   reviewed,
-  childBudget, familyClearEpoch,
+  childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox,
 } from "../../lib/family.ts";
 import {
   parseInvite,
 } from "../../../../packages/family/src/index.ts";
 Page({
   _theatreEpoch: -1, _theatreVisible: false,
+  _foxNavigation: 0, _foxNavigating: false,
   data: {
     reviewed,
     mode: "role",
@@ -35,6 +36,7 @@ Page({
     });
   },
   onShow() {
+    ++this._foxNavigation; this._foxNavigating = false;
     this._theatreEpoch=familyClearEpoch();this._theatreVisible=true;
     if (this.data.activity === "motion" && childBudget(false).restUntil > Date.now()) this.setData({ activity: "" });
     this.setData({ state: readState() });
@@ -62,6 +64,26 @@ Page({
     wx.navigateTo({url:'/subpackages/theatre/play/play',fail:()=>{
       if(this._theatreVisible&&epoch===familyClearEpoch())wx.showToast({title:'戏班暂未打开，首次进入请联网重试',icon:'none'});
     }});
+  },
+  paperFox() {
+    if (!this._theatreVisible || this.data.mode !== 'role' || this._foxNavigating || this._theatreEpoch !== familyClearEpoch()) return;
+    if (!paperFoxPrepared()) { this.setData({ mode: "fox-prepare" }); return; }
+    this.openPaperFox();
+  },
+  confirmPaperFox() {
+    if (!this._theatreVisible || this._foxNavigating || this.data.mode !== "fox-prepare" || !preparePaperFox(this._theatreEpoch)) return;
+    this.openPaperFox();
+  },
+  openPaperFox() {
+    const epoch = this._theatreEpoch;
+    if (!this._theatreVisible || this._foxNavigating || epoch !== familyClearEpoch() || !paperFoxPrepared()) return;
+    this._foxNavigating = true; const request = ++this._foxNavigation;
+    wx.navigateTo({ url: "/subpackages/paper-fox/play/play", fail: () => {
+      if (this._theatreVisible && epoch === familyClearEpoch() && request === this._foxNavigation) {
+        this._foxNavigating = false;
+        wx.showToast({ title: "小侦探暂未打开，首次进入请联网重试", icon: "none" });
+      }
+    } });
   },
   kids() {
     this.preparePlay("kids");
