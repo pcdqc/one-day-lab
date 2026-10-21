@@ -42,11 +42,11 @@ Page({
   onReady() { if (this.alive() && this.data.view === 'play') this.initCanvas(); },
   onResize() {
     if (!this.alive()) return;
-    this.releaseCanvas(); const session = ++this._session;
+    this.releaseCanvas(); ++this._session; const canvasGen = this._canvasGen;
     const windowHeight = wx.getSystemInfoSync().windowHeight || 600;
     const sceneHeight = Math.max(160, Math.min(290, Math.round(windowHeight * 0.4)));
     this.setData({ sceneHeight }, () => {
-      if (this.alive() && session === this._session && this.data.view === 'play') this.initCanvas();
+      if (this.alive() && canvasGen === this._canvasGen && this.data.view === 'play') this.initCanvas();
     });
     this.paint();
   },

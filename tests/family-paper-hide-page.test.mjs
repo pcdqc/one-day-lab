@@ -465,3 +465,43 @@ test('resize使旧测量失效；晚布局callback跨hide、clear或新resize不
     }
   }
 });
+
+test('resize布局等待期间翻书、选择或换愿望不作废Canvas初始化，恢复后绘制最新状态', async () => {
+  for (const action of ['book', 'select', 'wish']) {
+    const h = await harness(), p = h.enter(), callbacks = [], set = p.setData;
+    p.setData = (patch, done) => { set(patch); if (done) callbacks.push(done); };
+    const calls = [], originalContext = h.canvas.getContext();
+    h.canvas.getContext = () => new Proxy(originalContext, {
+      get(target, key) {
+        const member = target[key];
+        return typeof member === 'function' ? (...args) => { calls.push([key, ...args]); return member(...args); } : member;
+      },
+      set(target, key, value) { target[key] = value; return true; },
+    });
+    const rendered = [], draw = p.draw;
+    p.draw = function (...args) {
+      if (this._ctx && this._canvas) rendered.push({ game: this._game, selected: this.data.selected });
+      return draw.apply(this, args);
+    };
+    h.fault.delay = true; h.viewport.windowHeight = 400; p.onResize();
+    const resizeSession = p._session, canvasGeneration = p._canvasGen;
+    assert.equal(callbacks.length, 1); assert.equal(p._canvas, null); assert.equal(h.measures.length, 0);
+    if (action === 'book') h.act(p, 'book');
+    if (action === 'select') h.select(p, 'book');
+    if (action === 'wish') h.wish(p, 'stay');
+    assert.ok(p._session > resizeSession, `${action}确实改变交互session`);
+    assert.equal(p._canvasGen, canvasGeneration, '普通操作没有替换Canvas生命周期');
+    const latest = p._game, selected = p.data.selected, writes = h.writes(), draws = h.draws();
+    callbacks.shift()(); assert.equal(h.measures.length, 1, `${action}不能让布局callback永久丢失`);
+    h.rect.height = 160; h.measures.shift()();
+    assert.ok(p._canvas); assert.equal(p.data.canvasError, false); assert.ok(h.draws() > draws);
+    assert.equal(rendered.at(-1).game, latest); assert.equal(rendered.at(-1).selected, selected);
+    assert.equal(p._game, latest); assert.equal(h.writes(), writes);
+    if (action === 'book') {
+      assert.equal(latest.book.open, true);
+      assert.ok(calls.some(call => call[0] === 'fillRect' && call[1] === latest.book.x + 5 && call[2] === latest.book.y + 5 && call[3] === 122 && call[4] === 106), '实际绘制已翻开的书页');
+    }
+    if (action === 'select') assert.ok(calls.some(call => call[0] === 'strokeRect' && call[1] === latest.book.x - 4 && call[2] === latest.book.y - 4 && call[3] === 140 && call[4] === 124), '实际绘制最新蓝书选择标记');
+    if (action === 'wish') assert.equal(rendered.at(-1).game.wish, 'stay');
+  }
+});
