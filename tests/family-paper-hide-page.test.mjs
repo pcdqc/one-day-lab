@@ -253,8 +253,8 @@ test('native微调、点选后放置、真实拖动以同一世界目标取出�
   assert.deepEqual(results[1], results[0]); assert.deepEqual(results[2], results[0]);
 });
 
-test('触摸使用动态测量而非初始化旧rect；拖动只在end提交且取消、多指不提交', async () => {
-  const h = await harness(), p = h.enter(); h.rect.top = 500;
+test('布局resize后使用新rect；拖动只在end提交且取消、多指不提交', async () => {
+  const h = await harness(), p = h.enter(); h.rect.top = 500; p.onResize();
   const original = p._game; h.touch(p, 'start', [[250, 270]]); h.touch(p, 'move', [[226, 258]]);
   assert.equal(p._game, original); assert.ok(p._preview); h.touch(p, 'end', [], [[226, 258]]);
   assert.deepEqual(plain(p._game.fox), { x: 198, y: 232, place: 'desk' });
@@ -269,7 +269,7 @@ test('晚测量与旧RAF分别在hide、clear、rest、unload后不能提交、�
   for (const phase of ['raf', 'measure']) for (const boundary of ['hide', 'clear', 'rest', 'unload']) {
     const h = await harness(), p = h.enter(); let raf, measurement;
     if (phase === 'raf') { h.tap(p, 'action', 'visit'); raf = [...h.rafs.values()][0]; assert.ok(raf); assert.equal(p.data.busy, true); }
-    else { h.fault.delay = true; h.touch(p, 'start', [[250, 270]]); assert.equal(h.measures.length, 1); measurement = h.measures.shift(); }
+    else { h.fault.delay = true; p._rect = null; h.touch(p, 'start', [[250, 270]]); assert.equal(h.measures.length, 1); measurement = h.measures.shift(); }
     const scene = p._game;
     if (boundary === 'hide') p.onHide();
     if (boundary === 'unload') p.onUnload();
@@ -298,7 +298,7 @@ test('手势已产生preview后hide、clear、rest、unload均不得迟到提交
 test('延迟初始化和手势测量跨resize或手指结束后不得复活旧交互', async () => {
   const h = await harness(); h.fault.delay = true; const p = h.enter(); const oldInit = h.measures.shift();
   p.onResize(); const newInit = h.measures.shift(); const draws = h.draws(); oldInit(); assert.equal(h.draws(), draws);
-  newInit(); assert.ok(h.draws() > draws);
+  newInit(); assert.ok(h.draws() > draws); p._rect = null;
   h.touch(p, 'start', [[250, 270]]); h.touch(p, 'end', [], [[250, 270]]); const scene = p._game;
   h.measures.shift()(); assert.equal(p._gesture, null); assert.equal(p._game, scene);
 });
@@ -326,7 +326,7 @@ test('旧token与退出失败跨hide/show、新退出和clear不得解除新生�
 });
 
 test('测量等待中出现多指不得晚创建手势', async () => {
-  const h = await harness(), p = h.enter(); h.fault.delay = true;
+  const h = await harness(), p = h.enter(); h.fault.delay = true; p._rect = null;
   h.touch(p, 'start', [[250, 270]]); h.touch(p, 'move', [[250, 270], [260, 280, 2]]);
   h.measures.shift()(); assert.equal(p._gesture, null, '第二触点使等待中的测量作废');
 });
@@ -425,14 +425,26 @@ test('非方形Canvas原生快速drag无move沿letterbox换算提交，不等待
   assert.equal(h.measures.length, 0);
 });
 
-test('非方形Canvas clientXY使用滚动后fresh rect并减相同左右inset', async () => {
+test('clientXY after resize uses the new post-layout rect and the same letterbox', async () => {
   const h = await harness(); h.rect.height = 200;
   const p = h.enter(); h.rect.left = 90; h.rect.top = -120; h.fault.delay = true;
+  p.onResize(); assert.equal(p._canvas, null); h.measures.shift()();
   h.touch(p, 'start', [[220, 150]]);
-  assert.equal(p._gesture, null); assert.equal(h.measures.length, 1);
-  h.measures.shift()(); assert.deepEqual(plain(p._gesture.start), { x: 252, y: 270 });
+  assert.deepEqual(plain(p._gesture.start), { x: 252, y: 270 });
   h.touch(p, 'end', [], [[200, 140]]);
   assert.deepEqual(plain(p._game.fox), { x: 186, y: 226, place: 'desk' });
+  assert.equal(h.measures.length, 0);
+});
+
+test('非滚动场景仅clientXY的快速点页角及点选放置不等待测量回调', async () => {
+  const h = await harness(), p = h.enter(); h.fault.delay = true;
+  h.touch(p, 'start', [[43, 161]]); h.touch(p, 'end', [], [[43, 161]]); h.flush(p);
+  assert.equal(p._game.book.open, true, '短触摸在异步查询返回前结束也要翻书');
+  h.touch(p, 'start', [[90, 203]]); h.touch(p, 'end', [], [[90, 203]]);
+  assert.equal(p.data.selected, 'book');
+  h.touch(p, 'start', [[220, 320]]); h.touch(p, 'end', [], [[220, 320]]);
+  assert.deepEqual(plain(p._game.book), { x: 154, y: 230, open: true });
+  assert.equal(h.measures.length, 0, '固定非滚动画布使用本代初始化后的真实rect');
 });
 
 test('窗口700缩到400时舞台512缩到212，只在布局callback完成后初始化Canvas', async () => {

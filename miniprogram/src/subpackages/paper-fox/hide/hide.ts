@@ -37,10 +37,12 @@ Page({
     if (!paperHidePrepared()) this._game = null;
     else if (!this._game) this._game = createHide();
     const sceneHeight = this.sceneHeight();
-    this.setData({ sceneHeight, large: readState().large, token: this._session, view: this._game ? 'play' : 'prepare', game: this._game, canvasError: false });
+    const canvasGen = this._canvasGen;
+    this.setData({ sceneHeight, large: readState().large, token: this._session, view: this._game ? 'play' : 'prepare', game: this._game, canvasError: false }, () => {
+      if (this.alive() && canvasGen === this._canvasGen && this.data.view === 'play' && !this.data.canvasError) this.initCanvas();
+    });
     this.tick(); this.paint();
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
-    if (this.data.view === 'play' && !this.data.canvasError) this.initCanvas();
   },
   sceneHeight() {
     const info = wx.getSystemInfoSync(), height = info.windowHeight || 600;
@@ -208,7 +210,8 @@ Page({
     this.tick(); if (this.data.view !== 'play') return;
     this.cancelGesture();
     const seed = e, session = this._session; this._pendingTouch = seed;
-    // Re-measure on every start: scroll-view can move the canvas after init.
+    // The stage is outside every scroll-view and speech has a fixed height.
+    // Its generation's post-layout rect is valid until release/resize/tools.
     const begin = (r: unknown) => {
       if (!this.alive() || session !== this._session || this._pendingTouch !== seed || this.data.view !== 'play' || !this._game) return;
       this._pendingTouch = null;
@@ -223,9 +226,9 @@ Page({
       this._gesture = { id: t.identifier, session: this._session, object, action: target?.action || null, start: p, offset: { x: p.x - box.x, y: p.y - box.y }, moved: false };
       this.paint(); this.draw();
     };
-    // Canvas-native x/y already track the rendered canvas through scrolling.
-    // A fast gesture must not wait for an asynchronous rect query.
-    if (typeof e.touches[0].x === 'number' && typeof e.touches[0].y === 'number' && this._rect) begin(this._rect);
+    // Client-only short taps must also begin before touchEnd; a fresh async
+    // query would otherwise cancel them before its callback arrives.
+    if (this._rect) begin(this._rect);
     else {
       try { wx.createSelectorQuery().select('#hideCanvas').boundingClientRect(begin).exec(); }
       catch { this.cancelGesture(); }
