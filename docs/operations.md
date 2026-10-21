@@ -1,3 +1,7 @@
+2026-10-21捉迷藏自主试玩迭代：邀请/放回书改为与Canvas、scroll同级的flex底栏并留安全区；原生摆放按钮可折叠，翻书/夹入/微调仍完整提供，Canvas失败自动展开。奶奶结果按实际visit分行，真实去向在首行；等条件结果节点setData渲染回调完成再定位，仅新邀请触发，时钟不重发，晚回调核alive/session/game身份/play，避免抢回用户滚动。详见parent-child/window-hide-self-play-20261021.md。预算、规则、坐标、存储和所有原功能保持。下文历史完整保留。
+
+---
+
 捉迷藏原生布局修正：本机Canvas在scroll-view内出现合成层留原位、遮挡控制；现将响应式收缩的场景与原生控制滚动区分开，请求/拖动提示在Canvas外。Canvas世界居中等比留白，绘制/命中共用side/inset，不把VM等价为原生合成证据；详见window-hide-and-seek-plan.md及本机最终回执。
 
 2026-10-21窗边捉迷藏候选：同正常paper-fox分包新增hide/hide，原play/play和戏班保留。新paperHidePreparedEpoch只在主runtime内存，冷启或clearEpoch失效；不复用旧狐/戏班准备，不新增存储schema、身份、权限、网络、音频或trial汇总。Canvas2D仅负责视觉，原生按钮/微调提供替代；手势只在end提交，cancel/多指/后台/休息取消preview，纯静态布置保留。原生发现快速drag早于rect回调结束，Canvas原生相对x/y同步开始，clientXY才异步重新测量；旧回调和有限RAF先核生命周期再作用。验收与当前范围见parent-child/window-hide-and-seek-plan.md，代理不替代儿童/家庭或真人签收。
