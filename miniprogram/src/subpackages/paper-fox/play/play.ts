@@ -7,12 +7,21 @@ Page({
   _clock: null as ReturnType<typeof setInterval> | null,
   data: { view: 'prepare', large: false, token: 0, restSeconds: 0,
     game: null as PaperFoxState | null, note: '', foxVisible: false, complete: false,
-    foxAnchor: 'desk', foxTop: 187, bookTop: 125, feedback: '', flightPath: '',
+    foxAnchor: 'desk', foxTop: 187, bookTop: 125, feedback: '', flightPath: '', roundId: 0, scrollTop: 0,
   },
   onLoad() { this._epoch = familyClearEpoch(); },
   alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
   valid(e: WechatMiniprogram.TouchEvent) { return this.alive() && String(e.currentTarget.dataset.token) === String(this._session); },
   stopClock() { if (this._clock !== null) clearInterval(this._clock); this._clock = null; },
+  focusNewNote() {
+    const roundId = this.data.roundId + 1;
+    const session = this._session;
+    // Manual scrolling does not update the bound scroll-top value. Force a
+    // distinct value, then return to zero after native rendering confirms it.
+    this.setData({ roundId, scrollTop: 1 }, () => {
+      if (this.alive() && session === this._session && this.data.roundId === roundId && this.data.view === 'play') this.setData({ scrollTop: 0 });
+    });
+  },
   onShow() {
     this.stopClock(); this._visible = true; this._leaving = false; ++this._session; ++this._leaveRequest;
     const epoch = familyClearEpoch();
@@ -22,8 +31,10 @@ Page({
     if (paperFoxPrepared()) {
       // A prepared entrance is already the player's explicit start, not a
       // second cover or a read-completion gate.
-      if (!this._game) this._game = createPaperFox('under');
+      const fresh = !this._game;
+      if (fresh) this._game = createPaperFox('under');
       this.setData({ view: 'play' });
+      if (fresh) this.focusNewNote();
     } else { this._game = null; this.setData({ game: null, view: 'prepare' }); }
     this.tick();
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
@@ -57,7 +68,7 @@ Page({
     if (!this.valid(e) || this.data.view !== 'prepare' || !preparePaperFox(this._epoch)) return;
     this.tick(); if ((this.data.view as string) === 'rest') return;
     this._game = createPaperFox('under'); ++this._session;
-    this.setData({ view: 'play', token: this._session }); this.tick(); this.paint();
+    this.setData({ view: 'play', token: this._session }); this.tick(); this.paint(); this.focusNewNote();
   },
   action(e: WechatMiniprogram.TouchEvent) {
     if (!this.valid(e) || this.data.view !== 'play' || !this._game || !paperFoxPrepared()) return;
@@ -84,7 +95,7 @@ Page({
     if (!this.valid(e) || this.data.view !== 'play' || this._game?.fox !== 'hand' || !paperFoxPrepared()) return;
     this.tick(); if (this.data.view !== 'play' || !this.alive()) return;
     this._game = createPaperFox(this._game.variant === 'under' ? 'inside' : 'under');
-    ++this._session; this.setData({ flightPath: '' }); this.paint();
+    ++this._session; this.setData({ flightPath: '' }); this.paint(); this.focusNewNote();
   },
   paint() {
     const game = this._game; if (!game) return;

@@ -6,3 +6,5 @@
 .fx-note-label{display:inline;letter-spacing:0;margin:0 7px 0 0;font-weight:600}
 
 .fx .fx-curtain{top:103px;height:100px;flex-direction:column-reverse}.fx-cloth{height:70px;flex-shrink:0}.fx-anchor-curtain.fx-fox-covered::before{content:"";position:absolute;right:38px;top:-5px;height:24px;border-left:1px solid #a97556}.fx-fox-celebrate{z-index:5}
+
+.fx-curtain .fx-cloth{position:absolute;top:27px;left:18%;margin:0}.fx-curtain>text{position:absolute;top:0;left:0;right:0}.fx-curtain-open .fx-cloth{top:27px;left:20%;margin:0}

@@ -1,6 +1,6 @@
 <view class="fx {{large?'fx-large':''}}">
  <view class="fx-header"><button class="fx-exit" data-token="{{token}}" bindtap="home">退出</button><text>{{complete?'找到纸狐狸了':'找回纸狐狸'}}</text><view class="fx-header-space"></view></view>
- <scroll-view class="fx-body" scroll-y="true" show-scrollbar="true">
+ <scroll-view class="fx-body" scroll-y="{{true}}" show-scrollbar="{{true}}" scroll-top="{{scrollTop}}" scroll-with-animation="{{false}}">
   <view wx:if="{{view==='rest'}}" class="fx-rest"><view class="fx-title">让眼睛歇一会儿</view><view class="fx-copy">桌上的样子留着，休息好了再继续。</view><view class="fx-rest-time">{{restSeconds}} 秒</view><view class="fx-copy">也可以现在退出。</view></view>
   <view wx:elif="{{view==='prepare'}}" class="fx-rest"><view class="fx-title">第一次，一起找</view><view class="fx-copy">请大人陪着读第一张纸条，让孩子自己动动桌上的东西。随时可以退出。</view><button class="fx-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起找 →</button></view>
   <view wx:elif="{{game}}" class="fx-content">

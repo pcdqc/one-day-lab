@@ -313,3 +313,30 @@ test('首页双点击只导航一次，旧导航failure不影响新请求、隐�
   const writes = h.writes(), clearedToasts = h.toasts.length; fourth.fail(); home.confirmPaperFox(confirm);
   assert.equal(h.writes(), writes); assert.equal(h.toasts.length, clearedToasts); assert.equal(h.api.paperFoxPrepared(), false);
 });
+
+test('主动换纸条才滚回新线索，普通动作和预算刷新不抢走手动滚动位置', async () => {
+  const h = await harness(), p = h.enter(); h.solve(p, true);
+  const oldRound = p.data.roundId, updates = [], set = p.setData;
+  p.setData = (patch, done) => { updates.push(patch); set(patch, done); };
+  h.tap(p, 'another');
+  assert.equal(p.data.game.variant, 'inside');
+  assert.notEqual(p.data.roundId, oldRound);
+  assert.ok(updates.some(patch => patch.scrollTop === 1));
+  assert.ok(updates.some(patch => patch.scrollTop === 0));
+  const scroller = templates.fox[0].children.find(node => node.name === 'scroll-view');
+  assert.equal(scroller.attrs['scroll-top'], '{{scrollTop}}');
+  updates.length = 0; h.advance(1000); p.tick(); h.act(p, 'window'); p.tick();
+  assert.ok(updates.every(patch => !Object.hasOwn(patch, 'scrollTop')), 'clock/action paints must not pull the reader back up');
+});
+
+test('换纸条的迟到滚动确认不能干扰后台或清除后的页面', async () => {
+  for (const boundary of ['hide', 'clear']) {
+    const h = await harness(), p = h.enter(); h.solve(p, true);
+    const callbacks = [], updates = [], set = p.setData;
+    p.setData = (patch, done) => { updates.push(patch); set(patch); if (done) callbacks.push(done); };
+    h.tap(p, 'another'); assert.equal(callbacks.length, 1);
+    if (boundary === 'hide') p.onHide(); else h.tap(h.page('mine'), 'clear');
+    const count = updates.length, writes = h.writes(); callbacks[0]();
+    assert.equal(updates.length, count); assert.equal(h.writes(), writes);
+  }
+});
