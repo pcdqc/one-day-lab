@@ -134,8 +134,15 @@ Page({
     if (next === previous) { this.draw(); return; }
     this._game = next; ++this._session; this.paint();
     // Jump only for a new observation, never on clock ticks or ordinary paint.
-    if (action.type === 'visit' && next.visit) this.setData({ resultId: this._session, resultAnchor: `hs-result-${this._session}` });
-    else this.setData({ resultAnchor: '' });
+    if (action.type === 'visit' && next.visit) {
+      const session = this._session;
+      // The conditional result must exist in the native view before scrolling to it.
+      this.setData({ resultId: session, resultAnchor: '' }, () => {
+        if (this.alive() && this._session === session && this._game === next && this.data.view === 'play') {
+          this.setData({ resultAnchor: `hs-result-${session}` });
+        }
+      });
+    } else this.setData({ resultAnchor: '' });
     this.draw(action.type === 'visit' || action.type === 'restore' ? previous : null);
   },
   select(e: WechatMiniprogram.TouchEvent) {

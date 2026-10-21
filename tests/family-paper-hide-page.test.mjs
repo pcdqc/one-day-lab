@@ -545,3 +545,23 @@ test('Canvas不可用时原生摆放和微调直接展开，仍能完成留桌�
   h.tucked(p); h.wish(p, 'travel'); h.act(p, 'visit');
   assert.equal(p._game.visit.wishMet, true);
 });
+
+test('原生结果节点渲染完成后才定位，晚callback跨普通动作和生命周期不得抢滚动', async () => {
+  for (const boundary of ['none', 'tools', 'restore', 'wish', 'hide', 'clear', 'rest', 'resize']) {
+    const h = await harness(), p = h.enter(), callbacks = [], set = p.setData, anchors = [];
+    p.setData = (patch, done) => { if (patch.resultAnchor) anchors.push(patch.resultAnchor); set(patch); if (done) callbacks.push(done); };
+    h.act(p, 'visit'); assert.equal(callbacks.length, 1); assert.equal(p.data.resultAnchor, '');
+    const layoutDone = callbacks.shift();
+    if (boundary === 'tools') h.act(p, 'tools');
+    if (boundary === 'restore') h.act(p, 'restore');
+    if (boundary === 'wish') h.wish(p, 'stay');
+    if (boundary === 'hide') p.onHide();
+    if (boundary === 'clear') h.tap(h.page('mine'), 'clear');
+    if (boundary === 'rest') { h.advance(600001); p.tick(); }
+    if (boundary === 'resize') p.onResize();
+    const scene = p._game, writes = h.writes(); layoutDone();
+    assert.equal(anchors.length, boundary === 'none' ? 1 : 0, `${boundary}晚布局callback不应抢滚动`);
+    assert.equal(p._game, scene); assert.equal(h.writes(), writes);
+    if (boundary === 'none') { p.paint(); p.tick(); assert.equal(anchors.length, 1, '时钟不重复定位'); }
+  }
+});
