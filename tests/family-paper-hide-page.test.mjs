@@ -150,14 +150,15 @@ async function harness() {
     return structuredClone(found.event);
   }
   const tap = (p, handler, action) => p[handler](credential(p, handler, action));
-  const act = (p, action) => tap(p, 'action', action);
+  const openTools = p => { if (!p.data.tools) tap(p, 'action', 'tools'); };
+  const act = (p, action) => { if (['book', 'curtain', 'tuck', 'fine'].includes(action)) openTools(p); tap(p, 'action', action); };
   function enter() {
     const home = page('home'); tap(home, 'paperHide');
     if (home.data.mode === 'hide-prepare') tap(home, 'confirmPaperHide');
     assert.equal(navigation.at(-1).url, '/subpackages/paper-fox/hide/hide');
     home.onHide(); return page('hide');
   }
-  const select = (p, object) => tap(p, 'select', { object });
+  const select = (p, object) => { openTools(p); tap(p, 'select', { object }); };
   const wish = (p, wish) => tap(p, 'wish', { wish });
   const nudge = (p, direction) => tap(p, 'nudge', { direction });
   function touch(p, phase, points, changed = points) {
@@ -304,7 +305,7 @@ test('共享预算写失败仍累计；冷启已有休息保留，Canvas失败�
 });
 
 test('旧token与退出失败跨hide/show、新退出和clear不得解除新生命周期', async () => {
-  const h = await harness(), p = h.enter(); const stale = h.credential(p, 'action', 'book'); h.act(p, 'book');
+  const h = await harness(), p = h.enter(); h.act(p, 'tools'); const stale = h.credential(p, 'action', 'book'); h.act(p, 'book');
   const scene = p._game, writes = h.writes(); p.action(stale); assert.equal(p._game, scene); assert.equal(h.writes(), writes);
   h.tap(p, 'home'); const first = h.navigation.at(-1); p.onHide(); p.onShow(); h.tap(p, 'home'); const second = h.navigation.at(-1);
   const count = h.writes(); first.fail(); assert.equal(p._leaving, true); assert.equal(h.intervals.size, 0); assert.equal(h.writes(), count);
@@ -504,4 +505,43 @@ test('resize布局等待期间翻书、选择或换愿望不作废Canvas初始�
     if (action === 'select') assert.ok(calls.some(call => call[0] === 'strokeRect' && call[1] === latest.book.x - 4 && call[2] === latest.book.y - 4 && call[3] === 140 && call[4] === 124), '实际绘制最新蓝书选择标记');
     if (action === 'wish') assert.equal(rendered.at(-1).game.wish, 'stay');
   }
+});
+
+
+test('首局折叠摆放不隐藏主动作；展开、邀请、放回保持按钮路径，休息时无主动作', async () => {
+  const h = await harness(), p = h.enter();
+  assert.equal(p.data.tools, false);
+  assert.ok(!buttons(templates.hide, p.data).some(b => b.handler === 'select'));
+  h.act(p, 'tools'); h.tucked(p); h.wish(p, 'travel'); h.act(p, 'visit');
+  assert.equal(p.data.tools, true, '邀请后保留已展开的摆放区');
+  assert.equal(p._game.visit.travels, true); h.act(p, 'restore');
+  assert.equal(p.data.tools, true); assert.equal(p._game.holding, false);
+  const stale = h.credential(p, 'action', 'visit');
+  h.advance(600001); p.tick(); assert.equal(p.data.view, 'rest');
+  assert.ok(!buttons(templates.hide, p.data).some(b => b.handler === 'action'));
+  const scene = p._game; p.action(stale); assert.equal(p._game, scene);
+});
+
+test('结果锚点仅新邀请变更，tick与paint不拉回滚动；结果使用真实前后关系', async () => {
+  const h = await harness(), p = h.enter();
+  h.act(p, 'visit'); const first = p.data.resultAnchor;
+  assert.ok(first); assert.equal(first, `hs-result-${p.data.resultId}`);
+  assert.equal(p.data.game.visit.before, '整只狐狸都看见了。');
+  assert.equal(p.data.game.visit.travels, false);
+  const anchorWrites = [], set = p.setData;
+  p.setData = (patch, done) => { if ('resultAnchor' in patch) anchorWrites.push(patch.resultAnchor); set(patch, done); };
+  p.tick(); p.paint(); assert.deepEqual(anchorWrites, [], '周期刷新不能重发滚动锚点');
+  h.act(p, 'restore'); assert.equal(p.data.resultAnchor, '');
+  h.tucked(p); h.wish(p, 'travel'); h.act(p, 'visit');
+  assert.notEqual(p.data.resultAnchor, first); assert.equal(p.data.game.visit.travels, true);
+  assert.equal(p.data.game.visit.wishMet, true);
+});
+
+test('Canvas不可用时原生摆放和微调直接展开，仍能完成留桌与随书两种结果', async () => {
+  const h = await harness(); h.fault.query = true; const p = h.enter();
+  assert.equal(p.data.canvasError, true); assert.equal(p.data.tools, true); assert.equal(p.data.fine, true);
+  h.nudge(p, 'left'); h.wish(p, 'stay'); h.act(p, 'visit');
+  assert.equal(p._game.visit.wishMet, true); h.act(p, 'restore');
+  h.tucked(p); h.wish(p, 'travel'); h.act(p, 'visit');
+  assert.equal(p._game.visit.wishMet, true);
 });

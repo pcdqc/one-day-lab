@@ -16,7 +16,8 @@ Page({
   _gesture: null as Gesture | null, _pendingTouch: null as TouchInput | null,
   data: { view: 'prepare', token: 0, large: false, restSeconds: 0, game: null as HideState | null,
     wishText: '', description: '', feedback: '', selected: 'fox' as HideObject, canTuck: false,
-    canvasError: false, motion: true, fine: false, sceneHeight: 296,
+    canvasError: false, motion: true, tools: false, fine: false, sceneHeight: 296,
+    resultId: 0, resultAnchor: '',
   },
   onLoad() { this._epoch = familyClearEpoch(); },
   alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
@@ -81,6 +82,10 @@ Page({
     const f = hideFrame(s);
     this.setData({ game: s, wishText: wishes[s.wish], description: f.description, feedback: s.feedback, canTuck: f.canTuck, token: this._session });
   },
+  canvasFailed() {
+    this.releaseCanvas();
+    this.setData({ canvasError: true, tools: true, fine: true });
+  },
   initCanvas() {
     if (!this.alive() || this.data.view !== 'play') return;
     const gen = ++this._canvasGen, epoch = this._epoch;
@@ -88,7 +93,7 @@ Page({
       wx.createSelectorQuery().select('#hideCanvas').fields({ node: true, size: true, rect: true }).exec((result: Array<CanvasRect & { node?: WechatMiniprogram.Canvas }>) => {
         if (!this.alive() || gen !== this._canvasGen || epoch !== this._epoch || this.data.view !== 'play') return;
         const r = result?.[0], canvas = r?.node;
-        if (!canvas || !r.width || !r.height) { this.setData({ canvasError: true }); return; }
+        if (!canvas || !r.width || !r.height) { this.canvasFailed(); return; }
         try {
           const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
           if (!ctx) throw Error('No canvas context');
@@ -99,9 +104,9 @@ Page({
           ctx.translate((r.width - side) / 2, 0); ctx.scale(side / 360, side / 360);
           this.stopDraw(); this._canvas = canvas; this._ctx = ctx; this._rect = r;
           this.setData({ canvasError: false }); this.draw();
-        } catch { this.releaseCanvas(); this.setData({ canvasError: true }); }
+        } catch { this.canvasFailed(); }
       });
-    } catch { this.setData({ canvasError: true }); }
+    } catch { this.canvasFailed(); }
   },
   draw(previous: HideState | null = null) {
     this.stopDraw();
@@ -110,7 +115,7 @@ Page({
     const gen = this._drawGen, session = this._session;
     const render = (p: number) => {
       try { drawHide(ctx, state, this.data.selected, previous, p); return true; }
-      catch { this.releaseCanvas(); this.setData({ canvasError: true }); return false; }
+      catch { this.canvasFailed(); return false; }
     };
     // A bounded visual interpolation never advances game rules or budget.
     if (!previous || !this.data.motion || !canvas.requestAnimationFrame) { render(1); return; }
@@ -128,6 +133,9 @@ Page({
     this.cancelGesture(); const previous = this._game, next = reduceHide(previous, action);
     if (next === previous) { this.draw(); return; }
     this._game = next; ++this._session; this.paint();
+    // Jump only for a new observation, never on clock ticks or ordinary paint.
+    if (action.type === 'visit' && next.visit) this.setData({ resultId: this._session, resultAnchor: `hs-result-${this._session}` });
+    else this.setData({ resultAnchor: '' });
     this.draw(action.type === 'visit' || action.type === 'restore' ? previous : null);
   },
   select(e: WechatMiniprogram.TouchEvent) {
@@ -141,10 +149,10 @@ Page({
     if (!this.valid(e) || this.data.view !== 'play' || !this._game || !paperHidePrepared()) return;
     const type = e.currentTarget.dataset.action;
     if (['book', 'curtain', 'tuck', 'visit', 'restore'].includes(type)) this.commit({ type } as HideAction);
-    else if (type === 'motion' || type === 'fine') {
+    else if (type === 'motion' || type === 'fine' || type === 'tools') {
       this.tick(); if (this.data.view !== 'play') return;
       this.cancelGesture(); ++this._session;
-      this.setData(type === 'motion' ? { motion: !this.data.motion, token: this._session } : { fine: !this.data.fine, token: this._session }); this.draw();
+      this.setData(type === 'motion' ? { motion: !this.data.motion, token: this._session } : type === 'tools' ? { tools: !this.data.tools, token: this._session } : { fine: !this.data.fine, token: this._session }); this.draw();
     }
   },
   wish(e: WechatMiniprogram.TouchEvent) {
