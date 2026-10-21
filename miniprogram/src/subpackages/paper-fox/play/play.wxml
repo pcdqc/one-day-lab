@@ -1,0 +1,24 @@
+<view class="fx {{large?'fx-large':''}}">
+ <view class="fx-header"><button class="fx-exit" data-token="{{token}}" bindtap="home">退出</button><text>{{complete?'找到纸狐狸了':'找回纸狐狸'}}</text><view class="fx-header-space"></view></view>
+ <scroll-view class="fx-body" scroll-y="true" show-scrollbar="true">
+  <view wx:if="{{view==='rest'}}" class="fx-rest"><view class="fx-title">让眼睛歇一会儿</view><view class="fx-copy">桌上的样子留着，休息好了再继续。</view><view class="fx-rest-time">{{restSeconds}} 秒</view><view class="fx-copy">也可以现在退出。</view></view>
+  <view wx:elif="{{view==='prepare'}}" class="fx-rest"><view class="fx-title">第一次，一起找</view><view class="fx-copy">请大人陪着读第一张纸条，让孩子自己动动桌上的东西。随时可以退出。</view><button class="fx-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起找 →</button></view>
+  <view wx:elif="{{game}}" class="fx-content">
+   <view class="fx-intro">{{complete?'小满接过狐狸：“尾巴也没折，奶奶一定喜欢。”':'纸狐狸不见了，帮小满找找。'}}</view>
+   <view class="fx-note"><text class="fx-note-label">纸条</text><text>{{note}}</text></view>
+   <view class="fx-scene {{game.windowOpen?'fx-breezy':''}} {{complete?'fx-done':''}}" aria-label="纸艺桌面。{{game.bookOpen?'蓝书翻开着':'蓝书合着'}}，{{game.bookRaised?'整本书已抬起':'书放在桌上'}}。{{game.windowOpen?'窗开着':'窗关着'}}。{{foxAnchor==='curtain'?'狐狸挂在帘脚':foxAnchor==='hand'?'小满拿到狐狸':foxVisible?'狐狸露出来了':'书边露出纸尾巴'}}。">
+    <view class="fx-wall-line"></view><view class="fx-desk"></view><view class="fx-desk-edge"></view>
+    <view class="fx-book-shadow {{game.bookRaised?'fx-book-shadow-raised':''}}"></view>
+    <view class="fx-book {{game.bookOpen?'fx-book-open':''}} {{game.bookRaised?'fx-book-raised':''}}" style="top:{{bookTop}}px" aria-hidden="true"><view class="fx-book-pages"><view></view><view></view><view></view><view></view></view><view class="fx-book-cover"><view class="fx-book-stitch"></view><text>小故事</text><view class="fx-book-leaf"></view></view><view class="fx-book-spine"></view></view>
+    <button class="fx-window" disabled="{{complete}}" data-token="{{token}}" data-action="window" bindtap="action" aria-label="{{game.windowOpen?'关窗':'打开窗'}}"><view class="fx-window-frame {{game.windowOpen?'fx-window-open':''}}" aria-hidden="true"><view class="fx-sky"><view class="fx-cloud"></view></view><view class="fx-window-cross"></view><view class="fx-window-pane"></view></view><text>{{game.windowOpen?'关窗':'开窗'}}</text></button>
+    <view wx:if="{{game.windowOpen && !complete}}" class="fx-wind" aria-hidden="true"><view></view><view></view></view>
+    <button wx:if="{{!complete}}" class="fx-curtain {{game.curtainOpen?'fx-curtain-open':''}}" disabled="{{complete}}" data-token="{{token}}" data-action="curtain" bindtap="action" aria-label="{{game.curtainOpen?'放下帘子':'掀开帘子'}}"><view class="fx-cloth" aria-hidden="true"><view></view><view></view><view></view></view><text>{{game.curtainOpen?'放下帘子':'掀开帘子'}}</text></button>
+    <button wx:if="{{!complete}}" class="fx-fox-touch fx-anchor-{{foxAnchor}} {{flightPath?'fx-flight-'+flightPath:''}} {{foxVisible?'fx-fox-revealed':'fx-fox-covered'}}" style="top:{{foxTop}}px" data-token="{{token}}" data-action="fox" bindtap="action" aria-label="{{foxVisible?'拿起纸狐狸':'看看露出的纸尾巴'}}"><view wx:if="{{foxVisible}}" class="fx-fox-art" aria-hidden="true"><view class="fx-fox-ear fx-fox-ear-left"></view><view class="fx-fox-ear fx-fox-ear-right"></view><view class="fx-fox-head"><view class="fx-cheek fx-cheek-left"></view><view class="fx-cheek fx-cheek-right"></view><view class="fx-fox-eye fx-fox-eye-left"></view><view class="fx-fox-eye fx-fox-eye-right"></view><view class="fx-fox-nose"></view></view><view class="fx-fox-body"></view></view><view class="fx-tail" aria-hidden="true"><view></view></view><text>{{foxVisible?'拿起狐狸':'纸尾巴'}}</text></button>
+    <view wx:else class="fx-fox-celebrate" aria-hidden="true"><view class="fx-found-fox"><view class="fx-found-ear fx-found-ear-left"></view><view class="fx-found-ear fx-found-ear-right"></view><view class="fx-found-face"><text>•　•</text><view></view></view><view class="fx-found-tail"></view></view><view class="fx-held-note">小满收好了</view></view>
+   </view>
+   <view wx:if="{{!complete}}" class="fx-book-actions"><button class="fx-action" data-token="{{token}}" data-action="open-book" bindtap="action">{{game.bookOpen?'合上书':'翻开书'}}</button><button class="fx-action" data-token="{{token}}" data-action="raise-book" bindtap="action">{{game.bookRaised?'放下书':'抬起书'}}</button></view>
+   <view class="fx-feedback" aria-live="polite">{{feedback}}</view>
+   <view wx:if="{{complete}}" class="fx-ending"><button class="fx-primary" data-token="{{token}}" bindtap="home">这次先到这里</button><button class="fx-another" data-token="{{token}}" bindtap="another">换张纸条看看 →</button></view>
+  </view>
+ </scroll-view>
+</view>

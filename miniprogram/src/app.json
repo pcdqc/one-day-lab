@@ -43,6 +43,12 @@
       "pages": [
         "play/play"
       ]
+    },
+    {
+      "root": "subpackages/paper-fox",
+      "pages": [
+        "play/play"
+      ]
     }
   ]
 }

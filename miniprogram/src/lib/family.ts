@@ -42,6 +42,15 @@ const KEY = "family-play:v1";
 let failedBudget: Budget | null = null;
 let budgetSessionStarted = false;
 let clearEpoch = 0;
+// Session-only preparation for the new scene; never reuse theatre consent or
+// add fields to existing records. A clear or cold runtime invalidates it.
+let paperFoxPreparedEpoch = -1;
+export function paperFoxPrepared() { return paperFoxPreparedEpoch === clearEpoch; }
+export function preparePaperFox(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  paperFoxPreparedEpoch = epoch;
+  return true;
+}
 let trialFault = false;
 function trialProjection(trial: TheatreTrial): TheatreTrial {
   return trialFault ? reduceTrial(trial, { type: "writeFailure", date: theatreDate() }) : trial;
