@@ -1,14 +1,17 @@
 import { readState, childBudget, familyClearEpoch, paperHidePrepared, preparePaperHide } from '../../../lib/family-runtime.ts';
-import { createHide, reduceHide, hideFrame, hitHide, bookRect, foxRect, type HideState, type HideObject, type HidePoint, type HideAction, type HideWish } from '../../../../../packages/family/paper-hide.ts';
-import { drawHide } from './scene.ts';
+import { createHide, reduceHide, hideFrame, hitHide, bookRect, foxRect, resolveHideWind, hideSceneTargets, hideDropAction, type HideState, type HideObject, type HidePoint, type HideAction, type HideWish, type HideWindEffect } from '../../../../../packages/family/paper-hide.ts';
+import { drawHide, type HidePresentation } from './scene.ts';
 
 type Touch = { identifier: number; x?: number; y?: number; clientX?: number; clientY?: number };
 type TouchInput = { currentTarget: { dataset: Record<string, unknown> }; touches: Touch[]; changedTouches: Touch[] };
 type CanvasRect = { left: number; top: number; width: number; height: number };
-type Gesture = { id: number; session: number; object: HideObject | null; start: HidePoint; offset: HidePoint; moved: boolean };
+type Gesture = { id: number; session: number; object: HideObject | null; action: HideAction | null; start: HidePoint; offset: HidePoint; moved: boolean };
+const inRect = (p: HidePoint, r: { x: number; y: number; width: number; height: number }) => p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
+const windLines: Record<HideWindEffect['reason'], string> = { unavailable: '先放回书，再试试风。', curtain: '帘子挡住风了。', tucked: '页边夹住狐狸，吹不动。', pressed: '书压住了狐狸，吹不动。', outside: '狐狸在风吹不到的地方。', sheltered: '书挡住风，狐狸没动。', moved: '风推着狐狸挪了位置。', edge: '狐狸已经靠住了。' };
 const wishes: Record<HideWish, string> = { tail: '留条尾巴，让奶奶找。', stay: '书带走，狐狸留桌上。', travel: '狐狸跟着书去奶奶家。' };
 Page({
   _epoch: -1, _session: 0, _visible: false, _leaving: false, _leaveRequest: 0,
+  _effect: null as HideWindEffect | null,
   _game: null as HideState | null, _preview: null as HideState | null,
   _clock: null as ReturnType<typeof setInterval> | null,
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
@@ -17,37 +20,40 @@ Page({
   data: { view: 'prepare', token: 0, large: false, restSeconds: 0, game: null as HideState | null,
     wishText: '', description: '', feedback: '', selected: 'fox' as HideObject, canTuck: false,
     canvasError: false, motion: true, tools: false, fine: false, sceneHeight: 296,
-    resultId: 0, resultAnchor: '',
+    stageLine: '这次你来藏。', busy: false, contextAction: 'book', contextLabel: '翻书',
   },
   onLoad() { this._epoch = familyClearEpoch(); },
   alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
   valid(e: { currentTarget: { dataset: Record<string, unknown> } }) { return this.alive() && String(e.currentTarget.dataset.token) === String(this._session); },
   stopClock() { if (this._clock !== null) clearInterval(this._clock); this._clock = null; },
-  stopDraw() { ++this._drawGen; if (this._raf !== null && this._canvas) this._canvas.cancelAnimationFrame(this._raf); this._raf = null; },
+  stopDraw() { ++this._drawGen; if (this._raf !== null && this._canvas) this._canvas.cancelAnimationFrame(this._raf); this._raf = null; if (this.data.busy) this.setData({ busy: false }); },
   cancelGesture() { this._gesture = null; this._pendingTouch = null; this._preview = null; this.stopDraw(); },
   releaseCanvas() { this.cancelGesture(); ++this._canvasGen; this._canvas = null; this._ctx = null; this._rect = null; },
   onShow() {
     this.stopClock(); this.releaseCanvas(); this._visible = true; this._leaving = false; ++this._session; ++this._leaveRequest;
     const epoch = familyClearEpoch();
-    if (epoch !== this._epoch) this._game = null;
+    if (epoch !== this._epoch) { this._game = null; this._effect = null; }
     this._epoch = epoch;
     if (!paperHidePrepared()) this._game = null;
     else if (!this._game) this._game = createHide();
-    const windowHeight = wx.getSystemInfoSync().windowHeight || 600;
-    const sceneHeight = Math.max(160, Math.min(290, Math.round(windowHeight * 0.4)));
+    const sceneHeight = this.sceneHeight();
     this.setData({ sceneHeight, large: readState().large, token: this._session, view: this._game ? 'play' : 'prepare', game: this._game, canvasError: false });
     this.tick(); this.paint();
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
-    if (this.data.view === 'play') this.initCanvas();
+    if (this.data.view === 'play' && !this.data.canvasError) this.initCanvas();
   },
-  onReady() { if (this.alive() && this.data.view === 'play') this.initCanvas(); },
+  sceneHeight() {
+    const info = wx.getSystemInfoSync(), height = info.windowHeight || 600;
+    const safe = Math.max(0, (info.screenHeight || height) - (info.safeArea?.bottom ?? info.screenHeight ?? height));
+    return this.data.tools ? Math.max(130, Math.min(240, Math.round(height * .34))) : Math.max(160, height - 48 - 76 - 64 - safe);
+  },
+  onReady() { if (this.alive() && this.data.view === 'play' && !this.data.canvasError) this.initCanvas(); },
   onResize() {
     if (!this.alive()) return;
     this.releaseCanvas(); ++this._session; const canvasGen = this._canvasGen;
-    const windowHeight = wx.getSystemInfoSync().windowHeight || 600;
-    const sceneHeight = Math.max(160, Math.min(290, Math.round(windowHeight * 0.4)));
+    const sceneHeight = this.sceneHeight();
     this.setData({ sceneHeight }, () => {
-      if (this.alive() && canvasGen === this._canvasGen && this.data.view === 'play') this.initCanvas();
+      if (this.alive() && canvasGen === this._canvasGen && this.data.view === 'play' && !this.data.canvasError) this.initCanvas();
     });
     this.paint();
   },
@@ -56,10 +62,10 @@ Page({
     this._visible = false; ++this._session; ++this._leaveRequest; this.stopClock(); this.releaseCanvas();
     if (settle) childBudget(false);
   },
-  onUnload() { this.onHide(); this._game = null; },
+  onUnload() { this.onHide(); this._game = null; this._effect = null; },
   tick() {
     if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return; }
-    if (this._game && !paperHidePrepared()) { this._game = null; this.releaseCanvas(); ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
+    if (this._game && !paperHidePrepared()) { this._game = null; this._effect = null; this.releaseCanvas(); ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
     const budget = childBudget(this._game !== null && this.data.view === 'play');
     const restSeconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
     if (restSeconds > 0) {
@@ -73,18 +79,21 @@ Page({
   prepare(e: WechatMiniprogram.TouchEvent) {
     if (!this.valid(e) || this.data.view !== 'prepare' || !preparePaperHide(this._epoch)) return;
     this.tick(); if ((this.data.view as string) === 'rest') return;
-    this._game = createHide(); ++this._session; this.setData({ view: 'play', token: this._session }, () => { if (this.alive() && this.data.view === 'play') this.initCanvas(); });
+    this._game = createHide(); ++this._session; this.setData({ view: 'play', token: this._session }, () => { if (this.alive() && this.data.view === 'play' && !this.data.canvasError) this.initCanvas(); });
     this.tick(); this.paint();
   },
   paint() {
     const s = this._game;
     if (!s) { this.setData({ token: this._session }); return; }
     const f = hideFrame(s);
-    this.setData({ game: s, wishText: wishes[s.wish], description: f.description, feedback: s.feedback, canTuck: f.canTuck, token: this._session });
+    const contextAction = this.data.selected === 'curtain' ? 'curtain' : this.data.selected === 'fox' && f.canTuck ? 'tuck' : 'book';
+    const contextLabel = contextAction === 'curtain' ? (s.curtainOpen ? '放帘' : '掀帘') : contextAction === 'tuck' ? '夹入' : s.book.open ? '合书' : '翻书';
+    const stageLine = this._effect ? windLines[this._effect.reason] : s.visit ? (s.visit.travels ? '奶奶：狐狸跟书一起走啦！' : '奶奶：狐狸还留在桌上呢。') : s.feedback;
+    this.setData({ game: s, wishText: wishes[s.wish], description: f.description, feedback: s.feedback, stageLine, contextAction, contextLabel, canTuck: f.canTuck, token: this._session });
   },
   canvasFailed() {
     this.releaseCanvas();
-    this.setData({ canvasError: true, tools: true, fine: true });
+    this.setData({ canvasError: true, tools: true, fine: true, busy: false, sceneHeight: this.sceneHeight() });
   },
   initCanvas() {
     if (!this.alive() || this.data.view !== 'play') return;
@@ -101,74 +110,85 @@ Page({
           canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
           const side = Math.min(r.width, r.height);
           ctx.scale(canvas.width / r.width, canvas.height / r.height);
-          ctx.translate((r.width - side) / 2, 0); ctx.scale(side / 360, side / 360);
+          ctx.translate((r.width - side) / 2, (r.height - side) / 2); ctx.scale(side / 360, side / 360);
           this.stopDraw(); this._canvas = canvas; this._ctx = ctx; this._rect = r;
           this.setData({ canvasError: false }); this.draw();
         } catch { this.canvasFailed(); }
       });
     } catch { this.canvasFailed(); }
   },
-  draw(previous: HideState | null = null) {
+  draw(previous: HideState | null = null, kind: HidePresentation['kind'] = null) {
     this.stopDraw();
     const canvas = this._canvas, ctx = this._ctx, state = this._preview || this._game;
     if (!canvas || !ctx || !state || !this.alive() || this.data.view !== 'play') return;
     const gen = this._drawGen, session = this._session;
-    const render = (p: number) => {
-      try { drawHide(ctx, state, this.data.selected, previous, p); return true; }
+    const render = (progress: number) => {
+      try { drawHide(ctx, state, this.data.selected, { previous, kind, progress, effect: this._effect, large: this.data.large }); return true; }
       catch { this.canvasFailed(); return false; }
     };
-    // A bounded visual interpolation never advances game rules or budget.
-    if (!previous || !this.data.motion || !canvas.requestAnimationFrame) { render(1); return; }
+    const duration = kind === 'book' ? 320 : kind === 'tuck' ? 360 : 900;
+    if (!previous || !kind || kind === 'move' || !this.data.motion || !canvas.requestAnimationFrame || this.data.tools) { render(1); return; }
+    this.setData({ busy: true });
     let first: number | null = null;
     const frame = (time: number) => {
       if (!this.alive() || gen !== this._drawGen || session !== this._session || canvas !== this._canvas || this.data.view !== 'play') return;
-      first ??= time; const p = Math.min(1, (time - first) / 220); if (!render(1 - Math.pow(1 - p, 3))) return;
-      if (p < 1) this._raf = canvas.requestAnimationFrame(frame); else this._raf = null;
+      first ??= time; const progress = Math.min(1, Math.max(0, (time - first) / duration));
+      if (!render(progress)) return;
+      if (progress < 1) this._raf = canvas.requestAnimationFrame(frame);
+      else { this._raf = null; this.setData({ busy: false }); }
     };
     this._raf = canvas.requestAnimationFrame(frame);
   },
   commit(action: HideAction) {
-    if (!this.alive() || this.data.view !== 'play' || !this._game || !paperHidePrepared()) return;
+    if (!this.alive() || this.data.view !== 'play' || !this._game || !paperHidePrepared() || this.data.busy) return;
     this.tick(); if (this.data.view !== 'play' || !this.alive()) return;
-    this.cancelGesture(); const previous = this._game, next = reduceHide(previous, action);
-    if (next === previous) { this.draw(); return; }
+    this.cancelGesture(); const previous = this._game;
+    let next: HideState;
+    if (action.type === 'wind') {
+      const resolved = resolveHideWind(previous); next = resolved.next; this._effect = resolved.effect;
+      if (resolved.effect.reason === 'unavailable') { this.paint(); this.draw(); return; }
+    } else { next = reduceHide(previous, action); if (next !== previous) this._effect = null; }
+    if (next === previous && action.type !== 'wind') { this.draw(); return; }
     this._game = next; ++this._session; this.paint();
-    // Jump only for a new observation, never on clock ticks or ordinary paint.
-    if (action.type === 'visit' && next.visit) {
-      const session = this._session;
-      // The conditional result must exist in the native view before scrolling to it.
-      this.setData({ resultId: session, resultAnchor: '' }, () => {
-        if (this.alive() && this._session === session && this._game === next && this.data.view === 'play') {
-          this.setData({ resultAnchor: `hs-result-${session}` });
-        }
-      });
-    } else this.setData({ resultAnchor: '' });
-    this.draw(action.type === 'visit' || action.type === 'restore' ? previous : null);
+    this.draw(previous, action.type === 'wish' ? null : action.type);
   },
   select(e: WechatMiniprogram.TouchEvent) {
-    if (!this.valid(e) || this.data.view !== 'play' || !this._game || !paperHidePrepared()) return;
+    if (!this.valid(e) || this.data.view !== 'play' || !this._game || !paperHidePrepared() || this.data.busy) return;
     const object = e.currentTarget.dataset.object;
     if (!['fox', 'book', 'curtain'].includes(object)) return;
     this.tick(); if (this.data.view !== 'play') return;
-    this.cancelGesture(); ++this._session; this.setData({ selected: object, fine: false, token: this._session }); this.draw();
+    this.cancelGesture(); ++this._session; this.setData({ selected: object, fine: false, token: this._session }); this.paint(); this.draw();
   },
   action(e: WechatMiniprogram.TouchEvent) {
     if (!this.valid(e) || this.data.view !== 'play' || !this._game || !paperHidePrepared()) return;
     const type = e.currentTarget.dataset.action;
-    if (['book', 'curtain', 'tuck', 'visit', 'restore'].includes(type)) this.commit({ type } as HideAction);
-    else if (type === 'motion' || type === 'fine' || type === 'tools') {
+    if (type === 'motion') {
+      this.tick(); if (this.data.view !== 'play') return;
+      this.cancelGesture(); ++this._session; this.setData({ motion: !this.data.motion, token: this._session }); this.paint(); this.draw(); return;
+    }
+    if (this.data.busy) return;
+    if (['book', 'curtain', 'tuck', 'visit', 'restore', 'wind'].includes(type)) this.commit({ type } as HideAction);
+    else if (type === 'tools' || type === 'fine') {
       this.tick(); if (this.data.view !== 'play') return;
       this.cancelGesture(); ++this._session;
-      this.setData(type === 'motion' ? { motion: !this.data.motion, token: this._session } : type === 'tools' ? { tools: !this.data.tools, token: this._session } : { fine: !this.data.fine, token: this._session }); this.draw();
+      if (type === 'fine') { this.setData({ fine: !this.data.fine, token: this._session }); this.draw(); }
+      else {
+        this.releaseCanvas(); const gen = this._canvasGen;
+        this.setData({ tools: !this.data.tools, token: this._session });
+        this.setData({ sceneHeight: this.sceneHeight() }, () => {
+          if (this.alive() && gen === this._canvasGen && this.data.view === 'play' && !this.data.canvasError) this.initCanvas();
+        });
+        this.paint();
+      }
     }
   },
   wish(e: WechatMiniprogram.TouchEvent) {
-    if (!this.valid(e) || this.data.view !== 'play') return;
+    if (!this.valid(e) || this.data.view !== 'play' || this.data.busy) return;
     const wish = e.currentTarget.dataset.wish;
     if (['tail', 'stay', 'travel'].includes(wish)) this.commit({ type: 'wish', wish });
   },
   nudge(e: WechatMiniprogram.TouchEvent) {
-    if (!this.valid(e) || this.data.view !== 'play' || !this._game || !this.data.fine || this.data.selected === 'curtain') return;
+    if (!this.valid(e) || this.data.view !== 'play' || !this._game || !this.data.fine || this.data.selected === 'curtain' || this.data.busy) return;
     const delta: Record<string, HidePoint> = { left: { x: -12, y: 0 }, right: { x: 12, y: 0 }, up: { x: 0, y: -12 }, down: { x: 0, y: 12 } };
     const d = delta[e.currentTarget.dataset.direction]; if (!d) return;
     const object = this.data.selected, r = object === 'fox' ? foxRect(this._game) : bookRect(this._game);
@@ -178,12 +198,12 @@ Page({
     const x = typeof t.x === 'number' ? t.x : typeof t.clientX === 'number' ? t.clientX - rect.left : NaN;
     const y = typeof t.y === 'number' ? t.y : typeof t.clientY === 'number' ? t.clientY - rect.top : NaN;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !rect.width || !rect.height) return null;
-    const side = Math.min(rect.width, rect.height), inset = (rect.width - side) / 2;
-    if (x < inset || x > inset + side || y < 0 || y > side) return null;
-    return { x: (x - inset) * 360 / side, y: y * 360 / side };
+    const side = Math.min(rect.width, rect.height), inset = (rect.width - side) / 2, top = (rect.height - side) / 2;
+    if (x < inset || x > inset + side || y < top || y > top + side) return null;
+    return { x: (x - inset) * 360 / side, y: (y - top) * 360 / side };
   },
   touchStart(e: TouchInput) {
-    if (!this.valid(e) || this.data.view !== 'play' || !this._game || !this._canvas || !paperHidePrepared()) return;
+    if (!this.valid(e) || this.data.view !== 'play' || !this._game || !this._canvas || !paperHidePrepared() || this.data.busy) return;
     if (e.touches?.length !== 1) { this.cancelGesture(); this.draw(); return; }
     this.tick(); if (this.data.view !== 'play') return;
     this.cancelGesture();
@@ -196,11 +216,12 @@ Page({
       const t = seed.touches[0], p = this.point(t, rect);
       if (!p) return;
       this._rect = rect;
-      const object = hitHide(this._game, p);
+      const target = hideSceneTargets(this._game).find(t => t.enabled && (t.id !== 'tuck' || this.data.selected === 'fox') && inRect(p, t.rect));
+      const object = target ? null : hitHide(this._game, p);
       if (object) { ++this._session; this.setData({ selected: object, token: this._session }); }
       const box = object === 'fox' ? foxRect(this._game) : bookRect(this._game);
-      this._gesture = { id: t.identifier, session: this._session, object, start: p, offset: { x: p.x - box.x, y: p.y - box.y }, moved: false };
-      this.draw();
+      this._gesture = { id: t.identifier, session: this._session, object, action: target?.action || null, start: p, offset: { x: p.x - box.x, y: p.y - box.y }, moved: false };
+      this.paint(); this.draw();
     };
     // Canvas-native x/y already track the rendered canvas through scrolling.
     // A fast gesture must not wait for an asynchronous rect query.
@@ -215,7 +236,9 @@ Page({
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !paperHidePrepared() || !this._game || !this._rect) return;
     if (e.touches?.length !== 1 || e.touches[0].identifier !== g.id) { this.cancelGesture(); this.draw(); return; }
-    const p = this.point(e.touches[0], this._rect); if (!p || !g.object || g.object === 'curtain') return;
+    const p = this.point(e.touches[0], this._rect); if (!p) return;
+    if (g.action) { g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 4; return; }
+    if (!g.object || g.object === 'curtain') return;
     if (Math.hypot(p.x - g.start.x, p.y - g.start.y) < 4 && !g.moved) return;
     g.moved = true;
     this._preview = reduceHide(this._game, { type: 'move', object: g.object, x: p.x - g.offset.x, y: p.y - g.offset.y }); this.draw();
@@ -227,10 +250,12 @@ Page({
     const t = e.changedTouches?.find(t => t.identifier === g.id), p = t && this.point(t, this._rect);
     if (!p || e.touches?.length) { this.cancelGesture(); this.draw(); return; }
     g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 4;
-    if (g.moved && g.object && g.object !== 'curtain') this.commit({ type: 'move', object: g.object, x: p.x - g.offset.x, y: p.y - g.offset.y });
-    else if (g.object === 'curtain') this.commit({ type: 'curtain' });
+    if (g.action) { if (!g.moved || g.action.type === 'curtain') this.commit(g.action); }
+    else if (g.moved && g.object) {
+      const action = hideDropAction(this._game, g.object, p, g.offset); if (action) this.commit(action);
+    } else if (g.object === 'curtain') this.commit({ type: 'curtain' });
     else if (!g.object && this.data.selected !== 'curtain') this.commit({ type: 'move', object: this.data.selected, x: p.x - (this.data.selected === 'fox' ? 40 : 66), y: p.y - (this.data.selected === 'fox' ? 38 : 58) });
-    this.cancelGesture(); this.draw();
+    if (!this.data.busy) { this.cancelGesture(); this.draw(); }
   },
   touchCancel() { this.cancelGesture(); this.draw(); },
   home(e: WechatMiniprogram.TouchEvent) {
@@ -240,7 +265,7 @@ Page({
     if (settle) childBudget(false);
     wx.reLaunch({ url: '/pages/family-home/family-home', fail: () => {
       if (!this._visible || !this._leaving || request !== this._leaveRequest || epoch !== this._epoch || epoch !== familyClearEpoch()) return;
-      this._leaving = false; ++this._session; this.tick(); this.paint(); if (this.data.view === 'play') this.initCanvas();
+      this._leaving = false; ++this._session; this.tick(); this.paint(); if (this.data.view === 'play' && !this.data.canvasError) this.initCanvas();
       if (this._clock === null) this._clock = setInterval(() => this.tick(), 1000);
     } });
   },
