@@ -40,7 +40,16 @@ Page({
     if (this.data.view === 'play') this.initCanvas();
   },
   onReady() { if (this.alive() && this.data.view === 'play') this.initCanvas(); },
-  onResize() { if (!this.alive()) return; this.releaseCanvas(); ++this._session; this.paint(); if (this.data.view === 'play') this.initCanvas(); },
+  onResize() {
+    if (!this.alive()) return;
+    this.releaseCanvas(); const session = ++this._session;
+    const windowHeight = wx.getSystemInfoSync().windowHeight || 600;
+    const sceneHeight = Math.max(160, Math.min(290, Math.round(windowHeight * 0.4)));
+    this.setData({ sceneHeight }, () => {
+      if (this.alive() && session === this._session && this.data.view === 'play') this.initCanvas();
+    });
+    this.paint();
+  },
   onHide() {
     const settle = this.alive() && this._game !== null && paperHidePrepared();
     this._visible = false; ++this._session; ++this._leaveRequest; this.stopClock(); this.releaseCanvas();

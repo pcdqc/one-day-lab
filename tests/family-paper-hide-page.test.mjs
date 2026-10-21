@@ -92,6 +92,7 @@ async function harness() {
   const cache = new Map(), definitions = new Map(), storage = new Map(), intervals = new Map(), timeouts = new Map();
   const navigation = [], toasts = [], fault = { write: false, query: false, delay: false };
   const measures = [], rafs = new Map(); let draws = 0;
+  const viewport = { windowHeight: 600 };
   const rect = { left: 50, top: 200, width: 360, height: 360 };
   const ctx = new Proxy({}, { get: (_, key) => key === 'measureText' ? () => ({ width: 30 }) : () => { draws++; }, set: () => true });
   const canvas = { getContext: () => ctx, requestAnimationFrame: fn => { const n = ++id; rafs.set(n, fn); return n; }, cancelAnimationFrame: n => rafs.delete(n) };
@@ -104,7 +105,7 @@ async function harness() {
   }
   const forbidden = () => { throw Error('Network forbidden'); };
   const wx = {
-    getSystemInfoSync: () => ({ pixelRatio: 2 }),
+    getSystemInfoSync: () => ({ pixelRatio: 2, windowHeight: viewport.windowHeight }),
     createSelectorQuery() {
       if (fault.query) throw Error('Mock canvas unavailable');
       let callback, init = false;
@@ -169,7 +170,7 @@ async function harness() {
   }
   function drag(p, start, end) { touch(p, 'start', [start]); touch(p, 'move', [end]); touch(p, 'end', [], [end]); }
   function tucked(p) { select(p, 'fox'); act(p, 'book'); act(p, 'tuck'); }
-  return { main, sub, cache, load, facade, api, storage, intervals, timeouts, navigation, toasts, fault, page, credential, tap, act, enter, select, wish, nudge, touch, drag, tucked, rect, measures, rafs, canvas, draws: () => draws,
+  return { main, sub, cache, load, facade, api, storage, intervals, timeouts, navigation, toasts, fault, page, credential, tap, act, enter, select, wish, nudge, touch, drag, tucked, rect, viewport, measures, rafs, canvas, draws: () => draws,
     advance: milliseconds => { now += milliseconds; }, now: () => now, writes: () => writes,
     pulse: () => { for (const tick of [...intervals.values()]) tick(); },
   };
@@ -420,4 +421,47 @@ test('非方形Canvas clientXY使用滚动后fresh rect并减相同左右inset',
   h.measures.shift()(); assert.deepEqual(plain(p._gesture.start), { x: 252, y: 270 });
   h.touch(p, 'end', [], [[200, 140]]);
   assert.deepEqual(plain(p._game.fox), { x: 186, y: 226, place: 'desk' });
+});
+
+test('窗口700缩到400时舞台280缩到160，只在布局callback完成后初始化Canvas', async () => {
+  const h = await harness(); h.viewport.windowHeight = 700;
+  const p = h.enter(); assert.equal(p.data.sceneHeight, 280);
+  const callbacks = [], set = p.setData;
+  p.setData = (patch, done) => { set(patch); if (done) callbacks.push(done); };
+  h.fault.delay = true; h.viewport.windowHeight = 400;
+  const writes = h.writes(), draws = h.draws(), scene = p._game;
+  p.onResize();
+  assert.equal(p.data.sceneHeight, 160); assert.equal(callbacks.length, 1);
+  assert.equal(h.measures.length, 0, '布局尚未确认时不能查询旧尺寸');
+  assert.equal(p._canvas, null); assert.equal(h.draws(), draws); assert.equal(h.writes(), writes);
+  h.rect.height = 160; callbacks.shift()();
+  assert.equal(h.measures.length, 1, '布局callback才发起节点查询');
+  assert.equal(h.draws(), draws);
+  h.measures.shift()();
+  assert.ok(p._canvas); assert.equal(p._rect.height, 160); assert.ok(h.draws() > draws);
+  assert.equal(p._game, scene); assert.equal(h.writes(), writes);
+});
+
+test('resize使旧测量失效；晚布局callback跨hide、clear或新resize不绘图不写预算', async () => {
+  for (const boundary of ['hide', 'clear', 'resize']) {
+    const h = await harness(), p = h.enter(); h.fault.delay = true;
+    p.initCanvas(); assert.equal(h.measures.length, 1); const oldMeasure = h.measures.shift();
+    const callbacks = [], set = p.setData;
+    p.setData = (patch, done) => { set(patch); if (done) callbacks.push(done); };
+    h.viewport.windowHeight = 400; p.onResize(); assert.equal(callbacks.length, 1);
+    const staleLayout = callbacks.shift();
+    if (boundary === 'hide') p.onHide();
+    if (boundary === 'clear') h.tap(h.page('mine'), 'clear');
+    if (boundary === 'resize') { h.viewport.windowHeight = 700; p.onResize(); assert.equal(callbacks.length, 1); }
+    const writes = h.writes(), draws = h.draws();
+    staleLayout(); oldMeasure();
+    assert.equal(h.measures.length, 0, `${boundary}后旧布局callback不得发起查询`);
+    assert.equal(h.draws(), draws); assert.equal(h.writes(), writes); assert.equal(p._canvas, null);
+    if (boundary === 'resize') {
+      assert.equal(p.data.sceneHeight, 280); h.rect.height = 280;
+      callbacks.shift()(); assert.equal(h.measures.length, 1);
+      h.measures.shift()(); assert.ok(h.draws() > draws); assert.equal(p._rect.height, 280);
+      assert.equal(h.writes(), writes);
+    }
+  }
 });
