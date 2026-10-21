@@ -1,3 +1,5 @@
+2026-10-21窗边捉迷藏候选：同正常paper-fox分包新增hide/hide，原play/play和戏班保留。新paperHidePreparedEpoch只在主runtime内存，冷启或clearEpoch失效；不复用旧狐/戏班准备，不新增存储schema、身份、权限、网络、音频或trial汇总。Canvas2D仅负责视觉，原生按钮/微调提供替代；手势只在end提交，cancel/多指/后台/休息取消preview，纯静态布置保留。原生发现快速drag早于rect回调结束，Canvas原生相对x/y同步开始，clientXY才异步重新测量；旧回调和有限RAF先核生命周期再作用。验收与当前范围见parent-child/window-hide-and-seek-plan.md，代理不替代儿童/家庭或真人签收。
+
 # 家庭游戏屋当前开发与发布方式
 
 2026-10-21首局候选：新增正常分包subpackages/paper-fox，主facade继续共用唯一family预算与clearEpoch。首页本次运行第一次由大人确认共读准备；许可仅主运行时内存，冷启或清除代次失效，不写存储schema、不复用戏班许可、不接入戏班试玩汇总。局内目标／纸条／场景直接可操作，后台停钟保静态、真实休息保场景，旧事件／迟到导航失败不能写回。纸狐狸、窗帘和书为原创CSS图形，无新网络／权限／声音／依赖；戏班和所有旧玩法保留。验收见parent-child/acceptance-paper-fox.md；工程、原生代理与真实家庭分别记录，内部预览不等于正式发布。

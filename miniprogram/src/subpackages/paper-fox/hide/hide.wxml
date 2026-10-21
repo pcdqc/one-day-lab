@@ -1,0 +1,24 @@
+<view class="hs {{large?'hs-large':''}}">
+ <view class="hs-header"><button class="hs-exit" data-token="{{token}}" bindtap="home">退出</button><text>这次你来藏</text><button class="hs-motion" wx:if="{{view==='play'}}" data-token="{{token}}" data-action="motion" bindtap="action">{{motion?'静态画面':'开启动效'}}</button></view>
+ <scroll-view class="hs-body" scroll-y="{{true}}" show-scrollbar="{{true}}">
+  <view wx:if="{{view==='prepare'}}" class="hs-prep"><view class="hs-title">第一次，一起藏</view><view>请大人陪着读小满的话，让孩子自己摆弄狐狸和书。可拖动，也可点选再放；随时退出。</view><button class="hs-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起藏 →</button></view>
+  <view wx:elif="{{view==='rest'}}" class="hs-prep"><view class="hs-title">让眼睛歇一会儿</view><view>桌上的布置留着，休息好了再继续。</view><view class="hs-title">{{restSeconds}} 秒</view><view>也可以现在退出。</view></view>
+  <view wx:elif="{{game}}" class="hs-content">
+   <view class="hs-request"><text class="hs-speaker">小满</text><text>{{wishText}}</text></view>
+   <view class="hs-scene-wrap"><canvas type="2d" id="hideCanvas" class="hs-canvas" style="height:{{sceneHeight}}px" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="桌面上的狐狸、蓝书和帘子；可用下方按钮操作。"></canvas><view wx:if="{{canvasError}}" class="hs-fallback"><text>画面暂未打开，可用下方按钮继续摆。</text><text>{{description}}</text></view></view>
+   <view class="hs-observation" aria-live="polite">{{description}}</view>
+   <view class="hs-select"><button class="{{selected==='fox'?'hs-selected':''}}" data-token="{{token}}" data-object="fox" bindtap="select">纸狐狸</button><button class="{{selected==='book'?'hs-selected':''}}" data-token="{{token}}" data-object="book" bindtap="select">蓝书</button><button class="{{selected==='curtain'?'hs-selected':''}}" data-token="{{token}}" data-object="curtain" bindtap="select">帘子</button></view>
+   <view class="hs-hint">{{selected==='fox'?'拖狐狸，或点桌面放下。挪动会从书里取出。':selected==='book'?(game.holding?'奶奶拿着书，先放回再挪。':'拖蓝书，或点桌面换位置。'):'点帘子，可以掀开或放下。'}}</view>
+   <view class="hs-actions">
+    <button wx:if="{{selected==='fox'}}" data-token="{{token}}" data-action="{{game.book.open?'tuck':'book'}}" disabled="{{game.book.open && !canTuck}}" bindtap="action">{{game.book.open?(game.fox.place==='inside'?'已夹在书页里':'放进书页'):'先翻开书'}}</button>
+    <button wx:elif="{{selected==='book'}}" data-token="{{token}}" data-action="book" bindtap="action">{{game.book.open?'合上书':'翻开书'}}</button>
+    <button wx:else data-token="{{token}}" data-action="curtain" bindtap="action">{{game.curtainOpen?'放下帘子':'掀开帘子'}}</button>
+    <button wx:if="{{selected!=='curtain' && !(selected==='book' && game.holding)}}" data-token="{{token}}" data-action="fine" bindtap="action">{{fine?'收起微调':'微调位置'}}</button>
+   </view>
+   <view wx:if="{{fine && selected!=='curtain'}}" class="hs-nudges"><button data-token="{{token}}" data-direction="left" bindtap="nudge">向左</button><button data-token="{{token}}" data-direction="up" bindtap="nudge">向上</button><button data-token="{{token}}" data-direction="down" bindtap="nudge">向下</button><button data-token="{{token}}" data-direction="right" bindtap="nudge">向右</button></view>
+   <view class="hs-response" aria-live="polite">{{feedback}}</view>
+   <button wx:if="{{!game.holding}}" class="hs-primary" data-token="{{token}}" data-action="visit" bindtap="action">请奶奶来看 →</button><button wx:else class="hs-primary" data-token="{{token}}" data-action="restore" bindtap="action">放回书，再布置</button>
+   <view class="hs-next"><view class="hs-next-title">也可以换个愿望，接着玩</view><view class="hs-wishes"><button class="{{game.wish==='tail'?'hs-selected':''}}" data-token="{{token}}" data-wish="tail" bindtap="wish">留条尾巴</button><button class="{{game.wish==='stay'?'hs-selected':''}}" data-token="{{token}}" data-wish="stay" bindtap="wish">狐狸留桌上</button><button class="{{game.wish==='travel'?'hs-selected':''}}" data-token="{{token}}" data-wish="travel" bindtap="wish">狐狸跟书走</button></view></view>
+  </view>
+ </scroll-view>
+</view>

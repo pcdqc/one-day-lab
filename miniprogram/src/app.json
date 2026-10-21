@@ -47,7 +47,8 @@
     {
       "root": "subpackages/paper-fox",
       "pages": [
-        "play/play"
+        "play/play",
+        "hide/hide"
       ]
     }
   ]

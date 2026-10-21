@@ -4,7 +4,7 @@ import {
   patchState,
   grantAdult,
   reviewed,
-  childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox,
+  childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox, paperHidePrepared, preparePaperHide,
 } from "../../lib/family.ts";
 import {
   parseInvite,
@@ -64,6 +64,26 @@ Page({
     wx.navigateTo({url:'/subpackages/theatre/play/play',fail:()=>{
       if(this._theatreVisible&&epoch===familyClearEpoch())wx.showToast({title:'戏班暂未打开，首次进入请联网重试',icon:'none'});
     }});
+  },
+  paperHide() {
+    if (!this._theatreVisible || this.data.mode !== 'role' || this._foxNavigating || this._theatreEpoch !== familyClearEpoch()) return;
+    if (!paperHidePrepared()) { this.setData({ mode: 'hide-prepare' }); return; }
+    this.openPaperHide();
+  },
+  confirmPaperHide() {
+    if (!this._theatreVisible || this._foxNavigating || this.data.mode !== 'hide-prepare' || !preparePaperHide(this._theatreEpoch)) return;
+    this.openPaperHide();
+  },
+  openPaperHide() {
+    const epoch = this._theatreEpoch;
+    if (!this._theatreVisible || this._foxNavigating || epoch !== familyClearEpoch() || !paperHidePrepared()) return;
+    this._foxNavigating = true; const request = ++this._foxNavigation;
+    wx.navigateTo({ url: '/subpackages/paper-fox/hide/hide', fail: () => {
+      if (this._theatreVisible && epoch === familyClearEpoch() && request === this._foxNavigation) {
+        this._foxNavigating = false;
+        wx.showToast({ title: '捉迷藏暂未打开，首次进入请联网重试', icon: 'none' });
+      }
+    } });
   },
   paperFox() {
     if (!this._theatreVisible || this.data.mode !== 'role' || this._foxNavigating || this._theatreEpoch !== familyClearEpoch()) return;

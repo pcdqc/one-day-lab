@@ -51,6 +51,14 @@ export function preparePaperFox(epoch: number) {
   paperFoxPreparedEpoch = epoch;
   return true;
 }
+// Separate session-only preparation for the hide-and-seek scene.
+let paperHidePreparedEpoch = -1;
+export function paperHidePrepared() { return paperHidePreparedEpoch === clearEpoch; }
+export function preparePaperHide(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  paperHidePreparedEpoch = epoch;
+  return true;
+}
 let trialFault = false;
 function trialProjection(trial: TheatreTrial): TheatreTrial {
   return trialFault ? reduceTrial(trial, { type: "writeFailure", date: theatreDate() }) : trial;
