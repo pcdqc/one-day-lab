@@ -30,3 +30,4 @@
 .rd-large .rd-task{font-size:22px;line-height:28px}.rd-large .rd-feedback{font-size:22px;line-height:28px}
 .rd-large .rd-dock>button,.rd-large .rd-materials>button,.rd-large .rd-count,.rd-large .rd-finish>text{font-size:22px}
 .rd-large .rd-header>text,.rd-large .rd-help-content,.rd-large .rd-boundary,.rd-large .rd-prep{font-size:22px}.rd-large .rd-fixed{font-size:22px}
+.rd-large .rd-header>button{font-size:22px;flex-basis:60px;width:60px;padding:5px 4px}

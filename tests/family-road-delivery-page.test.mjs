@@ -325,3 +325,19 @@ test('紧凑与宽裕组预算含反馈/材料/动作高度，resize拒绝旧测
     h.fault.delay=false;p.onHide();
   }
 });
+test('材料预览的六个实际模板地址均在构建会发布的分包资源目录', () => {
+  const root=app.subPackages.find(p=>p.pages.includes('play/play')).root;
+  const template=fs.readFileSync(path.join(source,root,'play/play.wxml'),'utf8');
+  const urls=[...template.matchAll(/src="([^"]*road-\{\{[^}]+\}\}\.svg)"/g)].map(m=>m[1]);assert.equal(urls.length,2);
+  for(const url of urls)for(const road of ['NS','EW','NE','ES','SW','WN']) {
+    const file=path.resolve(source,root,'play',url.replace(/\{\{[^}]+\}\}/g,road));
+    assert.ok(path.relative(source,file).startsWith(root+'/assets/'),'subpackage只发布根assets，不发布页面私有assets');
+    const svg=fs.readFileSync(file,'utf8');assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|<foreignObject|(?:href|src)\s*=/i);
+  }
+});
+test('选中已铺路与旋转后的材料形状预览同步，不回落默认方向', async () => {
+  const h=await harness(),p=h.enter();h.place(p,'D','SW');assert.equal(p.data.previewCurve,'SW');
+  h.act(p,'rotate');assert.equal(p.data.previewCurve,'WN');
+  h.pad(p,'A');assert.equal(p.data.previewStraight,'EW');h.act(p,'rotate');assert.equal(p.data.previewStraight,'NS');
+  h.tap(p,'material',{kind:'curve'});assert.equal(p.data.previewCurve,'NE');p.onHide();
+});

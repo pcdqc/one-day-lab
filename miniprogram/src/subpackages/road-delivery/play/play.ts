@@ -90,14 +90,14 @@ Page({
         selected: pad?.id === this.data.selected, label: pad ? `${pad.name}纸槽，${road ? ports[road] + '相连' : '空'}${car ? '，小车占用' : ''}` : house || (road ? ports[road] + '固定路' : '草地') };
     }) }));
     const pad = ROAD_PADS.find(p => p.id === this.data.selected), material = this.data.material;
-    const selectedRoad = pad && s.tiles[pad.id];
+    const selectedRoad = pad && s.tiles[pad.id], preview = material || selectedRoad;
     const event = s.status === 'complete' || s.status === 'empty' || s.status === 'pickup' || s.status === 'gap' || s.status === 'loop';
     const feedback = s.status === 'pickup' ? '伞装好了。可以改路，再继续。' : s.status === 'gap' ? '这里没接通。改好后再试。' : s.feedback;
     this.setData({ game: s, stock: roadStock(s), task: ROAD_TASKS[s.mission], feedback: this._notice || (event ? feedback : this._selectionHint || (s.status === 'ready' && s.revision === 0 ? '接好路，让小车试着走。' : feedback)),
       ownerText: s.owner === 'car' ? '伞在车斗里' : `伞在${s.owner === 'rabbit' ? '小兔' : '奶奶'}手里`, rows,
       selection: material ? `${material === 'NS' || material === 'EW' ? '直路' : '弯路'}：${ports[material]}相连` : pad ? `${pad.name}：${selectedRoad ? ports[selectedRoad] + '相连' : '空纸槽'}` : '点材料，再点空纸槽',
-      materialGlyph: material ? glyph[material] : '', previewStraight: material === 'NS' || material === 'EW' ? material : 'NS',
-      previewCurve: material && material !== 'NS' && material !== 'EW' ? material : 'NE', token: this._session });
+      materialGlyph: material ? glyph[material] : '', previewStraight: preview === 'NS' || preview === 'EW' ? preview : 'NS',
+      previewCurve: preview && preview !== 'NS' && preview !== 'EW' ? preview : 'NE', token: this._session });
   },
   canvasFailed() {
     if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
