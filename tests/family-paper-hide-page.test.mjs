@@ -563,6 +563,7 @@ test('新主流程无滚动锚点，tick与paint不发送滚动，短话保持�
 test('Canvas不可用时原生摆放和微调直接展开，仍能完成留桌与随书两种结果', async () => {
   const h = await harness(); h.fault.query = true; const p = h.enter();
   assert.equal(p.data.canvasError, true); assert.equal(p.data.tools, true); assert.equal(p.data.fine, true);
+  assert.match(p.data.stageLine, /先翻书.*夹入/); assert.doesNotMatch(p.data.stageLine, /拖/);
   h.nudge(p, 'left'); h.wish(p, 'stay'); h.act(p, 'visit');
   assert.equal(p._game.visit.wishMet, true); h.act(p, 'restore');
   h.tucked(p); h.wish(p, 'travel'); h.act(p, 'visit');

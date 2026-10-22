@@ -91,7 +91,7 @@ Page({
     const contextAction = this.data.selected === 'curtain' ? 'curtain' : this.data.selected === 'fox' && f.canTuck ? 'tuck' : 'book';
     const contextLabel = contextAction === 'curtain' ? (s.curtainOpen ? '放帘' : '掀帘') : contextAction === 'tuck' ? '夹入' : s.book.open ? '合书' : '翻书';
     const reason = this._effect?.reason;
-    const stageLine = this._intro ? '拖一拖狐狸，找个藏身处。'
+    const stageLine = this._intro ? this.data.canvasError ? '先翻书，再试试夹入。' : '拖一拖狐狸，找个藏身处。'
       : reason === 'pressed' ? '书压住了，风吹不动。\n拿书时，它会跟走吗？'
       : reason === 'tucked' ? '页边夹住了，风吹不动。\n拿书时，它会跟走吗？'
       : reason ? windLines[reason]
@@ -103,6 +103,7 @@ Page({
   canvasFailed() {
     this.releaseCanvas();
     this.setData({ canvasError: true, tools: true, fine: true, busy: false, sceneHeight: this.sceneHeight() });
+    this.paint();
   },
   initCanvas() {
     if (!this.alive() || this.data.view !== 'play') return;
