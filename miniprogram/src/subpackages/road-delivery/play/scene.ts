@@ -31,85 +31,105 @@ function vehicle(s: RoadState, previous: RoadState | null, p: number) {
 }
 function ownerPoint(owner: Owner, car: { x: number; y: number; angle: number }): Point {
   return owner === 'car' ? { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 }
-    : owner === 'rabbit' ? { x: 27, y: 143 } : { x: 473, y: 143 };
+    : owner === 'rabbit' ? { x: 165, y: 130 } : { x: 335, y: 130 };
 }
 export type RoadPresentation = { previous?: RoadState | null; progress?: number; selected?: Pad | null;
   ghost?: { road: Road; x: number; y: number } | null; large?: boolean; width?: number };
+function paper(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number) {
+  ctx.beginPath(); ctx.moveTo(x + radius, y); ctx.lineTo(x + w - radius, y); ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius); ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius); ctx.quadraticCurveTo(x, y, x + radius, y); ctx.closePath();
+}
 export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentation: RoadPresentation = {}) {
   const previous = presentation.previous || null, p = presentation.progress ?? 1;
   const transfer = previous && previous.owner !== s.owner;
   const car = vehicle(s, previous, transfer ? clamp(p / .65) : p);
-  ctx.clearRect(0, 0, 500, 400); ctx.fillStyle = '#eee5cd'; ctx.fillRect(0, 0, 500, 400);
-  // Stable paper grain; no random per-frame texture or unlicensed assets.
-  ctx.strokeStyle = '#e2d9bd'; ctx.lineWidth = 1;
-  for (let y = 12; y < 400; y += 28) { ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(492, y + 4); ctx.stroke(); }
+  ctx.clearRect(0, 0, 500, 400); ctx.fillStyle = '#e7dcc1'; ctx.fillRect(0, 0, 500, 400);
+  paper(ctx, 3, 3, 494, 394, 11); ctx.fillStyle = '#eee5cf'; ctx.fill(); ctx.strokeStyle = '#d3c4a3'; ctx.lineWidth = 2; ctx.stroke();
+  // Sparse, stable fibres; the board has no decorative square grid.
+  ctx.strokeStyle = '#e5dcc6'; ctx.lineWidth = 1;
+  for (let y = 18; y < 390; y += 58) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(488, y + 3); ctx.stroke(); }
   function tile(x: number, y: number, road: Road, editable: boolean) {
     const entry = road[0] as Direction, exit = [...road].find(d => d !== entry) as Direction;
     ctx.save(); ctx.translate(x * 100, y * 100);
     const a = ports[entry], b = ports[exit];
     function path() { ctx.beginPath(); ctx.moveTo(a.x, a.y); if (road === 'NS' || road === 'EW') ctx.lineTo(b.x, b.y); else ctx.quadraticCurveTo(50, 50, b.x, b.y); }
     ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-    ctx.save(); ctx.translate(0, 4); path(); ctx.strokeStyle = editable ? '#b8a88b' : '#d1c6aa'; ctx.lineWidth = 36; ctx.stroke(); ctx.restore();
-    path(); ctx.strokeStyle = editable ? '#fffbec' : '#e4deca'; ctx.lineWidth = 34; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#758f80' : '#a2ae99'; ctx.lineWidth = 24; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#e7ecd5' : '#d2dbc1'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.stroke(); ctx.setLineDash([]);
-    for (const port of [a, b]) { ctx.beginPath(); ctx.arc(port.x, port.y, 3, 0, Math.PI * 2); ctx.fillStyle = '#f5e8bc'; ctx.fill(); }
+    path(); ctx.strokeStyle = editable ? '#fffdf2' : '#d8ddc7'; ctx.lineWidth = editable ? 37 : 34; ctx.stroke();
+    path(); ctx.strokeStyle = editable ? '#5d7d70' : '#98aa97'; ctx.lineWidth = 26; ctx.stroke();
+    path(); ctx.strokeStyle = editable ? '#e9efda' : '#dbe4cf'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
+  }
+  function piece(x: number, y: number, road: Road | null, selected: boolean) {
+    const ox = x * 100, oy = y * 100;
+    if (road) {
+      paper(ctx, ox + 4, oy + (selected ? 10 : 8), 92, 89, 7); ctx.fillStyle = selected ? '#b89a71' : '#c8b898'; ctx.fill();
+      paper(ctx, ox + 4, oy + 3, 92, 90, 7); ctx.fillStyle = '#fff9e9'; ctx.fill(); ctx.strokeStyle = selected ? '#9d5b27' : '#c4b394'; ctx.lineWidth = selected ? 3 : 1.5; ctx.stroke();
+      if (selected) { paper(ctx, ox + 9, oy + 8, 82, 80, 4); ctx.strokeStyle = '#c68b45'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.strokeStyle = selected ? '#9d5b27' : '#b6a17f'; ctx.lineWidth = 1.5;
+      for (let n = 0; n < 3; n++) { ctx.beginPath(); ctx.moveTo(ox + 77 + n * 5, oy + 12); ctx.lineTo(ox + 73 + n * 5, oy + 18); ctx.stroke(); }
+      tile(x, y, road, true);
+    } else {
+      paper(ctx, ox + 5, oy + 5, 90, 89, 6); ctx.fillStyle = '#d9ceb3'; ctx.fill();
+      paper(ctx, ox + 7, oy + 8, 86, 83, 5); ctx.fillStyle = '#e7ddc4'; ctx.fill();
+      ctx.strokeStyle = selected ? '#9d5b27' : '#b8a483'; ctx.lineWidth = selected ? 3 : 2;
+      for (const [dx, dy, sx, sy] of [[12,13,1,1],[88,13,-1,1],[12,86,1,-1],[88,86,-1,-1]]) {
+        ctx.beginPath(); ctx.moveTo(ox + dx + sx * 12, oy + dy); ctx.lineTo(ox + dx, oy + dy); ctx.lineTo(ox + dx, oy + dy + sy * 12); ctx.stroke();
+      }
+    }
   }
   for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) {
     const pad = roadPad(x, y), road = roadAt(s, x, y);
-    if (pad) {
-      ctx.fillStyle = '#dacdb2'; ctx.fillRect(x * 100 + 7, y * 100 + 10, 86, 83);
-      ctx.fillStyle = '#f4ecd6'; ctx.fillRect(x * 100 + 7, y * 100 + 7, 86, 83);
-      ctx.strokeStyle = presentation.selected === pad.id ? '#b96d35' : '#c5b494'; ctx.lineWidth = presentation.selected === pad.id ? 4 : 1.5;
-      ctx.setLineDash(presentation.selected === pad.id ? [] : [5, 4]); ctx.strokeRect(x * 100 + 7, y * 100 + 7, 86, 83); ctx.setLineDash([]);
-    } else if (!road) {
-      ctx.fillStyle = '#bac8a1'; ctx.beginPath(); ctx.ellipse(x * 100 + 48, y * 100 + 48, 15, 8, -.2, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#8eaa8c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x * 100 + 48, y * 100 + 49); ctx.lineTo(x * 100 + 51, y * 100 + 33); ctx.stroke();
+    if (pad) piece(x, y, road, presentation.selected === pad.id);
+    else if (road) tile(x, y, road, false);
+    else if (y !== 1) {
+      ctx.fillStyle = '#c0cca7'; ctx.beginPath(); ctx.ellipse(x * 100 + 45, y * 100 + 47, 10, 6, -.5, 0, Math.PI * 2); ctx.ellipse(x * 100 + 55, y * 100 + 43, 10, 5, -.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9eaf87'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x * 100 + 48, y * 100 + 51); ctx.lineTo(x * 100 + 54, y * 100 + 36); ctx.stroke();
     }
-    if (road) tile(x, y, road, Boolean(pad));
   }
-  function person(x: number, rabbit: boolean) {
-    ctx.save(); ctx.translate(x, 139);
-    ctx.fillStyle = '#b8aa8e'; ctx.beginPath(); ctx.ellipse(1, 30, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = rabbit ? '#cf946b' : '#b3b5cc'; ctx.beginPath(); ctx.moveTo(-13, 27); ctx.lineTo(-9, 4); ctx.lineTo(9, 4); ctx.lineTo(14, 27); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = rabbit ? '#fff9e6' : '#f3d2ae';
-    if (rabbit) for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * 6, -19, 4, 13, side * .1, 0, Math.PI * 2); ctx.fill(); }
-    else { ctx.fillStyle = '#d6d5c9'; ctx.beginPath(); ctx.arc(0, -7, 15, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#f3d2ae'; }
-    ctx.beginPath(); ctx.ellipse(0, -6, 12, 13, 0, 0, Math.PI * 2); ctx.fill();
-    const gaze = Math.max(-1.5, Math.min(1.5, (car.x - x) / 100));
-    ctx.fillStyle = '#3c5149'; for (const eye of [-5, 5]) { ctx.beginPath(); ctx.arc(eye + gaze, -7, 1.8, 0, Math.PI * 2); ctx.fill(); }
-    ctx.strokeStyle = '#755c53'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -3, 4, .25, 2.8); ctx.stroke();
+  function courtyard(x: number, rabbit: boolean) {
+    const hand = rabbit ? 1 : -1;
+    // Foot stones are separate dots, never a vehicle-sized road or a new port.
+    ctx.fillStyle = '#d3c5a8'; for (const dx of [48,65]) { ctx.beginPath(); ctx.ellipse(x - hand * dx, 151, 4, 2.5, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#bca17b'; paper(ctx, x - hand * 71 - 3, 130, 6, 29, 2); ctx.fill();
+    paper(ctx, x - 39, 105, 78, 56, 5); ctx.fillStyle = '#d3bea0'; ctx.fill();
+    paper(ctx, x - 37, 101, 74, 56, 4); ctx.fillStyle = rabbit ? '#ead4ae' : '#d1d9c7'; ctx.fill();
+    ctx.fillStyle = rabbit ? '#b9805b' : '#78958b'; ctx.beginPath(); ctx.moveTo(x - 44, 105); ctx.lineTo(x - 3, 79); ctx.lineTo(x + 42, 105); ctx.lineTo(x + 40, 112); ctx.lineTo(x - 42, 112); ctx.closePath(); ctx.fill();
+    paper(ctx, x - 22, 116, 44, 42, 14); ctx.fillStyle = rabbit ? '#c3a583' : '#aabbab'; ctx.fill();
+    ctx.save(); ctx.translate(x, 124); ctx.scale(1.2, 1.2);
+    ctx.fillStyle = '#baa98c'; ctx.beginPath(); ctx.ellipse(0, 29, 21, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.beginPath(); ctx.moveTo(-15, 27); ctx.lineTo(-10, 3); ctx.quadraticCurveTo(0, -2, 10, 3); ctx.lineTo(15, 27); ctx.closePath(); ctx.fill();
+    if (!rabbit) { ctx.fillStyle = '#f0ead6'; ctx.beginPath(); ctx.moveTo(-7, 8); ctx.lineTo(7, 8); ctx.lineTo(10, 25); ctx.lineTo(-10, 25); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hand * 9, 7); ctx.lineTo(hand * 17, 5); ctx.stroke();
+    ctx.fillStyle = rabbit ? '#fff9e8' : '#f3d0ab';
+    if (rabbit) for (const side of [-1,1]) { ctx.beginPath(); ctx.ellipse(side * 6, -24, 4.5, 13, side * .12, 0, Math.PI * 2); ctx.fill(); }
+    else { ctx.fillStyle = '#d3d1c8'; ctx.beginPath(); ctx.arc(0, -9, 16, 0, Math.PI * 2); ctx.arc(8, -21, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#f3d0ab'; }
+    ctx.beginPath(); ctx.ellipse(0, -7, 12, 13, 0, 0, Math.PI * 2); ctx.fill();
+    if (rabbit) { ctx.fillStyle = '#e9bea3'; for (const side of [-1,1]) { ctx.beginPath(); ctx.ellipse(side * 6, -24, 1.8, 8, side * .12, 0, Math.PI * 2); ctx.fill(); } }
+    const gaze = Math.max(-1, Math.min(1, (car.x - x) / 120)); ctx.fillStyle = '#344b42';
+    for (const eye of [-4.5,4.5]) { ctx.beginPath(); ctx.arc(eye + gaze, -8, 1.7, 0, Math.PI * 2); ctx.fill(); }
+    if (!rabbit) { ctx.strokeStyle = '#777568'; ctx.lineWidth = 1.3; for (const eye of [-5,5]) { ctx.beginPath(); ctx.arc(eye, -8, 4, 0, Math.PI * 2); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-1,-8); ctx.lineTo(1,-8); ctx.stroke(); }
+    ctx.fillStyle = '#dcab8d'; for (const side of [-1,1]) { ctx.beginPath(); ctx.ellipse(side * 8,-3,2.5,1.5,0,0,Math.PI*2); ctx.fill(); }
+    ctx.strokeStyle = '#8b6756'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -3, 4, .2, 2.9); ctx.stroke();
     ctx.restore();
   }
-  person(18, true); person(482, false);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#354e45';
-  ctx.font = `${(presentation.large ? 22 : 18) * 500 / (presentation.width || 240)}px sans-serif`;
-  ctx.fillText('小兔', 50, 188); ctx.fillText('奶奶', 450, 188);
-  ctx.fillStyle = '#d1b48d'; ctx.fillRect(287, 327, 106, 46); ctx.fillStyle = '#465e53';
-  ctx.fillText('车站', 340, 350);
-  ctx.strokeStyle = '#a99370'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(287, 350); ctx.lineTo(271, 350); ctx.stroke();
-  // Wheels and body follow the same road curve used by the printed seams.
-  ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.angle);
-  ctx.fillStyle = '#44564e'; ctx.fillRect(-13, -15, 9, 6); ctx.fillRect(8, -15, 9, 6); ctx.fillRect(-13, 9, 9, 6); ctx.fillRect(8, 9, 9, 6);
-  ctx.fillStyle = '#376d80'; ctx.fillRect(-20, -11, 41, 22); ctx.fillStyle = '#b9d6ce'; ctx.fillRect(7, -8, 9, 16);
-  ctx.fillStyle = '#e4ceb0'; ctx.fillRect(-17, -8, 20, 16); ctx.strokeStyle = '#f1e6c9'; ctx.lineWidth = 2; ctx.strokeRect(-17, -8, 20, 16);
-  ctx.restore();
-  const finalUmbrella = ownerPoint(s.owner, car);
-  const umbrella = transfer ? mix(ownerPoint(previous.owner, car), finalUmbrella, clamp((p - .65) / .35)) : finalUmbrella;
-  ctx.save(); ctx.translate(umbrella.x, umbrella.y);
-  ctx.strokeStyle = '#7e5843'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, 15); ctx.quadraticCurveTo(0, 21, 6, 17); ctx.stroke();
-  ctx.fillStyle = '#cc7a46'; ctx.strokeStyle = '#8e5a3e'; ctx.lineWidth = 1.5;
-  const open = s.status === 'complete' && s.mission === 1 && (!transfer || p > .9);
-  ctx.beginPath();
-  if (open) { ctx.moveTo(-25, 0); ctx.quadraticCurveTo(-19, -32, 0, -32); ctx.quadraticCurveTo(19, -32, 25, 0); ctx.quadraticCurveTo(12, -7, 0, 0); ctx.quadraticCurveTo(-12, -7, -25, 0); }
-  else { ctx.moveTo(0, -19); ctx.lineTo(8, 7); ctx.lineTo(-6, 7); ctx.closePath(); }
-  ctx.fill(); ctx.stroke(); ctx.restore();
-  if (s.car.edge && s.status === 'gap') {
-    const port = ports[s.car.edge], x = s.car.x * 100 + port.x, y = s.car.y * 100 + port.y;
-    ctx.strokeStyle = '#b46d47'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
-  }
-  if (presentation.ghost) {
-    const g = presentation.ghost; ctx.save(); ctx.globalAlpha = .6; ctx.translate(g.x - 50, g.y - 50); tile(0, 0, g.road, true); ctx.restore();
-  }
+  courtyard(145, true); courtyard(355, false);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const font = (presentation.large ? 22 : 18) * 500 / (presentation.width || 240);
+  ctx.font = `${font}px sans-serif`; ctx.fillStyle = '#3d594a'; ctx.fillText('小兔',145,185); ctx.fillText('奶奶',355,185);
+  paper(ctx, 289, 329, 112, 44, 4); ctx.fillStyle = '#c8aa7c'; ctx.fill(); paper(ctx, 286, 325, 112, 44, 4); ctx.fillStyle = '#ebd7ae'; ctx.fill(); ctx.strokeStyle = '#bc9b6d'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#4f6753'; ctx.fillText('车站',342,347); ctx.strokeStyle = '#af946b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(286,347); ctx.lineTo(272,347); ctx.stroke();
+  ctx.save(); ctx.translate(car.x,car.y); ctx.rotate(car.angle);
+  ctx.fillStyle = '#3b4b45'; for (const x of [-14,12]) { paper(ctx,x,-16,8,7,2); ctx.fill(); paper(ctx,x,9,8,7,2); ctx.fill(); }
+  paper(ctx,-23,-12,48,24,4); ctx.fillStyle = '#37758a'; ctx.fill(); ctx.strokeStyle = '#245368'; ctx.lineWidth = 1.5; ctx.stroke();
+  paper(ctx,7,-10,15,20,3); ctx.fillStyle = '#5e9bad'; ctx.fill(); ctx.fillStyle = '#d6e7dd'; ctx.fillRect(11,-7,7,14);
+  ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4); ctx.restore();
+  const finalUmbrella = ownerPoint(s.owner,car), umbrella = transfer ? mix(ownerPoint(previous.owner,car),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
+  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0,-17); ctx.lineTo(0,15); ctx.quadraticCurveTo(0,22,7,17); ctx.stroke();
+  ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
+  const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9);
+  ctx.beginPath(); if(open){ctx.moveTo(-27,0);ctx.quadraticCurveTo(-21,-33,0,-33);ctx.quadraticCurveTo(21,-33,27,0);ctx.quadraticCurveTo(13,-7,0,0);ctx.quadraticCurveTo(-13,-7,-27,0);}else{ctx.moveTo(0,-24);ctx.lineTo(9,7);ctx.lineTo(-7,7);ctx.closePath();}ctx.fill();ctx.stroke();ctx.restore();
+  if(s.car.edge && s.status==='gap') { const port=ports[s.car.edge],x=s.car.x*100+port.x,y=s.car.y*100+port.y;ctx.strokeStyle='#ac6637';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke(); }
+  if(presentation.ghost){const g=presentation.ghost;ctx.save();ctx.globalAlpha=.7;ctx.translate(g.x-50,g.y-50);piece(0,0,g.road,false);ctx.restore();}
 }

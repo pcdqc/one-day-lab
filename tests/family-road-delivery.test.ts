@@ -68,10 +68,30 @@ test('输入不可变，所有合法摆放/搬动/旋转/撤回保持库存与�
   }
 });
 test('人物与车站中文按实际画布宽度投影，标准18/大字22 CSS px', () => {
-  for (const width of [240,296,320,360]) for (const large of [false,true]) {
+  for (const width of [240,296,320,360,400]) for (const large of [false,true]) {
     let font='';const labels:Array<[string,number]>=[];
     const ctx=new Proxy({}, {set:(_target,key,value)=>{if(key==='font')font=String(value);return true;},get:(_target,key)=>key==='fillText'?(label:string)=>labels.push([label,parseFloat(font)*width/500]):()=>{}}) as CanvasRenderingContext2D;
     drawRoad(ctx,createRoad(),{width,large});
     for(const label of ['小兔','奶奶','车站'])assert.ok(labels.some(([text,size])=>text===label&&Math.abs(size-(large?22:18))<.001),`${width}/${large}/${label}`);
+  }
+});
+test('庭院锚点迁移后每帧只画一把伞，交接/关动效不改真实所有者', () => {
+  const pickup = drive(layout(createRoad(), ['EW',null,'NE','SW',null]));
+  const complete = first();
+  for (const [state,previous,expected] of [[createRoad(),null,[165,130]],[pickup,createRoad(),null],[complete,pickup,[335,130]]] as const) {
+    for (const progress of [0,.5,1]) {
+      const before=structuredClone(state), old=previous&&structuredClone(previous), points:number[][]=[];
+      let x=0,y=0,fill='';const stack:Array<[number,number,string]>=[];
+      const ctx=new Proxy({}, {set:(_t,k,v)=>{if(k==='fillStyle')fill=String(v);return true;},get:(_t,k)=>{
+        if(k==='save')return()=>stack.push([x,y,fill]);
+        if(k==='restore')return()=>{[x,y,fill]=stack.pop()!;};
+        if(k==='translate')return(a:number,b:number)=>{x+=a;y+=b;};
+        if(k==='fill')return()=>{if(fill==='#cf7441')points.push([x,y]);};
+        return()=>{};
+      }}) as CanvasRenderingContext2D;
+      drawRoad(ctx,state,{previous,progress,width:240});assert.equal(points.length,1);
+      if(expected&&progress===1)assert.deepEqual(points[0],expected);
+      assert.deepEqual(state,before);assert.deepEqual(previous,old);assert.equal(stack.length,0);
+    }
   }
 });

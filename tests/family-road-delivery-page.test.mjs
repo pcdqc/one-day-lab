@@ -302,3 +302,26 @@ test('慢Canvas初始化期间点选材料仍安装最新画面，后续可摆�
   h.tap(p,'material',{kind:'curve'});for(const callback of h.measures.splice(0))callback();
   assert.ok(p._canvas,'非布局选择不能丢弃仍有效的Canvas初始化');h.pad(p,'D');assert.equal(p._game.tiles.D,'NE');
 });
+test('纸片预览随待放方向旋转；取伞/断口不被旧选择覆盖，回站保留还伞事实', async () => {
+  const h=await harness(),p=h.enter();
+  h.tap(p,'material',{kind:'curve'});
+  for(const road of ['NE','ES','SW','WN']) {assert.equal(p.data.previewCurve,road);h.act(p,'rotate');}
+  h.tap(p,'material',{kind:'straight'});assert.equal(p.data.previewStraight,'NS');h.act(p,'rotate');assert.equal(p.data.previewStraight,'EW');
+  h.place(p,'D','SW');h.place(p,'C','NE');h.act(p,'run');h.pump(p);assert.equal(p._game.status,'pickup');
+  h.pad(p,'C');assert.match(p.data.feedback,/伞装好了/);h.tap(p,'material',{kind:'straight'});assert.match(p.data.feedback,/伞装好了/);
+  h.act(p,'restart');assert.match(p.data.feedback,/伞放回小兔/);assert.equal(p._game.owner,'rabbit');
+  h.act(p,'run');h.pump(p);h.pad(p,'A');h.act(p,'remove');h.act(p,'run');h.pump(p);assert.equal(p._game.status,'gap');
+  h.pad(p,'C');assert.match(p.data.feedback,/这里没接通/);p.onHide();
+});
+test('紧凑与宽裕组预算含反馈/材料/动作高度，resize拒绝旧测量且更新托盘', async () => {
+  const h=await harness();
+  for(const [w,height,safe] of [[320,504,0],[375,603,0],[430,838,34]]) {
+    Object.assign(h.viewport,{windowWidth:w,windowHeight:height,screenHeight:height+94,screenTop:94,safeArea:{bottom:height+94-safe}});
+    const p=h.enter(),budget=p.data.roomy?304:272;
+    assert.ok(p.data.width/5>=48);assert.ok(p.data.width*.8+budget+p.data.safe<=height);
+    h.fault.delay=true;p.onResize();const stale=h.measures.splice(0);const oldCanvas=p._canvas;
+    h.rect.left+=20;h.tray.top+=30;p.onResize();for(const f of stale)f();assert.equal(p._canvas,oldCanvas);
+    for(const f of h.measures.splice(0))f();assert.equal(p._rect.left,h.rect.left);assert.equal(p._trayRect.top,h.tray.top);
+    h.fault.delay=false;p.onHide();
+  }
+});

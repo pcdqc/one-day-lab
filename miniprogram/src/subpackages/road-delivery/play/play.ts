@@ -10,15 +10,15 @@ const glyph: Record<Road, string> = { NS: '┃', EW: '━', NE: '┗', ES: '┏'
 const ports: Record<Road, string> = { NS: '上下', EW: '左右', NE: '上右', ES: '右下', SW: '下左', WN: '左上' };
 Page({
   _epoch: -1, _session: 0, _visible: false, _leaving: false, _leaveRequest: 0,
-  _game: null as RoadState | null, _notice: '', _ignoreTapUntil: 0,
+  _game: null as RoadState | null, _notice: '', _selectionHint: '', _ignoreTapUntil: 0,
   _clock: null as ReturnType<typeof setInterval> | null, _timer: null as ReturnType<typeof setTimeout> | null,
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
   _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _raf: null as number | null,
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
-  data: { view: 'prepare', large: false, token: 0, restSeconds: 0, width: 240, safe: 0, tools: false, canvasError: false,
+  data: { view: 'prepare', large: false, roomy: false, token: 0, restSeconds: 0, width: 240, safe: 0, tools: false, canvasError: false,
     motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
     stock: { curve: 2, straight: 1 }, task: ROAD_TASKS[1], feedback: '', ownerText: '', rows: [] as Array<{key: string; cells: Array<Record<string, unknown>>}>,
-    selection: '', materialGlyph: '', metadata: ROAD_METADATA },
+    selection: '', materialGlyph: '', previewStraight: 'NS', previewCurve: 'NE', metadata: ROAD_METADATA },
   onLoad() { this._epoch = familyClearEpoch(); },
   alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
   valid(e: Input) { return this.alive() && String(e.currentTarget.dataset.token) === String(this._session); },
@@ -35,10 +35,11 @@ Page({
     const top = i.screenTop ?? (i.statusBarHeight ?? 0) + 44;
     const bottom = i.screenHeight ?? h;
     const safe = Math.max(0, Math.min(34, Math.min(bottom, top + h) - (i.safeArea?.bottom ?? bottom)));
-    return { width: Math.max(240, Math.min((i.windowWidth || 320) - 24, 360, Math.floor((h - 264 - safe) / .8))), safe };
+    const roomy = h - safe >= 650 && (i.windowWidth || 320) >= 360;
+    return { width: Math.max(240, Math.min((i.windowWidth || 320) - 24, 400, Math.floor((h - (roomy ? 304 : 272) - safe) / .8))), safe, roomy };
   },
   onShow() {
-    this.stopClock(); this.releaseCanvas(); this._visible = true; this._leaving = false; ++this._session; ++this._leaveRequest;
+    this.stopClock(); this.releaseCanvas(); this._visible = true; this._leaving = false; this._notice = ''; this._selectionHint = ''; ++this._session; ++this._leaveRequest;
     if (this._epoch !== familyClearEpoch()) this._game = null;
     this._epoch = familyClearEpoch();
     if (!roadPrepared()) this._game = null;
@@ -90,10 +91,13 @@ Page({
     }) }));
     const pad = ROAD_PADS.find(p => p.id === this.data.selected), material = this.data.material;
     const selectedRoad = pad && s.tiles[pad.id];
-    this.setData({ game: s, stock: roadStock(s), task: ROAD_TASKS[s.mission], feedback: this._notice || s.feedback,
+    const event = s.status === 'complete' || s.status === 'empty' || s.status === 'pickup' || s.status === 'gap' || s.status === 'loop';
+    const feedback = s.status === 'pickup' ? '伞装好了。可以改路，再继续。' : s.status === 'gap' ? '这里没接通。改好后再试。' : s.feedback;
+    this.setData({ game: s, stock: roadStock(s), task: ROAD_TASKS[s.mission], feedback: this._notice || (event ? feedback : this._selectionHint || (s.status === 'ready' && s.revision === 0 ? '接好路，让小车试着走。' : feedback)),
       ownerText: s.owner === 'car' ? '伞在车斗里' : `伞在${s.owner === 'rabbit' ? '小兔' : '奶奶'}手里`, rows,
       selection: material ? `${material === 'NS' || material === 'EW' ? '直路' : '弯路'}：${ports[material]}相连` : pad ? `${pad.name}：${selectedRoad ? ports[selectedRoad] + '相连' : '空纸槽'}` : '点材料，再点空纸槽',
-      materialGlyph: material ? glyph[material] : '', token: this._session });
+      materialGlyph: material ? glyph[material] : '', previewStraight: material === 'NS' || material === 'EW' ? material : 'NS',
+      previewCurve: material && material !== 'NS' && material !== 'EW' ? material : 'NE', token: this._session });
   },
   canvasFailed() {
     if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
@@ -154,8 +158,9 @@ Page({
     if (!this.alive() || !this._game || !roadPrepared() || this.data.view !== 'play') return;
     this.tick(); if (this.data.view !== 'play') return;
     const previous = this._game, next = reduceRoad(previous, action);
-    this.cancelGesture(); this._notice = '';
+    this.cancelGesture(); this._notice = ''; this._selectionHint = '';
     if (next === previous) { this._notice = '这里不能这样放。用空纸槽，或先撤回路块。'; this.paint(); this.draw(); return; }
+    if (action.type === 'place' || action.type === 'move' || action.type === 'rotate') this._selectionHint = '可旋转，也可搬到空槽。';
     this.stopDrive(); this._game = next; ++this._session; this.paint(); this.draw();
     if (next.running) this.schedule();
   },
@@ -165,7 +170,7 @@ Page({
     if (kind !== 'curve' && kind !== 'straight') return;
     this.tick(); if (this.data.view !== 'play') return;
     this.cancelGesture(); ++this._session; this.setData({ material: kind === 'curve' ? 'NE' : 'NS', selected: null, token: this._session });
-    this._notice = '选好了。点空纸槽放下，也可先点旋转。'; this.paint(); this.draw();
+    this._notice = ''; this._selectionHint = '选好方向，再点空纸槽放下。'; this.paint(); this.draw();
   },
   choose(pad: Pad) {
     const s = this._game; if (!s || s.running || s.status === 'complete' || this.data.busy || !ROAD_PADS.some(p => p.id === pad)) return;
@@ -175,7 +180,7 @@ Page({
       if (this._game?.tiles[pad]) this.setData({ selected: pad, material: null });
     } else if (this.data.selected && this.data.selected !== pad && s.tiles[this.data.selected] && !s.tiles[pad]) {
       this.commit({ type: 'move', from: this.data.selected, to: pad }); this.setData({ selected: pad });
-    } else { ++this._session; this.setData({ selected: pad, material: null, token: this._session }); this._notice = '已选中。可旋转、撤回，或点空纸槽搬过去。'; }
+    } else { ++this._session; this.setData({ selected: pad, material: null, token: this._session }); this._notice = ''; this._selectionHint = s.tiles[pad] ? '可旋转，也可搬到空槽。' : '这里是空纸槽，先选一块材料。'; }
     this.paint(); this.draw();
   },
   cell(e: Input) { if (this.valid(e) && this.data.view === 'play') { this.tick(); if (this.data.view === 'play') this.choose(e.currentTarget.dataset.pad as Pad); } },
@@ -185,7 +190,7 @@ Page({
     if (action === 'tools') {
       if (this.data.view !== 'play') return;
       if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
-      this.releaseCanvas(); ++this._session; this.setData({ tools: !this.data.tools, token: this._session }); this.paint(); if (!this.data.tools) this.initCanvas(); return;
+      this.releaseCanvas(); this._notice = ''; this._selectionHint = ''; ++this._session; this.setData({ tools: !this.data.tools, token: this._session }); this.paint(); if (!this.data.tools) this.initCanvas(); return;
     }
     if (this.data.view !== 'play' || !this._game) return;
     this.tick(); if (this.data.view !== 'play') return;
@@ -195,7 +200,7 @@ Page({
     if (action === 'run' || action === 'restart' || action === 'next') this.commit({ type: action });
     else if (action === 'rotate' && this.data.material) {
       const cycle: Record<Road, Road> = { NS: 'EW', EW: 'NS', NE: 'ES', ES: 'SW', SW: 'WN', WN: 'NE' };
-      ++this._session; this.setData({ material: cycle[this.data.material], token: this._session }); this.paint(); this.draw();
+      ++this._session; this._notice = ''; this.setData({ material: cycle[this.data.material], token: this._session }); this.paint(); this.draw();
     } else if ((action === 'rotate' || action === 'remove') && this.data.selected) this.commit({ type: action, pad: this.data.selected });
   },
   point(t: Touch) {
