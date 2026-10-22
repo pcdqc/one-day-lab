@@ -63,8 +63,13 @@ export function bookRect(state: HideState): Rect {
 export function foxRect(state: HideState): Rect {
   return { x: state.fox.x, y: state.fox.y - (state.holding && state.fox.place === 'inside' ? 110 : 0), ...FOX_SIZE };
 }
+/** 右页下缘实际压住一小段狐身；绘制、可见性和命中共用。 */
+export function hideTuckRim(state: HideState): Rect {
+  const book = bookRect(state);
+  return { x: book.x + 76, y: book.y + 101, width: 40, height: 4 };
+}
 function occluders(state: HideState): readonly Rect[] {
-  return [...(state.fox.place === 'desk' || !state.book.open ? [bookRect(state)] : []), state.curtainOpen ? { ...CURTAIN_RECT, height: 28 } : CURTAIN_RECT];
+  return [state.fox.place === 'desk' || !state.book.open ? bookRect(state) : hideTuckRim(state), state.curtainOpen ? { ...CURTAIN_RECT, height: 28 } : CURTAIN_RECT];
 }
 function visibleSamples(state: HideState, blockers: readonly Rect[]) {
   const fox = foxRect(state);

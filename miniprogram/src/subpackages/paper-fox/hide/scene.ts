@@ -1,4 +1,4 @@
-import { FOX_PARTS, bookRect, foxRect, CURTAIN_RECT, hideSceneTargets, hideGrandmaX, type HideState, type HideObject, type HideWindEffect, type HidePoint, type Rect } from '../../../../../packages/family/paper-hide.ts';
+import { FOX_PARTS, bookRect, foxRect, CURTAIN_RECT, hideSceneTargets, hideGrandmaX, hideTuckRim, type HideState, type HideObject, type HideWindEffect, type Rect } from '../../../../../packages/family/paper-hide.ts';
 
 export interface HidePresentation {
   readonly previous?: HideState | null;
@@ -60,11 +60,14 @@ export function drawHide(ctx: CanvasRenderingContext2D, state: HideState, select
   paperBook(ctx, book, state, presentation, p);
   if (state.fox.place === 'inside') {
     if (state.book.open) {
-      // Original silhouette remains fully visible on open pages, as in engine samples.
       if (kind !== 'tuck' || p >= 1) drawFox();
       else { ctx.save(); ctx.beginPath(); ctx.rect(book.x, book.y, book.width, book.height); ctx.clip(); drawFox(); ctx.restore(); }
-      // An embossed crease lies inside the fox, never conceals another rule sample.
-      ctx.save(); foxClip(ctx, fox); line(ctx, [[book.x + 78,book.y + 76],[book.x + 111,book.y + 76]], 'rgba(120,76,36,.35)', 1); ctx.restore();
+      const rim = hideTuckRim(state), rx = rim.x + book.x - finalBook.x, ry = rim.y + book.y - finalBook.y;
+      ctx.save(); ctx.beginPath(); ctx.rect(rx, ry, rim.width, rim.height); ctx.clip();
+      ctx.fillStyle = '#fff4d6'; ctx.fillRect(rx, ry, rim.width, rim.height);
+      line(ctx, [[rx,ry+.5],[rx+rim.width,ry+.5]], '#b9a582', 1);
+      line(ctx, [[rx,ry+rim.height-1],[rx+rim.width,ry+rim.height-1]], '#e1cfaa', 1);
+      ctx.restore();
     } else {
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 360, 360); ctx.rect(book.x, book.y, book.width, book.height); ctx.clip('evenodd'); drawFox(); ctx.restore();
     }
@@ -156,11 +159,6 @@ function hands(ctx: CanvasRenderingContext2D, book: Rect, headX: number, contact
     line(ctx, [[x-side*2,y-8],[x-side*7,y-12],[x-side*8,y-7]], C.skin, 4);
   }
   ctx.restore();
-}
-function foxClip(ctx: CanvasRenderingContext2D, fox: HidePoint) {
-  ctx.beginPath();
-  for (const shape of FOX_PARTS) { shape.points.forEach((point,i)=>i?ctx.lineTo(fox.x+point.x,fox.y+point.y):ctx.moveTo(fox.x+point.x,fox.y+point.y)); ctx.closePath(); }
-  ctx.clip();
 }
 function paperFox(ctx: CanvasRenderingContext2D, fox: Rect) {
   ctx.save(); ctx.translate(fox.x,fox.y);

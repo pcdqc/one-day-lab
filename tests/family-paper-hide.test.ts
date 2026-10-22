@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BOOK_SIZE, CURTAIN_RECT, FOX_PARTS, FOX_SIZE, HIDE_SIZE, bookRect, createHide, foxRect, hideFrame, hitHide, reduceHide, resolveHideWind, hideDropAction, hideSceneTargets, hideTuckRect, WIND_BAND } from '../packages/family/paper-hide.ts';
+import { BOOK_SIZE, CURTAIN_RECT, FOX_PARTS, FOX_SIZE, HIDE_SIZE, bookRect, createHide, foxRect, hideFrame, hitHide, reduceHide, resolveHideWind, hideDropAction, hideSceneTargets, hideTuckRect, hideTuckRim, WIND_BAND } from '../packages/family/paper-hide.ts';
 import type { HideAction, HideState } from '../packages/family/paper-hide.ts';
 const legacyHide = () => reduceHide(createHide(), { type: 'move', object: 'book', x: 62, y: 184 });
 const play = (...actions: HideAction[]) => actions.reduce(reduceHide, legacyHide());
@@ -36,16 +36,32 @@ test('狐狸不会自动吸进书；明确放入后移动书携带，桌上狐�
   assert.equal(hideFrame(tucked).canTuck, false);
 });
 
-test('书在桌面始终遮住桌面狐狸；夹在书页上只有合书才遮', () => {
+test('书遮住桌面狐狸；夹入开书只压小段，合书遮住主体', () => {
   const desk = move(legacyHide(), 'fox', 100, 195);
   assert.equal(hideFrame(desk).occluders.length, 2);
   assert.deepEqual(hideFrame(reduceHide(desk, { type: 'book' })).visible, hideFrame(desk).visible);
   const tucked = inside();
-  assert.equal(hideFrame(tucked).occluders.length, 1);
+  assert.equal(hideFrame(tucked).occluders.length, 2);
+  assert.deepEqual(hideFrame(tucked).occluders[0], hideTuckRim(tucked));
   const closed = reduceHide(tucked, { type: 'book' });
   assert.equal(hideFrame(closed).occluders.length, 2);
   assert.deepEqual(hideFrame(closed).visible, { ears: false, body: false, tail: true });
   assert.match(hideFrame(closed).description, /只露出尾巴/);
+});
+
+test('压页边随书抬起，实际挡住小段狐身且不泄露闭书或取出后的狐狸', () => {
+  const tucked = inside(), rim = hideTuckRim(tucked), point = { x: rim.x + 24, y: rim.y + 2 };
+  assert.deepEqual(rim, { x: 138, y: 285, width: 40, height: 4 });
+  assert.equal(hitHide(tucked, point), 'book', '纸边处不能穿透抓狐');
+  assert.equal(hitHide(tucked, { ...point, y: point.y - 7 }), 'fox', '纸边上方仍可抓可见狐身');
+  assert.deepEqual(hideFrame(tucked).visible, { ears: true, body: true, tail: true });
+  assert.doesNotMatch(hideFrame(tucked).description, /整只/);
+  const raised = reduceHide(tucked, { type: 'visit' });
+  assert.deepEqual(hideTuckRim(raised), { ...rim, y: rim.y - 110 });
+  assert.equal(hitHide(raised, { ...point, y: point.y - 110 }), 'book');
+  const taken = move(tucked, 'fox', 220, 240);
+  assert.deepEqual(hideFrame(taken).occluders[0], bookRect(taken));
+  assert.deepEqual(hideFrame(reduceHide(tucked, { type: 'book' })).occluders[0], bookRect(tucked));
 });
 
 test('尾巴愿望用抬书前证据；耳朵身体也露出时不能误报成功', () => {
