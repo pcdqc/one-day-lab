@@ -81,16 +81,21 @@ test('庭院锚点迁移后每帧只画一把伞，交接/关动效不改真实�
   for (const [state,previous,expected] of [[createRoad(),null,[165,130]],[pickup,createRoad(),null],[complete,pickup,[335,130]]] as const) {
     for (const progress of [0,.5,1]) {
       const before=structuredClone(state), old=previous&&structuredClone(previous), points:number[][]=[];
-      let x=0,y=0,fill='';const stack:Array<[number,number,string]>=[];
-      const ctx=new Proxy({}, {set:(_t,k,v)=>{if(k==='fillStyle')fill=String(v);return true;},get:(_t,k)=>{
-        if(k==='save')return()=>stack.push([x,y,fill]);
-        if(k==='restore')return()=>{[x,y,fill]=stack.pop()!;};
+      let x=0,y=0,fill='',stroke='';const stack:Array<[number,number,string,string]>=[],shaft:number[][]=[];
+      const ctx=new Proxy({}, {set:(_t,k,v)=>{if(k==='fillStyle')fill=String(v);if(k==='strokeStyle')stroke=String(v);return true;},get:(_t,k)=>{
+        if(k==='save')return()=>stack.push([x,y,fill,stroke]);
+        if(k==='restore')return()=>{[x,y,fill,stroke]=stack.pop()!;};
         if(k==='translate')return(a:number,b:number)=>{x+=a;y+=b;};
+        if(k==='moveTo'||k==='lineTo')return(a:number,b:number)=>{if(stroke==='#79533c')shaft.push([x+a,y+b]);};
         if(k==='fill')return()=>{if(fill==='#cf7441')points.push([x,y]);};
         return()=>{};
       }}) as CanvasRenderingContext2D;
       drawRoad(ctx,state,{previous,progress,width:240});assert.equal(points.length,1);
-      if(expected&&progress===1)assert.deepEqual(points[0],expected);
+      if(expected&&progress===1) {
+        assert.deepEqual(points[0],expected);const [[ax,ay],[bx,by]]=shaft,[hx,hy]=expected,dx=bx-ax,dy=by-ay;
+        const projection=((hx-ax)*dx+(hy-ay)*dy)/(dx*dx+dy*dy);
+        assert.ok(projection>=0&&projection<=1);assert.ok(Math.abs(dy*(hx-ax)-dx*(hy-ay))/Math.hypot(dx,dy)<=1,'实际伞杆必须经过握持手部，不只对齐绘制原点');
+      }
       assert.deepEqual(state,before);assert.deepEqual(previous,old);assert.equal(stack.length,0);
     }
   }

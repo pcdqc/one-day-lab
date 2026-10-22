@@ -124,7 +124,9 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4); ctx.restore();
   const finalUmbrella = ownerPoint(s.owner,car), umbrella = transfer ? mix(ownerPoint(previous.owner,car),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
   const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9), canopy = open ? -20 : 0;
-  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(canopy,-17); ctx.lineTo(0,15); ctx.quadraticCurveTo(0,22,7,17); ctx.stroke();
+  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(canopy,-17);
+  if (open) { ctx.lineTo(10,8.5); ctx.quadraticCurveTo(17,14,20,6); }
+  else { ctx.lineTo(0,15); ctx.quadraticCurveTo(0,22,7,17); } ctx.stroke();
   ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
   ctx.beginPath(); if(open){ctx.moveTo(canopy-27,0);ctx.quadraticCurveTo(canopy-21,-33,canopy,-33);ctx.quadraticCurveTo(canopy+21,-33,canopy+27,0);ctx.quadraticCurveTo(canopy+13,-7,canopy,0);ctx.quadraticCurveTo(canopy-13,-7,canopy-27,0);}else{ctx.moveTo(0,-24);ctx.lineTo(9,7);ctx.lineTo(-7,7);ctx.closePath();}ctx.fill();ctx.stroke();ctx.restore();
   if(s.car.edge && s.status==='gap') { const port=ports[s.car.edge],x=s.car.x*100+port.x,y=s.car.y*100+port.y;ctx.strokeStyle='#ac6637';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke(); }
