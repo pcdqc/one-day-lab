@@ -165,7 +165,13 @@ Page({
     this.tick(); if (this.data.view !== 'play') return;
     const previous = this._game, next = reduceRoad(previous, action);
     this.cancelGesture(); this._notice = ''; this._choiceActive = false;
-    if (next === previous) { this._notice = 'invalid'; this.paint(); this.draw(); return; }
+    if (next === previous) {
+      const locked = action.type === 'move' ? roadLocked(previous, action.from) || roadLocked(previous, action.to)
+        : (action.type === 'place' || action.type === 'remove' || action.type === 'rotate') && roadLocked(previous, action.pad);
+      this._notice = locked ? 'locked' : 'invalid';
+      if (locked) this.setData({ selected: null, material: null });
+      this.paint(); this.draw(); return;
+    }
     if (action.type === 'place' || action.type === 'move' || action.type === 'rotate') {
       this._choiceActive = true; this.setData({ selected: action.type === 'move' ? action.to : action.pad, material: null });
     } else {
@@ -190,9 +196,8 @@ Page({
     if (roadLocked(s, pad)) { this._notice = 'locked'; this._choiceActive = false; this.setData({ selected: null, material: null }); this.paint(); this.draw(); return; }
     if (this.data.material && !s.tiles[pad]) {
       this.commit({ type: 'place', pad, road: this.data.material });
-      if (this._game?.tiles[pad]) this.setData({ selected: pad, material: null });
     } else if (this.data.selected && this.data.selected !== pad && s.tiles[this.data.selected] && !s.tiles[pad]) {
-      this.commit({ type: 'move', from: this.data.selected, to: pad }); this.setData({ selected: pad });
+      this.commit({ type: 'move', from: this.data.selected, to: pad });
     } else { ++this._session; this.setData({ selected: pad, material: null, token: this._session }); this._notice = ''; this._choiceActive = true; }
     this.paint(); this.draw();
   },
@@ -258,7 +263,6 @@ Page({
     if (g.from && this._trayRect && t && typeof t.clientX === 'number' && typeof t.clientY === 'number' && t.clientX >= this._trayRect.left && t.clientX <= this._trayRect.left + this._trayRect.width && t.clientY >= this._trayRect.top && t.clientY <= this._trayRect.top + this._trayRect.height) this.commit({ type: 'remove', pad: g.from });
     else if (pad && g.road) {
       this.commit(g.from ? { type: 'move', from: g.from, to: pad.id } : { type: 'place', pad: pad.id, road: g.road });
-      if (this._game.tiles[pad.id] === g.road) this.setData({ selected: pad.id, material: null });
     } else this._notice = 'cancelled';
     this.paint(); this.draw();
   },

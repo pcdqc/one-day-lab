@@ -390,3 +390,13 @@ test('材料拖动取消后再旋转仍明确待放对象，未放材料不离�
   const h=await harness(),p=h.enter();h.touch(p,'start',[[450,480]],undefined,'curve');h.touch(p,'move',[[150,150]]);h.touch(p,'end',[],[[150,150]]);
   assert.equal(p.data.stock.curve,2);assert.match(p.data.feedback,/没有放下/);h.act(p,'rotate');assert.match(p.data.feedback,/待放：弯路/);assert.match(p.data.feedback,/先试走，停下还能搬/);p.onHide();
 });
+test('路块与同方向材料拖到车底均清选并说明回站，不能把未提交落点当选中', async () => {
+  for(const material of [false,true]) {
+    const h=await harness(),p=h.enter();h.place(p,'D','NS');h.act(p,'run');
+    const step=[...h.timeouts.values()][0];h.timeouts.clear();step();h.flush(p);h.act(p,'run');assert.equal(p._game.car.y,2);
+    h.pad(p,'A');if(material){h.act(p,'remove');h.tap(p,'material',{kind:'straight'});h.touch(p,'start',[[450,480]],undefined,'straight');}
+    else h.touch(p,'start',[[250,50]]);
+    const before=plain(p._game),at=[250,250];h.touch(p,'move',[at]);h.touch(p,'end',[],[at]);
+    assert.deepEqual(plain(p._game),before);assert.equal(p.data.selected,null);assert.equal(p.data.material,null);assert.match(p.data.feedback,/车下的路暂时不能改/);assert.match(p.data.feedback,/回站重试/);p.onHide();
+  }
+});
