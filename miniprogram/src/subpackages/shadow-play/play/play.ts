@@ -1,7 +1,7 @@
 import { readState, childBudget, familyClearEpoch, shadowPlayPrepared, prepareShadowPlay } from '../../../lib/family-runtime.ts';
 import { createShadow, shadowLevel, shadowAxis, shadowObject, shadowStep, reduceShadow, shadowResults, shadowSolved, shadowProjection, shadowCells, shadowExtent, SHADOW_LEVELS, SHADOW_METADATA, type ShadowState } from '../../../../../packages/family/shadow-play.ts';
 import { drawShadow } from './scene.ts';
-import { SHADOW_TASKS, shadowName, shadowFeedback, shadowTargetLabel, shadowLevelLabel } from './presentation.ts';
+import { SHADOW_TASKS, shadowName, shadowFeedback, shadowTargetSummary, shadowLevelLabel } from './presentation.ts';
 type Touch = { identifier: number; clientX?: number; clientY?: number; x?: number; y?: number };
 type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
 type Rect = { left: number; top: number; width: number; height: number };
@@ -17,7 +17,7 @@ Page({
   data: { view: 'prepare', token: 0, large: false, safe: 0, width: 296, height: 148, tools: false, about: false, canvasError: false,
     selected: 'A', motion: true, paths: false, previewing: false, dragging: false, restSeconds: 0, level: 1, title: '', lockText: '', tasks: [] as string[], feedback: [] as string[],
     handles: [] as Array<{id: string; name: string; left: number; selected: boolean; lamp: boolean; glyphWidth: number; glyphHeight: number}>, selectedName: '', position: '', blockedNote: '', depth: '', canDepth: false, canRotate: false, canLeft: false, canRight: false,
-    solved: false, canUndo: false, targets: [] as Array<{id: string; label: string; countsText: string; ok: boolean}>, targetRects: [] as Array<{id: string; style: string; glyph: string}>, cells: [] as Array<{id: string; style: string; lit: number}>,
+    solved: false, canUndo: false, targets: [] as Array<{id: string; label: string; countsText: string; status: string; ok: boolean}>, targetRects: [] as Array<{id: string; style: string; glyph: string}>, cells: [] as Array<{id: string; style: string; lit: number}>,
     sourceRects: [] as Array<{id: string; style: string; lamp: string}>, sourceDetails: [] as string[], levels: [] as Array<{id: number; title: string; ever: boolean; current: boolean}>, metadata: SHADOW_METADATA },
   onLoad() { this._epoch = familyClearEpoch(); },
   alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
@@ -79,7 +79,7 @@ Page({
   },
   paint(notice?: string[]) {
     const s = this._preview || this._state; if (!s) return;
-    const official = this._state!, definition = shadowLevel(s), results = shadowResults(s), a = shadowAxis(s, this.data.selected, 'x'), object = shadowObject(s, this.data.selected);
+    const official = this._state!, definition = shadowLevel(s), a = shadowAxis(s, this.data.selected, 'x'), object = shadowObject(s, this.data.selected);
     const selected = a && object ? this.data.selected : definition.axes[0].object;
     const targetStyle = (box: number[]) => `left:${(box[0] + 4) * 12.5}%;top:${(box[2] + 2) * 25}%;width:${(box[1] - box[0]) * 12.5}%;height:${(box[3] - box[2]) * 25}%;`;
     const axis = shadowAxis(s, selected, 'x')!, item = shadowObject(s, selected)!;
@@ -98,7 +98,7 @@ Page({
       blockedNote: [-1, 1].filter(d => shadowStep(official, selected, d) === official).map(d => `${d < 0 ? '左' : '右'}边${axis.values.indexOf(shadowObject(official, selected)!.x) === (d < 0 ? 0 : axis.values.length - 1) ? '已到轨道尽头' : '碰到另一块板'}`).join('；'),
       solved, canUndo: this._history.length > 0, previewing: this._preview !== null,
       feedback: notice || (this._preview ? ['试摆，还没有放下', '松手放下，移出横轨取消'] : shadowFeedback(s)),
-      targets: results.map(t => ({ id: t.id, label: shadowTargetLabel(t), countsText: `${t.counts.join('/')}盏`, ok: t.ok })), sourceDetails,
+      targets: shadowTargetSummary(s), sourceDetails,
       targetRects: definition.targets.map(t => ({ id: t.id, style: targetStyle(t.box), glyph: t.allowedLit[0] === 0 ? '牌' : '窗' })),
       cells: shadowCells(s).map((c, i) => ({ id: String(i), style: targetStyle(c.box), lit: c.lit === 1 && s.lamps.length === 1 ? 2 : c.lit })),
       sourceRects: shadowProjection(s).map((r, i) => ({ id: String(i), style: targetStyle(r.box), lamp: r.lamp })),
@@ -177,7 +177,9 @@ Page({
   },
   touchStart(e: Input) {
     if (!this.valid(e)) return; this.tick(); if (!this.playable() || this.data.tools) return;
-    this.cancelGesture(); if (e.touches?.length !== 1) return;
+    const interrupted = this._gesture !== null;
+    this.cancelGesture(); this.paint(interrupted ? ['没放下，物件还在原位', '可以重新拖动或用按钮挪'] : undefined);
+    if (e.touches?.length !== 1) return;
     const object = String(e.currentTarget.dataset.object), s = this._state!, a = shadowAxis(s, object, 'x'), o = shadowObject(s, object), p = this.point(e.touches[0]);
     if (!a || !o || !p) return;
     this.setData({ selected: object }); this.paint();
@@ -195,23 +197,26 @@ Page({
       if (Math.abs(dx) < 8) return; g.direction = 'horizontal'; this.setData({ dragging: true });
     }
     if (p.y < -24 || p.y > 72) { this.touchCancel(); return; }
+    const value = this.dragValue(g, p);
+    g.value = value; this._preview = reduceShadow(this._state!, { object: g.object, key: 'x', value });
+    this.paint(this._preview === this._state && value !== g.from ? ['碰到另一块板或到边上了', '松手不会改变物件'] : undefined);
+  },
+  dragValue(g: Gesture, p: { x: number; y: number }) {
     const a = shadowAxis(this._state!, g.object, 'x')!, span = a.values[a.values.length - 1] - a.values[0];
-    const wanted = g.from + dx / (this.data.width - 48) * span;
-    const value = wanted < a.values[0] || wanted > a.values[a.values.length - 1] ? NaN : [...a.values].sort((a, b) => {
+    const wanted = g.from + (p.x - g.startX) / (this.data.width - 48) * span;
+    return p.x < 0 || p.x > this._rail!.width || wanted < a.values[0] || wanted > a.values[a.values.length - 1] ? NaN : [...a.values].sort((a, b) => {
       const difference = Math.abs(a - wanted) - Math.abs(b - wanted);
       return Math.abs(difference) > 1e-9 ? difference : Math.abs(a - g.from) - Math.abs(b - g.from);
     })[0];
-    g.value = value; this._preview = reduceShadow(this._state!, { object: g.object, key: 'x', value });
-    this.paint(this._preview === this._state && value !== g.from ? ['碰到另一块板或到边上了', '松手不会改变物件'] : undefined);
   },
   touchEnd(e: Input) {
     if (!this.valid(e)) return;
     this.tick(); const g = this._gesture;
-    if (!g || !this.playable() || g.session !== this._session || this.data.tools) { this.cancelGesture(); return; }
+    if (!g || !this.playable() || g.session !== this._session || this.data.tools) { this.cancelGesture(); this.paint(); return; }
     const touch = e.changedTouches?.find(t => t.identifier === g.id), p = touch && this.point(touch);
     this.cancelGesture(); this._ignoreTapUntil = Date.now() + 350;
     if (!p || e.touches?.length || p.y < -24 || p.y > 72) { this.paint(['没放下，物件还在原位', '可以重新拖动或用按钮挪']); return; }
-    if (g.direction === 'horizontal') this.commit(reduceShadow(this._state!, { object: g.object, key: 'x', value: g.value })); else this.paint();
+    if (g.direction === 'horizontal') this.commit(reduceShadow(this._state!, { object: g.object, key: 'x', value: this.dragValue(g, p) })); else this.paint();
   },
   touchCancel(e?: Input) {
     if ((e && !this.valid(e)) || !this.playable()) return;

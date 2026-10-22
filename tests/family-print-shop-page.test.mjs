@@ -1,0 +1,122 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import path from 'node:path';
+import fs from 'node:fs';
+import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
+import { PRINT_RESEARCH } from './family-print-shop-fixtures.mjs';
+const source=path.resolve('miniprogram/src'),outdir=path.resolve('artifacts/print-shop-20261022/page-test-bundle');
+const plain=x=>JSON.parse(JSON.stringify(x));
+let built;
+async function bundles(){return built??=(async()=>{
+ const define={__EVENTS_ENDPOINT__:'""',__FAMILY_REVIEWED__:'false'};
+ // The extra family.ts entry exposes the real shared epoch/clear helpers to
+ // this isolated harness. It shares the exact same bundled module as facade.
+ const main=await bundleMiniProgram({entryPoints:[path.join(source,'lib/family-runtime.ts'),path.join(source,'lib/family.ts')],outbase:source,outdir,define});
+ const sub=await bundleMiniProgram({entryPoints:[path.join(source,'subpackages/print-shop/play/play.ts')],outbase:path.join(source,'subpackages/print-shop'),outdir:path.join(outdir,'subpackages/print-shop'),define,bridge:{source:path.join(source,'lib/family-runtime.ts'),target:path.join(outdir,'lib/family-runtime.js'),mainLib:path.join(source,'lib'),mainOutputs:new Set(main.files.map(f=>f.path))}});
+ return{main,sub};})();}
+function parseTemplate(source=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8')){const root={children:[]},stack=[root];for(const token of source.matchAll(/<\/?[\w-]+(?:[^>"']|"[^"]*"|'[^']*')*>/g)){
+ const tag=token[0],[,closing,name]=tag.match(/^<(\/?)([\w-]+)/);if(closing){assert.equal(stack.pop().name,name);continue;}const attrs={};for(const a of tag.slice(name.length+1).matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g))attrs[a[1]]=a[2]??a[3]??true;assert.ok(!('wx:for'in attrs&&('wx:else'in attrs||'wx:elif'in attrs)),'WCC: for must be nested inside an else/elif container');const siblings=stack.at(-1).children;if('wx:else'in attrs||'wx:elif'in attrs){const previous=siblings.at(-1)?.attrs;assert.ok(previous&&('wx:if'in previous||'wx:elif'in previous),'WCC: else/elif requires an adjacent if/elif sibling');}const node={name,attrs,children:[]};siblings.push(node);if(!tag.endsWith('/>'))stack.push(node);
+ }assert.equal(stack.length,1);return root.children;}
+const template=parseTemplate();
+const value=(v,scope)=>typeof v!=='string'?v:/^{{[\s\S]*}}$/.test(v)?vm.runInNewContext('('+v.slice(2,-2)+')',scope):v.replace(/{{([\s\S]*?)}}/g,(_,s)=>String(vm.runInNewContext('('+s+')',scope)));
+function controls(nodes,scope,result=[]){let chain=false,matched=false;for(const n of nodes){const a=n.attrs;let visible=true;if('wx:if'in a){chain=true;matched=visible=Boolean(value(a['wx:if'],scope));}else if('wx:elif'in a){assert.ok(chain);visible=!matched&&Boolean(value(a['wx:elif'],scope));matched||=visible;}else if('wx:else'in a){assert.ok(chain);visible=!matched;matched=true;}else{chain=false;matched=false;}if(!visible)continue;
+ const render=local=>{if(n.name==='button'&&a.bindtap&&!value(a.disabled,local))result.push({handler:a.bindtap,event:{currentTarget:{dataset:Object.fromEntries(Object.entries(a).filter(([k])=>k.startsWith('data-')).map(([k,v])=>[k.slice(5),value(v,local)]))}}});controls(n.children,local,result);};
+ if('wx:for'in a){const items=value(a['wx:for'],scope);assert.ok(Array.isArray(items));items.forEach((item,index)=>render({...scope,[a['wx:for-item']||'item']:item,[a['wx:for-index']||'index']:index}));}else render(scope);
+ }return result;}
+async function harness({large=false,width=320,canvas=false}={}){
+ const {main,sub}=await bundles(),files=new Map([...main.files,...sub.files].map(f=>[f.path,f.contents])),cache=new Map(),storage=new Map(),clocks=new Map(),frames=new Map(),pendingQueries=[],navigation=[],scrolls=[];
+ const fault={query:!canvas,delay:false,draw:false,write:false};let definition,now=Date.UTC(2026,9,22,2),id=0,draws=0;
+ const rect={left:16,top:166,width:width-32,height:Math.round((width-32)*.65)};
+ const viewport={windowWidth:width,windowHeight:504,screenHeight:568,statusBarHeight:20,pixelRatio:2};
+ const ctx=new Proxy({},{get:()=>()=>{draws++;if(fault.draw)throw Error('mock draw fault');},set:()=>true});
+ const node={getContext:()=>ctx,requestAnimationFrame:f=>{const n=++id;frames.set(n,f);return n;},cancelAnimationFrame:n=>frames.delete(n)};
+ class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
+ const forbidden=()=>{throw Error('Network/permission calls forbidden');};
+ const wx={getWindowInfo:()=>viewport,getSystemInfoSync:()=>viewport,
+ getStorageSync:key=>structuredClone(storage.get(key)),setStorageSync:(key,data)=>{if(fault.write)throw Error('mock storage full');storage.set(key,structuredClone(data));},removeStorageSync:key=>storage.delete(key),
+ env:{USER_DATA_PATH:'/mock-only'},getFileSystemManager:()=>({accessSync(){throw Error('no mock avatar');}}),canIUse:()=>false,showToast(){},
+ reLaunch:options=>navigation.push(options),pageScrollTo:options=>scrolls.push(options),
+ createSelectorQuery(){if(fault.query)throw Error('mock no canvas');let callback,fields=false;const q={select(selector){assert.equal(selector,'#printCanvas');return q;},fields(){fields=true;return q;},boundingClientRect(f){callback=f;return q;},exec(f){const run=()=>fields?f([{...rect,node}]):callback({...rect});if(fault.delay)pendingQueries.push(run);else run();}};return q;},
+ request:forbidden,downloadFile:forbidden,uploadFile:forbidden,connectSocket:forbidden,authorize:forbidden,getUserProfile:forbidden};
+ const context=vm.createContext({wx,Date:Clock,Page:p=>definition=p,setInterval:f=>{const n=++id;clocks.set(n,f);return n;},clearInterval:n=>clocks.delete(n),fetch:forbidden});
+ function load(file){if(cache.has(file))return cache.get(file).exports;assert.ok(files.has(file),file);const module={exports:{}};cache.set(file,module);vm.runInContext('(function(require,module,exports){'+files.get(file)+'\n})',context)(specifier=>{assert.ok(specifier.startsWith('.'));return load(path.resolve(path.dirname(file),specifier));},module,module.exports);return module.exports;}
+ const api=load(path.join(outdir,'lib/family-runtime.js')),family=load(path.join(outdir,'lib/family.js'));
+ if(large){const state=api.readState();storage.set('family-play:v1',{...state,large:true});}
+ load(path.join(outdir,'subpackages/print-shop/play/play.js'));assert.ok(definition);
+ function page(){const p={...definition,data:structuredClone(definition.data)};p.setData=patch=>Object.assign(p.data,patch);p.onLoad();p.onShow();return p;}
+ function credential(p,handler,match={}){const c=controls(template,plain(p.data)).find(c=>c.handler===handler&&Object.entries(match).every(([k,v])=>c.event.currentTarget.dataset[k]===v));assert.ok(c,`enabled WXML control ${handler}:${JSON.stringify(match)} at ${p.data.game?.level}/${p.data.game?.phase}/${p.data.inspection}`);return structuredClone(c.event);}
+ function flush(){let n=0;while(frames.size&&n<8){const pending=[...frames.values()];frames.clear();for(const f of pending)f(n++*1000);}assert.equal(frames.size,0);}
+ function tap(p,handler,match={}){p[handler](credential(p,handler,match));flush();}
+ const act=(p,a)=>tap(p,'action',{action:a});
+ const select=(p,level)=>{act(p,'tools');tap(p,'level',{level});};
+ const enter=()=>{const p=page();if(p.data.view==='prepare')tap(p,'prepare');return p;};
+ const cycle=p=>{act(p,'ink');act(p,'cover');act(p,'lift');};
+ const place=(p,glyph,slot)=>{tap(p,'material',{glyph});tap(p,'cell',{slot});};
+ const touch=(p,phase,points,changed=points,extra={})=>p['touch'+phase]({currentTarget:{dataset:{token:p.data.token,...extra}},touches:points.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier}))});
+ return{api,family,storage,pendingQueries,fault,frames,clocks,navigation,scrolls,viewport,rect,page,enter,tap,act,select,cycle,place,touch,credential,flush,advance:ms=>now+=ms,drawCount:()=>draws};
+}
+for(const width of [320,375,430])for(const large of [false,true])test(`实际WXML按钮驱动六关证书 ${width}/${large?'22px':'18px'}（模拟，非原生）`,async()=>{
+ const h=await harness({width,large}),p=h.enter();assert.equal(p.data.large,large);assert.equal(p.data.canvasError,true);
+ for(const level of [1,2,3,4,5,6]){
+  if(level!==1)h.select(p,level);
+  const witness=PRINT_RESEARCH.witnesses.find(w=>w.level===level&&(level!==2||w.name.includes('wrong direction')));
+  for(const a of witness.actions){if(a[0]==='place')h.place(p,a[1],a[2]);else if(a[0]==='remove'){h.tap(p,'cell',{slot:a[1]});h.act(p,'remove');}else if(a[0]==='plate')h.tap(p,'plate',{plate:a[1]});else if(a[0]==='offset')h.tap(p,'position',{dx:a[1],dy:a[2]});else if(a[0]==='deliver'&&!p.data.canDeliver){assert.match(p.data.currentStatus,/还不符合/);assert.ok(p.data.feedback);}
+   else h.act(p,a[0]);}
+  assert.equal(p.data.complete,true,`level ${level}`);if(level===6){const first=plain(p.data.game.accepted.home);h.act(p,'new');assert.equal(p.data.complete,true);assert.equal(p.data.game.sheet.length,0);assert.deepEqual(plain(p.data.game.accepted.home),first);}
+ }
+ assert.ok(h.scrolls.length>0);assert.ok(h.scrolls.every(s=>s.selector==='#printWork'));assert.equal(h.api.readState().budget.active!==null,true);assert.equal(Object.keys(h.api.readState()).some(k=>/print|sheet/i.test(k)),false);
+});
+test('Page两种双页交付顺序、红先黑先，以及只读和当前操作分离',async()=>{
+ const h=await harness(),p=h.enter();h.select(p,6);
+ for(const [glyph,next]of [['山',false],['家',true]]){if(next){h.act(p,'new');h.tap(p,'cell',{slot:0});h.act(p,'remove');h.place(p,glyph,0);}else for(const [slot,g]of [glyph,'回','鸟','小'].entries())h.place(p,g,slot);h.cycle(p);h.act(p,'deliver');}
+ assert.equal(p.data.complete,true);const saved=plain(p.data.game);h.tap(p,'inspect',{inspection:'hill'});assert.equal(p.data.inspectReadonly,true);assert.equal(p.data.canNew,false);p.commit({type:'new'});assert.deepEqual(plain(p.data.game),saved);h.tap(p,'inspect',{inspection:'work'});h.tap(p,'inspect',{inspection:'plate'});assert.equal(p.data.editable,false);h.tap(p,'inspect',{inspection:'work'});h.select(p,5);
+ h.tap(p,'plate',{plate:'flower'});h.tap(p,'position',{dx:0,dy:0});h.cycle(p);h.act(p,'continue');const first=plain(p.data.game.sheet);h.tap(p,'plate',{plate:'frame'});h.cycle(p);assert.deepEqual(plain(p.data.game.sheet[0]),first[0]);h.act(p,'deliver');assert.equal(p.data.complete,true);
+});
+test('倒鸟与B3错序不准交，B4只换一字、样页与上一页不变',async()=>{
+ const h=await harness(),p=h.enter();h.select(p,2);h.act(p,'turn');h.act(p,'ink');const s=plain(p.data.game);h.tap(p,'plate',{plate:'right'});assert.deepEqual(plain(p.data.game),s);h.act(p,'cover');h.act(p,'lift');assert.equal(p.data.canDeliver,false);assert.match(p.data.feedback,/脚在上面/);
+ h.select(p,3);for(const [slot,g]of ['小','鸟','回','家'].entries())h.place(p,g,slot);h.cycle(p);assert.equal(p.data.canDeliver,false);assert.match(p.data.feedback,/字位/);
+ h.select(p,4);const reference=plain(p.data.game.reference);h.tap(p,'cell',{slot:0});h.act(p,'remove');h.place(p,'山',0);assert.deepEqual(plain(p.data.game.slots),['山','回','鸟','小']);h.cycle(p);h.act(p,'deliver');assert.deepEqual(plain(p.data.game.reference),reference);
+});
+test('覆纸期间后台/resize/工具/降级保留pending；旧token与重复揭纸不能添层',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.act(p,'ink');const old=h.credential(p,'action',{action:'cover'});h.act(p,'cover');const pending=plain(p.data.game.pending);p.action(old);assert.deepEqual(plain(p.data.game.pending),pending);p.onHide();assert.equal(h.clocks.size,0);p.action(h.credential({...p,data:{...p.data,token:p.data.token}},'action',{action:'lift'}));assert.equal(p.data.game.phase,'covered');p.onShow();assert.deepEqual(plain(p.data.game.pending),pending);p.onResize();assert.deepEqual(plain(p.data.game.pending),pending);h.act(p,'tools');h.act(p,'tools');assert.deepEqual(plain(p.data.game.pending),pending);h.fault.draw=true;p.draw();assert.equal(p.data.canvasError,true);assert.deepEqual(plain(p.data.game.pending),pending);const lift=h.credential(p,'action',{action:'lift'});p.action(lift);p.action(lift);assert.equal(p.data.game.sheet.length,1);assert.equal(p.data.game.pending,null);
+});
+test('切关隔离、清epoch/冷Page不保存，晚到Canvas测量不能覆盖新关',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');const paper=plain(p.data.game);h.select(p,6);h.place(p,'小',3);h.select(p,1);assert.deepEqual(plain(p.data.game),paper);
+ h.fault.delay=true;p.onResize();assert.ok(h.pendingQueries.length);h.select(p,5);const current=plain(p.data.game);for(const f of h.pendingQueries.splice(0))f();assert.deepEqual(plain(p.data.game),current);assert.equal(p._level,5);
+ const old=h.credential(p,'action',{action:'ink'});assert.equal(h.family.clearFamily(),true);p.action(old);assert.deepEqual(plain(p.data.game),current);p.onShow();assert.equal(p.data.view,'prepare');assert.equal(p.data.game,null);assert.equal(h.api.printShopPrepared(),false);assert.equal(h.api.prepareRoad(h.api.familyClearEpoch()),true);assert.equal(h.api.printShopPrepared(),false);
+ h.tap(p,'prepare');h.act(p,'ink');p.onUnload();const next=h.page();assert.equal(next.data.game.ink,false);assert.equal(next.data.game.level,1);assert.equal(next.data.game.sheet.length,0);
+});
+test('共享预算真实函数模拟到休息边界、恢复；退出失败及旧fail不能回写新会话',async()=>{
+ const h=await harness(),p=h.enter();h.act(p,'ink');h.act(p,'cover');const snapshot=plain(p.data.game);h.advance(10*60_000);p.tick();assert.equal(p.data.view,'rest');assert.deepEqual(plain(p.data.game),snapshot);h.advance(10*60_000);p.tick();assert.equal(p.data.view,'play');assert.deepEqual(plain(p.data.game),snapshot);h.act(p,'lift');
+ h.tap(p,'home');assert.equal(p._leaving,true);const failed=h.navigation.at(-1);failed.fail();assert.equal(p._leaving,false);assert.match(p.data.notice,/返回/);assert.equal(h.clocks.size,1);h.tap(p,'home');const second=h.navigation.at(-1);p.onHide();p.onShow();const token=p.data.token;second.fail();assert.equal(p.data.token,token);assert.equal(p._leaving,false);
+});
+test('拖动、Canvas点槽、纵滚与触摸取消保持材料；降级同样可完成',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);Object.assign(h.rect,{height:p.data.height});
+ h.tap(p,'material',{glyph:'家'});h.touch(p,'Start',[[50,190]]);h.touch(p,'End',[],[[50,190]]);assert.equal(p.data.game.slots[0],'家');
+ h.touch(p,'Start',[[50,190]]);h.touch(p,'Move',[[120,190]]);h.touch(p,'End',[],[[120,190]]);assert.equal(p.data.game.slots[0],null);assert.equal(p.data.game.slots[1],'家');
+ const snapshot=plain(p.data.game);h.touch(p,'Start',[[120,190]]);p.touchCancel();h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
+ h.touch(p,'Start',[[120,190]]);p.onPageScroll();h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
+ h.touch(p,'Start',[[120,190],[121,190,2]]);h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
+ assert.ok(h.drawCount()>0);assert.equal(h.frames.size,0);
+});
+test('模板滚动与固定三动作结构自检（不证明实际布局/触点）',()=>{
+ const config=JSON.parse(fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.json','utf8'));assert.equal(config.disableScroll,false);
+ const wxml=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),css=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxss','utf8');assert.ok(!wxml.includes('catchtouchmove'));assert.match(css,/align-items:center;justify-content:center/);assert.match(css,/min-height:48px;min-width:48px/);assert.match(css,/\.ps-large\{font-size:22px\}/);assert.match(css,/\.ps-print-actions\{display:flex/);assert.match(wxml,/ps-print-actions[\s\S]*data-action="ink"[\s\S]*data-action="cover"[\s\S]*data-action="lift"/);
+});
+
+test('延迟Canvas初始化跨普通动作仍绘制最新状态，跨退出/换关仍拒绝旧测量',async()=>{
+ const h=await harness({canvas:true});h.fault.delay=true;const p=h.enter();assert.ok(h.pendingQueries.length);h.act(p,'ink');const snapshot=plain(p.data.game);for(const f of h.pendingQueries.splice(0))f();assert.ok(p._canvas);assert.ok(h.drawCount()>0);assert.deepEqual(plain(p.data.game),snapshot);assert.equal(p.data.game.ink,true);
+ p.onResize();const stale=[...h.pendingQueries];h.pendingQueries.length=0;p.onHide();for(const f of stale)f();assert.equal(p._canvas,null);assert.equal(h.frames.size,0);
+});
+
+
+test('模板reader拒绝WCC报错的同节点else/for及断开的条件分支',()=>{
+ const bad='<view wx:if="{{covered}}"></view><view wx:else wx:for="{{runs}}"></view>';
+ assert.throws(()=>parseTemplate(bad),/WCC: for must be nested/);
+ assert.throws(()=>parseTemplate('<view wx:if="{{ok}}"></view><view wx:elif="{{other}}" wx:for="{{items}}"></view>'),/WCC: for must be nested/);
+ assert.throws(()=>parseTemplate('<view wx:if="{{ok}}"></view><view></view><view wx:else></view>'),/adjacent/);
+ assert.throws(()=>parseTemplate('<view wx:if="{{ok}}"></view><view wx:else></view><view wx:else></view>'),/adjacent/);
+ const valid=parseTemplate('<view wx:if="{{covered}}"></view><block wx:else><view wx:for="{{runs}}"></view></block>');
+ assert.equal(valid[1].name,'block');assert.equal(valid[1].children[0].attrs['wx:for'],'{{runs}}');
+});

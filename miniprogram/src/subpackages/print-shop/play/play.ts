@@ -1,0 +1,171 @@
+import { readState, childBudget, familyClearEpoch, printShopPrepared, preparePrintShop } from '../../../lib/family-runtime.ts';
+import { createPrint, reducePrint, printActionReason, printVerdict, printMatch, printComplete, printStock, printTargetLabel, GLYPHS, GLYPH_ASSETS, PRINT_LEVELS, PRINT_METADATA, type PrintState, type PrintAction, type PrintLevel, type Glyph, type Plate, type Slot, type Offset, type PrintTarget } from '../../../../../packages/family/print-shop.ts';
+import { drawPrint, printScene, printRuns } from './scene.ts';
+type Input={currentTarget:{dataset:Record<string,unknown>};touches?:Touch[];changedTouches?:Touch[]};
+type Touch={identifier:number;clientX?:number;clientY?:number;x?:number;y?:number};
+type Rect={left:number;top:number;width:number;height:number};
+type Drag={id:number;session:number;glyph:Glyph|null;from:Slot|null;tapSlot:Slot|null;x:number;y:number;moved:boolean};
+const isSlot=(n:number):n is Slot=>Number.isInteger(n)&&n>=0&&n<4;
+const isLevel=(n:number):n is PrintLevel=>Number.isInteger(n)&&n>=1&&n<=6;
+type WindowInfo=Pick<WechatMiniprogram.SystemInfo,'windowWidth'|'windowHeight'|'screenHeight'|'statusBarHeight'|'safeArea'>&{screenTop?:number};
+const slots=['左一','左二','右二','右一'];
+Page({
+  _epoch:-1,_session:0,_visible:false,_leaving:false,_leaveRequest:0,_canvasGen:0,_drawGen:0,
+  _games:{} as Partial<Record<PrintLevel,PrintState>>,_level:1 as PrintLevel,_game:null as PrintState|null,
+  _clock:null as ReturnType<typeof setInterval>|null,_canvas:null as WechatMiniprogram.Canvas|null,_ctx:null as CanvasRenderingContext2D|null,
+  _rect:null as Rect|null,_raf:null as number|null,_drag:null as Drag|null,_ignoreTapUntil:0,
+  data:{view:'prepare',large:false,token:0,restSeconds:0,tools:false,canvasError:false,motion:true,busy:false,
+    width:288,height:216,safe:0,game:null as PrintState|null,task:'',title:'',feedback:'',notice:'',inspection:'work',sceneTitle:'印版 · 凸面朝上',selected:null as Slot|null,material:null as Glyph|null,
+    ghost:null as {asset:string;x:number;y:number}|null,runs:[] as ReturnType<typeof printRuns>,covered:false,plateSurface:true,textBoard:false,slots:[] as Array<Record<string,unknown>>,tray:[] as Array<Record<string,unknown>>,plates:[] as Array<Record<string,unknown>>,
+    positions:[] as Array<Record<string,unknown>>,levels:[] as Array<Record<string,unknown>>,shelves:[] as Array<Record<string,unknown>>,metadata:PRINT_METADATA,
+    editable:false,canInk:false,canCover:false,canLift:false,canDeliver:false,canContinue:false,canNew:false,canRemove:false,
+    inkReason:'',coverReason:'',liftReason:'',currentStatus:'',selection:'',complete:false,hasReference:false,hasSheet:false,inspectReadonly:false,placementHint:'',
+  },
+  onLoad(){this._epoch=familyClearEpoch();this._games={};this._game=null;this._level=1;},
+  alive(){return this._visible&&!this._leaving&&this._epoch===familyClearEpoch();},
+  valid(e:Input){return this.alive()&&String(e.currentTarget.dataset.token)===String(this._session);},
+  stopClock(){if(this._clock!==null)clearInterval(this._clock);this._clock=null;},
+  cancelDrag(){this._drag=null;if(this.data.ghost)this.setData({ghost:null});},
+  stopDraw(){++this._drawGen;if(this._raf!==null&&this._canvas)this._canvas.cancelAnimationFrame(this._raf);this._raf=null;if(this.data.busy)this.setData({busy:false});},
+  releaseCanvas(){this.stopDraw();this.cancelDrag();++this._canvasGen;this._canvas=null;this._ctx=null;this._rect=null;},
+  dimensions(){
+    const api=wx as typeof wx&{getWindowInfo?:()=>WindowInfo};
+    const info:WindowInfo=api.getWindowInfo?api.getWindowInfo():wx.getSystemInfoSync();
+    const width=Math.max(272,Math.min(520,(info.windowWidth||320)-32));
+    const top=('screenTop' in info?Number(info.screenTop):0)||((info.statusBarHeight||0)+44);
+    const bottom=info.screenHeight||info.windowHeight||568;
+    const safe=Math.max(0,Math.min(34,Math.min(bottom,top+(info.windowHeight||504))-(info.safeArea?.bottom||bottom)));
+    return{width,height:this._level===3||this._level===4||this._level===6?Math.max(120,Math.round(width/4+36)):Math.max(184,Math.min(300,Math.round(width*.65))),safe};
+  },
+  onShow(){
+    this.stopClock();this.releaseCanvas();this._visible=true;this._leaving=false;++this._session;++this._leaveRequest;
+    if(this._epoch!==familyClearEpoch()||!printShopPrepared()){this._games={};this._game=null;this._level=1;}
+    this._epoch=familyClearEpoch();if(printShopPrepared()&&!this._game)this._game=this._games[this._level]||createPrint(this._level);
+    this.setData({...this.dimensions(),large:readState().large,view:this._game?'play':'prepare',tools:false,canvasError:false,inspection:'work',selected:null,material:null,notice:'',token:this._session});
+    this.tick();this.paint();this.initCanvas();if(this.alive())this._clock=setInterval(()=>this.tick(),1000);
+  },
+  onReady(){this.initCanvas();},
+  onResize(){if(!this.alive())return;this.releaseCanvas();++this._session;this.setData({...this.dimensions(),selected:null,material:null,token:this._session});this.paint();this.initCanvas();},
+  onHide(){const settle=this.alive()&&this._game!==null&&printShopPrepared();this._visible=false;++this._session;++this._leaveRequest;this.stopClock();this.releaseCanvas();if(settle)childBudget(false);},
+  onUnload(){this.onHide();this._games={};this._game=null;},
+  tick(){
+    if(!this.alive()){this.stopClock();this.releaseCanvas();return;}
+    if(this._game&&!printShopPrepared()){this.releaseCanvas();this._games={};this._game=null;++this._session;this.setData({view:'prepare',game:null,token:this._session});}
+    const budget=childBudget(this._game!==null&&this.data.view==='play');
+    const restSeconds=Math.max(0,Math.ceil((budget.restUntil-Date.now())/1000));
+    if(restSeconds>0){if(this.data.view!=='rest'){this.releaseCanvas();++this._session;this.setData({view:'rest',tools:false,selected:null,material:null,notice:'',token:this._session});}this.setData({restSeconds});}
+    else if(this.data.view==='rest'){++this._session;this.setData({view:this._game?'play':'prepare',restSeconds:0,token:this._session});this.paint();this.initCanvas();}
+  },
+  prepare(e:Input){if(!this.valid(e)||this.data.view!=='prepare')return;this.tick();if(this.data.view!=='prepare'||!preparePrintShop(this._epoch))return;this._game=createPrint();this._level=1;this._games={};++this._session;this.setData({...this.dimensions(),view:'play',token:this._session});this.tick();this.paint();this.initCanvas();},
+  allowed(){if(!this.alive()||!this._game||!printShopPrepared()||this.data.view!=='play')return false;this.tick();return this.alive()&&this.data.view==='play'&&Boolean(this._game)&&!this.data.tools;},
+  paint(){
+    const s=this._game;if(!s){this.setData({game:null,token:this._session});return;}
+    this._games[s.level]=s;
+    const inspection=this.data.inspection,readonly=inspection!=='work',active=!readonly&&!this.data.tools;
+    const scene=printScene(s,inspection),editable=active&&s.phase==='open';
+    const paperFirst=s.level===5&&s.sheet.length===1?'先点续套':'先换新纸';
+    const inkReason=readonly?'只读查看':s.phase==='open'?(s.ink?'已上墨':'凸面着墨'):s.phase==='covered'?'纸盖着':paperFirst;
+    const coverReason=readonly?'只读查看':s.phase==='open'?'压出印迹':s.phase==='covered'?'纸已盖好':paperFirst;
+    const liftReason=readonly?'只读查看':s.phase==='covered'?'左翻看印面':s.phase==='open'?'先覆纸':'已经揭开';
+    const match=printMatch(s),targets=PRINT_LEVELS[s.level-1].targets;
+    this.setData({game:s,title:PRINT_LEVELS[s.level-1].title,task:PRINT_LEVELS[s.level-1].task,feedback:readonly?'这里只读查看，版面和纸页都不会改变。点“回到操作台”继续。':printVerdict(s),token:this._session,
+      editable,textBoard:scene.text,plateSurface:scene.plate,covered:scene.covered,runs:printRuns(scene,this.data.width,this.data.height),
+      sceneTitle:readonly?inspection==='plate'?'只读 · 当前印版':inspection==='reference'?'只读 · 上一张样页':`只读 · 已交《${printTargetLabel(inspection as PrintTarget)}》`:s.phase==='open'?'印版 · 凸面朝上':s.phase==='covered'?'纸背 · 印面朝下':'这一张 · 印面朝上',
+      inkReason,coverReason,liftReason,canInk:active&&!printActionReason(s,{type:'ink'})&&!s.ink,canCover:active&&!printActionReason(s,{type:'cover'}),canLift:active&&!printActionReason(s,{type:'lift'}),canDeliver:active&&!printActionReason(s,{type:'deliver'}),canContinue:active&&!printActionReason(s,{type:'continue'}),canNew:active&&!printActionReason(s,{type:'new'}),
+      canRemove:editable&&this.data.selected!==null&&Boolean(s.slots[this.data.selected]),inspectReadonly:readonly,hasSheet:s.sheet.length>0,hasReference:s.reference.length>0,complete:printComplete(s),
+      currentStatus:s.phase==='revealed'?match&&targets.includes(match)?`当前试印：符合《${printTargetLabel(match)}》${s.accepted[match]?'（这一页已交过）':'（尚未交付）'}`:'当前试印：还不符合委托':s.phase==='covered'?'当前纸还盖在版上，尚未揭开。':s.sheet.length?'这张纸保留了第一版，正在准备套印。':'这一张还未压印。',
+      slots:s.slots.map((id,i)=>({slot:i,name:slots[i],glyph:id||'空',selected:this.data.selected===i})),
+      tray:[3,4,6].includes(s.level)?GLYPHS.filter(id=>s.level!==3||id!=='山').map(id=>({glyph:id,asset:GLYPH_ASSETS[id],available:printStock(s).includes(id),selected:this.data.material===id})):[],
+      plates:(s.level===2?['left','right']:s.level===5?['frame','flower']:[]).map((p,i)=>({plate:p,name:s.level===2?(i===0?'鸟纹甲':'鸟纹乙'):p==='frame'?'黑框版':'红花版',selected:s.plate===p})),
+      positions:[-2,0,2].flatMap(dy=>[-2,0,2].map(dx=>({key:`${dx},${dy}`,dx,dy,label:`${dy<0?'上':dy>0?'下':''}${dx<0?'左':dx>0?'右':''}`||'中',selected:s.offset[0]===dx&&s.offset[1]===dy}))),
+      levels:PRINT_LEVELS.map(l=>({id:l.id,title:l.title,difference:l.difference,current:l.id===s.level,done:Boolean(this._games[l.id]&&printComplete(this._games[l.id]!))})),
+      shelves:targets.map(id=>({id,label:printTargetLabel(id),delivered:Boolean(s.accepted[id])})),
+      selection:this.data.material?`已拿起“${this.data.material}”，点一个空槽。`:this.data.selected!==null?`${slots[this.data.selected]}：${s.slots[this.data.selected]||'空槽'}${s.slots[this.data.selected]?'，可取回字盘。':'。'}`:'点字盘里的字，再点空槽；也能拖到槽里。',
+      placementHint:s.level===5?`红花版位置：${s.offset[0]<0?'左':s.offset[0]>0?'右':'中'}${s.offset[1]<0?'上':s.offset[1]>0?'下':''}。印页左右相反。`:s.level===2?`当前版${s.rotation?'已转半圈，脚在上边':'上边朝上'}。纸上左右会反过来。`:'',
+    });
+  },
+  commit(a:PrintAction){
+    if(!this.allowed()||this.data.inspection!=='work')return;
+    const s=this._game!,reason=printActionReason(s,a),next=reducePrint(s,a);this.cancelDrag();this.stopDraw();
+    if(next===s){this.setData({notice:reason||'当前状态保留。'});this.paint();this.draw();return;}
+    this._game=next;++this._session;this.setData({notice:a.type==='deliver'?`《${printTargetLabel(printMatch(next)!)}》已放到书架。`:a.type==='new'?'新纸放好了；版面和已交页保留。':a.type==='continue'?'这张纸保留着，换另一块版再上墨。':a.type==='restart'?'本关从初始材料重新开始。':'',inspection:'work',selected:null,material:null,token:this._session});
+    this.paint();this.draw(a.type==='lift');
+    if(['ink','cover','lift'].includes(a.type)){try{wx.pageScrollTo({selector:'#printWork',duration:this.data.motion?160:0});}catch{/* Buttons and normal vertical scrolling remain available. */}}
+  },
+  choose(slot:Slot){if(!this.allowed()||this.data.inspection!=='work'||this._game?.phase!=='open')return;
+    if(this.data.material){this.commit({type:'place',glyph:this.data.material,slot});return;}
+    ++this._session;this.setData({selected:slot,material:null,notice:'',token:this._session});this.paint();this.draw();
+  },
+  cell(e:Input){if(!this.valid(e)||Date.now()<this._ignoreTapUntil)return;const n=Number(e.currentTarget.dataset.slot);if(isSlot(n))this.choose(n);},
+  material(e:Input){if(!this.valid(e)||Date.now()<this._ignoreTapUntil||!this.allowed()||this.data.inspection!=='work'||this._game?.phase!=='open')return;const g=e.currentTarget.dataset.glyph as Glyph;if(!GLYPHS.includes(g)||!printStock(this._game).includes(g))return;this.cancelDrag();++this._session;this.setData({material:g,selected:null,notice:'',token:this._session});this.paint();this.draw();},
+  plate(e:Input){if(!this.valid(e))return;const p=e.currentTarget.dataset.plate;if(['left','right','frame','flower'].includes(String(p)))this.commit({type:'plate',plate:p as Plate});},
+  position(e:Input){if(!this.valid(e))return;const dx=Number(e.currentTarget.dataset.dx),dy=Number(e.currentTarget.dataset.dy);if([-2,0,2].includes(dx)&&[-2,0,2].includes(dy))this.commit({type:'offset',dx:dx as Offset,dy:dy as Offset});},
+  inspect(e:Input){if(!this.valid(e)||!this.allowed())return;const mode=String(e.currentTarget.dataset.inspection),s=this._game!;
+    if(mode!=='work'&&!(mode==='plate'&&s.phase==='revealed')&&!(mode==='reference'&&s.reference.length)&&!s.accepted[mode as PrintTarget])return;
+    this.stopDraw();this.cancelDrag();++this._session;this.setData({inspection:mode,selected:null,material:null,notice:'',token:this._session});this.paint();this.draw();
+  },
+  level(e:Input){if(!this.valid(e)||!this.alive()||this.data.view!=='play'||!this.data.tools||!printShopPrepared())return;this.tick();if(this.data.view!=='play')return;const id=Number(e.currentTarget.dataset.level);if(!isLevel(id))return;
+    this.releaseCanvas();this._level=id;this._game=this._games[id]||createPrint(id);++this._session;this.setData({...this.dimensions(),tools:false,canvasError:false,inspection:'work',selected:null,material:null,notice:'',token:this._session});this.paint();this.initCanvas();
+  },
+  action(e:Input){
+    if(!this.valid(e)||!this.alive()||this.data.view!=='play'||!printShopPrepared())return;this.tick();if(this.data.view!=='play')return;
+    const a=String(e.currentTarget.dataset.action);
+    if(a==='tools'){this.releaseCanvas();++this._session;this.setData({tools:!this.data.tools,selected:null,material:null,token:this._session});this.paint();if(!this.data.tools)this.initCanvas();return;}
+    if(a==='motion'){this.stopDraw();++this._session;this.setData({motion:!this.data.motion,token:this._session});this.paint();this.draw();return;}
+    if(a==='canvas'){this.releaseCanvas();++this._session;this.setData({canvasError:false,token:this._session});this.paint();this.initCanvas();return;}
+    if(a==='restart'&&this.data.tools){this._game=createPrint(this._level);this.releaseCanvas();++this._session;this.setData({tools:false,inspection:'work',selected:null,material:null,notice:'本关的版面和印页都从头开始。',token:this._session});this.paint();this.initCanvas();return;}
+    if(a==='cancel'){if(!this.allowed())return;this.cancelDrag();++this._session;this.setData({selected:null,material:null,notice:'已取消选择，版面和纸保留。',token:this._session});this.paint();this.draw();return;}
+    if(a==='remove'){if(this.data.selected!==null)this.commit({type:'remove',slot:this.data.selected});return;}
+    if(['ink','cover','lift','continue','new','deliver','turn'].includes(a))this.commit({type:a as 'ink'});
+  },
+  canvasFailed(){this.releaseCanvas();++this._session;this.setData({canvasError:true,notice:'画布暂不可用，下方按钮和同一张印迹仍可操作。',token:this._session});this.paint();},
+  initCanvas(){
+    if(!this.alive()||this.data.view!=='play'||this.data.tools||this.data.canvasError)return;
+    const gen=++this._canvasGen,epoch=this._epoch;
+    try{wx.createSelectorQuery().select('#printCanvas').fields({node:true,size:true,rect:true}).exec((result:Array<Rect&{node?:WechatMiniprogram.Canvas}>)=>{
+      if(!this.alive()||gen!==this._canvasGen||epoch!==this._epoch||this.data.tools||this.data.canvasError||this.data.view!=='play')return;
+      const r=result?.[0],canvas=r?.node;if(!canvas||!r.width||!r.height){this.canvasFailed();return;}
+      try{const ctx=canvas.getContext('2d') as CanvasRenderingContext2D;if(!ctx)throw Error('No context');const dpr=Math.min(3,wx.getSystemInfoSync().pixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.scale(canvas.width/r.width,canvas.height/r.height);this.stopDraw();this._canvas=canvas;this._ctx=ctx;this._rect=r;this.draw();}catch{this.canvasFailed();}
+    });}catch{this.canvasFailed();}
+  },
+  draw(reveal=false){
+    this.stopDraw();if(!this.alive()||this.data.view!=='play'||this.data.tools||!this._game||!this._ctx||!this._canvas)return;
+    const scene=printScene(this._game,this.data.inspection),ctx=this._ctx,canvas=this._canvas,gen=this._drawGen,session=this._session;
+    const render=(p:number)=>{try{drawPrint(ctx,scene,this.data.width,this.data.height,p);return true;}catch{this.canvasFailed();return false;}};
+    if(!reveal||!this.data.motion||!canvas.requestAnimationFrame){render(1);return;}
+    let start:number|null=null;this.setData({busy:true});
+    const frame=(time:number)=>{if(!this.alive()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas||this.data.view!=='play')return;start??=time;const p=Math.min(1,Math.max(0,(time-start)/420));if(!render(p))return;if(p<1)this._raf=canvas.requestAnimationFrame(frame);else{this._raf=null;this.setData({busy:false});}};
+    this._raf=canvas.requestAnimationFrame(frame);
+  },
+  onPageScroll(){this.cancelDrag();this._rect=null;this.measureRect();},
+  measureRect(){if(!this.alive()||!this._canvas)return;const gen=this._canvasGen;try{wx.createSelectorQuery().select('#printCanvas').boundingClientRect((r:Rect)=>{if(this.alive()&&gen===this._canvasGen)this._rect=r&&r.width>0?r:null;}).exec();}catch{this._rect=null;}},
+  point(t:Touch){const r=this._rect;if(!r)return null;const x=typeof t.clientX==='number'?t.clientX-r.left:t.x,y=typeof t.clientY==='number'?t.clientY-r.top:t.y;return typeof x==='number'&&typeof y==='number'&&Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;},
+  touchStart(e:Input){
+    if(!this.valid(e)||!this.allowed()||this._game?.phase!=='open'||this.data.inspection!=='work'||![3,4,6].includes(this._level))return;
+    this.cancelDrag();if(e.touches?.length!==1)return;const t=e.touches[0],p=this.point(t);if(!p)return;
+    const g=e.currentTarget.dataset.glyph as Glyph;let glyph:Glyph|null=null,from:Slot|null=null,tapSlot:Slot|null=null;
+    if(GLYPHS.includes(g)&&printStock(this._game).includes(g))glyph=g;
+    else if(!g){const slot=Math.floor((p.x-12)/((this.data.width-24)/4));if(isSlot(slot)&&p.x>=12&&p.x<=this.data.width-12&&p.y>=0&&p.y<=this.data.height){tapSlot=slot;from=this._game.slots[slot]?slot:null;glyph=this._game.slots[slot]||this.data.material;}}
+    if(!glyph&&tapSlot===null)return;this._drag={id:t.identifier,session:this._session,glyph,from,tapSlot,x:p.x,y:p.y,moved:false};
+  },
+  touchMove(e:Input){const d=this._drag;if(!d||!this.valid(e)||!this.allowed()||e.touches?.length!==1){this.cancelDrag();return;}const t=e.touches[0],p=this.point(t);if(t.identifier!==d.id||!p){this.cancelDrag();return;}if(Math.hypot(p.x-d.x,p.y-d.y)>8)d.moved=true;if(d.moved&&d.glyph)this.setData({ghost:{asset:GLYPH_ASSETS[d.glyph],x:p.x-24,y:p.y-24}});},
+  touchEnd(e:Input){
+    const d=this._drag;this.cancelDrag();if(!d||!this.valid(e)||d.session!==this._session||!this.allowed())return;
+    const t=e.changedTouches?.find(v=>v.identifier===d.id),p=t&&this.point(t);if(!p)return;
+    if(!d.moved){if(d.tapSlot!==null)this.choose(d.tapSlot);return;}
+    this._ignoreTapUntil=Date.now()+350;
+    const slot=Math.floor((p.x-12)/((this.data.width-24)/4));
+    if(!isSlot(slot)||p.x<12||p.x>this.data.width-12||p.y<0||p.y>this.data.height||!d.glyph){this.setData({notice:'没有放进槽里，字和纸都保留。'});return;}
+    const s=this._game!;if(d.from===slot)return;if(s.slots[slot]){this.setData({notice:'这里已有字，先取回字盘。'});return;}
+    if(d.from===null){this.commit({type:'place',glyph:d.glyph,slot});return;}
+    // Atomic local move: do not publish the intermediate remove state.
+    const next=reducePrint(reducePrint(s,{type:'remove',slot:d.from}),{type:'place',glyph:d.glyph,slot});
+    if(next.slots[slot]!==d.glyph)return;this.stopDraw();this._game=next;++this._session;this.setData({selected:null,material:null,notice:'字块搬好了，重新上墨。',token:this._session});this.paint();this.draw();
+  },
+  touchCancel(){this.cancelDrag();},
+  home(e:Input){
+    if(!this.valid(e))return;const epoch=this._epoch,request=++this._leaveRequest,settle=this._game!==null&&printShopPrepared();
+    this._leaving=true;++this._session;this.stopClock();this.releaseCanvas();if(settle)childBudget(false);
+    wx.reLaunch({url:'/pages/family-home/family-home',fail:()=>{if(!this._visible||!this._leaving||request!==this._leaveRequest||epoch!==this._epoch||epoch!==familyClearEpoch())return;this._leaving=false;++this._session;this.setData({notice:'暂时没能返回，可以再点退出。',token:this._session});this.tick();this.paint();this.initCanvas();if(this._clock===null&&this.alive())this._clock=setInterval(()=>this.tick(),1000);}});
+  },
+});

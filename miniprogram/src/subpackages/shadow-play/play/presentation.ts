@@ -19,4 +19,15 @@ export function shadowFeedback(s: ShadowState): string[] {
 export function shadowTargetLabel(t: ReturnType<typeof shadowResults>[number]) {
   return `${t.id}：${t.ok ? t.allowedLit[0] === 0 ? '全暗' : '留亮' : t.allowedLit[0] === 0 ? '仍有光' : '部分被挡'}（${t.counts.join('或')}盏照到）`;
 }
+export function shadowTargetSummary(s: ShadowState) {
+  const results = shadowResults(s);
+  return shadowLevel(s).targets.map((target, index) => ({ target, index }))
+    .sort((a, b) => (a.target.box[0] + a.target.box[1]) - (b.target.box[0] + b.target.box[1])
+      || (a.target.box[2] + a.target.box[3]) - (b.target.box[2] + b.target.box[3]) || a.index - b.index)
+    .map(({ target }) => {
+      const result = results.find(r => r.id === target.id)!;
+      return { id: result.id, label: shadowTargetLabel(result), countsText: `${result.counts.join('/')}盏`,
+        status: result.ok ? '已符合' : '待调整', ok: result.ok };
+    });
+}
 export function shadowLevelLabel(s: ShadowState) { return `第${s.level}关 ${shadowLevel(s).title}`; }

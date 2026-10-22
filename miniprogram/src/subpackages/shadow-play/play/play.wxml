@@ -30,7 +30,6 @@
         <view wx:for="{{targetRects}}" wx:key="id" class="sp-target" style="{{item.style}}">{{item.glyph}}</view>
       </view>
     </view>
-    <view class="sp-target-names" style="width:{{width}}px" aria-label="影幕结果，下行是照到该区域的灯数；斜线表示区域内不同位置的盏数"><view wx:for="{{targets}}" wx:key="id" aria-label="{{item.label}}"><text>{{item.id}}</text><text>{{item.countsText}}</text></view></view>
     <view class="sp-depth" style="width:{{width}}px"><text>灯</text><view class="sp-depth-line"><text class="{{depth==='近灯'?'sp-slot-current':''}}">近灯</text><text class="{{depth==='中间'?'sp-slot-current':''}}">中间</text><text class="{{depth==='近幕'?'sp-slot-current':''}}">近幕</text></view><text>幕</text></view>
     <view id="shadowRail" class="sp-rail" style="width:{{width}}px" aria-label="可移动物件横轨">
       <button wx:for="{{handles}}" wx:key="id" class="sp-handle {{item.selected?'sp-selected':''}}" style="left:{{item.left-24}}px" data-token="{{token}}" data-object="{{item.id}}" bindtap="select" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.name}}，可横向拖动，也可点选后用下方左右按钮"><view class="sp-piece-frame" aria-hidden="true"><view class="sp-piece {{item.lamp?'sp-piece-lamp':''}}" style="width:{{item.glyphWidth}}px;height:{{item.glyphHeight}}px"></view></view><text>{{item.name}}</text></button>
@@ -41,7 +40,8 @@
     </view>
     <view class="sp-feedback {{solved?'sp-ready':''}}"><text wx:for="{{feedback}}" wx:key="*this">{{item}}</text></view>
     <view class="sp-actions"><button wx:if="{{solved && level<6}}" class="sp-primary" data-token="{{token}}" data-action="next" bindtap="action">下一关</button><text wx:elif="{{solved}}">这幅摆好了，可以换个摆法</text><button data-token="{{token}}" data-action="paths" bindtap="action">{{paths?'收起光路':'看光路'}}</button></view>
+    <view class="sp-target-summary" aria-label="目标检查列表，按从左到右、同列从上到下排列"><view class="sp-summary-heading">{{previewing?'试摆目标检查':'目标检查'}}</view><view wx:for="{{targets}}" wx:key="id" class="sp-summary-row" aria-label="{{item.label}}"><text class="sp-summary-name">{{item.id}}</text><text class="sp-summary-status {{item.ok?'sp-ready':''}}">{{item.status}}</text><text>{{item.countsText}}</text></view></view>
     <view wx:if="{{canvasError}}" class="sp-recovery"><text>影幕绘制失败，可以用按钮继续。</text><button data-token="{{token}}" data-action="retry-canvas" bindtap="action">再试影幕</button></view>
-    <view class="sp-readout"><view>{{selectedName}}：{{position}}</view><view wx:if="{{blockedNote}}">{{blockedNote}}</view><view>{{lockText}}</view><view wx:for="{{targets}}" wx:key="id">{{item.label}}</view><view wx:if="{{paths}}"><view>L短虚线是左灯（单灯关为小灯），R长虚线是右灯。边线围住该灯被挡的区域。</view><view>疏纹表示还有一盏，密纹表示全被挡。空白表示两盏都照到；单灯关空白表示一盏照到。</view><view wx:for="{{sourceDetails}}" wx:key="*this">{{item}}</view></view></view>
+    <view class="sp-readout"><view>{{selectedName}}：{{position}}</view><view wx:if="{{blockedNote}}">{{blockedNote}}</view><view>{{lockText}}</view><view wx:if="{{paths}}"><view>L短虚线是左灯（单灯关为小灯），R长虚线是右灯。边线围住该灯被挡的区域。</view><view>疏纹表示还有一盏，密纹表示全被挡。空白表示两盏都照到；单灯关空白表示一盏照到。</view><view wx:for="{{sourceDetails}}" wx:key="*this">{{item}}</view></view></view>
   </view>
 </view>

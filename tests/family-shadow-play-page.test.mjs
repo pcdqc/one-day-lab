@@ -201,10 +201,10 @@ test('影子Page三视口及大字的C4所有合法摆法把手不重叠，C6Can
     }
   }
   h.tap('tools'); h.p.chooseLevel(h.event({ level: 6 })); h.tap('left'); h.tap('left');
-  assert.deepEqual([...h.p.data.targets.map(t => t.countsText)], ['0盏', '1盏', '1盏']);
+  assert.deepEqual(Object.fromEntries(h.p.data.targets.map(t => [t.id, t.countsText])), { 中牌: '0盏', 左窗: '1盏', 右窗: '1盏' });
   const before = JSON.stringify(h.p.data.targets); h.p.data.canvasError = true; h.p.paint(); assert.equal(JSON.stringify(h.p.data.targets), before);
-  h.tap('depth', { value: 3 }); assert.deepEqual([...h.p.data.targets.map(t => t.countsText)], ['0盏', '2盏', '2盏']);
-  assert.ok(template.includes('class="sp-target-names"')); assert.ok(template.includes('{{item.countsText}}'));
+  h.tap('depth', { value: 3 }); assert.deepEqual(Object.fromEntries(h.p.data.targets.map(t => [t.id, t.countsText])), { 中牌: '0盏', 左窗: '2盏', 右窗: '2盏' });
+  assert.ok(template.includes('class="sp-target-summary"')); assert.ok(template.includes('{{item.countsText}}'));
 });
 test('影子Page三视口尺寸/安全区模拟，模板暴露等价按钮与48px样式；独立正常分包闭包', async () => {
   const h = harness(); h.enter();
@@ -222,3 +222,58 @@ test('影子Page三视口尺寸/安全区模拟，模板暴露等价按钮与48p
   assert.ok(bundled.files.length); assert.ok(!Object.keys(bundled.metafile.inputs).some(p => p.startsWith('miniprogram/src/lib/')));
   assert.ok(bundled.files.reduce((n, f) => n + Buffer.byteLength(f.contents), 0) < 96 * 1024);
 });
+
+test('影子六关目标检查按空间排序，C5为上下列表，Canvas/降级顺序相同', () => {
+  const h = harness(); h.enter();
+  const orders = [['左窗','右牌'],['高牌','右窗'],['左牌','右窗'],['左牌','中窗','右牌'],['横牌','下窗'],['左窗','中牌','右窗']];
+  for (let level = 1; level <= 6; level++) {
+    h.tap('tools'); h.p.chooseLevel(h.event({ level }));
+    assert.deepEqual([...h.p.data.targets.map(t => t.id)], orders[level - 1]);
+    const normal = JSON.stringify(h.p.data.targets); h.p.data.canvasError = true; h.p.paint();
+    assert.equal(JSON.stringify(h.p.data.targets), normal);
+    assert.ok(h.p.data.targets.every(t => t.status === (t.ok ? '已符合' : '待调整')));
+  }
+  assert.ok(template.indexOf('class="sp-target-summary"') > template.indexOf('class="sp-actions"'));
+  assert.ok(template.includes('class="sp-summary-row"'));
+});
+
+for (const drawFault of [false, true]) {
+  test(`影子第二指touchStart取消后正式画面恢复且end不提交（fallback=${drawFault}）`, () => {
+    const h = harness({ drawFault }); h.enter(); const { p } = h;
+    const snapshot = () => JSON.stringify([p.data.handles, p.data.cells, p.data.sourceRects, p.data.targets, p.data.position]);
+    const original = snapshot(), state = JSON.stringify(p._state), from = p.data.handles[0].left;
+    let draws = 0; const draw = p.draw; p.draw = function () { draws++; return draw.call(this); };
+    h.touch('touchStart', [[from, 24]]); h.touch('touchMove', [[from + 83, 24]]);
+    assert.notEqual(snapshot(), original); assert.equal(p.data.previewing, true);
+    const priorDraws = draws;
+    h.touch('touchStart', [[from + 83, 24], [from, 24, 2]]);
+    assert.equal(snapshot(), original); assert.ok(draws > priorDraws);
+    assert.equal(p._preview, null); assert.equal(p._gesture, null);
+    assert.equal(p.data.previewing, false); assert.equal(p.data.dragging, false);
+    assert.equal(p.data.feedback[0], '没放下，物件还在原位');
+    h.touch('touchEnd', [], [[from + 83, 24]]);
+    assert.equal(JSON.stringify(p._state), state); assert.equal(p._history.length, 0); assert.equal(snapshot(), original);
+  });
+  test(`影子松手最终坐标重算吸附和整条路径校验（fallback=${drawFault}）`, () => {
+    const h = harness({ drawFault }); h.enter(); const { p } = h;
+    let from = p.data.handles[0].left;
+    h.touch('touchStart', [[from, 24]]); h.touch('touchMove', [[from + 30, 24]]);
+    assert.equal(p._preview.boards[0].x, .25);
+    h.touch('touchEnd', [], [[from + 33, 24]]);
+    assert.equal(p._state.boards[0].x, .5); assert.equal(p._history.length, 1);
+    for (const end of [[400, 24], [from + 50, 80]]) {
+      const before = JSON.stringify(p._state), history = p._history.length;
+      from = p.data.handles[0].left;
+      h.touch('touchStart', [[from, 24]]); h.touch('touchMove', [[from + 30, 24]]);
+      h.touch('touchEnd', [], [end]);
+      assert.equal(JSON.stringify(p._state), before); assert.equal(p._history.length, history); assert.equal(p.data.previewing, false);
+    }
+    h.tap('tools'); p.chooseLevel(h.event({ level: 4 }));
+    from = p.data.handles[0].left; const before = JSON.stringify(p._state);
+    h.touch('touchStart', [[from, 24]]); h.touch('touchMove', [[from + 20, 24]]);
+    assert.notEqual(JSON.stringify(p._preview), before, '最后move仍合法');
+    h.touch('touchEnd', [], [[from + 80, 24]]);
+    assert.equal(JSON.stringify(p._state), before); assert.equal(p._history.length, 0);
+    assert.equal(p.data.previewing, false); assert.equal(p.data.dragging, false);
+  });
+}

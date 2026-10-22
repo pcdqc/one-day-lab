@@ -39,6 +39,10 @@
   },
   "subPackages": [
     {
+      "root": "subpackages/print-shop",
+      "pages": ["play/play"]
+    },
+    {
       "root": "subpackages/shadow-play",
       "pages": ["play/play"]
     },
