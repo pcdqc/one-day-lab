@@ -39,6 +39,10 @@
   },
   "subPackages": [
     {
+      "root": "subpackages/road-delivery",
+      "pages": ["play/play"]
+    },
+    {
       "root": "subpackages/theatre",
       "pages": [
         "play/play"

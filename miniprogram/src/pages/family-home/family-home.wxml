@@ -4,6 +4,7 @@
  <block wx:if="{{mode === 'role'}}">
   <view class="hero"><view class="eyeline">家庭游戏屋</view><view class="headline">今天，<view>一起长大一点。</view></view><view class="mascot"><view class="ear left"></view><view class="ear right"></view><view class="face">● ᴗ ●</view><view class="leaf">✦</view></view></view>
   <view class="lead">学习、游戏，选一个开始</view>
+  <button class="role-card fox-card" bindtap="road"><view class="fox-seal">路</view><view><view class="role-title">拼路送伞</view><view class="role-desc">接路取伞 · 再把伞送到<view>建议8–9岁，可和家人共读 · 内部草稿</view></view></view><text class="arrow">→</text></button>
   <button class="role-card fox-card hide-card" bindtap="paperHide"><view class="fox-seal">藏</view><view><view class="role-title">窗边捉迷藏</view><view class="role-desc">这次你来藏 · 看奶奶怎么找<view>建议8–9岁，可和家人一起玩</view></view></view><text class="arrow">→</text></button>
   <button class="role-card fox-card" bindtap="paperFox"><view class="fox-seal">寻</view><view><view class="role-title">窗边小侦探</view><view class="role-desc">找回纸狐狸 · 动动桌上的东西<view>建议8–9岁短文读者，可共读</view></view></view><text class="arrow">→</text></button>
   <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">大人的学习屋</view><view class="role-desc">分龄知识 · 回应练习</view></view><text class="arrow">→</text></button>
