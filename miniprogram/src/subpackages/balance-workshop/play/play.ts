@@ -5,18 +5,18 @@ type Touch = {identifier: number; clientX?: number; clientY?: number};
 type Input = {currentTarget: {dataset: Record<string, unknown>}; touches?: Touch[]; changedTouches?: Touch[]};
 type Rect = {left: number; top: number; width: number; height: number};
 type Gesture = {id: number; session: number; selected: string; x: number; y: number; from: number; horizontal: boolean};
-type Saved = {state: BalanceState; history: BalanceState[]; ever: boolean[]; task: number};
+type Saved = {state: BalanceState; history: BalanceState[]; ever: boolean[]; task: number; started: boolean};
 type WindowInfo = Pick<WechatMiniprogram.SystemInfo,'windowWidth'|'windowHeight'|'screenHeight'|'statusBarHeight'|'safeArea'> & {screenTop?: number};
 Page({
   _epoch: -1, _session: 0, _visible: false, _leaving: false, _request: 0, _layout: 0, _measure: 0,
   _state: null as BalanceState | null, _preview: null as BalanceState | null, _intent: null as BalanceAction | null,
-  _history: [] as BalanceState[], _ever: [false], _saved: {} as Record<number,Saved>,
+  _started:false, _history: [] as BalanceState[], _ever: [false], _saved: {} as Record<number,Saved>,
   _gesture: null as Gesture | null, _rail: null as Rect | null, _ignoreTapUntil: 0,
   _clock: null as ReturnType<typeof setInterval> | null,
   data: {view:'prepare', token:0, large:false, safe:0, width:296, tools:false, about:false, task:0, selected:'B', level:1, title:'', taskText:'', fixed:'',
-    feedback:[] as string[], notice:'', previewText:'', previewing:false, dragging:false, geometryError:false, measuring:true, restSeconds:0,
-    selectedText:'', destination:'先选一个孔，再点放下', ready:false, canUndo:false, solved:false, allDone:false, everText:'', resultText:'', pivotText:'',
-    objects:[] as {id:string; label:string; selected:boolean}[], slots:[] as {x:number; label:string; disabled:boolean; reason:string; selected:boolean}[],
+    feedback:[] as string[], localFeedback:[] as string[], notice:'', previewing:false, dragging:false, geometryError:false, measuring:true, restSeconds:0,
+    selectedText:'', destination:'当前没有试摆', ready:false, canUndo:false, solved:false, allDone:false, everText:'', resultText:'', pivotText:'',
+    objects:[] as {id:string; label:string; selected:boolean}[], slots:[] as {x:number; label:string; disabled:boolean; reason:string; accessibilityLabel:string; selected:boolean}[],
     details:[] as string[], holes:BALANCE_SOCKETS.map(x=>({x,label:['零','一','二','三','四'][Math.abs(x)],left:(x+4)/8*100})), layers:[] as {id:string; preview:boolean; beam:string; pivot:string; loads:{id:string;mass:number;style:string;fixed:boolean}[]}[],
     levels:[] as {id:number;title:string;ever:boolean;current:boolean}[], commissions:[] as {id:number;label:string;selected:boolean;ever:boolean}[]},
   onLoad() { this._epoch=familyClearEpoch(); },
@@ -35,7 +35,7 @@ Page({
   cancel() { this._gesture=null; this._preview=null; this._intent=null; this.setData({previewing:false,dragging:false}); },
   invalidate() { this.cancel(); ++this._session; this.setData({token:this._session}); },
   releaseLayout() { ++this._layout; ++this._measure; this._rail=null; this.setData({measuring:true}); },
-  clearGames() { this._state=null; this._history=[]; this._ever=[false]; this._saved={}; this.cancel(); },
+  clearGames() { this._started=false; this._state=null; this._history=[]; this._ever=[false]; this._saved={}; this.cancel(); },
   onShow() {
     this.stopClock(); this.releaseLayout(); this._visible=true; this._leaving=false; ++this._request;
     if(this._epoch!==familyClearEpoch() || !balancePrepared()) this.clearGames();
@@ -85,10 +85,18 @@ Page({
     const slots=(pivot ? [-1,0,1] : BALANCE_SOCKETS).map(x=>{
       const occupant=l.pieces.find(v=>s.positions[v.id]===x && v.id!==selected);
       const disabled=!domains.includes(x) || (!pivot && !!occupant);
-      return {x,label:balanceSlot(x),disabled,reason:!domains.includes(x)?'本关不用':!pivot && occupant ? `已有${occupant.id}`:'',selected:!disabled && (pivot?s.p===x:s.positions[selected]===x)};
+      const cause=!domains.includes(x)?`本关${selected}不能放在${balanceSlot(x)}`:!pivot && occupant?`${balanceSlot(x)}已有${occupant.id}`:'';
+      return {x,label:balanceSlot(x),disabled,reason:!domains.includes(x)?'不可用':!pivot && occupant ? `已有${occupant.id}`:'',accessibilityLabel:`${balanceSlot(x)}，${cause || '可以试摆'}`,selected:!disabled && (pivot?s.p===x:s.positions[selected]===x)};
     });
     const selectedText=pivot ? `支点；现在${balanceSlot(official.p)}` : `${selected}，${object!.mass}份重；${balanceLocation(official,selected)}`;
-    const destination=this._intent ? (this._intent.type==='pivot' ? `试摆支点到${balanceSlot(this._intent.p)}` : `试摆${selected}到${balanceSlot(this._intent.x)}`) : '先选一个孔，再点放下';
+    const destination=this._preview ? (pivot ? `试摆支点到${balanceSlot(s.p)}` : `试摆${selected}到${balanceSlot(s.positions[selected])}`) : '当前没有试摆';
+    const outcome=(board:BalanceState,trial=false)=>{
+      const r=balanceResult(board,task);
+      let text=r.qualified?(trial?'会摆平，符合当前委托':'梁平了，当前委托已摆好'):r.balanced?(trial?'梁会平':'梁平了'):`${r.direction<0?'左':'右'}边作用大，${trial?'会向下沉':'向下沉'}`;
+      if(r.used!==l.tasks[task].used) text+=`；${feedback(board,task)[1]}`;
+      return text;
+    };
+    const localFeedback=this._preview?[`${destination}，尚未放下`,`${this._intent?'点放下后':'松手后再点放下'}：${outcome(s,true)}`]:notice?[notice,`现在：${outcome(official)}`]:!this._started?['先选一个孔试摆，再点放下']:[`已选${pivot?'支点':selected}，可以换孔试摆`,`现在：${outcome(official)}`];
     const unit=(this.data.width-32)/8, pixel=(x:number)=>16+(x+4)*unit;
     const layer=(board:BalanceState, preview:boolean)=>{
       const angle=balanceResult(board,task).direction*8, radians=angle*Math.PI/180;
@@ -98,7 +106,7 @@ Page({
     };
     const allDone=l.tasks.every((_,i)=>this._ever[i]);
     this.setData({token:this._session,selected,level:official.level,title:l.title,taskText:taskLabel(official,task),fixed:fixedText(official),
-      feedback:feedback(official,task),notice,previewing:!!this._preview,previewText:this._preview ? `试摆：${feedback(s,task).join('；')}；尚未放下`:'',
+      feedback:feedback(official,task),localFeedback,notice,previewing:!!this._preview,
       selectedText,destination,ready:!!this._intent,canUndo:this._history.length>0,solved:current.qualified,allDone,
       everText:`曾完成 ${this._ever.filter(Boolean).length}/${l.tasks.length}`,resultText:`按水平位置比较：左作用${current.left}，右作用${current.right}`,
       pivotText:`支点在${balanceSlot(s.p)}；孔位名称固定，距离从支点算`,
@@ -123,16 +131,27 @@ Page({
   },
   setPreview(intent: BalanceAction) {
     if(!this._state) return;
-    const next=reduceBalance(this._state,intent);
+    this._started=true; const next=reduceBalance(this._state,intent);
     this.invalidate();
-    if(next===this._state) {this.paint('孔位已占用、不可用，或已经在这里；还在原位'); this.measureRail(); return;}
+    if(next===this._state) {this.paint(this.blockedReason(intent)); this.measureRail(); return;}
     this._intent=intent; this._preview=next; this.paint(); this.measureRail();
+  },
+  blockedReason(intent:BalanceAction) {
+    const state=this._state!, l=balanceLevel(state);
+    if(intent.type==='pivot') return l.pivots.includes(intent.p)?`支点已经在${balanceSlot(intent.p)}，没有挪动`:'这个支点位置本关不可用，没有挪动';
+    const v=l.pieces.find(v=>v.id===intent.id);
+    if(!v || v.fixed) return `${intent.id}不能移动，还在原位`;
+    if(intent.x===null) return `${intent.id}已经在材料盘，没有移动`;
+    if(!v.slots.includes(intent.x)) return `本关${intent.id}不能放在这个孔，仍在原位`;
+    const occupant=l.pieces.find(v=>v.id!==intent.id && state.positions[v.id]===intent.x);
+    if(occupant) return `${balanceSlot(intent.x)}已有${occupant.id}，${intent.id}还在原位`;
+    return `${intent.id}已经在${balanceSlot(intent.x)}，没有移动`;
   },
   select(e: Input) {
     if(!this.ready(e) || Date.now()<this._ignoreTapUntil) return;
     const id=String(e.currentTarget.dataset.id), l=balanceLevel(this._state!);
     if(!(id==='pivot' && l.pivots.length>1) && !l.pieces.some(v=>v.id===id && !v.fixed)) return;
-    this.invalidate(); this.setData({selected:id}); this.paint(); this.measureRail();
+    this._started=true; this.invalidate(); this.setData({selected:id}); this.paint(); this.measureRail();
   },
   destination(e: Input) {
     if(!this.ready(e)) return;
@@ -141,9 +160,9 @@ Page({
   },
   changeLevel(id:number,reset=false) {
     if(!this.playable() || !Number.isInteger(id) || id<1 || id>6) return;
-    const s=this._state!; this._saved[s.level]={state:s,history:this._history,ever:[...this._ever],task:this.data.task};
+    const s=this._state!; this._saved[s.level]={state:s,history:this._history,ever:[...this._ever],task:this.data.task,started:this._started};
     const saved=reset?undefined:this._saved[id], oldEver=this._saved[id]?.ever;
-    this.invalidate(); this.releaseLayout(); this._state=saved?.state || createBalance(id); this._history=saved?.history || [];
+    this.invalidate(); this.releaseLayout(); this._state=saved?.state || createBalance(id); this._history=saved?.history || []; this._started=saved?.started || false;
     this._ever=saved?.ever.slice() || (reset && oldEver ? oldEver.slice() : BALANCE_LEVELS[id-1].tasks.map(()=>false));
     this.setData({selected:id===1?'B':'A',task:saved?.task || 0,tools:false,about:false}); this.paint(reset?'已回开局，保留曾完成记录':''); this.measureRail();
   },
@@ -163,7 +182,7 @@ Page({
     else if(a==='confirm') {
       const intent=this._intent, previous=this._state!; if(!intent) return;
       const next=reduceBalance(previous,intent); this.invalidate();
-      if(next!==previous) {this._history=[...this._history.slice(-19),previous]; this._state=next; this.paint('已放下；现在的结果在上方');}
+      if(next!==previous) {this._history=[...this._history.slice(-19),previous]; this._state=next; this.paint(intent.type==='pivot'?`支点已挪到${balanceSlot(intent.p)}`:intent.x===null?`${intent.id}已取回材料盘`:`${intent.id}已放在${balanceSlot(intent.x)}`);}
       else this.paint('这次没放下，配重还在原位');
       this.measureRail();
     } else if(a==='rack' && this.data.selected!=='pivot') this.setPreview({type:'place',id:this.data.selected,x:null});
@@ -181,7 +200,7 @@ Page({
     if(!this.ready(e)) return;
     if(e.touches?.length!==1) {this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); this.measureRail(); return;}
     const point=this.point(e.touches[0]); if(!point || point.x<0 || point.x>this._rail!.width || point.y<0 || point.y>this._rail!.height) return;
-    this.invalidate(); const selected=this.data.selected;
+    this._started=true; this.invalidate(); const selected=this.data.selected;
     this._gesture={id:e.touches[0].identifier,session:this._session,selected,x:point.x,y:point.y,from:selected==='pivot'?this._state!.p:(this._state!.positions[selected] ?? 0),horizontal:false};
     this.paint();
   },
@@ -206,7 +225,7 @@ Page({
     const intent=this.dragIntent(g,p);
     if(!intent) {this.touchCancel(e); return;}
     const next=reduceBalance(this._state!,intent); this._preview=next===this._state?null:next; this._intent=null;
-    this.paint(next===this._state?'这里不可放，松手会保持原位':'拖动只是试摆，松手后再点放下');
+    this.paint(next===this._state?this.blockedReason(intent):'');
   },
   touchEnd(e:Input) {
     if(!this.ready(e)) return; const g=this._gesture;
@@ -224,11 +243,15 @@ Page({
   },
   home(e:Input) {
     if(!this.valid(e)) return;
-    const epoch=this._epoch, request=++this._request, settle=!!this._state && balancePrepared();
+    const request=++this._request, settle=!!this._state && balancePrepared();
     this._leaving=true; this.stopClock(); this.invalidate(); this.releaseLayout(); this.setData({view:'exit-pending'}); if(settle) childBudget(false);
     wx.reLaunch({url:'/pages/family-home/family-home',fail:()=>{
-      if(!this._visible || !this._leaving || request!==this._request || epoch!==this._epoch || epoch!==familyClearEpoch()) return;
-      this._leaving=false; this.invalidate(); this.setData({view:this._state?'play':'prepare',notice:'没退出成功，可以继续或再退出'}); this.tick(); this.paint('没退出成功，可以继续或再退出'); this.measureRail(); this.startClock();
+      if(!this._visible || !this._leaving || request!==this._request) return;
+      // The current visible request still needs a recovery path after clearEpoch.
+      // Reuse show recovery: discard old-epoch drafts, reread preparation/budget,
+      // and consume the request so duplicate or older failures cannot take over.
+      this.onShow();
+      this.setData({notice:'没退出成功，可以继续或再退出'}); this.paint('没退出成功，可以继续或再退出');
     }});
   },
 });

@@ -38,6 +38,7 @@
     ]
   },
   "subPackages": [
+    {"root": "subpackages/packing-box", "pages": ["play/play"]},
     {"root": "subpackages/balance-workshop", "pages": ["play/play"]},
     {"root": "subpackages/water-share", "pages": ["play/play"]},
     {

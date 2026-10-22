@@ -1,0 +1,3057 @@
+{
+  "sourceSHA256": "1aa923d3bd7f00b354fad43d71025c60ccf59f453fa9311eed75407b68f506f3",
+  "status": "approved research-model traces, not native evidence",
+  "certificates": [
+    {
+      "level": 1,
+      "name": "left-mat",
+      "initialHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "unchanged",
+          "afterHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "unchanged",
+          "afterHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "unchanged",
+          "afterHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "8d03fcd725f1b6e6d740544eb7b2f7e89d4da7b9264bbb8b10a60c5c103ffaa8"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "3eb3d86775dc113e1567c3bce60b571ec3f29e2210f37cf3747ae99c44518e18"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "f73dcd4cbf3188199855b66396623d43f2623ee41f1606e3f09432ec0c52e058"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "daddd5178fc10ce1b2678f6dff65fdd8d34048554a3d8b9096b62da44b0dc262"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "a251f85ffca3c3e45346faa4b4efba2b95204cfd5352f11b59a6c355d566f248"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "f093aa123c8d9c119e448c77be9a67bbaa1b0a8f72bb7edac88aa8426a805bbe"
+        },
+        {
+          "action": {
+            "op": "checkPack"
+          },
+          "result": "passed",
+          "afterHash": "0239955ef2ce048d80a4bb90fc69487894ae49e8565eaaec1f50fdcc4ad5e01d"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "name": "right-mat",
+      "initialHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "unchanged",
+          "afterHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "unchanged",
+          "afterHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "unchanged",
+          "afterHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              1,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "bd011d9589e0d8ce051ae56bb6bc9f3698b51e8138accf368f88231a7a925dde"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "31c44891887b585381f206295b800a8e84472b2f40278d33127cd91b49f46d00"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "3575c4c0725a2b4bdfb1eeb074c4f1463beb7781f2374dfa67cafc06fcfc15de"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "7a8e71fdc107cae82437f432190f121e2f7eb320beb64cff564be08285187c15"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              0,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "d91ba6238ca12cab3fcd1d90e022d2d43663a9ef438290ba2da2c2590b967582"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "bef78ff4ad65c112bb9d6f3c5eae176ddf150ba8b5d58728b367dca66952d3e5"
+        },
+        {
+          "action": {
+            "op": "checkPack"
+          },
+          "result": "passed",
+          "afterHash": "417c6b8c7611506bf2974d541c49e058929cf0f3ab4deb6775cdd6b1663c310f"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "name": "overlap-boundary-cancel-recover",
+      "initialHash": "415a3add5b4908706e3d5ff22033933d6583c26e67df06e56e13477294c009d1",
+      "steps": [
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "8d03fcd725f1b6e6d740544eb7b2f7e89d4da7b9264bbb8b10a60c5c103ffaa8"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "3eb3d86775dc113e1567c3bce60b571ec3f29e2210f37cf3747ae99c44518e18"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "preview-invalid",
+          "afterHash": "529232f7657138eaf74b37b8fa09a0a4f83797b1a6038367f95cf56eebc94eba"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "blocked-placement",
+          "afterHash": "529232f7657138eaf74b37b8fa09a0a4f83797b1a6038367f95cf56eebc94eba"
+        },
+        {
+          "action": {
+            "op": "cancel"
+          },
+          "result": "cancelled",
+          "afterHash": "3eb3d86775dc113e1567c3bce60b571ec3f29e2210f37cf3747ae99c44518e18"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-invalid",
+          "afterHash": "a1df7f74436ff7a50649d11af438064d1d3a2831035a600ddee244791ab135b7"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "blocked-placement",
+          "afterHash": "a1df7f74436ff7a50649d11af438064d1d3a2831035a600ddee244791ab135b7"
+        },
+        {
+          "action": {
+            "op": "cancel"
+          },
+          "result": "cancelled",
+          "afterHash": "3eb3d86775dc113e1567c3bce60b571ec3f29e2210f37cf3747ae99c44518e18"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "f73dcd4cbf3188199855b66396623d43f2623ee41f1606e3f09432ec0c52e058"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "daddd5178fc10ce1b2678f6dff65fdd8d34048554a3d8b9096b62da44b0dc262"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "a251f85ffca3c3e45346faa4b4efba2b95204cfd5352f11b59a6c355d566f248"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "f093aa123c8d9c119e448c77be9a67bbaa1b0a8f72bb7edac88aa8426a805bbe"
+        },
+        {
+          "action": {
+            "op": "checkPack"
+          },
+          "result": "passed",
+          "afterHash": "0239955ef2ce048d80a4bb90fc69487894ae49e8565eaaec1f50fdcc4ad5e01d"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "name": "turn-long-tube",
+      "initialHash": "d79959dacd328bf255022775220fc14cb1e6837004f739b6b42148d45ef3f600",
+      "steps": [
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "preview-invalid",
+          "afterHash": "916b60f0f3893ba7f56a023a05100f886fa469756138aecd74da977bb0bdc3ca"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "blocked-placement",
+          "afterHash": "916b60f0f3893ba7f56a023a05100f886fa469756138aecd74da977bb0bdc3ca"
+        },
+        {
+          "action": {
+            "op": "cancel"
+          },
+          "result": "cancelled",
+          "afterHash": "d79959dacd328bf255022775220fc14cb1e6837004f739b6b42148d45ef3f600"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "e919766f12f37f8c25113929b06c22a3c6310c0c1c98bbb38bdac811ccbe6b8c"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "9a1bfc909d49a413cebd3a1deb17ea4ae0930888c96abb65017057ac1bad3953"
+        },
+        {
+          "action": {
+            "op": "checkPack"
+          },
+          "result": "passed",
+          "afterHash": "04638b90ee937d3ddec91cfa6a32feed0ef0a496f5c63ce3d287b5bff6b0274d"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "name": "different-gap",
+      "initialHash": "d79959dacd328bf255022775220fc14cb1e6837004f739b6b42148d45ef3f600",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "unchanged",
+          "afterHash": "d79959dacd328bf255022775220fc14cb1e6837004f739b6b42148d45ef3f600"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "5449b2f97ffcab939ec4d53f1106a05ba937f26502b78fccf75500667a05753e"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "4170e4cc9e98dc43aab45ac49e99a1cc9b309963b3e1dbbf9dd597bed2971462"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "8d37a85c890e70ed0d4e2b2d2343fb2a47edbacc4ff6bc8a9b02d94afb548e39"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              1,
+              1,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "abfa78e893a32ef2ba4fbfef444d3d0fbd66f50a76341e5b93086ab22a375ab5"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "603b3d0373e5c242bc1ab89300b58c88eefee6c60505edb998b4da1bd857e04a"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "01ced7ea04c656a2755a9db08348600fe3614f8bb95720bfd737b0557bd71c39"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "7ee50cbc839c2adc9de498b5ae5a7776aa3f880ae2a635359373e2c42c79edfe"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "7a3773e53f6dc83f9e9af7c8ad2bb372e9cbb447e50bc80a1cf667fdea0e1110"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "1d30c48e57c6e9ae3cafcf6484146df5155283eec205ea1cbc449c6e8d2b4de3"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "770de45240d74eb5c31090bbccfda48463e8e58246515b4891d920fe3a3ba3cd"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "bc20b0ae2457d954f3c16eafcfb3758583d2ba7452a59ef8d3519e6c5961955e"
+        },
+        {
+          "action": {
+            "op": "checkPack"
+          },
+          "result": "passed",
+          "afterHash": "4b724503b5d56ed7afa4dfc147ce00af9acf6fd71bd4cfada377a78916bcd76a"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "name": "player-removes-ball",
+      "initialHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2",
+      "steps": [
+        {
+          "action": {
+            "op": "start",
+            "mission": "book"
+          },
+          "result": "started",
+          "afterHash": "ee880ddc2e925fb3c63dc989579fc6974cb2af075f01853a2e248656e8b7174d"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "blocked:ball",
+          "afterHash": "ee880ddc2e925fb3c63dc989579fc6974cb2af075f01853a2e248656e8b7174d"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "0703148d637cb532b74194a522604dfd76478a2cf7713dae4cdf3f237a9eba51"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "passed",
+          "afterHash": "cff6ecc082dfc88f6579ce4240a8e1f90fdd901147361f6eb1366b8a6cce1b67"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "d63c25d160001a9703d4298d66c53c04e535484d629bb0b1b81d8cbe6acf16c8"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "name": "return-and-swap-two",
+      "initialHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2",
+      "steps": [
+        {
+          "action": {
+            "op": "start",
+            "mission": "book"
+          },
+          "result": "started",
+          "afterHash": "ee880ddc2e925fb3c63dc989579fc6974cb2af075f01853a2e248656e8b7174d"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "blocked:ball",
+          "afterHash": "ee880ddc2e925fb3c63dc989579fc6974cb2af075f01853a2e248656e8b7174d"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "074a032e52c324aded5d9bc1253b741ca391db7371aedba4e8e275e31c22a3e0"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "636e053d0a256c47f0fe924668ad706fad0bafbe95667d590354e0a722d1c240"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "016ac6f2ed5083f274719f28b8d9624f4ea7ce194fabdfc93a7d8ac47f7c0d8b"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "bd6d983ded675637d7c16dee01c03fd79098accc11dcf5139812dc3a97d10a85"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "f7c7ce90f85f736401d3af88e14fadc73c60d6ca10ecc6a3022ee2e46e2ac3a6"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "000f912c482f923ec4343856cc09f952e7dbe65bc2d617dd523ac5b7d5ea79f3"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "book"
+          },
+          "result": "started",
+          "afterHash": "fb9c3add5a5702bd69cb2547484f3c384158507a6881334d83915a1449d0ad0c"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "passed",
+          "afterHash": "c96340fe2141ac5dd14b21d1401d599fdd4fe1d26aaec4f88400434c7c5baa87"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "737a3be31c652664322cd26df61dfc16b5986572cddb8eae7cbab700c02b7b7e"
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "name": "fix-two-and-first-pair",
+      "initialHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2",
+      "steps": [
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "974cbbdedd62892e1a8c5300997394c87df0b32ac9996432090580e362993264"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "book-cup-first",
+          "afterHash": "974cbbdedd62892e1a8c5300997394c87df0b32ac9996432090580e362993264"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "blocked:ball",
+          "afterHash": "974cbbdedd62892e1a8c5300997394c87df0b32ac9996432090580e362993264"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "074a032e52c324aded5d9bc1253b741ca391db7371aedba4e8e275e31c22a3e0"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "636e053d0a256c47f0fe924668ad706fad0bafbe95667d590354e0a722d1c240"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "016ac6f2ed5083f274719f28b8d9624f4ea7ce194fabdfc93a7d8ac47f7c0d8b"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "bd6d983ded675637d7c16dee01c03fd79098accc11dcf5139812dc3a97d10a85"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "f7c7ce90f85f736401d3af88e14fadc73c60d6ca10ecc6a3022ee2e46e2ac3a6"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "000f912c482f923ec4343856cc09f952e7dbe65bc2d617dd523ac5b7d5ea79f3"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "6cff1960e740669fabfeb61761afdc0d42a7e6bf5a79f8020e060a63687c3624"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "35c5eb0c20eed9c042abd481f0a6ff55acb3a0cb1e52421839caf56288de88ca"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "5a05930d3350368378b60746afcd5995456aa9ca453d3a89aa8e887e76eb139f"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "534d511ffe70458359d4fb7d6d10598db8a5df27b626544e8257aca7911073d5"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "774929394b91f67002d8834b71708060d1f96b1c2b7bd4c2cfef53d3af166f75"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "011cc550000cfc5eb54abadfea5efbfea7dbb436d813dd09a908e22eab594df1"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "f41a642e8936010440c5a7035074d43ed29da528efc7cfd104491e26cf75d2f8"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "e99a1ab2a286ddc093db557a500ce7ee47421c502b547a839789181c19e97cd7"
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "name": "layout-a-cup-first",
+      "initialHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "72fca532def2772a05cf7ef05bfe91c35b9776dce26cba57a2b8373408be1230"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "b3dbe179fbf9827617bae8808d24deb2465e8940a64f16db40a50a5663f6d1a9"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "6c80fbfa8ea9efc3d6101b6ba1065793a03cbab9b9fef0cd8759070c948cb026"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "53500ddf630590936617d6563ad6fdd80b98c006f91e99315df7bb912ae088e5"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "97d0c04f0ac46a3df26df24e3db6ad61ee3b1061ada10e49e33e83e4a60acc42"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "81c40d7ced8ff90b0faad4b45ce13249dba9dd561b13a50f15f12dda487b1380"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "bc1bf982cdcfc2f4520214be4f3845ed7f6054bef4e60b98aed073ff26aab203"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "2dd95d0fa62a7063146cae587f25df351c2e39eccd5cb9d655bba49f83903058"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "127211c194c1a00f536bbbd6f52d517cb47b2b176f396aec97743c03a6d0f552"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "96fae44089cd9e7074f27e391cf63ad9447ac41f75633bc37b91a1bf9e8f2772"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              2,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "d2359e559f5b3d4e4e1b5211e7a43d6ce79fa683d712f3f4dc632ffc5c68ca3c"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "b819e82fc274c680c49f27f5b326669af9cd48f84dd076b18f21c9849cd0fbf3"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              0,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "51b17d08f05a84d17e51299472539bbde202dd6b5097c26baf66f424b933421b"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "24393f640a2e9873f4d80aa4b68644a84044acf1a5d060a335e85f527b7fe857"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              1,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "a86fc736b166443f67d5df8ef0159ebb9697147c38daee098f1ffed7a5665753"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "dc44d66627e32ba1bb52ac92eeece7ab2607b5f1bc13f648165fad8f17c3fbae"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "29eab1e7f5a227b2e480e79ca89a511ff3bff5001101700146242c78f0ef49ff"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "3610a642b8fb1e459411b32fe9685b7677947c92feb46ab4f3fec28a8c60eddb"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "a07a94805813ed3edbf0e024dd574ef4874ecf9e5790b0391d3886857d3f37f2"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "f7cb9a7ef0c90a79dc101dbe257addcbc0e4b5b8b83e31bd09c6824417a5055f"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "32150051ab8e159038a3b6188e73dd150a60aa81a1fb3c22ae034fc37e825fce"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "f8f790a760cf20771b35438dbd169b1220826e8ccbb3178d68e209ea0a4f0a67"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "400a930b82fab0bae6dfb49d4ba216ce95697c80c3a1f42170431068125221bd"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "e99ada6c28d55c93349d038a5da48abf507d5f379aca29c0e519068b23d99f42"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "b417482dc1dfd973d9e93d6819128d5ff0a4212dfe6bb8df53eabd9d28e7ea24"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "0e0fc926ee82a96963d5e228f85d60e5ee53e9419bf134412d08bdc260443be1"
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "name": "blocked-mat-repack",
+      "initialHash": "41ee015a4a896edfa83bae82a589fd0480a75204dc50a3c1edd1299e45354ec6",
+      "steps": [
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "59f364d4d91a83b12569e9a9677895be2436c99df783cc9a92a84e0a00c759bd"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "must-keep-others",
+          "afterHash": "59f364d4d91a83b12569e9a9677895be2436c99df783cc9a92a84e0a00c759bd"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "blocked:book,cup",
+          "afterHash": "59f364d4d91a83b12569e9a9677895be2436c99df783cc9a92a84e0a00c759bd"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "41ee015a4a896edfa83bae82a589fd0480a75204dc50a3c1edd1299e45354ec6"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "e9c16e3599e1107559e3834d52ff392842cb75e2c5f6ce4f126073f95f2fe4d9"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "dc59019a16f879e34cb03e2289a5e5b788057919cb19f126577ddc21d08f45c6"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "8a7caebcbe7798cbb8152496db3c9a8531d85ec9362f4c720b1cba418ff02ab5"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "bf67dbdc5c3e6bd5bc618332bb7229b7c239ccf51ea06a09757560daebc5770b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "ec84d9a73a2b3204b8447738334aee0ff1a2e923d2f16e1b68883fe514259a2d"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "97f975485358d59a0451699c725bc62e060b50605f4d089e623d83c15c68acc2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "2cdd226a4235e9f0ec5e5f56d090513cb8a53b40323625dd504cbd460ea36def"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "2f175e33e1d3004070af4ae57077ba753c4503d6812b1fa13567cffd329ec2d5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "0070c4ad8eafa00e1f231e195274207feb1f90d23404827b3fcac177396881bc"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "52f9fb6a3b03e965a77dfadafb4e3f82824bc541df5c4aba86cade8ea0eb14b5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "acee3de63247b92e879b779733908373e6e51f0eae824c649ff6d4ce02c284c7"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "89031dda4cc3b8bdade360c68c213a3c1a88eecaee987a23d0d8a427dbfe9e27"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "15dfac468914e8fdd5aa0cdfae5d036cfdccc96a8dc2fc1fc2d621768c2b78db"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "ff176548cef9d5c587c4e1ce7cf461051ced812e88e74ebe9a1ac43358891a08"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              3,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "fcb44489d408a7b1bdba8bb7b4fc32a6c3a7f30a43a1c6c93aba27fc7ee82688"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "0574410aa854fbf6c2a5afc02a821c2b293dc138a249595b1df092d9bb6b609d"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "1db78abf102cb33032cf8adb10d600ad6f82331e2fc0b954ca7b53253fb1789a"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "14821abb335c55bfe4a7b8956df0694189d64825124d42b244d910e6a493c926"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "6d3994044e43de04bedfeba3dda75a3e45e35478db807b8ab36131eb40a3544c"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "a18ce117c6723093f9453e1a14a5a7855b99b4308ceb12928dcff8e485da8f4d"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "fddf93c01a87f70e1ad80cf28e6839d36415645dfe984b6f7c0bb5036490e6e4"
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "name": "mirror-layout",
+      "initialHash": "41ee015a4a896edfa83bae82a589fd0480a75204dc50a3c1edd1299e45354ec6",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "e9c16e3599e1107559e3834d52ff392842cb75e2c5f6ce4f126073f95f2fe4d9"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "dc59019a16f879e34cb03e2289a5e5b788057919cb19f126577ddc21d08f45c6"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "8a7caebcbe7798cbb8152496db3c9a8531d85ec9362f4c720b1cba418ff02ab5"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "bf67dbdc5c3e6bd5bc618332bb7229b7c239ccf51ea06a09757560daebc5770b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "ec84d9a73a2b3204b8447738334aee0ff1a2e923d2f16e1b68883fe514259a2d"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "97f975485358d59a0451699c725bc62e060b50605f4d089e623d83c15c68acc2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "970f694fd44537b5ee6e698e4eed9dee4d33a89919557fb35f058d3be60fa4c3"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "5c4aebc82fd5ce79408f04206e10076619345540fb6c6e20d124f7ed1ab69179"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              1,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "e6c1d364d31c5f6750379c947685a632d43d56aabde7989a3e1ea5545a84fae7"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "314156e5e13f708f86f97955a2ceb5853d0d36c7ccd214c887932d574b777ff2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "13a1b6a578a40b509e5b34c19a7ca630c07ed2fc6a5822c686ff823779b1e346"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "1da5d1d551ef085f2f73aa6d9f9f0426b98ce02c995fd903d1172a8169a3a329"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              1,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "c81751197bd3e41e359547cb89d050561fccc9fe2731e1773869935892da772f"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "2022a194bc186acc80cfc3206e84d5c92b57d504e11a0aebdd72410d8207f22d"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              0,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "3e548f391e799994c07d716bb4a2f97bbabed6b25d15dfd77d4fbcc908b9dd5e"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "d46d52aaf469b50d70e1c03b7dbafeaf0ccff35266c84b74025a07e99a6f85ac"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              1,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "2159ed20fc16cb82fd123129c8a598ae67e680d3a524a33d6120991405451c85"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "8dc83bc40c16b1053c8de384c8c3771c6fbc45a87a7fd9937c8ae96e3649055c"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "125b15ce17c7123997249689820656b8e49c6b48bf813e0370036f52fa3f0a8d"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "827872ccd9f53b4503acd1ffe26e867fbb45d7cac7d544d942f77294a27f1278"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "c739fce650dd750126133c966f7532810180a165c94c14e2125ddc20dfd661ab"
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "name": "book-cup-then-mat",
+      "initialHash": "41ee015a4a896edfa83bae82a589fd0480a75204dc50a3c1edd1299e45354ec6",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "e9c16e3599e1107559e3834d52ff392842cb75e2c5f6ce4f126073f95f2fe4d9"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "dc59019a16f879e34cb03e2289a5e5b788057919cb19f126577ddc21d08f45c6"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "8a7caebcbe7798cbb8152496db3c9a8531d85ec9362f4c720b1cba418ff02ab5"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "bf67dbdc5c3e6bd5bc618332bb7229b7c239ccf51ea06a09757560daebc5770b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "ec84d9a73a2b3204b8447738334aee0ff1a2e923d2f16e1b68883fe514259a2d"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "97f975485358d59a0451699c725bc62e060b50605f4d089e623d83c15c68acc2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "2cdd226a4235e9f0ec5e5f56d090513cb8a53b40323625dd504cbd460ea36def"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "2f175e33e1d3004070af4ae57077ba753c4503d6812b1fa13567cffd329ec2d5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "0070c4ad8eafa00e1f231e195274207feb1f90d23404827b3fcac177396881bc"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "52f9fb6a3b03e965a77dfadafb4e3f82824bc541df5c4aba86cade8ea0eb14b5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "acee3de63247b92e879b779733908373e6e51f0eae824c649ff6d4ce02c284c7"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "89031dda4cc3b8bdade360c68c213a3c1a88eecaee987a23d0d8a427dbfe9e27"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "15dfac468914e8fdd5aa0cdfae5d036cfdccc96a8dc2fc1fc2d621768c2b78db"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "ff176548cef9d5c587c4e1ce7cf461051ced812e88e74ebe9a1ac43358891a08"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              3,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "fcb44489d408a7b1bdba8bb7b4fc32a6c3a7f30a43a1c6c93aba27fc7ee82688"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "0574410aa854fbf6c2a5afc02a821c2b293dc138a249595b1df092d9bb6b609d"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "1db78abf102cb33032cf8adb10d600ad6f82331e2fc0b954ca7b53253fb1789a"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "14821abb335c55bfe4a7b8956df0694189d64825124d42b244d910e6a493c926"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "930d8d08c222a345588e2ad2145bf14b7bd930027b47f8abfac468b7ab047d6e"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "9c53bb6864feae1f60a536aef19e843689ab61c8b7e850f37fb8c6d826782f52"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "6488e006780d534aa713be2f3b3e37878ea51b19a1df097650cf8cbb84c87edc"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "ee916c0eb59bd8455075eea40865bf2327625449ce435eaaa0b1d6c1be45383f"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "7631edf5b03b242d708ccab49f700fb4b0ecfeff79c1ab0d21636ab1925c3ede"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "af123b42a077c77ab6bdb00e942da528d9cacb01ddc553cd6539764e1bbd1f76"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "f95f3ceed01b8b0eb9e4982de6c3fdde7747bef7a0e64f3a92c53df2d12e7578"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "16c05cf4de3ffbb0f07866e8dc4870ce6ddb4958b8dc2e031f6b2db437832c31"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "d332c5f2805a3b81e458281cf3d22c90040c6f7ff321699df2833bb815125629"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "996c08dd3316b9d83074819987b2624ea76ed8b1e556c79e21a0f2134f22614f"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "8625002659e6edf2f9d2a3c2a5b8a74ae0b9af7913209f7deca33d88896ffaeb"
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "name": "mat-then-book-cup",
+      "initialHash": "41ee015a4a896edfa83bae82a589fd0480a75204dc50a3c1edd1299e45354ec6",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "e9c16e3599e1107559e3834d52ff392842cb75e2c5f6ce4f126073f95f2fe4d9"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "dc59019a16f879e34cb03e2289a5e5b788057919cb19f126577ddc21d08f45c6"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "8a7caebcbe7798cbb8152496db3c9a8531d85ec9362f4c720b1cba418ff02ab5"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "bf67dbdc5c3e6bd5bc618332bb7229b7c239ccf51ea06a09757560daebc5770b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "ec84d9a73a2b3204b8447738334aee0ff1a2e923d2f16e1b68883fe514259a2d"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "97f975485358d59a0451699c725bc62e060b50605f4d089e623d83c15c68acc2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "2cdd226a4235e9f0ec5e5f56d090513cb8a53b40323625dd504cbd460ea36def"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "2f175e33e1d3004070af4ae57077ba753c4503d6812b1fa13567cffd329ec2d5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "0070c4ad8eafa00e1f231e195274207feb1f90d23404827b3fcac177396881bc"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "52f9fb6a3b03e965a77dfadafb4e3f82824bc541df5c4aba86cade8ea0eb14b5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "acee3de63247b92e879b779733908373e6e51f0eae824c649ff6d4ce02c284c7"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "89031dda4cc3b8bdade360c68c213a3c1a88eecaee987a23d0d8a427dbfe9e27"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "15dfac468914e8fdd5aa0cdfae5d036cfdccc96a8dc2fc1fc2d621768c2b78db"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "ff176548cef9d5c587c4e1ce7cf461051ced812e88e74ebe9a1ac43358891a08"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              3,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "fcb44489d408a7b1bdba8bb7b4fc32a6c3a7f30a43a1c6c93aba27fc7ee82688"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "0574410aa854fbf6c2a5afc02a821c2b293dc138a249595b1df092d9bb6b609d"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "1db78abf102cb33032cf8adb10d600ad6f82331e2fc0b954ca7b53253fb1789a"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "14821abb335c55bfe4a7b8956df0694189d64825124d42b244d910e6a493c926"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "6d3994044e43de04bedfeba3dda75a3e45e35478db807b8ab36131eb40a3544c"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "aaf2308ae2dc93bd9503e63be646c68a3f706143df052a29417ac11525218f4a"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "2e9aa0bb1ff2a9c79a740ba65ed8cf31a50f4fd16cfd47b9df84924ede7ee52b"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "ae96bc7bf28c2dbf1118113e28deddd49dc04c4c0a22ef2d85905a3c4e64f8a3"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "d6f77a8ad99fd333f3c742165c5a32f7f00e5e0d45d75384df4eac7af5e1a270"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "25737f767676fc41ae71757aa52cfc9d55445a511510e1bc65d50db3b3723a6f"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "fe77f000ed4807d85ba7b2f0c3cfc7a9f5ac6ce809a59c1b22ec2bff3f766be6"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "691305ef6ac5498d0aba3ca25532955b941c9ed47121a31895dc661a75948d7c"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "b19df80af59ff870d73075c606c8575a283b29c42b324c2c55a9f5b5cb423c29"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "e303496cfa6929404877b59772b848d323be9cfbeabbd187feb046e46dd4ec92"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "8625002659e6edf2f9d2a3c2a5b8a74ae0b9af7913209f7deca33d88896ffaeb"
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "name": "stale-pass-invalidation",
+      "initialHash": "41ee015a4a896edfa83bae82a589fd0480a75204dc50a3c1edd1299e45354ec6",
+      "steps": [
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "14b3628aaeb36cfbff322d1686e7cba0136d7bdb1028ecd5db53651d79eb2ead"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "98e4e0c617f20d4a37ff4853662e211617524bbba645e1fc3dca39280eeec7fa"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "03e86439f413f63596a27b902dd48cdb6bec9cc48d7b501c1865911d0872f838"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "4469fa88bbfc19dc02d43fd85fd4cf0a62d702a9633c0efdbeb1ba88dddb853f"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "b7615b7b2beb581ef519c91ccb071fb7faf7bc2c65ab1b955da8c8b1925d1107"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "ddf367ac81d0dc7b7a644208bada2eebca9cf1bf3081a779c61f8e3ed306ba52"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "681b044b37e75ebc0d5bd025774e5bd68349d3982a87718adbd9355d7b0f0dcd"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "de96d25fd26dc6290d2131849696a0e71c0715620f7293dae658d345842c4731"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "5a52786149033471fd6fa3960c314b9993a87335b2e57f5cee639d77b5832399"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "blocked:book,cup",
+          "afterHash": "5a52786149033471fd6fa3960c314b9993a87335b2e57f5cee639d77b5832399"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "de96d25fd26dc6290d2131849696a0e71c0715620f7293dae658d345842c4731"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "e9c16e3599e1107559e3834d52ff392842cb75e2c5f6ce4f126073f95f2fe4d9"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "dc59019a16f879e34cb03e2289a5e5b788057919cb19f126577ddc21d08f45c6"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "8a7caebcbe7798cbb8152496db3c9a8531d85ec9362f4c720b1cba418ff02ab5"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "bf67dbdc5c3e6bd5bc618332bb7229b7c239ccf51ea06a09757560daebc5770b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "ec84d9a73a2b3204b8447738334aee0ff1a2e923d2f16e1b68883fe514259a2d"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "97f975485358d59a0451699c725bc62e060b50605f4d089e623d83c15c68acc2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "2cdd226a4235e9f0ec5e5f56d090513cb8a53b40323625dd504cbd460ea36def"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "2f175e33e1d3004070af4ae57077ba753c4503d6812b1fa13567cffd329ec2d5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "0070c4ad8eafa00e1f231e195274207feb1f90d23404827b3fcac177396881bc"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "52f9fb6a3b03e965a77dfadafb4e3f82824bc541df5c4aba86cade8ea0eb14b5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "acee3de63247b92e879b779733908373e6e51f0eae824c649ff6d4ce02c284c7"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "89031dda4cc3b8bdade360c68c213a3c1a88eecaee987a23d0d8a427dbfe9e27"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "15dfac468914e8fdd5aa0cdfae5d036cfdccc96a8dc2fc1fc2d621768c2b78db"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "ff176548cef9d5c587c4e1ce7cf461051ced812e88e74ebe9a1ac43358891a08"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              3,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "fcb44489d408a7b1bdba8bb7b4fc32a6c3a7f30a43a1c6c93aba27fc7ee82688"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "0574410aa854fbf6c2a5afc02a821c2b293dc138a249595b1df092d9bb6b609d"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "1db78abf102cb33032cf8adb10d600ad6f82331e2fc0b954ca7b53253fb1789a"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "14821abb335c55bfe4a7b8956df0694189d64825124d42b244d910e6a493c926"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "6d3994044e43de04bedfeba3dda75a3e45e35478db807b8ab36131eb40a3544c"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "aaf2308ae2dc93bd9503e63be646c68a3f706143df052a29417ac11525218f4a"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "2e9aa0bb1ff2a9c79a740ba65ed8cf31a50f4fd16cfd47b9df84924ede7ee52b"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "ae96bc7bf28c2dbf1118113e28deddd49dc04c4c0a22ef2d85905a3c4e64f8a3"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "b201d7cbebc569d378421aeb119b134434cc3aa909ed90b6240375ab21e6a44a"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "680849339c325cc6c0f092aff7a4596d8cf17d824c8276f339f940b022ec8ea3"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "b4cbc2a9bb4b19af50a11c31624ed77987d9c586863cd251303735f1eec43cb8"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "3aa08714eaad3c80bf6a31bf5bbb8050118947a5d6acfe7922b5dde7040caa69"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "61b4651089b54c7ffdff6a2564a80b41f3022e4595a3a74c18e90152253730a8"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "b07e9b856e585bcfe03321c3a263317b6e86684e8ea2101295450bd5fefc8ff6"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "8625002659e6edf2f9d2a3c2a5b8a74ae0b9af7913209f7deca33d88896ffaeb"
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "name": "cancel-undo-reset-recovery",
+      "initialHash": "41ee015a4a896edfa83bae82a589fd0480a75204dc50a3c1edd1299e45354ec6",
+      "steps": [
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "e9c16e3599e1107559e3834d52ff392842cb75e2c5f6ce4f126073f95f2fe4d9"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "dc59019a16f879e34cb03e2289a5e5b788057919cb19f126577ddc21d08f45c6"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "8a7caebcbe7798cbb8152496db3c9a8531d85ec9362f4c720b1cba418ff02ab5"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "bf67dbdc5c3e6bd5bc618332bb7229b7c239ccf51ea06a09757560daebc5770b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "ec84d9a73a2b3204b8447738334aee0ff1a2e923d2f16e1b68883fe514259a2d"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "97f975485358d59a0451699c725bc62e060b50605f4d089e623d83c15c68acc2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "2cdd226a4235e9f0ec5e5f56d090513cb8a53b40323625dd504cbd460ea36def"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "2f175e33e1d3004070af4ae57077ba753c4503d6812b1fa13567cffd329ec2d5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "0070c4ad8eafa00e1f231e195274207feb1f90d23404827b3fcac177396881bc"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "52f9fb6a3b03e965a77dfadafb4e3f82824bc541df5c4aba86cade8ea0eb14b5"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "acee3de63247b92e879b779733908373e6e51f0eae824c649ff6d4ce02c284c7"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "89031dda4cc3b8bdade360c68c213a3c1a88eecaee987a23d0d8a427dbfe9e27"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "15dfac468914e8fdd5aa0cdfae5d036cfdccc96a8dc2fc1fc2d621768c2b78db"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "ff176548cef9d5c587c4e1ce7cf461051ced812e88e74ebe9a1ac43358891a08"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              3,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "fcb44489d408a7b1bdba8bb7b4fc32a6c3a7f30a43a1c6c93aba27fc7ee82688"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "0574410aa854fbf6c2a5afc02a821c2b293dc138a249595b1df092d9bb6b609d"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "1db78abf102cb33032cf8adb10d600ad6f82331e2fc0b954ca7b53253fb1789a"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "14821abb335c55bfe4a7b8956df0694189d64825124d42b244d910e6a493c926"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "6d3994044e43de04bedfeba3dda75a3e45e35478db807b8ab36131eb40a3544c"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "aaf2308ae2dc93bd9503e63be646c68a3f706143df052a29417ac11525218f4a"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "2e9aa0bb1ff2a9c79a740ba65ed8cf31a50f4fd16cfd47b9df84924ede7ee52b"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "30c940fe3b78a21e0828ee57dc549fa0a7f9ffc2185351da57b663545a98ce69"
+        },
+        {
+          "action": {
+            "op": "cancel"
+          },
+          "result": "cancelled",
+          "afterHash": "2e9aa0bb1ff2a9c79a740ba65ed8cf31a50f4fd16cfd47b9df84924ede7ee52b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "a17aeab4c2ff0545f0244f4c5d012a9615549460b34845c191b0014038c16ff1"
+        },
+        {
+          "action": {
+            "op": "undo"
+          },
+          "result": "undone",
+          "afterHash": "4128b71282c4d8b4149ffb11d82c8d1d5d69f373f69abd319f95dd2322540065"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "97783e63df9d4a4e8040c22f75db40c365b09cd0acce7fc27817799b61f069c7"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "9659945a13014976c5384e0f217eb7a365afba9e6f7539b876a40933fc16a572"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "f2a93476eeb57aeddbf9c47d9b576e7b16ce7ccc0fe21eefa755b3f345be89fa"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "727a8ea4719201224160f4023e07bbdf75a5965e11768ac29ca2d6325fbabe0d"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "fed3eaff25e0ce1ff342094ceaa528d3589dd5934324f0f24cf459d5075b0fee"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "8d4bd4704cd9c39eefc7f53bf2d3211d78603c2f6c15c8bddc937ab4fcfce567"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "ccf0d6b7bb3063eb5292e87db94271b2d0b92f88ae00be13a7be7ab2d4a0854d"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "5691e79d23677c430fa4650de8e96f4a9b0f96b755629ca3dcaa63227f848ed1"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "628c8aee697d0147566514975db5e3802f7b82bdb9aa450275624d5fac515caa"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "194ef65ee1e1ce03526670a112306f01119cebf667c62c54927f505a1d8aa7cc"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "152da197a002126770d17b1a1ffa7c8b70c7eefc9672909634a5e5297ac1ef44"
+        },
+        {
+          "action": {
+            "op": "reset"
+          },
+          "result": "reset",
+          "afterHash": "1aae50f63c41915ae86fe036fa1c66784e35e342be35a57297bbd7cbf722533b"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "mat"
+          },
+          "result": "edited",
+          "afterHash": "bcb3b9624b08ebb348b966e86e414dcc1c93131454cf8d900136a731aaf7ba2f"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "tube"
+          },
+          "result": "edited",
+          "afterHash": "09cb3990eedd0bcc01284a354408507215983796749cc330528bf4aab6f2cd2f"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "box"
+          },
+          "result": "edited",
+          "afterHash": "07bf184823cf21bf67213d699ef57b9af9aac5a1fef43c5515b6d7798f0533f3"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "book"
+          },
+          "result": "edited",
+          "afterHash": "36a590d755571cb94ba3c7b8db9a80e735bc7b9d205176c2d9828bc2506a19c4"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "cup"
+          },
+          "result": "edited",
+          "afterHash": "97baf87606474742da16a87fd7cd8d5a047652fbf1f89bca943ef2e66067ed99"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "edited",
+          "afterHash": "3219060552bbec8576db162bca4ba11349ae70ac240221ab7a99b0da2872649b"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "mat",
+            "at": [
+              0,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "affab5708c3d3921d88951033ad8cf8798edefe8962c4219f6eea49a4cfe5809"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "f9a41844ab85aac761f79fa32a1dce79222b8bea68efdb7b50cab6b14a289630"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "tube",
+            "at": [
+              0,
+              0,
+              1
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "f2d533896477dcce2916888beaab89aa4cc0c15765e087fdbda551377e864d41"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "475d66278a98450035082ee0a1947c7b25e644e98b845abd4d47e9325ec5568b"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "box",
+            "at": [
+              3,
+              0,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "59477d79948884cbef4ef6fec01a3e321baa2c1455ff664564d5e914e446d75c"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "397dd8ab509fda5742202471944d148089fb863b33b7adbf1be3e86246f99de9"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              2,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "7fd4f8f851e9b6fb80335ed6bc77a1b689f6200a0a923aa647ca37fcfed5130e"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "10b31d66b50eb36ba403ce541e68c5015397e06c152abe4a5050b2244a39cd57"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "cup",
+            "at": [
+              3,
+              2,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "432ec2dfe68ac4056f94e711d661491f5c03a8f4eed31803495c4d778417c209"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "344f3e00c6df387e53034a50968ecf9ac4085d75584019db877cd1bd048b73fd"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              2,
+              1,
+              0
+            ]
+          },
+          "result": "preview-valid",
+          "afterHash": "bf6185317e13e848cc99ba58d6ef013c4e71e43601a559ad191d5271613125d3"
+        },
+        {
+          "action": {
+            "op": "commit"
+          },
+          "result": "edited",
+          "afterHash": "ebd61944d9640af88b9b06cab40b17d57fa0f683f93a180cf7fbf335a2cefa3e"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "matOnly"
+          },
+          "result": "started",
+          "afterHash": "c2c018738b89c47e574a305e3836f8c2b3927f43b8e931002d18f75da0e6be5c"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "passed",
+          "afterHash": "29ad8a0293a843ef26c3e70c47a3a06b7c05a423dfcef0dade230121c91e8ece"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "785dcd745bde91dfea0557aea5c2a590637bfb8f9c140543db5896ff2d802ade"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "bookCup"
+          },
+          "result": "started",
+          "afterHash": "b65cdfc57f1f321cd78fe8f294e8382aecd2473a095227a9c50bd187715b0e55"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "taken",
+          "afterHash": "3bdbefd33bb86497aaf585462436cfe5169959b2ab3797f9ce5dd4ed55207286"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "cup"
+          },
+          "result": "taken",
+          "afterHash": "2cd75e64e38a81d0c5047c3456e61ccd5ad9cec9c69b8cf263b751277f8fe794"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "mat"
+          },
+          "result": "taken",
+          "afterHash": "2352c507842abaab71f9586b5ba80c586b8158ad1b3978b6d1334e4a1d1a37f3"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "d793ebc0814f5dc579a8975e7d202ded424d35735ca1f494f60b9e9de7643523"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "box"
+          },
+          "result": "taken",
+          "afterHash": "956755a4a02d872e5c73ae3fb3fefa485a8c709497391a7ec707d181376da199"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "tube"
+          },
+          "result": "passed",
+          "afterHash": "76358c3c4f16ea7d877797ff087f2b6e7525bd90840f4ddbb6aed88595e6e861"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "887e8677d1b439e4455c7363e56e4626f4e8af8df4fa6de9e98c328087af12cc"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "name": "invalid-repeat-and-trial-edit",
+      "initialHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2",
+      "steps": [
+        {
+          "action": {
+            "op": "preview",
+            "id": "ghost",
+            "at": [
+              0,
+              0,
+              0
+            ]
+          },
+          "result": "unavailable",
+          "afterHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              0.5,
+              0,
+              0
+            ]
+          },
+          "result": "invalid-input",
+          "afterHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "book",
+            "at": [
+              0,
+              0,
+              2
+            ]
+          },
+          "result": "invalid-input",
+          "afterHash": "3fcf0f70d07302a248523573a668a353e978acbb66793ab166f168e8887d16e2"
+        },
+        {
+          "action": {
+            "op": "start",
+            "mission": "book"
+          },
+          "result": "started",
+          "afterHash": "ee880ddc2e925fb3c63dc989579fc6974cb2af075f01853a2e248656e8b7174d"
+        },
+        {
+          "action": {
+            "op": "stow",
+            "id": "ball"
+          },
+          "result": "unavailable",
+          "afterHash": "ee880ddc2e925fb3c63dc989579fc6974cb2af075f01853a2e248656e8b7174d"
+        },
+        {
+          "action": {
+            "op": "preview",
+            "id": "ball",
+            "at": [
+              1,
+              1,
+              0
+            ]
+          },
+          "result": "unavailable",
+          "afterHash": "ee880ddc2e925fb3c63dc989579fc6974cb2af075f01853a2e248656e8b7174d"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "taken",
+          "afterHash": "0703148d637cb532b74194a522604dfd76478a2cf7713dae4cdf3f237a9eba51"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "ball"
+          },
+          "result": "already-out",
+          "afterHash": "0703148d637cb532b74194a522604dfd76478a2cf7713dae4cdf3f237a9eba51"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "passed",
+          "afterHash": "cff6ecc082dfc88f6579ce4240a8e1f90fdd901147361f6eb1366b8a6cce1b67"
+        },
+        {
+          "action": {
+            "op": "take",
+            "id": "book"
+          },
+          "result": "unavailable",
+          "afterHash": "cff6ecc082dfc88f6579ce4240a8e1f90fdd901147361f6eb1366b8a6cce1b67"
+        },
+        {
+          "action": {
+            "op": "return"
+          },
+          "result": "restored-snapshot",
+          "afterHash": "d63c25d160001a9703d4298d66c53c04e535484d629bb0b1b81d8cbe6acf16c8"
+        }
+      ]
+    }
+  ]
+}

@@ -143,7 +143,7 @@ test('平衡Page预算面板仍计时、真实休息守卫、epoch/准备失效�
 test('平衡Page退出失败重新核预算，重复/后台/旧epoch失败不能复活',()=>{
  const h=harness();h.enter();h.p.home(h.event());assert.equal(h.p.data.view,'exit-pending');assert.equal(h.intervals.size,0);h.expire();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'rest');assert.equal(h.intervals.size,1);
  h.navigation.at(-1).fail();assert.equal(h.intervals.size,1);h.p.home(h.event());const old=h.navigation.at(-1).fail;h.p.onHide();old();assert.equal(h.p._visible,false);assert.equal(h.intervals.size,0);
- h.p.onShow();h.p.home(h.event());h.clearEpoch();h.navigation.at(-1).fail();assert.equal(h.p._leaving,true);assert.equal(h.intervals.size,0);
+ h.p.onShow();h.p.home(h.event());h.clearEpoch();h.navigation.at(-1).fail();assert.equal(h.p._leaving,false);assert.equal(h.p.data.view,'rest');assert.equal(h.p._state,null);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,1);
 });
 test('平衡Page三视口大字、相邻配重圆片和孔位宽度，独立正常分包仅引用唯一facade',async()=>{
  const h=harness();h.enter();h.choose(6);
@@ -152,7 +152,7 @@ test('平衡Page三视口大字、相邻配重圆片和孔位宽度，独立正�
   const buttonWidth=(h.p.data.width-24)/4;assert.ok(buttonWidth>=68);assert.ok((large?44:36)+16<=buttonWidth);
   h.p._state={level:6,p:0,positions:{F:-4,A:2,B:3,C:4}};h.p.paint();const loads=h.p.data.layers[0].loads;const left=loads.map(v=>Number(v.style.match(/left:([\d.-]+)px/)[1])).sort((a,b)=>a-b);for(let i=1;i<left.length;i++)assert.ok(left[i]-left[i-1]>=28);
  }
- const css=fs.readFileSync(base+'.wxss','utf8');assert.match(css,/min-height:48px/);assert.match(css,/align-items:center;justify-content:center/);assert.match(css,/font-size:22px/);assert.match(css,/bw-slot-note\{min-height:56px/);assert.match(css,/bw-pivot-space\{min-height:108px/);assert.doesNotMatch(css,/height:\s*(?:568|504|1088)px/);assert.ok(!template.includes('catchtouchmove'));assert.ok(template.startsWith('<page-meta page-style="{{dragging?'));
+ const css=fs.readFileSync(base+'.wxss','utf8');assert.match(css,/min-height:48px/);assert.match(css,/align-items:center;justify-content:center/);assert.match(css,/font-size:22px/);assert.match(css,/bw-slot-note\{height:24px/);assert.match(css,/bw-pivot-space\{min-height:76px/);assert.doesNotMatch(css,/height:\s*(?:568|504|1088)px/);assert.ok(!template.includes('catchtouchmove'));assert.ok(template.startsWith('<page-meta page-style="{{dragging?'));
  const source=path.resolve('miniprogram/src'),outdir=path.resolve('artifacts/balance-workshop-20261023/isolated/subpackages/balance-workshop');
  const result=await bundleMiniProgram({entryPoints:[path.resolve(base+'.ts')],outbase:path.resolve('miniprogram/src/subpackages/balance-workshop'),outdir,bridge:{source:path.join(source,'lib/family-runtime.ts'),target:path.resolve(outdir,'../../lib/family-runtime.js'),mainLib:path.join(source,'lib'),mainOutputs:new Set([path.resolve(outdir,'../../lib/family-runtime.js')])}});
  assert.ok(!Object.keys(result.metafile.inputs).some(v=>v.startsWith('miniprogram/src/lib/')));assert.ok(result.files.reduce((n,v)=>n+Buffer.byteLength(v.contents),0)<96*1024);
@@ -165,4 +165,54 @@ test('平衡Page准备与休息页退出失败有可见反馈；刷新清摆法�
 
 test('平衡Page旧B6第二委托在新epoch已重新准备时，回到第一关不会保留无效委托索引',()=>{
  const h=harness();h.enter();h.choose(6);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.p.onHide();h.clearEpoch();assert.equal(h.runtime.prepareBalance(1),true);h.p.onShow();assert.equal(h.p.data.level,1);assert.equal(h.p.data.task,0);assert.equal(h.p.data.selected,'B');assert.equal(h.p._state.positions.B,null);
+});
+
+// Independent review B1/B2: assert the visible recovery/action, not only private flags.
+test('平衡Page当前退出请求在新epoch失败后回到可重试准备页，旧摆法与历史不能复活',()=>{
+ const h=harness();h.enter();h.place('B',1);h.p.home(h.event());const fail=h.navigation.at(-1).fail;h.clearEpoch();fail();
+ assert.equal(h.p.data.view,'prepare');assert.equal(h.p._leaving,false);assert.equal(h.p._state,null);assert.equal(h.p._epoch,1);assert.equal(h.p._history.length,0);assert.equal(Object.keys(h.p._saved).length,0);assert.equal(h.intervals.size,1);
+ assert.match(h.p.data.notice,/没退出成功/);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.ok(h.buttons(false).some(b=>b.handler==='prepare'));
+ const token=h.p.data.token;fail();assert.equal(h.p.data.token,token);assert.equal(h.intervals.size,1);
+ h.invoke('home');assert.equal(h.navigation.length,2);assert.equal(h.p.data.view,'exit-pending');
+});
+test('平衡Page新epoch已重新准备且当前退出失败时创建新局，并重核休息后保留再退出出口',()=>{
+ for(const rest of [false,true]) {
+  const h=harness();h.enter();h.choose(6);h.place('A',4);h.place('B',2);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.p.home(h.event());h.clearEpoch();assert.equal(h.runtime.prepareBalance(1),true);if(rest)h.expire();h.navigation.at(-1).fail();
+  assert.equal(h.p._leaving,false);assert.equal(h.p._epoch,1);assert.equal(h.p._state.level,1);assert.equal(h.p._state.positions.B,null);assert.equal(h.p.data.task,0);assert.equal(h.p.data.selected,'B');assert.equal(h.p._ever.filter(Boolean).length,0);assert.equal(h.p.data.view,rest?'rest':'play');
+  assert.match(h.p.data.notice,/没退出成功/);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,1);
+ }
+});
+test('平衡Page旧请求的失败不能取消新请求，新epoch隐藏页也不由旧失败回调重建',()=>{
+ const h=harness();h.enter();h.p.home(h.event());const old=h.navigation.at(-1).fail;h.p.onHide();h.clearEpoch();old();assert.equal(h.p._visible,false);assert.equal(h.intervals.size,0);
+ h.p.onShow();h.invoke('home');const current=h.navigation.at(-1).fail,token=h.p.data.token;old();assert.equal(h.p.data.view,'exit-pending');assert.equal(h.p.data.token,token);assert.equal(h.intervals.size,0);
+ current();assert.equal(h.p.data.view,'prepare');assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,1);
+});
+test('平衡Page跳关只完成B6两委托时，动作与进度文案只表达本关完成',()=>{
+ const h=harness();h.enter();h.choose(6);h.place('A',4);h.place('B',2);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.place('B',1);h.place('C',2);
+ assert.equal(h.p.data.allDone,true);assert.deepEqual(Array.from(h.p.data.levels.filter(l=>l.ever),l=>l.id),[6]);
+ const label=template.match(/<button wx:else[^>]*data-action="tools"[^>]*>([\s\S]*?)<\/button>/)?.[1];assert.ok(label);assert.equal(value(label,h.p.data),'选关再试');assert.doesNotMatch(template,/六关都试过了/);assert.match(template,/本关两份委托都曾完成/);
+});
+
+test('平衡Page确认行附近的反馈随试摆/确认/取消/失衡/撤销和占用拒绝同步',()=>{
+ const h=harness();h.enter();assert.ok(Array.isArray(h.p.data.localFeedback),'confirmation needs local feedback');assert.match(h.p.data.localFeedback.join('；'),/先选一个孔试摆，再点放下/);
+ const topBefore=JSON.stringify(h.p.data.feedback);h.invoke('destination',{x:2});assert.equal(JSON.stringify(h.p.data.feedback),topBefore);assert.match(h.p.data.localFeedback.join('；'),/B.*右二.*尚未放下/);assert.equal(h.p._state.positions.B,null);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/当前委托已摆好/);
+ h.tap('confirm');assert.match(h.p.data.localFeedback.join('；'),/B已放在右二/);assert.match(h.p.data.localFeedback.join('；'),/梁平了.*当前委托已摆好/);assert.match(h.p.data.feedback.join('；'),/梁平了/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/先选.*孔/);
+ h.invoke('destination',{x:1});h.tap('cancel');assert.match(h.p.data.localFeedback.join('；'),/取消.*原位/);assert.match(h.p.data.localFeedback.join('；'),/梁平了/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/尚未放下/);
+ h.invoke('destination',{x:1});h.tap('confirm');assert.match(h.p.data.localFeedback.join('；'),/B已放在右一/);assert.match(h.p.data.localFeedback.join('；'),/左边.*下沉/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/当前委托已摆好/);
+ h.tap('undo');assert.match(h.p.data.localFeedback.join('；'),/已撤销/);assert.match(h.p.data.localFeedback.join('；'),/梁平了.*当前委托已摆好/);
+ h.invoke('select',{id:'A'});h.p.destination(h.event({x:2}));assert.match(h.p.data.localFeedback.join('；'),/右二已有B.*A.*原位/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/占用、不可用，或/);
+ assert.ok(template.indexOf('id="balanceLocalFeedback"')>template.indexOf('id="balanceRail"'),'local result must stay beside confirmation, below the drag rail');assert.match(template,/wx:for="{{localFeedback}}"/);
+});
+test('平衡Page孔位短状态与可访问原因保留，标准/大字两排和支点区等高且减少空占',()=>{
+ const h=harness();h.enter();h.choose(2);h.invoke('select',{id:'B'});
+ const unavailable=h.p.data.slots.find(v=>v.x===-4);assert.equal(unavailable.reason,'不可用');assert.match(unavailable.accessibilityLabel,/本关.*B.*不能/);h.p.destination(h.event({x:-4}));assert.match(h.p.data.localFeedback.join('；'),/本关.*B.*不能/);
+ h.choose(1);const occupied=h.p.data.slots.find(v=>v.x===-2);assert.equal(occupied.reason,'已有A');assert.match(occupied.accessibilityLabel,/已有A/);
+ const css=fs.readFileSync(base+'.wxss','utf8');assert.match(css,/bw-slot-note\{height:24px/);assert.match(css,/large \.bw-slot-note\{height:28px/);assert.match(css,/bw-pivot-space\{min-height:76px/);assert.match(css,/large \.bw-pivot-space\{min-height:80px/);assert.doesNotMatch(css,/bw-slot-note\{min-height:56px|bw-pivot-space\{min-height:108px/);
+ for(const large of [false,true])for(const width of [320,375,430]) {const note=large?28:24,row=48+4+note,total=2*row+8;assert.equal(total,row+8+(large?80:76));assert.equal(224-total,large?56:64);const col=(Math.min(width-24,406)-24)/4;for(const s of h.p.data.slots)assert.ok(s.reason.length*(large?22:18)<=col);}
+ h.choose(4);h.invoke('select',{id:'pivot'});assert.equal(h.p.data.slots.length,3);h.invoke('select',{id:'A'});assert.equal(h.p.data.slots.length,8);assert.match(css,/bw-slots\{[^}]*gap:8px/);
+ assert.match(template,/aria-label="{{item.accessibilityLabel}}"/);assert.match(template,/梁下看孔位，配重上看份重/);assert.doesNotMatch(template,/圆片看份重|放下按钮才可用/);
+});
+
+test('平衡Page选中按钮的大字盒模型不增加高度，仍有清楚的选中描边',()=>{
+ const css=fs.readFileSync(base+'.wxss','utf8'),selected=css.match(/\.bw button\.selected\{([^}]+)\}/)?.[1];assert.ok(selected);assert.match(selected,/border:2px solid/);assert.match(selected,/box-shadow:inset 0 0 0 1px/);assert.equal(28+2*8+2*2,48);
 });

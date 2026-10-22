@@ -9,13 +9,15 @@ const template=fs.readFileSync(base+'.wxml','utf8');
 for(const m of template.matchAll(/{{([\s\S]*?)}}/g))assert.doesNotMatch(m[1],/&(?:amp|lt|gt|quot);/);
 const root={children:[]},stack=[root];
 for(const m of template.matchAll(/<(\/)?([a-z][a-z-]*)([^>]*?)(\/?)>/g)){
- if(m[1]){assert.equal(stack.pop().name,m[2]);continue;}
+ if(m[1]){const closed=stack.pop();assert.equal(closed.name,m[2]);if(closed.name==='text')closed.text=template.slice(closed.contentStart,m.index);continue;}
  const attrs=Object.fromEntries([...m[3].matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(a=>[a[1],a[2]??true]));assert.ok(!(attrs['wx:else']&&attrs['wx:for']),'else and for must not share a node');
- const n={name:m[2],attrs,children:[]};stack.at(-1).children.push(n);if(!m[4])stack.push(n);
+ const n={name:m[2],attrs,children:[],contentStart:m.index+m[0].length};stack.at(-1).children.push(n);if(!m[4])stack.push(n);
 }
 assert.equal(stack.length,1);
-function val(a,s){if(typeof a!=='string')return a;const m=a.match(/^{{([\s\S]*)}}$/);return m?vm.runInNewContext('('+m[1]+')',s):a.replace(/{{([\s\S]*?)}}/g,(_,x)=>String(vm.runInNewContext('('+x+')',s)));}
+function val(a,s){if(typeof a!=='string')return a;const m=a.match(/^{{([^{}]*)}}$/);return m?vm.runInNewContext('('+m[1]+')',s):a.replace(/{{([\s\S]*?)}}/g,(_,x)=>String(vm.runInNewContext('('+x+')',s)));}
 function buttons(nodes,s,result=[]){for(const n of nodes){const a=n.attrs;if(a['wx:if']&&!val(a['wx:if'],s))continue;const render=scope=>{if(n.name==='button'&&a.bindtap&&!val(a.disabled,scope))result.push({handler:a.bindtap,dataset:Object.fromEntries(Object.entries(a).filter(([k])=>k.startsWith('data-')).map(([k,v])=>[k.slice(5),val(v,scope)]))});buttons(n.children,scope,result);};if(a['wx:for'])val(a['wx:for'],s).forEach((item,index)=>render({...s,item,index}));else render(s);}return result;}
+// Resolve text only in the currently visible WXML branch; model fields alone are not visible feedback.
+function visibleText(nodes,scope,result=[]){for(const n of nodes){const a=n.attrs;if(a['wx:if']&&!val(a['wx:if'],scope))continue;const render=local=>{if(n.name==='text')result.push(val(n.text||'',local));visibleText(n.children,local,result);};if(a['wx:for'])val(a['wx:for'],scope).forEach((item,index)=>render({...scope,item,index}));else render(scope);}return result;}
 const bundle=await build({entryPoints:[base+'.ts'],bundle:true,write:false,format:'cjs',platform:'browser',target:'es2018',plugins:[{name:'explicit-simulated-shared-runtime',setup(b){b.onResolve({filter:/family-runtime\.ts$/},()=>({path:'test-runtime',external:true}));}}]});
 const copy=x=>structuredClone(x);
 function harness(){
@@ -39,7 +41,7 @@ function harness(){
  const move=code=>{const [a,b]=code.split('>');tap('choose',{id:a});tap('choose',{id:b});action('confirm');};
  const switchTo=id=>{if(id==='L6b'&&p._current!=='L6a'&&p._current!=='L6b')switchTo('L6a');action('tools');tap('chooseLevel',{id});action('switch');};
  const touch=(handler,source,points,changed=points)=>p[handler]({...event({id:source}),touches:points.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier}))});
- return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,
+ return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,text:()=>visibleText(root.children,p.data).join('\n'),buttons:()=>buttons(root.children,p.data),
   newPage(){const q={...definition,data:copy(definition.data)};q.setData=(patch,done)=>{Object.assign(q.data,copy(patch));done?.();};q.onLoad();q.onShow();return q;},
   enter(){tap('prepare');},flush(){for(let limit=0;callbacks.length||queries.length;limit++){assert.ok(limit<100);while(callbacks.length)callbacks.shift()();while(queries.length)queries.shift()();}},
   advance(ms){now+=ms;for(const [n,t]of [...timers])if(t.at<=now){timers.delete(n);t.f();}},expire(){restUntil=now+5000;},clear(){epoch++;prepared=false;},unprepare(){prepared=false;},large(v){large=v;}};
@@ -111,4 +113,52 @@ test('fresh Page discards old trial but reads the same real rest deadline; it do
 test('delayed render release rechecks preparation and delayed drop rechecks real rest before exposing actions',()=>{
  const h=harness();h.enter();h.fault.delay=true;h.p.onResize();h.unprepare();h.flush();assert.equal(h.p.data.view,'prepare');assert.equal(Object.keys(h.p._games).length,0);
  const q=harness();q.enter();q.touch('touchStart','S',[[40,320]]);q.touch('touchMove','S',[[140,210]]);q.fault.queryDelay=true;q.touch('touchEnd','S',[],[[140,210]]);q.expire();q.fault.queryDelay=false;q.flush();assert.equal(q.p.data.view,'rest');assert.equal(q.p._preview,null);assert.deepEqual(copy(q.p.game().state.v),[6,0,0]);
+});
+
+test('W1 numeric fallback preserves visible rule refusal, success, undo and delivery recovery feedback',()=>{
+ const h=harness();h.enter();h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);
+ h.switchTo('L4');for(const a of ['S>A','A>B','B>S','A>B'])h.move(a);const before=copy(h.p.game());h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});
+ assert.match(h.text(),/只剩3格.*至少要留4格.*没倒/);assert.deepEqual(copy(h.p.game()),before);h.action('undo');assert.match(h.text(),/已撤回这一步/);
+ h.switchTo('L5');h.move('S>B');assert.match(h.text(),/水罐向小杯倒3格/);h.move('B>Q');assert.match(h.text(),/桌上5格，已交3格，共8格/);assert.match(h.text(),/退回交付前/);h.action('tools');h.action('recall');h.action('apply-confirm');assert.match(h.text(),/已退回二号盒交付前/);assert.deepEqual(copy(h.p.game().state.v),[5,0,3]);assert.equal(h.p.data.numeric,true);
+});
+test('W2 current exit failure is visible in prepare, rest, tools and bench with a retry path; old requests stay inert',()=>{
+ for(const view of ['prepare','rest','tools','bench']){
+  const h=harness();if(view!=='prepare')h.enter();if(view==='rest'){h.expire();h.p.tick();}if(view==='tools')h.action('tools');const before=copy(h.p._games);
+  h.tap('home');const first=h.navigation.at(-1);first.fail();assert.match(h.text(),/未退出/);assert.match(h.text(),/重试|再试/);assert.deepEqual(copy(h.p._games),before);assert.equal(h.p._leaving,false);
+  h.tap('home');assert.equal(h.navigation.length,2);first.fail();assert.equal(h.p._leaving,true);h.navigation.at(-1).fail();assert.equal(h.p._leaving,false);assert.match(h.text(),/未退出/);
+  h.p.onHide();const notice=copy(h.p.data);first.fail();assert.deepEqual(copy(h.p.data),notice);
+ }
+});
+test('W3 old cancellation and another finger cancellation cannot cancel the new gesture; current cancel redraws official state',()=>{
+ const h=harness();h.enter();const old=h.event({id:'S'});h.touch('touchStart','S',[[40,320]]);h.p.onHide();h.p.onShow();h.touch('touchStart','S',[[40,320]]);const g=h.p._gesture,before=copy(h.p.game()),token=h.p._session;
+ h.p.touchCancel(old);assert.equal(h.p._gesture,g);assert.equal(h.p._session,token);assert.equal(h.p.data.dragging,true);
+ h.p.touchCancel({...h.event({id:'S'}),touches:[],changedTouches:[{identifier:999}]});assert.equal(h.p._gesture,g);
+ h.touch('touchCancel','S',[],[[40,320]]);assert.equal(h.p._gesture,null);assert.equal(h.p.data.dragging,false);assert.equal(h.p.data.previewing,false);assert.deepEqual(copy(h.p.game()),before);h.tap('choose',{id:'S'});assert.equal(h.p._selected,'S');
+});
+test('W3 stale terminal/multitouch events are rejected before current-gesture cancellation',()=>{
+ const h=harness();h.enter();const old=h.event({id:'S'});h.p.onHide();h.p.onShow();h.touch('touchStart','S',[[40,320]]);const g=h.p._gesture;
+ h.p.touchEnd({...old,touches:[],changedTouches:[{identifier:1,clientX:140,clientY:210}]});assert.equal(h.p._gesture,g);
+ h.p.touchMove({...old,touches:[{identifier:1},{identifier:2}]});assert.equal(h.p._gesture,g);
+ h.p.touchStart({...old,touches:[{identifier:1},{identifier:2}]});assert.equal(h.p._gesture,g);
+ h.p.surfaceTouch({...old,touches:[{identifier:1},{identifier:2}]});assert.equal(h.p._gesture,g);h.touch('touchCancel','S',[],[[40,320]]);
+});
+
+test('W3 current cancel remains immediate while its gesture render acknowledgement is pending',()=>{
+ const h=harness();h.enter();const before=copy(h.p.game());h.fault.delay=true;h.touch('touchStart','S',[[40,320]]);assert.ok(h.p._gesture);assert.equal(h.p._rendering,true);h.touch('touchCancel','S',[],[[40,320]]);assert.equal(h.p._gesture,null);h.flush();assert.equal(h.p.data.dragging,false);assert.deepEqual(copy(h.p.game()),before);
+});
+
+test('UI-P2a delivered boxes stop accepting water by current ledger and reopen after undo or recall despite ever',()=>{
+ const h=harness();h.enter();h.switchTo('L6b');h.move('A>B');h.move('A>P');
+ const available=id=>h.buttons().some(b=>b.handler==='choose'&&b.dataset.id===id);
+ assert.equal(available('P'),false);assert.equal(available('Q'),true);assert.match(h.text(),/已交齐/);assert.deepEqual(copy(h.p.game().state.d),[1,0]);
+ h.move('B>Q');assert.equal(h.p.game().ever,true);assert.equal(available('Q'),false);h.action('undo');assert.equal(h.p.game().ever,true);assert.equal(available('P'),false);assert.equal(available('Q'),true);
+ h.action('tools');h.action('recall');h.action('apply-confirm');assert.equal(available('P'),true);assert.equal(available('Q'),true);assert.deepEqual(copy(h.p.game().state.d),[0,0]);
+});
+test('UI-P2b feedback names the actual pour or delivery and keeps outcome and next action out of feedback',()=>{
+ const h=harness();h.enter();h.move('S>A');assert.deepEqual(copy(h.p.data.feedback),['水罐向大杯倒4格','桌上6格，已交0格，共6格']);
+ h.switchTo('L6b');for(const a of ['A>B','A>P','B>Q'])h.move(a);assert.deepEqual(copy(h.p.data.feedback),['小杯向二号盒交3格','桌上4格，已交4格，共8格']);assert.doesNotMatch(h.p.data.feedback.join(' '),/当前|曾完成|下一关|点有水/);
+});
+test('UI-P2b L6 points to the named unfinished commission and then offers replay after both were completed',()=>{
+ const h=harness();h.enter();h.switchTo('L6a');for(const a of ['A>P','S>A','A>Q'])h.move(a);assert.equal(h.p.data.nextLabel,'试试留四委托');assert.doesNotMatch(h.text(),/下一关/);h.action('next');for(const a of ['A>B','A>P','B>Q'])h.move(a);assert.equal(h.p.data.nextLabel,'再玩另一份委托');assert.doesNotMatch(h.text(),/下一关/);
+ const q=harness();q.enter();q.switchTo('L6b');for(const a of ['A>B','A>P','B>Q'])q.move(a);assert.equal(q.p.data.nextLabel,'试试分完委托');assert.equal(q.p.data.completed,0);
 });

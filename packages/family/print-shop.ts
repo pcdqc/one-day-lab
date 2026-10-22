@@ -37,7 +37,7 @@ export const PRINT_LEVELS: ReadonlyArray<{ id: PrintLevel; title: string; task: 
   { id: 2, title: '朝向看印页', task: '鸟嘴朝右，脚在下面。', difference: '换版或转半圈，试印看朝向。', targets: ['bird'] },
   { id: 3, title: '四字小印页', task: '印出《小鸟回家》。', difference: '用四个独立字块排版。', targets: ['home'] },
   { id: 4, title: '换一字', task: '这一张改成《小鸟回山》。', difference: '旧样页留着，只换需要的字。', targets: ['hill'] },
-  { id: 5, title: '红花套黑框', task: '同一张纸：红花在黑框里，别碰黑边。', difference: '换两块图版，把位置套准。', targets: ['flower'] },
+  { id: 5, title: '红花套黑框', task: '同一张纸：红花在黑框里，不要印到黑框上。', difference: '换两块图版，把位置套准。', targets: ['flower'] },
   { id: 6, title: '一套字，两张页', task: '用这一套字，交《小鸟回家》《小鸟回山》各一张。', difference: '两种先后都行，已交页要留住。', targets: ['home', 'hill'] },
 ];
 export const GLYPHS: readonly Glyph[] = ['小', '鸟', '回', '家', '山'];
@@ -152,7 +152,7 @@ export function printVerdict(s:PrintState):string {
     if(s.sheet.length===1)return '这张只有一种版，点“再套一版”，纸会保留。';
     if(!s.sheet.some(l=>l.color==='red')||!s.sheet.some(l=>l.color==='black'))return '这张少了一种颜色的图版。换新纸，两块版各印一次。';
     if(s.sheet.some(l=>!l.pixels.length))return '有一版没有印上墨。换新纸，每版都先上墨。';
-    return '红花碰到或越过黑边。调整红花定位，换新纸重新套印。';
+    return '红花印到黑框上，或印出框外了。调整红花定位，换新纸重新套印。';
   }
   if(s.sheet[0].slots.some(v=>!v))return '纸上缺字。换新纸，把空槽补好再印。';
   if(s.level===4&&id==='home')return '这一张还是《小鸟回家》。换新纸，取回“家”，换“山”再印。';

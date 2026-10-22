@@ -58,10 +58,10 @@
           </view>
         </view>
         <view class="bw-hole-names"><text wx:for="{{holes}}" wx:key="x" style="left:{{16+(width-32)*item.left/100-12}}px">{{item.label}}</text><text style="left:{{width/2-12}}px">中</text></view>
-        <text class="bw-board-note">{{previewing?'虚线：试摆；实线：现在':'梁下数孔位，圆片看份重'}}</text>
+        <text class="bw-board-note">{{previewing?'虚线：试摆；实线：现在':'梁下看孔位，配重上看份重'}}</text>
       </view>
       <text class="bw-pivot-note">{{pivotText}}</text>
-      <view class="bw-feedback" aria-live="polite"><text wx:for="{{feedback}}" wx:key="*this">{{item}}</text><text wx:if="{{previewText}}" class="bw-trial-text">{{previewText}}</text><text wx:if="{{notice}}">{{notice}}</text></view>
+      <view class="bw-feedback" aria-label="装置当前状态"><text wx:for="{{feedback}}" wx:key="*this">{{item}}</text></view>
       <text>{{resultText}}</text>
       <view class="bw-objects">
         <button wx:for="{{objects}}" wx:key="id" class="{{item.selected?'selected':''}}" data-token="{{token}}" data-id="{{item.id}}" bindtap="select">{{item.label}}</button>
@@ -70,27 +70,28 @@
       <view id="balanceRail" class="bw-rail" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
         <text>{{geometryError?'用下方按钮选孔':measuring?'尺寸读取中，可用下方按钮':selected==='pivot'?'横向拖这里，试挪支点':'横向拖这里，试摆所选配重'}}</text>
       </view>
-      <text>孔位名称固定；点一个孔，试摆后再放下。</text>
+      <text>不可用是本关限制；已有是占用。</text>
       <view class="bw-slots">
         <view wx:for="{{slots}}" wx:key="x" class="bw-slot">
-          <button disabled="{{item.disabled}}" class="{{item.selected?'selected':''}}" data-token="{{token}}" data-x="{{item.x}}" bindtap="destination">{{item.label}}</button>
+          <button disabled="{{item.disabled}}" class="{{item.selected?'selected':''}}" data-token="{{token}}" data-x="{{item.x}}" bindtap="destination" aria-label="{{item.accessibilityLabel}}">{{item.label}}</button>
           <view class="bw-slot-note"><text wx:if="{{item.reason}}">{{item.reason}}</text></view>
         </view>
       </view>
-      <view wx:if="{{selected==='pivot'}}" class="bw-pivot-space"><text>只挪支点，配重仍在原孔。看看两边距离怎样变化。</text></view>
-      <view wx:if="{{selected==='pivot'}}" class="bw-reserved"><text>支点不能放回材料盘；配重仍在原来的孔。</text></view>
+      <view wx:if="{{selected==='pivot'}}" class="bw-pivot-space"><text>只挪支点，配重孔位不变。</text></view>
+      <view wx:if="{{selected==='pivot'}}" class="bw-reserved"><text>支点不能取回材料盘。</text></view>
       <button wx:else data-token="{{token}}" data-action="rack" bindtap="action">取回材料盘</button>
       <view class="bw-actions">
         <button disabled="{{!previewing}}" data-token="{{token}}" data-action="cancel" bindtap="action">取消试摆</button>
         <button disabled="{{!ready}}" class="primary" data-token="{{token}}" data-action="confirm" bindtap="action">{{selected==='pivot'?'挪好支点':'放下'}}</button>
       </view>
-      <text wx:if="{{!ready}}">{{previewing?'拖完后再选一个可用孔':'先选一个孔，放下按钮才可用'}}</text>
+      <view id="balanceLocalFeedback" class="bw-local-feedback" aria-live="polite"><text wx:for="{{localFeedback}}" wx:key="*this">{{item}}</text></view>
       <view class="bw-actions">
         <button disabled="{{!canUndo}}" data-token="{{token}}" data-action="undo" bindtap="action">撤销上一步</button>
         <button wx:if="{{level!==6}}" disabled="{{!allDone}}" data-token="{{token}}" data-action="next" bindtap="action">下一关</button>
-        <button wx:else data-token="{{token}}" data-action="tools" bindtap="action">{{allDone?'六关都试过了':'换一份委托'}}</button>
+        <button wx:else data-token="{{token}}" data-action="tools" bindtap="action">{{allDone?'选关再试':'换一份委托'}}</button>
       </view>
       <text wx:if="{{!canUndo}}">还没放下过，暂无可撤销步骤。</text>
+      <text wx:if="{{level===6 && allDone}}">本关两份委托都曾完成，可以选关再试。</text>
       <text wx:if="{{!allDone}}">{{level===6?'两份委托都摆好后，本关才算曾完成。':'当前委托摆好后可进入下一关。'}}</text>
       <view class="bw-details"><text>逐块看位置{{previewing?'（试摆）':''}}</text><text wx:for="{{details}}" wx:key="*this">{{item}}</text></view>
       <text>梁的歪斜只提示方向；这里不算梁的重量。</text>

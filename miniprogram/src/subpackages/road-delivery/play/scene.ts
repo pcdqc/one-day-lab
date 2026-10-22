@@ -36,12 +36,17 @@ function houseAnchor(s: RoadState, owner: 'rabbit' | 'grandma', spriteScale: num
   const portraitY = dy > 0 ? 75 - 10.5 * growth : dy < 0 && owner === 'grandma' ? 32 + 3.32 * growth : 31 + 4.32 * growth;
   return { x: x * 100 + 50, y: y * 100 + portraitY, labelY: y * 100 + (dy > 0 ? 24 - 10 * growth : 76), dx, dy };
 }
+// Vertical doorways change the gaze, not the safe side on which a hand can
+// hold the complete folded umbrella clear of the face and rabbit ears.
+function portraitGrip(anchor: { dx: number; dy: number }): Point {
+  return { x: anchor.dx ? anchor.dx * 17 : 27, y: 5 + anchor.dy * 11 };
+}
 function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number): Point {
   if (owner === 'car') return { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 };
-  const anchor = houseAnchor(s, owner, spriteScale);
+  const anchor = houseAnchor(s, owner, spriteScale), grip = portraitGrip(anchor);
   // The arm is painted inside courtyard's spriteScale × 1.2 transform.
   // Both folded and open umbrella shafts pass through their local origin.
-  return { x: anchor.x + spriteScale * 1.2 * anchor.dx * 17, y: anchor.y + spriteScale * 1.2 * (5 + anchor.dy * 11) };
+  return { x: anchor.x + spriteScale * 1.2 * grip.x, y: anchor.y + spriteScale * 1.2 * grip.y };
 }
 export type RoadPresentation = { suppressGapMarker?: boolean; previous?: RoadState | null; progress?: number; selected?: Pad | null;
   ghost?: { road: Road; x: number; y: number } | null; large?: boolean; width?: number };
@@ -107,7 +112,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   }
   function courtyard(owner: 'rabbit' | 'grandma') {
     const rabbit = owner === 'rabbit', anchor = houseAnchor(s, owner, spriteScale), [px, py] = level.portraits[owner];
-    const x = 0, hand = anchor.dx || 1;
+    const x = 0, grip = portraitGrip(anchor);
     // Two tiny stepping stones point at the real doorway without adding a road port.
     ctx.fillStyle = '#ab9572';
     const doorwayAngle = Math.atan2(anchor.dy,anchor.dx);
@@ -127,7 +132,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     ctx.fillStyle = '#baa98c'; ctx.beginPath(); ctx.ellipse(0, 28, 21, 2.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.beginPath(); ctx.moveTo(-15, 27); ctx.lineTo(-10, 3); ctx.quadraticCurveTo(0, -2, 10, 3); ctx.lineTo(15, 27); ctx.closePath(); ctx.fill();
     if (!rabbit) { ctx.fillStyle = '#f0ead6'; ctx.beginPath(); ctx.moveTo(-7, 8); ctx.lineTo(7, 8); ctx.lineTo(10, 25); ctx.lineTo(-10, 25); ctx.closePath(); ctx.fill(); }
-    ctx.strokeStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(anchor.dx * 9, 7 + anchor.dy * 3); ctx.lineTo(anchor.dx * 17, 5 + anchor.dy * 11); ctx.stroke();
+    ctx.strokeStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo((anchor.dx || 1) * 9, 7 + anchor.dy * 3); ctx.lineTo(grip.x, grip.y); ctx.stroke();
     ctx.fillStyle = rabbit ? '#fff9e8' : '#f3d0ab';
     if (rabbit) for (const side of [-1,1]) { ctx.beginPath(); ctx.ellipse(side * 6, -24, 4.5, 13, side * .12, 0, Math.PI * 2); ctx.fill(); }
     else { ctx.fillStyle = '#d3d1c8'; ctx.beginPath(); ctx.arc(0, -9, 16, 0, Math.PI * 2); ctx.arc(8, -21, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#f3d0ab'; }
@@ -166,14 +171,15 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   // doorways need more lateral clearance than a hand already beside the face.
   const holder = s.owner === 'car' ? null : houseAnchor(s,s.owner,spriteScale);
   const side = holder && holder.dx < 0 ? -1 : 1;
-  const canopy = holder?.dx ? 20 : 32, radius = holder?.dx ? 20 : 18;
+  const canopy = holder?.dx ? 20 : 16, radius = holder?.dx ? 20 : 14;
   ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.scale(.8,.8);
   ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath();
   if (open) {
     // This complete slanted shaft passes through the hand at local (0,0).
     const hookY = 22 * 6 / canopy;
     ctx.moveTo(side * canopy,-22); ctx.lineTo(-side * 6,hookY);
-    ctx.quadraticCurveTo(-side * 12,hookY+5,-side * 14,hookY-1);
+    if (holder?.dx) ctx.quadraticCurveTo(-side * 12,hookY+5,-side * 14,hookY-1);
+    else ctx.quadraticCurveTo(0,hookY+5,4,hookY-1);
   } else { ctx.moveTo(0,-17); ctx.lineTo(0,10); ctx.quadraticCurveTo(0,16,7,12); }
   ctx.stroke(); ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
   ctx.beginPath();

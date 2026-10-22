@@ -1,0 +1,68 @@
+<template name="packingGrid">
+  <canvas wx:if="{{!native && !canvasError}}" type="2d" id="packingCanvas" class="pb-canvas" aria-hidden="true"></canvas>
+  <view wx:if="{{native || canvasError || !canvasReady}}" class="pb-native-tiles" aria-hidden="true"><view wx:for="{{tiles}}" wx:key="id" class="pb-native-piece {{item.selected?'pb-native-selected':''}}" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}">{{item.name}}</view><view wx:if="{{previewTile}}" class="pb-native-preview" style="left:{{previewTile.left}}px;top:{{previewTile.top}}px;width:{{previewTile.width}}px;height:{{previewTile.height}}px"></view></view>
+  <view class="pb-grid" style="width:{{width}}px;height:{{height}}px">
+    <view class="pb-row" wx:for="{{rows}}" wx:for-item="row" wx:key="key">
+      <block wx:for="{{row.cells}}" wx:for-item="cell" wx:key="key"><view wx:if="{{dragArmed}}" class="pb-drag-cell {{cell.selected?'pb-cell-selected':''}} {{cell.preview?'pb-cell-preview':''}}" style="width:{{cellSize}}px;height:{{cellSize}}px"></view><button wx:else class="pb-cell {{cell.selected?'pb-cell-selected':''}} {{cell.preview?'pb-cell-preview':''}}" style="width:{{cellSize}}px;height:{{cellSize}}px" disabled="{{navBusy}}" aria-label="{{cell.label}}" data-token="{{token}}" data-x="{{cell.x}}" data-y="{{cell.y}}" bindtap="cell"><text wx:if="{{(native || canvasError || !canvasReady) && !cell.id}}">空</text></button></block>
+    </view>
+  </view>
+</template>
+<view class="pb {{large?'pb-large':''}}">
+  <view class="pb-header"><button data-token="{{token}}" disabled="{{navBusy}}" bindtap="home">{{navBusy?'退出中':'退出'}}</button><view class="pb-heading"><text wx:if="{{view==='play'}}">第{{level}}/6关</text><text wx:else>咔哒出发箱</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" disabled="{{navBusy}}" data-action="tools" bindtap="action">操作</button><view wx:else class="pb-spacer"></view></view>
+  <scroll-view class="pb-scroll" scroll-y="{{true}}" scroll-into-view="{{scrollTarget}}" scroll-with-animation="{{false}}" bindscroll="scroll" show-scrollbar="{{true}}">
+    <view class="pb-content" style="padding-bottom:{{safe+24}}px">
+      <view wx:if="{{notice && (view!=='play' || panel)}}" class="pb-notice" aria-live="polite">{{notice}}</view>
+      <view wx:if="{{view==='pending'}}" class="pb-intro"><view class="pb-title">正在确认游戏状态</view><view>读取当前准备、游戏时间和休息后才能继续。</view><button data-token="{{token}}" disabled="{{navBusy}}" bindtap="retry">重试读取</button></view>
+      <view wx:elif="{{view==='prepare'}}" class="pb-intro">
+        <view class="pb-title">装得下，也要拿得到</view><view>把物件摆进箱里、转个身，再合盖试拿。先用的东西，要留出拿取通道。</view>
+        <view>面向8–9岁中文短文读者，可和家人共读。当前为内部草稿，适龄与趣味待真人验证。</view>
+        <view>原创屏内玩具盒，不是真实家庭日程，不代表学习效果。匿名离线，不新增记录；继续使用家里的游戏时间和休息。</view>
+        <view wx:if="{{restSeconds>0}}">正在休息，还剩{{restSeconds}}秒。休息后再准备，也可以退出。</view>
+        <button class="pb-primary" data-token="{{token}}" disabled="{{navBusy || restSeconds>0}}" bindtap="prepare">大人确认，一起装箱</button>
+      </view>
+      <view wx:elif="{{view==='rest'}}" class="pb-intro"><view class="pb-title">让眼睛歇一会儿</view><view>当前装法和试拿进度都留着。休息后继续，也可以退出。</view><view>还剩{{restSeconds}}秒</view></view>
+      <block wx:else>
+        <view class="pb-title">{{levelName}}</view><view class="pb-task">{{task}}</view>
+        <view wx:if="{{panel==='levels'}}" class="pb-panel">
+          <view>先选择，再确认。当前关的正式装法和试拿进度保留；退出成功后不保存。</view>
+          <view class="pb-levels"><button wx:for="{{levels}}" wx:key="id" class="pb-level {{item.selected?'pb-selected':''}}" data-token="{{token}}" data-level="{{item.id}}" disabled="{{navBusy}}" bindtap="pickLevel"><text>第{{item.id}}关 {{item.name}}</text><text>{{item.current?'当前关 · ':''}}{{item.status}}</text></button></view>
+          <view>待选：{{pendingName || '还没有选关'}}</view><button class="pb-primary" data-token="{{token}}" disabled="{{navBusy || !pendingLevel}}" bindtap="confirmLevel">确认，进入选中关</button><button data-token="{{token}}" data-action="close" disabled="{{navBusy}}" bindtap="action">取消，回当前关</button>
+        </view>
+        <view wx:elif="{{panel==='reset'}}" class="pb-panel"><view>重摆第{{level}}关会回到初始装法，清本关试拿结果与撤销历史；其他关保留。本次曾完成标记保留。</view><button class="pb-primary" data-token="{{token}}" data-action="reset-confirm" disabled="{{navBusy}}" bindtap="action">确认重摆本关</button><button data-token="{{token}}" data-action="close" disabled="{{navBusy}}" bindtap="action">取消，保留当前局面</button></view>
+        <view wx:elif="{{panel==='help'}}" class="pb-panel">
+          <view>开盖装箱时：点物件，再点箱内格位。选的是物件左后角，物件从这里向右、向箱口展开。虚线是试摆，确认后才放下。</view><view>合盖试拿时：只有正面箱口可取，透明剖面只是为了看见物件。不能向上提、横挪或转向。扫掠通道会真的受其他物件阻挡。</view><view>套托是刚性矩形。本作不模拟现实杯球形状、软垫变形、堆叠或真实收纳。</view>
+          <view>“返回装箱”会按本次快照放回全部物件。改了装法，原试拿通过失效；撤销也要重新试。</view><view>点按可以完成全部操作。也可选物件后开启一次拖动；松手只试摆，还要确认。多指、取消、后台或窗口变化会取消未确认试摆。</view>
+          <view>同次有效准备期间，选关和后台保留正式进度；准备或会话失效会清本游戏局面。刷新/退出成功后不恢复内存局面，不重置真实休息。</view>
+          <button data-token="{{token}}" data-action="levels" disabled="{{navBusy}}" bindtap="action">选择关卡</button><button data-token="{{token}}" data-action="reset-panel" disabled="{{navBusy}}" bindtap="action">重新摆本关</button><button class="pb-primary" data-token="{{token}}" data-action="close" disabled="{{navBusy}}" bindtap="action">返回操作</button><view class="pb-boundary">内部草稿。内容、权利、适龄签收和家庭观察待完成。</view>
+        </view>
+        <block wx:else>
+          <view id="boxFocus" class="pb-box-focus">
+            <button wx:if="{{dragArmed}}" class="pb-cancel-drag" data-token="{{token}}" data-action="cancel" bindtap="action">取消拖动，保留原位</button>
+            <view class="pb-lid">{{mode==='packing'?'开盖装箱':'盖已合上 · 透明剖面'}}</view>
+            <view wx:if="{{!fits}}" class="pb-notice">当前窗口太窄，格位无法保持48px。请扩大窗口；正式进度保留，可退出或查看操作。</view>
+            <block wx:else>
+              <view wx:if="{{dragArmed}}" id="packingBoard" class="pb-board" style="width:{{width}}px;height:{{height}}px" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel"><template is="packingGrid" data="{{rows:rows,width:width,height:height,cellSize:cellSize,token:token,native:native,canvasError:canvasError,canvasReady:canvasReady,tiles:tiles,previewTile:previewTile,navBusy:navBusy,dragArmed:dragArmed}}"/></view>
+              <view wx:else id="packingBoard" class="pb-board" style="width:{{width}}px;height:{{height}}px"><template is="packingGrid" data="{{rows:rows,width:width,height:height,cellSize:cellSize,token:token,native:native,canvasError:canvasError,canvasReady:canvasReady,tiles:tiles,previewTile:previewTile,navBusy:navBusy,dragArmed:dragArmed}}"/></view>
+            </block>
+            <view class="pb-exit">正面箱口 ↓</view>
+          </view>
+          <view wx:if="{{notice}}" class="pb-notice" aria-live="polite">{{notice}}</view><view class="pb-selection">{{selection}}</view><view wx:if="{{reason}}" class="pb-reason" aria-live="polite">{{reason}}</view>
+          <view wx:if="{{controlHint}}" class="pb-boundary">{{controlHint}}</view><view class="pb-result"><text>{{status}}</text><text wx:if="{{mode==='trial'}}">已取出：{{removed}}</text></view>
+          <view class="pb-missions" wx:if="{{missions.length>1}}"><button wx:for="{{missions}}" wx:key="id" class="{{item.selected?'pb-selected':''}}" disabled="{{navBusy || mode!=='packing' || hasPreview || dragArmed}}" data-token="{{token}}" data-mission="{{item.id}}" bindtap="chooseMission"><text>{{item.name}}</text><text>{{item.status}}</text></button></view>
+          <view wx:else class="pb-mission">本份：{{missionName}} · {{missions[0].status}}</view>
+          <view wx:if="{{mode==='packing'}}" class="pb-controls">
+            <block wx:if="{{hasPreview}}"><button class="pb-primary" data-token="{{token}}" data-action="commit" disabled="{{navBusy || !previewValid || !fits}}" bindtap="action">放在这里</button><button data-token="{{token}}" data-action="cancel" disabled="{{navBusy}}" bindtap="action">取消试摆</button></block>
+            <block wx:else><button wx:if="{{mission==='pack'}}" class="pb-primary pb-wide" data-token="{{token}}" data-action="checkPack" disabled="{{navBusy || !canStart || dragArmed || !fits}}" bindtap="action">合盖检查</button><button wx:else class="pb-primary pb-wide" data-token="{{token}}" data-action="start" disabled="{{navBusy || !canStart || dragArmed || !fits}}" bindtap="action">合盖，开始试拿</button></block>
+            <button data-token="{{token}}" data-action="rotate" disabled="{{navBusy || !canRotate || dragArmed}}" bindtap="action">转向</button><button data-token="{{token}}" data-action="stow" disabled="{{navBusy || !canStow || dragArmed}}" bindtap="action">收回桌面</button>
+          </view>
+          <view wx:else class="pb-controls"><button class="pb-primary pb-wide" data-token="{{token}}" data-action="take" disabled="{{navBusy || !canTake || !fits}}" bindtap="action">拿出选中物件</button><button class="pb-wide" data-token="{{token}}" data-action="return" disabled="{{navBusy}}" bindtap="action">返回装箱，全部放回</button></view>
+          <view class="pb-pieces"><button wx:for="{{pieces}}" wx:key="id" class="{{item.selected?'pb-selected':''}}" data-token="{{token}}" data-id="{{item.id}}" disabled="{{navBusy || item.disabled || dragArmed || !fits}}" bindtap="select"><text>{{item.name}}</text><text>{{item.status}}</text></button></view>
+          <view class="pb-controls pb-secondary" wx:if="{{mode==='packing'}}"><button data-token="{{token}}" data-action="clear-selection" disabled="{{navBusy || !selected}}" bindtap="action">取消选择</button><button data-token="{{token}}" data-action="undo" disabled="{{navBusy || !canUndo || dragArmed}}" bindtap="action">撤销摆放</button><button class="pb-wide" data-token="{{token}}" data-action="drag" disabled="{{navBusy || !canDrag || dragArmed}}" bindtap="action">拖动摆放（可选）</button></view>
+          <view wx:if="{{complete}}" class="pb-completion"><view>{{completion}}</view><button wx:if="{{nextLevel}}" class="pb-primary" data-token="{{token}}" data-action="next" disabled="{{navBusy}}" bindtap="action">继续第{{nextLevel}}关</button></view>
+          <view class="pb-controls"><button class="pb-wide" data-token="{{token}}" data-action="native" disabled="{{navBusy || dragArmed}}" bindtap="action">{{native?'显示箱体画面':'使用点按格位图'}}</button><button wx:if="{{canvasError}}" class="pb-wide" data-token="{{token}}" data-action="retry-canvas" disabled="{{navBusy}}" bindtap="action">重试画面</button></view>
+          <view class="pb-boundary">箱内套托只能从正面直线取出。正文可上下滚动；试拿不自动移走挡物。</view>
+        </block>
+      </block>
+    </view>
+  </scroll-view>
+</view>

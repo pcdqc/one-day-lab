@@ -11,7 +11,7 @@ function outsideName(p:Point,label:TextBox,margin=0) { return p.x<label.x-label.
 function canvas() {
   let matrix = [1, 0, 0, 1, 0, 0], style: Record<string, unknown> = {}, points: Point[] = [], polygon: Point[] = [];
   const stack: Array<{ matrix: number[]; style: Record<string, unknown> }> = [];
-  const texts: Array<Point & { text: string; font: number }> = [], umbrellas: Point[][] = [], umbrellaOrigins: Point[] = [], canopies: Point[][] = [], facial: Point[] = [], stones: Array<{center:Point; rx:number; ry:number; angle:number}> = [], thresholds: Point[][] = [], signPanels: Point[][] = [], hands: Array<{owner: 'rabbit' | 'grandma'; point: Point}> = [], cars: Array<Point & { angle: number }> = [], editableRoads: Point[][] = [], spritePaths: Point[][] = [], clears: number[][] = [];
+  const texts: Array<Point & { text: string; font: number }> = [], umbrellas: Point[][] = [], umbrellaOrigins: Point[] = [], canopies: Point[][] = [], facial: Point[] = [], headContours: Point[][] = [], shafts: Array<{path:Point[];radius:number}> = [], stones: Array<{center:Point; rx:number; ry:number; angle:number}> = [], thresholds: Point[][] = [], signPanels: Point[][] = [], hands: Array<{owner: 'rabbit' | 'grandma'; point: Point}> = [], cars: Array<Point & { angle: number }> = [], editableRoads: Point[][] = [], spritePaths: Point[][] = [], clears: number[][] = [];
   const point = (x: number, y: number) => ({ x: matrix[0] * x + matrix[2] * y + matrix[4], y: matrix[1] * x + matrix[3] * y + matrix[5] });
   const methods: Record<string, (...args: any[]) => void> = {
     save() { stack.push({ matrix: [...matrix], style: { ...style } }); },
@@ -21,24 +21,24 @@ function canvas() {
     rotate(a) { const [b,c,d,e] = matrix, cs = Math.cos(a), sn = Math.sin(a); matrix[0] = b*cs+d*sn; matrix[1] = c*cs+e*sn; matrix[2] = d*cs-b*sn; matrix[3] = e*cs-c*sn; },
     beginPath() { points = []; polygon=[]; }, moveTo(x,y) { points.push(point(x,y)); polygon.push(point(x,y)); }, lineTo(x,y) { points.push(point(x,y)); polygon.push(point(x,y)); },
     quadraticCurveTo(a,b,x,y) { const start=polygon.at(-1),control=point(a,b),end=point(x,y); if(start) for(let i=1;i<=32;i++){const t=i/32;polygon.push({x:(1-t)**2*start.x+2*(1-t)*t*control.x+t*t*end.x,y:(1-t)**2*start.y+2*(1-t)*t*control.y+t*t*end.y});} points.push(control,end); },
-    ellipse(x,y,rx,ry,a) { if(style.fillStyle==='#ab9572')stones.push({center:point(x,y),rx,ry,angle:a}); const ex=Math.hypot(rx*Math.cos(a),ry*Math.sin(a)),ey=Math.hypot(rx*Math.sin(a),ry*Math.cos(a)); points.push(point(x-ex,y-ey),point(x+ex,y+ey)); },
-    arc(x,y,r) { points.push(point(x-r,y-r),point(x+r,y+r)); if(style.fillStyle==='#344b42' || style.strokeStyle==='#8b6756') { for(let i=0;i<24;i++) facial.push(point(x+Math.cos(i*Math.PI/12)*r,y+Math.sin(i*Math.PI/12)*r)); facial.push(point(x,y)); } },
+    ellipse(x,y,rx,ry,a) { if(['#fff9e8','#f3d0ab','#e9bea3'].includes(String(style.fillStyle))) headContours.push(Array.from({length:72},(_,i)=>{const t=i*Math.PI/36,ex=rx*Math.cos(t),ey=ry*Math.sin(t);return point(x+ex*Math.cos(a)-ey*Math.sin(a),y+ex*Math.sin(a)+ey*Math.cos(a));})); if(style.fillStyle==='#ab9572')stones.push({center:point(x,y),rx,ry,angle:a}); const ex=Math.hypot(rx*Math.cos(a),ry*Math.sin(a)),ey=Math.hypot(rx*Math.sin(a),ry*Math.cos(a)); points.push(point(x-ex,y-ey),point(x+ex,y+ey)); },
+    arc(x,y,r) { if(['#d3d1c8','#f3d0ab'].includes(String(style.fillStyle)))headContours.push(Array.from({length:72},(_,i)=>point(x+r*Math.cos(i*Math.PI/36),y+r*Math.sin(i*Math.PI/36)))); points.push(point(x-r,y-r),point(x+r,y+r)); if(style.fillStyle==='#344b42' || style.strokeStyle==='#8b6756') { for(let i=0;i<24;i++) facial.push(point(x+Math.cos(i*Math.PI/12)*r,y+Math.sin(i*Math.PI/12)*r)); facial.push(point(x,y)); } },
     fill() { if(style.fillStyle==='#e5dcc4')signPanels.push([...points]); if(style.fillStyle==='#cf7441')canopies.push([...polygon]); if(matrix[0]>=.49 && matrix[0]<1 && matrix[1]===0 && matrix[2]===0) spritePaths.push([...points]); },
-    stroke() { if (style.lineWidth === 6 && (style.strokeStyle === '#b67c59' || style.strokeStyle === '#858fa9')) hands.push({owner:style.strokeStyle === '#b67c59' ? 'rabbit':'grandma',point:points.at(-1)!}); if (style.strokeStyle === '#5d7d70') editableRoads.push([...points]); if (style.strokeStyle === '#79533c') {umbrellas.push([...points]);umbrellaOrigins.push(point(0,0));} if (style.strokeStyle === '#245368') cars.push({x:matrix[4],y:matrix[5],angle:Math.atan2(matrix[1],matrix[0])}); },
+    stroke() { if (style.lineWidth === 6 && (style.strokeStyle === '#b67c59' || style.strokeStyle === '#858fa9')) hands.push({owner:style.strokeStyle === '#b67c59' ? 'rabbit':'grandma',point:points.at(-1)!}); if (style.strokeStyle === '#5d7d70') editableRoads.push([...points]); if (style.strokeStyle === '#79533c') {umbrellas.push([...points]);umbrellaOrigins.push(point(0,0));shafts.push({path:[...polygon],radius:Number(style.lineWidth)*Math.hypot(matrix[0],matrix[1])/2});} if (style.strokeStyle === '#245368') cars.push({x:matrix[4],y:matrix[5],angle:Math.atan2(matrix[1],matrix[0])}); },
     fillRect(x,y,w,h) { if(style.fillStyle==='#967b57')thresholds.push([point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]); },
     fillText(text,x,y) { texts.push({ text, ...point(x,y), font: parseFloat(String(style.font)) }); },
     clearRect(...args) { clears.push(args); },
   };
   const ctx = new Proxy({}, { set(_t,key,value) { style[String(key)] = value; return true; }, get(_t,key) { return methods[String(key)] || (() => {}); } }) as CanvasRenderingContext2D;
-  return { ctx, texts, umbrellas, umbrellaOrigins, canopies, facial, stones, thresholds, signPanels, hands, cars, editableRoads, spritePaths, clears, balanced: () => stack.length === 0 };
+  return { ctx, texts, umbrellas, umbrellaOrigins, canopies, facial, headContours, shafts, stones, thresholds, signPanels, hands, cars, editableRoads, spritePaths, clears, balanced: () => stack.length === 0 };
 }
 const anchors = [
   { labels: [[150,176],[350,176],[350,347]], owners: [[139.8,134],[360.2,134]] },
-  { labels: [[150,176],[350,124],[350,347]], owners: [[139.8,134],[350,184.6]] },
+  { labels: [[150,176],[350,124],[350,347]], owners: [[139.8,134],[366.2,184.6]] },
   { labels: [[150,176],[350,176],[350,347]], owners: [[139.8,134],[360.2,134]] },
-  { labels: [[150,176],[350,176],[50,347]], owners: [[150,127.4],[360.2,134]] },
-  { labels: [[150,176],[350,476],[150,447]], owners: [[139.8,134],[350,428.4]] },
-  { labels: [[150,176],[350,476],[150,447]], owners: [[150,127.4],[350,428.4]] },
+  { labels: [[150,176],[350,176],[50,347]], owners: [[166.2,127.4],[360.2,134]] },
+  { labels: [[150,176],[350,476],[150,447]], owners: [[139.8,134],[366.2,428.4]] },
+  { labels: [[150,176],[350,476],[150,447]], owners: [[166.2,127.4],[366.2,428.4]] },
 ];
 function umbrellaAnchor(record: ReturnType<typeof canvas>, _open = false) {
   assert.equal(record.umbrellas.length, 1, 'one umbrella shaft in every frame');
@@ -111,7 +111,7 @@ test('六图车站与断口停点使用真实道路坐标，逐帧不改变规�
 test('切关旧动画不能把车和伞插值到旧地图，动画进度钳制在有效范围', () => {
   const old={...createRoad(1),owner:'car' as const},s=createRoad(6);
   for(const progress of [-1,0,.5,1,2]) {
-    const c=canvas();drawRoad(c.ctx,s,{previous:old,progress});assert.ok(Math.hypot(umbrellaAnchor(c).x-150,umbrellaAnchor(c).y-127.4)<1e-8);
+    const c=canvas();drawRoad(c.ctx,s,{previous:old,progress});assert.ok(Math.hypot(umbrellaAnchor(c).x-166.2,umbrellaAnchor(c).y-127.4)<1e-8);
   }
 });
 
@@ -261,6 +261,48 @@ test('上下门口标记与完整姓名框保持3单位净空：240/430标准大
       // retain the established lower row and actual adjacent logical doorway.
       if(roadLevel(s)[owner][1]>y)assert.ok(label.y<y*100+30);
       else assert.equal(label.y,y*100+76);
+    }
+  }
+});
+
+
+test('所有竖向持伞完整形状避开实绘脸耳，格边/姓名/道路及取送插值端点保持净空', () => {
+  const distance=(p:Point,a:Point,b:Point)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);};
+  function inside(p:Point,poly:Point[]) {let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;}
+  function minGap(a:Point[],b:Point[],closedA:boolean,closedB:boolean) {
+    let gap=Infinity;
+    for(const p of a)for(let j=0;j<b.length-(closedB?0:1);j++)gap=Math.min(gap,distance(p,b[j],b[(j+1)%b.length]));
+    for(const p of b)for(let j=0;j<a.length-(closedA?0:1);j++)gap=Math.min(gap,distance(p,a[j],a[(j+1)%a.length]));
+    return gap;
+  }
+  for(const width of [240,320,375,430])for(const large of [false,true])for(let id=1;id<=6;id++)for(const owner of ['rabbit','grandma'] as const) {
+    const initial=createRoad(id),[px,py]=roadLevel(initial).portraits[owner];if(roadLevel(initial)[owner][1]===py)continue;
+    for(const complete of [false,true]) {
+      const s:RoadState={...initial,owner,mission:owner==='rabbit'?2:1,status:complete?'complete':'ready'},c=canvas();drawRoad(c.ctx,s,{width,large});
+      const label=c.texts.find(t=>t.text===(owner==='rabbit'?'小兔':'奶奶'))!,canopy=c.canopies[0],shaft=c.shafts[0];
+      const heads=c.headContours.filter(poly=>poly.every(p=>p.x>px*100&&p.x<(px+1)*100&&p.y>py*100&&p.y<(py+1)*100));
+      assert.ok(heads.length>=3,'capture actual face plus ears/hair contours');
+      for(const head of heads) {
+        assert.ok(!head.some(p=>inside(p,canopy))&&!canopy.some(p=>inside(p,head)),`L${id} ${owner}: full canopy covers head`);
+        assert.ok(minGap(head,canopy,true,true)>.6,`L${id} ${owner}: canopy border touches head`);
+        assert.ok(!shaft.path.some(p=>inside(p,head))&&minGap(head,shaft.path,true,false)>shaft.radius,`L${id} ${owner}: shaft/hook touches head`);
+      }
+      for(const [path,radius] of [[canopy,.6],[shaft.path,shaft.radius]] as const)for(const p of path) {
+        assert.ok(p.x-radius>=px*100 && p.x+radius<=(px+1)*100 && p.y-radius>=py*100 && p.y+radius<=(py+1)*100,`L${id} ${owner}: umbrella clips cell`);
+        assert.ok(outsideName(p,label,radius),`L${id} ${owner}: umbrella overlaps name`);
+        assert.equal(roadAt(s,Math.floor(p.x/100),Math.floor(p.y/100)),null);
+      }
+    }
+    // Pickup and return/delivery endpoints use the same observed real hand as
+    // static ownership. Mid-transfer shaft passes its interpolated grip; a
+    // flying umbrella does not claim to remain in a person's hand mid-flight.
+    const held:RoadState={...initial,owner,mission:owner==='rabbit'?2:1,status:'complete'},car:RoadState={...held,owner:'car',status:'pickup'};
+    for(const [previous,current] of [[held,car],[car,held]] as const)for(const progress of [0,.65,.8,1]) {
+      const c=canvas();drawRoad(c.ctx,current,{previous,progress,width,large});
+      const hand=c.hands.find(h=>h.owner===owner)!.point,origin=c.umbrellaOrigins[0],[a,b]=c.umbrellas[0];
+      assert.ok(distance(origin,a,b)<1e-8,'actual shaft passes interpolated grip');
+      if((previous.owner===owner&&progress<=.65)||(current.owner===owner&&progress===1))assert.ok(Math.hypot(origin.x-hand.x,origin.y-hand.y)<1e-8,'handoff meets actual arm endpoint');
+      assert.equal(c.canopies.length,1);assert.equal(c.shafts.length,1);
     }
   }
 });

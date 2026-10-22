@@ -92,8 +92,8 @@ Page({
     const s=this._game!,reason=printActionReason(s,a),next=reducePrint(s,a);this.cancelDrag();this.stopDraw();
     if(next===s){this.setData({notice:reason||'当前状态保留。'});this.paint();this.draw();return;}
     this._game=next;++this._session;this.setData({notice:a.type==='deliver'?`《${printTargetLabel(printMatch(next)!)}》已放到书架。`:a.type==='new'?'新纸放好了；版面和已交页保留。':a.type==='continue'?'这张纸保留着，换另一块版再上墨。':a.type==='restart'?'本关从初始材料重新开始。':'',inspection:'work',selected:null,material:null,token:this._session});
-    this.paint();this.draw(a.type==='lift');
-    if(['ink','cover','lift','deliver','new','continue'].includes(a.type)){try{wx.pageScrollTo({selector:a.type==='lift'||a.type==='deliver'?'#printResult':'#printWork',duration:this.data.motion?160:0});}catch{/* Buttons and normal vertical scrolling remain available. */}}
+    this.paint();if(a.type==='lift'){this.reveal();return;}this.draw();
+    if(['ink','cover','deliver','new','continue'].includes(a.type)){try{wx.pageScrollTo({selector:a.type==='deliver'?'#printResult':'#printWork',duration:this.data.motion?160:0});}catch{/* Buttons and normal vertical scrolling remain available. */}}
   },
   choose(slot:Slot){if(!this.allowed()||this.data.inspection!=='work'||this._game?.phase!=='open')return;
     if(this.data.material){this.commit({type:'place',glyph:this.data.material,slot});return;}
@@ -131,13 +131,33 @@ Page({
       try{const ctx=canvas.getContext('2d') as CanvasRenderingContext2D;if(!ctx)throw Error('No context');const dpr=Math.min(3,wx.getSystemInfoSync().pixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.scale(canvas.width/r.width,canvas.height/r.height);this.stopDraw();this._canvas=canvas;this._ctx=ctx;this._rect=r;this.draw();}catch{this.canvasFailed();}
     });}catch{this.canvasFailed();}
   },
+  focusResult(){
+    const epoch=this._epoch,session=this._session,gen=this._drawGen;
+    this.setData({busy:false},()=>{
+      if(!this.alive()||epoch!==this._epoch||session!==this._session||gen!==this._drawGen||this.data.view!=='play'||this.data.tools||this.data.inspection!=='work'||this._game?.phase!=='revealed')return;
+      try{wx.pageScrollTo({selector:'#printResult',duration:this.data.motion?160:0});}catch{/* Result stays beside the imprint and remains manually scrollable. */}
+    });
+  },
+  reveal(){
+    if(!this.data.motion||!this._ctx||!this._canvas?.requestAnimationFrame){this.draw(true);return;}
+    const epoch=this._epoch,session=this._session,gen=this._drawGen,canvas=this._canvas;
+    const current=()=>this.alive()&&epoch===this._epoch&&session===this._session&&gen===this._drawGen&&canvas===this._canvas&&this.data.view==='play'&&!this.data.tools&&this.data.inspection==='work'&&this._game?.phase==='revealed';
+    const fallback=()=>{if(!current())return;this.draw();this.focusResult();};
+    // Wait for the revealed layout and the zero-duration work-surface scroll.
+    // No meaningful hinge frame is started while the canvas is offscreen.
+    this.setData({busy:true},()=>{
+      if(!current())return;
+      try{wx.pageScrollTo({selector:'#printWork',duration:0,success:()=>{if(current())this.draw(true);},fail:fallback});}catch{fallback();}
+    });
+  },
   draw(reveal=false){
-    this.stopDraw();if(!this.alive()||this.data.view!=='play'||this.data.tools||!this._game||!this._ctx||!this._canvas)return;
+    this.stopDraw();if(!this.alive()||this.data.view!=='play'||this.data.tools||!this._game)return;
+    if(!this._ctx||!this._canvas){if(reveal)this.focusResult();return;}
     const scene=printScene(this._game,this.data.inspection),ctx=this._ctx,canvas=this._canvas,gen=this._drawGen,session=this._session;
-    const render=(p:number)=>{try{drawPrint(ctx,scene,this.data.width,this.data.height,p);return true;}catch{this.canvasFailed();return false;}};
-    if(!reveal||!this.data.motion||!canvas.requestAnimationFrame){render(1);return;}
-    let start:number|null=null;this.setData({busy:true});
-    const frame=(time:number)=>{if(!this.alive()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas||this.data.view!=='play')return;start??=time;const p=Math.min(1,Math.max(0,(time-start)/420));if(!render(p))return;if(p<1)this._raf=canvas.requestAnimationFrame(frame);else{this._raf=null;this.setData({busy:false});}};
+    const render=(p:number)=>{try{drawPrint(ctx,scene,this.data.width,this.data.height,p);return true;}catch{this.canvasFailed();if(reveal)this.focusResult();return false;}};
+    if(!reveal||!this.data.motion||!canvas.requestAnimationFrame){if(render(1)&&reveal)this.focusResult();return;}
+    let start:number|null=null,finished=false;this.setData({busy:true});
+    const frame=(time:number)=>{if(finished||!this.alive()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas||this.data.view!=='play')return;start??=time;const p=Math.min(1,Math.max(0,(time-start)/420));if(!render(p))return;if(p<1)this._raf=canvas.requestAnimationFrame(frame);else{finished=true;this._raf=null;this.focusResult();}};
     this._raf=canvas.requestAnimationFrame(frame);
   },
   onPageScroll(){this.cancelDrag();this._rect=null;this.measureRect();},

@@ -1,8 +1,48 @@
 # 《小街印书铺》验收与证据账本
 
-2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r3-touch-layout`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；r2首次独立代码审查NOT PASS（三项P2）；r3本线修复与适用检查通过，待同Astra复评；完整原生/评分/真人证据未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
+2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r5-reveal-scroll`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；r3原三P2代码缺陷已由Astra关闭，但新增揭纸滚动P2；r5本线修复与适用检查通过，r4+r5精确集成head待同Astra复评；完整原生/评分/真人证据未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
 
-## 当前回收：r3触摸、揭纸与反馈布局（2026-10-23）
+## 当前回收：r5揭纸先可见、后定位结果（2026-10-23）
+
+正式独立Astra回执为父线 `artifacts/print-shop-20261022/astra-code-review/r3/review.json`，base `2fb50700561d46a652692b7233c85dae8462edc2` / head `cb4ad60f9d748fcf73b5d9140ac400a5c9d3aed7`。原多指、旧取消、左翻几何三P2的代码缺陷已关闭；r3整体仍NOT PASS，新增 `r3-P2-scroll-hides-reveal`：揭纸立即启动420ms RAF和160ms结果滚动，印面约189ms出现时画布可能已滚出视野。报告来自源码/实际Page调度，未操作r3原生UI。
+
+本线在r4不改实现的前提下先增加B3/B6调度用例：两个均失败、退出1，保留 `targeted-r5-before.log`、原Page `play-r5-before.ts` 与指纹/命令 `reproduction-r5.json`。随后只改Page的揭纸调度、对应Page测试及两份文档；r4的规则源和文案、全部mask、scene几何、WXML/WXSS、字形资源、规则测试和打包脚本不改。
+
+当前行为：
+
+- 揭纸仍立即原子提交印迹，先等视图更新确认，再零时长定位 `#printWork`；定位成功后才调度首个RAF。没有在滚动期间播放关键翻页。
+- RAF在0/160/189/303/361/419ms均不请求结果滚动，420ms终帧画完、视图确认后才请求 `#printResult`。完成后的RAF再次到达也不重画或重滚。
+- 前置布局确认/定位回调、动画帧、结果视图确认均拒绝已失效epoch、session、draw generation、隐藏/离开、工具/只读/非play状态；定位阶段还核对Canvas身份。未引入新定时器。
+- 减动效/无Canvas直接显示终态并定位反馈；工作面定位失败则跳过动画，Canvas绘制失败降级同一张印迹并显示反馈。不会撤回纸页、再添印层或依赖动画完成来交付。普通tick不抢滚。
+
+最终适用检查：
+
+- `node --experimental-strip-types --test tests/family-print-shop.test.ts tests/family-print-shop-page.test.mjs`：71/71、退出0；23项规则与48项Page/模板/调度/恢复检查，`targeted-r5.log`。
+- 除原B3/B6失败触发，新增视图确认/定位成功/420ms终帧顺序检查；布局、定位、RAF、结果确认4阶段各跨后台、resize、工具、换关、清epoch、换纸、休息、同session重绘8种变化，共32个迟到回调场景。真实调用被手动推进，不只是检查函数名存在。
+- `node_modules/.bin/tsc --noEmit`：退出0、无诊断，`typecheck-r5.log`。
+- 隔离打包脚本退出0，58,382字节≤98,304；B3/B4/B6含空槽布局209/501/501仍无缺字命中，5字形匹配。现有脚本的硬编码revision仍为r3，本轮不为标签改冻结脚本；`implementation-evidence-r5.json` 明示producerRevision并记录实际当前源SHA，不能据旧标签误认打包旧代码。
+- WXML/WXSS与r3成功官方编译源指纹完全一致，复用WCC/WCSC均0记录，未无意义重编译；追溯见 `official-compile-reuse-r5.json`。r4回执、r3工程/失败/原生历史均保留。
+
+`reveal-scroll-r5-b3.json` 与 `reveal-scroll-r5-b6.json` 是实际捆绑Page模拟的逐帧/滚动事件顺序，不是原生截图或可见性测量。父线需将r4+r5统一接入精确新head、跑整合门禁，再交原Astra会话复评；原生必须观察整个左翻/平移/阅读过程和随后结果，覆盖动效开/关、Canvas降级、窄屏大字、真实手势及恢复。C5/r2六关/两次自然休息证据保留，不能冒用为r5调度/UI证明。内部96和真人关口未完成。
+
+完整18hash与相对r4的4文件变化见 `implementation-review-receipt-r5.json`，回收说明见 `implementation-review-packet-r5.md`。本轮未提交/推送、操作UI、改共享文件/配置或真实休息记录；本包冻结后仅接明确新反馈解冻。
+
+## 历史回收：r4仅澄清B5重叠文案（2026-10-23）
+
+父线明确转交独立Astra对C5/r2的B5截图反馈：花瓣紧邻黑框内边，旧“别碰黑边”可能被理解成必须留缝。仅解冻 `packages/family/print-shop.ts` 的两处目标/失败字符串与两份对应文档；其他r3源文件及测试文件保持冻结。新目标：“同一张纸：红花在黑框里，不要印到黑框上。”新失败反馈：“红花印到黑框上，或印出框外了。调整红花定位，换新纸重新套印。”允许相邻，禁止像素重叠，不改获批方案或判定。
+
+适用检查：
+
+- 两处新文案反向替回旧文案后，完整规则源文件SHA256精确匹配r3；不是仅凭肉眼宣称掩码、偏移、纸层、状态和判定不变。记录为 `source-equivalence-r4.json`。
+- `node --experimental-strip-types --test tests/family-print-shop.test.ts`：23/23，退出0，日志 `targeted-r4.log`。
+- 额外直接调用产品规则核对九个位置×黑先/红先共18种结果：2种居中均无红黑重叠且确有四邻接像素，允许交付；16种错位均有实际重叠并拒绝，反馈为新文案。记录为 `b5-copy-check-r4.json`。这是规则模拟，不是新增原生证据。
+- 本轮没有修改模板、WXSS、Page、绘制场景、字形资源或测试；源文件指纹继续匹配r3。不重复运行不受字符串替换影响的官方编译、类型和完整工程检查，不将r3结果冒充r4全套集成结果。父线接入精确新head后统一复评。
+
+原生证据更新（父线产出、本线只读核对）：`c5-print-observation.json` 的C5/r2、375×667普通字号记录B1–B6各完成一轮；B5黑先红后、B6家→山均交付，书架两份已交；两次自然休息后状态保留，`restChanged:false`，正常退出。该记录不证明r3/r4界面、拖动或修正后的动效；反顺序B5/B6、错定位、320/430及大字、真实手势/失败恢复仍待适用原生检查，`humanEvidence:false`。此前r3章节中“B1未证明”的表述保留为当时证据历史，不作为当前C5/r2结论。
+
+父线已转达接收r3全部18hash、946项完整检查通过、官方编译进行中；这些不是本线重跑，也不自动关闭独立Astra三项P2。r4回收清单为 `implementation-review-receipt-r4.json`，包说明为 `implementation-review-packet-r4.md`；仅3文件变化，其他15文件相对r3未变。按新清单冻结后等明确新反馈再解冻，不结案、不授予96或真人签收。
+
+## 历史回收：r3触摸、揭纸与反馈布局（2026-10-23）
 
 父线已将r2集成于 `2fb50700561d46a652692b7233c85dae8462edc2` 并同步C5，报告884/884、WCC14/WCSC15全0；这是父线转达的历史集成证据，不是r3整合结果。首次Astra代码审查会话 `01a16481-fca4-7081-ad7e-b301882569c9` 正式NOT PASS，精确base `aeedd1f66b0f9455abe0f60d3eb1d1d1e29f2a41` / head同上。正式review.json、touch-results与独立脚本均归父线；本线只读review.json、核对复现，不覆盖。
 

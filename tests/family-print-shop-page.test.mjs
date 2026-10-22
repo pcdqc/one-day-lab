@@ -25,18 +25,18 @@ function controls(nodes,scope,result=[]){let chain=false,matched=false;for(const
  if('wx:for'in a){const items=value(a['wx:for'],scope);assert.ok(Array.isArray(items));items.forEach((item,index)=>render({...scope,[a['wx:for-item']||'item']:item,[a['wx:for-index']||'index']:index}));}else render(scope);
  }return result;}
 async function harness({large=false,width=320,canvas=false}={}){
- const {main,sub}=await bundles(),files=new Map([...main.files,...sub.files].map(f=>[f.path,f.contents])),cache=new Map(),storage=new Map(),clocks=new Map(),frames=new Map(),pendingQueries=[],navigation=[],scrolls=[];
- const fault={query:!canvas,delay:false,draw:false,write:false};let definition,now=Date.UTC(2026,9,22,2),id=0,draws=0;
+ const {main,sub}=await bundles(),files=new Map([...main.files,...sub.files].map(f=>[f.path,f.contents])),cache=new Map(),storage=new Map(),clocks=new Map(),frames=new Map(),pendingQueries=[],navigation=[],scrolls=[],scrollCallbacks=[],viewCallbacks=[],events=[];
+ const fault={query:!canvas,delay:false,draw:false,write:false,scrollDelay:false,scrollFail:false,viewDelay:false};let definition,now=Date.UTC(2026,9,22,2),id=0,draws=0;
  const rect={left:16,top:166,width:width-32,height:Math.round((width-32)*.65)};
  const viewport={windowWidth:width,windowHeight:504,screenHeight:568,statusBarHeight:20,pixelRatio:2};
- const ctx=new Proxy({},{get:()=>()=>{draws++;if(fault.draw)throw Error('mock draw fault');},set:()=>true});
- const node={getContext:()=>ctx,requestAnimationFrame:f=>{const n=++id;frames.set(n,f);return n;},cancelAnimationFrame:n=>frames.delete(n)};
+ const ctx=new Proxy({},{get:(_,key)=>()=>{draws++;if(key==='clearRect')events.push({type:'draw',at:now});if(fault.draw)throw Error('mock draw fault');},set:()=>true});
+ const node={getContext:()=>ctx,requestAnimationFrame:f=>{const n=++id;frames.set(n,time=>{events.push({type:'frame',time,at:now});f(time);});return n;},cancelAnimationFrame:n=>frames.delete(n)};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
  const forbidden=()=>{throw Error('Network/permission calls forbidden');};
  const wx={getWindowInfo:()=>viewport,getSystemInfoSync:()=>viewport,
  getStorageSync:key=>structuredClone(storage.get(key)),setStorageSync:(key,data)=>{if(fault.write)throw Error('mock storage full');storage.set(key,structuredClone(data));},removeStorageSync:key=>storage.delete(key),
  env:{USER_DATA_PATH:'/mock-only'},getFileSystemManager:()=>({accessSync(){throw Error('no mock avatar');}}),canIUse:()=>false,showToast(){},
- reLaunch:options=>navigation.push(options),pageScrollTo:options=>scrolls.push(options),
+ reLaunch:options=>navigation.push(options),pageScrollTo:options=>{scrolls.push(options);events.push({type:'scroll',selector:options.selector,duration:options.duration,at:now});const complete=()=>{events.push({type:'scroll-finished',selector:options.selector,at:now});if(fault.scrollFail)options.fail?.({errMsg:'mock scroll failure'});else options.success?.({errMsg:'pageScrollTo:ok'});options.complete?.({errMsg:'pageScrollTo:ok'});};if(fault.scrollDelay)scrollCallbacks.push(complete);else complete();},
  createSelectorQuery(){if(fault.query)throw Error('mock no canvas');let callback,fields=false;const q={select(selector){assert.equal(selector,'#printCanvas');return q;},fields(){fields=true;return q;},boundingClientRect(f){callback=f;return q;},exec(f){const run=()=>fields?f([{...rect,node}]):callback({...rect});if(fault.delay)pendingQueries.push(run);else run();}};return q;},
  request:forbidden,downloadFile:forbidden,uploadFile:forbidden,connectSocket:forbidden,authorize:forbidden,getUserProfile:forbidden};
  const context=vm.createContext({wx,Date:Clock,Page:p=>definition=p,setInterval:f=>{const n=++id;clocks.set(n,f);return n;},clearInterval:n=>clocks.delete(n),fetch:forbidden});
@@ -44,7 +44,7 @@ async function harness({large=false,width=320,canvas=false}={}){
  const api=load(path.join(outdir,'lib/family-runtime.js')),family=load(path.join(outdir,'lib/family.js'));
  if(large){const state=api.readState();storage.set('family-play:v1',{...state,large:true});}
  load(path.join(outdir,'subpackages/print-shop/play/play.js'));assert.ok(definition);
- function page(){const p={...definition,data:structuredClone(definition.data)};p.setData=patch=>Object.assign(p.data,patch);p.onLoad();p.onShow();return p;}
+ function page(){const p={...definition,data:structuredClone(definition.data)};p.setData=(patch,callback)=>{Object.assign(p.data,patch);if(callback){if(fault.viewDelay)viewCallbacks.push(callback);else callback();}};p.onLoad();p.onShow();return p;}
  function credential(p,handler,match={}){const c=controls(template,plain(p.data)).find(c=>c.handler===handler&&Object.entries(match).every(([k,v])=>c.event.currentTarget.dataset[k]===v));assert.ok(c,`enabled WXML control ${handler}:${JSON.stringify(match)} at ${p.data.game?.level}/${p.data.game?.phase}/${p.data.inspection}`);return structuredClone(c.event);}
  function flush(){let n=0;while(frames.size&&n<8){const pending=[...frames.values()];frames.clear();for(const f of pending)f(n++*1000);}assert.equal(frames.size,0);}
  function tap(p,handler,match={}){p[handler](credential(p,handler,match));flush();}
@@ -54,7 +54,7 @@ async function harness({large=false,width=320,canvas=false}={}){
  const cycle=p=>{act(p,'ink');act(p,'cover');act(p,'lift');};
  const place=(p,glyph,slot)=>{tap(p,'material',{glyph});tap(p,'cell',{slot});};
  const touch=(p,phase,points,changed=points,extra={})=>p['touch'+phase]({currentTarget:{dataset:{token:p.data.token,...extra}},touches:points.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier}))});
- return{api,family,storage,pendingQueries,fault,frames,clocks,navigation,scrolls,viewport,rect,page,enter,tap,act,select,cycle,place,touch,credential,flush,advance:ms=>now+=ms,drawCount:()=>draws};
+ return{api,family,storage,pendingQueries,fault,frames,clocks,navigation,scrolls,scrollCallbacks,viewCallbacks,events,viewport,rect,page,enter,tap,act,select,cycle,place,touch,credential,flush,advance:ms=>now+=ms,drawCount:()=>draws};
 }
 for(const width of [320,375,430])for(const large of [false,true])test(`实际WXML按钮驱动六关证书 ${width}/${large?'22px':'18px'}（模拟，非原生）`,async()=>{
  const h=await harness({width,large}),p=h.enter();assert.equal(p.data.large,large);assert.equal(p.data.canvasError,true);
@@ -194,4 +194,53 @@ test('多指取消后迟到的最后松手仍抑制合成tap，新单指手势�
  h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'Move',[dest]);h.touch(p,'End',[[...dest,2]],[dest]);h.advance(1000);
  h.touch(p,'End',[],[[...dest,2]]);h.tap(p,'material',{glyph:'家'});h.tap(p,'cell',{slot:0});assert.deepEqual(plain(p.data.game),before);assert.equal(p.data.material,null);
  h.advance(351);h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'End',[],[dest]);assert.equal(p.data.game.slots[0],'家');
+});
+
+for(const level of [3,6])test(`r5复现B${level}：先定位画布再启动420ms翻页，关键左翻完成后才滚结果（调度模拟）`,async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,level);for(const [slot,g]of ['家','回','鸟','小'].entries())h.place(p,g,slot);h.act(p,'ink');h.act(p,'cover');
+ h.scrolls.length=0;h.events.length=0;h.fault.scrollDelay=true;
+ p.action(h.credential(p,'action',{action:'lift'}));assert.equal(p.data.game.phase,'revealed');
+ assert.deepEqual(h.scrolls.map(s=>[s.selector,s.duration]),[['#printWork',0]]);assert.equal(h.frames.size,0,'do not start before canvas scroll completes');
+ h.advance(100);h.scrollCallbacks.shift()();assert.equal(h.frames.size,1);assert.equal(p.data.busy,true);
+ const snapshot=plain(p.data.game);
+ let previousTime=0;for(const time of [0,160,189,303,361,419]){h.advance(time-previousTime);previousTime=time;const f=[...h.frames.values()][0];h.frames.clear();f(time);assert.equal(p.data.busy,true);assert.equal(h.scrolls.length,1,'no result scroll during hinge/front/translation frames');}
+ const last=[...h.frames.values()][0];h.frames.clear();h.advance(1);last(420);assert.equal(p.data.busy,false);assert.deepEqual(h.scrolls.map(s=>s.selector),['#printWork','#printResult']);
+ const finalDraw=h.events.findLastIndex(e=>e.type==='draw'),result=h.events.findIndex(e=>e.type==='scroll'&&e.selector==='#printResult');assert.ok(result>finalDraw);assert.deepEqual(plain(p.data.game),snapshot);
+ const count=h.scrolls.length,draws=h.drawCount();last(840);assert.equal(h.scrolls.length,count);assert.equal(h.drawCount(),draws,'completed RAF is terminal');
+ fs.writeFileSync(`artifacts/print-shop-20261022/reveal-scroll-r5-b${level}.json`,JSON.stringify({status:'Page scheduler simulation only, not native visibility evidence',events:h.events},null,2)+'\n');
+});
+
+test('r5揭纸等待视图确认和工作面定位；完成帧后再确认结果视图才滚反馈',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,6);h.act(p,'ink');h.act(p,'cover');h.scrolls.length=0;
+ h.fault.viewDelay=true;h.fault.scrollDelay=true;p.action(h.credential(p,'action',{action:'lift'}));assert.equal(h.scrolls.length,0);assert.equal(h.frames.size,0);assert.equal(h.viewCallbacks.length,1);
+ h.viewCallbacks.shift()();assert.deepEqual(h.scrolls.map(s=>s.selector),['#printWork']);assert.equal(h.frames.size,0);
+ h.scrollCallbacks.shift()();let f=[...h.frames.values()][0];h.frames.clear();f(0);f=[...h.frames.values()][0];h.frames.clear();f(420);
+ assert.equal(p.data.busy,false);assert.equal(h.frames.size,0);assert.equal(h.scrolls.length,1,'final view acknowledgement still pending');assert.equal(h.viewCallbacks.length,1);
+ h.viewCallbacks.shift()();assert.deepEqual(h.scrolls.map(s=>s.selector),['#printWork','#printResult']);
+});
+for(const change of ['hide','resize','tools','level','epoch','new','rest','redraw'])test(`r5迟到揭纸调度跨${change}：布局/滚动/RAF/结果确认均不影响新状态`,async()=>{
+ for(const stage of ['layout','scroll','frame','result-ack']){
+  const h=await harness({canvas:true}),p=h.enter();h.select(p,3);h.act(p,'ink');h.act(p,'cover');
+  h.fault.viewDelay=stage==='layout';h.fault.scrollDelay=stage==='scroll';p.action(h.credential(p,'action',{action:'lift'}));let late;
+  if(stage==='layout')late=h.viewCallbacks.shift();
+  if(stage==='scroll')late=h.scrollCallbacks.shift();
+  if(stage==='frame'||stage==='result-ack'){
+   const first=[...h.frames.values()][0];h.frames.clear();first(0);const frame=[...h.frames.values()][0];h.frames.clear();
+   if(stage==='frame')late=()=>frame(420);else{h.fault.viewDelay=true;frame(420);late=h.viewCallbacks.shift();}
+  }
+  assert.equal(typeof late,'function',stage);
+  if(change==='hide')p.onHide();if(change==='resize')p.onResize();if(change==='tools')h.act(p,'tools');if(change==='level')h.select(p,5);
+  if(change==='epoch'){assert.equal(h.family.clearFamily(),true);p.onShow();}if(change==='new')h.act(p,'new');if(change==='rest'){h.advance(10*60_000);p.tick();assert.equal(p.data.view,'rest');}if(change==='redraw')p.draw();
+  const snapshot=plain(p.data),scrolls=h.scrolls.length,draws=h.drawCount(),frames=h.frames.size;
+  late();late();assert.equal(h.scrolls.length,scrolls,stage);assert.equal(h.drawCount(),draws,stage);assert.equal(h.frames.size,frames,stage);assert.deepEqual(plain(p.data),snapshot,stage);
+ }
+});
+for(const mode of ['motion-off','canvas-fallback','position-failed','draw-failed'])test(`r5 ${mode}直接提供正确印迹和结果，无悬挂或迟到滚动`,async()=>{
+ const h=await harness({canvas:mode!=='canvas-fallback'}),p=h.enter();h.select(p,3);for(const [slot,g]of ['家','回','鸟','小'].entries())h.place(p,g,slot);h.act(p,'ink');h.act(p,'cover');
+ if(mode==='motion-off')p.data.motion=false;if(mode==='position-failed')h.fault.scrollFail=true;
+ h.scrolls.length=0;p.action(h.credential(p,'action',{action:'lift'}));
+ if(mode==='draw-failed'){h.fault.draw=true;const old=[...h.frames.values()][0];h.frames.clear();old(0);const count=h.scrolls.length;old(420);assert.equal(h.scrolls.length,count);assert.equal(p.data.canvasError,true);}
+ assert.equal(p.data.busy,false);assert.equal(h.frames.size,0);assert.equal(p.data.game.sheet.length,1);assert.equal(p.data.canDeliver,true);assert.match(p.data.feedback,/可以交/);assert.equal(h.scrolls.at(-1).selector,'#printResult');
+ if(mode==='motion-off'||mode==='canvas-fallback')assert.deepEqual(h.scrolls.map(s=>s.selector),['#printResult']);
+ const count=h.scrolls.length;p.tick();assert.equal(h.scrolls.length,count);
 });
