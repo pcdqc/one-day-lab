@@ -1,8 +1,43 @@
 # 《小街印书铺》验收与证据账本
 
-2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r5-reveal-scroll`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；r3原三P2代码缺陷已由Astra关闭，但新增揭纸滚动P2；r5本线修复与适用检查通过，r4+r5精确集成head待同Astra复评；完整原生/评分/真人证据未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
+2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r6-trusted-snapshot`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；r5独立Astra限定代码复评PASS；r6共享读取P1适配已完成本线真实共享bundle/Map检查，待父线统一集成和独立复评；完整原生/评分/真人证据未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
 
-## 当前回收：r5揭纸先可见、后定位结果（2026-10-23）
+## 当前回收：r6共享读取未知与故障恢复（2026-10-23）
+
+父线r5已集成于 `60db4c872d8590adbd56e5ea381c3734fefe8a27`；本线只读核对父线 `astra-code-review/r5/review.json`，结论为“PASS — bounded code re-review only”，揭纸滚动P2代码级关闭、r4 B5文案接受、原三P2维持关闭；未给原生或96。新共享P1 PB-CODE-02按父线独立PASS方案实施，方案文件 `artifacts/packing-box-20261023/shared-read-failure-plan/review.md`；Page适配不是共享P1整体关闭证据。
+
+### 改动和许可边界
+
+- Page按单一 `readFamilySnapshot(active)` 的ok/epoch/state/budget/persisted判定本次许可；完全移除 `readState` 的Page使用，不在一次成功后再用childBudget默认预算拼接许可。childBudget仅hide/exit结算，null可忽略。
+- 未知read/invalid/conflict进入unavailable，停正式动作和Canvas/RAF/迟到滚动，取消选择拖影；保留当前版面、pending/已印纸、参考、交付书架与六关内存。未知不当未准备或真实休息；真正clearEpoch改变仍作废旧进度。
+- 读取失败与未保存分别显示。未知有重试/退出；读取恢复按真实prepared与真实预算回prepare/play/rest。只写失败但read可信可继续，提示未保存且仍遵守真实限制。导航失败notice在unavailable仍可见。
+- prepare、action、level及点按/拖动在可信读后校验令牌；若快照导致字号重排/新session，旧输入停止提交。Canvas测量、r5布局确认/工作面定位/每帧/结果确认读取可信状态并复核旧守卫，保持420ms翻页先可见后反馈，无新定时器。
+- 当前只改Page、WXML、Page测试与两份专用文档；纯规则、所有mask/SVG、scene几何、r4文案与打包脚本均维持r5指纹。共享文件是父线只读依赖，不包含在回传18文件清单中。
+
+### 真实运行时验证及失败历史
+
+依赖未到时执行过 `PRINT_SHOP_SNAPSHOT_CONTRACT_MOCK=1` 的合约模拟，日志带明确shim标签，仅用于准备Page故障分支，不当实际共享集成证据。父线依赖到位后，最终命令不设该变量，harness要求真实readFamilySnapshot导出并只观察转调，不替换实际API结果；真实family-runtime/family.ts与Page均被实际捆绑、在隔离VM/Map运行，不访问设备存储。
+
+r5 Page接新真实共享API时，冷/热两项均因null.restUntil解引用失败（0/2、退出1），保留 `actual-r6-before.log` 与 `page-r5-before-r6.js`、`play-r6-before.ts`。自查另复现可信重读触发大字重排后旧输入继续提交（`context-r6-before.log`），已增加读后token校验；独占类型检查首轮默认参数this上下文报错，改为函数体内读取，保留 `typecheck-r6-before-fix.log`。
+
+最终实际检查：
+
+- `node --experimental-strip-types --test tests/family-print-shop.test.ts tests/family-print-shop-page.test.mjs`：87/87、退出0（23规则/64 Page），`targeted-r6.log`；没有合约shim变量或mock标签。包含原六关、r5全套时序与新读取故障。
+- Map故障覆盖冷/热read抛错、读写双故障、恢复read但write仍失败、全部恢复、第二次读取失败、prepare helper失败、invalid、真实冲突、旧token、大字重排、全部六关状态、Canvas晚到测量和四个揭纸异步阶段。未知期间检查零写入尝试，不只比较写后值。
+- 实际共享预算时间线：1秒开始，4秒首次读失败，14秒重试仍失败/恢复前没有补算；恢复后used=3000ms，16秒hide结算used=5000ms。最新large/limit/favorites/合成story保留。读失败不会覆盖记录或重设实际休息；真实休息恢复截止时间不延长，期满原盖纸状态继续。
+- `node_modules/.bin/tsc --noEmit --project artifacts/print-shop-20261022/tsconfig-r6.json`：退出0，无诊断；覆盖独占Page、规则/规则测试和真实共享导入闭包，不冒称全部旧消费方已迁移或仓库完整check通过。
+- 官方WCC仅编译当前源WXML：退出0、stderr空；WCSC按WXSS未变精确源hash复用此前成功记录，`official-compile-r6.json`。新未知/重试分支经过官方模板编译。
+- 隔离打包退出0，60,452字节≤98,304；209/501/501含空槽布局和5字形检查保持通过，实际桥接共享运行时且无分包复制。`implementation-evidence-r6.json` 明示未改脚本的legacy producerRevision及实际当前源指纹，不把旧r3标签当r3代码。
+
+实际共享依赖的SHA在 `dependency-snapshot-r6.json`；本线核对测试/打包前后未漂移。它是父线提供快照的证据，父线后续收紧幂等贴纸、missing null、trial无变化及限额结算的最终核心仍须统一重测，不能沿用本次hash代替更新后的整合结果。
+
+### 交付与后续
+
+r6完整18hash与相对r5的5文件变化见 `implementation-review-receipt-r6.json`，回收包见 `implementation-review-packet-r6.md`。本线未改共享、Git、UI、配置或真实记录/休息。r5代码PASS与C5/r2六关/自然休息证据保留原修订，不证明r6未知状态的原生布局、读故障恢复或最终P1关闭；仍须父线精确新head的全消费方检查、独立Astra复评和原生验证。
+
+下一步可独立推进与真实外部依赖已分列方案§15：可先只读做六关中文→动作/反例核对、状态与文案/窄屏结构风险审计，并在新具体失败或依赖变化后做精准验证；保持绿状态时不重复无变化检查。原生UI、累计主包预算、Git集成、共享P1整体与独立96评分/真人证据由父线/外部执行。采用冻结六维100分量尺，本线不自评96、换标准或以冻结清单结案。
+
+## 历史回收：r5揭纸先可见、后定位结果（2026-10-23）
 
 正式独立Astra回执为父线 `artifacts/print-shop-20261022/astra-code-review/r3/review.json`，base `2fb50700561d46a652692b7233c85dae8462edc2` / head `cb4ad60f9d748fcf73b5d9140ac400a5c9d3aed7`。原多指、旧取消、左翻几何三P2的代码缺陷已关闭；r3整体仍NOT PASS，新增 `r3-P2-scroll-hides-reveal`：揭纸立即启动420ms RAF和160ms结果滚动，印面约189ms出现时画布可能已滚出视野。报告来自源码/实际Page调度，未操作r3原生UI。
 

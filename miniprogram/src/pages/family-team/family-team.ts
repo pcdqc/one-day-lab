@@ -1,4 +1,4 @@
-import { catalog, readState, patchState, childBudget, addSticker, goHome, familyClearEpoch } from "../../lib/family.ts";
+import { catalog, readFamilySnapshot, readStateChecked, patchState, childBudget, addSticker, goHome, familyClearEpoch } from "../../lib/family.ts";
 import { createMotion, reduceMotion, motionFrame, motionActor, type MotionState, type MotionAction, type MoveId } from "../../../../packages/family/motion.ts";
 import { createMotionAudio, type MotionAudio } from "../../../../packages/family/motion-audio.ts";
 const missions = [
@@ -104,7 +104,7 @@ Page({
   _challengeCount: 0,
   _configuredAudioRun: -1,
   _audioOptionEpoch: 0,
-  data: {
+  data: { storageUnavailable: false, rewardPending: false,
     missions, mission: missions[0], view: "menu", index: 0, rest: false,
     task: taskAt(missions[0], 0), options: optionsFor(taskAt(missions[0], 0)),
     feedback: "", correct: false,
@@ -115,15 +115,16 @@ Page({
     motionDemoFrame: 0, motionDemoLine: "", motionDemoIcons: "",
     findShapes, ...findBoard(),
   },
-  validSession() { return this._clearEpoch === familyClearEpoch() && readState().playReady; },
+  validSession() { if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
   invalidateTeam() {
+    if (this.data.storageUnavailable && this._clearEpoch === familyClearEpoch()) return;
     this._visible = false; ++this._clockRun;
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
     this.haltMotion(); this.removeAudioListener(); this._audio?.setEnabled(false);
     this._pendingMotion = false; this._challengeCount = 0; this._configuredAudioRun = -1; ++this._audioOptionEpoch;
     const task = taskAt(missions[0], 0);
-    this.setData({ mission: missions[0], task, index: 0, options: optionsFor(task), view: "menu", rest: false,
+    this.setData({ rewardPending: false, mission: missions[0], task, index: 0, options: optionsFor(task), view: "menu", rest: false,
       ...snackBoard(task), ...motionBoard(), ...findBoard(), correct: false, feedback: "", soundEnabled: false, soundMessage: "" });
   },
   scene(values: Record<string, unknown>) {
@@ -133,6 +134,31 @@ Page({
       if (this._visible && show === this._clockRun && clear === this._clearEpoch && token === this.data.motionToken && this.validSession())
         wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     });
+  },
+  permission() {
+    const result = readStateChecked();
+    if (!result.ok) { this.storageFailed(); return null; }
+    return result;
+  },
+  snapshot(active = false) {
+    const permission = this.permission(); if (!permission) return null;
+    if (!permission.state.playReady) { this.invalidateTeam(); return null; }
+    const result = readFamilySnapshot(active);
+    if (!result.ok) { this.storageFailed(); return null; }
+    if (!result.state.playReady) { this.invalidateTeam(); return null; }
+    return result;
+  },
+  storageFailed() {
+    if (this.data.storageUnavailable) return;
+    this.setData({ storageUnavailable: true }); this._visible = false; this._clockRun++;
+    if (this._timer) clearInterval(this._timer); this._timer = null;
+    this.haltMotion(); this.removeAudioListener(); this._audio?.setEnabled(false);
+  },
+  retryStorage() { this.onShow(); },
+  retryReward() {
+    if (!this._visible || !this.data.rewardPending || !this.clock() || this.data.rest) return;
+    if (!addSticker("team")) { this.setData({ feedback: "贴纸未保存，请重试。" }); this.snapshot(false); return; }
+    childBudget(false); this.scene({ view: "done", rewardPending: false, ...motionBoard() });
   },
   onLoad(q: Record<string, string | undefined> = {}) {
     this._clearEpoch = familyClearEpoch();
@@ -146,16 +172,19 @@ Page({
     this._timer = null;
     this._clockRun++;
     this._visible = false;
-    const state = readState(), soundEnabled = state.soundEnabled;
-    this.setData({ soundEnabled, soundMessage: "" });
-    this._audio?.setEnabled(soundEnabled);
+    const permission = this.permission(); if (!permission) return;
+    this.setData({ storageUnavailable: false });
+    const state = permission.state;
     if (!state.playReady) {
       const pending = this._pendingMotion;
       this.invalidateTeam();
-      const activity = pending && childBudget(false).restUntil <= Date.now() ? "&activity=motion" : "";
+      const activity = pending && permission.state.budget.restUntil <= Date.now() ? "&activity=motion" : "";
       wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=team" + activity });
       return;
     }
+    const snapshot = this.snapshot(false); if (!snapshot) return;
+    const soundEnabled = snapshot.state.soundEnabled;
+    this.setData({ soundEnabled, soundMessage: "" }); this._audio?.setEnabled(soundEnabled);
     this._audio ??= createMotionAudio({
       createContext: () => {
         if (!this._visible || !this.validSession()) { this.invalidateTeam(); throw Error("Inactive team audio"); }
@@ -223,9 +252,10 @@ Page({
   onUnload() { this.onHide(); this._audio?.destroy(); this._audio = null; },
   clock(settleHidden = false): boolean {
     if (!this._visible && !settleHidden) return false;
-    if (!this.validSession()) { this.invalidateTeam(); return false; }
-    const b = childBudget(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest);
-    if (!this.validSession()) { this.invalidateTeam(); return false; }
+    if (this._clearEpoch !== familyClearEpoch()) { this.invalidateTeam(); return false; }
+    const snapshot = this.snapshot(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest); if (!snapshot) return false;
+    if (this._clearEpoch !== snapshot.epoch || !snapshot.state.playReady) { this.invalidateTeam(); return false; }
+    const b = snapshot.budget;
     const rest = b.restUntil > Date.now();
     if (rest !== this.data.rest) {
       this.scene({ rest, view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
@@ -245,9 +275,9 @@ Page({
     const direct = entry === "motion-edit";
     if (direct && (mission.id !== "motion" || this.data.view !== "menu")) return;
     const index = direct ? 1 : 0, task = taskAt(mission, index);
-    this.scene({ mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(), index, view: direct ? "play" : "handoff", correct: false, feedback: "" });
+    this.scene({ rewardPending: false, mission, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(), index, view: direct ? "play" : "handoff", correct: false, feedback: "" });
     if (!this.validSession()) { this.invalidateTeam(); return; }
-    childBudget(true);
+    if (!this.snapshot(true)) return;
   },
   start() {
     if (!this._visible) return;
@@ -404,7 +434,7 @@ Page({
       this._audio?.setEnabled(soundEnabled);
       if (!this._visible || !this.validSession()) { this.invalidateTeam(); return; }
       this.setData({ soundEnabled, soundMessage: soundEnabled ? "下次点播放时有声音。" : "声音已关，继续看图也能玩。" });
-      patchState({ soundEnabled });
+      if (!patchState({ soundEnabled })) this.setData({ soundMessage: "本次声音设置已生效，但未保存，可重试。" });
       return;
     }
     if (action === "close-demo" && this.data.motionDemo) { this.haltMotion(); return; }
@@ -494,9 +524,9 @@ Page({
     if (this.data.mission.id === "find" && this.data.findPhase !== "result") return;
     const index = this.data.index + 1;
     if (index >= this.data.mission.tasks.length) {
-      addSticker("team");
+      if (!addSticker("team")) { this.setData({ rewardPending: true, feedback: "这一轮玩好了，贴纸未保存，请重试。" }); this.snapshot(false); return; }
       childBudget(false);
-      this.scene({ view: "done", ...motionBoard() });
+      this.scene({ view: "done", rewardPending: false, ...motionBoard() });
       return;
     }
     const task = taskAt(this.data.mission, index);

@@ -153,3 +153,31 @@ Canvas失败时保留同一目标、对象选择、位置/深度/角度状态与
 本轮验证：定向25/25、TypeScript exit0、官方WCC/WCSC exit0；隔离JS21,895字节+静态13,525字节=35,420字节，小于96KiB。命令与证据见 `summary-verification.json`，文件绑定见新 `implementation-manifest.json`。本轮未重跑完整check，前文825/825仅属v1历史；父线须在新集成SHA执行适用完整检查与Astra复评。
 
 剩余验收：父线复测新检查卡（尤其C1/C4/C5/C6、320大字、长反馈与滚动）、第二指touchStart取消及最终松手坐标异常路径，验证Canvas/降级。独立代码复评、其余原生风险场景、评分及真人证据仍未完成。本线未提交/推送，未操作UI，未改共享入口/runtime或配置。
+
+
+## shadow-impl-v3：共享读取失败方案适配（2026-10-23）
+
+依据父线共享读取方案 review.md 的限定PASS实现；共享P1仍需集成验证与独立代码复评。v2已集成60db4c8，原三P2代码关闭，本节不改变旧规则或伪造原生证据。v2清单及文档保留在impl-v2-frozen。
+
+Page改用readFamilySnapshot判别结果；readState仅用于尺寸/字号展示。未知进入pending，取消试摆、释放Canvas、作废输入令牌，保留本关及各关正式状态、撤销历史和曾完成标记。准备、按钮、触摸提交及Canvas/轨道异步回调均检测最新可信结果；失败不能清准备标记或充当真实休息。真正epoch改变仍清游戏。pending可重试/退出；退出失败和读取失败同时显示，释放当前退出锁，不冒称保存成功。恢复到真实rest/prepare/play；恢复活动的第二次完整snapshot若失败继续pending，不拼接两次读取权限。只写失败时persisted=false明确提示，同进程玩法仍依据可信预算。
+
+本轮33项定向规则/Page模拟通过；官方WCC exit0，WXSS未变复用v2编译证据。新增8项覆盖三种读取错误、冷启动未知与退出失败、活动和各关历史保留、真实休息恢复、活动二次读取失败、prepared/epoch变化、保存失败、touchEnd与晚到画布回调、准备helper自身读取失败。首次新增测试3项因未打开操作面板直接找撤销按钮失败；修正测试操作顺序，原始日志v3-tests-initial.log保留。
+
+**依赖缺口**：本树family-runtime尚无readFamilySnapshot导出，真实TypeScript检查exit2（TS2305，v3-typecheck.log）；没有修改shared或伪造API导出。本轮mock bundle只验证Page合同，不能证明actual runtime或真实集成bundle通过；未执行完整check。父线提供依赖后须完成类型检查、共享实际故障回归及整体构建，再经独立代码复评。原生pending/重试/退出反馈与旧v2原生缺口、96评分和真人证据均未关闭。
+
+冻结清单implementation-manifest.json与v3-verification.json只绑定本轮独占源码和已取得证据。无Git提交/推送、UI操作、配置或真实记录/预算操作。
+
+
+### v3实际依赖补证与下一轮验收
+
+父线已刷新本树共享依赖；未改写或回传覆盖共享文件。新增 `tests/family-shadow-play-runtime.test.mjs`，分别bundle实际family.ts与Page，在同一合成Map/时钟中通过唯一runtime连接；不使用真实设备记录。五项实际runtime回归覆盖冷启动失败零写入与真实休息保留、活动失败保留正式历史及3000→pending→恢复→5000毫秒预算、不覆盖invalid/conflict、写失败连续性与epoch清除、未知期间退出失败重试。与原有规则/mock合计38/38，日志v3-actual-tests.log。
+
+影子Page及实际依赖闭包的TypeScript零诊断；全仓tsc仍exit2，16条诊断来自本树其他页面尚未处理Budget|null，不在本线权限内。日志分别v3-scoped-typecheck.log与v3-actual-typecheck.log。原缺失API诊断保留为历史，不再是当前阻断。实际正常分包构建为JS22,812+静态14,004=36,816字节，未重复打入主runtime，见v3-bundle.json。该证据不等于父线整体构建/native通过，也不替代共享runtime最终独立审查。
+
+下轮明确短板与验收项：
+- 父线提供最新共享修订后，本线可独立复核上述五个Map故障时间线、影子依赖闭包和包体；仅相关代码改变才重跑，不靠重复绿灯增加结论。
+- 收到原生反馈后，独占范围内修复pending长提示、退出失败叠加提示及320大字布局；验收需父线真实操作截图/状态链，当前未取得，不凭源码断言中文实际可读。
+- v2剩余原生异常触摸、v3真实pending→重试→rest/play/prepare及退出失败恢复仍待父线；代码可供独立Astra按精确新SHA复评。
+- 六关难度递进、中文是否改变行动、可见因果、儿童理解与主动复玩属于未完成的体验证据；现规则证书只能证明可达与操作差异。未经Astra新方案PASS不改变玩法或自签96分。
+
+本次冻结包含新增actual-runtime测试，共13个独占文件；旧v3仅mock清单保存在impl-v3-mock-only-frozen，不混为真实依赖通过。

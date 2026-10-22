@@ -174,15 +174,15 @@ test("来源/字号/收藏与hide-show保留run、选项、首次记录；失败
   unchanged(p, () => p.contrastBack(control(p)));
 });
 
-test("跨龄收藏不改偏好；外部偏好、显式切龄保存失败、成人门禁失败均清局", async () => {
+test("跨龄收藏不改偏好；外部偏好与门禁失效清局，切龄保存失败保留原练习", async () => {
   const h = await harness({ age: "preschool", favorites: true }); const p = h.page;
   h.start("example", true); assert.equal(p.data.contrastAgeLabel, "12–18岁情境");
   h.pick(true); p.onHide(); p.onShow(); assert.equal(p.data.view, "contrast");
   assert.equal(h.storage.get(key).age, "preschool");
   h.storage.set(key, { ...h.storage.get(key), age: "junior" }); p.onShow();
   assert.equal(p.data.view, "home"); assert.equal(p.contrastRun, null);
-  p.allTools(); h.start("recall"); h.faults.save = true; p.changeAge({ detail: { value: 5 } });
-  assert.equal(p.contrastRun, null); assert.equal(p.data.view, "home"); assert.equal(p.data.age, "junior");
+  p.allTools(); h.start("recall"); const beforeFailedAge = JSON.stringify(p.contrastRun); h.faults.save = true; p.changeAge({ detail: { value: 5 } });
+  assert.equal(JSON.stringify(p.contrastRun), beforeFailedAge); assert.equal(p.data.view, "contrast"); assert.equal(p.data.age, "junior");
   h.faults.save = false; h.start("recall"); h.storage.set(key, { ...h.storage.get(key), adultUntil: 0 });
   p.onShow(); assert.equal(p.contrastRun, null); assert.equal(p.contrastVisible, false);
 });

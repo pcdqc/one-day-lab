@@ -1,4 +1,4 @@
-import { readState, childBudget, familyClearEpoch, packingPrepared, preparePacking } from '../../../lib/family-runtime.ts';
+import { readFamilySnapshot, childBudget, familyClearEpoch, packingPrepared, preparePacking } from '../../../lib/family-runtime.ts';
 import { PACKING_LEVELS, PACKING_NAMES, PACKING_SHAPES, PACKING_MISSIONS, createPacking, packingLevel, packingAt, packingSize, packingSweep, packingStep, packingLegal, packingComplete, type PackingState, type PackingId, type PackingMission, type PackingPosition } from '../../../../../packages/family/packing-box.ts';
 import { drawPacking } from './scene.ts';
 type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
@@ -15,20 +15,20 @@ Page({
   _navGeneration: 0, _requestSequence: 0, _request: null as Request | null,
   _gesture: null as Gesture | null, _rect: null as Rect | null, _geometry: 0, _measureGeneration: 0,
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
-  _ignoreTapUntil: 0, _rotation: 0 as 0 | 1, _notice: '',
+  _ignoreTapUntil: 0, _rotation: 0 as 0 | 1, _notice: '', _readIssue: '', _navigationIssue: '',
   data: { view: 'pending', token: 0, large: false, restSeconds: 0, width: 296, height: 222, cellSize: 74, fits: true, safe: 0,
-    navBusy: false, notice: '', canvasError: false, canvasReady: false, native: false, dragArmed: false, scrollTarget: '',
+    navBusy: false, notice: '', readIssue: '', canvasError: false, canvasReady: false, native: false, dragArmed: false, scrollTarget: '',
     panel: '', pendingLevel: 0, pendingName: '', selected: '' as PackingId | '', selection: '点物件，再点箱内格位。',
     level: 1, levelName: '', task: '', mode: 'packing', hasPreview: false, previewValid: false,
     canRotate: false, canStow: false, canUndo: false, canStart: false, canTake: false, canDrag: false,
-    reason: '', controlHint: '', complete: false, completion: '', mission: 'pack' as PackingMission, missionName: '',
+    reason: '', controlHint: '', workFeedback: '', selectedName: '', initialHint: '', rotateReason: '', stowReason: '', undoReason: '', dragReason: '', startReason: '', showStatus: false, complete: false, completion: '', mission: 'pack' as PackingMission, missionName: '',
     trialDone: false, removed: '', status: '', nextLevel: 0, allPacked: false,
     tiles: [] as Array<{ id: PackingId; name: string; left: number; top: number; width: number; height: number; color: string; selected: boolean }>, previewTile: null as { left: number; top: number; width: number; height: number } | null,
-    rows: [] as Array<{ key: string; cells: Cell[] }>, pieces: [] as Array<{ id: PackingId; name: string; status: string; selected: boolean; disabled: boolean }>,
+    rows: [] as Array<{ key: string; cells: Cell[] }>, pieces: [] as Array<{ id: PackingId; name: string; status: string; selected: boolean; disabled: boolean; shapeWidth: number; shapeHeight: number }>,
     missions: [] as Array<{ id: PackingMission; name: string; status: string; selected: boolean }>,
     levels: [] as Array<{ id: number; name: string; status: string; selected: boolean; current: boolean }>,
   },
-  onLoad() { this._page = ++pageSequence; },
+  onLoad() { this._page = ++pageSequence; this._epoch = familyClearEpoch(); },
   bump() { ++this._token; this.setData({ token: this._token }); },
   invalidateNavigation() { ++this._navGeneration; this._request = null; this.setData({ navBusy: false }); },
   stopClock() { if (this._clock !== null) clearInterval(this._clock); this._clock = null; },
@@ -43,7 +43,7 @@ Page({
   clearSession() {
     this._states = {}; this._session = null; this._current = 1; this._rotation = 0;
     this.invalidateNavigation(); this.releaseCanvas(); this._gesture = null;
-    this._notice = ''; this.setData({ selected: '', panel: '', pendingLevel: 0, dragArmed: false, rows: [], tiles: [], previewTile: null, pieces: [], missions: [], levels: [], removed: '', status: '', complete: false, completion: '', hasPreview: false }); this.bump();
+    this._notice = ''; this._navigationIssue = ''; this.setData({ selected: '', panel: '', pendingLevel: 0, dragArmed: false, rows: [], tiles: [], previewTile: null, pieces: [], missions: [], levels: [], removed: '', status: '', complete: false, completion: '', hasPreview: false }); this.bump();
   },
   newSession() {
     this.invalidateNavigation(); this._session = ++this._sessionSequence;
@@ -61,13 +61,17 @@ Page({
   sync() {
     if (!this._visible || this._destroyed) return false;
     try {
-      const epoch = familyClearEpoch(), prefs = readState(), prepared = packingPrepared();
-      const budget = childBudget(this._session !== null && epoch === this._epoch && prepared && this.data.view === 'play');
-      if (epoch !== familyClearEpoch()) {
-        this.clearSession(); this._epoch = familyClearEpoch(); this._notice = '游戏状态已变化，请重新确认。';
-        this.setData({ view: 'pending' }); this.render(); return false;
+      const epoch = familyClearEpoch();
+      if (epoch !== this._epoch) { this.clearSession(); this._epoch = epoch; }
+      const prepared = packingPrepared();
+      const snapshot = readFamilySnapshot(this._session !== null && prepared && this.data.view === 'play');
+      if (snapshot.epoch !== epoch || familyClearEpoch() !== epoch) {
+        this.clearSession(); this._epoch = familyClearEpoch(); this.pendingRead('conflict'); return false;
       }
-      if (epoch !== this._epoch || (this._session !== null && !prepared)) { this.clearSession(); this._epoch = epoch; }
+      if (!snapshot.ok) { this.pendingRead(snapshot.reason); return false; }
+      const prefs = snapshot.state, budget = snapshot.budget;
+      this._readIssue = '';
+      if (this._session !== null && !prepared) this.clearSession();
       if (prepared && this._session === null) this.newSession();
       const restSeconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
       const view = !prepared ? 'prepare' : restSeconds > 0 ? 'rest' : 'play';
@@ -77,9 +81,13 @@ Page({
       if (presentationChanged && view === 'play') this.initCanvas();
       return true;
     } catch {
-      this.cancelTransient(); this.releaseCanvas(); this._notice = '暂时读不到当前游戏状态，请重试。';
-      this.setData({ view: 'pending' }); this.render(); return false;
+      this.pendingRead('read'); return false;
     }
+  },
+  pendingRead(reason: 'read' | 'invalid' | 'conflict') {
+    this._readIssue = reason === 'invalid' ? '游戏记录暂时无法识别，请重试。' : reason === 'conflict' ? '游戏记录正在变化，请重试。' : '暂时读不到游戏记录，请重试。';
+    // Unknown is not a revoked preparation/session, and does not own navigation.
+    this.cancelTransient(); this.releaseCanvas(); this.setData({ view: 'pending' }); this.render();
   },
   onShow() {
     this.stopClock(); this._visible = true; this._destroyed = false;
@@ -106,21 +114,23 @@ Page({
   valid(e: Input, play = false) {
     const token = e?.currentTarget?.dataset?.token;
     if (!this._visible || this._destroyed || String(token) !== String(this._token)) return false;
-    this.sync();
-    return this._visible && !this._destroyed && String(token) === String(this._token)
+    const trusted = this.sync();
+    return trusted && this._visible && !this._destroyed && String(token) === String(this._token)
       && !this.data.navBusy && (!play || (this.data.view === 'play' && this._session !== null));
   },
   prepare(e: Input) {
     if (!this.valid(e) || this.data.view !== 'prepare' || this.data.restSeconds > 0) return;
+    this._navigationIssue = '';
     const epoch = this._epoch;
     try {
       if (!preparePacking(epoch)) { this._notice = '准备状态已变化，请重新确认。'; this.sync(); return; }
-      this._notice = '准备好了，先点物件，再点格位试摆。'; this.sync(); this.initCanvas();
+      this._notice = ''; this._navigationIssue = ''; this.sync(); this.initCanvas();
     } catch { this._notice = '准备未完成，请重试。'; this.render(); }
   },
   render() {
     const s = this._states[this._current];
-    if (!s || this._session === null) { this.setData({ notice: this._notice, token: this._token }); return; }
+    const notice = this._navigationIssue || (this.data.view === 'pending' ? '' : this._notice);
+    if (!s || this._session === null) { this.setData({ notice, readIssue: this._readIssue, token: this._token }); return; }
     const l = packingLevel(s.level), selected = this.data.selected || null, preview = s.preview;
     const allPacked = Object.values(s.layout).every(Boolean), complete = packingComplete(s);
     const previewValid = Boolean(preview && packingLegal(l, { ...s.layout, [preview.id]: preview.at }));
@@ -130,7 +140,7 @@ Page({
       const [w, h] = packingSize(preview.id, preview.at);
       reason = preview.at[0] < 0 || preview.at[1] < 0 || preview.at[0] + w > l.board[0] || preview.at[1] + h > l.board[1]
         ? '试摆超出箱边，还没有放下。' : '试摆碰到其他物件，还没有放下。';
-    } else if (preview) reason = '试摆尚未放下，先确认或取消，再收回、撤销或试拿。';
+    } else if (preview) reason = '这是试摆，还没有放下。';
     else if (!allPacked && editable) reason = '还有物件在桌面，全部装好后才能检查或试拿。';
     else if (s.trial?.done) reason = '这一份已试好。返回装箱会按这次装法放回全部物件。';
     let mission = this.data.mission;
@@ -146,13 +156,22 @@ Page({
     const tiles = l.pieces.flatMap(id => { const p = s.layout[id]; if (!p) return []; const [w,h] = packingSize(id,p); return [{ id, name: PACKING_NAMES[id], left:p[0]*cellSize+4, top:p[1]*cellSize+4, width:w*cellSize-8, height:h*cellSize-8, color:colors[id], selected:id===selected }]; });
     const previewTile = preview ? (() => { const [w,h] = packingSize(preview.id,preview.at); return {left:preview.at[0]*cellSize+3,top:preview.at[1]*cellSize+3,width:w*cellSize-6,height:h*cellSize-6}; })() : null;
     const pieces = l.pieces.map(id => ({ id, name: PACKING_NAMES[id], selected: id === selected,
+      shapeWidth: packingSize(id, s.layout[id] || s.trial?.snapshot[id] || [0, 0, 0])[0], shapeHeight: packingSize(id, s.layout[id] || s.trial?.snapshot[id] || [0, 0, 0])[1],
       status: s.layout[id] ? '箱内' : s.trial?.removed.includes(id) ? '已取出' : '桌面',
       disabled: Boolean(s.mode === 'trial' && (!s.layout[id] || s.trial?.done)) }));
     const canRotate = Boolean(editable && knownSelection && PACKING_SHAPES[selected!][0] !== PACKING_SHAPES[selected!][1]);
     const controlHint = editable ? (!selected ? '先选物件，才能转向或收回。' : !s.layout[selected] ? `${PACKING_NAMES[selected]}已在桌面，不必收回。` : !canRotate ? `${PACKING_NAMES[selected]}是正方形套托，无须转向。` : '') + (!s.history.length ? '还没有可撤销的摆放。' : '') : '试拿中不能重新摆放；返回装箱后才能换委托或调整。';
     const selection = selected ? `选中：${PACKING_NAMES[selected]}。${editable ? '点格位试摆，确认后才放下。' : '点“拿出选中物件”试拿。'}` : editable ? '点物件，再点箱内格位。' : '点箱内物件，再点“拿出选中物件”。';
-    this.setData({ ...this.dimensions(), token: this._token, notice: this._notice, level: s.level, levelName: l.name, task: l.task,
+    this.setData({ ...this.dimensions(), token: this._token, notice, readIssue: this._readIssue, level: s.level, levelName: l.name, task: l.task,
       mode: s.mode, hasPreview: Boolean(preview), previewValid, rows, tiles, previewTile, pieces, reason, controlHint, selection,
+      workFeedback: preview ? reason : this._navigationIssue || this._notice, selectedName: selected ? PACKING_NAMES[selected] : '',
+      initialHint: editable ? (allPacked ? '可合盖检查或试拿，也可点物件调整。' : '先点一件物件，再点箱内格位。') : '点要拿的物件，再试拿。',
+      rotateReason: !selected ? '先选物件' : !canRotate ? '正方形无须转向' : this.data.dragArmed ? '先结束拖动' : '',
+      stowReason: preview ? '先确认或取消试摆' : selected && !s.layout[selected] ? '已在桌面' : !selected ? '先选物件' : this.data.dragArmed ? '先结束拖动' : '',
+      undoReason: preview ? '先确认或取消试摆' : !s.history.length ? '还没有已提交的摆放' : this.data.dragArmed ? '先结束拖动' : '',
+      dragReason: preview ? '先确认或取消试摆' : !selected ? '先选物件' : !this.data.fits ? '窗口太窄，请用点按' : '',
+      startReason: preview ? '先确认或取消试摆' : !allPacked ? '还有物件在桌面' : this.data.dragArmed ? '先结束拖动' : !this.data.fits ? '窗口太窄，请扩大后继续' : '',
+      showStatus: complete || s.everComplete || s.mode === 'trial' || Object.keys(s.passes).length > 0,
       canRotate, canStow: Boolean(editable && knownSelection && s.layout[selected!] && !preview), canUndo: editable && !preview && s.history.length > 0,
       canStart: editable && !preview && allPacked, canTake: Boolean(s.mode === 'trial' && !s.trial?.done && knownSelection && s.layout[selected!]),
       canDrag: Boolean(editable && knownSelection && this.data.fits && !preview),
@@ -168,9 +187,10 @@ Page({
   },
   apply(action: unknown) {
     const s = this._states[this._current]; if (!s) return;
+    this._navigationIssue = '';
     const r = packingStep(s, action); this._states[this._current] = r.state;
     const op = (action as { op: string }).op;
-    const messages: Record<string, string> = { edited: '已放好。装法改变，原来的试拿结果需要重试。', unchanged: '位置和朝向没变，试拿结果保留。', undone: '已撤销摆放。这是新装法，需要重新试拿。',
+    const messages: Record<string, string> = { edited: Object.keys(s.passes).length ? '已放好。装法改变，原来的试拿结果需要重试。' : '已放好。', unchanged: '位置和朝向没变，试拿结果保留。', undone: '已撤销摆放。这是新装法，需要重新试拿。',
       'preview-valid': '这是试摆，还没有放下。', 'preview-invalid': '这里放不下，原物件留在原位。', cancelled: '已取消试摆，正式位置保留。', 'blocked-placement': '这里放不下，请换格位或取消。',
       'missing-items': '还有物件在桌面，先把它们装进箱。', started: '盖已合上。从正面箱口抽取，不能上提或横移。', taken: '已拿出。接着选择要拿的物件。',
       'must-keep-others': '这份只拿垫，其余五件必须留在原位。', 'book-cup-first': '这份要先拿书和杯，再拿其余四件。',
@@ -183,12 +203,13 @@ Page({
     } else this._notice = messages[r.result] || r.result;
     if (['start', 'return', 'reset', 'undo', 'stow'].includes(op) || (op === 'take' && ['taken', 'passed'].includes(r.result))) this.setData({ selected: '' });
     this.bump(); this.render(); this.draw();
+    if (r.result === 'passed' && packingComplete(r.state)) this.setData({ scrollTarget: '' }, () => this.setData({ scrollTarget: 'packingResult' }));
   },
   select(e: Input) {
     if (!this.valid(e, true) || this.data.panel || Date.now() < this._ignoreTapUntil || this.data.dragArmed) return;
     const id = e.currentTarget.dataset.id as PackingId, s = this._states[this._current];
     if (!packingLevel(s.level).pieces.includes(id) || (s.mode === 'trial' && (!s.layout[id] || s.trial?.done))) return;
-    this.cancelTransient(); this.setData({ selected: id, scrollTarget: '' }); this.setData({ scrollTarget: 'boxFocus' }); this._rotation = s.layout[id]?.[2] || 0; this._notice = ''; this.bump(); this.render(); this.draw();
+    this.cancelTransient(); this.setData({ selected: id, scrollTarget: '' }); this.setData({ scrollTarget: 'boxFocus' }); this._rotation = s.layout[id]?.[2] || 0; this._notice = ''; this._navigationIssue = ''; this.bump(); this.render(); this.draw();
   },
   cell(e: Input) {
     if (!this.valid(e, true) || this.data.panel || this.data.dragArmed || Date.now() < this._ignoreTapUntil) return;
@@ -247,21 +268,24 @@ Page({
   },
   retry(e: Input) { if (!this.valid(e)) return; this.sync(); this.initCanvas(); },
   home(e: Input) {
-    if (!this.valid(e) || this._epoch < 0) return;
+    if (!this._visible || this._destroyed || this.data.navBusy || String(e.currentTarget?.dataset?.token) !== String(this._token)) return;
+    // Navigation remains available during unknown reads; epoch is reliable memory.
+    this.sync();
+    if (!this._visible || this._destroyed || this._epoch < 0) return;
     this.cancelTransient();
     const r: Request = { page: this._page, generation: this._navGeneration, id: ++this._requestSequence, owner: this._session, epoch: this._epoch };
-    this._request = r; this._notice = ''; this.setData({ navBusy: true }); this.render();
+    this._request = r; this._notice = ''; this._navigationIssue = ''; this.setData({ navBusy: true }); this.render();
     const current = () => this._visible && !this._destroyed && this._request === r && r.page === this._page
       && r.generation === this._navGeneration && r.epoch === this._epoch && r.epoch === familyClearEpoch() && r.owner === this._session;
     try {
       wx.reLaunch({ url: '/pages/family-home/family-home', success: () => { if (current()) this.onUnload(); }, fail: () => {
         // A current prepare request has owner=null; prepared=false never swallows its failure.
         this.sync(); if (!current()) return;
-        this._request = null; this._notice = '未退出，可重试。'; this.setData({ navBusy: false }); this.bump(); this.render(); this.initCanvas();
+        this._request = null; this._navigationIssue = '未退出，可重试。'; this.setData({ navBusy: false }); this.bump(); this.render(); this.initCanvas();
       } });
     } catch {
       this.sync(); if (!current()) return;
-      this._request = null; this._notice = '未退出，可重试。'; this.setData({ navBusy: false }); this.bump(); this.render(); this.initCanvas();
+      this._request = null; this._navigationIssue = '未退出，可重试。'; this.setData({ navBusy: false }); this.bump(); this.render(); this.initCanvas();
     }
   },
   canvasFailed() {
@@ -273,6 +297,7 @@ Page({
     try {
       wx.createSelectorQuery().select('#packingCanvas').fields({ node: true, size: true }).exec((results: Array<{ node?: WechatMiniprogram.Canvas; width: number; height: number }>) => {
         if (!this._visible || this._destroyed || gen !== this._geometry || session !== this._session) return;
+        if (!this.sync() || gen !== this._geometry || session !== this._session) return;
         if (epoch !== familyClearEpoch() || !packingPrepared()) { this.sync(); return; }
         if (this.data.view !== 'play' || this.data.panel || this.data.native || this.data.canvasError) return;
         const r = results?.[0];
@@ -303,6 +328,7 @@ Page({
     const gen = ++this._measureGeneration, session = this._session, epoch = this._epoch;
     try { wx.createSelectorQuery().select('#packingBoard').boundingClientRect((r: Rect) => {
       if (!this._visible || gen !== this._measureGeneration || session !== this._session || !this.data.dragArmed) return;
+      if (!this.sync() || gen !== this._measureGeneration || session !== this._session) return;
       if (epoch !== familyClearEpoch() || !packingPrepared()) { this.sync(); return; }
       const api = wx as typeof wx & { getWindowInfo?: () => WechatMiniprogram.SystemInfo };
       const info = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync();

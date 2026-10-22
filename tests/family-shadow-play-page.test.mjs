@@ -49,16 +49,16 @@ function visibleButtons(nodes, scope, includeDisabled = false, result = []) {
   return result;
 }
 const bundle = await build({ entryPoints: [base + '.ts'], bundle: true, write: false, format: 'cjs', platform: 'browser', target: 'es2018', plugins: [{ name: 'simulated-main-runtime', setup(b) { b.onResolve({ filter: /family-runtime\.ts$/ }, () => ({ path: 'shadow-runtime', external: true })); } }] });
-function harness({ delayed = false, drawFault = false, queryFault = false, large = false } = {}) {
+function harness({ delayed = false, drawFault = false, queryFault = false, large = false, readFault = false } = {}) {
   let definition, epoch = 0, prepared = false, restUntil = 0, now = 100000, id = 0;
   const pending = [], intervals = new Map(), navigation = [], budgetCalls = [];
   const rect = { left: 12, top: 300, width: 296, height: 48 };
   const viewport = { windowWidth: 320, windowHeight: 504, screenHeight: 568, screenTop: 64, statusBarHeight: 20, pixelRatio: 2, safeArea: { bottom: 568 } };
-  const fault = { delayed, drawFault, queryFault };
+  const fault = { delayed, drawFault, queryFault, read: readFault, reason: 'read', persisted: true, failActive: false, failPrepare: false };
   const ctx = new Proxy({}, { get: () => () => { if (fault.drawFault) throw Error('simulated draw failure'); }, set: () => true });
   const canvas = { getContext: () => ctx };
-  const runtime = { readState: () => ({ large }), childBudget(active) { budgetCalls.push(active); return { restUntil }; }, familyClearEpoch: () => epoch, shadowPlayPrepared: () => prepared,
-    prepareShadowPlay(e) { if (e !== epoch || restUntil > now) return false; prepared = true; return true; } };
+  const runtime = { readFamilySnapshot(active) { budgetCalls.push(active); if (fault.read || (active && fault.failActive)) return { ok: false, epoch, reason: fault.reason }; return { ok: true, epoch, state: { large }, budget: { restUntil }, persisted: fault.persisted }; }, readState: () => ({ large }), childBudget(active) { budgetCalls.push(active); return fault.read ? null : { restUntil }; }, familyClearEpoch: () => epoch, shadowPlayPrepared: () => prepared,
+    prepareShadowPlay(e) { if (fault.read || fault.failPrepare || e !== epoch || restUntil > now) return false; prepared = true; return true; } };
   const forbidden = () => { throw Error('No network permitted'); };
   const wx = { getWindowInfo: () => viewport, getSystemInfoSync: () => viewport, reLaunch: options => navigation.push(options), request: forbidden, downloadFile: forbidden, uploadFile: forbidden, connectSocket: forbidden,
     createSelectorQuery() {
@@ -277,3 +277,65 @@ for (const drawFault of [false, true]) {
     assert.equal(p.data.previewing, false); assert.equal(p.data.dragging, false);
   });
 }
+
+for (const reason of ['read', 'invalid', 'conflict']) {
+  test(`影子共享快照${reason}失败保留各关正式状态，拒绝动作/旧回调并重试恢复`, () => {
+    const h = harness(); h.enter(); h.tap('right'); h.tap('tools'); h.p.chooseLevel(h.event({ level: 4 })); h.tap('left');
+    const { p } = h, before = JSON.stringify([p._state, p._history, p._levels]), old = h.event({ action: 'right' });
+    const from = p.data.handles[0].left; h.touch('touchStart', [[from, 24]]); h.touch('touchMove', [[from - 20, 24]]);
+    h.fault.delayed = true; p.measureRail(); const callbacks = h.pending.splice(0);
+    h.fault.reason = reason; h.fault.read = true; p.action(old);
+    assert.equal(p.data.view, 'pending'); assert.equal(p.playable(), false); assert.equal(p._preview, null); assert.equal(p._ctx, null);
+    assert.equal(p.data.dragging, false); assert.match(p.data.readError, /重试/);
+    assert.equal(JSON.stringify([p._state, p._history, p._levels]), before);
+    p.action(h.event({ action: 'undo' })); p.prepare(h.event()); callbacks.forEach(fn => fn());
+    assert.equal(p._rail, null); assert.equal(JSON.stringify([p._state, p._history, p._levels]), before);
+    p.onHide(); p.onShow(); assert.equal(p.data.view, 'pending'); assert.equal(JSON.stringify([p._state, p._history, p._levels]), before);
+    h.fault.read = false; h.fault.delayed = false; p.retryRead(h.event());
+    assert.equal(p.data.view, 'play'); assert.equal(p.playable(), true); assert.equal(h.budgetCalls.at(-1), true);
+    p.action(old); assert.equal(JSON.stringify([p._state, p._history, p._levels]), before);
+    h.tap('tools'); h.tap('undo'); assert.equal(p._history.length, 0);
+  });
+}
+test('影子冷启动读取失败不准备、不伪造休息，仍能退出及失败重试', () => {
+  const h = harness({ readFault: true }), { p } = h;
+  assert.equal(p.data.view, 'pending'); assert.equal(p._state, null); assert.equal(p.data.restSeconds, 0);
+  h.enter(); assert.equal(h.runtime.shadowPlayPrepared(), false);
+  p.home(h.event()); h.navigation.at(-1).fail();
+  assert.equal(p._leaving, false); assert.equal(p.data.view, 'pending'); assert.match(p.data.exitError, /没退出成功/); assert.match(p.data.readError, /读取/);
+  p.home(h.event()); assert.equal(h.navigation.length, 2); h.navigation.at(-1).fail();
+  h.fault.read = false; p.retryRead(h.event()); assert.equal(p.data.view, 'prepare'); h.enter(); assert.equal(p.data.view, 'play');
+});
+test('影子恢复以新快照裁决真实休息/准备/epoch，第二次活动读取失败不放行', () => {
+  const h = harness(); h.enter(); h.tap('right'); const { p } = h, before = JSON.stringify(p._state);
+  h.fault.read = true; p.tick(); h.expire(); h.fault.read = false; p.retryRead(h.event());
+  assert.equal(p.data.view, 'rest'); assert.equal(JSON.stringify(p._state), before);
+  h.advance(6000); h.fault.failActive = true; p.tick(); assert.equal(p.data.view, 'pending'); assert.equal(JSON.stringify(p._state), before);
+  h.fault.failActive = false; p.retryRead(h.event()); assert.equal(p.data.view, 'play'); assert.equal(JSON.stringify(p._state), before);
+  h.fault.read = true; h.unprepare(); p.tick(); assert.equal(JSON.stringify(p._state), before);
+  h.fault.read = false; p.retryRead(h.event()); assert.equal(p.data.view, 'prepare'); assert.equal(p._state, null);
+  h.enter(); h.tap('right'); h.fault.read = true; h.clearEpoch(); p.tick();
+  assert.equal(p.data.view, 'pending'); assert.equal(p._state, null); assert.equal(p._history.length, 0);
+  h.fault.read = false; p.retryRead(h.event()); assert.equal(p.data.view, 'prepare');
+});
+test('影子读取可信但保存失败允许同进程玩法且不显示保存成功', () => {
+  const h = harness(); h.enter(); h.fault.persisted = false; h.tap('right');
+  assert.equal(h.p._state.boards[0].x, .25); assert.equal(h.p.data.persisted, false);
+  assert.ok(template.includes('本次保存未成功')); h.fault.persisted = true; h.p.tick(); assert.equal(h.p.data.persisted, true);
+});
+
+test('影子手势提交和异步画布回调各自检测最新读取失败', () => {
+  const h = harness(); h.enter(); const { p } = h, from = p.data.handles[0].left;
+  h.touch('touchStart', [[from, 24]]); h.touch('touchMove', [[from + 83, 24]]);
+  h.fault.read = true; h.touch('touchEnd', [], [[from + 83, 24]]);
+  assert.equal(p.data.view, 'pending'); assert.equal(p._state.boards[0].x, 0); assert.equal(p._history.length, 0);
+  h.fault.read = false; p.retryRead(h.event()); h.fault.delayed = true; p.onResize(); const callbacks = h.pending.splice(0);
+  h.fault.read = true; callbacks.forEach(fn => fn());
+  assert.equal(p.data.view, 'pending'); assert.equal(p._ctx, null); assert.equal(p._rail, null);
+});
+
+test('影子准备操作自身读取失败也有可见重试且不授予准备', () => {
+  const h = harness(); h.fault.failPrepare = true; h.enter();
+  assert.equal(h.p.data.view, 'pending'); assert.equal(h.runtime.shadowPlayPrepared(), false); assert.equal(h.p._state, null);
+  h.fault.failPrepare = false; h.p.retryRead(h.event()); assert.equal(h.p.data.view, 'prepare'); h.enter(); assert.equal(h.p.data.view, 'play');
+});

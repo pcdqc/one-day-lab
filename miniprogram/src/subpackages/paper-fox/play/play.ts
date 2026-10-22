@@ -1,4 +1,4 @@
-import { readState, childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox } from '../../../lib/family-runtime.ts';
+import { readFamilySnapshot, childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox } from '../../../lib/family-runtime.ts';
 import { createPaperFox, reducePaperFox, getPaperFoxFrame, PAPER_FOX_NOTES, type PaperFoxState, type PaperFoxAction } from '../../../../../packages/family/paper-fox.ts';
 
 Page({
@@ -27,15 +27,7 @@ Page({
     const epoch = familyClearEpoch();
     if (epoch !== this._epoch) { this._game = null; this.setData({ game: null, view: 'prepare' }); }
     this._epoch = epoch;
-    this.setData({ large: readState().large, token: this._session, flightPath: '' });
-    if (paperFoxPrepared()) {
-      // A prepared entrance is already the player's explicit start, not a
-      // second cover or a read-completion gate.
-      const fresh = !this._game;
-      if (fresh) this._game = createPaperFox('under');
-      this.setData({ view: 'play' });
-      if (fresh) this.focusNewNote();
-    } else { this._game = null; this.setData({ game: null, view: 'prepare' }); }
+    this.setData({ token: this._session, flightPath: '' });
     this.tick();
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
     this.paint();
@@ -47,26 +39,36 @@ Page({
     if (settle) childBudget(false);
   },
   onUnload() { this.onHide(); this._game = null; },
-  tick() {
-    if (!this.alive()) { this.stopClock(); return; }
-    // Consent/clear guards precede every budget write. No old Page may
-    // recreate cleared records or continue after preparation was revoked.
+  readUnavailable() {
+    if (this.data.view !== 'pending') ++this._session;
+    this.setData({ view: 'pending', token: this._session, flightPath: '' });
+  },
+  tick(): boolean {
+    if (!this.alive()) { this.stopClock(); return false; }
+    const snapshot = readFamilySnapshot(this._game !== null && this.data.view !== 'rest' && paperFoxPrepared());
+    if (!snapshot.ok) { this.readUnavailable(); return false; }
+    this.setData({ large: snapshot.state.large });
     if (this._game && !paperFoxPrepared()) {
       this._game = null; ++this._session; this.setData({ game: null, view: 'prepare', token: this._session });
     }
-    const budget = childBudget(this._game !== null && this.data.view === 'play');
+    if (!this._game && paperFoxPrepared()) { this._game = createPaperFox('under'); const allowed = this.tick(); if (allowed && this.data.view === 'play') this.focusNewNote(); return allowed; }
+    const budget = snapshot.budget;
     const restSeconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
     if (restSeconds > 0) {
       if (this.data.view !== 'rest') ++this._session;
       this.setData({ view: 'rest', restSeconds, token: this._session, flightPath: '' });
-    } else if (this.data.view === 'rest') {
+    } else if (this.data.view === 'rest' || this.data.view === 'pending' || (this.data.view === 'prepare' && this._game)) {
       ++this._session;
       this.setData({ view: this._game ? 'play' : 'prepare', restSeconds: 0, token: this._session });
     }
+    if (this._game) this.paint();
+    return this.data.view !== 'pending';
   },
+  retryRead(e: WechatMiniprogram.TouchEvent) { if (this.valid(e)) { this.tick(); this.paint(); } },
   prepare(e: WechatMiniprogram.TouchEvent) {
-    if (!this.valid(e) || this.data.view !== 'prepare' || !preparePaperFox(this._epoch)) return;
-    this.tick(); if ((this.data.view as string) === 'rest') return;
+    if (!this.valid(e) || this.data.view !== 'prepare' || !this.tick() || this.data.view !== 'prepare') return;
+    if (!preparePaperFox(this._epoch)) { this.readUnavailable(); return; }
+    if (!this.tick() || (this.data.view as string) === 'rest') return;
     this._game = createPaperFox('under'); ++this._session;
     this.setData({ view: 'play', token: this._session }); this.tick(); this.paint(); this.focusNewNote();
   },

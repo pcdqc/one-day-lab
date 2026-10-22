@@ -1,5 +1,5 @@
 import {
-  readState,
+  readFamilySnapshot, readStateChecked,
   childBudget,
   addSticker,
   catalog,
@@ -99,7 +99,7 @@ Page({
   _gardenClearEpoch: 0,
   _gardenLoaded: false,
   _gardenPrevious: null as GardenLayout | null,
-  data: {
+  data: { storageUnavailable: false, rewardPending: false,
     reviewed,
     view: "menu",
     game: "kitchen" as Game,
@@ -135,6 +135,27 @@ Page({
     makerCount: 0,
     makerPlaying: false,
   },
+  permission() {
+    const result = readStateChecked();
+    if (!result.ok) { this.storageFailed(); return null; }
+    return result;
+  },
+  snapshot(active = false) {
+    const permission = this.permission(); if (!permission) return null;
+    if (!permission.state.playReady) { this._visible = false; this.onHide(); return null; }
+    const result = readFamilySnapshot(active);
+    if (!result.ok) { this.storageFailed(); return null; }
+    if (!result.state.playReady) { this._visible = false; this.onHide(); return null; }
+    return result;
+  },
+  storageFailed() {
+    if (this.data.storageUnavailable) return;
+    this.setData({ storageUnavailable: true }); this._visible = false; this._clockRun++;
+    if (this._timer) clearInterval(this._timer); this._timer = null;
+    this.stopMaker(); this.closeDemo(); this.clearKitchenResponse(); this.invalidateGarden(); this.setData({ taskToken: ++this._taskEpoch });
+  },
+  retryStorage() { this.onShow(); },
+  retryReward() { if (!this._visible || !this.clock() || !this.data.rewardPending) return; this.task(); },
   onLoad(q: Record<string, string | undefined> = {}) {
     const invite = parseInvite(q.challenge, catalog.version);
     this.setData({
@@ -146,21 +167,26 @@ Page({
         : "",
     });
   },
+  prepareEntry() {
+    const i = this.data.invite;
+    const code = i ? formatInvite(i, catalog.version) : null;
+    const challenge = code ? `&challenge=${code}` : "";
+    wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=kids" + challenge });
+  },
   onShow() {
     this._visible = false;
     this.syncGardenClear();
-    const s = readState();
+    const permission = this.permission(); if (!permission) return;
+    const s = permission.state; this.setData({ storageUnavailable: false });
     if (!s.playReady) {
-      const i = this.data.invite;
-      const code = i ? formatInvite(i, catalog.version) : null;
-      const challenge = code ? `&challenge=${code}` : "";
-      wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=kids" + challenge });
+      this.prepareEntry();
       return;
     }
+    const snapshot = this.snapshot(false); if (!snapshot) return;
     this._visible = true;
-    this.setData({ stickers: s.stickers, taskToken: ++this._taskEpoch });
+    this.setData({ stickers: snapshot.state.stickers, taskToken: ++this._taskEpoch });
     this.invalidateGarden();
-    this.clock();
+    if (!this.clock()) return;
     if (!this._timer) {
       const run = this._clockRun;
       this._timer = setInterval(() => {
@@ -176,7 +202,10 @@ Page({
     this.stopMaker();
     this.closeDemo();
     // Account for the final foreground interval before preserving the scene.
-    if (wasVisible) this.clock();
+    if (wasVisible) {
+      const snapshot = this.snapshot(false);
+      if (snapshot && snapshot.budget.restUntil > Date.now()) this.showView("rest");
+    }
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
   },
@@ -185,18 +214,22 @@ Page({
     if (this.data.task?.kitchen) this.setData({ hint: false });
   },
   clock() {
-    const b = childBudget(this._visible && ["game", "maker", "decorate"].includes(this.data.view));
+    if (this._gardenClearEpoch !== familyClearEpoch()) { this._visible = false; this.onHide(); this.syncGardenClear(); return false; }
+    const snapshot = this.snapshot(this._visible && ["game", "maker", "decorate"].includes(this.data.view)); if (!snapshot) return false;
+    if (!snapshot.state.playReady || snapshot.epoch !== this._gardenClearEpoch) { this.onShow(); return false; }
+    const b = snapshot.budget;
     if (b.restUntil > Date.now()) {
       this.stopMaker();
       this.closeDemo();
       this.showView("rest");
     }
     else if (this.data.view === "rest") this.showView("menu");
+    return true;
   },
   active(view: "game" | "maker") {
     if (!this._visible) return false;
-    this.clock();
-    return this.data.view === view;
+    if (!this.clock()) return false;
+    return this._visible && this.data.view === view;
   },
   taskEvent(e?: WechatMiniprogram.TouchEvent) {
     if (!this.active("game")) return false;
@@ -215,25 +248,32 @@ Page({
     const epoch = familyClearEpoch();
     if (epoch === this._gardenClearEpoch) return false;
     this._gardenClearEpoch = epoch; this._gardenLoaded = false; this._gardenPrevious = null;
-    this.setData({ ...gardenBoard(normalizeGarden(undefined, []), "sprout", []), gardenUnsaved: false });
+    this.setData({ ...gardenBoard(normalizeGarden(undefined, []), "sprout", []), gardenUnsaved: false, rewardPending: false });
     this.invalidateGarden(); return true;
   },
   gardenAction(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
-    if (this.syncGardenClear() || !readState().playReady) { this.onShow(); return; }
-    this.clock();
+    if (this._gardenClearEpoch !== familyClearEpoch()) {
+      this._visible = false; this.onHide(); this.syncGardenClear();
+      const permission = this.permission();
+      if (permission && !permission.state.playReady) this.prepareEntry();
+      return;
+    }
+    if (!this.clock()) return;
+    if (this.syncGardenClear()) { this.onShow(); return; }
     const d = e?.currentTarget?.dataset;
     if (!d || (d.gardenToken !== this.data.gardenToken && d.gardenToken !== String(this.data.gardenToken))) return;
     const action = d.action;
     if (action === "open" && ["menu", "done"].includes(this.data.view)) {
       this.stopMaker(); this.closeDemo();
-      const s = readState();
+      const snapshot = this.snapshot(true); if (!snapshot) return;
+      const s = snapshot.state;
       if (!this._gardenLoaded) {
         this._gardenPrevious = null; this._gardenLoaded = true;
         this.setData({ ...gardenBoard(s.gardenLayout, "sprout", s.stickers), gardenUnsaved: false });
       } else this.setData(gardenBoard(this.data.gardenLayout, this.data.gardenTool, s.stickers, !!this._gardenPrevious));
       this.invalidateGarden(); this.setData({ view: "decorate", shareReady: false, stickers: s.stickers }, scrollStart);
-      childBudget(true); return;
+      return;
     }
     if (this.data.view !== "decorate") return;
     if (action === "menu" || action === "home") {
@@ -266,15 +306,15 @@ Page({
     this.invalidateGarden(); this.setData({ gardenUnsaved: !saveGarden(layout) });
   },
   selectLevel(e: WechatMiniprogram.TouchEvent) {
-    if (!this._visible || this.data.view !== "menu") return;
+    if (!this._visible || this.data.view !== "menu" || !this.clock()) return;
     const n = Number(e.currentTarget.dataset.value);
     if ([1, 2, 3].includes(n)) this.setData({ level: n });
   },
   openMotion() {
     if (!this._visible || this.data.view !== "menu") return;
-    this.clock();
+    if (!this.clock()) return;
     if (this.data.view !== "menu") return;
-    this.onHide();
+    this.onHide(); if (this.data.storageUnavailable) return;
     const run = this._clockRun;
     const restore = () => {
       if (this._clockRun === run && !this._visible) this.onShow();
@@ -285,9 +325,9 @@ Page({
   },
   openCafe() {
     if (!this._visible || this.data.view !== "menu") return;
-    if (this.syncGardenClear() || !readState().playReady) { this.onShow(); return; }
-    this.clock(); if (this.data.view !== "menu") return;
-    this.onHide(); const run = this._clockRun;
+    if (!this.clock()) return;
+    if (this.syncGardenClear()) { this.onShow(); return; } if (this.data.view !== "menu") return;
+    this.onHide(); if (this.data.storageUnavailable) return; const run = this._clockRun;
     const restore = () => { if (this._clockRun === run && !this._visible) this.onShow(); };
     try { wx.navigateTo({ url: "/pages/family-cafe/family-cafe", fail: restore }); } catch { restore(); }
   },
@@ -299,12 +339,16 @@ Page({
       if (this._timer) clearInterval(this._timer); this._timer = null;
       this.stopMaker(); this.closeDemo(); this.invalidateGarden();
     };
-    if (clear !== familyClearEpoch() || !readState().playReady) { invalidate(); return; }
-    this.clock(); if (this.data.view !== "menu") return;
-    this.onHide(); const run = this._clockRun;
+    if (clear !== familyClearEpoch()) { invalidate(); return; }
+    const snapshot = this.snapshot(false); if (!snapshot) return;
+    if (clear !== snapshot.epoch || !snapshot.state.playReady) { invalidate(); return; }
+    if (!this.clock()) return; if (this.data.view !== "menu") return;
+    this.onHide(); if (this.data.storageUnavailable) return; const run = this._clockRun;
     const restore = () => {
       if (run !== this._clockRun || this._visible) return;
-      if (clear !== familyClearEpoch() || !readState().playReady) { invalidate(); return; }
+      if (clear !== familyClearEpoch()) { invalidate(); return; }
+      const snapshot = this.snapshot(false); if (!snapshot) return;
+      if (clear !== snapshot.epoch || !snapshot.state.playReady) { invalidate(); return; }
       this.onShow();
     };
     try { wx.navigateTo({ url: "/pages/family-snack-shop/family-snack-shop", fail: restore }); } catch { restore(); }
@@ -321,21 +365,23 @@ Page({
     }
   },
   begin(game: Game, level: number, seed: number, kitchenRules: 1 | 2 = 1) {
-    if (!this._visible) return;
+    if (!this._visible || !this.clock()) return;
     if (this.data.view === "decorate") { this.clock(); return; }
     if (!GAMES.includes(game) || (game === "kitchen" && kitchenRules !== 1 && kitchenRules !== 2)) return;
     const tasks = makeTasks(game, level, seed, kitchenRules);
     if (tasks.length !== 5) return;
     this.invalidateGarden();
     this.stopMaker();
-    if (childBudget(false).restUntil > Date.now()) {
+    const snapshot = this.snapshot(true); if (!snapshot) return;
+    if (!snapshot.state.playReady) { this.onShow(); return; }
+    if (snapshot.budget.restUntil > Date.now()) {
       this.showView("rest");
       return;
     }
     this.setData({
       game,
       level,
-      seed,
+      seed, rewardPending: false,
       kitchenRules: game === "kitchen" ? kitchenRules : 1,
       name: game === "kitchen" && kitchenRules === 2 ? "兔熊小厨房" : names[game],
       tasks,
@@ -344,18 +390,22 @@ Page({
       shareReady: false,
     });
     this.task();
-    childBudget(true);
+
   },
   task() {
     this.closeDemo();
     const task = this.data.tasks[this.data.index];
     if (!task) {
-      if (childBudget(false).restUntil > Date.now()) {
+      this.setData({ rewardPending: true });
+      const snapshot = this.snapshot(false); if (!snapshot) return;
+      if (!snapshot.state.playReady) { this.onShow(); return; }
+      if (snapshot.budget.restUntil > Date.now()) {
         this.showView("rest");
         return;
       }
-      addSticker(this.data.game);
-      this.setData({ view: "done", stickers: readState().stickers }, scrollStart);
+      if (!addSticker(this.data.game)) { this.setData({ feedback: "这一轮玩好了，贴纸未保存，请重试。" }); this.snapshot(false); return; }
+      const saved = this.snapshot(false); if (!saved) return;
+      this.setData({ view: "done", rewardPending: false, stickers: saved.state.stickers }, scrollStart);
       return;
     }
     const kitchen = task.kitchen ? createKitchen(task.kitchen) : null;
@@ -514,17 +564,19 @@ Page({
     this.setData({ hint: true });
   },
   openMaker() {
-    if (!this._visible) return;
+    if (!this._visible || !this.clock()) return;
     if (this.data.view === "decorate") { this.clock(); return; }
     this.invalidateGarden();
     this.stopMaker();
     this.closeDemo();
-    if (childBudget(false).restUntil > Date.now()) {
+    const snapshot = this.snapshot(true); if (!snapshot) return;
+    if (!snapshot.state.playReady) { this.onShow(); return; }
+    if (snapshot.budget.restUntil > Date.now()) {
       this.showView("rest");
       return;
     }
     this.setData({ view: "maker", makerPattern: [], makerGroups: [], makerCount: 0, shareReady: false }, scrollStart);
-    childBudget(true);
+
   },
   makerAdd(e: WechatMiniprogram.TouchEvent) {
     const value = e.currentTarget.dataset.value;
@@ -571,7 +623,7 @@ Page({
   // Demonstrate on a separate stage: never change the child's answer or reward.
   demo() {
     if (!this._visible) return;
-    this.clock();
+    if (!this.clock()) return;
     if (this.data.view === "game" && this.data.task?.kitchen) return;
     if (this.data.view === "maker") {
       this.stopMaker();
@@ -589,7 +641,7 @@ Page({
   },
   advanceDemo() {
     if (!this._visible) return;
-    this.clock();
+    if (!this.clock()) return;
     if (this.data.view === "game" && this.data.task?.kitchen) return;
     if (this.data.demo && this.data.view === "maker") {
       const step = Math.min(this.data.demoStep + 1, 3);
@@ -632,14 +684,14 @@ Page({
     this.task();
   },
   menu(e?: WechatMiniprogram.TouchEvent) {
-    if (!this._visible) return;
+    if (!this._visible || !this.clock()) return;
     if (this.data.view === "decorate") { this.clock(); return; }
     if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     this.stopMaker();
     this.closeDemo();
     childBudget(false);
     this.showView("menu");
-    this.clock();
+    if (!this.clock()) return;
   },
   home(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
@@ -656,7 +708,7 @@ Page({
     wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
   },
   share() {
-    if (this.data.view !== "done") return;
+    if (!this._visible || !this.clock() || this.data.view !== "done") return;
     this.setData({ shareReady: true });
   },
   onShareAppMessage() {

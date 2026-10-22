@@ -1,10 +1,10 @@
 import {
   catalog,
-  readState,
+  readState, readStateChecked, readFamilySnapshot,
   patchState,
   grantAdult,
   reviewed,
-  childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox, paperHidePrepared, preparePaperHide,
+  familyClearEpoch, paperFoxPrepared, preparePaperFox, paperHidePrepared, preparePaperHide,
 } from "../../lib/family.ts";
 import {
   parseInvite,
@@ -14,6 +14,7 @@ Page({
   _foxNavigation: 0, _foxNavigating: false,
   data: {
     reviewed,
+    storageUnavailable: false,
     mode: "role",
     gate: false,
     state: readState(),
@@ -25,7 +26,8 @@ Page({
   onLoad(q: Record<string, string | undefined> = {}) {
     const invite = parseInvite(q.challenge, catalog.version);
     const destination = invite || q.destination === "kids" ? "kids" : q.destination === "team" ? "team" : "adult";
-    const activity = destination === "team" && q.activity === "motion" && childBudget(false).restUntil <= Date.now() ? "motion" : "";
+    const motion = destination === "team" && q.activity === "motion" ? readFamilySnapshot(false) : null;
+    const activity = motion?.ok && motion.budget.restUntil <= Date.now() ? "motion" : "";
     this.setData({
       challenge: invite ? q.challenge! : "",
       destination,
@@ -38,21 +40,27 @@ Page({
   onShow() {
     ++this._foxNavigation; this._foxNavigating = false;
     this._theatreEpoch=familyClearEpoch();this._theatreVisible=true;
-    if (this.data.activity === "motion" && childBudget(false).restUntil > Date.now()) this.setData({ activity: "" });
-    this.setData({ state: readState() });
+    this.retryStorage();
+  },
+  retryStorage() {
+    const result = this.data.activity === "motion" ? readFamilySnapshot(false) : readStateChecked();
+    if (!result.ok) { this.setData({ storageUnavailable: true }); return false; }
+    this.setData({ state: result.state, storageUnavailable: false });
+    if (this.data.activity === "motion" && result.state.budget.restUntil > Date.now()) this.setData({ activity: "" });
+    return true;
   },
   adult() {
     this.setData({ destination: "adult", challenge: "", activity: "" });
     this.unlock();
   },
   unlock() {
-    grantAdult();
+    if (!grantAdult()) return;
     if (!patchState({ ready: true })) return;
     this.setData({ mode: "role", gate: false });
     wx.navigateTo({ url: "/pages/family-adult/family-adult" });
   },
   large() {
-    if (patchState({ large: !readState().large })) this.onShow();
+    if (patchState(latest => ({ large: !latest.large }))) this.retryStorage();
   },
   onHide() {
     this._theatreVisible=false;
@@ -179,7 +187,10 @@ Page({
   },
   preparePlay(destination: "kids" | "team") {
     this.setData({ destination, challenge: "", activity: "" });
-    if (readState().playReady) this.openPlay();
+    const result = readStateChecked();
+    if (!result.ok) { this.setData({ storageUnavailable: true }); return; }
+    this.setData({ storageUnavailable: false });
+    if (result.state.playReady) this.openPlay();
     else this.setData({ mode: "prepare" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
   },
   confirmPlay() {
@@ -189,7 +200,11 @@ Page({
   openPlay() {
     const destination = this.data.destination;
     if (!["kids", "team"].includes(destination)) return;
-    if (this.data.activity === "motion" && childBudget(false).restUntil > Date.now()) this.setData({ activity: "" });
+    const result = readFamilySnapshot(false);
+    if (!result.ok) { this.setData({ storageUnavailable: true }); return; }
+    this.setData({ storageUnavailable: false });
+    if (!result.state.playReady) { this.setData({ mode: "prepare" }); return; }
+    if (this.data.activity === "motion" && result.budget.restUntil > Date.now()) this.setData({ activity: "" });
     const query = destination === "kids" && this.data.challenge
       ? "?challenge=" + this.data.challenge : destination === "team" && this.data.activity === "motion" ? "?activity=motion" : "";
     wx.navigateTo({ url: `/pages/family-${destination}/family-${destination}${query}` });

@@ -1,4 +1,4 @@
-import { childBudget, readState, patchState, familyClearEpoch } from '../../lib/family.ts';
+import { readFamilySnapshot, readStateChecked, patchState, familyClearEpoch } from '../../lib/family.ts';
 import { createCafe, reduceCafe, cafeFeedback, type CafeState, type CafeAction, type CafeRole } from '../../../../packages/family/cafe.ts';
 import { cafeView, cafePerformanceAllowed, type CafeMode, type CafePurpose, type CafeRevealed, type CafeCurrent } from '../../../../packages/family/cafe-view.ts';
 import { cafeDuetFrames, cafeDuetDraftScenes, type CafeDuetFrame } from '../../../../packages/family/cafe-duet.ts';
@@ -175,10 +175,30 @@ Page({
   _performRun: 0, _performSoundRun: 0, _audioOptionEpoch: 0, _configuredAudioRun: -1,
   _performTimer: null as ReturnType<typeof setInterval> | null,
   _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
-  data: { view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, creationExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
+  data: { storageUnavailable: false, view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, creationExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
     performRun: 0, soundEnabled: false, soundMessage: '', duetOpen: false, duetWorkEpoch: 0, duetResult: null as DuetResult | null,
     duetPresentation: 'draft' as 'draft' | 'actual', duetTarget: null as DuetTarget | null, ...duetEditor(createCafe(), 0, null), demoKind: 'shop' as 'shop' | 'duet',
     demo: false, demoPlaying: false, demoControlEpoch: 0, demoFinished: false, demoFrame: 0, demoRun: 0, demoBoard: demonstration[0] },
+  permission() {
+    const result = readStateChecked();
+    if (!result.ok) { this.storageFailed(); return null; }
+    return result;
+  },
+  snapshot(active = false) {
+    const permission = this.permission(); if (!permission) return null;
+    if (!permission.state.playReady) { this.invalidateCafe(); return null; }
+    const result = readFamilySnapshot(active);
+    if (!result.ok) { this.storageFailed(); return null; }
+    if (!result.state.playReady) { this.invalidateCafe(); return null; }
+    return result;
+  },
+  storageFailed() {
+    if (this.data.storageUnavailable) return;
+    this.setData({ storageUnavailable: true }); this._visible = false; this._clockRun++;
+    if (this._timer) clearInterval(this._timer); this._timer = null;
+    this.stopDemo(); this._audio?.setEnabled(false); this.setData({ cafeToken: ++this._epoch });
+  },
+  retryStorage() { this.onShow(); },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
   onShow() {
     this._visible = false; this._clockRun++; this.stopDemo();
@@ -186,12 +206,16 @@ Page({
     if (this._clearEpoch !== familyClearEpoch()) {
       this.clearDuet(true); this._clearEpoch = familyClearEpoch(); this.setData({ ...board(createCafe()), view: 'guide', notice: '' });
     }
-    const state = readState(); this.setData({ soundEnabled: state.soundEnabled, soundMessage: '' });
+    const permission = this.permission(); if (!permission) return;
+    this.setData({ storageUnavailable: false });
+    const state = permission.state;
     if (!state.playReady) {
       this.clearDuet(true); this.setData({ ...board(createCafe()), view: 'guide', notice: '' });
       wx.reLaunch({ url: '/pages/family-home/family-home?prepare=1&destination=kids' }); return;
     }
-    this.setupAudio(); this._audio?.setEnabled(state.soundEnabled);
+    const snapshot = this.snapshot(false); if (!snapshot) return;
+    this.setData({ soundEnabled: snapshot.state.soundEnabled, soundMessage: '' });
+    this.setupAudio(); this._audio?.setEnabled(snapshot.state.soundEnabled);
     this._visible = true; this.setData({ cafeToken: ++this._epoch }); this.clock();
     if (!this._visible) return;
     const run = this._clockRun;
@@ -205,16 +229,21 @@ Page({
   onUnload() { this.onHide(); this.clearDuet(true); this._audio?.destroy(); this._audio = null; this.setData({ ...board(createCafe()), view: 'guide', notice: '' }); },
   clock(settleHidden = false) {
     if (!this._visible && !settleHidden) return;
-    if (this._clearEpoch !== familyClearEpoch() || !readState().playReady) { this.invalidateCafe(); return; }
-    const budget = childBudget(this._visible && this.data.view !== 'rest');
+    if (!this.validSession()) { this.invalidateCafe(); return; }
+    const snapshot = this.snapshot(this._visible && this.data.view !== 'rest'); if (!snapshot) return false;
+    if (snapshot.epoch !== this._clearEpoch || !snapshot.state.playReady) { this.invalidateCafe(); return false; }
+    const budget = snapshot.budget;
     if (budget.restUntil > Date.now()) {
       if (this.data.view !== 'rest') { this.stopDemo(); this.clearDuet(true); this.setData({ ...board(createCafe()), view: 'rest', notice: '', cafeToken: ++this._epoch }, scroll); }
     } else if (this.data.view === 'rest') {
       this.setData({ ...board(createCafe()), view: 'guide', notice: '', cafeToken: ++this._epoch }, scroll);
-      if (this._visible) childBudget(true);
+      if (this._visible && !this.snapshot(true)) return false;
     }
+    return true;
   },
+  validSession() { if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && this.data.view !== 'rest'); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
   invalidateCafe() {
+    if (this.data.storageUnavailable && this._clearEpoch === familyClearEpoch()) return;
     this._visible = false; this._clockRun++; this.stopDemo(); this.clearDuet(true);
     if (this._timer) clearInterval(this._timer); this._timer = null;
     this.setData({ ...board(createCafe()), view: 'guide', notice: '', soundEnabled: false, soundMessage: '', cafeToken: ++this._epoch });
@@ -294,7 +323,7 @@ Page({
   },
   performTick(run: number) {
     if (!this._visible || run !== this._performRun || this.data.performance?.run !== run) return;
-    if (this._clearEpoch !== familyClearEpoch() || !readState().playReady) { this.invalidateCafe(); return; }
+    if (!this.validSession()) { this.invalidateCafe(); return; }
     this.clock(); const active = this.data.performance;
     if (!this._visible || !active || run !== this._performRun || this.data.view !== 'play' || this.data.demo) return;
     const allowed = active.kind === 'guest' ? cafePerformanceAllowed(this.data.cafe, this.data.mode, active.guest, active.purpose) : this.data.duetOpen && duetAllowed(this.data.cafe) && active.workEpoch === this.data.duetWorkEpoch;
@@ -309,8 +338,13 @@ Page({
     this.performanceSound(performance);
   },
   cafeAction(e?: WechatMiniprogram.TouchEvent) {
+    const retry = e?.currentTarget?.dataset;
+    if (retry?.action === 'retry-storage') {
+      if (this.data.storageUnavailable && (retry.cafeToken === this.data.cafeToken || retry.cafeToken === String(this.data.cafeToken))) this.retryStorage();
+      return;
+    }
     if (!this._visible) return;
-    if (this._clearEpoch !== familyClearEpoch() || !readState().playReady) { this.invalidateCafe(); return; }
+    if (!this.validSession()) { this.invalidateCafe(); return; }
     this.clock(); if (!this._visible) return; const d = e?.currentTarget?.dataset;
     if (!d || (d.cafeToken !== this.data.cafeToken && d.cafeToken !== String(this.data.cafeToken))) return;
     const type = d.action;
@@ -505,7 +539,7 @@ Page({
     this.onHide(); const run = this._clockRun, clear = this._clearEpoch;
     const current = () => {
       if (run !== this._clockRun || this._visible) return false;
-      if (clear !== familyClearEpoch() || clear !== this._clearEpoch || !readState().playReady) { this.invalidateCafe(); return false; }
+      if (clear !== familyClearEpoch() || clear !== this._clearEpoch || !this.validSession()) { this.invalidateCafe(); return false; }
       return true;
     };
     const restore = () => { if (current()) this.onShow(); };

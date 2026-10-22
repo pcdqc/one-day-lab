@@ -1,4 +1,58 @@
-# 《山泉分水站》验收与证据账 r2
+# 《山泉分水站》验收与证据账 r3
+
+当前为 **implementation-03（r3）共享读取故障适配候选，已收口冻结，待父线唯一一次全仓检查、新head与独立复评**。沿用已建立的本款长期目标，不重复创建目标，不以manifest或测试数将六关/96/真人目标标为完成。父线回执：r2已集成至 `60db4c872d8590adbd56e5ea381c3734fefe8a27`，W1/W2/W3独立关闭；随后共享P1的最小方案独立PASS，本轮按该方案仅适配本款Page及测试。数理规则与题面不变。
+
+## r3 当前交付
+
+- 正式准入、预算、字号同用一次完整 `readFamilySnapshot(active)`，不再调用展示fallback `readState` 判权或取字号。`childBudget(false)`只在hide/exit纯结算时调用并忽略nullable返回。
+- read/invalid/conflict进入独立unavailable视图，取消选择/试倒/手势/确认草稿，保留所有正式关卡、当前委托、水量、交付、最近一步、交付快照及曾完成。不将未知当作prepared=false或休息结束。真正可靠epoch改变仍按合同清空旧Page会话。
+- 读取失败有可见重试与退出；冷未知明确“还没有开始新的工作台”，热未知明确“本次正式工作台和交付进度保留”。准备helper失败不创建新局，未知不撤销旧准备。退出失败与读取失败可同时显示，旧导航回调仍受请求/生命周期守卫约束。
+- 恢复先取得完整inactive快照；若恢复play，开放操作前再取新的完整active快照，第二次失败重新unavailable。不能拼接两次读出的权限/偏好/预算。`persisted:false`仍使用可信状态但显示“当前计时尚未保存”。
+- onLoad明确建立每Page独立的正式状态Map，fresh Page不继承其它实例的引用；刷新不清真实休息，也不恢复旧Page内存试验。
+
+## 已执行的最小证据
+
+| 证据 | 当前结果与限制 |
+| --- | --- |
+| 本款三份测试文件定向运行 | **46/46，exit0**：原14轨迹/300状态/4047动作、既有代码/UI恢复回归、9项snapshot故障矩阵，以及6组真实共享facade/Map回归 |
+| 真实共享代码与normal分包桥接 | 未mock shared API。直接bundle父线提供的family-runtime/family源码，本款分包通过既有bundleMiniProgram桥接唯一实际main输出；分包输入不含第二family实现。wx存储仅VM合成Map，不触碰设备真实数据 |
+| 真实Map故障 | 冷read失败且write可用时零默认写入，未来rest/字号/故事保持；真正missing仍需显式准备；热读失败只结算到发现时刻一次；读写双故障、只恢复读、全部恢复均保留最新非预算字段；第N次完整读失败不借用上次许可；invalid/conflict不覆写；旧准备与nullable退出恢复正确 |
+| 精确时间线 | t=1000开始，t=4000首次读失败，t=14000恢复，t=16000结束，实际共享预算used=5000。故障间隔未补算，hide再unload不重复累计；多个正式关卡与L6交付快照保持 |
+| 实际API类型 | 本款TS诊断0；当前独立树全程序仍有21条非本款诊断（含缺publication和旧Page nullable预算迁移），不登记完整typecheck通过。父线最终集成统一检查 |
+| 官方WCC | 当前真实WXML新编译exit0，stderr空，产物57,202字节 |
+| 官方WCSC/规则证据 | WXSS与数理/独立checker/规则测试/Page JSON均与r2精确一致，复用r2有效WCSC exit0。源hash与复用输出hash在unchanged-contract.json；没有无变化重跑 |
+| 隔离分包 | 4文件合计 **35,118字节**。此隔离build不单独宣称main验证；真实main/桥接证明在real-bundle.json与6组Map结果。总包预算待父线 |
+
+实际复现入口：`python3 artifacts/water-share-20261023/implementation-03/run-checks.py`。精确argv/cwd/退出码、stdout/stderr在本目录command-results.json；API使用静态审计仅为调用边界补证，不算原生或额外质量分。
+
+### 依赖快照与“真实bundle”的精确边界
+
+本线只读使用父线WIP共享实现，未修改或回传覆盖shared文件。实际验证时：family.ts SHA256 `f8f4825b84c6e1d020258d57e354841080e4c12431f96930179bf97b14080104`；family-runtime.ts SHA256 `79f8595453bce1d4e0b25dfe3e0fd4d2fe1332eb8364d56bf3e3663ef5881395`。本树缺生成的静态publication，所以真实main测试只读解析父线现有的实际 `family-publication.json`（SHA256 `401b00d40f3f040e98a6a96102e7e4a616c2de30e9e55b00a37879e9a9aab521`），没有造内容/运行时shim、没有复制到shared路径。该静态数据映射及全部实际输入记录在real-bundle.json。
+
+核心API直接运行，只有wx I/O、时间与Page视图确认是隔离VM的合成环境。它证明实际runtime与分包的读故障边界，不代表完整小程序各入口、真实设备读写/休息、native布局或共享P1全部关闭。父线最新核心小修及全部其它Page迁移需在最终head统一复测；本候选不等待二次同步，也不将旧依赖记录冒称最新core通过。
+
+### 失败、自查与范围
+
+首轮新增snapshot模拟40例中37通过/3失败：两项是测试harness漏返回已有runtime引用；fresh Page断言还发现准备路径迁移后注册定义Map的引用共享问题，已将每Page初始化移入onLoad。修正后40/40，再补实际facade/Map6组并合跑46/46。所有原失败和工具结果保留于failure-history.json及targeted-01/02日志，没有删除或写成原本通过。
+
+当前净变化：Page TS、Page WXML、Page模拟测试，新增 `tests/family-water-share-runtime.test.mjs`，以及本验收账。原r2字节在r3 before/归档，差异在product-diff.patch。当前冻结清单为 `implementation-03/review-manifest.json`，明确绑定所有自有源码、真实/模拟证据与依赖观察。无Git、UI、配置、真实存储、清缓存/休息或发布操作。
+
+## 下轮工作与真正外部关口
+
+**可独立推进的下一步（新分析/下一候选，不暗改冻结r3）：**
+
+1. 给真实facade/Map harness增加延迟setData/rect回调与读取失败交错；验收：旧回调不能解除unavailable或恢复试倒，正式状态/交付快照/预算used保持精确。
+2. 核实际同runtime fresh Page/hide/show在真实休息与读取恢复交错下的引用和令牌；验收：新Page不继承旧游戏Map、未来rest截止时间不改变、未知间隔不计时、旧事件不影响新Page。
+3. 只读核冷未知/热未知/冲突/未保存/退出失败的中文状态矩阵及调用图；验收：错误主题和下一动作明确，无“已准备/已保存/休息结束”的未知态误报。API静态审计本轮已做，不重复执行无变化检查。
+
+**依赖父线或真人：** 最终共享core与全部13Page/家长页集成、唯一一次全仓check与累计包体；新精确head的共享P1独立代码复审；当前unavailable/重试/退出叠加、320/375/430标准/大字及手势风险的真实原生验收；固定量表独立Astra96及具名内容/权利/适龄、儿童理解/趣味/复玩/家庭观察。可读的下一步与验收细节在next-actions.json。玩法实质变化先交Astra方案，不用“继续运行”越过关口。
+
+长期目标仍未完成。r3交付后保持该候选不变；父线明确反馈或下一候选的独立证据另行标识，不反复重跑已通过的相同检查。
+
+---
+
+以下为r2及更早阶段历史，原文保留供追溯；其中“当前”仅指当时，不覆盖上文r3事实。
+
 
 当前为 **implementation-02（r2）修复候选，待父线集成、原独立Astra复评与真实原生复验**。本轮按父线明确转交解除相关冻结，实现代码W1/W2/W3、UI P2a/P2b及轻量容器样式调整；并未自行关闭独立审查发现或签96。数理合同、规则TS、题面/独立oracle与共享文件保持原样。
 

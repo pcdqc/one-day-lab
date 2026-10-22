@@ -2,7 +2,7 @@ import { problemPaths } from "./problem-paths.ts";
 import { readAvatar } from "../../lib/avatar.ts";
 import {
   catalog,
-  readState,
+  readStateChecked, familyClearEpoch,
   patchState,
   needAdult,
   reviewed,
@@ -67,6 +67,7 @@ function resolveContrast(id: string) {
   return units[0] && units[1] ? { pilot, units: units as [Unit, Unit] } : null;
 }
 Page({
+  storageEpoch: -1,
   storyVisible: false,
   contrastVisible: false,
   contrastEpoch: 0,
@@ -76,6 +77,8 @@ Page({
   contrastRun: null as ContrastRun | null,
   data: {
     reviewed,
+    storageUnavailable: false,
+    storyUnsaved: false,
     contrastEntryToken: 0,
     contrastToken: 0,
     contrastIndex: 0,
@@ -139,16 +142,11 @@ Page({
     if (q.favorites === "1") this.setData({ view: "tools", onlyFavorites: true, allFavoriteAges: true });
   },
   onShow() {
-    if (!needAdult()) {
-      this.storyVisible = false; this.contrastVisible = false;
-      this.clearContrast(); this.clearQuiz();
-      if (["quiz", "quiz-end"].includes(this.data.view)) this.setData({ view: "home" });
-      if (this.data.view === "contrast" || this.data.view === "contrast-end") this.setData({ view: "home" });
-      return;
-    }
+    const s = this.trustedState();
+    if (!s) return;
+    this.storageEpoch = familyClearEpoch();
     this.storyVisible = true;
     this.setData({ storySession: ++storySessionSerial });
-    const s = readState();
     if (["quiz", "quiz-end"].includes(this.data.view)) {
       if (s.age !== this.quizLaunchAge) { this.clearQuiz(); this.setData({ view: "home" }); }
       else this.setData({ quizToken: ++this.quizEpoch });
@@ -174,6 +172,36 @@ Page({
     });
     this.filterTools();
   },
+  storagePending() {
+    this.storyVisible = false; this.contrastVisible = false; this.scrollEpoch++;
+    this.setData({ storageUnavailable: true, quizToken: ++this.quizEpoch,
+      contrastToken: ++this.contrastEpoch, storySession: ++storySessionSerial });
+  },
+  trustedState() {
+    const checked = readStateChecked();
+    if (!checked.ok) { this.storagePending(); return null; }
+    if (!needAdult(checked)) {
+      this.storyVisible = false; this.contrastVisible = false;
+      this.clearContrast(); this.clearQuiz();
+      if (["quiz", "quiz-end", "contrast", "contrast-end"].includes(this.data.view)) this.setData({ view: "home" });
+      return null;
+    }
+    if (this.storageEpoch >= 0 && this.storageEpoch !== checked.epoch) {
+      this.clearContrast(); this.clearQuiz();
+      this.setData({ run: null, story: null, storyUnsaved: false, view: "home", pending: "" });
+      this.storageEpoch = checked.epoch;
+      this.storyVisible = false; this.contrastVisible = false;
+      return null;
+    }
+    this.setData({ storageUnavailable: false });
+    return checked.state;
+  },
+  retryStorage() { this.onShow(); },
+  retryStorySave() {
+    if (!this.storyVisible || !this.data.storyUnsaved || !this.data.run || !this.trustedState()) return;
+    const run = this.data.run;
+    if (patchState(latest => ({ stories: { ...latest.stories, [run.storyId]: run } }))) this.setData({ storyUnsaved: false });
+  },
   onHide() {
     this.storyVisible = false; this.contrastVisible = false; this.scrollEpoch++;
     this.setData({ quizToken: ++this.quizEpoch });
@@ -182,7 +210,7 @@ Page({
   onUnload() { this.storyVisible = false; this.contrastVisible = false; this.clearContrast(); this.clearQuiz(); },
   toggleLarge() {
     if (this.contrastRun && !this.contrastVisible) return;
-    if (patchState({ large: !readState().large })) this.onShow();
+    if (patchState(latest => ({ large: !latest.large }))) this.onShow();
   },
   avatarError() { this.setData({ avatar: "" }); },
   home() {
@@ -206,7 +234,7 @@ Page({
   changeAge(e: WechatMiniprogram.PickerChange) {
     const age = catalog.ages[Number(e.detail.value)];
     if (age) {
-      patchState({ age: age.id });
+      if (!patchState({ age: age.id })) return;
       this.setData({ topic: "全部主题", onlyFavorites: false, allFavoriteAges: false, problemId: "", problemTitle: "", searchQuery: "", toolLimit: 12 });
       this.home();
       this.onShow();
@@ -308,11 +336,7 @@ Page({
     if (this.contrastRun && !this.contrastVisible) return;
     const id = e.currentTarget.dataset.id;
     if (!catalog.units.some((u) => u.id === id)) return;
-    const f = readState().favorites;
-    patchState({
-      favorites: f.includes(id) ? f.filter((x) => x !== id) : [...f, id],
-    });
-    this.onShow();
+    if (patchState(latest => ({ favorites: latest.favorites.includes(id) ? latest.favorites.filter(x => x !== id) : [...latest.favorites, id] }))) this.onShow();
   },
   evidence(e: WechatMiniprogram.TouchEvent) {
     if (this.data.view === "quiz") { this.quizEvidence(e); return; }
@@ -329,8 +353,9 @@ Page({
     this.evidence(e);
   },
   quiz() {
+    const state = this.trustedState(); if (!state) return;
     this.clearContrast(); this.clearQuiz();
-    this.quizLaunchAge = readState().age;
+    this.quizLaunchAge = state.age;
     const quiz = shuffled(this.data.units, Date.now()).slice(0, 4);
     this.setData({ view: "quiz", quizOrigin: "home", quiz, reviewItems: [], qi: 0, firstRight: 0, missed: [] });
     this.question();
@@ -341,8 +366,9 @@ Page({
     if (!this.data.toolUnits.some(u => u.id === id && u.methodAnswer)) return;
     const unit = catalog.units.find(u => u.id === id);
     if (!unit || !unit.options.some(option => option.id === unit.answer)) return;
+    const state = this.trustedState(); if (!state) return;
     this.clearContrast(); this.clearQuiz();
-    this.quizLaunchAge = readState().age;
+    this.quizLaunchAge = state.age;
     this.setData({ view: "quiz", quizOrigin: "tools", quiz: [unit], reviewItems: [], qi: 0, firstRight: 0, missed: [] });
     this.question();
   },
@@ -380,7 +406,7 @@ Page({
   quizEvent(e: WechatMiniprogram.TouchEvent) {
     const d = e?.currentTarget?.dataset;
     const { question, qi, quiz, quizToken, view } = this.data;
-    return this.storyVisible && view === "quiz" && !!question && quiz[qi]?.id === question.id &&
+    return this.storyVisible && !!this.trustedState() && view === "quiz" && !!question && quiz[qi]?.id === question.id &&
       !!d && String(d.quizToken) === String(quizToken) && String(d.quizIndex) === String(qi) && d.quizId === question.id;
   },
   quizEvidence(e: WechatMiniprogram.TouchEvent) {
@@ -423,14 +449,16 @@ Page({
       (s) => s.id === e.currentTarget.dataset.id,
     );
     if (!story) return;
+    const state = this.trustedState(); if (!state) return;
     this.clearContrast();
-    const saved = readState().stories[story.id];
+    const saved = state.stories[story.id];
     const restored = restoreStory(story, catalog.version, saved);
     if (saved && !restored)
       wx.showToast({ title: "旧草稿进度无法恢复，这局重新开始", icon: "none" });
     const run = restored ?? startStory(story, catalog.version);
     this.setData({
       story,
+      storyUnsaved: false,
       run,
       storySession: ++storySessionSerial,
       view: "story",
@@ -459,7 +487,7 @@ Page({
   },
   storyEvent(e: WechatMiniprogram.TouchEvent, feedback: boolean) {
     const { run, view, storySession, storyTurn, pending } = this.data;
-    return this.storyVisible && view === "story" && !!run &&
+    return this.storyVisible && !!this.trustedState() && view === "story" && !!run &&
       Number(e.currentTarget.dataset.session) === storySession &&
       Number(e.currentTarget.dataset.turn) === storyTurn &&
       Boolean(pending) === feedback && run.turn === storyTurn + (feedback ? 1 : 0);
@@ -472,10 +500,9 @@ Page({
         this.data.run,
         e.currentTarget.dataset.id,
       );
-      const s = readState();
-      patchState({ stories: { ...s.stories, [run.storyId]: run } });
+      const saved = patchState(latest => ({ stories: { ...latest.stories, [run.storyId]: run } }));
       this.setData({
-        run,
+        run, storyUnsaved: !saved,
         pending: run.log[run.log.length - 1]?.feedback ?? "",
       });
     } catch {
@@ -488,9 +515,10 @@ Page({
   },
   restart() {
     if (!this.storyVisible || this.data.view !== "story-end" || !this.data.story) return;
+    if (!this.trustedState()) return;
     const run = startStory(this.data.story, catalog.version);
-    patchState({ stories: { ...readState().stories, [run.storyId]: run } });
-    this.setData({ run, view: "story", storySession: ++storySessionSerial });
+    const saved = patchState(latest => ({ stories: { ...latest.stories, [run.storyId]: run } }));
+    this.setData({ run, storyUnsaved: !saved, view: "story", storySession: ++storySessionSerial });
     this.scene();
   },
   guardScroll(view: string, selector?: string) {
@@ -510,7 +538,7 @@ Page({
   },
   contrastEvent(e: WechatMiniprogram.TouchEvent, phase?: ContrastRun["phase"]) {
     const run = this.contrastRun, { token, index } = e.currentTarget.dataset;
-    return this.contrastVisible && !!run && Number.isInteger(token) && token === this.contrastEpoch && token === this.data.contrastToken &&
+    return this.contrastVisible && !!this.trustedState() && !!run && Number.isInteger(token) && token === this.contrastEpoch && token === this.data.contrastToken &&
       Number.isInteger(index) && index === run.index && index === this.data.contrastIndex &&
       this.data.view === (run.phase === "summary" ? "contrast-end" : "contrast") &&
       (!phase || run.phase === phase);
@@ -554,8 +582,9 @@ Page({
     if (!resolved || !resolved.units.some(u => u.id === unit)) {
       wx.showToast({ title: "这组练习暂不可用，仍可练原来的单题", icon: "none" }); return;
     }
+    const state = this.trustedState(); if (!state) return;
     this.clearContrast();
-    this.contrastRun = { ...resolved, launchAgePreference: readState().age, index: 0, phase: "choosing",
+    this.contrastRun = { ...resolved, launchAgePreference: state.age, index: 0, phase: "choosing",
       records: [{}, {}], options: shuffled(resolved.units[0].options, Date.now()) };
     this.contrastRender();
   },

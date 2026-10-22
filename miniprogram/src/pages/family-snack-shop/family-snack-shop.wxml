@@ -1,3 +1,5 @@
+<view wx:if="{{storageUnavailable}}" class="family"><view class="headline">暂时读不到游戏状态</view><view class="body">进度留在当前页面，游戏已暂停。重试后会重新确认准备状态和休息时间。</view><button class="primary" bindtap="retryStorage">重试读取</button></view>
+<block wx:else>
 <view class="family snack-page {{help?'snack-help-page':''}}">
  <view class="snack-title">水果点心店</view>
  <view class="topbar"><button class="nav-button" data-action="exit" data-snack-token="{{snackToken}}" catchtap="snackAction">← 回游戏屋</button><view wx:if="{{view==='play' && !help}}" class="snack-toolbar"><button class="nav-button snack-help-open" disabled="{{dragging}}" data-action="help-open" data-snack-token="{{snackToken}}" catchtap="helpAction">☝ 怎么玩</button><button class="nav-button snack-sound" data-enabled="{{soundEnabled?'on':'off'}}" data-snack-token="{{snackToken}}" catchtap="soundAction" aria-label="{{soundEnabled?'声音开，点击关闭':'声音关，点击开启；压水果、尝一口时有声音'}}">{{soundEnabled?'♪ 声音开':'♪ 声音关'}}</button></view></view>
@@ -71,3 +73,5 @@
   </view>
  </block>
 </view>
+
+</block>

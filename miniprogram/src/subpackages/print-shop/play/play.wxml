@@ -1,5 +1,6 @@
 <view class="ps {{large?'ps-large':''}}" style="padding-bottom:{{safe+(view==='play' && !tools?164:16)}}px">
  <view class="ps-header"><button data-token="{{token}}" bindtap="home">退出</button><text>小街印书铺</text><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'收起':'操作'}}</button><view wx:else class="ps-spacer"></view></view>
+ <view wx:if="{{budgetUnsaved && view!=='unavailable'}}" class="ps-notice">游戏时间暂未保存，仍遵守当前游玩和休息限制。</view>
  <block wx:if="{{view==='play' && game}}">
   <view wx:if="{{tools}}" class="ps-tools">
    <view class="ps-heading">换一张工作台</view>
@@ -73,6 +74,7 @@
    <view wx:if="{{complete}}" class="ps-complete">这一关已交齐。可以留在台上试印，也可从“操作”换一关。</view>
   </view>
  </block>
- <view wx:elif="{{view==='prepare'}}" class="ps-prep"><view class="ps-heading">刷上墨，揭开看看</view><view>面向8–9岁中文短文读者，可和家人共读。用已经刻好的版与字块，排、印、换，再看纸上的结果。</view><view>当代虚构体验，不是真实日程或历史工坊复原；适龄和学习效果尚待真人核实。</view><view>匿名离线，不新增记录，沿用家里的游戏时间和休息。本次确认在关闭或清除后失效。</view><button class="ps-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起印</button></view>
+ <view wx:elif="{{view==='prepare'}}" class="ps-prep"><view class="ps-heading">刷上墨，揭开看看</view><view>面向8–9岁中文短文读者，可和家人共读。用已经刻好的版与字块，排、印、换，再看纸上的结果。</view><view>当代虚构体验，不是真实日程或历史工坊复原；适龄和学习效果尚待真人核实。</view><view>匿名离线，不新增记录，沿用家里的游戏时间和休息。本次确认在关闭或清除后失效。</view><view wx:if="{{notice}}" class="ps-notice">{{notice}}</view><button class="ps-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起印</button></view>
+ <view wx:elif="{{view==='unavailable'}}" class="ps-prep" aria-live="polite"><view class="ps-heading">暂时无法读取</view><view>游戏时间和家庭设置暂时读不到，已暂停操作。</view><view>{{game?'本页的版面、纸张和已交页都保留着。':'尚未开始新一轮，读取恢复后可继续准备。'}}</view><view wx:if="{{notice}}" class="ps-notice">{{notice}}</view><button class="ps-primary" data-token="{{token}}" bindtap="retryRead">重试读取</button><view>也可以现在退出。</view></view>
  <view wx:else class="ps-prep"><view class="ps-heading">让眼睛歇一会儿</view><view>版面、盖着的纸和已交页都留着，休息后再继续。</view><view>{{restSeconds}} 秒</view><view>也可以现在退出。</view></view>
 </view>

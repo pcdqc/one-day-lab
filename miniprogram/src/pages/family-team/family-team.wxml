@@ -1,3 +1,6 @@
+<view wx:if="{{storageUnavailable}}" class="family"><view class="headline">暂时读不到游戏状态</view><view class="body">进度留在当前页面，游戏已暂停。重试后会重新确认准备状态和休息时间。</view><button class="primary" bindtap="retryStorage">重试读取</button></view>
+<block wx:else>
+<view wx:if="{{rewardPending}}" class="family feedback">这一轮玩好了，贴纸尚未保存。<button class="primary" bindtap="retryReward">重试保存贴纸</button></view>
 <view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}} {{view==='play' && task.id==='c4' && !rest?'motion-play':''}} {{view==='play' && mission.id==='find' && !rest?'find-play':''}}">
   <view wx:if="{{view!=='play' || (task.id!=='c1' && task.id!=='c4' && task.id!=='c5' && task.id!=='c6') || rest}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
   <block wx:if="{{rest}}">
@@ -182,3 +185,5 @@
     <view class="motion-demo-panel"><view class="section-heading">☝ 看我玩一遍</view><view class="motion-note">这是示范，不会改你的作品</view><view class="motion-demo-icons">{{motionDemoIcons}}</view><view class="motion-turn">{{motionDemoLine}}</view><button class="primary motion-primary" data-action="close-demo" data-motion-token="{{motionToken}}" bindtap="motionAction">我来试试 →</button></view>
   </view>
 </view>
+
+</block>

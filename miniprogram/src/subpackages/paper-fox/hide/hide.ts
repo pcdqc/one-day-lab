@@ -1,4 +1,4 @@
-import { readState, childBudget, familyClearEpoch, paperHidePrepared, preparePaperHide } from '../../../lib/family-runtime.ts';
+import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, paperHidePrepared, preparePaperHide } from '../../../lib/family-runtime.ts';
 import { createHide, reduceHide, hideFrame, hitHide, bookRect, foxRect, resolveHideWind, hideSceneTargetAt, hideDropAction, type HideState, type HideObject, type HidePoint, type HideAction, type HideWish, type HideWindEffect } from '../../../../../packages/family/paper-hide.ts';
 import { drawHide, type HidePresentation } from './scene.ts';
 
@@ -34,11 +34,9 @@ Page({
     const epoch = familyClearEpoch();
     if (epoch !== this._epoch) { this._game = null; this._effect = null; this._visitWind = null; }
     this._epoch = epoch;
-    if (!paperHidePrepared()) this._game = null;
-    else if (!this._game) { this._game = createHide(); this._intro = true; this._visitWind = null; }
     const sceneHeight = this.sceneHeight();
     const canvasGen = this._canvasGen;
-    this.setData({ sceneHeight, large: readState().large, token: this._session, view: this._game ? 'play' : 'prepare', game: this._game, canvasError: false }, () => {
+    this.setData({ sceneHeight, token: this._session, view: this._game ? 'play' : 'prepare', game: this._game, canvasError: false }, () => {
       if (this.alive() && canvasGen === this._canvasGen && this.data.view === 'play' && !this.data.canvasError) this.initCanvas();
     });
     this.tick(); this.paint();
@@ -65,22 +63,33 @@ Page({
     if (settle) childBudget(false);
   },
   onUnload() { this.onHide(); this._game = null; this._effect = null; },
-  tick() {
-    if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return; }
-    if (this._game && !paperHidePrepared()) { this._game = null; this._effect = null; this.releaseCanvas(); ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
-    const budget = childBudget(this._game !== null && this.data.view === 'play');
+  readUnavailable() {
+    if (this.data.view !== 'pending') { this.releaseCanvas(); ++this._session; }
+    this.setData({ view: 'pending', token: this._session });
+  },
+  tick(): boolean {
+    if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return false; }
+    const snapshot = readFamilySnapshot(this._game !== null && this.data.view !== 'rest' && paperHidePrepared());
+    if (!snapshot.ok) { this.readUnavailable(); return false; }
+    this.setData({ large: snapshot.state.large });
+    if (this._game && !paperHidePrepared()) { this.releaseCanvas(); this._game = null; this._effect = null; ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
+    if (!this._game && paperHidePrepared()) { this._game = createHide(); this._intro = true; this._visitWind = null; return this.tick(); }
+    const budget = snapshot.budget;
     const restSeconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
     if (restSeconds > 0) {
       if (this.data.view !== 'rest') { this.releaseCanvas(); ++this._session; }
       this.setData({ view: 'rest', restSeconds, token: this._session });
-    } else if (this.data.view === 'rest') {
+    } else if (this.data.view === 'rest' || this.data.view === 'pending' || (this.data.view === 'prepare' && this._game)) {
       ++this._session; this.setData({ view: this._game ? 'play' : 'prepare', restSeconds: 0, token: this._session });
       this.paint(); if (this._game) this.initCanvas();
     }
+    return this.data.view !== 'pending';
   },
+  retryRead(e: WechatMiniprogram.TouchEvent) { if (!this.valid(e)) return; this.tick(); this.paint(); this.initCanvas(); },
   prepare(e: WechatMiniprogram.TouchEvent) {
-    if (!this.valid(e) || this.data.view !== 'prepare' || !preparePaperHide(this._epoch)) return;
-    this.tick(); if ((this.data.view as string) === 'rest') return;
+    if (!this.valid(e) || this.data.view !== 'prepare' || !this.tick() || this.data.view !== 'prepare') return;
+    if (!preparePaperHide(this._epoch)) { this.readUnavailable(); return; }
+    if (!this.tick() || (this.data.view as string) === 'rest') return;
     this._game = createHide(); this._intro = true; this._visitWind = null; ++this._session; this.setData({ view: 'play', token: this._session }, () => { if (this.alive() && this.data.view === 'play' && !this.data.canvasError) this.initCanvas(); });
     this.tick(); this.paint();
   },
@@ -105,12 +114,20 @@ Page({
     this.setData({ canvasError: true, tools: true, fine: true, busy: false, sceneHeight: this.sceneHeight() });
     this.paint();
   },
+  canvasReadAvailable() {
+    // Binding/measurement only refreshes presentation. Formal actions and
+    // timer advances still require a complete snapshot in tick().
+    const result = readStateChecked();
+    if (!result.ok) { this.readUnavailable(); return false; }
+    return result.epoch === this._epoch;
+  },
   initCanvas() {
     if (!this.alive() || this.data.view !== 'play') return;
     const gen = ++this._canvasGen, epoch = this._epoch;
     try {
       wx.createSelectorQuery().select('#hideCanvas').fields({ node: true, size: true, rect: true }).exec((result: Array<CanvasRect & { node?: WechatMiniprogram.Canvas }>) => {
         if (!this.alive() || gen !== this._canvasGen || epoch !== this._epoch || this.data.view !== 'play') return;
+        if (!this.canvasReadAvailable() || this.data.view !== 'play' || gen !== this._canvasGen) return;
         const r = result?.[0], canvas = r?.node;
         if (!canvas || !r.width || !r.height) { this.canvasFailed(); return; }
         try {
@@ -225,6 +242,7 @@ Page({
     // Its generation's post-layout rect is valid until release/resize/tools.
     const begin = (r: unknown) => {
       if (!this.alive() || session !== this._session || this._pendingTouch !== seed || this.data.view !== 'play' || !this._game) return;
+      if (!this.canvasReadAvailable() || this.data.view !== 'play' || session !== this._session) return;
       this._pendingTouch = null;
       const rect = r as CanvasRect; if (!rect || !rect.width || !rect.height) return;
       const t = seed.touches[0], p = this.point(t, rect);
@@ -251,6 +269,7 @@ Page({
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !paperHidePrepared() || !this._game || !this._rect) return;
     if (e.touches?.length !== 1 || e.touches[0].identifier !== g.id) { this.cancelGesture(); this.draw(); return; }
+    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
     const p = this.point(e.touches[0], this._rect); if (!p) return;
     if (g.action) { g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 4; return; }
     if (!g.object || g.object === 'curtain') return;
@@ -262,6 +281,7 @@ Page({
     this._pendingTouch = null;
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !this._game || !paperHidePrepared() || !this._rect) { this.cancelGesture(); return; }
+    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
     const t = e.changedTouches?.find(t => t.identifier === g.id), p = t && this.point(t, this._rect);
     if (!p || e.touches?.length) { this.cancelGesture(); this.draw(); return; }
     g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 4;

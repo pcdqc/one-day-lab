@@ -38,3 +38,6 @@
 .rd-large .rd-status,.rd-large .rd-help-content,.rd-large .rd-boundary,.rd-large .rd-prep,.rd-large .rd-cell,.rd-large .rd-fixed{font-size:22px}
 .rd-large .rd-header>button{font-size:22px;flex-basis:60px;width:60px;padding:0 4px}.rd-large .rd-dock>button.rd-retry{flex-basis:100px;width:100px;padding:0 4px}
 .rd-large .rd-level-card{height:104px;line-height:26px}.rd-large .rd-level-card>text{font-size:22px}
+
+.rd-read-pending{padding:24px 16px;display:flex;flex-direction:column;gap:16px;font-size:18px;color:#304b42}.rd-read-pending button{min-height:48px;font-size:inherit}
+.rd-large .rd-read-pending{font-size:22px}

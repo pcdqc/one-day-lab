@@ -169,40 +169,65 @@ function harness(extraUnits = [], contentVersion) {
     },
   };
   const event = (d) => ({ currentTarget: { dataset: d } });
+  // One VM and one family module per mini-program runtime. Page bundles keep
+  // their own lexical scope while all imports resolve to this cached instance.
+  const publicationPlugins = extraUnits.length || contentVersion !== undefined ? [{ name: "test-only-expanded-publication", setup(b) {
+    b.onLoad({ filter: /family-publication\.json$/ }, ({ path }) => {
+      const publication = JSON.parse(readFileSync(path, "utf8"));
+      if (contentVersion !== undefined) publication.catalog.version = contentVersion;
+      publication.catalog.units.push(...extraUnits.map(id => ({ ...publication.catalog.units[0], id })));
+      return { contents: JSON.stringify(publication), loader: "json" };
+    });
+  } }] : [];
+  let family;
+  const context = vm.createContext({
+    wx,
+    Page: (p) => {
+      current = {
+        ...p,
+        data: structuredClone(p.data),
+        setData(v, complete) {
+          Object.assign(this.data, v);
+          if (complete) rendered.push(complete);
+        },
+      };
+    },
+    setInterval: (fn) => { const id = ++timerId; timers.set(id, fn); return id; },
+    clearInterval: (id) => timers.delete(id),
+    Date,
+  });
+  function evaluate(code) {
+    const module = { exports: {} };
+    vm.runInContext('(function(require,module,exports){' + code + '\n})', context)(specifier => {
+      assert.equal(specifier, 'shared:family', 'Only the shared family runtime may be external');
+      assert.ok(family, 'Shared runtime must be initialized before Page evaluation');
+      return family;
+    }, module, module.exports);
+    return module.exports;
+  }
+  let familyReady;
+  async function sharedFamily() {
+    familyReady ??= (async () => {
+      const result = await build({
+        entryPoints: [join(root, 'miniprogram/src/lib/family.ts')], bundle: true,
+        platform: 'browser', format: 'cjs', write: false,
+        define: { __FAMILY_REVIEWED__: 'false' }, plugins: publicationPlugins,
+      });
+      family = evaluate(result.outputFiles[0].text);
+    })();
+    await familyReady;
+  }
   async function page(n) {
+    await sharedFamily();
     const file = join(root, `miniprogram/src/pages/family-${n}/family-${n}.ts`);
     const result = await build({
-      entryPoints: [file],
-      bundle: true,
-      platform: "browser",
-      format: "cjs",
-      write: false,
-      define: { __FAMILY_REVIEWED__: "false" },
-      plugins: extraUnits.length || contentVersion !== undefined ? [{ name: "test-only-expanded-publication", setup(b) {
-        b.onLoad({ filter: /family-publication\.json$/ }, ({ path }) => {
-          const publication = JSON.parse(readFileSync(path, "utf8"));
-          if (contentVersion !== undefined) publication.catalog.version = contentVersion; // Test-only integration version; never writes canonical data.
-          publication.catalog.units.push(...extraUnits.map(id => ({ ...publication.catalog.units[0], id })));
-          return { contents: JSON.stringify(publication), loader: "json" };
-        });
-      } }] : [],
+      entryPoints: [file], bundle: true, platform: 'browser', format: 'cjs', write: false,
+      define: { __FAMILY_REVIEWED__: 'false' },
+      plugins: [...publicationPlugins, { name: 'shared-family-runtime', setup(b) {
+        b.onResolve({ filter: /(?:^|\/)family\.ts$/ }, () => ({ path: 'shared:family', external: true }));
+      } }],
     });
-    vm.runInNewContext(result.outputFiles[0].text, {
-      wx,
-      Page: (p) => {
-        current = {
-          ...p,
-          data: structuredClone(p.data),
-          setData(v, complete) {
-            Object.assign(this.data, v);
-            if (complete) rendered.push(complete);
-          },
-        };
-      },
-      setInterval: (fn) => { const id = ++timerId; timers.set(id, fn); return id; },
-      clearInterval: (id) => timers.delete(id),
-      Date,
-    });
+    evaluate(result.outputFiles[0].text);
     return current;
   }
   return { page, storage, navigation, event, timers, viewport, render, files, faults, audios, audioOptions, interruptions, wx };
@@ -2205,7 +2230,7 @@ test("双客人新旧邀请经首次准备、重分享及跨游戏保持明确�
     for(const game of ['train','garden']){ready.menu();ready.begin(game,1,17,2);assert.equal(ready.data.kitchenRules,1);assert.equal(ready.onShareAppMessage().path,`/pages/family-kids/family-kids?challenge=${version}.${game}.1.17`);}
     ready.menu();ready.begin('kitchen',1,17,3);assert.equal(ready.data.view,'menu','非法规则不能空列表领奖');
     ready.begin('kitchen',1,0,2);assert.equal(ready.onShareAppMessage().path,'/pages/family-home/family-home');ready.onUnload();
-    receiver.storage.clear();const invalid=await receiver.page('kids');invalid.onLoad({challenge:`${version}.train.1.17.k2`});assert.equal(invalid.data.invite,null);invalid.onShow();assert.ok(!receiver.navigation.at(-1).includes('challenge='));invalid.onUnload();
+    const freshReceiver=harness();const invalid=await freshReceiver.page('kids');invalid.onLoad({challenge:`${version}.train.1.17.k2`});assert.equal(invalid.data.invite,null);invalid.onShow();assert.ok(!freshReceiver.navigation.at(-1).includes('challenge='));invalid.onUnload();
   }
 });
 

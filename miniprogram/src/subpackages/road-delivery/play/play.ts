@@ -1,4 +1,4 @@
-import { readState, childBudget, familyClearEpoch, roadPrepared, prepareRoad } from '../../../lib/family-runtime.ts';
+import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, roadPrepared, prepareRoad } from '../../../lib/family-runtime.ts';
 import { createRoad, reduceRoad, roadStock, roadAt, roadPad, roadPads, roadLevel, roadHouse, roadLocked, ROAD_LEVELS, ROAD_TASKS, ROAD_METADATA, type RoadState, type Road, type Pad, type RoadAction } from '../../../../../packages/family/road-delivery.ts';
 import { drawRoad } from './scene.ts';
 import { roadFeedback, roadTaskParts, roadRecovery, type RoadNotice } from './presentation.ts';
@@ -49,9 +49,7 @@ Page({
     this.stopClock(); this.releaseCanvas(); this._visible = true; this._leaving = false; this._notice = ''; this._choiceActive = false; ++this._session; ++this._leaveRequest;
     if (this._epoch !== familyClearEpoch()) { this._game = null; this._levels = {}; }
     this._epoch = familyClearEpoch();
-    if (!roadPrepared()) { this._game = null; this._levels = {}; }
-    else { if (!this._game) this._hasTried = false; this._game = this._game ? reduceRoad(this._game, { type: 'pause' }) : createRoad(); }
-    this.setData({ ...this.dimensions(), large: readState().large, view: this._game ? 'play' : 'prepare', tools: false, panel: 'help', pendingLevel: 0, canvasError: false, selected: null, material: null, token: this._session });
+    this.setData({ ...this.dimensions(), view: this._game ? 'play' : 'prepare', tools: false, panel: 'help', pendingLevel: 0, canvasError: false, selected: null, material: null, token: this._session });
     this.tick(); this.paint(); this.initCanvas();
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
   },
@@ -68,10 +66,18 @@ Page({
     if (settle) childBudget(false);
   },
   onUnload() { this.onHide(); this._game = null; this._levels = {}; },
-  tick() {
-    if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return; }
+  readUnavailable() {
+    if (this.data.view !== 'pending') { if (this._game) this._game = reduceRoad(this._game, { type: 'pause' }); this.releaseCanvas(); this._choiceActive = false; this.setData({ selected: null, material: null, pendingLevel: 0 }); ++this._session; }
+    this.setData({ view: 'pending', token: this._session });
+  },
+  tick(): boolean {
+    if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return false; }
+    const snapshot = readFamilySnapshot(this._game !== null && this.data.view !== 'rest' && roadPrepared());
+    if (!snapshot.ok) { this.readUnavailable(); return false; }
+    this.setData({ large: snapshot.state.large });
     if (this._game && !roadPrepared()) { this.releaseCanvas(); this._game = null; this._levels = {}; ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
-    const budget = childBudget(this._game !== null && this.data.view === 'play');
+    if (!this._game && roadPrepared()) { this._hasTried = false; this._game = createRoad(); return this.tick(); }
+    const budget = snapshot.budget;
     const restSeconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
     if (restSeconds > 0) {
       if (this.data.view !== 'rest') {
@@ -79,13 +85,16 @@ Page({
         this.releaseCanvas(); this._choiceActive = false; this._notice = ''; this.setData({ selected: null, material: null }); ++this._session;
       }
       this.setData({ view: 'rest', restSeconds, token: this._session });
-    } else if (this.data.view === 'rest') {
+    } else if (this.data.view === 'rest' || this.data.view === 'pending' || (this.data.view === 'prepare' && this._game)) {
       ++this._session; this.setData({ view: this._game ? 'play' : 'prepare', restSeconds: 0, token: this._session }); this.paint(); this.initCanvas();
     }
+    return this.data.view !== 'pending';
   },
+  retryRead(e: WechatMiniprogram.TouchEvent) { if (!this.valid(e)) return; this.tick(); this.paint(); this.initCanvas(); },
   prepare(e: Input) {
     if (!this.valid(e) || this.data.view !== 'prepare') return;
-    this.tick(); if (this.data.view !== 'prepare' || !prepareRoad(this._epoch)) return;
+    if (!this.tick() || this.data.view !== 'prepare') return;
+    if (!prepareRoad(this._epoch)) { this.readUnavailable(); return; }
     this._hasTried = false; this._choiceActive = false; this._notice = ''; this._levels = {}; this._game = createRoad(); ++this._session; this.setData({ ...this.dimensions(), view: 'play', token: this._session }); this.tick(); this.paint(); this.initCanvas();
   },
   paint() {
@@ -129,12 +138,20 @@ Page({
     if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
     this.releaseCanvas(); ++this._session; this.setData({ canvasError: true, token: this._session }); this.paint();
   },
+  canvasReadAvailable() {
+    // Binding/measurement only refreshes presentation. Formal actions and
+    // timer advances still require a complete snapshot in tick().
+    const result = readStateChecked();
+    if (!result.ok) { this.readUnavailable(); return false; }
+    return result.epoch === this._epoch;
+  },
   initCanvas() {
     if (!this.alive() || this.data.view !== 'play' || this.data.tools || this.data.canvasError || !this.data.fits) return;
     const gen = ++this._canvasGen, epoch = this._epoch;
     try {
       wx.createSelectorQuery().select('#roadCanvas').fields({ node: true, size: true, rect: true }).select('#roadMaterials').boundingClientRect().exec((result: Array<Rect & { node?: WechatMiniprogram.Canvas }>) => {
         if (!this.alive() || gen !== this._canvasGen || epoch !== this._epoch || this.data.view !== 'play' || this.data.tools || this.data.canvasError) return;
+        if (!this.canvasReadAvailable() || this.data.view !== 'play' || gen !== this._canvasGen) return;
         const r = result?.[0], canvas = r?.node;
         if (!canvas || !r.width || !r.height) { this.canvasFailed(); return; }
         try {
@@ -236,6 +253,7 @@ Page({
     this.changeLevel(this.data.pendingLevel);
   },
   changeLevel(id: number, reset = false) {
+    if (!this.tick() || this.data.view !== 'play') return;
     if (!this.alive() || !this._game || !roadPrepared() || this.data.view !== 'play' || !ROAD_LEVELS.some(l => l.id === id)) return;
     this.releaseCanvas();
     const current = reduceRoad(this._game, { type: 'pause' });
@@ -299,6 +317,7 @@ Page({
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play') return;
     if (e.touches?.length !== 1 || e.touches[0].identifier !== g.id) { this.cancelGesture(); this.draw(); return; }
+    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
     const p = this.point(e.touches[0]); if (!p) return;
     g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 8;
     if (g.moved && g.road) { this._ghost = { road: g.road, ...p }; this.draw(); }
@@ -306,6 +325,7 @@ Page({
   touchEnd(e: Input) {
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !this._game || !roadPrepared()) { this.cancelGesture(); return; }
+    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
     const t = e.changedTouches?.find(t => t.identifier === g.id), p = t && this.point(t);
     this.cancelGesture(); if (!p || e.touches?.length) { this.draw(); return; }
     g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 8;

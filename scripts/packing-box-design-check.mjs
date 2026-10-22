@@ -7,7 +7,8 @@ import { loadFamily } from './family-content.mjs';
 import { bundleMiniProgram } from './mini-bundle.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const page='miniprogram/src/subpackages/packing-box/play/play';
-export async function checkPackingDesign(){
+export async function checkPackingDesign({revision='r1'}={}){
+ assert.match(revision,/^r[1-9][0-9]*$/);
  const read=p=>fs.readFileSync(path.join(root,p),'utf8'),wxml=read(page+'.wxml'),css=read(page+'.wxss'),source=read(page+'.ts');
  for(const e of wxml.matchAll(/{{([\s\S]*?)}}/g))assert.doesNotMatch(e[1],/&(?:amp|lt|gt|quot);/,'WCC must receive actual expressions');
  for(const node of wxml.matchAll(/<[\w-]+(?:[^>"']|"[^"]*"|'[^']*')*>/g))assert.ok(!(node[0].includes('wx:else')&&node[0].includes('wx:for')),'no else/for on one node');
@@ -25,7 +26,7 @@ export async function checkPackingDesign(){
  const roots=['packages/family/packing-box.ts',page+'.ts','miniprogram/src/subpackages/packing-box/play/scene.ts'].map(p=>path.join(root,p));
  const program=ts.createProgram(roots,options,host),diagnostics=ts.getPreEmitDiagnostics(program);
  assert.equal(diagnostics.length,0,ts.formatDiagnosticsWithColorAndContext(diagnostics,{getCanonicalFileName:p=>p,getCurrentDirectory:()=>root,getNewLine:()=> '\n'}));
- const output=path.join(root,'artifacts/packing-box-20261023/engineering/owned-build');
+ const output=path.join(root,'artifacts/packing-box-20261023',revision==='r1'?'engineering':'engineering-'+revision,'owned-build');
  const facade=path.join(root,'miniprogram/src/lib/family-runtime.ts'),facadeOut=path.join(output,'lib/family-runtime.js');
  const sub=await bundleMiniProgram({entryPoints:[path.join(root,page+'.ts')],outbase:path.join(root,'miniprogram/src/subpackages/packing-box'),outdir:path.join(output,'subpackages/packing-box'),define:{},bridge:{source:facade,target:facadeOut,mainLib:path.join(root,'miniprogram/src/lib'),mainOutputs:new Set([facadeOut])}});
  // This isolates the owned closure. Actual main facade integration is exercised in Page tests;
@@ -38,4 +39,4 @@ export async function checkPackingDesign(){
  assert.ok(viewports.every(v=>v.fourColumnCell>=48));
  return {typecheck:'owned rules/Page/scene and actual imported shared dependency graph; exact canonical publication projected in memory',typeDiagnostics:0,ownedSubpackageBytes:bytes,mainRuntimeDuplicated:false,viewports,nativeLayout:'not measured; requires parent UI evidence',fullAppBuild:'not run: shared generated files and routes remain parent-owned'};
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(await checkPackingDesign(),null,2));
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(await checkPackingDesign({revision:process.argv.find(a=>a.startsWith('--revision='))?.slice(11)||'r1'}),null,2));

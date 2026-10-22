@@ -13,6 +13,7 @@
  </view>
 </template>
 <view class="rd {{large?'rd-large':''}}" style="padding-bottom:{{safe}}px;--rd-materials:{{materialsHeight}}px;--rd-dock:{{dockHeight}}px;--rd-gap:{{layoutGaps/2}}px">
+ <view wx:if="{{view==='pending'}}" class="rd-read-pending" aria-live="polite"><text>暂时无法读取本机设置，游戏进度保留。</text><button data-token="{{token}}" bindtap="retryRead">重试读取</button></view>
  <view class="rd-header"><button data-token="{{token}}" bindtap="home">退出</button><view wx:if="{{view==='play' && game}}" class="rd-status"><text>{{game.level}}/6 {{levelName}}</text><text>{{ownerText}}</text></view><view wx:else class="rd-status"><text>拼路送伞</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'收起':'操作'}}</button><view wx:else class="rd-header-spacer"></view></view>
  <block wx:if="{{view==='play' && game}}">
  <view class="rd-play {{tools?'rd-play-tools':''}}">
@@ -52,5 +53,5 @@
   </block>
  </view>
  </block>
- <scroll-view wx:else class="rd-help" scroll-y="{{true}}"><view class="rd-prep" wx:if="{{view==='prepare'}}"><view class="rd-help-title">接好路，取伞再送到</view><view>建议8–9岁中文短文读者，可和家人共读。让孩子自己接路、试走，看见结果后再改办法。</view><view>原创模拟游戏 · 内部草稿。不是真实家庭日程，不代表学习效果；真人内容、权利、适龄签收待完成。</view><view>不用登录，不新增记录。继续使用家里设置的游戏时间和休息；确认只在本次打开期间有效，随时可退出。</view><button class="rd-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起送伞</button></view><view wx:else class="rd-prep"><view class="rd-help-title">让眼睛歇一会儿</view><view>道路、小车和伞都留着，休息后再继续。</view><view class="rd-help-title">{{restSeconds}} 秒</view><view>也可以现在退出。</view></view></scroll-view>
+ <scroll-view wx:elif="{{view!=='pending'}}" class="rd-help" scroll-y="{{true}}"><view class="rd-prep" wx:if="{{view==='prepare'}}"><view class="rd-help-title">接好路，取伞再送到</view><view>建议8–9岁中文短文读者，可和家人共读。让孩子自己接路、试走，看见结果后再改办法。</view><view>原创模拟游戏 · 内部草稿。不是真实家庭日程，不代表学习效果；真人内容、权利、适龄签收待完成。</view><view>不用登录，不新增记录。继续使用家里设置的游戏时间和休息；确认只在本次打开期间有效，随时可退出。</view><button class="rd-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起送伞</button></view><view wx:else class="rd-prep"><view class="rd-help-title">让眼睛歇一会儿</view><view>道路、小车和伞都留着，休息后再继续。</view><view class="rd-help-title">{{restSeconds}} 秒</view><view>也可以现在退出。</view></view></scroll-view>
 </view>

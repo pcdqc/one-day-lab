@@ -1,4 +1,5 @@
 <view class="hs {{large?'hs-large':''}}">
+ <view wx:if="{{view==='pending'}}" class="hs-read-pending" aria-live="polite"><text>暂时无法读取本机设置，游戏进度保留。</text><button data-token="{{token}}" bindtap="retryRead">重试读取</button></view>
  <view class="hs-header"><button class="hs-exit" data-token="{{token}}" bindtap="home">退出</button><button wx:if="{{view==='play'}}" class="hs-motion" data-token="{{token}}" data-action="motion" bindtap="action">{{motion?'动效开':'动效关'}}</button><text wx:else>这次你来藏</text><button wx:if="{{view==='play'}}" class="hs-menu" disabled="{{busy}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'收起':'操作'}}</button></view>
  <block wx:if="{{view==='play' && game}}">
   <view class="hs-speech" aria-live="polite"><text class="hs-voice">{{busy?'看一看':'小满和奶奶'}}</text><text>{{stageLine}}</text></view>
@@ -21,5 +22,5 @@
   </view></scroll-view>
   <view class="hs-dock"><button class="hs-context" disabled="{{busy}}" data-token="{{token}}" data-action="{{contextAction}}" bindtap="action">{{contextLabel}}</button><button disabled="{{busy || game.holding}}" data-token="{{token}}" data-action="wind" bindtap="action">试风</button><button class="hs-visit" disabled="{{busy}}" data-token="{{token}}" data-action="{{game.holding?'restore':'visit'}}" bindtap="action">{{game.holding?'放回':'奶奶来'}}</button></view>
  </block>
- <scroll-view wx:else class="hs-rest-body" scroll-y="{{true}}"><view class="hs-prep" wx:if="{{view==='prepare'}}"><view class="hs-title">第一次，一起藏</view><view>请大人陪着，让孩子自己摆弄。狐狸可以拖，书角可以翻，点窗试一阵风，再请奶奶来看。</view><button class="hs-start" data-token="{{token}}" bindtap="prepare">大人确认，一起藏 →</button></view><view wx:else class="hs-prep"><view class="hs-title">让眼睛歇一会儿</view><view>桌上的布置留着，休息好了再继续。</view><view class="hs-title">{{restSeconds}} 秒</view><view>也可以现在退出。</view></view></scroll-view>
+ <scroll-view wx:elif="{{view!=='pending'}}" class="hs-rest-body" scroll-y="{{true}}"><view class="hs-prep" wx:if="{{view==='prepare'}}"><view class="hs-title">第一次，一起藏</view><view>请大人陪着，让孩子自己摆弄。狐狸可以拖，书角可以翻，点窗试一阵风，再请奶奶来看。</view><button class="hs-start" data-token="{{token}}" bindtap="prepare">大人确认，一起藏 →</button></view><view wx:else class="hs-prep"><view class="hs-title">让眼睛歇一会儿</view><view>桌上的布置留着，休息好了再继续。</view><view class="hs-title">{{restSeconds}} 秒</view><view>也可以现在退出。</view></view></scroll-view>
 </view>

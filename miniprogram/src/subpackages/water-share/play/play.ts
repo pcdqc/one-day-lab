@@ -1,4 +1,4 @@
-import { readState, childBudget, familyClearEpoch, waterSharePrepared, prepareWaterShare } from '../../../lib/family-runtime.ts';
+import { readFamilySnapshot, childBudget, familyClearEpoch, waterSharePrepared, prepareWaterShare } from '../../../lib/family-runtime.ts';
 import { WATER_LEVELS, WATER_NAMES, WATER_METADATA, createWaterSession, waterDefinition, waterSessionValid, waterSolved, waterTransition, waterCommit, waterUndo, waterRecall, waterReason, type WaterSession, type WaterVariant } from '../../../../../packages/family/water-share.ts';
 type Touch = {
     identifier: number;
@@ -36,9 +36,9 @@ Page({
     _epoch: -1, _session: 0, _revision: 0, _layout: 0, _renderId: 0, _visible: false, _leaving: false, _leaveRequest: 0,
     _view: 'prepare', _tools: false, _about: false, _pending: 'L1' as WaterVariant, _current: 'L1' as WaterVariant,
     _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null,
-    _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _exitNotice: '', _confirm: '',
+    _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _exitNotice: '', _prepareNotice: '', _readReason: '', _large: false, _storageUnsaved: false, _confirm: '',
     _timer: null as ReturnType<typeof setInterval> | null, _ack: null as ReturnType<typeof setTimeout> | null, _dropTimer: null as ReturnType<typeof setTimeout> | null,
-    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', vessels: [] as Array<{
+    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', vessels: [] as Array<{
             id: string;
             name: string;
             amount: number;
@@ -67,55 +67,57 @@ Page({
         clearTimeout(this._dropTimer); this._dropTimer = null; this._selected = ''; this._preview = null; this._gesture = null; this._rects = null; ++this._query; },
     invalidate() { this.shortState(); this._notice = []; ++this._session; ++this._revision; },
     clearGames() { this._games = {}; this._current = 'L1'; this._pending = 'L1'; this._confirm = ''; this._tools = false; this._about = false; this._exitNotice = ''; this.invalidate(); },
-    onLoad() { this._epoch = familyClearEpoch(); },
+    onLoad() { this.clearGames(); this._prepareNotice=''; this._epoch = familyClearEpoch(); },
     dimensions() { const api = wx as typeof wx & {
         getWindowInfo?: () => WechatMiniprogram.SystemInfo & {
             screenTop?: number;
         };
-    }; const i = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(); const top = 'screenTop' in i ? Number(i.screenTop) : (i.statusBarHeight || 0) + 44; return { large: readState().large, safe: Math.max(0, Math.min(34, Math.min(i.screenHeight, top + i.windowHeight) - (i.safeArea?.bottom ?? i.screenHeight))) }; },
+    }; const i = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(); const top = 'screenTop' in i ? Number(i.screenTop) : (i.statusBarHeight || 0) + 44; return { large: this._large, safe: Math.max(0, Math.min(34, Math.min(i.screenHeight, top + i.windowHeight) - (i.safeArea?.bottom ?? i.screenHeight))) }; },
     alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
-    // Every action re-reads the shared preparation, epoch and real budget first.
+    // Authority, preferences and budget come from one complete checked snapshot.
     permit() {
-        if (!this._visible || this._leaving)
-            return false;
-        if (this._epoch !== familyClearEpoch()) {
-            this.clearGames();
-            this._epoch = familyClearEpoch();
-            this._view = 'prepare';
-        }
-        if (!waterSharePrepared()) {
-            if (Object.keys(this._games).length)
-                this.clearGames();
-            this._view = 'prepare';
-        }
-        const budget = childBudget(this._view === 'play' && waterSharePrepared());
-        const seconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
-        if (seconds) {
-            if (this._view !== 'rest') {
-                this.invalidate();
-                this._tools = false;
-                this._confirm = '';
+        if (!this._visible || this._leaving) return false;
+        const epoch=familyClearEpoch();
+        if(this._epoch!==epoch){this.clearGames();this._epoch=epoch;this._view='prepare';}
+        const active=this._view==='play' && !!this.game() && waterSharePrepared();
+        const snapshot=readFamilySnapshot(active);
+        if(!snapshot.ok || snapshot.epoch!==this._epoch || snapshot.epoch!==familyClearEpoch()){
+            if(this._view!=='unavailable'){
+                this.invalidate();this._tools=false;this._confirm='';this._pending=this._current;
             }
-            this._view = 'rest';
-            this.data.restSeconds = seconds;
+            this._readReason=snapshot.ok?'conflict':snapshot.reason;
+            this._view='unavailable';
+            this._storageUnsaved=false;
             return false;
         }
-        this.data.restSeconds = 0;
-        if (this._view === 'rest') {
-            this.invalidate();
-            this._view = waterSharePrepared() ? 'play' : 'prepare';
+        this._readReason='';
+        this._storageUnsaved=!snapshot.persisted;
+        if(this._large!==snapshot.state.large){this._large=snapshot.state.large;++this._layout;this.invalidate();}
+        // The session marker is only consumed after the current read is known.
+        const prepared=waterSharePrepared();
+        if(!prepared){if(Object.keys(this._games).length)this.clearGames();this._view='prepare';}
+        const seconds=Math.max(0,Math.ceil((snapshot.budget.restUntil-Date.now())/1000));
+        this.data.restSeconds=seconds;
+        if(seconds){
+            if(this._view!=='rest'){this.invalidate();this._tools=false;this._confirm='';}
+            this._view='rest';return false;
         }
-        if (waterSharePrepared() && !this.game()) {
-            this._games[this._current] = createWaterSession(this._current);
-            this._view = 'play';
+        if(prepared){
+            if(!this.game())this._games[this._current]=createWaterSession(this._current);
+            if(this._view!=='play')this.invalidate();
+            this._view='play';return true;
         }
-        return this._view === 'play' && waterSharePrepared();
+        this._view='prepare';return false;
     },
     valid(e: Input) { return this.alive() && String(e.currentTarget.dataset.token) === String(this._session); },
-    input(e: Input) { const before = this._view, epoch = this._epoch; const allowed = this.permit(); if (before !== this._view || epoch !== this._epoch) {
-        this.render();
-        return false;
-    } const accepted = allowed && this.valid(e) && !this._rendering && !this._fault; if(accepted)this._exitNotice = ''; return accepted; },
+    input(e: Input) {
+        const before=this._view,epoch=this._epoch,session=this._session;
+        const allowed=this.permit();
+        if(before!==this._view||epoch!==this._epoch||session!==this._session){this.render();return false;}
+        const accepted=allowed&&this.valid(e)&&!this._rendering&&!this._fault;
+        if(accepted)this._exitNotice='';
+        return accepted;
+    },
     onShow() { this._visible = true; this._leaving = false; ++this._leaveRequest; this.stopClock(); this.invalidate(); this._tools = false; this._about = false; this._confirm = ''; this._exitNotice = ''; this.permit(); this.render(); this._timer = setInterval(() => this.tick(), 1000); },
     onHide() { this._visible = false; ++this._leaveRequest; this.stopClock(); this.stopAck(); ++this._renderId; this._rendering = false; this.invalidate(); childBudget(false); },
     onUnload() { this.onHide(); this.clearGames(); },
@@ -129,12 +131,16 @@ Page({
     }
     else
         this.measure(); },
-    tick() { if (!this._visible || this._leaving)
-        return; const before = this._view, epoch = this._epoch, rest = this.data.restSeconds; this.permit(); const large = readState().large; if (large !== this.data.large) {
-        ++this._layout;
-        this.invalidate();
-    } if (before !== this._view || epoch !== this._epoch || rest !== this.data.restSeconds || large !== this.data.large)
-        this.render(); },
+    tick() {
+        if(!this._visible||this._leaving)return;
+        const before=this._view,epoch=this._epoch,rest=this.data.restSeconds,large=this._large,reason=this._readReason,unsaved=this._storageUnsaved;
+        this.permit();
+        if(before!==this._view||epoch!==this._epoch||rest!==this.data.restSeconds||large!==this._large||reason!==this._readReason||unsaved!==this._storageUnsaved)this.render();
+    },
+    retryRead(e:Input){
+        if(!this.valid(e)||this._rendering||this._view!=='unavailable')return;
+        this.permit();this.render();
+    },
     projection() {
         const g = this.game(), l = waterDefinition(this._current)!;
         const broken = !!g && !waterSessionValid(g);
@@ -156,7 +162,7 @@ Page({
         const recoveryHint = s.variant==='L5'&&s.d[1]===3&&s.d[0]===0&&s.v[0]===5&&s.v[1]===0&&s.v[2]===0 ? '这时量不出1格；可在“操作”里退回交付前。' : '';
 
         return { ...this.dimensions(), view: this._view, token: this._session, tools: this._tools, about: this._about, numeric: this._numeric, busy: false, broken, level: l.level, title: l.title, task: l.task, rule: l.reserve ? '倒空或装满就停；不足保留量整次不倒' : '倒空或装满就停', total: `本份共${l.initial.reduce((a, b) => a + b, 0)}格`, selected: this._selected, dragging: !!this._gesture, solved: !broken && !!g && waterSolved(s), ever: !!g?.ever, completed, canUndo: !broken && !!g?.previous, canRecall: !broken && !!g?.deliveries.length, canConfirm: !!r?.ok && !broken, restSeconds: this.data.restSeconds, previewing: !!r?.ok, previewLines: lines,
-            exitNotice: this._exitNotice, actionHint, recoveryHint, nextLabel, commissionProgress: l.level===6?`分完：${ever('L6a')?'曾完成':'尚未完成'}；留四：${ever('L6b')?'曾完成':'尚未完成'}`:'', feedback: broken ? ['这份状态无法继续', '可在操作中重新摆本份'] : [...this._notice, ledger],
+            hasFormal: Object.keys(this._games).length>0, exitNotice: this._exitNotice, prepareNotice: this._prepareNotice, storageUnsaved: this._storageUnsaved, readIssue: this._readReason==='invalid'?'本机状态暂时无法确认。':this._readReason==='conflict'?'本机计时状态暂时无法确认。':'暂时无法读取本机状态。', actionHint, recoveryHint, nextLabel, commissionProgress: l.level===6?`分完：${ever('L6a')?'曾完成':'尚未完成'}；留四：${ever('L6b')?'曾完成':'尚未完成'}`:'', feedback: broken ? ['这份状态无法继续', '可在操作中重新摆本份'] : [...this._notice, ledger],
             vessels: ['S', 'A', 'B'].map((id, i) => ({ id, name: WATER_NAMES[id], amount: s.v[i], capacity: l.capacity[i], cup: `height:${l.capacity[i] * 8}px`, fill: `height:${s.v[i] * 8}px;display:${s.v[i] ? 'block' : 'none'}`, ghost: r?.ok ? `bottom:${r.state.v[i] * 8}px` : '', selected: id === this._selected })),
             boxes: l.targets.map((need, k) => ({ id: 'PQ'[k], need, delivered: s.d[k], name: WATER_NAMES['PQ'[k]] })),
             levels: WATER_LEVELS.filter(x => x.id !== 'L6b').map(x => ({ id: x.id, title: `${x.level} ${x.title}`, status: x.level === 6 ? (ever('L6a') && ever('L6b') ? '两份曾完成' : '两份不同委托') : (ever(x.id) ? '本次曾完成' : this._games[x.id] ? '进度保留' : '尚未开始'), chosen: this._pending === x.id || (x.id === 'L6a' && this._pending === 'L6b') })),
@@ -182,7 +188,7 @@ Page({
             else
                 this.failedDisplay(); };
             const release = () => { if (!current())
-                return; this.stopAck(); this.permit(); if(this._view!==patch.view || session!==this._session || epoch!==this._epoch){this.render();return;} this._rendering = false; this._fault = false; this.measure(); };
+                return; this.stopAck(); if(patch.view==='play')this.permit(); if(this._view!==patch.view || session!==this._session || epoch!==this._epoch||this._storageUnsaved!==patch.storageUnsaved){this.render();return;} this._rendering = false; this._fault = false; this.measure(); };
             const ack = () => { if (!current())
                 return; try {
                 this.setData({ busy: false }, release);
@@ -204,15 +210,16 @@ Page({
         wx.showToast({ title: '显示未更新，可点操作重试或退出', icon: 'none', duration: 2500 });
     }
     catch { /* input remains frozen */ } },
-    prepare(e: Input) { if (this._fault && this._visible && !this._leaving) {
+    prepare(e: Input) {
+        if(this._fault&&this._visible&&!this._leaving){this.permit();this._numeric=true;this.render();return;}
+        if(!this.valid(e)||this._rendering)return;
         this.permit();
-        this._numeric = true;
-        this.render();
-        return;
-    } if (!this.valid(e) || this._rendering)
-        return; this.permit(); if (this._view !== 'prepare' || this.data.restSeconds > 0)
-        return; if (!prepareWaterShare(this._epoch))
-        return; this.clearGames(); this._games.L1 = createWaterSession(); this._view = 'play'; this._exitNotice = ''; this.permit(); this.render(); },
+        if(this._view!=='prepare'||this.data.restSeconds>0){this.render();return;}
+        if(!prepareWaterShare(this._epoch)){
+            this._prepareNotice='尚未准备好，请重试开始量水。';this.permit();this.render();return;
+        }
+        this._prepareNotice='';this._exitNotice='';this.permit();this.render();
+    },
     selectSource(id: string) { const s = this.game()!.state; if (!'SAB'.includes(id) || id.length !== 1)
         return; if (!s.v['SAB'.indexOf(id)]) {
         this._notice = ['这里没有水，先选有水的容器'];

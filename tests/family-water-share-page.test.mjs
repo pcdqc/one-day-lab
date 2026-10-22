@@ -20,12 +20,16 @@ function buttons(nodes,s,result=[]){for(const n of nodes){const a=n.attrs;if(a['
 function visibleText(nodes,scope,result=[]){for(const n of nodes){const a=n.attrs;if(a['wx:if']&&!val(a['wx:if'],scope))continue;const render=local=>{if(n.name==='text')result.push(val(n.text||'',local));visibleText(n.children,local,result);};if(a['wx:for'])val(a['wx:for'],scope).forEach((item,index)=>render({...scope,item,index}));else render(scope);}return result;}
 const bundle=await build({entryPoints:[base+'.ts'],bundle:true,write:false,format:'cjs',platform:'browser',target:'es2018',plugins:[{name:'explicit-simulated-shared-runtime',setup(b){b.onResolve({filter:/family-runtime\.ts$/},()=>({path:'test-runtime',external:true}));}}]});
 const copy=x=>structuredClone(x);
-function harness(){
+function harness(options={}){
  let definition,epoch=0,prepared=false,restUntil=0,now=100000,large=false,id=0;
+ const snapshots=[],displayReads=[],prepareCalls=[];
  const callbacks=[],queries=[],timers=new Map(),intervals=new Map(),navigation=[],toasts=[],budgets=[];
- const fault={setData:0,allSetData:false,delay:false,queryDelay:false,queryFail:false};
+ const fault={setData:0,allSetData:false,delay:false,queryDelay:false,queryFail:false,read:!!options.readFail,reason:options.reason||'read',failAt:0,persisted:true,prepareFail:false,settleNull:false,snapshotEpoch:null};
  const rects=[0,1,2].map(i=>({left:12+i*101,top:150,width:93,height:144}));
- const runtime={readState:()=>({large}),childBudget(active){budgets.push(active);return {restUntil};},familyClearEpoch:()=>epoch,waterSharePrepared:()=>prepared,prepareWaterShare(e){if(e!==epoch)return false;prepared=true;return true;}};
+ const runtime={readState(){displayReads.push(true);return {large:false};},
+  readFamilySnapshot(active){const call={active,epoch};snapshots.push(call);if(fault.read||snapshots.length===fault.failAt){call.ok=false;return {ok:false,epoch,reason:fault.reason};}call.ok=true;const budget={used:0,active:active&&restUntil<=now?now:null,restUntil};return {ok:true,epoch:fault.snapshotEpoch??epoch,state:{large,playReady:true,budget:copy(budget)},budget,persisted:fault.persisted};},
+  childBudget(active){budgets.push(active);return fault.read||fault.settleNull?null:{restUntil};},familyClearEpoch:()=>epoch,waterSharePrepared:()=>prepared,
+  prepareWaterShare(e){prepareCalls.push(e);if(e!==epoch||fault.read||fault.prepareFail)return false;prepared=true;return true;}};
  const forbidden=()=>{throw Error('Network forbidden in water game');};
  const wx={getWindowInfo:()=>({windowWidth:320,windowHeight:504,screenHeight:568,screenTop:64,statusBarHeight:20,safeArea:{bottom:568}}),pageScrollTo(){},showToast:o=>toasts.push(o),reLaunch:o=>navigation.push(o),request:forbidden,downloadFile:forbidden,uploadFile:forbidden,connectSocket:forbidden,
   createSelectorQuery(){if(fault.queryFail)throw Error('query failure');let cb;const q={selectAll(){return q;},boundingClientRect(f){cb=f;return q;},exec(){const deliver=()=>cb(copy(rects));if(fault.queryDelay)queries.push(deliver);else deliver();return q;}};return q;}};
@@ -41,7 +45,7 @@ function harness(){
  const move=code=>{const [a,b]=code.split('>');tap('choose',{id:a});tap('choose',{id:b});action('confirm');};
  const switchTo=id=>{if(id==='L6b'&&p._current!=='L6a'&&p._current!=='L6b')switchTo('L6a');action('tools');tap('chooseLevel',{id});action('switch');};
  const touch=(handler,source,points,changed=points)=>p[handler]({...event({id:source}),touches:points.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier}))});
- return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,text:()=>visibleText(root.children,p.data).join('\n'),buttons:()=>buttons(root.children,p.data),
+ return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,snapshots,displayReads,prepareCalls,runtime,restDeadline:()=>restUntil,text:()=>visibleText(root.children,p.data).join('\n'),buttons:()=>buttons(root.children,p.data),
   newPage(){const q={...definition,data:copy(definition.data)};q.setData=(patch,done)=>{Object.assign(q.data,copy(patch));done?.();};q.onLoad();q.onShow();return q;},
   enter(){tap('prepare');},flush(){for(let limit=0;callbacks.length||queries.length;limit++){assert.ok(limit<100);while(callbacks.length)callbacks.shift()();while(queries.length)queries.shift()();}},
   advance(ms){now+=ms;for(const [n,t]of [...timers])if(t.at<=now){timers.delete(n);t.f();}},expire(){restUntil=now+5000;},clear(){epoch++;prepared=false;},unprepare(){prepared=false;},large(v){large=v;}};
@@ -161,4 +165,32 @@ test('UI-P2b feedback names the actual pour or delivery and keeps outcome and ne
 test('UI-P2b L6 points to the named unfinished commission and then offers replay after both were completed',()=>{
  const h=harness();h.enter();h.switchTo('L6a');for(const a of ['A>P','S>A','A>Q'])h.move(a);assert.equal(h.p.data.nextLabel,'试试留四委托');assert.doesNotMatch(h.text(),/下一关/);h.action('next');for(const a of ['A>B','A>P','B>Q'])h.move(a);assert.equal(h.p.data.nextLabel,'再玩另一份委托');assert.doesNotMatch(h.text(),/下一关/);
  const q=harness();q.enter();q.switchTo('L6b');for(const a of ['A>B','A>P','B>Q'])q.move(a);assert.equal(q.p.data.nextLabel,'试试分完委托');assert.equal(q.p.data.completed,0);
+});
+
+test('P1 cold unknown read/invalid/conflict blocks preparation, shows retry and never uses display fallback',()=>{
+ for(const reason of ['read','invalid','conflict']){const h=harness({readFail:true,reason});assert.equal(h.p.data.view,'unavailable');assert.equal(Object.keys(h.p._games).length,0);assert.match(h.text(),/无法读取|无法确认/);assert.match(h.text(),/还没有开始新的工作台/);assert.equal(h.p.data.hasFormal,false);assert.ok(h.buttons().some(b=>b.handler==='retryRead'));assert.ok(h.buttons().some(b=>b.handler==='home'));h.p.prepare(h.event());assert.equal(h.prepareCalls.length,0);h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(h.displayReads.length,0);assert.ok(h.snapshots.every(x=>x.active===false));h.fault.read=false;h.tap('retryRead');assert.equal(h.p.data.view,'prepare');h.enter();assert.equal(h.p.data.view,'play');}
+});
+test('P1 hot unknown preserves every formal level, delivery, undo and ever; cancels trial and rejects old token after recovery',()=>{
+ const h=harness();h.enter();for(const id of ['L1','L2','L3','L4','L5']){h.switchTo(id);h.move(WATER_CATALOG.variants.find(l=>l.id===id).strategies[0][0]);}h.switchTo('L6b');h.move('A>B');h.move('A>P');h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});const before=copy(h.p._games),old=h.event({action:'confirm'});h.fault.read=true;h.p.action(old);assert.equal(h.p.data.view,'unavailable');assert.deepEqual(copy(h.p._games),before);assert.equal(h.p.data.hasFormal,true);assert.match(h.text(),/本次正式工作台和交付进度保留/);assert.equal(h.p._current,'L6b');assert.equal(h.p._preview,null);assert.equal(h.p._selected,'');assert.equal(h.p._gesture,null);assert.equal(h.runtime.waterSharePrepared(),true);h.fault.read=false;h.tap('retryRead');assert.equal(h.p.data.view,'play');assert.deepEqual(copy(h.p._games),before);h.p.action(old);assert.deepEqual(copy(h.p._games),before);h.action('undo');assert.deepEqual(copy(h.p.game().state.d),[0,0]);assert.equal(h.displayReads.length,0);
+});
+test('P1 unavailable recovery preserves real rest deadline and begins activity only on a fresh successful active snapshot',()=>{
+ const h=harness();h.enter();h.move('S>A');h.expire();h.p.tick();assert.equal(h.p.data.view,'rest');const before=copy(h.p._games),deadline=h.restDeadline();h.fault.read=true;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.deepEqual(copy(h.p._games),before);assert.equal(h.restDeadline(),deadline);h.advance(1000);h.fault.read=false;h.tap('retryRead');assert.equal(h.p.data.view,'rest');assert.equal(h.p.data.restSeconds,4);assert.equal(h.snapshots.at(-1).active,false);h.advance(5000);h.p.tick();assert.equal(h.p.data.view,'play');assert.equal(h.snapshots.at(-1).active,true);assert.deepEqual(copy(h.p._games),before);assert.equal(h.restDeadline(),deadline);
+});
+test('P1 failure of the fresh activation snapshot cannot borrow permission from the successful recovery snapshot',()=>{
+ const h=harness();h.enter();h.move('S>A');const before=copy(h.p._games);h.fault.read=true;h.p.tick();h.fault.read=false;h.fault.failAt=h.snapshots.length+2;h.tap('retryRead');assert.equal(h.p.data.view,'unavailable');assert.deepEqual(copy(h.p._games),before);assert.deepEqual(h.snapshots.slice(-2).map(x=>[x.active,x.ok]),[[false,true],[true,false]]);assert.equal(h.p._preview,null);h.tap('retryRead');assert.equal(h.p.data.view,'play');assert.deepEqual(copy(h.p._games),before);
+});
+test('P1 failed new preparation has visible retry, while unknown never revokes an old preparation marker',()=>{
+ const h=harness();h.fault.prepareFail=true;h.enter();assert.equal(h.p.data.view,'prepare');assert.equal(Object.keys(h.p._games).length,0);assert.match(h.text(),/尚未准备好/);h.fault.prepareFail=false;h.enter();const calls=h.prepareCalls.length;h.fault.read=true;h.p.tick();h.p.prepare(h.event());assert.equal(h.prepareCalls.length,calls);assert.equal(h.runtime.waterSharePrepared(),true);assert.equal(h.p.data.view,'unavailable');
+});
+test('P1 unknown permits exit, handles nullable pure settle and shows navigation failure alongside read failure',()=>{
+ const h=harness({readFail:true});h.fault.settleNull=true;h.tap('home');h.navigation.at(-1).fail();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._leaving,false);assert.match(h.text(),/未退出/);assert.match(h.text(),/无法读取/);assert.ok(h.buttons().some(b=>b.handler==='retryRead'));h.tap('home');assert.equal(h.navigation.length,2);h.p.onHide();assert.ok(h.budgets.every(x=>x===false));
+});
+test('P1 read failure cancels pending gesture/query without dropping formal state; late callback cannot resurrect trial',()=>{
+ const h=harness();h.enter();h.move('S>A');const before=copy(h.p._games);h.touch('touchStart','S',[[40,320]]);h.touch('touchMove','S',[[240,210]]);h.fault.queryDelay=true;h.touch('touchEnd','S',[],[[240,210]]);h.fault.read=true;h.p.tick();assert.equal(h.p.data.view,'unavailable');h.fault.queryDelay=false;h.flush();assert.equal(h.p._preview,null);assert.equal(h.p._gesture,null);assert.deepEqual(copy(h.p._games),before);h.fault.read=false;h.tap('retryRead');assert.equal(h.p.data.view,'play');assert.deepEqual(copy(h.p._games),before);
+});
+test('P1 known write failure stays playable but says unsaved; preferences come only from the same checked snapshot',()=>{
+ const h=harness();h.enter();h.large(true);h.fault.persisted=false;h.p.tick();assert.equal(h.p.data.view,'play');assert.equal(h.p.data.large,true);assert.equal(h.p.data.storageUnsaved,true);assert.match(h.text(),/当前计时尚未保存/);h.move('S>A');const before=copy(h.p._games);h.fault.read=true;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p.data.large,true);assert.deepEqual(copy(h.p._games),before);assert.equal(h.displayReads.length,0);h.fault.read=false;h.fault.persisted=true;h.tap('retryRead');assert.equal(h.p.data.storageUnsaved,false);assert.equal(h.p.data.large,true);assert.deepEqual(copy(h.p._games),before);
+});
+test('P1 snapshot epoch mismatch is unknown, but actual reliable clear invalidates old formal sessions even during unknown',()=>{
+ const h=harness();h.enter();h.move('S>A');const before=copy(h.p._games);h.fault.snapshotEpoch=1;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.deepEqual(copy(h.p._games),before);h.fault.snapshotEpoch=null;h.fault.read=true;h.clear();h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(Object.keys(h.p._games).length,0);h.fault.read=false;h.tap('retryRead');assert.equal(h.p.data.view,'prepare');assert.equal(Object.keys(h.p._games).length,0);
 });

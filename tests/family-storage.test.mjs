@@ -19,7 +19,7 @@ test('本机花园只恢复严格九格和已获得材料，保存使用最新�
   // must not coerce object IDs even when an in-memory fixture supplies one.
   const raw=storage.get(key);raw.stickers[2]={};
   assert.deepEqual(Array.from(api.readState().stickers),['train','train']);assert.deepEqual(Array.from(api.readState().gardenLayout),['train',null,'sprout','tree','sun',null,null,null,null]);
-  const layout=['sun',null,null,null,'tree',null,null,null,'train'];api.patchState({role:'grandparent',soundEnabled:true,limit:5});const budget={used:345,active:null,restUntil:0};api.patchState({budget});
+  const layout=['sun',null,null,null,'tree',null,null,null,'train'];api.patchState({role:'grandparent',soundEnabled:true,limit:5});const budget={used:345,active:null,restUntil:0};storage.set(key,{...storage.get(key),budget});
   assert.equal(api.saveGarden(layout),true);assert.equal(storage.get(key).role,'grandparent');assert.equal(storage.get(key).soundEnabled,true);assert.deepEqual(storage.get(key).budget,budget);assert.deepEqual(storage.get(key).gardenLayout,layout);
   for(const invalid of [null,[],Array(9).fill('garden'),Array(9).fill({}),Array(9),{length:9}])assert.equal(api.saveGarden(invalid),false);
   assert.deepEqual(storage.get(key).gardenLayout,layout);

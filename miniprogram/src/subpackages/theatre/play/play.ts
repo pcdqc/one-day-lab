@@ -1,4 +1,4 @@
-import { readState, childBudget, familyClearEpoch, prepareTheatre, theatreTrialEvent, readTheatreTrial } from '../../../lib/family-runtime.ts';
+import { readFamilySnapshot, childBudget, familyClearEpoch, prepareTheatre, theatreTrialEvent } from '../../../lib/family-runtime.ts';
 import { THEATRE_CHAPTERS, THEATRE_EVENTS, createTheatre, reduceTheatre, getTheatreFrame, getTheatreComparison, THEATRE_DIRECTOR_LINES, type TheatreComparison, type TheatreState, type TheatreAction, type TheatreChapterId, type TheatreEvent, type TheatreMethod } from '../../../../../packages/family/theatre.ts';
 type Panel = 'read'|'arrange'|'predict'|'watch'|'method'|'places'|'result'|'help'|'hint'|'stage'|'origin'|'director'|'compare';
 const shortNames:Record<TheatreEvent,string>={give:'交给阿青',return:'还给阿禾',drop:'木剑掉下',dock:'船到码头',tie:'系上红绳'};
@@ -12,12 +12,13 @@ const guideSteps=[
 const chapters=THEATRE_CHAPTERS.map(c=>({id:c.id,title:c.id==='first'?'两个动作练手':c.id==='core'?'木剑失踪记':'多了一句归还'}));
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 Page({
+ _trial:null as {enabled:boolean;round:number}|null,
  _epoch:-1,_session:0,_visible:false,_round:0,_kind:'rehearsal' as 'rehearsal'|'variant'|'alternative',
  _game:null as TheatreState|null,_panel:'read' as Panel,_focus:'top' as 'top'|'selected',_returnPanel:null as Panel|null,_selected:null as TheatreEvent|null,
  _previousWork:null as TheatreState|null,_directorLine:'core' as 'core'|'return',_compareSide:'return' as 'core'|'return',
  _lastFeedback:null as TheatreState['feedback'],_previousMethod:null as TheatreMethod|null,_auto:false,_playRun:0,
  _clock:null as ReturnType<typeof setInterval>|null,_play:null as ReturnType<typeof setTimeout>|null,
- data:{view:'cover',large:false,ready:false,token:0,poster:true,coRead:false,guideStep:0,guideSteps,help:0,restSeconds:0,
+ data:{view:'cover',trialSaveFailed:false,large:false,ready:false,token:0,poster:true,coRead:false,guideStep:0,guideSteps,help:0,restSeconds:0,
   directorLines:THEATRE_DIRECTOR_LINES,directorLine:'core',directorReplay:false,canCompare:false,comparison:null as TheatreComparison|null,comparisonLabel:'',comparisonHolder:'',comparisonPlace:'',comparisonSide:'return',
   panel:'read' as Panel,scrollTarget:'',game:null as TheatreState|null,chapter:THEATRE_CHAPTERS[0],chapters,locations,
   clue:'',clueIndex:0,clueText:'',clueCount:0,selectedIndex:0,selectedName:'',canUp:false,canDown:false,
@@ -31,41 +32,54 @@ Page({
  onShow(){
   this.stopTimers();this._visible=true;++this._session;const epoch=familyClearEpoch();
   if(this._epoch!==epoch){this._game=null;this._previousWork=null;this._round=0;this._selected=null;this._returnPanel=null;this._panel='read';this.setData({view:'cover',game:null,guideStep:0,help:0,comparison:null,canCompare:false,directorReplay:false});}
-  this._epoch=epoch;const s=readState();this.setData({large:s.large,ready:s.theatreReady,token:this._session});
-  if(s.theatreReady){this.tick();this._clock=setInterval(()=>this.tick(),1000);}if(this._game)this.paint();
+  this._epoch=epoch;this.setData({token:this._session});this.tick();this._clock=setInterval(()=>this.tick(),1000);if(this._game)this.paint();
  },
  alive(){return this._visible&&this._epoch===familyClearEpoch();},
  eventOk(e:WechatMiniprogram.TouchEvent){return this.alive()&&String(e.currentTarget.dataset.token)===String(this._session);},
- playAllowed(){this.tick();return this.alive()&&this.data.view==='play'&&readState().theatreReady;},
+ playAllowed(){return this.tick()&&this.alive()&&this.data.view==='play'&&this.data.ready;},
  gate(e:WechatMiniprogram.TouchEvent,panels?:Panel[]){return this.eventOk(e)&&this.data.view==='play'&&this.data.guideStep===0&&this.playAllowed()&&(!panels||panels.includes(this._panel));},
  clearPlayback(){++this._playRun;if(this._play!==null)clearTimeout(this._play);this._play=null;},
  stopPlay(){this._auto=false;this.clearPlayback();},
  stopTimers(){this.stopPlay();if(this._clock!==null)clearInterval(this._clock);this._clock=null;},
  onHide(){const active=this.alive()&&this._clock!==null;this._visible=false;++this._session;this.stopTimers();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(active)childBudget(false);if(this._game)this.paint();},
  onUnload(){this.onHide();this._previousWork=null;this._game=null;this.setData({game:null,comparison:null,canCompare:false,directorReplay:false});},
- tick(){
-  if(!this.alive()){this.stopTimers();return;}const b=childBudget(this.data.view==='play'&&this._game!==null);
-  if(b.restUntil>Date.now()){this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(this.data.view!=='rest')++this._session;this.setData({view:'rest',guideStep:0,help:0,restSeconds:Math.ceil((b.restUntil-Date.now())/1000),token:this._session});}
-  else if(this.data.view==='rest'){++this._session;this.setData({view:this._game?'play':'cover',restSeconds:0,token:this._session});}
-  if(this._game)this.paint();
+ readUnavailable(){
+   this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});
+   if(this.data.view!=='pending')++this._session;
+   this.setData({view:'pending',guideStep:0,help:0,token:this._session});
  },
+ tick(){
+  if(!this.alive()){this.stopTimers();return false;}
+  const snapshot=readFamilySnapshot(this._game!==null&&this.data.view!=='rest'&&this.data.ready);
+  if(!snapshot.ok){this.readUnavailable();return false;}
+  this._trial=snapshot.state.theatreTrial;this.setData({large:snapshot.state.large,ready:snapshot.state.theatreReady});
+  const b=snapshot.budget;
+  if(b.restUntil>Date.now()){this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(this.data.view!=='rest')++this._session;this.setData({view:'rest',guideStep:0,help:0,restSeconds:Math.ceil((b.restUntil-Date.now())/1000),token:this._session});}
+  else if(this.data.view==='rest'||this.data.view==='pending'||(!snapshot.state.theatreReady&&this.data.view!=='cover')){++this._session;this.setData({view:this._game&&snapshot.state.theatreReady?'play':'cover',restSeconds:0,token:this._session});}
+  if(this._game)this.paint();return true;
+ },
+ retryRead(e:WechatMiniprogram.TouchEvent){if(this.eventOk(e))this.tick();},
+ recordTrial(event:Parameters<typeof theatreTrialEvent>[0]){if(this.data.view!=='play')return;if(!theatreTrialEvent(event,this._epoch)){this.setData({trialSaveFailed:true});this.tick();}},
+
  start(e:WechatMiniprogram.TouchEvent){
   if(!this.eventOk(e)||this.data.guideStep!==0||this.data.view!=='cover')return;
-  if(!readState().theatreReady&&!prepareTheatre(this._epoch))return;
+  if(!this.tick()||this.data.view!=='cover')return;
+  if(!this.data.ready&&!prepareTheatre(this._epoch)){this.readUnavailable();return;}
   this.setData({ready:true});if(this._clock===null)this._clock=setInterval(()=>this.tick(),1000);
-  this.tick();if((this.data.view as string)==='rest')return;
-  this.setData({view:'play',ready:true,guideStep:0,help:0});this.newRound(e.currentTarget.dataset.id==='first'?'first':'core','rehearsal');this.tick();
+  if(!this.tick()||(this.data.view as string)==='rest')return;
+  this.setData({view:'play',ready:true,guideStep:0,help:0});this.newRound(e.currentTarget.dataset.id==='first'?'first':'core','rehearsal');if((this.data.view as string)==='play')this.tick();
  },
  newRound(chapter:TheatreChapterId,kind:'rehearsal'|'variant'|'alternative',previous:TheatreState|null=null){
+  if(!this.playAllowed())return;this.startTrialRound();if(this.data.view!=='play')return;
   this.stopPlay();++this._session;this._previousMethod=null;let g=createTheatre(chapter);
   // One deliberately unsorted queue; initial setup is not a player action.
   const replay=chapter==='return'&&previous?.chapter==='core'&&getTheatreComparison(previous)!==null;
   this._previousWork=replay?previous:null;this._directorLine='core';this._compareSide='return';
   for(const event of replay?[...previous!.plan,'return' as const]:THEATRE_CHAPTERS.find(c=>c.id===chapter)!.events)g=reduceTheatre(g,{type:'append',event});
   this._game=g;this._kind=kind;this._panel='read';this._returnPanel=null;this._selected=replay?'return':g.plan[0]??null;this._lastFeedback=null;
-  this.setData({help:0,guideStep:0,clue:chapter==='return'?'return':''});this.startTrialRound();this.paint();
+  this.setData({help:0,guideStep:0,clue:chapter==='return'?'return':''});this.paint();
  },
- startTrialRound(){const t=readTheatreTrial();this._round=t.enabled?t.round+1:0;if(this._round)theatreTrialEvent({type:'roundStart',round:this._round,date:today()},this._epoch);},
+ startTrialRound(){if(!this.playAllowed())return;const t=this._trial;if(!t)return;this._round=t.enabled?t.round+1:0;if(this._round)this.recordTrial({type:'roundStart',round:this._round,date:today()});},
  coRead(e:WechatMiniprogram.TouchEvent){if(this.eventOk(e)&&this.data.guideStep===0&&this.data.view==='cover')this.setData({coRead:!this.data.coRead});},
  switchPanel(panel:Panel,focus:'top'|'selected'='top'){this._panel=panel;this._focus=focus;++this._session;this.paint();},
  peek(e:WechatMiniprogram.TouchEvent){
@@ -85,13 +99,14 @@ Page({
   if(!this.gate(e,['arrange'])||this._game?.phase!=='planning')return;const from=this._game.plan.indexOf(this._selected!);const direction=e.currentTarget.dataset.direction;if(direction!=='up'&&direction!=='down')return;this.apply({type:'move',from,to:from+(direction==='up'?-1:1)});
  },
  apply(action:TheatreAction){
+  if(!this.playAllowed())return;
   const before=this._game;if(!before)return;const next=reduceTheatre(before,action);if(next===before)return;this._game=next;if(action.type==='move')this._focus='selected';++this._session;
   const meaningful=(action.type==='move'&&next.plan!==before.plan)||(action.type==='select-location'&&next.location!==before.location)||(action.type==='select-method'&&next.method!==before.method);
-  if(meaningful&&this._round){const kind=this._kind==='alternative'?(action.type==='select-method'&&next.method!==this._previousMethod?'alternative':'rehearsal'):this._kind;theatreTrialEvent({type:'roundAction',round:this._round,date:today(),kind},this._epoch);}
+  if(meaningful&&this._round){const kind=this._kind==='alternative'?(action.type==='select-method'&&next.method!==this._previousMethod?'alternative':'rehearsal'):this._kind;this.recordTrial({type:'roundAction',round:this._round,date:today(),kind});}
   if(action.type==='pause'||action.type==='edit')this.stopPlay();
   if(next.phase!==before.phase){this._focus='top';this._returnPanel=null;this._panel=next.phase==='planning'?'arrange':next.phase==='predicting'?'predict':next.phase==='rehearsing'?'watch':next.phase==='search'?'method':'result';}
   if(next.feedback!==before.feedback&&next.feedback?.eventIndex!==undefined){this._focus='selected';this._selected=next.plan[next.feedback.eventIndex]??this._selected;}
-  if(next.phase==='complete'&&before.phase!=='complete'&&this._round)theatreTrialEvent({type:'roundComplete',round:this._round,date:today()},this._epoch);
+  if(next.phase==='complete'&&before.phase!=='complete'&&this._round)this.recordTrial({type:'roundComplete',round:this._round,date:today()});
   this.paint();
  },
  action(e:WechatMiniprogram.TouchEvent){
@@ -143,9 +158,9 @@ Page({
   if(!this.gate(e,['compare'])||this._game?.phase!=='complete'||!this._previousWork)return;
   const id=e.currentTarget.dataset.id;if(id!=='core'&&id!=='return')return;this._compareSide=id;++this._session;this.paint();
  },
- guide(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});this.setData({guideStep:1,token:++this._session,scrollTarget:'th-top-'+this._session});if(this._game)this.paint();},
- guideTurn(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||!this.data.guideStep||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;const direction=e.currentTarget.dataset.direction;if(direction!=='back'&&direction!=='next')return;this.setData({guideStep:Math.max(1,Math.min(4,this.data.guideStep+(direction==='back'?-1:1))),token:++this._session,scrollTarget:'th-top-'+this._session});},
- closeGuide(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||!this.data.guideStep||this.data.view==='rest'||(this.data.view==='play'&&!this.playAllowed()))return;this.setData({guideStep:0,token:++this._session});if(this._game)this.paint();},
+ guide(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||(this.data.view==='rest'||this.data.view==='pending')||(this.data.view==='play'&&!this.playAllowed()))return;this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});this.setData({guideStep:1,token:++this._session,scrollTarget:'th-top-'+this._session});if(this._game)this.paint();},
+ guideTurn(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||!this.data.guideStep||(this.data.view==='rest'||this.data.view==='pending')||(this.data.view==='play'&&!this.playAllowed()))return;const direction=e.currentTarget.dataset.direction;if(direction!=='back'&&direction!=='next')return;this.setData({guideStep:Math.max(1,Math.min(4,this.data.guideStep+(direction==='back'?-1:1))),token:++this._session,scrollTarget:'th-top-'+this._session});},
+ closeGuide(e:WechatMiniprogram.TouchEvent){if(!this.eventOk(e)||!this.data.guideStep||(this.data.view==='rest'||this.data.view==='pending')||(this.data.view==='play'&&!this.playAllowed()))return;this.setData({guideStep:0,token:++this._session});if(this._game)this.paint();},
  helpMenu(e:WechatMiniprogram.TouchEvent){if(!this.gate(e,['read','arrange','predict','watch','method','places','result']))return;this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(!this._returnPanel)this._returnPanel=this._panel;this.switchPanel('help');},
  helpAction(e:WechatMiniprogram.TouchEvent){if(!this.gate(e,['read','arrange','predict','watch','method','places','help','hint']))return;this.stopPlay();if(this._game?.phase==='rehearsing')this._game=reduceTheatre(this._game,{type:'pause'});if(this._panel!=='hint'){if(!this._returnPanel)this._returnPanel=this._panel;this.setData({help:1});this.switchPanel('hint');}else{this.setData({help:Math.min(3,this.data.help+1)});++this._session;this.paint();}},
  paint(){

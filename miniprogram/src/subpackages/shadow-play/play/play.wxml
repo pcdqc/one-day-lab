@@ -1,7 +1,9 @@
 <page-meta page-style="{{dragging?'overflow:hidden':''}}" />
 <view class="sp {{large?'sp-large':''}} {{motion?'sp-motion':''}}" style="padding-bottom:{{safe}}px">
   <view class="sp-header"><button data-token="{{token}}" bindtap="home">退出</button><text>{{view==='play'?'第'+level+'关':'影子搭搭乐'}}</text><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'返回':'操作'}}</button><view wx:else class="sp-header-space"></view></view>
-  <view wx:if="{{view==='prepare'}}" class="sp-help">
+  <view wx:if="{{exitError}}" class="sp-recovery">{{exitError}}</view>
+  <view wx:if="{{view==='pending'}}" class="sp-help"><view class="sp-heading">{{readError}}</view><view>已经放好的灯、板和撤销步骤都留着。读取恢复后再继续。</view><button class="sp-primary" data-token="{{token}}" bindtap="retryRead">重试读取</button></view>
+  <view wx:elif="{{view==='prepare'}}" class="sp-help">
     <view class="sp-heading">挪挡板，把影子搭起来</view>
     <view>建议8–9岁中文短文读者，可和家人共读。这是设计对象，适龄尚待验证。</view>
     <view>{{metadata.boundary}}</view><view>不用登录，不新增记录。沿用家里设置的游戏时间和休息；确认只在本次打开期间有效。</view>
@@ -21,6 +23,7 @@
     <view wx:if="{{about}}"><view>牌要暗，窗留亮。拖下方把手，或选物件后按左、右。前后槽改变影子的大小；转板会改变影形。</view><view>幕上的影子是结果，不是可搬动的物件。带订钉的灯或板在本关固定。</view><view>{{metadata.model}}</view><view>两盏灯分别算：一盏被挡，另一盏仍可能照到。盏数不是实际亮度比例。</view><view>基础观察来源：Exploratorium光影活动卡；多灯分别遮挡来源：Purdue物理系7C-05示教（2023-11-30）。只做屏内模拟，不指导看强光、拆灯或改装电器。</view><view>{{metadata.sources[0]}}</view><view>{{metadata.sources[1]}}</view><view>{{metadata.boundary}}</view></view>
   </view>
   <view wx:else class="sp-play">
+    <view wx:if="{{!persisted}}" class="sp-recovery">本次保存未成功；当前游戏时间仍在计算。</view>
     <view class="sp-task"><text wx:for="{{tasks}}" wx:key="*this">{{item}}</text></view>
     <view class="sp-stage {{previewing?'sp-preview':''}}" style="width:{{width}}px;height:{{height}}px">
       <canvas wx:if="{{!canvasError}}" type="2d" id="shadowCanvas" class="sp-canvas" aria-label="影幕显示灯照到的区域。牌要全暗，窗要留亮；用下方把手和按钮摆物件。"></canvas>

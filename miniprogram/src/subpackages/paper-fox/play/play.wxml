@@ -1,9 +1,10 @@
 <view class="fx {{large?'fx-large':''}}">
+ <view wx:if="{{view==='pending'}}" class="fx-read-pending" aria-live="polite"><text>暂时无法读取本机设置，游戏进度保留。</text><button data-token="{{token}}" bindtap="retryRead">重试读取</button></view>
  <view class="fx-header"><button class="fx-exit" data-token="{{token}}" bindtap="home">退出</button><text>{{complete?'找到纸狐狸了':'找回纸狐狸'}}</text><view class="fx-header-space"></view></view>
  <scroll-view class="fx-body" scroll-y="{{true}}" show-scrollbar="{{true}}" scroll-top="{{scrollTop}}" scroll-with-animation="{{false}}">
   <view wx:if="{{view==='rest'}}" class="fx-rest"><view class="fx-title">让眼睛歇一会儿</view><view class="fx-copy">桌上的样子留着，休息好了再继续。</view><view class="fx-rest-time">{{restSeconds}} 秒</view><view class="fx-copy">也可以现在退出。</view></view>
   <view wx:elif="{{view==='prepare'}}" class="fx-rest"><view class="fx-title">第一次，一起找</view><view class="fx-copy">请大人陪着读第一张纸条，让孩子自己动动桌上的东西。随时可以退出。</view><button class="fx-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起找 →</button></view>
-  <view wx:elif="{{game}}" class="fx-content">
+  <view wx:elif="{{view==='play' && game}}" class="fx-content">
    <view class="fx-intro">{{complete?'小满接过狐狸：“尾巴也没折，奶奶一定喜欢。”':'纸狐狸不见了，帮小满找找。'}}</view>
    <view class="fx-note"><text class="fx-note-label">纸条</text><text>{{note}}</text></view>
    <view class="fx-scene {{game.windowOpen?'fx-breezy':''}} {{complete?'fx-done':''}}" aria-label="纸艺桌面。{{game.bookOpen?'蓝书翻开着':'蓝书合着'}}，{{game.bookRaised?'整本书已抬起':'书放在桌上'}}。{{game.windowOpen?'窗开着':'窗关着'}}。{{foxAnchor==='curtain'?'狐狸挂在帘脚':foxAnchor==='hand'?'小满拿到狐狸':foxVisible?'狐狸露出来了':'书边露出纸尾巴'}}。">

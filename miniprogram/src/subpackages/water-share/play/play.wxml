@@ -5,9 +5,16 @@
     <button class="small" data-token="{{token}}" data-action="tools" bindtap="action" wx:if="{{view === 'play'}}">操作</button>
   </view>
   <view wx:if="{{exitNotice}}" class="feedback" aria-live="polite"><text>{{exitNotice}}</text></view>
+  <view wx:if="{{view === 'unavailable'}}" class="prepare">
+    <text>{{readIssue}}</text><text>{{hasFormal ? '玩法已停下，本次正式工作台和交付进度保留；读取恢复后再继续。' : '还没有开始新的工作台，读取恢复后再开始。'}}</text>
+    <button class="primary" data-token="{{token}}" bindtap="retryRead" disabled="{{busy}}">重试读取</button>
+    <text>仍无法读取时，可以点上方“退出”后再进入。</text>
+  </view>
+  <text wx:if="{{storageUnsaved}}">当前计时尚未保存。</text>
   <view wx:if="{{view === 'prepare'}}" class="prepare">
     <text>有限的水，两只量杯。</text><text>点容器试倒，看看水去了哪里。</text>
     <text>{{metadata.boundary}}</text>
+    <text wx:if="{{prepareNotice}}">{{prepareNotice}}</text>
     <button class="primary" data-token="{{token}}" bindtap="prepare" disabled="{{busy}}">开始量水</button>
   </view>
   <view wx:if="{{view === 'rest'}}" class="prepare">
