@@ -302,22 +302,22 @@ test('慢Canvas初始化期间点选材料仍安装最新画面，后续可摆�
   h.tap(p,'material',{kind:'curve'});for(const callback of h.measures.splice(0))callback();
   assert.ok(p._canvas,'非布局选择不能丢弃仍有效的Canvas初始化');h.pad(p,'D');assert.equal(p._game.tiles.D,'NE');
 });
-test('纸片预览随待放方向旋转；取伞/断口不被旧选择覆盖，回站保留还伞事实', async () => {
+test('新取伞清旧选择，停车后主动选择可见；断口保留恢复能力，回站保留还伞事实', async () => {
   const h=await harness(),p=h.enter();
   h.tap(p,'material',{kind:'curve'});
   for(const road of ['NE','ES','SW','WN']) {assert.equal(p.data.previewCurve,road);h.act(p,'rotate');}
   h.tap(p,'material',{kind:'straight'});assert.equal(p.data.previewStraight,'NS');h.act(p,'rotate');assert.equal(p.data.previewStraight,'EW');
   h.place(p,'D','SW');h.place(p,'C','NE');h.act(p,'run');h.pump(p);assert.equal(p._game.status,'pickup');
-  h.pad(p,'C');assert.match(p.data.feedback,/伞装好了/);h.tap(p,'material',{kind:'straight'});assert.match(p.data.feedback,/伞装好了/);
+  assert.match(p.data.feedback,/伞装好了/);assert.equal(p.data.selected,null);h.pad(p,'C');assert.match(p.data.feedback,/已选：棋盘弯路/);h.tap(p,'material',{kind:'straight'});assert.match(p.data.feedback,/待放：直路/);
   h.act(p,'restart');assert.match(p.data.feedback,/伞放回小兔/);assert.equal(p._game.owner,'rabbit');
   h.act(p,'run');h.pump(p);h.pad(p,'A');h.act(p,'remove');h.act(p,'run');h.pump(p);assert.equal(p._game.status,'gap');
-  h.pad(p,'C');assert.match(p.data.feedback,/这里没接通/);p.onHide();
+  h.pad(p,'C');assert.match(p.data.feedback,/前方可改路/);p.onHide();
 });
 test('紧凑与宽裕组预算含反馈/材料/动作高度，resize拒绝旧测量且更新托盘', async () => {
   const h=await harness();
   for(const [w,height,safe] of [[320,504,0],[375,603,0],[430,838,34]]) {
     Object.assign(h.viewport,{windowWidth:w,windowHeight:height,screenHeight:height+94,screenTop:94,safeArea:{bottom:height+94-safe}});
-    const p=h.enter(),budget=p.data.roomy?304:272;
+    const p=h.enter(),budget=p.data.roomy?320:272;
     assert.ok(p.data.width/5>=48);assert.ok(p.data.width*.8+budget+p.data.safe<=height);
     h.fault.delay=true;p.onResize();const stale=h.measures.splice(0);const oldCanvas=p._canvas;
     h.rect.left+=20;h.tray.top+=30;p.onResize();for(const f of stale)f();assert.equal(p._canvas,oldCanvas);
@@ -350,4 +350,61 @@ test('材料卡当前朝向按点放和拖放一致提交，包括已旋转待�
     else {h.tap(p,'material',{kind:'curve'});h.pad(p,target);}
     assert.equal(p._game.tiles[target],expected,`selected=${selected}/drag=${drag}`);p.onHide();
   }
+});
+
+// New presentation contract; the same real WXML credentials drive these paths.
+test('首次规则跨摆旋与后台保留，只有接受试走才消失；新局重新出现', async () => {
+  const h=await harness(),p=h.enter();assert.match(p.data.feedback,/先接一段/);
+  h.place(p,'D','SW');assert.match(p.data.feedback,/先试走，停下还能搬/);h.act(p,'rotate');assert.match(p.data.feedback,/先试走，停下还能搬/);
+  p.onHide();p.onShow();assert.equal(p._hasTried,false);assert.match(p.data.feedback,/先接一段/);
+  h.advance(11*60000);h.pulse();assert.equal(p.data.view,'rest');h.advance(10*60000);h.pulse();assert.match(p.data.feedback,/先接一段/);
+  h.act(p,'run');h.pump(p);assert.equal(p._hasTried,true);assert.doesNotMatch(p.data.feedback,/先接一段|先试走，停下还能搬/);
+  h.act(p,'restart');p.onHide();p.onShow();assert.equal(p._hasTried,true);assert.doesNotMatch(p.data.feedback,/先接一段/);
+  p.onUnload();const next=h.page('road');assert.equal(next._hasTried,false);assert.match(next.data.feedback,/先接一段/);next.onHide();
+});
+test('真实模板对空槽禁用旋转收回，收回清选；车下路不能误选其他路', async () => {
+  const h=await harness(),p=h.enter();h.pad(p,'C');
+  for(const action of ['rotate','remove'])assert.ok(!buttons(templates.road,p.data).some(b=>b.handler==='action'&&b.event.currentTarget.dataset.action===action));
+  h.pad(p,'A');h.act(p,'remove');assert.equal(p.data.selected,null);assert.equal(p.data.canRotate,false);assert.equal(p.data.canRemove,false);
+  h.place(p,'D','SW');h.act(p,'run');const step=[...h.timeouts.values()][0];h.timeouts.clear();step();h.flush(p);h.act(p,'run');
+  assert.equal(p._game.car.y,2);h.pad(p,'D');assert.equal(p.data.selected,null);assert.equal(p.data.canRotate,false);assert.match(p.data.feedback,/车下的路暂时不能改/);p.onHide();
+});
+test('断口即时给可执行恢复，零库存仍可搬修，修后提示眼前已接通', async () => {
+  const h=await harness(),p=h.enter();h.place(p,'D','SW');h.place(p,'B','NE');h.act(p,'run');h.pump(p);
+  assert.equal(p._game.status,'gap');assert.equal(p.data.stock.curve,0);assert.match(p.data.feedback,/前方的路没接好/);
+  h.pad(p,'B');h.pad(p,'C');assert.equal(p._game.tiles.C,'NE');assert.match(p.data.feedback,/眼前已接通/);
+  h.act(p,'run');h.pump(p);assert.equal(p._game.status,'pickup');assert.match(p.data.feedback,/伞装好了/);
+  assert.equal(p.data.retryLabel,'还伞重试');assert.match(p.data.retryDescription,/伞还给小兔，道路保留/);
+  h.pad(p,'C');h.pad(p,'B');h.act(p,'rotate');h.act(p,'rotate');h.act(p,'rotate'); // B WN: enter W, exit N outside; C is behind the car.
+  h.act(p,'run');h.pump(p);assert.equal(p._game.status,'gap');assert.match(p.data.feedback,/不能原地改通/);assert.match(p.data.feedback,/还伞重试，道路保留/);
+  const tiles=plain(p._game.tiles);h.act(p,'restart');assert.equal(p._game.owner,'rabbit');assert.deepEqual(plain(p._game.tiles),tiles);assert.match(p.data.feedback,/伞放回小兔/);assert.equal(p.data.retryLabel,'回站重试');p.onHide();
+});
+test('两份任务按语义片段逐字保留，归还承接不改所有者；大字按钮宽度稳定', async () => {
+  const h=await harness(),p=h.enter();assert.equal(p.data.taskParts.join(''),p.data.task);h.first(p);assert.match(p.data.feedback,/路留着，再送回来/);
+  h.act(p,'next');assert.equal(p._game.owner,'grandma');assert.equal(p.data.taskParts.join(''),p.data.task);assert.match(p.data.taskParts.join(''),/奶奶用完了/);
+  const css=fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxss'),'utf8');
+  assert.match(css,/rd-task-part\{white-space:nowrap/);assert.match(css,/rd-retry\{flex:0 0 88px/);assert.match(css,/rd-retry\{flex-basis:100px/);
+  assert.ok((320-16-15-100)/3>=48);assert.ok(100-8-2>=4*22);p.onHide();
+});
+test('材料拖动取消后再旋转仍明确待放对象，未放材料不离库', async () => {
+  const h=await harness(),p=h.enter();h.touch(p,'start',[[450,480]],undefined,'curve');h.touch(p,'move',[[150,150]]);h.touch(p,'end',[],[[150,150]]);
+  assert.equal(p.data.stock.curve,2);assert.match(p.data.feedback,/没有放下/);h.act(p,'rotate');assert.match(p.data.feedback,/待放：弯路/);assert.match(p.data.feedback,/先试走，停下还能搬/);p.onHide();
+});
+test('路块与同方向材料拖到车底均清选并说明回站，不能把未提交落点当选中', async () => {
+  for(const material of [false,true]) {
+    const h=await harness(),p=h.enter();h.place(p,'D','NS');h.act(p,'run');
+    const step=[...h.timeouts.values()][0];h.timeouts.clear();step();h.flush(p);h.act(p,'run');assert.equal(p._game.car.y,2);
+    h.pad(p,'A');if(material){h.act(p,'remove');h.tap(p,'material',{kind:'straight'});h.touch(p,'start',[[450,480]],undefined,'straight');}
+    else h.touch(p,'start',[[250,50]]);
+    const before=plain(p._game),at=[250,250];h.touch(p,'move',[at]);h.touch(p,'end',[],[at]);
+    assert.deepEqual(plain(p._game),before);assert.equal(p.data.selected,null);assert.equal(p.data.material,null);assert.match(p.data.feedback,/车下的路暂时不能改/);assert.match(p.data.feedback,/回站重试/);p.onHide();
+  }
+});
+
+test('实际station断口禁用继续而主强调重试，修好edit下一步恢复继续与正常反馈色', async () => {
+  const h=await harness(),p=h.enter();h.place(p,'D','NS');h.pad(p,'A');h.act(p,'rotate');h.act(p,'run');h.pump(p);
+  assert.equal(p.data.mustRetry,true);assert.ok(!buttons(templates.road,p.data).some(b=>b.handler==='action'&&b.event.currentTarget.dataset.action==='run'));
+  assert.match(fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxml'),'utf8'),/rd-retry {{mustRetry\?'rd-primary'/);
+  h.act(p,'restart');assert.equal(p.data.mustRetry,false);h.pad(p,'A');h.act(p,'rotate');h.pad(p,'D');h.act(p,'remove');h.place(p,'D','SW');h.place(p,'B','NE');h.act(p,'run');h.pump(p);
+  assert.equal(p.data.mustRetry,false);assert.equal(p.data.feedbackStatus,'gap');h.pad(p,'B');h.pad(p,'C');assert.equal(p.data.feedbackStatus,'ready');assert.equal(p.data.mustRetry,false);assert.match(p.data.feedback,/眼前已接通/);p.onHide();
 });

@@ -30,7 +30,7 @@ function ownerPoint(owner: Owner, car: { x: number; y: number; angle: number }):
   return owner === 'car' ? { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 }
     : owner === 'rabbit' ? { x: 165, y: 130 } : { x: 335, y: 130 };
 }
-export type RoadPresentation = { previous?: RoadState | null; progress?: number; selected?: Pad | null;
+export type RoadPresentation = { suppressGapMarker?: boolean; previous?: RoadState | null; progress?: number; selected?: Pad | null;
   ghost?: { road: Road; x: number; y: number } | null; large?: boolean; width?: number };
 function paper(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number) {
   ctx.beginPath(); ctx.moveTo(x + radius, y); ctx.lineTo(x + w - radius, y); ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
@@ -129,6 +129,6 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   else { ctx.lineTo(0,15); ctx.quadraticCurveTo(0,22,7,17); } ctx.stroke();
   ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
   ctx.beginPath(); if(open){ctx.moveTo(canopy-27,0);ctx.quadraticCurveTo(canopy-21,-33,canopy,-33);ctx.quadraticCurveTo(canopy+21,-33,canopy+27,0);ctx.quadraticCurveTo(canopy+13,-7,canopy,0);ctx.quadraticCurveTo(canopy-13,-7,canopy-27,0);}else{ctx.moveTo(0,-24);ctx.lineTo(9,7);ctx.lineTo(-7,7);ctx.closePath();}ctx.fill();ctx.stroke();ctx.restore();
-  if(s.car.edge && s.status==='gap') { const port=ports[s.car.edge],x=s.car.x*100+port.x,y=s.car.y*100+port.y;ctx.strokeStyle='#ac6637';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke(); }
+  if(s.car.edge && s.status==='gap' && !presentation.suppressGapMarker) { const port=ports[s.car.edge],x=s.car.x*100+port.x,y=s.car.y*100+port.y;ctx.strokeStyle='#ac6637';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke(); }
   if(presentation.ghost){const g=presentation.ghost;ctx.save();ctx.globalAlpha=.7;ctx.translate(g.x-50,g.y-50);piece(0,0,g.road,false);ctx.restore();}
 }
