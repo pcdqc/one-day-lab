@@ -1,0 +1,257 @@
+import { readState, childBudget, familyClearEpoch, roadPrepared, prepareRoad } from '../../../lib/family-runtime.ts';
+import { createRoad, reduceRoad, roadStock, roadAt, roadPad, roadLocked, ROAD_PADS, ROAD_TASKS, ROAD_METADATA, type RoadState, type Road, type Pad, type RoadAction } from '../../../../../packages/family/road-delivery.ts';
+import { drawRoad } from './scene.ts';
+type Touch = { identifier: number; x?: number; y?: number; clientX?: number; clientY?: number };
+type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
+type Rect = { left: number; top: number; width: number; height: number };
+type Gesture = { id: number; session: number; start: { x: number; y: number }; from: Pad | null; road: Road | null; moved: boolean };
+type WindowInfo = Pick<WechatMiniprogram.SystemInfo, 'windowHeight' | 'windowWidth' | 'screenHeight' | 'statusBarHeight' | 'safeArea'> & { screenTop?: number };
+const glyph: Record<Road, string> = { NS: '┃', EW: '━', NE: '┗', ES: '┏', SW: '┓', WN: '┛' };
+const ports: Record<Road, string> = { NS: '上下', EW: '左右', NE: '上右', ES: '右下', SW: '下左', WN: '左上' };
+Page({
+  _epoch: -1, _session: 0, _visible: false, _leaving: false, _leaveRequest: 0,
+  _game: null as RoadState | null, _notice: '', _ignoreTapUntil: 0,
+  _clock: null as ReturnType<typeof setInterval> | null, _timer: null as ReturnType<typeof setTimeout> | null,
+  _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
+  _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _raf: null as number | null,
+  _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
+  data: { view: 'prepare', large: false, token: 0, restSeconds: 0, width: 240, safe: 0, tools: false, canvasError: false,
+    motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
+    stock: { curve: 2, straight: 1 }, task: ROAD_TASKS[1], feedback: '', ownerText: '', rows: [] as Array<{key: string; cells: Array<Record<string, unknown>>}>,
+    selection: '', materialGlyph: '', metadata: ROAD_METADATA },
+  onLoad() { this._epoch = familyClearEpoch(); },
+  alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
+  valid(e: Input) { return this.alive() && String(e.currentTarget.dataset.token) === String(this._session); },
+  stopClock() { if (this._clock !== null) clearInterval(this._clock); this._clock = null; },
+  stopDraw() { ++this._drawGen; if (this._raf !== null && this._canvas) this._canvas.cancelAnimationFrame(this._raf); this._raf = null; if (this.data.busy) this.setData({ busy: false }); },
+  stopDrive() { if (this._timer !== null) clearTimeout(this._timer); this._timer = null; this.stopDraw(); },
+  cancelGesture() { this._gesture = null; this._ghost = null; },
+  releaseCanvas() { this.stopDrive(); this.cancelGesture(); ++this._canvasGen; this._canvas = null; this._ctx = null; this._rect = null; this._trayRect = null; },
+  dimensions() {
+    const api = wx as typeof wx & { getWindowInfo?: () => WindowInfo };
+    const i: WindowInfo = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(), h = i.windowHeight || 504;
+    // screenTop and safeArea.bottom are screen coordinates. Legacy fallback is
+    // for this page's standard native 44px navigation bar, never a custom bar.
+    const top = i.screenTop ?? (i.statusBarHeight ?? 0) + 44;
+    const bottom = i.screenHeight ?? h;
+    const safe = Math.max(0, Math.min(34, Math.min(bottom, top + h) - (i.safeArea?.bottom ?? bottom)));
+    return { width: Math.max(240, Math.min((i.windowWidth || 320) - 24, 360, Math.floor((h - 264 - safe) / .8))), safe };
+  },
+  onShow() {
+    this.stopClock(); this.releaseCanvas(); this._visible = true; this._leaving = false; ++this._session; ++this._leaveRequest;
+    if (this._epoch !== familyClearEpoch()) this._game = null;
+    this._epoch = familyClearEpoch();
+    if (!roadPrepared()) this._game = null;
+    else this._game = this._game ? reduceRoad(this._game, { type: 'pause' }) : createRoad();
+    this.setData({ ...this.dimensions(), large: readState().large, view: this._game ? 'play' : 'prepare', tools: false, canvasError: false, token: this._session });
+    this.tick(); this.paint(); this.initCanvas();
+    if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
+  },
+  onReady() { this.initCanvas(); },
+  onResize() {
+    if (!this.alive()) return;
+    if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
+    this.releaseCanvas(); ++this._session; this.setData({ ...this.dimensions(), token: this._session }); this.paint(); this.initCanvas();
+  },
+  onHide() {
+    const settle = this.alive() && this._game !== null && roadPrepared();
+    if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
+    this._visible = false; ++this._session; ++this._leaveRequest; this.stopClock(); this.releaseCanvas();
+    if (settle) childBudget(false);
+  },
+  onUnload() { this.onHide(); this._game = null; },
+  tick() {
+    if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return; }
+    if (this._game && !roadPrepared()) { this.releaseCanvas(); this._game = null; ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
+    const budget = childBudget(this._game !== null && this.data.view === 'play');
+    const restSeconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
+    if (restSeconds > 0) {
+      if (this.data.view !== 'rest') {
+        if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
+        this.releaseCanvas(); ++this._session;
+      }
+      this.setData({ view: 'rest', restSeconds, token: this._session });
+    } else if (this.data.view === 'rest') {
+      ++this._session; this.setData({ view: this._game ? 'play' : 'prepare', restSeconds: 0, token: this._session }); this.paint(); this.initCanvas();
+    }
+  },
+  prepare(e: Input) {
+    if (!this.valid(e) || this.data.view !== 'prepare') return;
+    this.tick(); if (this.data.view !== 'prepare' || !prepareRoad(this._epoch)) return;
+    this._game = createRoad(); ++this._session; this.setData({ view: 'play', token: this._session }); this.tick(); this.paint(); this.initCanvas();
+  },
+  paint() {
+    const s = this._game; if (!s) { this.setData({ token: this._session }); return; }
+    const rows = Array.from({ length: 4 }, (_, y) => ({ key: String(y), cells: Array.from({ length: 5 }, (_, x) => {
+      const pad = roadPad(x, y), road = roadAt(s, x, y), house = x === 0 && y === 1 ? '小兔' : x === 4 && y === 1 ? '奶奶' : '';
+      const car = s.car.x === x && s.car.y === y;
+      return { key: `${x},${y}`, pad: pad?.id || '', text: car ? '小车' : house || (x === 2 && y === 3 ? '车站' : road ? glyph[road] : pad ? pad.name : '·'),
+        selected: pad?.id === this.data.selected, label: pad ? `${pad.name}纸槽，${road ? ports[road] + '相连' : '空'}${car ? '，小车占用' : ''}` : house || (road ? ports[road] + '固定路' : '草地') };
+    }) }));
+    const pad = ROAD_PADS.find(p => p.id === this.data.selected), material = this.data.material;
+    const selectedRoad = pad && s.tiles[pad.id];
+    this.setData({ game: s, stock: roadStock(s), task: ROAD_TASKS[s.mission], feedback: this._notice || s.feedback,
+      ownerText: s.owner === 'car' ? '伞在车斗里' : `伞在${s.owner === 'rabbit' ? '小兔' : '奶奶'}手里`, rows,
+      selection: material ? `${material === 'NS' || material === 'EW' ? '直路' : '弯路'}：${ports[material]}相连` : pad ? `${pad.name}：${selectedRoad ? ports[selectedRoad] + '相连' : '空纸槽'}` : '点材料，再点空纸槽',
+      materialGlyph: material ? glyph[material] : '', token: this._session });
+  },
+  canvasFailed() {
+    if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
+    this.releaseCanvas(); ++this._session; this.setData({ canvasError: true, token: this._session }); this.paint();
+  },
+  initCanvas() {
+    if (!this.alive() || this.data.view !== 'play' || this.data.tools || this.data.canvasError) return;
+    const gen = ++this._canvasGen, epoch = this._epoch;
+    try {
+      wx.createSelectorQuery().select('#roadCanvas').fields({ node: true, size: true, rect: true }).select('#roadMaterials').boundingClientRect().exec((result: Array<Rect & { node?: WechatMiniprogram.Canvas }>) => {
+        if (!this.alive() || gen !== this._canvasGen || epoch !== this._epoch || this.data.view !== 'play' || this.data.tools || this.data.canvasError) return;
+        const r = result?.[0], canvas = r?.node;
+        if (!canvas || !r.width || !r.height) { this.canvasFailed(); return; }
+        try {
+          const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+          if (!ctx) throw Error('No canvas context');
+          const dpr = Math.min(3, wx.getSystemInfoSync().pixelRatio || 1);
+          canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+          ctx.scale(canvas.width / 500, canvas.height / 400);
+          this.stopDraw(); this._canvas = canvas; this._ctx = ctx; this._rect = r; this._trayRect = result[1] || null; this.draw();
+        } catch { this.canvasFailed(); }
+      });
+    } catch { this.canvasFailed(); }
+  },
+  draw(previous: RoadState | null = null, done?: () => void) {
+    this.stopDraw();
+    const s = this._game, canvas = this._canvas, ctx = this._ctx;
+    if (!s || !this.alive() || this.data.view !== 'play') return;
+    if (!canvas || !ctx || this.data.canvasError || this.data.tools) { done?.(); return; }
+    const gen = this._drawGen, session = this._session;
+    const render = (progress: number) => {
+      try { drawRoad(ctx, s, { previous, progress, selected: this.data.selected, ghost: this._ghost, large: this.data.large, width: this.data.width }); return true; }
+      catch { this.canvasFailed(); return false; }
+    };
+    if (!previous || !this.data.motion || !canvas.requestAnimationFrame) { if (render(1)) done?.(); return; }
+    this.setData({ busy: true }); let first: number | null = null;
+    const duration = previous.owner !== s.owner ? 520 : 280;
+    const frame = (time: number) => {
+      if (!this.alive() || gen !== this._drawGen || session !== this._session || canvas !== this._canvas || this.data.view !== 'play') return;
+      first ??= time; const progress = Math.min(1, Math.max(0, (time - first) / duration));
+      if (!render(progress)) return;
+      if (progress < 1) this._raf = canvas.requestAnimationFrame(frame);
+      else { this._raf = null; this.setData({ busy: false }); done?.(); }
+    };
+    this._raf = canvas.requestAnimationFrame(frame);
+  },
+  schedule() {
+    if (!this.alive() || !this._game?.running || this.data.view !== 'play') return;
+    const session = this._session;
+    this._timer = setTimeout(() => { this._timer = null; if (this.alive() && session === this._session) this.advance(); }, this.data.motion ? 100 : 180);
+  },
+  advance() {
+    if (!this.alive() || !this._game?.running || !roadPrepared() || this.data.view !== 'play') return;
+    this.tick(); if (!this.alive() || this.data.view !== 'play' || !this._game?.running) return;
+    const previous = this._game; this._game = reduceRoad(previous, { type: 'step' }); ++this._session; this.paint(); this.draw(previous, () => this.schedule());
+  },
+  commit(action: RoadAction) {
+    if (!this.alive() || !this._game || !roadPrepared() || this.data.view !== 'play') return;
+    this.tick(); if (this.data.view !== 'play') return;
+    const previous = this._game, next = reduceRoad(previous, action);
+    this.cancelGesture(); this._notice = '';
+    if (next === previous) { this._notice = '这里不能这样放。用空纸槽，或先撤回路块。'; this.paint(); this.draw(); return; }
+    this.stopDrive(); this._game = next; ++this._session; this.paint(); this.draw();
+    if (next.running) this.schedule();
+  },
+  material(e: Input) {
+    if (!this.valid(e) || Date.now() < this._ignoreTapUntil || this.data.view !== 'play' || this._game?.running || this.data.busy || this._game?.status === 'complete') return;
+    const kind = e.currentTarget.dataset.kind;
+    if (kind !== 'curve' && kind !== 'straight') return;
+    this.tick(); if (this.data.view !== 'play') return;
+    this.cancelGesture(); ++this._session; this.setData({ material: kind === 'curve' ? 'NE' : 'NS', selected: null, token: this._session });
+    this._notice = '选好了。点空纸槽放下，也可先点旋转。'; this.paint(); this.draw();
+  },
+  choose(pad: Pad) {
+    const s = this._game; if (!s || s.running || s.status === 'complete' || this.data.busy || !ROAD_PADS.some(p => p.id === pad)) return;
+    if (roadLocked(s, pad)) { this._notice = '小车正在这块路上，回站后才能改这里。'; this.paint(); return; }
+    if (this.data.material && !s.tiles[pad]) {
+      this.commit({ type: 'place', pad, road: this.data.material });
+      if (this._game?.tiles[pad]) this.setData({ selected: pad, material: null });
+    } else if (this.data.selected && this.data.selected !== pad && s.tiles[this.data.selected] && !s.tiles[pad]) {
+      this.commit({ type: 'move', from: this.data.selected, to: pad }); this.setData({ selected: pad });
+    } else { ++this._session; this.setData({ selected: pad, material: null, token: this._session }); this._notice = '已选中。可旋转、撤回，或点空纸槽搬过去。'; }
+    this.paint(); this.draw();
+  },
+  cell(e: Input) { if (this.valid(e) && this.data.view === 'play') { this.tick(); if (this.data.view === 'play') this.choose(e.currentTarget.dataset.pad as Pad); } },
+  action(e: Input) {
+    if (!this.valid(e)) return;
+    const action = e.currentTarget.dataset.action;
+    if (action === 'tools') {
+      if (this.data.view !== 'play') return;
+      if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
+      this.releaseCanvas(); ++this._session; this.setData({ tools: !this.data.tools, token: this._session }); this.paint(); if (!this.data.tools) this.initCanvas(); return;
+    }
+    if (this.data.view !== 'play' || !this._game) return;
+    this.tick(); if (this.data.view !== 'play') return;
+    if (action === 'motion') { this.cancelGesture(); this.stopDrive(); ++this._session; this.setData({ motion: !this.data.motion, token: this._session }); this.draw(); if (this._game.running) this.schedule(); return; }
+    if (action === 'run' && this._game.running) { this.commit({ type: 'pause' }); return; }
+    if (this.data.busy) return;
+    if (action === 'run' || action === 'restart' || action === 'next') this.commit({ type: action });
+    else if (action === 'rotate' && this.data.material) {
+      const cycle: Record<Road, Road> = { NS: 'EW', EW: 'NS', NE: 'ES', ES: 'SW', SW: 'WN', WN: 'NE' };
+      ++this._session; this.setData({ material: cycle[this.data.material], token: this._session }); this.paint(); this.draw();
+    } else if ((action === 'rotate' || action === 'remove') && this.data.selected) this.commit({ type: action, pad: this.data.selected });
+  },
+  point(t: Touch) {
+    const r = this._rect; if (!r) return null;
+    const x = typeof t.clientX === 'number' ? t.clientX - r.left : t.x;
+    const y = typeof t.clientY === 'number' ? t.clientY - r.top : t.y;
+    return typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y) ? { x: x * 500 / r.width, y: y * 400 / r.height } : null;
+  },
+  touchStart(e: Input) {
+    if (!this.valid(e) || this.data.view !== 'play' || !this._game || !roadPrepared() || this._game.running || this.data.busy || this._game.status === 'complete') return;
+    this.cancelGesture(); if (e.touches?.length !== 1) { this.draw(); return; }
+    this.tick(); if (this.data.view !== 'play') return;
+    const t = e.touches[0], p = this.point(t); if (!p) return;
+    const kind = e.currentTarget.dataset.kind;
+    let from: Pad | null = null, road: Road | null = null;
+    if (kind === 'curve' || kind === 'straight') {
+      road = kind === 'curve' ? 'NE' : 'NS'; this.setData({ material: road, selected: null });
+    } else {
+      const pad = roadPad(Math.floor(p.x / 100), Math.floor(p.y / 100));
+      if (pad && this._game.tiles[pad.id] && !roadLocked(this._game, pad.id)) { from = pad.id; road = this._game.tiles[pad.id]; }
+    }
+    this._gesture = { id: t.identifier, session: this._session, start: p, from, road, moved: false };
+  },
+  touchMove(e: Input) {
+    const g = this._gesture;
+    if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play') return;
+    if (e.touches?.length !== 1 || e.touches[0].identifier !== g.id) { this.cancelGesture(); this.draw(); return; }
+    const p = this.point(e.touches[0]); if (!p) return;
+    g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 8;
+    if (g.moved && g.road) { this._ghost = { road: g.road, ...p }; this.draw(); }
+  },
+  touchEnd(e: Input) {
+    const g = this._gesture;
+    if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !this._game || !roadPrepared()) { this.cancelGesture(); return; }
+    const t = e.changedTouches?.find(t => t.identifier === g.id), p = t && this.point(t);
+    this.cancelGesture(); if (!p || e.touches?.length) { this.draw(); return; }
+    g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 8;
+    const pad = p.x >= 0 && p.x < 500 && p.y >= 0 && p.y < 400 ? roadPad(Math.floor(p.x / 100), Math.floor(p.y / 100)) : null;
+    if (!g.moved) { if (pad) this.choose(pad.id); this.paint(); this.draw(); return; }
+    this._ignoreTapUntil = Date.now() + 250;
+    if (g.from && this._trayRect && t && typeof t.clientX === 'number' && typeof t.clientY === 'number' && t.clientX >= this._trayRect.left && t.clientX <= this._trayRect.left + this._trayRect.width && t.clientY >= this._trayRect.top && t.clientY <= this._trayRect.top + this._trayRect.height) this.commit({ type: 'remove', pad: g.from });
+    else if (pad && g.road) {
+      this.commit(g.from ? { type: 'move', from: g.from, to: pad.id } : { type: 'place', pad: pad.id, road: g.road });
+      if (this._game.tiles[pad.id] === g.road) this.setData({ selected: pad.id, material: null });
+    } else this._notice = '没有放下，路和材料留在原处。';
+    this.paint(); this.draw();
+  },
+  touchCancel() { this.cancelGesture(); this.draw(); },
+  home(e: Input) {
+    if (!this.valid(e)) return;
+    const epoch = this._epoch, request = ++this._leaveRequest, settle = this._game !== null && roadPrepared();
+    if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
+    this._leaving = true; ++this._session; this.stopClock(); this.releaseCanvas(); if (settle) childBudget(false);
+    wx.reLaunch({ url: '/pages/family-home/family-home', fail: () => {
+      if (!this._visible || !this._leaving || request !== this._leaveRequest || epoch !== this._epoch || epoch !== familyClearEpoch()) return;
+      this._leaving = false; ++this._session; this.tick(); this.paint(); this.initCanvas(); if (this._clock === null) this._clock = setInterval(() => this.tick(), 1000);
+    } });
+  },
+});

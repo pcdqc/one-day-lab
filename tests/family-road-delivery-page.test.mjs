@@ -1,0 +1,304 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
+import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
+import { ROAD_PADS } from '../packages/family/road-delivery.ts';
+
+const source = path.resolve('miniprogram/src');
+const app = JSON.parse(fs.readFileSync(path.join(source, 'app.json'), 'utf8'));
+const outdir = path.join(os.tmpdir(), 'family-road-delivery-actual-bundle');
+const KEY = 'family-play:v1';
+const plain = value => JSON.parse(JSON.stringify(value));
+let built;
+function bundles() {
+  return built ??= (async () => {
+    const define = { __EVENTS_ENDPOINT__: '""', __FAMILY_REVIEWED__: 'false' };
+    const main = await bundleMiniProgram({
+      entryPoints: [path.join(source, 'app.ts'), ...app.pages.map(p => path.join(source, p + '.ts')), path.join(source, 'lib/family-runtime.ts')],
+      outbase: source, outdir, define,
+    });
+    const sub = await bundleMiniProgram({
+      entryPoints: [path.join(source, 'subpackages/road-delivery/play/play.ts')],
+      outbase: path.join(source, 'subpackages/road-delivery'), outdir: path.join(outdir, 'subpackages/road-delivery'), define,
+      bridge: { source: path.join(source, 'lib/family-runtime.ts'), target: path.join(outdir, 'lib/family-runtime.js'), mainLib: path.join(source, 'lib'), mainOutputs: new Set(main.files.map(f => f.path)) },
+    });
+    return { main, sub };
+  })();
+}
+
+// Only template button credentials drive successful interactions. This small
+// reader handles the if/elif/else and for constructs used in these real pages;
+// it does not emulate layout, native hit testing or prove accessibility.
+function readTemplate(file) {
+  const root = { children: [] }, stack = [root];
+  const text = fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  for (const token of text.matchAll(/<\/?[\w-]+(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+    const tag = token[0], [, closing, name] = tag.match(/^<(\/?)([\w-]+)/);
+    if (closing) {
+      assert.equal(stack.pop().name, name, '模板标签配对');
+      continue;
+    }
+    const attrs = {};
+    for (const attr of tag.slice(name.length + 1).matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g)) attrs[attr[1]] = attr[2] ?? attr[3] ?? true;
+    const node = { name, attrs, children: [] };
+    stack.at(-1).children.push(node);
+    if (!tag.endsWith('/>')) stack.push(node);
+  }
+  assert.equal(stack.length, 1, '模板完整闭合');
+  return root.children;
+}
+const templates = Object.fromEntries(['home', 'mine', 'road'].map(name => [name, readTemplate(path.join(source,
+  name === 'road' ? 'subpackages/road-delivery/play/play.wxml' : `pages/family-${name}/family-${name}.wxml`))]));
+function value(raw, scope) {
+  if (typeof raw !== 'string') return raw;
+  const whole = raw.match(/^{{([\s\S]*)}}$/);
+  if (whole) return vm.runInNewContext('(' + whole[1] + ')', { ...scope });
+  return raw.replace(/{{([\s\S]*?)}}/g, (_, expression) => String(vm.runInNewContext('(' + expression + ')', { ...scope })));
+}
+function buttons(nodes, scope, result = [], includeDisabled = false) {
+  let chain = false, matched = false;
+  for (const node of nodes) {
+    const a = node.attrs;
+    if (node.name === 'template' && a.name) continue;
+    let visible = true;
+    if ('wx:if' in a) { chain = true; matched = visible = Boolean(value(a['wx:if'], scope)); }
+    else if ('wx:elif' in a) {
+      assert.ok(chain, 'elif 必须接在条件分支后');
+      visible = !matched && Boolean(value(a['wx:elif'], scope)); matched ||= visible;
+    } else if ('wx:else' in a) {
+      assert.ok(chain, 'else 必须接在条件分支后'); visible = !matched; matched = true;
+    } else { chain = false; matched = false; }
+    if (!visible || ('hidden' in a && value(a.hidden, scope))) continue;
+    const render = local => {
+      if (node.name === 'template' && a.is) {
+        const template = templates.road.find(n => n.name === 'template' && n.attrs.name === a.is);
+        assert.ok(template, '真实模板定义必须存在');
+        const data = vm.runInNewContext('({' + a.data.slice(2, -2) + '})', { ...local });
+        buttons(template.children, { ...local, ...data }, result, includeDisabled); return;
+      }
+      if (node.name === 'button' && a.bindtap && (includeDisabled || !value(a.disabled, local))) {
+        const dataset = Object.fromEntries(Object.entries(a).filter(([key]) => key.startsWith('data-')).map(([key, raw]) => [key.slice(5), value(raw, local)]));
+        result.push({ handler: a.bindtap, event: { currentTarget: { dataset } } });
+      }
+      buttons(node.children, local, result, includeDisabled);
+    };
+    if ('wx:for' in a) {
+      const items = value(a['wx:for'], scope);
+      assert.ok(Array.isArray(items));
+      items.forEach((item, index) => render({ ...scope, [a['wx:for-item'] ?? 'item']: item, [a['wx:for-index'] ?? 'index']: index }));
+    } else render(scope);
+  }
+  return result;
+}
+
+async function harness() {
+  const { main, sub } = await bundles();
+  const files = new Map([...main.files, ...sub.files].map(f => [f.path, f.contents]));
+  const cache = new Map(), definitions = new Map(), storage = new Map(), intervals = new Map(), timeouts = new Map();
+  const navigation = [], toasts = [], fault = { write: false, query: false, delay: false };
+  const measures = [], rafs = new Map(); let draws = 0;
+  const viewport = { windowHeight: 504, windowWidth: 320 };
+  const rect = { left: 40, top: 100, width: 240, height: 192 };
+  const tray = { left: 10, top: 340, width: 300, height: 48 };
+  const ctx = new Proxy({}, { get: (_, key) => key === 'measureText' ? () => ({ width: 30 }) : () => { draws++; if (fault.draw) throw Error('Mock draw failure'); }, set: () => true });
+  const canvas = { getContext: () => ctx, requestAnimationFrame: fn => { const n = ++id; rafs.set(n, fn); return n; }, cancelAnimationFrame: n => rafs.delete(n) };
+  function deliver(fn) { if (fault.delay) measures.push(fn); else fn(); }
+
+  let definition, now = new Date(2026, 9, 21, 10).getTime(), id = 0, writes = 0;
+  class ClockDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
+  const forbidden = () => { throw Error('Network forbidden'); };
+  const wx = {
+    getWindowInfo: () => ({ pixelRatio: 2, ...viewport }),
+    getSystemInfoSync: () => ({ pixelRatio: 2, ...viewport }),
+    createSelectorQuery() {
+      if (fault.query) throw Error('Mock canvas unavailable');
+      let callback, init = false;
+      const query = { select(selector) { assert.ok(['#roadCanvas','#roadMaterials'].includes(selector)); return query; }, fields() { init = true; return query; }, boundingClientRect(fn) { callback = fn; return query; }, exec(fn) { deliver(() => { if (init) fn([{ ...rect, node: canvas }, { ...tray }]); else callback({ ...rect }); }); } };
+      return query;
+    },
+    env: { USER_DATA_PATH: '/mock' }, canIUse: () => false,
+    getFileSystemManager: () => ({ accessSync() { throw Error('No mock avatar'); } }),
+    getStorageSync: key => structuredClone(storage.get(key)),
+    setStorageSync(key, data) { writes++; if (fault.write) throw Error('Mock storage full'); storage.set(key, structuredClone(data)); },
+    removeStorageSync: key => storage.delete(key),
+    showToast: o => toasts.push(o.title), showModal: o => o.success({ confirm: true }), pageScrollTo() {},
+    navigateTo: o => navigation.push({ ...o, kind: 'navigateTo' }), reLaunch: o => navigation.push({ ...o, kind: 'reLaunch' }), navigateBack() {},
+    onAudioInterruptionBegin() {}, offAudioInterruptionBegin() {}, request: forbidden, downloadFile: forbidden, uploadFile: forbidden, connectSocket: forbidden,
+  };
+  const context = vm.createContext({
+    wx, Date: ClockDate, App() {}, Page: p => { definition = p; }, fetch: forbidden,
+    setInterval: f => { const n = ++id; intervals.set(n, f); return n; }, clearInterval: n => intervals.delete(n),
+    setTimeout: f => { const n = ++id; timeouts.set(n, f); return n; }, clearTimeout: n => timeouts.delete(n),
+  });
+  function load(file) {
+    if (cache.has(file)) return cache.get(file).exports;
+    assert.ok(files.has(file), '只能加载真实打包闭包内的文件：' + file);
+    const module = { exports: {} }; cache.set(file, module);
+    vm.runInContext('(function(require,module,exports){' + files.get(file) + '\n})', context)(specifier => {
+      assert.ok(specifier.startsWith('.'), '禁止外部模块');
+      return load(path.resolve(path.dirname(file), specifier));
+    }, module, module.exports);
+    return module.exports;
+  }
+  const facade = path.join(outdir, 'lib/family-runtime.js'), api = load(facade);
+  function page(name) {
+    const file = name === 'road' ? path.join(outdir, 'subpackages/road-delivery/play/play.js') : path.join(outdir, `pages/family-${name}/family-${name}.js`);
+    if (!definitions.has(file)) { definition = null; load(file); assert.ok(definition); definitions.set(file, definition); }
+    const def = definitions.get(file), p = { ...def, data: structuredClone(def.data), template: name };
+    p.setData = (patch, done) => { Object.assign(p.data, patch); done?.(); };
+    p.onLoad?.(); p.onShow?.(); return p;
+  }
+  function credential(p, handler, match) {
+    const found = buttons(templates[p.template], p.data).find(b => b.handler === handler && (match === undefined || (typeof match === 'string' ? b.event.currentTarget.dataset.action === match : Object.entries(match).every(([key, v]) => b.event.currentTarget.dataset[key] === v))));
+    assert.ok(found, `当前WXML必须存在可用按钮 ${p.template}:${handler}:${JSON.stringify(match) ?? ''}`);
+    return structuredClone(found.event);
+  }
+  const tap = (p, handler, action) => p[handler](credential(p, handler, action));
+  function flush(p) {
+    for (let n = 0; rafs.size && n < 8; n++) {
+      const pending = [...rafs.values()]; rafs.clear();
+      for (const callback of pending) callback(n * 1000);
+    }
+    assert.equal(rafs.size, 0, '呈现必须有界完成');
+    assert.equal(p.data.busy, false);
+  }
+  const act = (p, action) => { tap(p, 'action', action); flush(p); };
+  function enter() {
+    const home = page('home'); tap(home, 'road');
+    assert.equal(navigation.at(-1).url, '/subpackages/road-delivery/play/play');
+    home.onHide(); const p = page('road');
+    if (p.data.view === 'prepare') tap(p, 'prepare'); return p;
+  }
+  function touch(p, phase, points, changed = points, kind = null, relative = false) {
+    const find = nodes => nodes.flatMap(node => [node, ...find(node.children)]);
+    const node = find(templates.road).find(n => kind ? n.name === 'button' && n.attrs['data-kind'] === kind : n.name === 'canvas');
+    const attr = { start:'bindtouchstart',move:'catchtouchmove',end:'bindtouchend',cancel:'bindtouchcancel' }[phase];
+    assert.ok(node.attrs[attr]);
+    const point = ([x,y,identifier=1]) => relative ? {x:x*rect.width/500,y:y*rect.height/400,identifier} : {clientX:rect.left+x*rect.width/500,clientY:rect.top+y*rect.height/400,identifier};
+    p[node.attrs[attr]]({currentTarget:{dataset:{token:value(node.attrs['data-token'],p.data),...(kind?{kind}:{})}},touches:points.map(point),changedTouches:changed.map(point)});
+  }
+  function pad(p,id) {
+    const q=ROAD_PADS.find(q=>q.id===id);
+    if(p.data.tools||p.data.canvasError) tap(p,'cell',{pad:id});
+    else {const at=[q.x*100+50,q.y*100+50];touch(p,'start',[at]);touch(p,'end',[],[at]);}
+  }
+  function place(p,id,road) {
+    tap(p,'material',{kind:['NS','EW'].includes(road)?'straight':'curve'});
+    for(let n=0;p.data.material!==road&&n<4;n++)act(p,'rotate');
+    pad(p,id);assert.equal(p._game.tiles[id],road);
+  }
+  function pump(p) {
+    for(let i=0;i<80&&(timeouts.size||rafs.size);i++) {
+      flush(p); const pending=[...timeouts.values()];timeouts.clear();now+=400;for(const callback of pending)callback();
+    }
+    flush(p);assert.equal(timeouts.size,0,'自动行进必须停下');
+  }
+  function first(p) {
+    place(p,'D','SW');place(p,'C','NE');act(p,'run');pump(p);
+    assert.equal(p._game.status,'pickup');pad(p,'C');pad(p,'B');act(p,'rotate');act(p,'rotate');act(p,'run');pump(p);
+    assert.equal(p._game.status,'complete');
+  }
+  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,rafs,canvas,wx,
+    advance:milliseconds=>{now+=milliseconds;},pulse:()=>{for(const tick of [...intervals.values()])tick();},writes:()=>writes};
+}
+
+// Deterministic actual-bundle mock; not native rendering or human evidence.
+test('首页/直达用独立准备，共享唯一runtime，冷启与清除使旧事件失效', async () => {
+  const h=await harness(); h.api.preparePaperHide(h.api.familyClearEpoch());
+  assert.equal(h.api.roadPrepared(),false);const p=h.page('road');assert.equal(p.data.view,'prepare');
+  h.tap(p,'prepare');assert.equal(p.data.view,'play');assert.equal(h.api.roadPrepared(),true);
+  const stale=h.credential(p,'action','run'); h.tap(h.page('mine'),'clear');
+  const writes=h.writes();p.action(stale);assert.equal(h.writes(),writes);assert.equal(h.api.roadPrepared(),false);
+  p.onHide();assert.equal(h.writes(),writes);p.onShow();assert.equal(p.data.view,'prepare');
+  const cold=await harness();assert.equal(cold.api.roadPrepared(),false);
+  assert.ok(!Object.keys(h.sub.metafile.inputs).some(i=>i.includes('miniprogram/src/lib/')));
+});
+test('真实模板点选完成两份，取伞稳定停车；中央归还保留入向', async () => {
+  const h=await harness(),p=h.enter();h.first(p);
+  h.act(p,'next');const inherited=plain(p._game.tiles);h.act(p,'run');h.pump(p);
+  assert.equal(p._game.status,'gap');assert.deepEqual(plain(p._game.tiles),inherited);assert.equal(p._game.owner,'grandma');h.act(p,'restart');
+  h.pad(p,'D');h.act(p,'remove');h.place(p,'D','NS');h.pad(p,'A');h.act(p,'remove');h.place(p,'A','ES');
+  h.act(p,'run');h.pump(p);assert.equal(p._game.status,'pickup');assert.equal(p._game.car.entry,'N');assert.equal(p._game.owner,'car');
+  const car=plain(p._game.car);h.pad(p,'A');h.pad(p,'C');h.act(p,'rotate');h.act(p,'rotate');h.act(p,'rotate');
+  h.pad(p,'B');h.pad(p,'E');h.act(p,'rotate');h.pad(p,'D');h.act(p,'rotate');
+  assert.deepEqual(plain(p._game.tiles),{A:null,B:null,C:'NE',D:'EW',E:'WN'});
+  assert.deepEqual(plain(p._game.car),car);h.act(p,'run');h.pump(p);assert.equal(p._game.status,'complete');assert.equal(p._game.owner,'rabbit');
+});
+test('按钮地图完整可玩，关闭动效仍取伞停车，不依赖Canvas', async () => {
+  const h=await harness(),p=h.enter();h.act(p,'tools');h.act(p,'motion');h.first(p);
+  assert.equal(p._game.owner,'grandma');assert.equal(p.data.canvasError,false);assert.equal(h.rafs.size,0);
+});
+test('Canvas初始化及绘制失败自动切按钮地图，完成取送与退出', async () => {
+  for(const fault of ['query','draw']) {
+    const h=await harness();h.fault[fault]=true;const p=h.enter();assert.equal(p.data.canvasError,true);
+    h.first(p);h.tap(p,'home');assert.equal(h.navigation.at(-1).kind,'reLaunch');assert.equal(h.timeouts.size,0);assert.equal(h.rafs.size,0);
+  }
+});
+test('拖动与点选同规则：有效搬路、越界、取消、多指与库存守恒', async () => {
+  const h=await harness(),p=h.enter();h.place(p,'D','SW');h.place(p,'C','NE');
+  const before=plain(p._game);
+  h.touch(p,'start',[[50,250]]);h.touch(p,'move',[[450,50]]);h.touch(p,'cancel',[]);assert.deepEqual(plain(p._game),before);
+  h.touch(p,'start',[[50,250]]);h.touch(p,'move',[[450,50],[470,50,2]]);h.touch(p,'end',[],[[450,50]]);assert.deepEqual(plain(p._game),before);
+  h.touch(p,'start',[[50,250]]);h.touch(p,'end',[],[[-10,250]]);assert.deepEqual(plain(p._game),before);
+  h.touch(p,'start',[[50,250]]);h.touch(p,'move',[[450,50]]);h.touch(p,'end',[],[[450,50]]);
+  assert.equal(p._game.tiles.C,null);assert.equal(p._game.tiles.B,'NE');assert.equal(p.data.stock.curve,0);
+});
+test('库存原生相对xy快触及材料拖入/拖回，松手前无提交', async () => {
+  const h=await harness(),p=h.enter();
+  const stockAt=[50,550];h.touch(p,'start',[stockAt],undefined,'curve');h.touch(p,'move',[[50,250]],undefined,'curve');
+  assert.equal(p._game.tiles.C,null);h.touch(p,'end',[],[[50,250]],'curve');assert.equal(p._game.tiles.C,'NE');
+  h.touch(p,'start',[[50,250]],undefined,null,true);h.touch(p,'end',[],[[450,50]],null,true);assert.equal(p._game.tiles.B,'NE');
+  h.touch(p,'start',[[450,50]]);h.touch(p,'move',[stockAt]);h.touch(p,'end',[],[stockAt]);assert.equal(p._game.tiles.B,null);assert.equal(p.data.stock.curve,2);
+});
+test('暂停/后台取消驱动与旧RAF，保留车辆伞和路网；返回不自动行进', async () => {
+  const h=await harness(),p=h.enter();h.place(p,'D','SW');h.place(p,'C','NE');h.act(p,'run');
+  const [step]=h.timeouts.values();h.timeouts.clear();step();const old=[...h.rafs.values()];
+  p.onHide();const state=plain(p._game),writes=h.writes();for(const callback of old)callback(9999);
+  assert.deepEqual(plain(p._game),state);assert.equal(h.writes(),writes);assert.equal(h.timeouts.size,0);assert.equal(h.rafs.size,0);
+  p.onShow();assert.deepEqual(plain(p._game.car),state.car);assert.equal(p._game.owner,state.owner);assert.equal(p._game.running,false);assert.equal(h.timeouts.size,0);
+});
+test('取伞后模拟休息自然到期保留所有者，不自动继续；未触及真实记录', async () => {
+  const h=await harness(),p=h.enter();h.place(p,'D','SW');h.place(p,'C','NE');h.act(p,'run');h.pump(p);
+  assert.equal(p._game.status,'pickup');const car=plain(p._game.car);h.advance(11*60000);h.pulse();assert.equal(p.data.view,'rest');
+  assert.equal(p._game.owner,'car');h.advance(10*60000);h.pulse();assert.equal(p.data.view,'play');assert.equal(p._game.owner,'car');assert.deepEqual(plain(p._game.car),car);assert.equal(p._game.running,false);
+});
+test('延迟Canvas回调/旧token/退出失败/epoch不复活或多写旧局', async () => {
+  const h=await harness(),p=h.enter();h.fault.delay=true;p.onResize();const callback=h.measures.shift();
+  const old=h.credential(p,'action','run');h.tap(p,'home');const navigation=h.navigation.at(-1);callback();assert.equal(p._canvas,null);
+  navigation.fail();assert.equal(p._leaving,false);assert.equal(p._game.running,false);assert.equal(p.data.view,'play');
+  h.tap(h.page('mine'),'clear');const writes=h.writes();navigation.fail();p.action(old);for(const f of h.measures.splice(0))f();assert.equal(h.writes(),writes);assert.equal(p._canvas,null);
+});
+test('模拟六种窗口/字号容量：触点≥48且总高度可容纳，仅是布局算式', async () => {
+  const h=await harness();
+  for(const [w,height] of [[320,504],[375,603],[430,838]])for(const large of [false,true]) {
+    h.viewport.windowWidth=w;h.viewport.windowHeight=height;const p=h.enter();p.setData({large});
+    assert.ok(p.data.width/5>=48);assert.ok(p.data.width*.8+256+p.data.safe<=height);p.onHide();
+  }
+});
+test('原生导航下安全区只补窗口实际重叠：包含、已扣除及部分扣除', async () => {
+  for (const modern of [true,false]) {
+    const h=await harness();if(!modern)delete h.wx.getWindowInfo;
+    Object.assign(h.viewport,{windowWidth:430,screenHeight:932,statusBarHeight:50,screenTop:94,safeArea:{bottom:898}});
+    const p=h.enter();
+    for(const [height,expected] of [[838,34],[804,0],[820,16]]) {
+      h.viewport.windowHeight=height;p.onResize();assert.equal(p.data.safe,expected);
+      assert.ok(p.data.width*.8+264+p.data.safe<=height);assert.ok(p.data.width/5>=48);
+    }
+    delete h.viewport.safeArea;p.onResize();assert.equal(p.data.safe,0);p.onHide();
+  }
+});
+test('准备页退出失败后投影新token，仍可确认开始而不是死页', async () => {
+  const h=await harness(),p=h.page('road');h.tap(p,'home');h.navigation.at(-1).fail();
+  assert.equal(p.data.view,'prepare');h.tap(p,'prepare');assert.equal(p.data.view,'play');assert.ok(p._game);
+});
+test('慢Canvas初始化期间点选材料仍安装最新画面，后续可摆路', async () => {
+  const h=await harness();h.fault.delay=true;const p=h.enter();assert.equal(p._canvas,null);
+  h.tap(p,'material',{kind:'curve'});for(const callback of h.measures.splice(0))callback();
+  assert.ok(p._canvas,'非布局选择不能丢弃仍有效的Canvas初始化');h.pad(p,'D');assert.equal(p._game.tiles.D,'NE');
+});

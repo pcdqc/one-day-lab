@@ -59,6 +59,13 @@ export function preparePaperHide(epoch: number) {
   paperHidePreparedEpoch = epoch;
   return true;
 }
+let roadPreparedEpoch = -1;
+export function roadPrepared() { return roadPreparedEpoch === clearEpoch; }
+export function prepareRoad(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  roadPreparedEpoch = epoch;
+  return true;
+}
 let trialFault = false;
 function trialProjection(trial: TheatreTrial): TheatreTrial {
   return trialFault ? reduceTrial(trial, { type: "writeFailure", date: theatreDate() }) : trial;
