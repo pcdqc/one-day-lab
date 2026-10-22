@@ -213,7 +213,7 @@ Page({
     if (action === 'run' || action === 'restart' || action === 'next') this.commit({ type: action });
     else if (action === 'rotate' && this.data.material) {
       const cycle: Record<Road, Road> = { NS: 'EW', EW: 'NS', NE: 'ES', ES: 'SW', SW: 'WN', WN: 'NE' };
-      ++this._session; this._notice = ''; this.setData({ material: cycle[this.data.material], token: this._session }); this.paint(); this.draw();
+      ++this._session; this._notice = ''; this._choiceActive = true; this.setData({ material: cycle[this.data.material], token: this._session }); this.paint(); this.draw();
     } else if ((action === 'rotate' || action === 'remove') && this.data.selected) this.commit({ type: action, pad: this.data.selected });
   },
   point(t: Touch) {

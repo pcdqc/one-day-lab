@@ -386,3 +386,7 @@ test('两份任务按语义片段逐字保留，归还承接不改所有者；�
   assert.match(css,/rd-task-part\{white-space:nowrap/);assert.match(css,/rd-retry\{flex:0 0 88px/);assert.match(css,/rd-retry\{flex-basis:100px/);
   assert.ok((320-16-15-100)/3>=48);assert.ok(100-8-2>=4*22);p.onHide();
 });
+test('材料拖动取消后再旋转仍明确待放对象，未放材料不离库', async () => {
+  const h=await harness(),p=h.enter();h.touch(p,'start',[[450,480]],undefined,'curve');h.touch(p,'move',[[150,150]]);h.touch(p,'end',[],[[150,150]]);
+  assert.equal(p.data.stock.curve,2);assert.match(p.data.feedback,/没有放下/);h.act(p,'rotate');assert.match(p.data.feedback,/待放：弯路/);assert.match(p.data.feedback,/先试走，停下还能搬/);p.onHide();
+});
