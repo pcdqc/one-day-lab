@@ -100,7 +100,11 @@ Page({
         "将移除本机头像文件、角色与声音偏好、年龄段、游戏准备确认、收藏、情境进度、贴纸、小花园摆放、戏班准备与试玩记录、休息计时。不影响其他应用，也不会删除旧一日实验室记录。",
       success: (r) => {
         if (r.confirm && clearFamily()) {
-          this.refreshStorage();
+          this.rotateReadToken();
+          if (this._readShown) {
+            this._readEpoch = familyClearEpoch();
+            this.refreshStorage();
+          }
         }
       },
     });
