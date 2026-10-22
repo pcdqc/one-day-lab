@@ -114,6 +114,7 @@ async function harness() {
   }
   const forbidden = () => { throw Error('Network forbidden'); };
   const wx = {
+    getWindowInfo: () => ({ pixelRatio: 2, ...viewport }),
     getSystemInfoSync: () => ({ pixelRatio: 2, ...viewport }),
     createSelectorQuery() {
       if (fault.query) throw Error('Mock canvas unavailable');
@@ -203,7 +204,7 @@ async function harness() {
     assert.equal(p._game.status,'pickup');pad(p,'C');pad(p,'B');act(p,'rotate');act(p,'rotate');act(p,'run');pump(p);
     assert.equal(p._game.status,'complete');
   }
-  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,rafs,canvas,
+  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,rafs,canvas,wx,
     advance:milliseconds=>{now+=milliseconds;},pulse:()=>{for(const tick of [...intervals.values()])tick();},writes:()=>writes};
 }
 
@@ -278,6 +279,18 @@ test('模拟六种窗口/字号容量：触点≥48且总高度可容纳，仅�
   for(const [w,height] of [[320,504],[375,603],[430,838]])for(const large of [false,true]) {
     h.viewport.windowWidth=w;h.viewport.windowHeight=height;const p=h.enter();p.setData({large});
     assert.ok(p.data.width/5>=48);assert.ok(p.data.width*.8+256+p.data.safe<=height);p.onHide();
+  }
+});
+test('原生导航下安全区只补窗口实际重叠：包含、已扣除及部分扣除', async () => {
+  for (const modern of [true,false]) {
+    const h=await harness();if(!modern)delete h.wx.getWindowInfo;
+    Object.assign(h.viewport,{windowWidth:430,screenHeight:932,statusBarHeight:50,screenTop:94,safeArea:{bottom:898}});
+    const p=h.enter();
+    for(const [height,expected] of [[838,34],[804,0],[820,16]]) {
+      h.viewport.windowHeight=height;p.onResize();assert.equal(p.data.safe,expected);
+      assert.ok(p.data.width*.8+264+p.data.safe<=height);assert.ok(p.data.width/5>=48);
+    }
+    delete h.viewport.safeArea;p.onResize();assert.equal(p.data.safe,0);p.onHide();
   }
 });
 test('准备页退出失败后投影新token，仍可确认开始而不是死页', async () => {

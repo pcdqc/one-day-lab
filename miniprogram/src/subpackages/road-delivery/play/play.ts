@@ -5,6 +5,7 @@ type Touch = { identifier: number; x?: number; y?: number; clientX?: number; cli
 type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
 type Rect = { left: number; top: number; width: number; height: number };
 type Gesture = { id: number; session: number; start: { x: number; y: number }; from: Pad | null; road: Road | null; moved: boolean };
+type WindowInfo = Pick<WechatMiniprogram.SystemInfo, 'windowHeight' | 'windowWidth' | 'screenHeight' | 'statusBarHeight' | 'safeArea'> & { screenTop?: number };
 const glyph: Record<Road, string> = { NS: '┃', EW: '━', NE: '┗', ES: '┏', SW: '┓', WN: '┛' };
 const ports: Record<Road, string> = { NS: '上下', EW: '左右', NE: '上右', ES: '右下', SW: '下左', WN: '左上' };
 Page({
@@ -27,8 +28,13 @@ Page({
   cancelGesture() { this._gesture = null; this._ghost = null; },
   releaseCanvas() { this.stopDrive(); this.cancelGesture(); ++this._canvasGen; this._canvas = null; this._ctx = null; this._rect = null; this._trayRect = null; },
   dimensions() {
-    const i = wx.getSystemInfoSync(), h = i.windowHeight || 504;
-    const safe = Math.max(0, Math.min(34, (i.safeArea?.bottom ?? i.screenHeight ?? h) < h ? h - (i.safeArea?.bottom ?? h) : 0));
+    const api = wx as typeof wx & { getWindowInfo?: () => WindowInfo };
+    const i: WindowInfo = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(), h = i.windowHeight || 504;
+    // screenTop and safeArea.bottom are screen coordinates. Legacy fallback is
+    // for this page's standard native 44px navigation bar, never a custom bar.
+    const top = i.screenTop ?? (i.statusBarHeight ?? 0) + 44;
+    const bottom = i.screenHeight ?? h;
+    const safe = Math.max(0, Math.min(34, Math.min(bottom, top + h) - (i.safeArea?.bottom ?? bottom)));
     return { width: Math.max(240, Math.min((i.windowWidth || 320) - 24, 360, Math.floor((h - 264 - safe) / .8))), safe };
   },
   onShow() {
