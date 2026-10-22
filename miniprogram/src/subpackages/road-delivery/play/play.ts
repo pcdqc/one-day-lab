@@ -169,7 +169,8 @@ Page({
     const kind = e.currentTarget.dataset.kind;
     if (kind !== 'curve' && kind !== 'straight') return;
     this.tick(); if (this.data.view !== 'play') return;
-    this.cancelGesture(); ++this._session; this.setData({ material: kind === 'curve' ? 'NE' : 'NS', selected: null, token: this._session });
+    const road = (kind === 'curve' ? this.data.previewCurve : this.data.previewStraight) as Road;
+    this.cancelGesture(); ++this._session; this.setData({ material: road, selected: null, token: this._session });
     this._notice = ''; this._selectionHint = '选好方向，再点空纸槽放下。'; this.paint(); this.draw();
   },
   choose(pad: Pad) {
@@ -217,7 +218,7 @@ Page({
     const kind = e.currentTarget.dataset.kind;
     let from: Pad | null = null, road: Road | null = null;
     if (kind === 'curve' || kind === 'straight') {
-      road = kind === 'curve' ? 'NE' : 'NS'; this.setData({ material: road, selected: null });
+      road = (kind === 'curve' ? this.data.previewCurve : this.data.previewStraight) as Road; this.setData({ material: road, selected: null });
     } else {
       const pad = roadPad(Math.floor(p.x / 100), Math.floor(p.y / 100));
       if (pad && this._game.tiles[pad.id] && !roadLocked(this._game, pad.id)) { from = pad.id; road = this._game.tiles[pad.id]; }

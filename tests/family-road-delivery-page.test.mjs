@@ -341,3 +341,13 @@ test('选中已铺路与旋转后的材料形状预览同步，不回落默认�
   h.pad(p,'A');assert.equal(p.data.previewStraight,'EW');h.act(p,'rotate');assert.equal(p.data.previewStraight,'NS');
   h.tap(p,'material',{kind:'curve'});assert.equal(p.data.previewCurve,'NE');p.onHide();
 });
+test('材料卡当前朝向按点放和拖放一致提交，包括已旋转待放与已铺路选择', async () => {
+  for(const selected of [false,true])for(const drag of [false,true]) {
+    const h=await harness(),p=h.enter();
+    if(selected)h.place(p,'D','WN');else {h.tap(p,'material',{kind:'curve'});h.act(p,'rotate');}
+    const expected=p.data.previewCurve,target=selected?'B':'D',q=ROAD_PADS.find(q=>q.id===target),at=[q.x*100+50,q.y*100+50];
+    if(drag) {h.touch(p,'start',[[450,480]],undefined,'curve');h.touch(p,'move',[at]);h.touch(p,'end',[],[at]);}
+    else {h.tap(p,'material',{kind:'curve'});h.pad(p,target);}
+    assert.equal(p._game.tiles[target],expected,`selected=${selected}/drag=${drag}`);p.onHide();
+  }
+});
