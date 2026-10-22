@@ -39,6 +39,10 @@
   },
   "subPackages": [
     {
+      "root": "subpackages/shadow-play",
+      "pages": ["play/play"]
+    },
+    {
       "root": "subpackages/road-delivery",
       "pages": ["play/play"]
     },

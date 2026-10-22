@@ -1,0 +1,47 @@
+<page-meta page-style="{{dragging?'overflow:hidden':''}}" />
+<view class="sp {{large?'sp-large':''}} {{motion?'sp-motion':''}}" style="padding-bottom:{{safe}}px">
+  <view class="sp-header"><button data-token="{{token}}" bindtap="home">退出</button><text>{{view==='play'?'第'+level+'关':'影子搭搭乐'}}</text><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'返回':'操作'}}</button><view wx:else class="sp-header-space"></view></view>
+  <view wx:if="{{view==='prepare'}}" class="sp-help">
+    <view class="sp-heading">挪挡板，把影子搭起来</view>
+    <view>建议8–9岁中文短文读者，可和家人共读。这是设计对象，适龄尚待验证。</view>
+    <view>{{metadata.boundary}}</view><view>不用登录，不新增记录。沿用家里设置的游戏时间和休息；确认只在本次打开期间有效。</view>
+    <button class="sp-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起摆影子</button>
+  </view>
+  <view wx:elif="{{view==='rest'}}" class="sp-help"><view class="sp-heading">让眼睛歇一会儿</view><view>已经放好的灯和板都留着。休息后再继续，也可以现在退出。</view><view>{{restSeconds}} 秒</view></view>
+  <view wx:elif="{{tools}}" class="sp-help">
+    <view class="sp-heading">{{title}}</view>
+    <button data-token="{{token}}" data-action="tools" bindtap="action">返回摆影子</button>
+    <view class="sp-tool-row"><button disabled="{{!canUndo}}" data-token="{{token}}" data-action="undo" bindtap="action">撤销上一步</button><button data-token="{{token}}" data-action="reset" bindtap="action">重摆本关</button></view>
+    <view wx:if="{{!canUndo}}">还没挪动过；挪动以后可以撤销。</view>
+    <view>重摆会回到本关最初的灯和板。其他关保留。</view>
+    <view class="sp-levels"><button wx:for="{{levels}}" wx:key="id" class="{{item.current?'sp-selected':''}}" data-token="{{token}}" data-level="{{item.id}}" bindtap="chooseLevel"><text>第{{item.id}}关 {{item.title}}</text><text>{{item.current?'当前关':item.ever?'曾完成':'还可试试'}}</text></button></view>
+    <view>“曾完成”是本次打开期间的历史；改动后的当前结果会重新检查。</view>
+    <button data-token="{{token}}" data-action="motion" bindtap="action">{{motion?'关闭动效':'打开动效'}}</button>
+    <button data-token="{{token}}" data-action="about" bindtap="action">{{about?'收起说明':'玩法与来源'}}</button>
+    <view wx:if="{{about}}"><view>牌要暗，窗留亮。拖下方把手，或选物件后按左、右。前后槽改变影子的大小；转板会改变影形。</view><view>幕上的影子是结果，不是可搬动的物件。带订钉的灯或板在本关固定。</view><view>{{metadata.model}}</view><view>两盏灯分别算：一盏被挡，另一盏仍可能照到。盏数不是实际亮度比例。</view><view>基础观察来源：Exploratorium光影活动卡；多灯分别遮挡来源：Purdue物理系7C-05示教（2023-11-30）。只做屏内模拟，不指导看强光、拆灯或改装电器。</view><view>{{metadata.sources[0]}}</view><view>{{metadata.sources[1]}}</view><view>{{metadata.boundary}}</view></view>
+  </view>
+  <view wx:else class="sp-play">
+    <view class="sp-task"><text wx:for="{{tasks}}" wx:key="*this">{{item}}</text></view>
+    <view class="sp-stage {{previewing?'sp-preview':''}}" style="width:{{width}}px;height:{{height}}px">
+      <canvas wx:if="{{!canvasError}}" type="2d" id="shadowCanvas" class="sp-canvas" aria-label="影幕显示灯照到的区域。牌要全暗，窗要留亮；用下方把手和按钮摆物件。"></canvas>
+      <view wx:else class="sp-fallback" aria-label="等价影幕">
+        <view wx:for="{{cells}}" wx:key="id" class="sp-light sp-lit-{{item.lit}}" style="{{item.style}}"></view>
+        <view wx:if="{{paths}}" wx:for="{{sourceRects}}" wx:key="id" class="sp-source sp-source-{{item.lamp}}" style="{{item.style}}">{{item.lamp}}</view>
+        <view wx:for="{{targetRects}}" wx:key="id" class="sp-target" style="{{item.style}}">{{item.glyph}}</view>
+      </view>
+    </view>
+    <view class="sp-target-names" style="width:{{width}}px" aria-label="影幕结果，下行是照到该区域的灯数；斜线表示区域内不同位置的盏数"><view wx:for="{{targets}}" wx:key="id" aria-label="{{item.label}}"><text>{{item.id}}</text><text>{{item.countsText}}</text></view></view>
+    <view class="sp-depth" style="width:{{width}}px"><text>灯</text><view class="sp-depth-line"><text class="{{depth==='近灯'?'sp-slot-current':''}}">近灯</text><text class="{{depth==='中间'?'sp-slot-current':''}}">中间</text><text class="{{depth==='近幕'?'sp-slot-current':''}}">近幕</text></view><text>幕</text></view>
+    <view id="shadowRail" class="sp-rail" style="width:{{width}}px" aria-label="可移动物件横轨">
+      <button wx:for="{{handles}}" wx:key="id" class="sp-handle {{item.selected?'sp-selected':''}}" style="left:{{item.left-24}}px" data-token="{{token}}" data-object="{{item.id}}" bindtap="select" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.name}}，可横向拖动，也可点选后用下方左右按钮"><view class="sp-piece-frame" aria-hidden="true"><view class="sp-piece {{item.lamp?'sp-piece-lamp':''}}" style="width:{{item.glyphWidth}}px;height:{{item.glyphHeight}}px"></view></view><text>{{item.name}}</text></button>
+    </view>
+    <view class="sp-controls" style="width:{{width}}px"><button disabled="{{!canLeft}}" data-token="{{token}}" data-action="left" bindtap="action" aria-label="{{selectedName}}往左一格">左</button><button disabled="{{!canRight}}" data-token="{{token}}" data-action="right" bindtap="action" aria-label="{{selectedName}}往右一格">右</button>
+      <block wx:if="{{canDepth}}"><button class="sp-slot {{depth==='近灯'?'sp-selected':''}}" disabled="{{depth==='近灯'}}" data-token="{{token}}" data-action="depth" data-value="2" bindtap="action">近灯</button><button class="sp-slot {{depth==='中间'?'sp-selected':''}}" disabled="{{depth==='中间'}}" data-token="{{token}}" data-action="depth" data-value="3" bindtap="action">中间</button><button class="sp-slot {{depth==='近幕'?'sp-selected':''}}" disabled="{{depth==='近幕'}}" data-token="{{token}}" data-action="depth" data-value="4" bindtap="action">近幕</button></block>
+      <button wx:if="{{canRotate}}" class="sp-turn" data-token="{{token}}" data-action="rotate" bindtap="action">转一下</button><text wx:if="{{!canDepth && !canRotate}}" class="sp-control-status">{{selectedName}}已选中</text>
+    </view>
+    <view class="sp-feedback {{solved?'sp-ready':''}}"><text wx:for="{{feedback}}" wx:key="*this">{{item}}</text></view>
+    <view class="sp-actions"><button wx:if="{{solved && level<6}}" class="sp-primary" data-token="{{token}}" data-action="next" bindtap="action">下一关</button><text wx:elif="{{solved}}">这幅摆好了，可以换个摆法</text><button data-token="{{token}}" data-action="paths" bindtap="action">{{paths?'收起光路':'看光路'}}</button></view>
+    <view wx:if="{{canvasError}}" class="sp-recovery"><text>影幕绘制失败，可以用按钮继续。</text><button data-token="{{token}}" data-action="retry-canvas" bindtap="action">再试影幕</button></view>
+    <view class="sp-readout"><view>{{selectedName}}：{{position}}</view><view wx:if="{{blockedNote}}">{{blockedNote}}</view><view>{{lockText}}</view><view wx:for="{{targets}}" wx:key="id">{{item.label}}</view><view wx:if="{{paths}}"><view>L短虚线是左灯（单灯关为小灯），R长虚线是右灯。边线围住该灯被挡的区域。</view><view>疏纹表示还有一盏，密纹表示全被挡。空白表示两盏都照到；单灯关空白表示一盏照到。</view><view wx:for="{{sourceDetails}}" wx:key="*this">{{item}}</view></view></view>
+  </view>
+</view>

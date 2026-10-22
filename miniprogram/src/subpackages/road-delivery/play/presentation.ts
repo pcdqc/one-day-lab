@@ -13,7 +13,7 @@ export function roadRecovery(s: RoadState): RoadRecovery {
   const exit = [...road].find(d => d !== s.car.entry) as Direction;
   const [dx, dy] = delta[exit], x = s.car.x + dx, y = s.car.y + dy;
   if (roadAt(s, x, y)?.includes(opposite[exit])) return 'connected';
-  return roadPad(x, y) ? 'edit' : 'station';
+  return roadPad(x, y, s) ? 'edit' : 'station';
 }
 const taskParts = {
   1: ['先到', '小兔家', '取伞，', '再送给', '奶奶。'],

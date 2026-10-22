@@ -1,0 +1,22 @@
+import { shadowResults, shadowLevel, type ShadowState } from '../../../../../packages/family/shadow-play.ts';
+export const SHADOW_TASKS = [
+  ['挪方板，让右牌暗下来', '左窗留亮'], ['让高牌暗下来', '右窗留亮'], ['挪小灯，让左牌暗下来', '右窗留亮'],
+  ['两边纸牌暗下来', '中窗留亮'], ['横牌暗下来', '下窗留亮'], ['中牌两盏都照不到', '两窗至少一盏照到'],
+];
+export function shadowName(s: ShadowState, id: string) {
+  if (id === 'L') return s.lamps.length === 2 ? '左灯' : '小灯';
+  if (id === 'R') return '右灯';
+  return s.boards.length === 2 ? id === 'A' ? '甲板' : '乙板' : s.level === 5 ? '长板' : '方板';
+}
+export function shadowFeedback(s: ShadowState): string[] {
+  const results = shadowResults(s), failed = results.find(t => !t.ok);
+  if (!failed) return ['纸牌暗了，窗还留亮', '都摆好了，也能换个摆法'];
+  const dark = failed.allowedLit[0] === 0;
+  const problem = dark ? `${failed.id}${failed.counts.includes(0) ? '还有部分亮着' : '还亮着'}` : `${failed.id}${failed.counts.includes(0) ? '被挡住了' : '还没留亮'}`;
+  const suggestion = s.level === 2 ? '换个前后槽再看' : s.level === 3 ? '板固定，试着挪小灯' : s.level === 4 ? '两块板之间要留空' : s.level === 5 ? '转一下长板再看' : s.level === 6 ? '看看是哪盏灯还照得到' : '挪方板，影子也会跟着走';
+  return [problem, suggestion];
+}
+export function shadowTargetLabel(t: ReturnType<typeof shadowResults>[number]) {
+  return `${t.id}：${t.ok ? t.allowedLit[0] === 0 ? '全暗' : '留亮' : t.allowedLit[0] === 0 ? '仍有光' : '部分被挡'}（${t.counts.join('或')}盏照到）`;
+}
+export function shadowLevelLabel(s: ShadowState) { return `第${s.level}关 ${shadowLevel(s).title}`; }

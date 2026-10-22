@@ -1,4 +1,4 @@
-import { roadAt, roadPad, ROAD_PADS, type RoadState, type Road, type Direction, type Pad, type Owner } from '../../../../../packages/family/road-delivery.ts';
+import { roadAt, roadPad, roadLevel, type RoadState, type Road, type Direction, type Pad, type Owner } from '../../../../../packages/family/road-delivery.ts';
 type Point = { x: number; y: number };
 const ports: Record<Direction, Point> = { N: { x: 50, y: 0 }, E: { x: 100, y: 50 }, S: { x: 50, y: 100 }, W: { x: 0, y: 50 } };
 const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -26,9 +26,21 @@ function vehicle(s: RoadState, previous: RoadState | null, p: number) {
   const point = onRoad(roadState, t), a = onRoad(roadState, Math.max(0, t - .01)), b = onRoad(roadState, Math.min(1, t + .01));
   return { ...point, angle: Math.atan2(b.y - a.y, b.x - a.x) };
 }
-function ownerPoint(owner: Owner, car: { x: number; y: number; angle: number }): Point {
-  return owner === 'car' ? { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 }
-    : owner === 'rabbit' ? { x: 165, y: 130 } : { x: 335, y: 130 };
+// All portrait art and its umbrella stay inside the non-road portrait cell.
+function houseAnchor(s: RoadState, owner: 'rabbit' | 'grandma', spriteScale: number) {
+  const level = roadLevel(s), [x, y] = level.portraits[owner], [doorX, doorY] = level[owner];
+  const dx = Math.sign(doorX - x), dy = Math.sign(doorY - y);
+  // Leave room for the downward hand/closed handle and the upward open canopy.
+  const growth = clamp((spriteScale - .5) / .24);
+  const portraitY = dy > 0 ? 25 + 10.32 * growth : dy < 0 && owner === 'grandma' ? 32 + 3.32 * growth : 31 + 4.32 * growth;
+  return { x: x * 100 + 50, y: y * 100 + portraitY, dx, dy };
+}
+function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number): Point {
+  if (owner === 'car') return { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 };
+  const anchor = houseAnchor(s, owner, spriteScale);
+  // The arm is painted inside courtyard's spriteScale × 1.2 transform.
+  // Both folded and open umbrella shafts pass through their local origin.
+  return { x: anchor.x + spriteScale * 1.2 * anchor.dx * 17, y: anchor.y + spriteScale * 1.2 * (5 + anchor.dy * 11) };
 }
 export type RoadPresentation = { suppressGapMarker?: boolean; previous?: RoadState | null; progress?: number; selected?: Pad | null;
   ghost?: { road: Road; x: number; y: number } | null; large?: boolean; width?: number };
@@ -39,14 +51,21 @@ function paper(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   ctx.lineTo(x, y + radius); ctx.quadraticCurveTo(x, y, x + radius, y); ctx.closePath();
 }
 export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentation: RoadPresentation = {}) {
-  const previous = presentation.previous || null, p = presentation.progress ?? 1;
+  const level = roadLevel(s), height = level.height * 100;
+  const font = (presentation.large ? 22 : 18) * 500 / (presentation.width || 240);
+  // More space between the fixed-size Chinese labels and road edges on wide
+  // boards lets the paper characters retain their face and clothing details.
+  const desiredScale = .5 + .24 * clamp(((presentation.width || 240) - 240) / 160);
+  // The house/portrait occupies 45 units above and 37 below its anchor.
+  const spriteScale = Math.min(desiredScale, (76 - font / 2 - 4) / (45 + 37));
+  const previous = presentation.previous && roadLevel(presentation.previous).id === level.id ? presentation.previous : null, p = clamp(presentation.progress ?? 1);
   const transfer = previous && previous.owner !== s.owner;
   const car = vehicle(s, previous, transfer ? clamp(p / .65) : p);
-  ctx.clearRect(0, 0, 500, 400); ctx.fillStyle = '#e7dcc1'; ctx.fillRect(0, 0, 500, 400);
-  paper(ctx, 3, 3, 494, 394, 11); ctx.fillStyle = '#eee5cf'; ctx.fill(); ctx.strokeStyle = '#d3c4a3'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.clearRect(0, 0, 500, height); ctx.fillStyle = '#e7dcc1'; ctx.fillRect(0, 0, 500, height);
+  paper(ctx, 3, 3, 494, height - 6, 11); ctx.fillStyle = '#eee5cf'; ctx.fill(); ctx.strokeStyle = '#d3c4a3'; ctx.lineWidth = 2; ctx.stroke();
   // Sparse, stable fibres; the board has no decorative square grid.
   ctx.strokeStyle = '#e5dcc6'; ctx.lineWidth = 1;
-  for (let y = 18; y < 390; y += 58) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(488, y + 3); ctx.stroke(); }
+  for (let y = 18; y < height - 10; y += 58) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(488, y + 3); ctx.stroke(); }
   function tile(x: number, y: number, road: Road, editable: boolean) {
     const entry = road[0] as Direction, exit = [...road].find(d => d !== entry) as Direction;
     ctx.save(); ctx.translate(x * 100, y * 100);
@@ -76,59 +95,94 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
       }
     }
   }
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) {
-    const pad = roadPad(x, y), road = roadAt(s, x, y);
+  for (let y = 0; y < level.height; y++) for (let x = 0; x < 5; x++) {
+    const pad = roadPad(x, y, s), road = roadAt(s, x, y);
     if (pad) piece(x, y, road, presentation.selected === pad.id);
     else if (road) tile(x, y, road, false);
-    else if (y !== 1) {
+    else if (!Object.values(level.portraits).some(([px, py]) => px === x && py === y) && !(level.stationSign[0] === x && level.stationSign[1] === y)) {
       ctx.fillStyle = '#c0cca7'; ctx.beginPath(); ctx.ellipse(x * 100 + 45, y * 100 + 47, 10, 6, -.5, 0, Math.PI * 2); ctx.ellipse(x * 100 + 55, y * 100 + 43, 10, 5, -.8, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#9eaf87'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x * 100 + 48, y * 100 + 51); ctx.lineTo(x * 100 + 54, y * 100 + 36); ctx.stroke();
     }
   }
-  function courtyard(x: number, rabbit: boolean) {
-    const hand = rabbit ? 1 : -1;
-    // Foot stones are separate dots, never a vehicle-sized road or a new port.
-    ctx.fillStyle = '#d3c5a8'; for (const dx of [48,65]) { ctx.beginPath(); ctx.ellipse(x - hand * dx, 151, 4, 2.5, 0, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = '#bca17b'; paper(ctx, x - hand * 71 - 3, 130, 6, 29, 2); ctx.fill();
+  function courtyard(owner: 'rabbit' | 'grandma') {
+    const rabbit = owner === 'rabbit', anchor = houseAnchor(s, owner, spriteScale), [px, py] = level.portraits[owner];
+    const x = 0, hand = anchor.dx || 1;
+    // Two tiny stepping stones point at the real doorway without adding a road port.
+    ctx.fillStyle = '#ab9572';
+    const doorwayAngle = Math.atan2(anchor.dy,anchor.dx);
+    for (const distance of [32, 42]) {
+      ctx.beginPath(); ctx.ellipse(px * 100 + 50 + anchor.dx * distance + (anchor.dy < 0 ? distance === 32 ? 32 : 24 : 0), py * 100 + 50 + anchor.dy * distance, 4.2, 2.8, doorwayAngle, 0, Math.PI * 2); ctx.fill();
+    }
+    // Above-door portraits leave the roof/ears clear via a short side path.
+    // A short perpendicular doorstep, well below the 26-unit vehicle lane.
+    ctx.save(); ctx.translate(px*100+50+anchor.dx*47+(anchor.dy < 0 ? 12 : 0),py*100+50+anchor.dy*47); ctx.rotate(doorwayAngle);
+    ctx.fillStyle = '#967b57'; ctx.fillRect(-1.5,-7,3,14); ctx.restore();
+    ctx.save(); ctx.translate(anchor.x, anchor.y); ctx.scale(spriteScale, spriteScale); ctx.translate(0, -124);
     paper(ctx, x - 39, 105, 78, 56, 5); ctx.fillStyle = '#d3bea0'; ctx.fill();
     paper(ctx, x - 37, 101, 74, 56, 4); ctx.fillStyle = rabbit ? '#ead4ae' : '#d1d9c7'; ctx.fill();
     ctx.fillStyle = rabbit ? '#b9805b' : '#78958b'; ctx.beginPath(); ctx.moveTo(x - 44, 105); ctx.lineTo(x - 3, 79); ctx.lineTo(x + 42, 105); ctx.lineTo(x + 40, 112); ctx.lineTo(x - 42, 112); ctx.closePath(); ctx.fill();
     paper(ctx, x - 22, 116, 44, 42, 14); ctx.fillStyle = rabbit ? '#c3a583' : '#aabbab'; ctx.fill();
     ctx.save(); ctx.translate(x, 124); ctx.scale(1.2, 1.2);
-    ctx.fillStyle = '#baa98c'; ctx.beginPath(); ctx.ellipse(0, 29, 21, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#baa98c'; ctx.beginPath(); ctx.ellipse(0, 28, 21, 2.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.beginPath(); ctx.moveTo(-15, 27); ctx.lineTo(-10, 3); ctx.quadraticCurveTo(0, -2, 10, 3); ctx.lineTo(15, 27); ctx.closePath(); ctx.fill();
     if (!rabbit) { ctx.fillStyle = '#f0ead6'; ctx.beginPath(); ctx.moveTo(-7, 8); ctx.lineTo(7, 8); ctx.lineTo(10, 25); ctx.lineTo(-10, 25); ctx.closePath(); ctx.fill(); }
-    ctx.strokeStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hand * 9, 7); ctx.lineTo(hand * 17, 5); ctx.stroke();
+    ctx.strokeStyle = rabbit ? '#b67c59' : '#858fa9'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(anchor.dx * 9, 7 + anchor.dy * 3); ctx.lineTo(anchor.dx * 17, 5 + anchor.dy * 11); ctx.stroke();
     ctx.fillStyle = rabbit ? '#fff9e8' : '#f3d0ab';
     if (rabbit) for (const side of [-1,1]) { ctx.beginPath(); ctx.ellipse(side * 6, -24, 4.5, 13, side * .12, 0, Math.PI * 2); ctx.fill(); }
     else { ctx.fillStyle = '#d3d1c8'; ctx.beginPath(); ctx.arc(0, -9, 16, 0, Math.PI * 2); ctx.arc(8, -21, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#f3d0ab'; }
     ctx.beginPath(); ctx.ellipse(0, -7, 12, 13, 0, 0, Math.PI * 2); ctx.fill();
     if (rabbit) { ctx.fillStyle = '#e9bea3'; for (const side of [-1,1]) { ctx.beginPath(); ctx.ellipse(side * 6, -24, 1.8, 8, side * .12, 0, Math.PI * 2); ctx.fill(); } }
-    const gaze = Math.max(-1, Math.min(1, (car.x - x) / 120)); ctx.fillStyle = '#344b42';
-    for (const eye of [-4.5,4.5]) { ctx.beginPath(); ctx.arc(eye + gaze, -8, 1.7, 0, Math.PI * 2); ctx.fill(); }
+    const gaze = anchor.dx; ctx.fillStyle = '#344b42';
+    for (const eye of [-4.5,4.5]) { ctx.beginPath(); ctx.arc(eye + gaze, -8 + anchor.dy, 1.7, 0, Math.PI * 2); ctx.fill(); }
     if (!rabbit) { ctx.strokeStyle = '#777568'; ctx.lineWidth = 1.3; for (const eye of [-5,5]) { ctx.beginPath(); ctx.arc(eye, -8, 4, 0, Math.PI * 2); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-1,-8); ctx.lineTo(1,-8); ctx.stroke(); }
     ctx.fillStyle = '#dcab8d'; for (const side of [-1,1]) { ctx.beginPath(); ctx.ellipse(side * 8,-3,2.5,1.5,0,0,Math.PI*2); ctx.fill(); }
     ctx.strokeStyle = '#8b6756'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -3, 4, .2, 2.9); ctx.stroke();
-    ctx.restore();
+    ctx.restore(); ctx.restore();
   }
-  courtyard(145, true); courtyard(355, false);
+  courtyard('rabbit'); courtyard('grandma');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const font = (presentation.large ? 22 : 18) * 500 / (presentation.width || 240);
-  ctx.font = `${font}px sans-serif`; ctx.fillStyle = '#3d594a'; ctx.fillText('小兔',145,185); ctx.fillText('奶奶',355,185);
-  paper(ctx, 289, 329, 112, 44, 4); ctx.fillStyle = '#c8aa7c'; ctx.fill(); paper(ctx, 286, 325, 112, 44, 4); ctx.fillStyle = '#ebd7ae'; ctx.fill(); ctx.strokeStyle = '#bc9b6d'; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.fillStyle = '#4f6753'; ctx.fillText('车站',342,347); ctx.strokeStyle = '#af946b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(286,347); ctx.lineTo(272,347); ctx.stroke();
+  ctx.font = `${font}px sans-serif`; ctx.fillStyle = '#3d594a';
+  for (const owner of ['rabbit', 'grandma'] as const) {
+    const [x, y] = level.portraits[owner]; ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', x * 100 + 50, y * 100 + 76);
+  }
+  const [sx, sy] = level.stationSign, [stationX, stationY] = level.station.position;
+  const signWidth = Math.min(94,Math.max(56,font*2+8)), signHeight = Math.min(54,Math.max(35,font+10));
+  paper(ctx, sx*100+50-signWidth/2+1, sy*100+47-signHeight/2+3, signWidth, signHeight, 4); ctx.fillStyle = '#cfc3a8'; ctx.fill();
+  paper(ctx, sx*100+50-signWidth/2, sy*100+47-signHeight/2, signWidth, signHeight, 4); ctx.fillStyle = '#e5dcc4'; ctx.fill(); ctx.strokeStyle = '#bfb092'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#4f6753'; ctx.fillText('车站', sx * 100 + 50, sy * 100 + 47);
+  ctx.strokeStyle = '#af946b'; ctx.lineWidth = 2; ctx.beginPath();
+  const signDx = Math.sign(stationX - sx), signDy = Math.sign(stationY - sy);
+  ctx.moveTo(sx * 100 + 50 + signDx * signWidth/2, sy * 100 + 47 + signDy * signHeight/2);
+  ctx.lineTo(sx * 100 + 50 + signDx * 49, sy * 100 + 47 + signDy * 28); ctx.stroke();
   ctx.save(); ctx.translate(car.x,car.y); ctx.rotate(car.angle);
   ctx.fillStyle = '#3b4b45'; for (const x of [-14,12]) { paper(ctx,x,-16,8,7,2); ctx.fill(); paper(ctx,x,9,8,7,2); ctx.fill(); }
   paper(ctx,-23,-12,48,24,4); ctx.fillStyle = '#37758a'; ctx.fill(); ctx.strokeStyle = '#245368'; ctx.lineWidth = 1.5; ctx.stroke();
   paper(ctx,7,-10,15,20,3); ctx.fillStyle = '#5e9bad'; ctx.fill(); ctx.fillStyle = '#d6e7dd'; ctx.fillRect(11,-7,7,14);
   ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4); ctx.restore();
-  const finalUmbrella = ownerPoint(s.owner,car), umbrella = transfer ? mix(ownerPoint(previous.owner,car),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
-  const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9), canopy = open ? -20 : 0;
-  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(canopy,-17);
-  if (open) { ctx.lineTo(10,8.5); ctx.quadraticCurveTo(17,14,20,6); }
-  else { ctx.lineTo(0,15); ctx.quadraticCurveTo(0,22,7,17); } ctx.stroke();
-  ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); if(open){ctx.moveTo(canopy-27,0);ctx.quadraticCurveTo(canopy-21,-33,canopy,-33);ctx.quadraticCurveTo(canopy+21,-33,canopy+27,0);ctx.quadraticCurveTo(canopy+13,-7,canopy,0);ctx.quadraticCurveTo(canopy-13,-7,canopy-27,0);}else{ctx.moveTo(0,-24);ctx.lineTo(9,7);ctx.lineTo(-7,7);ctx.closePath();}ctx.fill();ctx.stroke();ctx.restore();
+  const finalUmbrella = ownerPoint(s,s.owner,car,spriteScale), umbrella = transfer ? mix(ownerPoint(s,previous.owner,car,spriteScale),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
+  const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9);
+  // Open outwards from the holding hand, leaving the face visible. Vertical
+  // doorways need more lateral clearance than a hand already beside the face.
+  const holder = s.owner === 'car' ? null : houseAnchor(s,s.owner,spriteScale);
+  const side = holder && holder.dx < 0 ? -1 : 1;
+  const canopy = holder?.dx ? 20 : 32, radius = holder?.dx ? 20 : 18;
+  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.scale(.8,.8);
+  ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath();
+  if (open) {
+    // This complete slanted shaft passes through the hand at local (0,0).
+    const hookY = 22 * 6 / canopy;
+    ctx.moveTo(side * canopy,-22); ctx.lineTo(-side * 6,hookY);
+    ctx.quadraticCurveTo(-side * 12,hookY+5,-side * 14,hookY-1);
+  } else { ctx.moveTo(0,-17); ctx.lineTo(0,10); ctx.quadraticCurveTo(0,16,7,12); }
+  ctx.stroke(); ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if(open){
+    const cx = side * canopy;
+    ctx.moveTo(cx-radius,-7); ctx.quadraticCurveTo(cx-radius*.78,-33,cx,-33);
+    ctx.quadraticCurveTo(cx+radius*.78,-33,cx+radius,-7);
+    ctx.quadraticCurveTo(cx+radius*.5,-13,cx,-7); ctx.quadraticCurveTo(cx-radius*.5,-13,cx-radius,-7);
+  }else{ctx.moveTo(0,-24);ctx.lineTo(9,7);ctx.lineTo(-7,7);ctx.closePath();}
+  ctx.fill();ctx.stroke();ctx.restore();
   if(s.car.edge && s.status==='gap' && !presentation.suppressGapMarker) { const port=ports[s.car.edge],x=s.car.x*100+port.x,y=s.car.y*100+port.y;ctx.strokeStyle='#ac6637';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke(); }
   if(presentation.ghost){const g=presentation.ghost;ctx.save();ctx.globalAlpha=.7;ctx.translate(g.x-50,g.y-50);piece(0,0,g.road,false);ctx.restore();}
 }

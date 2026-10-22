@@ -5,7 +5,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
-import { ROAD_PADS } from '../packages/family/road-delivery.ts';
+import { ROAD_PADS, roadPads, roadLevel } from '../packages/family/road-delivery.ts';
 
 const source = path.resolve('miniprogram/src');
 const app = JSON.parse(fs.readFileSync(path.join(source, 'app.json'), 'utf8'));
@@ -180,11 +180,12 @@ async function harness() {
     const node = find(templates.road).find(n => kind ? n.name === 'button' && n.attrs['data-kind'] === kind : n.name === 'canvas');
     const attr = { start:'bindtouchstart',move:'catchtouchmove',end:'bindtouchend',cancel:'bindtouchcancel' }[phase];
     assert.ok(node.attrs[attr]);
-    const point = ([x,y,identifier=1]) => relative ? {x:x*rect.width/500,y:y*rect.height/400,identifier} : {clientX:rect.left+x*rect.width/500,clientY:rect.top+y*rect.height/400,identifier};
+    const logicalHeight = roadLevel(p._game || 1).height * 100;
+    const point = ([x,y,identifier=1]) => relative ? {x:x*rect.width/500,y:y*rect.height/logicalHeight,identifier} : {clientX:rect.left+x*rect.width/500,clientY:rect.top+y*rect.height/logicalHeight,identifier};
     p[node.attrs[attr]]({currentTarget:{dataset:{token:value(node.attrs['data-token'],p.data),...(kind?{kind}:{})}},touches:points.map(point),changedTouches:changed.map(point)});
   }
   function pad(p,id) {
-    const q=ROAD_PADS.find(q=>q.id===id);
+    const q=roadPads(p._game).find(q=>q.id===id);
     if(p.data.tools||p.data.canvasError) tap(p,'cell',{pad:id});
     else {const at=[q.x*100+50,q.y*100+50];touch(p,'start',[at]);touch(p,'end',[],[at]);}
   }
@@ -218,6 +219,24 @@ test('首页/直达用独立准备，共享唯一runtime，冷启与清除使旧
   p.onHide();assert.equal(h.writes(),writes);p.onShow();assert.equal(p.data.view,'prepare');
   const cold=await harness();assert.equal(cold.api.roadPrepared(),false);
   assert.ok(!Object.keys(h.sub.metafile.inputs).some(i=>i.includes('miniprogram/src/lib/')));
+});
+test('三款分包共用真实runtime但准备互不复用，旧epoch与冷启失效且准备不写记录', async () => {
+  const h = await harness(), epoch = h.api.familyClearEpoch(), writes = h.writes();
+  assert.equal(h.api.prepareShadowPlay(epoch - 1), false);
+  assert.equal(h.api.preparePrintShop(epoch - 1), false);
+  assert.equal(h.api.prepareShadowPlay(epoch), true);
+  assert.equal(h.api.shadowPlayPrepared(), true);
+  assert.equal(h.api.printShopPrepared(), false);
+  assert.equal(h.api.roadPrepared(), false);
+  assert.equal(h.api.preparePrintShop(epoch), true);
+  assert.equal(h.api.prepareRoad(epoch), true);
+  assert.equal(h.writes(), writes, 'session-only preparation must not save records');
+  const cold = await harness();
+  for (const name of ['roadPrepared', 'shadowPlayPrepared', 'printShopPrepared']) assert.equal(cold.api[name](), false);
+  h.tap(h.page('mine'), 'clear'); // simulated storage only; never native records
+  for (const name of ['roadPrepared', 'shadowPlayPrepared', 'printShopPrepared']) assert.equal(h.api[name](), false);
+  assert.equal(h.api.prepareShadowPlay(epoch), false);
+  assert.equal(h.api.preparePrintShop(epoch), false);
 });
 test('真实模板点选完成两份，取伞稳定停车；中央归还保留入向', async () => {
   const h=await harness(),p=h.enter();h.first(p);
@@ -317,8 +336,8 @@ test('紧凑与宽裕组预算含反馈/材料/动作高度，resize拒绝旧测
   const h=await harness();
   for(const [w,height,safe] of [[320,504,0],[375,603,0],[430,838,34]]) {
     Object.assign(h.viewport,{windowWidth:w,windowHeight:height,screenHeight:height+94,screenTop:94,safeArea:{bottom:height+94-safe}});
-    const p=h.enter(),budget=p.data.roomy?320:272;
-    assert.ok(p.data.width/5>=48);assert.ok(p.data.width*.8+budget+p.data.safe<=height);
+    const p=h.enter(),budget=p.data.layoutBudget;
+    assert.ok(p.data.width/5>=48);assert.ok(p.data.height+budget+p.data.safe<=height+.001);
     h.fault.delay=true;p.onResize();const stale=h.measures.splice(0);const oldCanvas=p._canvas;
     h.rect.left+=20;h.tray.top+=30;p.onResize();for(const f of stale)f();assert.equal(p._canvas,oldCanvas);
     for(const f of h.measures.splice(0))f();assert.equal(p._rect.left,h.rect.left);assert.equal(p._trayRect.top,h.tray.top);
@@ -326,9 +345,9 @@ test('紧凑与宽裕组预算含反馈/材料/动作高度，resize拒绝旧测
   }
 });
 test('材料预览的六个实际模板地址均在构建会发布的分包资源目录', () => {
-  const root=app.subPackages.find(p=>p.pages.includes('play/play')).root;
+  const root=app.subPackages.find(p=>p.root==='subpackages/road-delivery' && p.pages.includes('play/play')).root;
   const template=fs.readFileSync(path.join(source,root,'play/play.wxml'),'utf8');
-  const urls=[...template.matchAll(/src="([^"]*road-\{\{[^}]+\}\}\.svg)"/g)].map(m=>m[1]);assert.equal(urls.length,2);
+  const urls=[...template.matchAll(/src="([^"]*road-\{\{[^}]+\}\}\.svg)"/g)].map(m=>m[1]);assert.equal(urls.length,3);
   for(const url of urls)for(const road of ['NS','EW','NE','ES','SW','WN']) {
     const file=path.resolve(source,root,'play',url.replace(/\{\{[^}]+\}\}/g,road));
     assert.ok(path.relative(source,file).startsWith(root+'/assets/'),'subpackage只发布根assets，不发布页面私有assets');
@@ -407,4 +426,62 @@ test('实际station断口禁用继续而主强调重试，修好edit下一步恢
   assert.match(fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxml'),'utf8'),/rd-retry {{mustRetry\?'rd-primary'/);
   h.act(p,'restart');assert.equal(p.data.mustRetry,false);h.pad(p,'A');h.act(p,'rotate');h.pad(p,'D');h.act(p,'remove');h.place(p,'D','SW');h.place(p,'B','NE');h.act(p,'run');h.pump(p);
   assert.equal(p.data.mustRetry,false);assert.equal(p.data.feedbackStatus,'gap');h.pad(p,'B');h.pad(p,'C');assert.equal(p.data.feedbackStatus,'ready');assert.equal(p.data.mustRetry,false);assert.match(p.data.feedback,/眼前已接通/);p.onHide();
+});
+
+function chooseTown(h,p,id) {
+  if(!p.data.tools)h.act(p,'tools');
+  h.act(p,'levels');h.tap(p,'pickLevel',{level:id});h.tap(p,'confirmLevel');
+}
+function replayTown(h,p,actions) {
+  for(const a of actions) {
+    if(a.type==='step')continue;
+    if(a.type==='place')h.place(p,a.pad,a.road);
+    else if(a.type==='remove'||a.type==='rotate'){h.pad(p,a.pad);h.act(p,a.type);}
+    else {h.act(p,a.type);if(a.type==='run')h.pump(p);}
+  }
+}
+const townCertificates=JSON.parse(fs.readFileSync('docs/parent-child/road-delivery-six-levels-certificates-20261022.json','utf8'));
+
+test('六关待选与生效分离，取消不换图，带伞切走再回来保留原位与道路',async()=>{
+  const h=await harness(),p=h.enter();h.place(p,'D','SW');h.place(p,'C','NE');h.act(p,'run');h.pump(p);
+  assert.equal(p._game.status,'pickup');const original=plain(p._game),old=h.credential(p,'action','run');
+  h.act(p,'tools');h.act(p,'levels');h.tap(p,'pickLevel',{level:5});
+  assert.equal(p._game.level,1);assert.equal(p.data.pendingLevel,5);assert.deepEqual(plain(p._game),original);
+  h.act(p,'help');assert.equal(p.data.pendingLevel,0);assert.deepEqual(plain(p._game),original);
+  h.act(p,'levels');h.tap(p,'pickLevel',{level:5});const confirm=h.credential(p,'confirmLevel');
+  p.confirmLevel(confirm);p.confirmLevel(confirm);assert.equal(p._game.level,5);assert.equal(p.data.rows.length,5);
+  p.action(old);assert.equal(p._game.running,false);h.place(p,'G','NS');const fifth=plain(p._game);
+  chooseTown(h,p,1);assert.deepEqual(plain(p._game),original);assert.equal(p._game.owner,'car');
+  chooseTown(h,p,5);assert.deepEqual(plain(p._game),fifth);
+  p.onHide();p.onShow();assert.deepEqual(plain(p._game),fifth);p.onUnload();
+  assert.equal(Object.keys(p._levels).length,0);const next=h.page('road');assert.equal(next._game.level,1);next.onHide();
+});
+
+test('六图三视口标准大字容量同源，最小五行不强行撑破，切关旧测量不能装回画布',async()=>{
+  for(const [width,windowHeight]of [[320,504],[375,603],[430,838]])for(const large of [false,true]) {
+    const h=await harness();Object.assign(h.viewport,{windowWidth:width,windowHeight});const p=h.enter();p.setData({large});
+    for(let id=1;id<=6;id++) {
+      chooseTown(h,p,id);assert.equal(p.data.fits,true);assert.ok(p.data.width/5>=48);
+      assert.equal(p.data.rows.length,roadLevel(id).height);assert.ok(p.data.height+p.data.layoutBudget+p.data.safe<=windowHeight+.001);
+      assert.equal(p.data.taskParts.join(''),p.data.task);assert.equal(p.data.levelStock.curve,roadLevel(id).stock.curve);
+    }
+    h.fault.delay=true;p.onResize();const stale=h.measures.splice(0);chooseTown(h,p,1);const current=h.measures.splice(0);
+    for(const f of stale)f();assert.equal(p._canvas,null);for(const f of current)f();assert.equal(p._canvas,h.canvas);
+    h.fault.delay=false;h.viewport.windowHeight=503;chooseTown(h,p,6);assert.equal(p.data.fits,false);
+    assert.ok(!buttons(templates.road,p.data).some(b=>b.handler==='action'&&b.event.currentTarget.dataset.action==='run'));p.onHide();
+  }
+});
+
+test('模板完成第六关两份仅记1/6；其他关仍可继续，重玩与回站不混淆',async()=>{
+  const h=await harness(),p=h.enter();chooseTown(h,p,6);const cert=townCertificates.levels[5];
+  replayTown(h,p,cert.missions[0].certificates[0].actions);assert.equal(p._game.status,'complete');
+  assert.equal(p.data.levelCards[5].status,'待归还');assert.equal(p.data.completedCount,0);
+  h.act(p,'next');const second=cert.continuation.find(c=>c.firstStrategy===0&&c.secondStrategy===1).certificate;
+  replayTown(h,p,second.actions);assert.equal(p._game.status,'complete');assert.equal(p._game.owner,'rabbit');
+  assert.equal(p.data.completedCount,1);assert.equal(p.data.levelCards[0].status,'进行中');assert.equal(p.data.levelCards[1].status,'未开始');
+  assert.ok(buttons(templates.road,p.data).some(b=>b.event.currentTarget.dataset.action==='levels'));
+  chooseTown(h,p,1);h.place(p,'D','NS');const first=plain(p._game);chooseTown(h,p,6);
+  h.act(p,'tools');h.act(p,'reset-level');assert.equal(p._game.mission,1);assert.equal(p._game.status,'ready');
+  assert.equal(p.data.completedCount,0);chooseTown(h,p,1);assert.deepEqual(plain(p._game),first);
+  h.act(p,'restart');assert.deepEqual(plain(p._game.tiles),first.tiles);p.onHide();
 });

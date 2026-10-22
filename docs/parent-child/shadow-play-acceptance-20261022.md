@@ -1,0 +1,74 @@
+# 《影子搭搭乐》验收与证据记录
+
+2026-10-22，`shadow-contract-v1` / 实施候选 `shadow-impl-v1`，内容仍为 draft。**六关产品实现已落盘，独立 Astra 方案已 PASS；独立代码审查、原生验收、96 分与真人证据尚未取得。** 当前唯一开发树 `/Users/johnsig/github/one-day-lab-shadow-play`，分支 `codex/shadow-play-six-levels-20261022`，基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`。未提交，精确输入以本目录专用 artifacts 的 `implementation-manifest.json` 为准，不能把基线 SHA 当产品实现 head。
+
+## 方案回执和文件清单
+
+父线转交独立 Astra 会话 `01a163f8-6564-7283-8b64-8c2c0fe09124`、turn `01a163f8-68eb-7870-ab07-59b3843229cb` 的明确方案 PASS，并授权实施。绑定原方案 SHA256 `a46613017bd103d0b2f6b90b70c4858ecaf5ce37edc25ba75463c86e4899d9a7`、原验收 SHA256 `2994c798389f192ae7adb7b8700578a07ffabc2c47a7cf22a64736c3501a07ec`；原文与原 manifest 保留在 `artifacts/shadow-play-20261022/approved-contract/`。当前文档更新实施证据，不改变获批坐标、动作域或目标。
+
+| 可追踪文件 | 当前内容 |
+| --- | --- |
+| packages/family/shadow-play.ts | 六关定义、离散动作、整条路径碰撞检查、二维全区域判定、每灯多板并集/多灯共同暗区交集、渲染分区 |
+| miniprogram/src/subpackages/shadow-play/play/play.ts | 准备/预算/休息/epoch、输入令牌、预览/提交、点按/拖动、取消、撤销20步、选关保留、退出失败恢复 |
+| 同目录scene.ts、presentation.ts | Canvas几何绘制、来源边界和名称、18/22字、任务与因果反馈 |
+| 同目录play.wxml、play.wxss、play.json | 48px把手/按钮、板形方向、当前槽/禁用原因、幕外目标名/来源数、原生view降级、可滚动页面 |
+| scripts/shadow-play-design-check.mjs | 可追踪的获批目录/24轨迹及独立整数射线oracle；不导入产品投影或渲染，CI不依赖ignored研究文件 |
+| tests/family-shadow-play.test.mjs | 全148合法状态与oracle逐目标一致、24轨迹、非法动作、知识对照、字形大小与绘制无副作用 |
+| tests/family-shadow-play-page.test.mjs | 实际可见/可用WXML按钮驱动、六关、降级、手势、陈旧输入/测量、恢复、预算守卫模拟 |
+
+父线的 `family.ts`、`family-runtime.ts` 是迁移来的只读依赖快照；本线未修改。入口 `/subpackages/shadow-play/play/play` 尚由父线统一注册到 app/home/package-layout。未改共享入口、其他游戏、sparse设置或任何AppID配置，未commit/push/PR/发布/分享/生成手机码。
+
+## 当前工程证据与边界
+
+全部命令在上述独立树显式执行，日志位于 `artifacts/shadow-play-20261022/`。这些是工程/模拟证据，不能称原生点击、儿童或真人通过。
+
+| 检查 | 当前结果 | 能证明与限制 |
+| --- | --- | --- |
+| `node --experimental-strip-types --test tests/family-shadow-play.test.mjs tests/family-shadow-play-page.test.mjs` | 20/20，exit 0 | 正式规则、真实模板状态、Page模拟时序；不证明原生排版/滚动/命中 |
+| `node scripts/shadow-play-design-check.mjs` | exit 0 | 148合法/112初态可达，六关可达成功数3、3、3、4、3、3，24轨迹与预期一致 |
+| 官方WCC定向编译play.wxml | exit 0 | 当前WXML被本机官方编译器接受；不是微信工具实际点击 |
+| 官方WCSC定向编译play.wxss | exit 0 | 当前WXSS被本机官方编译器接受；不是实际字体/布局验收 |
+| TypeScript | 标准生成出版数据后exit 0 | 本树源代码类型检查，详见首次缺生成文件的历史 |
+| `npm run check` | 825/825，exit 0 | 共享入口尚未注册影子分包；即使通过也不等于新分包已被完整构建接入 |
+| 专用`bundleMiniProgram`隔离正常分包 | exit 0；JS21,336字节，静态13,287字节，共34,623字节 | 小于96KiB实验预算，runtime保持外部主facade；最终主包增量/两款累计预算待父线集成 |
+
+官方工具路径分别是 `/Applications/wechatwebdevtools.app/Contents/Resources/app.asar.unpacked/node_modules/wcc-exec/wcc` 和同目录 `wcsc`；命令只传本游戏WXML或WXSS，stdout产物写专用 `wcc.js`/`wcsc.js`，stderr写专用日志。当前WXML SHA256：`ef877492ad7a937fde5da7efddf5650a6dc9d4cd1a374d47562ee770f842f77d`。
+
+`verification-receipt.json` 记录命令/退出码，`bundle-receipt.json` 记录隔离闭包与容量，`implementation-manifest.json` 绑定最终独占输入。完整check的本地构建沿用基线app入口，不包含影子TS入口；未注册的静态文件可能被归入主包，因此其包体报告不能当成最终影子分包或累计预算报告。
+
+## 六关与交互证据
+
+- 独立oracle不使用绘制或产品投影函数。全部阴影边界/目标边界在1/8网格，1/16节点与区间中点完整覆盖每个常值区；边界为闭集，亮窗不能碰影边。C4分清72合法状态与初态36可达状态，其中4解，不能把换名后的另一分量计作可达解。
+- 每关主解、不同终态解、反例、原位恢复均按正式动作重放。C2所有仅平移状态无法补高牌高度；C3同向挪板/挪灯的影心方向相反；C4反例挡住中窗；C5所有竖板平移无法代替旋转；C6只遮一灯仍有光，两个有效深度的两侧窗分别1盏与2盏照到。
+- C1默认方板；把手为48px控件并展示板形，移动/转板后小图形跟随状态；影幕是结果区，幕外固定48px行显示目标名和照到的盏数，Canvas/降级共用。预览达到目标不更改已提交状态、曾完成或撤销栈。
+- Page模拟从实际WXML当前可见/可用按钮获取动作凭据，不再只搜索按钮字样。当前深度槽禁用且保持选中；越界/碰板禁用附可见原因。六关按钮通关在Canvas正常和从开始不可用两种路径均模拟完成。
+- 手势8px确认横向后才通过`page-meta`锁页面滚动；纵向先行不锁。取消、抬手、离轨、第二指、后台、休息、resize、切关等丢弃试摆并恢复滚动。页面滚动取消旧手势、清旧轨道矩形、重新测量；rail generation拒绝晚到的旧测量。move/end/cancel均验证事件令牌，旧关复用同一触摸ID也不能污染新手势。
+- 320/375/430标准/大字的尺寸状态有模拟覆盖；C4全部合法坐标的把手中心距均≥48px（320最小合法距74.4px），两槽端点不出轨。该数值核算不证明中文实际字宽、可见安全区、手势捕获或滚动体验；原生仍待父线逐项取证。
+- 操作面板仍计预算；进入休息/准备失效/epoch失效、后台恢复、Canvas异常与重试、导航失败/重复或过期回调有模拟覆盖。共享真实runtime的准备和预算仍待父线集成验证，mock不冒称真实休息通过。
+
+## 失败历史及修正
+
+1. **WXML编译真实阻断**：父线回执称旧候选`npm run check`834项和本线旧15项模拟曾通过，但官方WCC在含`&amp;`/`&lt;`的mustache表达式处报`unexpected ; at pos14`。旧mock的`value()`自行解码实体，掩盖了真实错误。现模板使用WXML实际表达式，mock删除实体解码并在mustache中直接拒绝实体；官方WCC独立exit 0。834和旧15项不能冒充当前模板官方通过。
+2. **半格吸附平局**：初次模拟的半格输入因浮点手指坐标稍偏，错误吸到下一格。现在仅手势距离比较用1e-9平局处理，选择靠起点的格；正式几何判定仍是精确离散坐标，不加入成功像素阈值。回归通过。
+3. **oracle的JS负零断言**：初次把余数`-0`与`0`做strictEqual误报失败，已改成数学零比较；没有修改目录坐标或通关条件。
+4. **旧测量测试边界**：初次测试把新关当前有效Canvas回调也当成旧回调，修正为只投递旧请求，并分别验当前重测恢复；没有靠拒绝当前回调让测试通过。
+5. **滚动后坐标滞后**：自查发现页面滚动会使旧rail矩形过时；增加onPageScroll重新测量及独立rail generation，回归包括先滚页再横拖、拖动中实际滚动取消、晚到旧测量拒绝。
+6. **触摸令牌缺口**：旧实现move/end只检查当前gesture.session、cancel未查事件token；若旧事件与新关复用touch ID，可能干扰新手势。现三者均查事件token，旧move/end/cancel不改变或取消新手势，回归通过。
+7. **重复退出失败**：增加leaving状态校验，重复失败回调不会创建第二个预算时钟，后台过期失败不会使页面复活。
+8. **迁移后初次类型检查**：缺少ignored生成依赖`family-publication.json`，继而出现共享文件隐式any诊断；通过标准`node scripts/family-content.mjs generate`生成后类型检查通过。没有修改父线runtime源码；最初诊断保留在`typecheck-initial-missing-publication.log`。
+
+## 父线原生与独立审查待办
+
+| 范围 | 剩余证据 |
+| --- | --- |
+| 入口/准备/包体 | 父线注册app/home/package-layout，验证真实共享准备、预算、clear epoch；完整集成check/正常分包闭包/两款累计容量 |
+| 每关原生 | 六关各至少一次失败→原位恢复→完成，C6两种深度都走；不能以模拟轨迹替点击 |
+| 320大字 | C4两把手、C2/C6槽按钮、长反馈、外侧目标名实际可读；主要控制布局不漂移，安全区无遮挡 |
+| 滚动与取消 | 轨道纵滑能滚页，确认横拖后锁滚动，取消/后台/休息恢复；滚动后轨道坐标正确，拖动与按钮等价 |
+| 故障 | Canvas节点/getContext/draw失败的真实降级和恢复；导航失败、旧回调、自然休息流程，真实休息不修改 |
+| 独立代码/评分 | 父线提供明确base/head净差异、检查、真实失败史，另开独立Astra代码会话；修阻断后复评。当前没有代码PASS或96分 |
+| 真人/内容 | 内容/权利/适龄具名审核、儿童理解/趣味/主动复玩、家庭观察仍未取得；来源只支持物理机制，不代签学习或趣味结论 |
+
+原生分配建议：320×568标准C1/C2拖动和撤销；320大字C4双板、碰撞和长反馈；375×667标准C3灯方向及后台；375大字C5旋转/取消/关闭动效；430×932标准C6两灯/两种解；430大字选关、退出失败和Canvas降级。该表尚未执行，父线独占本机UI。
+
+下一精确动作：父线读取最终manifest及本记录，只取本游戏独占文件，完成入口集成和原生风险路径，提交明确版本后开展独立Astra代码审查与20/20/20/15/15/10评分。本线按反馈持续修复复测，不能把首版实现当整项交付，也不自签96。

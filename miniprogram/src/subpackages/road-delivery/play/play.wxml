@@ -1,39 +1,55 @@
+<template name="roadContents">
+ <image wx:if="{{cell.road}}" class="rd-map-road" src="../assets/road-{{cell.road}}.svg" mode="scaleToFill" aria-hidden="true"/>
+ <view class="rd-map-labels"><text wx:if="{{cell.place}}" class="rd-map-place">{{cell.place}}</text><text wx:if="{{cell.car}}" class="rd-map-car">小车</text><text wx:if="{{cell.pad && !cell.road && !cell.car}}" class="rd-map-empty" aria-hidden="true">＋</text></view>
+</template>
 <template name="roadGrid">
- <view class="rd-grid" style="width:{{width}}px;height:{{width*.8}}px">
+ <view class="rd-grid" style="width:{{width}}px;height:{{height}}px">
   <view class="rd-row" wx:for="{{rows}}" wx:for-item="row" wx:key="key">
    <block wx:for="{{row.cells}}" wx:for-item="cell" wx:key="key">
-    <button wx:if="{{cell.pad}}" class="rd-cell {{cell.selected?'rd-selected':''}}" style="width:{{width/5}}px;height:{{width/5}}px" disabled="{{disabled}}" aria-label="{{cell.label}}" data-token="{{token}}" data-pad="{{cell.pad}}" bindtap="cell">{{cell.text}}</button>
-    <view wx:else class="rd-fixed" style="width:{{width/5}}px;height:{{width/5}}px" aria-label="{{cell.label}}">{{cell.text}}</view>
+    <button wx:if="{{cell.pad}}" class="rd-cell {{cell.selected?'rd-selected':''}}" style="width:{{width/5}}px;height:{{width/5}}px" disabled="{{disabled}}" aria-label="{{cell.label}}" data-token="{{token}}" data-pad="{{cell.pad}}" bindtap="cell"><template is="roadContents" data="{{cell:cell}}"/></button>
+    <view wx:else class="rd-fixed" style="width:{{width/5}}px;height:{{width/5}}px" aria-label="{{cell.label}}"><template is="roadContents" data="{{cell:cell}}"/></view>
    </block>
   </view>
  </view>
 </template>
-<view class="rd {{large?'rd-large':''}} {{roomy?'rd-roomy':''}}" style="padding-bottom:{{safe}}px">
- <view class="rd-header"><button data-token="{{token}}" bindtap="home">退出</button><text>{{view==='play'?ownerText:'拼路送伞'}}</text><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'收起':'操作'}}</button><view wx:else class="rd-header-spacer"></view></view>
+<view class="rd {{large?'rd-large':''}}" style="padding-bottom:{{safe}}px;--rd-materials:{{materialsHeight}}px;--rd-dock:{{dockHeight}}px;--rd-gap:{{layoutGaps/2}}px">
+ <view class="rd-header"><button data-token="{{token}}" bindtap="home">退出</button><view wx:if="{{view==='play' && game}}" class="rd-status"><text>{{game.level}}/6 {{levelName}}</text><text>{{ownerText}}</text></view><view wx:else class="rd-status"><text>拼路送伞</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'收起':'操作'}}</button><view wx:else class="rd-header-spacer"></view></view>
  <block wx:if="{{view==='play' && game}}">
  <view class="rd-play {{tools?'rd-play-tools':''}}">
   <view class="rd-task" aria-label="{{task}}"><text class="rd-task-part" wx:for="{{taskParts}}" wx:key="index">{{item}}</text></view>
-  <scroll-view wx:if="{{tools}}" class="rd-help" scroll-y="{{true}}" show-scrollbar="{{true}}"><view class="rd-help-content">
-   <view class="rd-help-title">点选也能接好路</view><view>{{selection}}</view>
-   <template is="roadGrid" data="{{rows:rows,width:width,token:token,disabled:game.running || busy || game.status==='complete'}}" />
+  <scroll-view wx:if="{{tools}}" class="rd-help" scroll-y="{{true}}" show-scrollbar="{{true}}"><view wx:if="{{panel==='levels'}}" class="rd-help-content rd-level-panel">
+   <view class="rd-help-title">选一张小镇</view><view>本次已完成 {{completedCount}}/6 关。切换后，当前道路留着；退出后从头开始。</view>
+   <view class="rd-level-cards"><button wx:for="{{levelCards}}" wx:key="id" class="rd-level-card {{item.selected?'rd-selected':''}}" aria-label="第{{item.id}}关，{{item.name}}，{{item.status}}{{item.current?'，当前关':''}}，点选后还需确认" data-token="{{token}}" data-level="{{item.id}}" bindtap="pickLevel"><text class="rd-level-number">{{item.current?'当前第':'第'}}{{item.id}}关</text><text class="rd-level-title">{{item.name}}</text><text class="rd-level-state">{{item.status}}</text></button></view>
+   <view class="rd-pending-note"><view>待选：{{pendingName}}</view><view>{{pendingDecision}}</view></view>
+   <button class="rd-primary" disabled="{{!pendingLevel}}" data-token="{{token}}" bindtap="confirmLevel">{{pendingStarted?'继续':'开始'}}第{{pendingLevel}}关</button>
+   <button data-token="{{token}}" data-action="help" bindtap="action">取消，返回当前操作</button>
+  </view><view wx:else class="rd-help-content">
+   <button class="rd-primary" data-token="{{token}}" data-action="levels" bindtap="action">选择关卡 · 当前第{{game.level}}关</button>
+   <view class="rd-help-title">{{levelName}}</view><view>{{levelIntro}}</view><view>{{selection}}</view>
+   <template wx:if="{{fits}}" is="roadGrid" data="{{rows:rows,width:width,height:height,token:token,disabled:game.running || busy || game.status==='complete'}}" /><view wx:else>当前窗口放不下完整地图，请换较大的窗口后继续；道路和伞保留。</view>
    <view>点材料，再点空纸槽。点已有道路选中，用“旋转”换方向；也可点另一个空纸槽搬过去。“收回”把选中路块放回材料区。</view>
-   <view>只有两块弯路、两块直路。取伞后车会停稳，可以搬用身后的路，再接送达的路。小车脚下的路不能改。</view>
+   <view>本关有{{levelStock.curve}}块弯路、{{levelStock.straight}}块直路，已铺的也算在内。取伞后车会停稳，可以搬用身后的路。小车脚下的路不能改。</view>
    <view aria-live="polite">{{ownerText}}。{{game.feedback}}</view><view>{{task}}</view>
    <button data-token="{{token}}" data-action="motion" bindtap="action">{{motion?'关闭动效':'打开动效'}}</button>
    <view>拖动也可以：松手才放下；拖到材料区收回。放错地方、取消或多指不会丢路。试走时可暂停；回站保留路，车上的伞放回本份来源。</view>
+   <view>重新玩本关会回到第1份委托、初始道路，本关计数重新计算；其他关保留。</view><button data-token="{{token}}" data-action="reset-level" bindtap="action">重新玩本关</button>
    <view class="rd-boundary">内部草稿 · {{metadata.age}}。{{metadata.notice}}不用登录，不新增记录；沿用家里的游戏时间和休息。</view>
   </view></scroll-view>
-  <view wx:else class="rd-stage" style="width:{{width}}px;height:{{width*.8}}px">
+  <view wx:elif="{{!fits}}" class="rd-help-content">当前窗口放不下完整地图。请换较大的窗口；道路和伞保留，可退出或查看操作。</view>
+  <view wx:else class="rd-stage" style="width:{{width}}px;height:{{height}}px">
    <canvas wx:if="{{!canvasError}}" type="2d" id="roadCanvas" class="rd-canvas" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="纸板小镇。选材料后点空纸槽，或拖动道路。旋转和试走在下方；操作里有等价按钮地图。"></canvas>
-   <template wx:else is="roadGrid" data="{{rows:rows,width:width,token:token,disabled:game.running || busy || game.status==='complete'}}" />
+   <template wx:else is="roadGrid" data="{{rows:rows,width:width,height:height,token:token,disabled:game.running || busy || game.status==='complete'}}" />
   </view>
+  <block wx:if="{{fits && (!tools || panel!=='levels')}}">
   <view class="rd-feedback rd-feedback-{{feedbackStatus}}" aria-live="polite"><view class="rd-feedback-mark" aria-hidden="true"></view><view class="rd-feedback-copy"><text wx:for="{{feedbackLines}}" wx:key="index">{{item}}</text></view></view>
-  <view id="roadMaterials" class="rd-materials">
+  <view wx:if="{{game.status==='complete'}}" class="rd-completion"><view wx:if="{{game.mission===1}}" class="rd-completion-stages"><view><text>送去</text><text class="rd-phase-done">已完成</text></view><view><text>归还</text><text>待接取</text></view></view><view wx:else><text class="rd-phase-done">{{completedCount===6?'六关都送到了':'本次已完成 '+completedCount+'/6 关'}}</text><text>可以换一关，也可以退出。</text></view></view>
+  <view wx:else id="roadMaterials" class="rd-materials">
    <button class="{{material==='NS' || material==='EW'?'rd-selected':''}} {{stock.straight===0?'rd-stock-empty':''}}" disabled="{{game.running || busy || game.status==='complete' || stock.straight===0}}" aria-label="直路，剩余{{stock.straight}}块{{stock.straight===0?'，已铺出的路仍可搬用':''}}" data-token="{{token}}" data-kind="straight" bindtap="material" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel"><image class="rd-material-preview" src="../assets/road-{{previewStraight}}.svg" mode="aspectFit" aria-hidden="true"/><text>直路</text><text class="rd-count">{{stock.straight}}</text></button>
    <button class="{{material && material!=='NS' && material!=='EW'?'rd-selected':''}} {{stock.curve===0?'rd-stock-empty':''}}" disabled="{{game.running || busy || game.status==='complete' || stock.curve===0}}" aria-label="弯路，剩余{{stock.curve}}块{{stock.curve===0?'，已铺出的路仍可搬用':''}}" data-token="{{token}}" data-kind="curve" bindtap="material" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel"><image class="rd-material-preview" src="../assets/road-{{previewCurve}}.svg" mode="aspectFit" aria-hidden="true"/><text>弯路</text><text class="rd-count">{{stock.curve}}</text></button>
   </view>
-  <view wx:if="{{game.status==='complete'}}" class="rd-dock rd-finish"><button wx:if="{{game.mission===1}}" class="rd-primary" disabled="{{busy}}" data-token="{{token}}" data-action="next" bindtap="action">接归还委托</button><text wx:else>两份都送到了</text><button data-token="{{token}}" bindtap="home">退出</button></view>
+  <view wx:if="{{game.status==='complete'}}" class="rd-dock rd-finish"><button wx:if="{{game.mission===1}}" class="rd-primary" disabled="{{busy}}" data-token="{{token}}" data-action="next" bindtap="action">接归还委托</button><button wx:elif="{{game.level<6}}" class="rd-primary" disabled="{{busy}}" data-token="{{token}}" data-action="next-level" bindtap="action">下一关</button><button wx:else class="rd-primary" disabled="{{busy}}" data-token="{{token}}" data-action="levels" bindtap="action">选择关卡</button><button data-token="{{token}}" bindtap="home">退出</button></view>
   <view wx:else class="rd-dock"><button disabled="{{busy || !canRotate}}" data-token="{{token}}" data-action="rotate" bindtap="action">旋转</button><button disabled="{{busy || !canRemove}}" data-token="{{token}}" data-action="remove" bindtap="action">收回</button><button class="{{mustRetry?'':'rd-primary'}}" disabled="{{mustRetry || (busy && !game.running)}}" data-token="{{token}}" data-action="run" bindtap="action" aria-label="{{game.running?'暂停':game.status==='pickup' || game.status==='paused' || game.status==='gap' || game.status==='empty'?'继续试走':'试走'}}">{{game.running?'暂停':game.status==='pickup' || game.status==='paused' || game.status==='gap' || game.status==='empty'?'继续':'试走'}}</button><button class="rd-retry {{mustRetry?'rd-primary':''}}" disabled="{{busy}}" aria-label="{{retryDescription}}" data-token="{{token}}" data-action="restart" bindtap="action">{{retryLabel}}</button></view>
+  </block>
  </view>
  </block>
  <scroll-view wx:else class="rd-help" scroll-y="{{true}}"><view class="rd-prep" wx:if="{{view==='prepare'}}"><view class="rd-help-title">接好路，取伞再送到</view><view>建议8–9岁中文短文读者，可和家人共读。让孩子自己接路、试走，看见结果后再改办法。</view><view>原创模拟游戏 · 内部草稿。不是真实家庭日程，不代表学习效果；真人内容、权利、适龄签收待完成。</view><view>不用登录，不新增记录。继续使用家里设置的游戏时间和休息；确认只在本次打开期间有效，随时可退出。</view><button class="rd-primary" data-token="{{token}}" bindtap="prepare">大人确认，一起送伞</button></view><view wx:else class="rd-prep"><view class="rd-help-title">让眼睛歇一会儿</view><view>道路、小车和伞都留着，休息后再继续。</view><view class="rd-help-title">{{restSeconds}} 秒</view><view>也可以现在退出。</view></view></scroll-view>

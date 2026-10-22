@@ -76,6 +76,17 @@ Page({
       }
     } });
   },
+  shadowPlay() {
+    if (!this._theatreVisible || this.data.mode !== 'role' || this._foxNavigating || this._theatreEpoch !== familyClearEpoch()) return;
+    const epoch = this._theatreEpoch, request = ++this._foxNavigation;
+    this._foxNavigating = true;
+    wx.navigateTo({ url: '/subpackages/shadow-play/play/play', fail: () => {
+      if (this._theatreVisible && epoch === familyClearEpoch() && request === this._foxNavigation) {
+        this._foxNavigating = false;
+        wx.showToast({ title: '影子暂未打开，首次进入请联网重试', icon: 'none' });
+      }
+    } });
+  },
   paperHide() {
     if (!this._theatreVisible || this.data.mode !== 'role' || this._foxNavigating || this._theatreEpoch !== familyClearEpoch()) return;
     if (!paperHidePrepared()) { this.setData({ mode: 'hide-prepare' }); return; }

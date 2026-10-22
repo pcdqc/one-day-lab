@@ -78,7 +78,7 @@ test('人物与车站中文按实际画布宽度投影，标准18/大字22 CSS p
 test('庭院锚点迁移后每帧只画一把伞，交接/关动效不改真实所有者', () => {
   const pickup = drive(layout(createRoad(), ['EW',null,'NE','SW',null]));
   const complete = first();
-  for (const [state,previous,expected] of [[createRoad(),null,[165,130]],[pickup,createRoad(),null],[complete,pickup,[335,130]]] as const) {
+  for (const [state,previous,expected] of [[createRoad(),null,[139.8,134]],[pickup,createRoad(),null],[complete,pickup,[360.2,134]]] as const) {
     for (const progress of [0,.5,1]) {
       const before=structuredClone(state), old=previous&&structuredClone(previous), points:number[][]=[];
       let x=0,y=0,fill='',stroke='';const stack:Array<[number,number,string,string]>=[],shaft:number[][]=[];

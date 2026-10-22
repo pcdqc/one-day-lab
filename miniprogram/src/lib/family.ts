@@ -66,6 +66,21 @@ export function prepareRoad(epoch: number) {
   roadPreparedEpoch = epoch;
   return true;
 }
+// Independent session-only preparation; no new persisted records or consent reuse.
+let shadowPlayPreparedEpoch = -1;
+export function shadowPlayPrepared() { return shadowPlayPreparedEpoch === clearEpoch; }
+export function prepareShadowPlay(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  shadowPlayPreparedEpoch = epoch;
+  return true;
+}
+let printShopPreparedEpoch = -1;
+export function printShopPrepared() { return printShopPreparedEpoch === clearEpoch; }
+export function preparePrintShop(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  printShopPreparedEpoch = epoch;
+  return true;
+}
 let trialFault = false;
 function trialProjection(trial: TheatreTrial): TheatreTrial {
   return trialFault ? reduceTrial(trial, { type: "writeFailure", date: theatreDate() }) : trial;
