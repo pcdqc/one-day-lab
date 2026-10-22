@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoad, reduceRoad, roadStock, ROAD_PADS, type RoadState, type Road, type Pad } from '../packages/family/road-delivery.ts';
+import { drawRoad } from '../miniprogram/src/subpackages/road-delivery/play/scene.ts';
 
 function layout(s: RoadState, tiles: Array<Road | null>) {
   for (const pad of ROAD_PADS) s = reduceRoad(s, { type: 'remove', pad: pad.id });
@@ -64,5 +65,13 @@ test('输入不可变，所有合法摆放/搬动/旋转/撤回保持库存与�
     const action = n % 4 === 0 ? { type: 'remove' as const, pad } : n % 4 === 1 ? { type: 'place' as const, pad, road } : n % 4 === 2 ? { type: 'rotate' as const, pad } : { type: 'move' as const, from: pad, to: ROAD_PADS[(n + 1) % 5].id as Pad };
     const next = reduceRoad(s, action); assert.deepEqual(s, before); s = next;
     const stock = roadStock(s); assert.ok(stock.curve >= 0 && stock.curve <= 2 && stock.straight >= 0 && stock.straight <= 2); assert.equal(s.owner, 'rabbit');
+  }
+});
+test('人物与车站中文按实际画布宽度投影，标准18/大字22 CSS px', () => {
+  for (const width of [240,296,320,360]) for (const large of [false,true]) {
+    let font='';const labels:Array<[string,number]>=[];
+    const ctx=new Proxy({}, {set:(_target,key,value)=>{if(key==='font')font=String(value);return true;},get:(_target,key)=>key==='fillText'?(label:string)=>labels.push([label,parseFloat(font)*width/500]):()=>{}}) as CanvasRenderingContext2D;
+    drawRoad(ctx,createRoad(),{width,large});
+    for(const label of ['小兔','奶奶','车站'])assert.ok(labels.some(([text,size])=>text===label&&Math.abs(size-(large?22:18))<.001),`${width}/${large}/${label}`);
   }
 });

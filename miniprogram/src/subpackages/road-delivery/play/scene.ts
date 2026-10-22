@@ -86,7 +86,9 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#354e45';
   ctx.font = `${(presentation.large ? 22 : 18) * 500 / (presentation.width || 240)}px sans-serif`;
   ctx.fillText('小兔', 50, 188); ctx.fillText('奶奶', 450, 188);
-  ctx.fillStyle = '#d1b48d'; ctx.fillRect(217, 370, 66, 22); ctx.fillStyle = '#465e53'; ctx.font = '28px sans-serif'; ctx.fillText('车站', 250, 383);
+  ctx.fillStyle = '#d1b48d'; ctx.fillRect(287, 327, 106, 46); ctx.fillStyle = '#465e53';
+  ctx.fillText('车站', 340, 350);
+  ctx.strokeStyle = '#a99370'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(287, 350); ctx.lineTo(271, 350); ctx.stroke();
   // Wheels and body follow the same road curve used by the printed seams.
   ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.angle);
   ctx.fillStyle = '#44564e'; ctx.fillRect(-13, -15, 9, 6); ctx.fillRect(8, -15, 9, 6); ctx.fillRect(-13, 9, 9, 6); ctx.fillRect(8, 9, 9, 6);
