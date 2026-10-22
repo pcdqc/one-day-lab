@@ -1,10 +1,14 @@
 <view class="water {{large ? 'large' : ''}}" data-token="{{token}}" style="padding-bottom:{{safe + 16}}px" bindtouchstart="surfaceTouch" bindtouchmove="surfaceTouch">
   <view class="top">
-    <button class="small" bindtap="home">退出</button>
+    <button class="small" data-token="{{token}}" bindtap="home">退出</button>
     <view class="heading"><text>{{level}}/6 山泉分水站</text><text>{{title}}</text></view>
     <button class="small" data-token="{{token}}" data-action="tools" bindtap="action" wx:if="{{view === 'play'}}">操作</button>
   </view>
   <view wx:if="{{exitNotice}}" class="feedback" aria-live="polite"><text>{{exitNotice}}</text></view>
+  <view wx:if="{{view === 'expired'}}" class="prepare">
+    <text>本次会话已结束，旧工作台不能继续操作。</text><text>请退出后重新进入。</text>
+    <button data-token="{{token}}" bindtap="home">退出本次会话</button>
+  </view>
   <view wx:if="{{view === 'unavailable'}}" class="prepare">
     <text>{{readIssue}}</text><text>{{hasFormal ? '玩法已停下，本次正式工作台和交付进度保留；读取恢复后再继续。' : '还没有开始新的工作台，读取恢复后再开始。'}}</text>
     <button class="primary" data-token="{{token}}" bindtap="retryRead" disabled="{{busy}}">重试读取</button>
@@ -19,7 +23,7 @@
   </view>
   <view wx:if="{{view === 'rest'}}" class="prepare">
     <text>该休息一会儿了</text><text>还有{{restSeconds}}秒</text><text>已倒的水留在这次工作台；休息结束再继续。</text>
-    <button bindtap="home">退出休息</button>
+    <button data-token="{{token}}" bindtap="home">退出休息</button>
   </view>
   <block wx:if="{{view === 'play'}}">
     <view wx:if="{{tools}}" class="tools">

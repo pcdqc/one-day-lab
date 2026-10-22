@@ -57,7 +57,7 @@ function harness({ delayed = false, drawFault = false, queryFault = false, large
   const fault = { delayed, drawFault, queryFault, read: readFault, reason: 'read', persisted: true, failActive: false, failPrepare: false };
   const ctx = new Proxy({}, { get: () => () => { if (fault.drawFault) throw Error('simulated draw failure'); }, set: () => true });
   const canvas = { getContext: () => ctx };
-  const runtime = { readFamilySnapshot(active) { budgetCalls.push(active); if (fault.read || (active && fault.failActive)) return { ok: false, epoch, reason: fault.reason }; return { ok: true, epoch, state: { large }, budget: { restUntil }, persisted: fault.persisted }; }, readState: () => ({ large }), childBudget(active) { budgetCalls.push(active); return fault.read ? null : { restUntil }; }, familyClearEpoch: () => epoch, shadowPlayPrepared: () => prepared,
+  const runtime = { readStateChecked() { return fault.read ? { ok: false, epoch, reason: fault.reason } : { ok: true, epoch, state: { large, budget: { restUntil } } }; }, readFamilySnapshot(active) { budgetCalls.push(active); if (fault.read || (active && fault.failActive)) return { ok: false, epoch, reason: fault.reason }; return { ok: true, epoch, state: { large }, budget: { restUntil }, persisted: fault.persisted }; }, readState: () => ({ large }), childBudget(active) { budgetCalls.push(active); return fault.read ? null : { restUntil }; }, familyClearEpoch: () => epoch, shadowPlayPrepared: () => prepared,
     prepareShadowPlay(e) { if (fault.read || fault.failPrepare || e !== epoch || restUntil > now) return false; prepared = true; return true; } };
   const forbidden = () => { throw Error('No network permitted'); };
   const wx = { getWindowInfo: () => viewport, getSystemInfoSync: () => viewport, reLaunch: options => navigation.push(options), request: forbidden, downloadFile: forbidden, uploadFile: forbidden, connectSocket: forbidden,
@@ -315,7 +315,7 @@ test('影子恢复以新快照裁决真实休息/准备/epoch，第二次活动�
   h.fault.read = true; h.unprepare(); p.tick(); assert.equal(JSON.stringify(p._state), before);
   h.fault.read = false; p.retryRead(h.event()); assert.equal(p.data.view, 'prepare'); assert.equal(p._state, null);
   h.enter(); h.tap('right'); h.fault.read = true; h.clearEpoch(); p.tick();
-  assert.equal(p.data.view, 'pending'); assert.equal(p._state, null); assert.equal(p._history.length, 0);
+  assert.equal(p.data.view, 'prepare'); assert.equal(p._state, null); assert.equal(p._history.length, 0);
   h.fault.read = false; p.retryRead(h.event()); assert.equal(p.data.view, 'prepare');
 });
 test('影子读取可信但保存失败允许同进程玩法且不显示保存成功', () => {

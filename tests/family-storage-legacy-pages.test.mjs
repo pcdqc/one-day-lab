@@ -34,7 +34,7 @@ function harness(name, fixture = {}) {
   const p={...definition,data:structuredClone(definition.data)};
   p.setData=(patch,done)=>{Object.assign(p.data,patch);if(done)rendered.push(done);};
   p.onLoad({});
-  const event=(data={})=>({currentTarget:{dataset:{taskToken:p.data.taskToken,taskIndex:p.data.index,taskId:p.data.task?.id,cafeToken:p.data.cafeToken,snackToken:p.data.snackToken,gardenToken:p.data.gardenToken,...data}}});
+  const event=(data={})=>({currentTarget:{dataset:{storageToken:p.data.storageToken,taskToken:p.data.taskToken,taskIndex:p.data.index,taskId:p.data.task?.id,cafeToken:p.data.cafeToken,snackToken:p.data.snackToken,gardenToken:p.data.gardenToken,...data}}});
   function enter() {
     p.onShow();flush();
     if(name==='kids')p.begin('train',1,123);
@@ -50,7 +50,7 @@ for(const name of names) {
     const h=harness(name,{budget:{used:300000,active:null,restUntil:61000}}), original=structuredClone(h.storage.get(key));
     h.fault.read=true;h.p.onShow();h.flush();
     assert.equal(h.p.data.storageUnavailable,true);assert.equal(h.p._visible,false);assert.equal(h.routes.length,0);assert.equal(h.writes,0);assert.deepEqual(h.storage.get(key),original);
-    assert.equal(h.timers.size,0);h.fault.read=false;h.p.retryStorage();h.flush();
+    assert.equal(h.timers.size,0);h.fault.read=false;h.p.retryStorage(h.event());h.flush();
     assert.equal(h.p.data.storageUnavailable,false);assert.equal(h.routes.length,0);
     assert.equal(name==='team'?h.p.data.rest:h.p.data.view==='rest',true);
     assert.equal(h.storage.get(key).budget.restUntil,61000);
@@ -61,7 +61,7 @@ for(const name of names) {
     const beforeWrites=h.writes;h.advance(2000);h.fault.read=true;h.p.clock();h.flush();
     assert.equal(h.p.data.storageUnavailable,true);assert.equal(h.p._visible,false);assert.equal(h.timers.size,0);assert.deepEqual(h.formal(),formal);
     oldCallbacks.forEach(f=>f());h.flush();assert.deepEqual(h.formal(),formal);assert.equal(h.writes,beforeWrites);assert.equal(h.routes.length,0);
-    h.advance(10000);h.fault.read=false;h.p.retryStorage();h.flush();
+    h.advance(10000);h.fault.read=false;h.p.retryStorage(h.event());h.flush();
     assert.equal(h.p.data.storageUnavailable,false);assert.deepEqual(h.formal(),formal);assert.equal(h.storage.get(key).stories.synthetic.kept,true);assert.equal(h.storage.get(key).large,true);
     assert.equal(h.storage.get(key).budget.used,2000);h.p.onHide();
   });
@@ -94,7 +94,7 @@ for(const name of names) {
   });
   test(`${name} 故障检测恰好耗尽真实预算，恢复不延长既定休息`,()=>{
     const h=harness(name,{budget:{used:299000,active:null,restUntil:0}});h.enter();h.advance(2000);h.fault.read=true;h.p.clock();h.flush();
-    assert.equal(h.p.data.storageUnavailable,true);h.advance(10000);h.fault.read=false;h.p.retryStorage();h.flush();
+    assert.equal(h.p.data.storageUnavailable,true);h.advance(10000);h.fault.read=false;h.p.retryStorage(h.event());h.flush();
     assert.equal(name==='team'?h.p.data.rest:h.p.data.view==='rest',true);
     const until=h.storage.get(key).budget.restUntil;assert.equal(until,603000);h.p.clock();assert.equal(h.storage.get(key).budget.restUntil,until);h.p.onHide();
   });
@@ -141,11 +141,44 @@ test('点心移动及迟到测量只checked读取，零预算写；读失败取�
   h.p._drag=gesture;const move={...h.event(),touches:[{identifier:1,clientX:20,clientY:30}]};const writes=h.writes,budget=structuredClone(h.storage.get(key).budget);
   h.advance(5);h.p.dragMove(move);assert.deepEqual(plain(gesture.latest),{id:1,x:20,y:30});assert.equal(h.writes,writes);assert.deepEqual(h.storage.get(key).budget,budget);assert.equal(h.p.dragCurrent(gesture),true);assert.equal(h.writes,writes);
   h.fault.read=true;h.p.dragMove(move);h.flush();assert.equal(h.p.data.storageUnavailable,true);assert.equal(h.p._drag,null);assert.deepEqual(h.formal(),shop);assert.equal(h.writes,writes);
-  h.fault.read=false;h.p.retryStorage();h.flush();const recovered=h.writes;h.p.dragMove(move);assert.equal(h.p._drag,null);assert.equal(h.writes,recovered);assert.deepEqual(h.formal(),shop);
+  h.fault.read=false;h.p.retryStorage(h.event());h.flush();const recovered=h.writes;h.p.dragMove(move);assert.equal(h.p._drag,null);assert.equal(h.writes,recovered);assert.deepEqual(h.formal(),shop);
 });
 test('点心未来或旧声音身份在任何可信读取和预算写前拒绝，当前身份读失败才暂停',()=>{
   const h=harness('snack-shop');h.enter();const token=h.p.data.snackToken,writes=h.writes;
   h.advance(25);h.p.soundAction(h.event({snackToken:token+1,enabled:'off'}));assert.equal(h.writes,writes);assert.equal(h.p.data.storageUnavailable,false);
   h.fault.read=true;h.p.soundAction(h.event({snackToken:token-1,enabled:'off'}));assert.equal(h.p.data.storageUnavailable,false);assert.equal(h.writes,writes);
   h.p.soundAction(h.event({snackToken:token,enabled:'off'}));assert.equal(h.p.data.storageUnavailable,true);assert.equal(h.writes,writes);
+});
+for(const name of names) {
+  test(`${name} 读取故障暂停与真正hide分开，隐藏后的排队重试不写或抢预算`,()=>{
+    const h=harness(name);h.enter();const formal=h.formal();h.fault.read=true;h.p.clock();h.flush();
+    assert.equal(h.p._shown,true);assert.equal(h.p._visible,false);const queued=h.event({action:'retry-storage'});
+    h.p.onHide();assert.equal(h.p._shown,false);h.fault.read=false;h.api.readFamilySnapshot(true);h.advance(1000);
+    const budget=structuredClone(h.storage.get(key).budget),writes=h.writes;
+    h.p.retryStorage(queued);if(name==='cafe')h.p.cafeAction(queued);h.p.retryStorage(h.event());h.p.resumeStorage();h.flush();
+    assert.equal(h.p._visible,false);assert.equal(h.p._shown,false);assert.equal(h.timers.size,0);assert.equal(h.writes,writes);assert.deepEqual(h.storage.get(key).budget,budget);assert.deepEqual(h.formal(),formal);
+  });
+  test(`${name} 同页旧retry身份和跨clear旧epoch在snapshot前拒绝，当前可见pending仍能恢复`,()=>{
+    const h=harness(name);h.enter();h.fault.read=true;h.p.clock();const old=h.event();h.fault.read=false;h.p.retryStorage(h.event());h.flush();assert.equal(h.p.data.storageUnavailable,false);
+    h.fault.read=true;h.p.clock();const pending=h.event(),writes=h.writes;h.fault.read=false;h.p.retryStorage(old);assert.equal(h.writes,writes);assert.equal(h.p.data.storageUnavailable,true);
+    h.api.clearFamily();h.api.patchState({playReady:true});h.api.readFamilySnapshot(true);const owned=structuredClone(h.storage.get(key).budget),count=h.writes;
+    h.advance(1000);h.p.retryStorage(pending);h.p.retryStorage(h.event());h.p.resumeStorage();h.flush();assert.equal(h.writes,count);assert.deepEqual(h.storage.get(key).budget,owned);assert.equal(h.p._visible,false);assert.equal(h.timers.size,0);
+    h.p.onShow();h.flush();assert.equal(h.p._shown,true);assert.equal(h.p.data.storageUnavailable,false);assert.equal(h.p._visible,true);h.p.onHide();
+  });
+  test(`${name} 旧Page真正hide不结算清除后新owner，当前正式hide仍结算最后活动`,()=>{
+    const h=harness(name);h.enter();h.api.clearFamily();h.api.patchState({playReady:true});h.api.readFamilySnapshot(true);h.advance(1000);
+    const budget=structuredClone(h.storage.get(key).budget),writes=h.writes;h.p.onHide();h.flush();assert.equal(h.writes,writes);assert.deepEqual(h.storage.get(key).budget,budget);
+    const live=harness(name);live.enter();live.advance(2000);live.p.onHide();assert.equal(live.storage.get(key).budget.used,2000);assert.equal(live.storage.get(key).budget.active,null);
+  });
+}
+for(const name of names)test(`${name} 同epoch真正隐藏后的旧权限回调不暂停另一前台owner`,()=>{
+  const h=harness(name);h.enter();h.p.onHide();const formal=h.formal();h.api.readFamilySnapshot(true);h.advance(1000);
+  const budget=structuredClone(h.storage.get(key).budget),writes=h.writes;
+  if(h.p.validSession)assert.equal(h.p.validSession(),false);h.p.clock();h.p.resumeStorage();
+  if(name==='snack-shop')assert.equal(h.p.soundCurrent(h.p._soundActive,h.p._showRun,h.p._clearEpoch),false);
+  h.flush();assert.equal(h.writes,writes);assert.deepEqual(h.storage.get(key).budget,budget);assert.deepEqual(h.formal(),formal);assert.equal(h.p._shown,false);assert.equal(h.p._visible,false);assert.equal(h.timers.size,0);
+});
+test('团队当前退出内部pause后仍复核许可并导航一次，真正hide后的旧退出零写',()=>{
+ const h=harness('team');h.enter();h.advance(1000);h.p.home();h.flush();assert.equal(h.routes.length,1);assert.equal(h.storage.get(key).budget.active,null);assert.equal(h.storage.get(key).budget.used,1000);assert.equal(h.p._visible,false);
+ h.p.onHide();h.api.readFamilySnapshot(true);h.advance(1000);const budget=structuredClone(h.storage.get(key).budget),writes=h.writes;h.p.home();h.flush();assert.equal(h.routes.length,1);assert.equal(h.writes,writes);assert.deepEqual(h.storage.get(key).budget,budget);
 });

@@ -181,3 +181,16 @@ Page改用readFamilySnapshot判别结果；readState仅用于尺寸/字号展示
 - 六关难度递进、中文是否改变行动、可见因果、儿童理解与主动复玩属于未完成的体验证据；现规则证书只能证明可达与操作差异。未经Astra新方案PASS不改变玩法或自签96分。
 
 本次冻结包含新增actual-runtime测试，共13个独占文件；旧v3仅mock清单保存在impl-v3-mock-only-frozen，不混为真实依赖通过。
+
+
+## shadow-impl-v4：旧回调与纯观察预算边界修复
+
+父线集成666dfc45f1404bdda1fa8e0b7730c6f843f4585b的独立探针指出：旧Canvas回调在验证session/epoch/generation前tick，令新会话writes7→8、used0→2000；20次move造成20次预算写。原失败投影保留v4-before-failure.json，不以此前38项通过掩盖遗漏。
+
+修复：Canvas/轨道回调先检查可见性、epoch、session、generation，再通过readStateChecked只读验证；touchMove同样先验token和有效手势，再只读检查。读取失败仍进入pending、取消瞬态、保留正式状态；静态真实restUntil可阻止继续预览。正常timer、当前有效start/end及正式按钮仍用完整snapshot结算。touchEnd无有效手势先拒绝；时钟增加独立generation，旧排队timer不能影响新会话。直接tick发现epoch变化只清旧局并返回，不为旧事件创建新记录。hide/退出fail原有epoch/可见性/请求守卫保留，显式retry不复活隐藏页面。
+
+42/42规则、Page模拟及实际runtime/合成Map回归通过。新增四项跨毫秒回归：clear后旧事件零写且无新记录；新会话active时旧Canvas/测量/输入不变预算；60move+10measure共70ms零预算写且正式状态不变，end结算70ms，timer再结算至1070ms；只读故障结算可信3000ms，隐藏retry零写，恢复不补算10000ms；旧timer/退出fail零写且当前timer结算正常。影子不存在requestAnimationFrame循环，20RAF不适用，未虚构RAF执行证据。
+
+同步父线family.ts/family-runtime.ts仅作只读验证依赖，不列为交付文件。影子及真实依赖闭包类型零诊断；隔离正常分包37342字节（JS23338+静态14004），无重复runtime。WXML/WXSS未变，复用既有官方编译证据。本轮未执行全仓check，父线此前1165/1165仅证明旧head。当前精确文件见implementation-manifest.json，验证见v4-verification.json，待父线集成新SHA后原Astra复评及原生验收。
+
+后续可独立项：仅在新共享依赖/明确缺陷证据到来后复核受影响时间线和独占局部修复；不重复无变化测试。父线依赖项：原生窄屏/大字、读取未知恢复、多指与最终松手位置、新head独立复评和固定量表96；真人理解/趣味/复玩仍缺证据。本次为修复里程碑，不是长期目标完成。

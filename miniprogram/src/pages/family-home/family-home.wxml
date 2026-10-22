@@ -1,5 +1,5 @@
 <view class="family {{state.large ? 'large' : ''}}">
-  <view wx:if="{{storageUnavailable}}" class="notice" role="alert">暂时读不到本机记录，当前内容尚未更新。<button class="secondary" bindtap="retryStorage">重新读取</button></view>
+  <view wx:if="{{storageUnavailable}}" class="notice" role="alert">暂时读不到本机记录，当前内容尚未更新。<button class="secondary" data-read-token="{{readToken}}" bindtap="retryRead">重新读取</button></view>
  <view class="home-toolbar"><view class="brand">一起长大 <text class="brand-dot">✳</text></view><button class="font-toggle" bindtap="large" aria-label="{{state.large?'切换标准字号':'切换大字模式'}}">Aa {{state.large?'标准字':'大字'}}</button></view>
 
  <block wx:if="{{mode === 'role'}}">

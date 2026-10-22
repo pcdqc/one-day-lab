@@ -175,10 +175,12 @@ Page({
   _performRun: 0, _performSoundRun: 0, _audioOptionEpoch: 0, _configuredAudioRun: -1,
   _performTimer: null as ReturnType<typeof setInterval> | null,
   _audio: null as MotionAudio | null, _audioInterruption: null as (() => void) | null,
-  data: { storageUnavailable: false, view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, creationExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
+  data: { storageUnavailable: false, storageToken: 0, view: 'guide' as 'guide' | 'play' | 'rest', ...board(createCafe()), foods, guideExamples, creationExamples, demoTotal: demonstration.length, roles: [{ id: 'child', name: '孩子' }, { id: 'family', name: '家人' }], cafeToken: 0, notice: '',
     performRun: 0, soundEnabled: false, soundMessage: '', duetOpen: false, duetWorkEpoch: 0, duetResult: null as DuetResult | null,
     duetPresentation: 'draft' as 'draft' | 'actual', duetTarget: null as DuetTarget | null, ...duetEditor(createCafe(), 0, null), demoKind: 'shop' as 'shop' | 'duet',
     demo: false, demoPlaying: false, demoControlEpoch: 0, demoFinished: false, demoFrame: 0, demoRun: 0, demoBoard: demonstration[0] },
+  _shown: false, _shownEpoch: -1, _storageToken: 0,
+  rotateStorageToken() { ++this._storageToken; if (this.data.storageUnavailable) this.setData({ storageToken: this._storageToken }); },
   permission() {
     const result = readStateChecked();
     if (!result.ok) { this.storageFailed(); return null; }
@@ -194,13 +196,22 @@ Page({
   },
   storageFailed() {
     if (this.data.storageUnavailable) return;
-    this.setData({ storageUnavailable: true }); this._visible = false; this._clockRun++;
+    this.rotateStorageToken(); this.setData({ storageUnavailable: true, storageToken: this._storageToken }); this._visible = false; this._clockRun++;
     if (this._timer) clearInterval(this._timer); this._timer = null;
     this.stopDemo(); this._audio?.setEnabled(false); this.setData({ cafeToken: ++this._epoch });
   },
-  retryStorage() { this.onShow(); },
+  retryStorage(e?: WechatMiniprogram.TouchEvent) {
+    const token = e?.currentTarget?.dataset?.storageToken;
+    if (!this._shown || this._shownEpoch !== familyClearEpoch() || !this.data.storageUnavailable
+      || (token !== this.data.storageToken && token !== String(this.data.storageToken))) return;
+    this.rotateStorageToken(); this.resumeStorage();
+  },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
   onShow() {
+    this._shown = true; this._shownEpoch = familyClearEpoch(); this.rotateStorageToken(); this.resumeStorage();
+  },
+  resumeStorage() {
+    if (!this._shown || this._shownEpoch !== familyClearEpoch()) return;
     this._visible = false; this._clockRun++; this.stopDemo();
     if (this._timer) clearInterval(this._timer); this._timer = null;
     if (this._clearEpoch !== familyClearEpoch()) {
@@ -222,6 +233,9 @@ Page({
     this._timer = setInterval(() => { if (this._visible && run === this._clockRun) this.clock(); }, 1000);
   },
   onHide() {
+    this._shown = false; this.rotateStorageToken(); this.pausePage();
+  },
+  pausePage() {
     const visible = this._visible; this._visible = false; this._clockRun++; this.stopDemo();
     this.setData({ cafeToken: ++this._epoch }); if (visible) this.clock(true);
     if (this._timer) clearInterval(this._timer); this._timer = null;
@@ -229,7 +243,7 @@ Page({
   onUnload() { this.onHide(); this.clearDuet(true); this._audio?.destroy(); this._audio = null; this.setData({ ...board(createCafe()), view: 'guide', notice: '' }); },
   clock(settleHidden = false) {
     if (!this._visible && !settleHidden) return;
-    if (!this.validSession()) { this.invalidateCafe(); return; }
+    if (!this.validSession(settleHidden)) { this.invalidateCafe(); return; }
     const snapshot = this.snapshot(this._visible && this.data.view !== 'rest'); if (!snapshot) return false;
     if (snapshot.epoch !== this._clearEpoch || !snapshot.state.playReady) { this.invalidateCafe(); return false; }
     const budget = snapshot.budget;
@@ -241,7 +255,7 @@ Page({
     }
     return true;
   },
-  validSession() { if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && this.data.view !== 'rest'); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
+  validSession(settleHidden = false) { if ((!this._shown || !this._visible) && !settleHidden) return false; if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && this.data.view !== 'rest'); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
   invalidateCafe() {
     if (this.data.storageUnavailable && this._clearEpoch === familyClearEpoch()) return;
     this._visible = false; this._clockRun++; this.stopDemo(); this.clearDuet(true);
@@ -340,7 +354,7 @@ Page({
   cafeAction(e?: WechatMiniprogram.TouchEvent) {
     const retry = e?.currentTarget?.dataset;
     if (retry?.action === 'retry-storage') {
-      if (this.data.storageUnavailable && (retry.cafeToken === this.data.cafeToken || retry.cafeToken === String(this.data.cafeToken))) this.retryStorage();
+      if (this.data.storageUnavailable && (retry.cafeToken === this.data.cafeToken || retry.cafeToken === String(this.data.cafeToken))) this.retryStorage(e);
       return;
     }
     if (!this._visible) return;
@@ -536,13 +550,14 @@ Page({
   },
   holdDemo() {},
   exit() {
-    this.onHide(); const run = this._clockRun, clear = this._clearEpoch;
+    this.pausePage(); const run = this._clockRun, clear = this._clearEpoch;
     const current = () => {
-      if (run !== this._clockRun || this._visible) return false;
-      if (clear !== familyClearEpoch() || clear !== this._clearEpoch || !this.validSession()) { this.invalidateCafe(); return false; }
+      if (clear !== familyClearEpoch() || clear !== this._clearEpoch) { this.invalidateCafe(); return false; }
+      if (!this._shown || this._shownEpoch !== familyClearEpoch() || run !== this._clockRun || this._visible) return false;
+      if (clear !== familyClearEpoch() || clear !== this._clearEpoch || !this.validSession(true)) { this.invalidateCafe(); return false; }
       return true;
     };
-    const restore = () => { if (current()) this.onShow(); };
+    const restore = () => { if (current()) this.resumeStorage(); };
     const home = () => { if (!current()) return; try { wx.reLaunch({ url: '/pages/family-home/family-home', fail: restore }); } catch { restore(); } };
     try { wx.navigateBack({ fail: home }); } catch { home(); }
   },

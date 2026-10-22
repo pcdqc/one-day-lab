@@ -14,7 +14,7 @@ Page({
   _foxNavigation: 0, _foxNavigating: false,
   data: {
     reviewed,
-    storageUnavailable: false,
+    storageUnavailable: false, readToken: 0,
     mode: "role",
     gate: false,
     state: readState(),
@@ -22,6 +22,15 @@ Page({
     challenge: "",
     destination: "adult",
     activity: "" as "" | "motion",
+  },
+  _readShown: false, _readEpoch: -1, _readSerial: 0,
+  rotateReadToken() { ++this._readSerial; if (this.data.storageUnavailable) this.setData({ readToken: this._readSerial }); },
+  readPending() { this.rotateReadToken(); this.setData({ storageUnavailable: true, readToken: this._readSerial }); },
+  retryRead(e?: WechatMiniprogram.TouchEvent) {
+    const token = e?.currentTarget?.dataset?.readToken;
+    if (!this._readShown || this._readEpoch !== familyClearEpoch() || !this.data.storageUnavailable
+      || (token !== this.data.readToken && token !== String(this.data.readToken))) return;
+    this.rotateReadToken(); this.retryStorage();
   },
   onLoad(q: Record<string, string | undefined> = {}) {
     const invite = parseInvite(q.challenge, catalog.version);
@@ -38,13 +47,14 @@ Page({
     });
   },
   onShow() {
+    this._readShown = true; this._readEpoch = familyClearEpoch(); this.rotateReadToken();
     ++this._foxNavigation; this._foxNavigating = false;
     this._theatreEpoch=familyClearEpoch();this._theatreVisible=true;
     this.retryStorage();
   },
   retryStorage() {
     const result = this.data.activity === "motion" ? readFamilySnapshot(false) : readStateChecked();
-    if (!result.ok) { this.setData({ storageUnavailable: true }); return false; }
+    if (!result.ok) { this.readPending(); return false; }
     this.setData({ state: result.state, storageUnavailable: false });
     if (this.data.activity === "motion" && result.state.budget.restUntil > Date.now()) this.setData({ activity: "" });
     return true;
@@ -62,7 +72,9 @@ Page({
   large() {
     if (patchState(latest => ({ large: !latest.large }))) this.retryStorage();
   },
+  onUnload() { this.onHide(); },
   onHide() {
+    this._readShown = false; this.rotateReadToken();
     this._theatreVisible=false;
     this.setData({ mode: "role", message: "", challenge: "", destination: "adult", activity: "" });
   },
@@ -188,7 +200,7 @@ Page({
   preparePlay(destination: "kids" | "team") {
     this.setData({ destination, challenge: "", activity: "" });
     const result = readStateChecked();
-    if (!result.ok) { this.setData({ storageUnavailable: true }); return; }
+    if (!result.ok) { this.readPending(); return; }
     this.setData({ storageUnavailable: false });
     if (result.state.playReady) this.openPlay();
     else this.setData({ mode: "prepare" }, () => wx.pageScrollTo({ scrollTop: 0, duration: 0 }));
@@ -201,7 +213,7 @@ Page({
     const destination = this.data.destination;
     if (!["kids", "team"].includes(destination)) return;
     const result = readFamilySnapshot(false);
-    if (!result.ok) { this.setData({ storageUnavailable: true }); return; }
+    if (!result.ok) { this.readPending(); return; }
     this.setData({ storageUnavailable: false });
     if (!result.state.playReady) { this.setData({ mode: "prepare" }); return; }
     if (this.data.activity === "motion" && result.budget.restUntil > Date.now()) this.setData({ activity: "" });

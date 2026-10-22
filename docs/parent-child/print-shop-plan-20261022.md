@@ -1,6 +1,6 @@
 # 《小街印书铺》六关有限合同
 
-日期：2026-10-22。合同版本：`print-shop-contract-v1`；研究模型：`print-shop-design-model-v1-p2-r1`；产品里程碑：`print-shop-implementation-r6-trusted-snapshot`。状态：**内容draft；独立Astra方案已PASS，r5独立Astra限定代码复评PASS，原四P2代码缺陷已关闭；r6适配共享读取故障P1并完成真实共享bundle/Map回归，待父线统一集成与独立复评；原生完整路径与96评分仍未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`，唯一开发工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，当前未提交。
+日期：2026-10-22。合同版本：`print-shop-contract-v1`；研究模型：`print-shop-design-model-v1-p2-r1`；产品里程碑：`print-shop-implementation-r7-readonly-effects`。状态：**内容draft；独立Astra方案已PASS，r5限定代码PASS保留；r6独立复评因高频预算写入PS-R6-01判NOT PASS；r7已修复并完成真实bundle/Map及空输出目录验证，待精确新head复评；原生完整路径与96评分仍未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`，唯一开发工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，当前未提交。
 
 方案PASS由父线正式转达：会话 `01a163f8-6564-7283-8b64-8c2c0fe09124`，复评turn `01a16406-68f3-78f1-831a-a646de3122ab`，适用合同v1/模型v1-p2-r1，唯一P2关闭。迁移的研究 `review-receipt.json` 在实施前核得 SHA256 `b6d36a8a52c2f117a6d69a75fc936458cc89581740b9062fc5f0692ced4bf476`，匹配父线回执；此历史收据保持原样，产品证据另存 `implementation-evidence.json`。本次文档更新记录实施状态，不改变获批有限机制；方案PASS不代替代码、原生、真人或96分。验收记录见 [print-shop-acceptance-20261022.md](print-shop-acceptance-20261022.md)。旧cms-review-queue树的迁移前快照由父线保留，本线不再写入。
 
@@ -295,3 +295,20 @@ prepare、action、level、点按、拖动落槽以及Canvas测量、r5布局确
 | 后续关卡决策变化10 | 对齐B1上墨、B2朝向、B3字位、B4换一字、B5同纸套准、B6一套字两张页的已有证书；不改材料/判定凑难度 | 原生B5红先黑后和错位恢复、B6山先家后及首张快照保留；独立固定量尺评分、真人趣味/复玩观察 |
 
 r6回收确认前保持18文件冻结；可先做以上不改源的审计与ignored证据整理。语义不变的局部修复须以新的明确修订及清单交回，不能暗改已交r6；实质机制、材料、胜负或关卡决定变化先交Astra方案。真正依赖父线的UI/Git/shared/配置/原生和独立审查不越权，缺少真人证据不造签收。
+
+
+## 16. r7纯检查、旧事件隔离与CI空目录（2026-10-23）
+
+r6父线集成head `666dfc45f1404bdda1fa8e0b7730c6f843f4585b` 的独立Astra结论NOT PASS，唯一新发现PS-R6-01：allowed→tick→readFamilySnapshot导致60次touchMove写60次、10次测量写10次、20帧RAF写20次。正式局面未变不等于没有存储副作用。§14中r6每帧走完整snapshot的实现已被本节替代；未知恢复和旧四P2代码级关闭仍按各自证据保留，不继承为r7通过。
+
+本轮先核对本树共享文件与父线不同，再按父线显式授权同步family.ts/family-runtime.ts作为只读验证依赖；测试所用两个SHA精确匹配r6独立报告，见 `dependency-snapshot-r7.json`。共享文件不在回传ownedFiles里，禁止覆盖父线后续核心WIP。
+
+纯坐标、Canvas测量/初始化、绘制、动画帧和结果定位回调使用readStateChecked：读前先拒绝旧epoch/session/generation/token、隐藏和非play/工具状态，读后复核身份及同epoch prepared。可信未来restUntil立即停止效果并显示真实休息，不调用预算结算；read/invalid/conflict仍取消瞬态进入unavailable、保留六关正式状态。正式动作/准备/松手与周期timer保留完整snapshot。渲染不再负责启动预算；真实休息到期、预备会话进入、关闭帮助、切关/重开重新开始玩时，由控制器立即取得完整active快照，第二次失败则停止，不能等下一秒timer才起算。
+
+旧timer现在捕获独立clock generation和epoch，隐藏、退出或重新onShow会作废旧timer；正常动作更新token不使当前有效timer失效。tick不再替旧epoch做sync后写默认记录，只有真实onShow重新绑定epoch。实际_visible与故障view分开，retry不是onShow，隐藏后的旧retry不能恢复页面。onHide只结算当前可见、同epoch会话；退出fail继续先核对request/epoch/可见性，未知不解除别的导航锁。
+
+实际跨毫秒回归先复现4项失败，再证明60move/10measure/20RAF均为0次预算写、保持正式局面和已存预算；合法松手/周期timer仍累计全部时长。拆分只读后自查发现四种进入play路径原本依靠渲染副作用启动预算，保留 `activation-r7-before.log`，已在控制器修正，并对包括重开在内五种进入路径验证首段1秒不漏。1/4/14/16秒的纯预览读失败仍只累计5秒，旧回调在clear后不建记录、在新会话active时零读写且不改budget，pending导航锁继续通过。
+
+CI新增明确授权范围：PR152/run39838147345的三项ENOENT来自测试写布局/揭纸证据前未建artifacts目录，本机旧目录掩盖问题。测试加载时recursive mkdir，并可用PRINT_SHOP_TEST_OUTPUT_DIR把全部输出及bundle路径放到独立目录；所有原断言保留，不改CI或跳过测试。实际用全新空根目录及不存在的nested-output运行真实共享/Map全套100项，退出0、六份预期证据存在；没有复制源码/归档整树、读AppID配置或删旧证据，见 `clean-output-r7.json`。
+
+r7独占闭包tsc通过，隔离包61,483字节≤98,304；WXML/WXSS未变，按精确源指纹复用官方编译成功证据。新增只修改Page、Page测试和两份文档共4文件，规则/mask/scene/SVG/界面文案均保持r6。精确清单和实际命令见r7 receipt/packet，父线接入新head后统一全仓、远端CI和同Astra复评。长期六关/固定六维96及真人/原生缺口仍未完成，§15独立工作与外部依赖划分继续适用。

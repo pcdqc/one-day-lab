@@ -1,4 +1,4 @@
-import { readFamilySnapshot, childBudget, familyClearEpoch, printShopPrepared, preparePrintShop } from '../../../lib/family-runtime.ts';
+import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, printShopPrepared, preparePrintShop } from '../../../lib/family-runtime.ts';
 import { createPrint, reducePrint, printActionReason, printVerdict, printMatch, printComplete, printStock, printTargetLabel, GLYPHS, GLYPH_ASSETS, PRINT_LEVELS, PRINT_METADATA, type PrintState, type PrintAction, type PrintLevel, type Glyph, type Plate, type Slot, type Offset, type PrintTarget } from '../../../../../packages/family/print-shop.ts';
 import { drawPrint, printScene, printRuns, printReliefRuns } from './scene.ts';
 type Input={currentTarget:{dataset:Record<string,unknown>};touches?:Touch[];changedTouches?:Touch[]};
@@ -10,7 +10,7 @@ const isLevel=(n:number):n is PrintLevel=>Number.isInteger(n)&&n>=1&&n<=6;
 type WindowInfo=Pick<WechatMiniprogram.SystemInfo,'windowWidth'|'windowHeight'|'screenHeight'|'statusBarHeight'|'safeArea'>&{screenTop?:number};
 const slots=['左一','左二','右二','右一'];
 Page({
-  _trusted:false,_resumePlay:false,_epoch:-1,_session:0,_visible:false,_leaving:false,_leaveRequest:0,_canvasGen:0,_drawGen:0,
+  _clockGen:0,_trusted:false,_resumePlay:false,_epoch:-1,_session:0,_visible:false,_leaving:false,_leaveRequest:0,_canvasGen:0,_drawGen:0,
   _games:{} as Partial<Record<PrintLevel,PrintState>>,_level:1 as PrintLevel,_game:null as PrintState|null,
   _clock:null as ReturnType<typeof setInterval>|null,_canvas:null as WechatMiniprogram.Canvas|null,_ctx:null as CanvasRenderingContext2D|null,
   _rect:null as Rect|null,_raf:null as number|null,_drag:null as Drag|null,_ignoreTapUntil:0,_touchCancelled:false,
@@ -24,7 +24,11 @@ Page({
   onLoad(){this._epoch=familyClearEpoch();this._games={};this._game=null;this._level=1;},
   alive(){return this._visible&&!this._leaving&&this._epoch===familyClearEpoch();},
   valid(e:Input){return this.alive()&&String(e.currentTarget.dataset.token)===String(this._session);},
-  stopClock(){if(this._clock!==null)clearInterval(this._clock);this._clock=null;},
+  stopClock(){++this._clockGen;if(this._clock!==null)clearInterval(this._clock);this._clock=null;},
+  startClock(){
+    this.stopClock();if(!this.alive())return;const gen=this._clockGen,epoch=this._epoch;
+    this._clock=setInterval(()=>{if(gen!==this._clockGen||epoch!==this._epoch||!this.alive())return;this.tick();},1000);
+  },
   cancelDrag(){this._drag=null;if(this.data.ghost)this.setData({ghost:null});},
   stopDraw(){++this._drawGen;if(this._raf!==null&&this._canvas)this._canvas.cancelAnimationFrame(this._raf);this._raf=null;if(this.data.busy)this.setData({busy:false});},
   releaseCanvas(){this.stopDraw();this.cancelDrag();++this._canvasGen;this._canvas=null;this._ctx=null;this._rect=null;},
@@ -56,25 +60,35 @@ Page({
   onShow(){
     this.stopClock();this.releaseCanvas();this._visible=true;this._leaving=false;++this._session;++this._leaveRequest;this.syncEpoch();
     this.setData({...this.dimensions(),tools:false,canvasError:false,selected:null,material:null,notice:'',token:this._session});
-    this.tick(true);if(this.alive())this._clock=setInterval(()=>this.tick(),1000);
+    this.tick(true);this.startClock();
   },
   onReady(){this.initCanvas();},
   onResize(){if(!this.alive())return;this.releaseCanvas();++this._session;this.setData({...this.dimensions(),selected:null,material:null,token:this._session});if(this.tick()){this.paint();this.initCanvas();}},
   onHide(){const settle=this.alive()&&this._game!==null&&printShopPrepared();this._visible=false;++this._session;++this._leaveRequest;this.stopClock();this.releaseCanvas();if(settle)childBudget(false);},
   onUnload(){this.onHide();this._games={};this._game=null;},
   tick(refresh=false){
-    if(!this._visible||this._leaving){this.stopClock();this.releaseCanvas();return false;}this.syncEpoch();
+    if(!this.alive()){this.stopClock();this.releaseCanvas();return false;}
     const active=this._game!==null&&(this.data.view==='play'||this.data.view==='unavailable'&&this._resumePlay)&&!this.data.tools;
-    const snapshot=readFamilySnapshot(active);
+    let snapshot=readFamilySnapshot(active);
     if(!snapshot.ok){this.unavailable(snapshot.reason);return false;}
     if(snapshot.epoch!==this._epoch||snapshot.epoch!==familyClearEpoch()){this.unavailable('conflict');return false;}
     this._trusted=true;
     if(!printShopPrepared()){
       if(this._game){this.releaseCanvas();this._games={};this._game=null;this._level=1;refresh=true;}
     }else if(!this._game){this._game=this._games[this._level]||createPrint(this._level);refresh=true;}
-    const restSeconds=Math.max(0,Math.ceil((snapshot.budget.restUntil-Date.now())/1000));
-    const view=restSeconds>0?'rest':this._game?'play':'prepare';
-    const rebuild=refresh||view!==this.data.view||snapshot.state.large!==this.data.large;
+    let restSeconds=Math.max(0,Math.ceil((snapshot.budget.restUntil-Date.now())/1000));
+    let view=restSeconds>0?'rest':this._game?'play':'prepare';
+    let rebuild=refresh||view!==this.data.view||snapshot.state.large!==this.data.large;
+    if(view==='play'&&!active&&(rebuild||!this.data.tools)){
+      // A trusted rest/recovery/initial transition is now actually starting play.
+      // Use the whole new snapshot; rendering must never start the budget clock.
+      const started=readFamilySnapshot(true);
+      if(!started.ok){this.unavailable(started.reason);return false;}
+      if(started.epoch!==this._epoch||started.epoch!==familyClearEpoch()){this.unavailable('conflict');return false;}
+      snapshot=started;restSeconds=Math.max(0,Math.ceil((snapshot.budget.restUntil-Date.now())/1000));
+      view=restSeconds>0?'rest':this._game?'play':'prepare';
+      rebuild=refresh||view!==this.data.view||snapshot.state.large!==this.data.large;
+    }
     if(rebuild){this.releaseCanvas();++this._session;}
     this._resumePlay=view==='play';
     const status={view,restSeconds,large:snapshot.state.large,readFailureReason:'',budgetUnsaved:!snapshot.persisted,token:this._session};
@@ -88,6 +102,19 @@ Page({
     if(!this.valid(e)||this.data.view!=='prepare'||!this.tick()||!this.valid(e)||this.data.view!=='prepare')return;
     if(!preparePrintShop(this._epoch)){this.tick();if(this.data.view==='prepare')this.setData({notice:'暂时未能确认准备，请重试。'});return;}
     this._game=createPrint();this._level=1;this._games={};++this._session;this.setData({view:'play',token:this._session});this.tick(true);
+  },
+  checkedPlay(){
+    // Pure preview/render permission: reject stale owners before any shared read.
+    const session=this._session;
+    if(!this.alive()||!this._game||this.data.view!=='play'||this.data.tools)return false;
+    const checked=readStateChecked();
+    if(!checked.ok){this.unavailable(checked.reason);return false;}
+    if(session!==this._session||checked.epoch!==this._epoch||!this.alive()||!printShopPrepared())return false;
+    if(checked.state.budget.restUntil>Date.now()){
+      this.releaseCanvas();++this._session;this._resumePlay=false;
+      this.setData({view:'rest',restSeconds:Math.ceil((checked.state.budget.restUntil-Date.now())/1000),tools:false,selected:null,material:null,token:this._session});return false;
+    }
+    return true;
   },
   allowed(){const session=this._session;if(!this.alive()||!this._game||this.data.view!=='play'||!this.tick())return false;return session===this._session&&this.alive()&&this._trusted&&this.data.view==='play'&&Boolean(this._game)&&!this.data.tools;},
   paint(){
@@ -137,15 +164,15 @@ Page({
     this.stopDraw();this.cancelDrag();++this._session;this.setData({inspection:mode,selected:null,material:null,notice:'',token:this._session});this.paint();this.draw();
   },
   level(e:Input){if(!this.valid(e)||!this.alive()||this.data.view!=='play'||!this.data.tools)return;if(!this.tick()||!this.valid(e)||this.data.view!=='play')return;const id=Number(e.currentTarget.dataset.level);if(!isLevel(id))return;
-    this.releaseCanvas();this._level=id;this._game=this._games[id]||createPrint(id);++this._session;this.setData({...this.dimensions(),tools:false,canvasError:false,inspection:'work',selected:null,material:null,notice:'',token:this._session});this.paint();this.initCanvas();
+    this.releaseCanvas();this._level=id;this._game=this._games[id]||createPrint(id);++this._session;this.setData({...this.dimensions(),tools:false,canvasError:false,inspection:'work',selected:null,material:null,notice:'',token:this._session});this.tick(true);
   },
   action(e:Input){
     if(!this.valid(e)||!this.alive()||this.data.view!=='play')return;if(!this.tick()||!this.valid(e)||this.data.view!=='play')return;
     const a=String(e.currentTarget.dataset.action);
-    if(a==='tools'){this.releaseCanvas();++this._session;this.setData({tools:!this.data.tools,selected:null,material:null,token:this._session});this.paint();if(!this.data.tools)this.initCanvas();return;}
+    if(a==='tools'){this.releaseCanvas();++this._session;this.setData({tools:!this.data.tools,selected:null,material:null,token:this._session});if(this.data.tools){this.tick();this.paint();}else this.tick(true);return;}
     if(a==='motion'){this.stopDraw();++this._session;this.setData({motion:!this.data.motion,token:this._session});this.paint();this.draw();return;}
     if(a==='canvas'){this.releaseCanvas();++this._session;this.setData({canvasError:false,token:this._session});this.paint();this.initCanvas();return;}
-    if(a==='restart'&&this.data.tools){this._game=createPrint(this._level);this.releaseCanvas();++this._session;this.setData({tools:false,inspection:'work',selected:null,material:null,notice:'本关的版面和印页都从头开始。',token:this._session});this.paint();this.initCanvas();return;}
+    if(a==='restart'&&this.data.tools){this._game=createPrint(this._level);this.releaseCanvas();++this._session;this.setData({tools:false,inspection:'work',selected:null,material:null,notice:'本关的版面和印页都从头开始。',token:this._session});this.tick(true);return;}
     if(a==='cancel'){if(!this.allowed())return;this.cancelDrag();++this._session;this.setData({selected:null,material:null,notice:'已取消选择，版面和纸保留。',token:this._session});this.paint();this.draw();return;}
     if(a==='remove'){if(this.data.selected!==null)this.commit({type:'remove',slot:this.data.selected});return;}
     if(['ink','cover','lift','continue','new','deliver','turn'].includes(a))this.commit({type:a as 'ink'});
@@ -156,7 +183,7 @@ Page({
     const gen=++this._canvasGen,epoch=this._epoch;
     try{wx.createSelectorQuery().select('#printCanvas').fields({node:true,size:true,rect:true}).exec((result:Array<Rect&{node?:WechatMiniprogram.Canvas}>)=>{
       if(!this.alive()||gen!==this._canvasGen||epoch!==this._epoch||this.data.tools||this.data.canvasError||this.data.view!=='play')return;
-      if(!this.allowed()||gen!==this._canvasGen||epoch!==this._epoch)return;
+      if(!this.checkedPlay()||gen!==this._canvasGen||epoch!==this._epoch)return;
       const r=result?.[0],canvas=r?.node;if(!canvas||!r.width||!r.height){this.canvasFailed();return;}
       try{const ctx=canvas.getContext('2d') as CanvasRenderingContext2D;if(!ctx)throw Error('No context');const dpr=Math.min(3,wx.getSystemInfoSync().pixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.scale(canvas.width/r.width,canvas.height/r.height);this.stopDraw();this._canvas=canvas;this._ctx=ctx;this._rect=r;this.draw();}catch{this.canvasFailed();}
     });}catch{this.canvasFailed();}
@@ -165,7 +192,7 @@ Page({
     const epoch=this._epoch,session=this._session,gen=this._drawGen;
     this.setData({busy:false},()=>{
       if(!this.alive()||epoch!==this._epoch||session!==this._session||gen!==this._drawGen||this.data.view!=='play'||this.data.tools||this.data.inspection!=='work'||this._game?.phase!=='revealed')return;
-      if(!this.allowed()||epoch!==this._epoch||session!==this._session||gen!==this._drawGen)return;
+      if(!this.checkedPlay()||epoch!==this._epoch||session!==this._session||gen!==this._drawGen)return;
       try{wx.pageScrollTo({selector:'#printResult',duration:this.data.motion?160:0});}catch{/* Result stays beside the imprint and remains manually scrollable. */}
     });
   },
@@ -173,7 +200,7 @@ Page({
     if(!this.data.motion||!this._ctx||!this._canvas?.requestAnimationFrame){this.draw(true);return;}
     const epoch=this._epoch,session=this._session,gen=this._drawGen,canvas=this._canvas;
     const same=()=>this.alive()&&epoch===this._epoch&&session===this._session&&gen===this._drawGen&&canvas===this._canvas&&this.data.view==='play'&&!this.data.tools&&this.data.inspection==='work'&&this._game?.phase==='revealed';
-    const current=()=>same()&&this.allowed()&&same();
+    const current=()=>same()&&this.checkedPlay()&&same();
     const fallback=()=>{if(!current())return;this.draw();this.focusResult();};
     // Wait for the revealed layout and the zero-duration work-surface scroll.
     // No meaningful hinge frame is started while the canvas is offscreen.
@@ -183,17 +210,17 @@ Page({
     });
   },
   draw(reveal=false){
-    this.stopDraw();if(!this.allowed()||!this._game)return;
+    if(!this.checkedPlay()||!this._game)return;this.stopDraw();
     if(!this._ctx||!this._canvas){if(reveal)this.focusResult();return;}
     const scene=printScene(this._game,this.data.inspection),ctx=this._ctx,canvas=this._canvas,gen=this._drawGen,session=this._session;
     const render=(p:number)=>{try{drawPrint(ctx,scene,this.data.width,this.data.height,p);return true;}catch{this.canvasFailed();if(reveal)this.focusResult();return false;}};
     if(!reveal||!this.data.motion||!canvas.requestAnimationFrame){if(render(1)&&reveal)this.focusResult();return;}
     let start:number|null=null,finished=false;this.setData({busy:true});
-    const frame=(time:number)=>{if(finished||!this.alive()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas||this.data.view!=='play')return;if(!this.allowed()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas)return;start??=time;const p=Math.min(1,Math.max(0,(time-start)/420));if(!render(p))return;if(p<1)this._raf=canvas.requestAnimationFrame(frame);else{finished=true;this._raf=null;this.focusResult();}};
+    const frame=(time:number)=>{if(finished||!this.alive()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas||this.data.view!=='play')return;if(!this.checkedPlay()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas)return;start??=time;const p=Math.min(1,Math.max(0,(time-start)/420));if(!render(p))return;if(p<1)this._raf=canvas.requestAnimationFrame(frame);else{finished=true;this._raf=null;this.focusResult();}};
     this._raf=canvas.requestAnimationFrame(frame);
   },
   onPageScroll(){this.cancelDrag();this._rect=null;this.measureRect();},
-  measureRect(){if(!this.alive()||!this._canvas)return;const gen=this._canvasGen;try{wx.createSelectorQuery().select('#printCanvas').boundingClientRect((r:Rect)=>{if(this.alive()&&gen===this._canvasGen&&this.allowed()&&gen===this._canvasGen)this._rect=r&&r.width>0?r:null;}).exec();}catch{this._rect=null;}},
+  measureRect(){if(!this.alive()||!this._canvas)return;const gen=this._canvasGen;try{wx.createSelectorQuery().select('#printCanvas').boundingClientRect((r:Rect)=>{if(this.alive()&&gen===this._canvasGen&&this.checkedPlay()&&gen===this._canvasGen)this._rect=r&&r.width>0?r:null;}).exec();}catch{this._rect=null;}},
   point(t:Touch){const r=this._rect;if(!r)return null;const x=typeof t.clientX==='number'?t.clientX-r.left:t.x,y=typeof t.clientY==='number'?t.clientY-r.top:t.y;return typeof x==='number'&&typeof y==='number'&&Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;},
   touchStart(e:Input){
     if(!this.valid(e)||!this.allowed()||this._game?.phase!=='open'||this.data.inspection!=='work'||![3,4,6].includes(this._level))return;
@@ -207,7 +234,7 @@ Page({
   touchMove(e:Input){
     // A rejected old event must not clear a newer gesture or its preview.
     if(!this.valid(e))return;const d=this._drag;if(!d||d.session!==this._session)return;
-    if(!this.allowed()||e.touches?.length!==1){this.cancelTouch();return;}
+    if(!this.checkedPlay()||e.touches?.length!==1){this.cancelTouch();return;}
     const t=e.touches[0],p=this.point(t);if(t.identifier!==d.id||!p){this.cancelTouch();return;}
     if(Math.hypot(p.x-d.x,p.y-d.y)>8)d.moved=true;
     if(d.moved&&d.glyph)this.setData({ghost:{asset:GLYPH_ASSETS[d.glyph],x:p.x-24,y:p.y-24}});
@@ -234,6 +261,6 @@ Page({
   home(e:Input){
     if(!this.valid(e))return;const epoch=this._epoch,request=++this._leaveRequest,settle=this._game!==null&&printShopPrepared();
     this._leaving=true;++this._session;this.stopClock();this.releaseCanvas();if(settle)childBudget(false);
-    wx.reLaunch({url:'/pages/family-home/family-home',fail:()=>{if(!this._visible||!this._leaving||request!==this._leaveRequest||epoch!==this._epoch||epoch!==familyClearEpoch())return;this._leaving=false;++this._session;this.setData({notice:'暂时没能返回，可以再点退出。',token:this._session});this.tick();this.paint();this.initCanvas();if(this._clock===null&&this.alive())this._clock=setInterval(()=>this.tick(),1000);}});
+    wx.reLaunch({url:'/pages/family-home/family-home',fail:()=>{if(!this._visible||!this._leaving||request!==this._leaveRequest||epoch!==this._epoch||epoch!==familyClearEpoch())return;this._leaving=false;++this._session;this.setData({notice:'暂时没能返回，可以再点退出。',token:this._session});this.tick();this.paint();this.initCanvas();if(this._clock===null&&this.alive())this.startClock();}});
   },
 });

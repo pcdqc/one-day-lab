@@ -50,7 +50,7 @@ Page({
  },
  tick(){
   if(!this.alive()){this.stopTimers();return false;}
-  const snapshot=readFamilySnapshot(this._game!==null&&this.data.view!=='rest'&&this.data.ready);
+  const snapshot=readFamilySnapshot(this._game!==null&&this.data.ready);
   if(!snapshot.ok){this.readUnavailable();return false;}
   this._trial=snapshot.state.theatreTrial;this.setData({large:snapshot.state.large,ready:snapshot.state.theatreReady});
   const b=snapshot.budget;

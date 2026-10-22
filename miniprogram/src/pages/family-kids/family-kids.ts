@@ -99,7 +99,7 @@ Page({
   _gardenClearEpoch: 0,
   _gardenLoaded: false,
   _gardenPrevious: null as GardenLayout | null,
-  data: { storageUnavailable: false, rewardPending: false,
+  data: { storageUnavailable: false, storageToken: 0, rewardPending: false,
     reviewed,
     view: "menu",
     game: "kitchen" as Game,
@@ -135,6 +135,8 @@ Page({
     makerCount: 0,
     makerPlaying: false,
   },
+  _shown: false, _shownEpoch: -1, _storageToken: 0,
+  rotateStorageToken() { ++this._storageToken; if (this.data.storageUnavailable) this.setData({ storageToken: this._storageToken }); },
   permission() {
     const result = readStateChecked();
     if (!result.ok) { this.storageFailed(); return null; }
@@ -142,19 +144,24 @@ Page({
   },
   snapshot(active = false) {
     const permission = this.permission(); if (!permission) return null;
-    if (!permission.state.playReady) { this._visible = false; this.onHide(); return null; }
+    if (!permission.state.playReady) { this._visible = false; this.pausePage(); return null; }
     const result = readFamilySnapshot(active);
     if (!result.ok) { this.storageFailed(); return null; }
-    if (!result.state.playReady) { this._visible = false; this.onHide(); return null; }
+    if (!result.state.playReady) { this._visible = false; this.pausePage(); return null; }
     return result;
   },
   storageFailed() {
     if (this.data.storageUnavailable) return;
-    this.setData({ storageUnavailable: true }); this._visible = false; this._clockRun++;
+    this.rotateStorageToken(); this.setData({ storageUnavailable: true, storageToken: this._storageToken }); this._visible = false; this._clockRun++;
     if (this._timer) clearInterval(this._timer); this._timer = null;
     this.stopMaker(); this.closeDemo(); this.clearKitchenResponse(); this.invalidateGarden(); this.setData({ taskToken: ++this._taskEpoch });
   },
-  retryStorage() { this.onShow(); },
+  retryStorage(e?: WechatMiniprogram.TouchEvent) {
+    const token = e?.currentTarget?.dataset?.storageToken;
+    if (!this._shown || this._shownEpoch !== familyClearEpoch() || !this.data.storageUnavailable
+      || (token !== this.data.storageToken && token !== String(this.data.storageToken))) return;
+    this.rotateStorageToken(); this.resumeStorage();
+  },
   retryReward() { if (!this._visible || !this.clock() || !this.data.rewardPending) return; this.task(); },
   onLoad(q: Record<string, string | undefined> = {}) {
     const invite = parseInvite(q.challenge, catalog.version);
@@ -174,6 +181,10 @@ Page({
     wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=kids" + challenge });
   },
   onShow() {
+    this._shown = true; this._shownEpoch = familyClearEpoch(); this.rotateStorageToken(); this.resumeStorage();
+  },
+  resumeStorage() {
+    if (!this._shown || this._shownEpoch !== familyClearEpoch()) return;
     this._visible = false;
     this.syncGardenClear();
     const permission = this.permission(); if (!permission) return;
@@ -195,6 +206,9 @@ Page({
     }
   },
   onHide() {
+    this._shown = false; this.rotateStorageToken(); this.pausePage();
+  },
+  pausePage() {
     const wasVisible = this._visible;
     this._visible = false;
     this._clockRun++;
@@ -202,7 +216,7 @@ Page({
     this.stopMaker();
     this.closeDemo();
     // Account for the final foreground interval before preserving the scene.
-    if (wasVisible) {
+    if (wasVisible && this._gardenClearEpoch === familyClearEpoch()) {
       const snapshot = this.snapshot(false);
       if (snapshot && snapshot.budget.restUntil > Date.now()) this.showView("rest");
     }
@@ -214,9 +228,10 @@ Page({
     if (this.data.task?.kitchen) this.setData({ hint: false });
   },
   clock() {
-    if (this._gardenClearEpoch !== familyClearEpoch()) { this._visible = false; this.onHide(); this.syncGardenClear(); return false; }
+    if (!this._shown || !this._visible) return false;
+    if (this._gardenClearEpoch !== familyClearEpoch()) { this._visible = false; this.pausePage(); this.syncGardenClear(); return false; }
     const snapshot = this.snapshot(this._visible && ["game", "maker", "decorate"].includes(this.data.view)); if (!snapshot) return false;
-    if (!snapshot.state.playReady || snapshot.epoch !== this._gardenClearEpoch) { this.onShow(); return false; }
+    if (!snapshot.state.playReady || snapshot.epoch !== this._gardenClearEpoch) { this.resumeStorage(); return false; }
     const b = snapshot.budget;
     if (b.restUntil > Date.now()) {
       this.stopMaker();
@@ -254,13 +269,13 @@ Page({
   gardenAction(e?: WechatMiniprogram.TouchEvent) {
     if (!this._visible) return;
     if (this._gardenClearEpoch !== familyClearEpoch()) {
-      this._visible = false; this.onHide(); this.syncGardenClear();
+      this._visible = false; this.pausePage(); this.syncGardenClear();
       const permission = this.permission();
       if (permission && !permission.state.playReady) this.prepareEntry();
       return;
     }
     if (!this.clock()) return;
-    if (this.syncGardenClear()) { this.onShow(); return; }
+    if (this.syncGardenClear()) { this.resumeStorage(); return; }
     const d = e?.currentTarget?.dataset;
     if (!d || (d.gardenToken !== this.data.gardenToken && d.gardenToken !== String(this.data.gardenToken))) return;
     const action = d.action;
@@ -279,7 +294,7 @@ Page({
     if (action === "menu" || action === "home") {
       this.invalidateGarden(); this.stopMaker(); this.closeDemo(); childBudget(false);
       if (action === "menu") this.setData({ view: "menu" }, scrollStart);
-      else { this.onHide(); goHome(); }
+      else { this.pausePage(); goHome(); }
       return;
     }
     if (action === "retry") {
@@ -314,10 +329,10 @@ Page({
     if (!this._visible || this.data.view !== "menu") return;
     if (!this.clock()) return;
     if (this.data.view !== "menu") return;
-    this.onHide(); if (this.data.storageUnavailable) return;
+    this.pausePage(); if (this.data.storageUnavailable) return;
     const run = this._clockRun;
     const restore = () => {
-      if (this._clockRun === run && !this._visible) this.onShow();
+      if (this._clockRun === run && !this._visible) this.resumeStorage();
     };
     try {
       wx.navigateTo({ url: "/pages/family-team/family-team?activity=motion", fail: restore });
@@ -326,9 +341,9 @@ Page({
   openCafe() {
     if (!this._visible || this.data.view !== "menu") return;
     if (!this.clock()) return;
-    if (this.syncGardenClear()) { this.onShow(); return; } if (this.data.view !== "menu") return;
-    this.onHide(); if (this.data.storageUnavailable) return; const run = this._clockRun;
-    const restore = () => { if (this._clockRun === run && !this._visible) this.onShow(); };
+    if (this.syncGardenClear()) { this.resumeStorage(); return; } if (this.data.view !== "menu") return;
+    this.pausePage(); if (this.data.storageUnavailable) return; const run = this._clockRun;
+    const restore = () => { if (this._clockRun === run && !this._visible) this.resumeStorage(); };
     try { wx.navigateTo({ url: "/pages/family-cafe/family-cafe", fail: restore }); } catch { restore(); }
   },
   openSnackShop() {
@@ -343,13 +358,13 @@ Page({
     const snapshot = this.snapshot(false); if (!snapshot) return;
     if (clear !== snapshot.epoch || !snapshot.state.playReady) { invalidate(); return; }
     if (!this.clock()) return; if (this.data.view !== "menu") return;
-    this.onHide(); if (this.data.storageUnavailable) return; const run = this._clockRun;
+    this.pausePage(); if (this.data.storageUnavailable) return; const run = this._clockRun;
     const restore = () => {
-      if (run !== this._clockRun || this._visible) return;
+      if (!this._shown || this._shownEpoch !== familyClearEpoch() || run !== this._clockRun || this._visible) return;
       if (clear !== familyClearEpoch()) { invalidate(); return; }
       const snapshot = this.snapshot(false); if (!snapshot) return;
       if (clear !== snapshot.epoch || !snapshot.state.playReady) { invalidate(); return; }
-      this.onShow();
+      this.resumeStorage();
     };
     try { wx.navigateTo({ url: "/pages/family-snack-shop/family-snack-shop", fail: restore }); } catch { restore(); }
   },
@@ -373,7 +388,7 @@ Page({
     this.invalidateGarden();
     this.stopMaker();
     const snapshot = this.snapshot(true); if (!snapshot) return;
-    if (!snapshot.state.playReady) { this.onShow(); return; }
+    if (!snapshot.state.playReady) { this.resumeStorage(); return; }
     if (snapshot.budget.restUntil > Date.now()) {
       this.showView("rest");
       return;
@@ -398,7 +413,7 @@ Page({
     if (!task) {
       this.setData({ rewardPending: true });
       const snapshot = this.snapshot(false); if (!snapshot) return;
-      if (!snapshot.state.playReady) { this.onShow(); return; }
+      if (!snapshot.state.playReady) { this.resumeStorage(); return; }
       if (snapshot.budget.restUntil > Date.now()) {
         this.showView("rest");
         return;
@@ -570,7 +585,7 @@ Page({
     this.stopMaker();
     this.closeDemo();
     const snapshot = this.snapshot(true); if (!snapshot) return;
-    if (!snapshot.state.playReady) { this.onShow(); return; }
+    if (!snapshot.state.playReady) { this.resumeStorage(); return; }
     if (snapshot.budget.restUntil > Date.now()) {
       this.showView("rest");
       return;
@@ -698,13 +713,13 @@ Page({
     if (this.data.view === "decorate") { this.clock(); return; }
     if (e && this.data.view === "game" && this.data.task?.kitchen) return;
     if (this.data.task?.kitchen) this.setData({ hint: false });
-    this.onHide();
+    this.pausePage();
     goHome();
   },
   parent() {
     if (!this._visible) return;
     if (this.data.task?.kitchen) this.setData({ hint: false });
-    this.onHide();
+    this.pausePage();
     wx.reLaunch({ url: "/pages/family-home/family-home?gate=1" });
   },
   share() {

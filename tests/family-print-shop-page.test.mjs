@@ -5,7 +5,8 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { bundleMiniProgram } from '../scripts/mini-bundle.mjs';
 import { PRINT_RESEARCH } from './family-print-shop-fixtures.mjs';
-const source=path.resolve('miniprogram/src'),outdir=path.resolve('artifacts/print-shop-20261022/page-test-bundle');
+const source=path.resolve('miniprogram/src'),evidenceRoot=path.resolve(process.env.PRINT_SHOP_TEST_OUTPUT_DIR||'artifacts/print-shop-20261022'),outdir=path.join(evidenceRoot,'page-test-bundle');
+fs.mkdirSync(evidenceRoot,{recursive:true});
 const plain=x=>JSON.parse(JSON.stringify(x));
 const contractMock=process.env.PRINT_SHOP_SNAPSHOT_CONTRACT_MOCK==='1',baselineR5=process.env.PRINT_SHOP_PAGE_BASELINE_R5==='1';
 if(contractMock)console.log('# r6 CONTRACT MOCK: Page is real; new shared snapshot API is a test-only shim, not actual shared integration evidence.');
@@ -189,7 +190,7 @@ test('动作滚动到工作面或结果；结果按钮在材料前，模型尺�
   h.act(p,'new');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'ink');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'cover');h.act(p,'lift');h.act(p,'deliver');assert.equal(h.scrolls.at(-1).selector,'#printResult');assert.match(p.data.notice,/书架/);
   h.select(p,3);h.cycle(p);const all=controls(template,plain(p.data));assert.ok(all.some(c=>c.event.currentTarget.dataset.action==='new'));
  }
- fs.writeFileSync('artifacts/print-shop-20261022/layout-model-r3.json',JSON.stringify({status:'VM dimension model only; no native text wrapping, visibility or touch geometry proof',estimates},null,2)+'\n');
+ fs.writeFileSync(path.join(evidenceRoot,'layout-model-r3.json'),JSON.stringify({status:'VM dimension model only; no native text wrapping, visibility or touch geometry proof',estimates},null,2)+'\n');
  const wxml=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),css=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxss','utf8');assert.ok(wxml.indexOf('ps-work-feedback')<wxml.indexOf('ps-stage'));assert.ok(wxml.indexOf('id="printResult"')<wxml.indexOf('ps-flip-guide'));assert.ok(wxml.indexOf('id="printResult"')<wxml.indexOf('ps-slot-row'));assert.match(wxml,/>印版<.*>纸背<.*>印面</);assert.match(wxml,/沿左边翻开/);assert.ok(!css.includes('text-decoration:underline'));
 });
 
@@ -224,7 +225,7 @@ for(const level of [3,6])test(`r5复现B${level}：先定位画布再启动420ms
  const last=[...h.frames.values()][0];h.frames.clear();h.advance(1);last(420);assert.equal(p.data.busy,false);assert.deepEqual(h.scrolls.map(s=>s.selector),['#printWork','#printResult']);
  const finalDraw=h.events.findLastIndex(e=>e.type==='draw'),result=h.events.findIndex(e=>e.type==='scroll'&&e.selector==='#printResult');assert.ok(result>finalDraw);assert.deepEqual(plain(p.data.game),snapshot);
  const count=h.scrolls.length,draws=h.drawCount();last(840);assert.equal(h.scrolls.length,count);assert.equal(h.drawCount(),draws,'completed RAF is terminal');
- fs.writeFileSync(`artifacts/print-shop-20261022/reveal-scroll-r5-b${level}.json`,JSON.stringify({status:'Page scheduler simulation only, not native visibility evidence',events:h.events},null,2)+'\n');
+ fs.writeFileSync(path.join(evidenceRoot,`reveal-scroll-r5-b${level}.json`),JSON.stringify({status:'Page scheduler simulation only, not native visibility evidence',events:h.events},null,2)+'\n');
 });
 
 test('r5揭纸等待视图确认和工作面定位；完成帧后再确认结果视图才滚反馈',async()=>{
@@ -355,4 +356,57 @@ test('r6可信重读触发大字重排时，旧按钮/拖动不得继续提交�
   if(source==='action')p.action(old);else h.touch(p,'End',[],[end]);
   assert.equal(p.data.large,true);assert.deepEqual(plain(p._game),before,source);assert.equal(p.data.ghost,null);assert.equal(p._drag,null);
  }
+});
+
+for(const kind of ['move','measure','RAF'])test(`r7跨毫秒${kind}高频只读，正式局面与预算不变且零预算写`,async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);h.place(p,'家',0);
+ let count,run;
+ if(kind==='move'){const start=slotPoint(h,p,0);h.touch(p,'Start',[start]);count=60;run=i=>h.touch(p,'Move',[[start[0]+12+i,start[1]]]);}
+ if(kind==='measure'){count=10;run=()=>p.measureRect();}
+ if(kind==='RAF'){h.act(p,'ink');h.act(p,'cover');p.action(h.credential(p,'action',{action:'lift'}));count=20;run=i=>{const f=[...h.frames.values()][0];assert.equal(typeof f,'function');h.frames.clear();f(i*16);};}
+ const before=plain(p._game),budget=plain(h.storage.get('family-play:v1').budget),writes=h.writeCount(),reads=h.readCount();
+ for(let i=0;i<count;i++){h.advance(kind==='RAF'?16:1);run(i);}
+ const result={kind,count,writes:h.writeCount()-writes,reads:h.readCount()-reads,formalStateUnchanged:JSON.stringify(plain(p._game))===JSON.stringify(before)};
+ fs.writeFileSync(path.join(evidenceRoot,`high-frequency-r7-${kind}.json`),JSON.stringify(result,null,2)+'\n');
+ assert.equal(result.writes,0);assert.equal(result.formalStateUnchanged,true);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);
+ if(kind==='move'){h.advance(1);h.touch(p,'End',[],[slotPoint(h,p,1)]);assert.deepEqual(plain(p._game.slots),[null,'家',null,null]);assert.ok(h.writeCount()>writes);assert.equal(h.storage.get('family-play:v1').budget.used,61);}
+ else{h.advance(1000-(kind==='RAF'?320:10));const clock=[...h.clocks.values()][0];assert.equal(typeof clock,'function');clock();assert.ok(h.writeCount()>writes);assert.equal(h.storage.get('family-play:v1').budget.used,1000);}
+});
+test('r7清除后旧timer/tick/输入/测量/RAF先拒绝，零读写且不创建记录；新会话预算不受影响',async()=>{
+ const h=await harness({canvas:true}),old=h.enter();h.select(old,3);h.place(old,'家',0);h.act(old,'ink');h.act(old,'cover');
+ const clock=[...h.clocks.values()][0];h.fault.viewDelay=true;h.fault.scrollDelay=true;old.action(h.credential(old,'action',{action:'lift'}));const layout=h.viewCallbacks.shift();layout();const position=h.scrollCallbacks.shift();position();const frame=[...h.frames.values()][0];h.frames.clear();
+ h.fault.delay=true;old.measureRect();const measure=h.pendingQueries.shift();const event={currentTarget:{dataset:{token:old.data.token,action:'new',slot:0,glyph:'小'}},touches:[],changedTouches:[]};
+ const replay=()=>{for(const call of [()=>clock(),()=>old.tick(),()=>layout(),()=>position(),()=>frame(420),()=>measure(),()=>old.action(event),()=>old.cell(event),()=>old.touchStart(event),()=>old.touchMove(event),()=>old.touchEnd(event),()=>old.touchCancel(event),()=>old.prepare(event),()=>old.retryRead(event),()=>old.home(event)]){h.advance(1);call();}};
+ assert.equal(h.family.clearFamily(),true);const writes=h.writeCount(),reads=h.readCount();replay();assert.equal(h.writeCount(),writes);assert.equal(h.readCount(),reads);assert.equal(h.storage.has('family-play:v1'),false);
+ h.fault.viewDelay=false;h.fault.scrollDelay=false;h.fault.delay=false;const current=h.enter();const state=plain(current._game),budget=plain(h.storage.get('family-play:v1').budget),w=h.writeCount(),r=h.readCount();replay();old.onHide();assert.equal(h.writeCount(),w);assert.equal(h.readCount(),r);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);assert.deepEqual(plain(current._game),state);
+});
+
+for(const route of ['rest','tools','level','prepared','restart'])test(`r7从${route}进入有效游玩立即开始计时，不因渲染只读漏掉首段`,async()=>{
+ const h=await harness({canvas:true});let p;
+ if(route==='prepared'){assert.equal(h.api.preparePrintShop(h.api.familyClearEpoch()),true);p=h.page();}
+ else{p=h.enter();if(route==='rest'){h.advance(10*60_000);p.tick();assert.equal(p.data.view,'rest');h.advance(10*60_000);p.tick();}else{h.act(p,'tools');h.advance(1000);if(route==='tools')h.act(p,'tools');else if(route==='restart')h.act(p,'restart');else h.tap(p,'level',{level:3});}}
+ assert.equal(p.data.view,'play');assert.equal(p.data.tools,false);const before=h.storage.get('family-play:v1').budget.used;assert.notEqual(h.storage.get('family-play:v1').budget.active,null);
+ h.advance(1000);p.onHide();assert.equal(h.storage.get('family-play:v1').budget.used,before+1000);
+});
+
+test('r7纯预览读失败零写并按真实1/4/14/16秒暂停恢复，不漏正式计时',async()=>{
+ const h=await harness({canvas:true});h.advance(1000);const p=h.enter();h.select(p,3);h.place(p,'家',0);const before=plain(p._game),start=slotPoint(h,p,0),end=slotPoint(h,p,1);h.touch(p,'Start',[start]);
+ h.advance(3000);h.fault.read=true;const writes=h.writeCount();h.touch(p,'Move',[end]);assert.equal(h.writeCount(),writes);assert.equal(p.data.view,'unavailable');assert.equal(p._visible,true);assert.equal(p.data.ghost,null);assert.deepEqual(plain(p._game),before);
+ h.advance(10000);p.tick();assert.equal(h.writeCount(),writes);h.fault.read=false;h.tap(p,'retryRead');assert.equal(p.data.view,'play');assert.equal(h.storage.get('family-play:v1').budget.used,3000);
+ h.advance(2000);p.onHide();assert.equal(h.storage.get('family-play:v1').budget.used,5000);
+});
+test('r7真实隐藏与读取未知分别处理；旧retry/clock不能复活或干扰新可见会话',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.fault.read=true;p.tick();assert.equal(p.data.view,'unavailable');assert.equal(p._visible,true);const retry=h.credential(p,'retryRead'),oldClock=[...h.clocks.values()][0];p.onHide();assert.equal(p._visible,false);
+ h.fault.read=false;let w=h.writeCount(),r=h.readCount();p.retryRead(retry);p.retryRead({currentTarget:{dataset:{token:p.data.token}}});oldClock();assert.equal(p._visible,false);assert.equal(p.data.view,'unavailable');assert.equal(h.writeCount(),w);assert.equal(h.readCount(),r);
+ p.onShow();assert.equal(p.data.view,'play');const budget=plain(h.storage.get('family-play:v1').budget);w=h.writeCount();r=h.readCount();h.advance(1);oldClock();p.retryRead(retry);assert.equal(h.writeCount(),w);assert.equal(h.readCount(),r);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);
+ h.advance(999);[...h.clocks.values()][0]();assert.equal(h.storage.get('family-play:v1').budget.used,1000);
+});
+test('r7只读检查遇可信未来休息不写预算，定时器自然到期后正常开始计时',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();const before=plain(p._game),stored=structuredClone(h.storage.get('family-play:v1')),rest={used:600000,active:null,restUntil:stored.budget.active+1000};h.storage.set('family-play:v1',{...stored,budget:rest});const w=h.writeCount();p.measureRect();assert.equal(p.data.view,'rest');assert.equal(h.writeCount(),w);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),rest);assert.deepEqual(plain(p._game),before);
+ h.advance(1001);[...h.clocks.values()][0]();assert.equal(p.data.view,'play');assert.notEqual(h.storage.get('family-play:v1').budget.active,null);h.advance(1000);p.onHide();assert.equal(h.storage.get('family-play:v1').budget.used,1000);
+});
+test('r7读取未知中的导航锁与旧退出fail保持隔离，清除后旧fail不写新预算',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');const game=plain(p._game);h.fault.read=true;p.tick();const old=h.credential(p,'home'),w=h.writeCount();p.home(old);const first=h.navigation.at(-1);p.home(old);p.tick();p.retryRead({currentTarget:{dataset:{token:p.data.token}}});assert.equal(h.navigation.length,1);assert.equal(p._leaving,true);assert.equal(h.writeCount(),w);
+ first.fail();assert.equal(p._leaving,false);assert.equal(p.data.view,'unavailable');assert.match(p.data.notice,/返回/);assert.deepEqual(plain(p._game),game);h.tap(p,'home');const second=h.navigation.at(-1),token=p.data.token;first.fail();assert.equal(p._leaving,true);assert.equal(p.data.token,token);second.fail();assert.equal(p._leaving,false);
+ h.fault.read=false;h.tap(p,'home');const oldFail=h.navigation.at(-1).fail;assert.equal(h.family.clearFamily(),true);const current=h.enter(),budget=plain(h.storage.get('family-play:v1').budget),writes=h.writeCount(),reads=h.readCount();h.advance(1);oldFail();assert.equal(h.writeCount(),writes);assert.equal(h.readCount(),reads);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);assert.equal(current.data.view,'play');
 });

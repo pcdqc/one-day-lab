@@ -72,7 +72,7 @@ Page({
   },
   tick(): boolean {
     if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return false; }
-    const snapshot = readFamilySnapshot(this._game !== null && this.data.view !== 'rest' && roadPrepared());
+    const snapshot = readFamilySnapshot(this._game !== null && roadPrepared());
     if (!snapshot.ok) { this.readUnavailable(); return false; }
     this.setData({ large: snapshot.state.large });
     if (this._game && !roadPrepared()) { this.releaseCanvas(); this._game = null; this._levels = {}; ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
@@ -139,6 +139,7 @@ Page({
     this.releaseCanvas(); ++this._session; this.setData({ canvasError: true, token: this._session }); this.paint();
   },
   canvasReadAvailable() {
+    if (!this.alive() || this.data.view !== 'play') return false;
     // Binding/measurement only refreshes presentation. Formal actions and
     // timer advances still require a complete snapshot in tick().
     const result = readStateChecked();
@@ -180,6 +181,7 @@ Page({
     const duration = previous.owner !== s.owner ? 520 : 280;
     const frame = (time: number) => {
       if (!this.alive() || gen !== this._drawGen || session !== this._session || canvas !== this._canvas || this.data.view !== 'play') return;
+      if (!this.canvasReadAvailable() || gen !== this._drawGen || session !== this._session) return;
       first ??= time; const progress = Math.min(1, Math.max(0, (time - first) / duration));
       if (!render(progress)) return;
       if (progress < 1) this._raf = canvas.requestAnimationFrame(frame);
@@ -300,7 +302,7 @@ Page({
   touchStart(e: Input) {
     if (!this.valid(e) || this.data.view !== 'play' || !this._game || !roadPrepared() || this._game.running || this.data.busy || this._game.status === 'complete') return;
     this.cancelGesture(); if (e.touches?.length !== 1) { this.draw(); return; }
-    this.tick(); if (this.data.view !== 'play') return;
+    if (!this.canvasReadAvailable()) return;
     const t = e.touches[0], p = this.point(t); if (!p) return;
     const kind = e.currentTarget.dataset.kind;
     let from: Pad | null = null, road: Road | null = null;
@@ -314,18 +316,20 @@ Page({
     this._gesture = { id: t.identifier, session: this._session, start: p, from, road, moved: false };
   },
   touchMove(e: Input) {
+    if (!this.valid(e)) return;
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play') return;
     if (e.touches?.length !== 1 || e.touches[0].identifier !== g.id) { this.cancelGesture(); this.draw(); return; }
-    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
+    if (!this.canvasReadAvailable() || g.session !== this._session) return;
     const p = this.point(e.touches[0]); if (!p) return;
     g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 8;
     if (g.moved && g.road) { this._ghost = { road: g.road, ...p }; this.draw(); }
   },
   touchEnd(e: Input) {
+    if (!this.valid(e)) return;
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !this._game || !roadPrepared()) { this.cancelGesture(); return; }
-    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
+    if (!this.canvasReadAvailable() || g.session !== this._session) return;
     const t = e.changedTouches?.find(t => t.identifier === g.id), p = t && this.point(t);
     this.cancelGesture(); if (!p || e.touches?.length) { this.draw(); return; }
     g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 8;
@@ -338,7 +342,7 @@ Page({
     } else this._notice = 'cancelled';
     this.paint(); this.draw();
   },
-  touchCancel() { this.cancelGesture(); this.draw(); },
+  touchCancel(e?: Input) { if (e && !this.valid(e)) return; this.cancelGesture(); this.draw(); },
   home(e: Input) {
     if (!this.valid(e)) return;
     const epoch = this._epoch, request = ++this._leaveRequest, settle = this._game !== null && roadPrepared();

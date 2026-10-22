@@ -104,7 +104,7 @@ Page({
   _challengeCount: 0,
   _configuredAudioRun: -1,
   _audioOptionEpoch: 0,
-  data: { storageUnavailable: false, rewardPending: false,
+  data: { storageUnavailable: false, storageToken: 0, rewardPending: false,
     missions, mission: missions[0], view: "menu", index: 0, rest: false,
     task: taskAt(missions[0], 0), options: optionsFor(taskAt(missions[0], 0)),
     feedback: "", correct: false,
@@ -115,7 +115,7 @@ Page({
     motionDemoFrame: 0, motionDemoLine: "", motionDemoIcons: "",
     findShapes, ...findBoard(),
   },
-  validSession() { if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
+  validSession(settleHidden = false) { if ((!this._shown || !this._visible) && !settleHidden) return false; if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
   invalidateTeam() {
     if (this.data.storageUnavailable && this._clearEpoch === familyClearEpoch()) return;
     this._visible = false; ++this._clockRun;
@@ -135,6 +135,8 @@ Page({
         wx.pageScrollTo({ scrollTop: 0, duration: 0 });
     });
   },
+  _shown: false, _shownEpoch: -1, _storageToken: 0,
+  rotateStorageToken() { ++this._storageToken; if (this.data.storageUnavailable) this.setData({ storageToken: this._storageToken }); },
   permission() {
     const result = readStateChecked();
     if (!result.ok) { this.storageFailed(); return null; }
@@ -150,11 +152,16 @@ Page({
   },
   storageFailed() {
     if (this.data.storageUnavailable) return;
-    this.setData({ storageUnavailable: true }); this._visible = false; this._clockRun++;
+    this.rotateStorageToken(); this.setData({ storageUnavailable: true, storageToken: this._storageToken }); this._visible = false; this._clockRun++;
     if (this._timer) clearInterval(this._timer); this._timer = null;
     this.haltMotion(); this.removeAudioListener(); this._audio?.setEnabled(false);
   },
-  retryStorage() { this.onShow(); },
+  retryStorage(e?: WechatMiniprogram.TouchEvent) {
+    const token = e?.currentTarget?.dataset?.storageToken;
+    if (!this._shown || this._shownEpoch !== familyClearEpoch() || !this.data.storageUnavailable
+      || (token !== this.data.storageToken && token !== String(this.data.storageToken))) return;
+    this.rotateStorageToken(); this.resumeStorage();
+  },
   retryReward() {
     if (!this._visible || !this.data.rewardPending || !this.clock() || this.data.rest) return;
     if (!addSticker("team")) { this.setData({ feedback: "贴纸未保存，请重试。" }); this.snapshot(false); return; }
@@ -165,6 +172,10 @@ Page({
     this._pendingMotion = q.activity === "motion";
   },
   onShow() {
+    this._shown = true; this._shownEpoch = familyClearEpoch(); this.rotateStorageToken(); this.resumeStorage();
+  },
+  resumeStorage() {
+    if (!this._shown || this._shownEpoch !== familyClearEpoch()) return;
     if (this._clearEpoch !== familyClearEpoch()) { this.invalidateTeam(); this._clearEpoch = familyClearEpoch(); }
     this.haltMotion();
     this.removeAudioListener();
@@ -187,7 +198,8 @@ Page({
     this.setData({ soundEnabled, soundMessage: "" }); this._audio?.setEnabled(soundEnabled);
     this._audio ??= createMotionAudio({
       createContext: () => {
-        if (!this._visible || !this.validSession()) { this.invalidateTeam(); throw Error("Inactive team audio"); }
+        if (!this._visible) throw Error("Inactive team audio");
+        if (!this.validSession()) { this.invalidateTeam(); throw Error("Inactive team audio"); }
         const run = this._playEpoch;
         if (run !== this._configuredAudioRun && typeof wx.setInnerAudioOption === "function") {
           this._configuredAudioRun = run;
@@ -203,7 +215,7 @@ Page({
         if (!this._visible || run !== this._playEpoch || !this.validSession()) {
           try { context.stop(); } catch { /* obsolete native context */ }
           try { context.destroy(); } catch { /* obsolete native context */ }
-          if (!this.validSession()) this.invalidateTeam();
+          if (this._visible && !this.validSession()) this.invalidateTeam();
           throw Error("Obsolete team audio");
         }
         return context;
@@ -238,6 +250,9 @@ Page({
     }
   },
   onHide() {
+    this._shown = false; this.rotateStorageToken(); this.pausePage();
+  },
+  pausePage() {
     const wasVisible = this._visible;
     this._visible = false;
     this._clockRun++;
@@ -260,7 +275,7 @@ Page({
     if (rest !== this.data.rest) {
       this.scene({ rest, view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
     }
-    if (!this.validSession()) { this.invalidateTeam(); return false; }
+    if (!this.validSession(settleHidden)) { this.invalidateTeam(); return false; }
     return true;
   },
   select(e: WechatMiniprogram.TouchEvent) {
@@ -541,8 +556,9 @@ Page({
   home() {
     if (!this._visible) return;
     if (!this.validSession()) { this.invalidateTeam(); return; }
-    this.onHide();
-    if (!this.validSession()) { this.invalidateTeam(); return; }
+    this.pausePage();
+    // The current exit is internally paused, while the framework still shows it.
+    if (!this._shown || this._shownEpoch !== familyClearEpoch() || !this.validSession(true)) { this.invalidateTeam(); return; }
     this.setData({ view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
     goHome();
   },

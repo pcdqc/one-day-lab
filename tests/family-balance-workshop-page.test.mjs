@@ -53,6 +53,7 @@ function harness({large=false,queryFault=false,delayed=false,readReason=null}={}
  const runtime={readState:()=>({large:fault.readReason?false:large}),familyClearEpoch:()=>epoch,balancePrepared:()=>prepared,
  prepareBalance(e){if(fault.readReason || e!==epoch || restUntil>now)return false;prepared=true;return true;},
  childBudget(active){budgetCalls.push(active);return fault.readReason?null:{restUntil};},
+ readStateChecked(){return fault.readReason?{ok:false,epoch,reason:fault.readReason}:{ok:true,epoch,source:'stored',state:{large,budget:{used:0,active:null,restUntil},limit:10}};},
  readFamilySnapshot(active){snapshotCalls.push({active});budgetCalls.push(active);const reason=fault.readReason || (fault.snapshotFailures.delete(snapshotCalls.length)?'read':null);return reason?{ok:false,epoch,reason}:{ok:true,epoch,state:{large},budget:{restUntil},persisted:!fault.writeFault};}};
  const forbidden=()=>{throw Error('Network/storage/permissions forbidden in this game');};
  const wx={getWindowInfo:()=>viewport,getSystemInfoSync:()=>viewport,reLaunch:o=>navigation.push(o),request:forbidden,downloadFile:forbidden,uploadFile:forbidden,setStorageSync:forbidden,getUserProfile:forbidden,
@@ -140,13 +141,13 @@ test('平衡Page陈旧异步尺寸、resize、滚动和后台只保留正式状�
 test('平衡Page预算面板仍计时、真实休息守卫、epoch/准备失效清全部内存',()=>{
  const h=harness();h.enter();h.place('B',1);h.tap('tools');h.p.tick();assert.equal(h.budgetCalls.at(-1),true);h.tap('tools');h.invoke('destination',{x:2});
  h.expire();h.p.action(h.event({action:'confirm'}));assert.equal(h.p.data.view,'rest');assert.equal(h.p._state.positions.B,1);assert.equal(h.p._preview,null);
- h.advance(6000);h.p.tick();assert.equal(h.p.data.view,'play');h.clearEpoch();h.p.tick();assert.equal(h.p.data.view,'prepare');assert.equal(h.p._state,null);assert.equal(h.p._history.length,0);assert.equal(Object.keys(h.p._saved).length,0);
+ h.advance(6000);h.p.tick();assert.equal(h.p.data.view,'play');const readCount=h.snapshotCalls.length;h.clearEpoch();h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._expired,true);assert.equal(h.snapshotCalls.length,readCount);assert.equal(h.p._state,null);assert.equal(h.p._history.length,0);assert.equal(Object.keys(h.p._saved).length,0);h.invoke('retryRead');assert.equal(h.p.data.view,'prepare');
  h.enter();h.unprepare();h.p.tick();assert.equal(h.p.data.view,'prepare');assert.equal(h.p._state,null);
 });
 test('平衡Page退出失败重新核预算，重复/后台/旧epoch失败不能复活',()=>{
  const h=harness();h.enter();h.p.home(h.event());assert.equal(h.p.data.view,'exit-pending');assert.equal(h.intervals.size,0);h.expire();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'rest');assert.equal(h.intervals.size,1);
  h.navigation.at(-1).fail();assert.equal(h.intervals.size,1);h.p.home(h.event());const old=h.navigation.at(-1).fail;h.p.onHide();old();assert.equal(h.p._visible,false);assert.equal(h.intervals.size,0);
- h.p.onShow();h.p.home(h.event());h.clearEpoch();h.navigation.at(-1).fail();assert.equal(h.p._leaving,false);assert.equal(h.p.data.view,'rest');assert.equal(h.p._state,null);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,1);
+ h.p.onShow();h.p.home(h.event());h.clearEpoch();h.navigation.at(-1).fail();assert.equal(h.p._leaving,false);assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._expired,true);assert.equal(h.p._state,null);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,0);h.invoke('retryRead');assert.equal(h.p.data.view,'rest');assert.equal(h.intervals.size,1);
 });
 test('平衡Page三视口大字、相邻配重圆片和孔位宽度，独立正常分包仅引用唯一facade',async()=>{
  const h=harness();h.enter();h.choose(6);
@@ -171,18 +172,18 @@ test('平衡Page旧B6第二委托在新epoch已重新准备时，回到第一关
 });
 
 // Independent review B1/B2: assert the visible recovery/action, not only private flags.
-test('平衡Page当前退出请求在新epoch失败后回到可重试准备页，旧摆法与历史不能复活',()=>{
- const h=harness();h.enter();h.place('B',1);h.p.home(h.event());const fail=h.navigation.at(-1).fail;h.clearEpoch();fail();
- assert.equal(h.p.data.view,'prepare');assert.equal(h.p._leaving,false);assert.equal(h.p._state,null);assert.equal(h.p._epoch,1);assert.equal(h.p._history.length,0);assert.equal(Object.keys(h.p._saved).length,0);assert.equal(h.intervals.size,1);
- assert.match(h.p.data.notice,/没退出成功/);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.ok(h.buttons(false).some(b=>b.handler==='prepare'));
- const token=h.p.data.token;fail();assert.equal(h.p.data.token,token);assert.equal(h.intervals.size,1);
- h.invoke('home');assert.equal(h.navigation.length,2);assert.equal(h.p.data.view,'exit-pending');
+test('平衡Page旧epoch退出失败只本地解锁，显式重试后才读取新准备页',()=>{
+ const h=harness();h.enter();h.place('B',1);h.p.home(h.event());const fail=h.navigation.at(-1).fail;h.clearEpoch();const reads=h.snapshotCalls.length;fail();
+ assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._expired,true);assert.equal(h.p._leaving,false);assert.equal(h.p._state,null);assert.equal(h.p._epoch,0);assert.equal(h.p._history.length,0);assert.equal(Object.keys(h.p._saved).length,0);assert.equal(h.intervals.size,0);assert.equal(h.snapshotCalls.length,reads);
+ assert.match(h.p.data.notice,/没退出成功/);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.ok(h.buttons(false).some(b=>b.handler==='retryRead'));
+ const token=h.p.data.token;fail();assert.equal(h.p.data.token,token);assert.equal(h.intervals.size,0);assert.equal(h.snapshotCalls.length,reads);
+ h.invoke('retryRead');assert.equal(h.p.data.view,'prepare');assert.equal(h.p._epoch,1);h.invoke('home');assert.equal(h.navigation.length,2);assert.equal(h.p.data.view,'exit-pending');
 });
-test('平衡Page新epoch已重新准备且当前退出失败时创建新局，并重核休息后保留再退出出口',()=>{
+test('平衡Page新epoch已准备也不由旧fail创建新局，显式重试才按新预算重建',()=>{
  for(const rest of [false,true]) {
-  const h=harness();h.enter();h.choose(6);h.place('A',4);h.place('B',2);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.p.home(h.event());h.clearEpoch();assert.equal(h.runtime.prepareBalance(1),true);if(rest)h.expire();h.navigation.at(-1).fail();
-  assert.equal(h.p._leaving,false);assert.equal(h.p._epoch,1);assert.equal(h.p._state.level,1);assert.equal(h.p._state.positions.B,null);assert.equal(h.p.data.task,0);assert.equal(h.p.data.selected,'B');assert.equal(h.p._ever.filter(Boolean).length,0);assert.equal(h.p.data.view,rest?'rest':'play');
-  assert.match(h.p.data.notice,/没退出成功/);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,1);
+  const h=harness();h.enter();h.choose(6);h.place('A',4);h.place('B',2);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.p.home(h.event());h.clearEpoch();assert.equal(h.runtime.prepareBalance(1),true);if(rest)h.expire();const reads=h.snapshotCalls.length;h.navigation.at(-1).fail();
+  assert.equal(h.p._leaving,false);assert.equal(h.p._expired,true);assert.equal(h.p._epoch,0);assert.equal(h.p._state,null);assert.equal(h.p.data.view,'unavailable');assert.equal(h.intervals.size,0);assert.equal(h.snapshotCalls.length,reads);assert.match(h.p.data.notice,/没退出成功/);
+  h.invoke('retryRead');assert.equal(h.p._epoch,1);assert.equal(h.p._state.level,1);assert.equal(h.p._state.positions.B,null);assert.equal(h.p.data.task,0);assert.equal(h.p.data.selected,'B');assert.equal(h.p._ever.filter(Boolean).length,0);assert.equal(h.p.data.view,rest?'rest':'play');assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,1);
  }
 });
 test('平衡Page旧请求的失败不能取消新请求，新epoch隐藏页也不由旧失败回调重建',()=>{
@@ -246,7 +247,7 @@ test('平衡Page已可信读取但预算写失败可继续，不伪称保存，n
 test('平衡Page读取失败不解锁新导航owner，当前可见退出失败仍能释放并重试',()=>{
  const h=harness();h.enter();h.place('B',1);h.invoke('home');const old=h.navigation.at(-1).fail;h.fault.readReason='read';h.p.onResize();old();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._leaving,false);assert.equal(h.p._state.positions.B,1);assert.match(h.p.data.notice,/没退出成功/);
  h.invoke('home');const current=h.navigation.at(-1).fail,token=h.p.data.token;old();assert.equal(h.p.data.view,'exit-pending');assert.equal(h.p._leaving,true);assert.equal(h.p.data.token,token);current();assert.equal(h.p.data.view,'unavailable');assert.ok(h.buttons(false).some(v=>v.handler==='home'));
- h.invoke('home');h.clearEpoch();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._epoch,1);assert.equal(h.p._state,null);assert.equal(h.p._leaving,false);
+ h.invoke('home');h.clearEpoch();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._expired,true);assert.equal(h.p._epoch,0);assert.equal(h.p._state,null);assert.equal(h.p._leaving,false);h.invoke('retryRead');assert.equal(h.p._epoch,1);assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._expired,false);
 });
 test('平衡Page旧尺寸回调在恢复新session后不会先读取并使当前会话失效',()=>{
  const h=harness();h.enter();h.fault.delayed=true;h.p.measureRail();const stale=h.pending.splice(0);h.fault.readReason='read';h.p.tick();h.fault.readReason=null;h.invoke('retryRead');h.fault.readReason='read';const n=h.snapshotCalls.length,token=h.p.data.token;stale.forEach(fn=>fn());assert.equal(h.snapshotCalls.length,n);assert.equal(h.p.data.token,token);assert.equal(h.p.data.view,'play');
@@ -269,13 +270,13 @@ const fixtureRecord=(extra={})=>({ready:true,playReady:true,role:'parent',age:'p
 function realHarness({record=fixtureRecord(),read=false,write=false,prepared=false,failSnapshotStart=false}={}) {
  const storage=new Map([['family-play:v1',structuredClone(record)]]),fault={read,write,failReads:new Set()};let now=1000,definition,serial=0,reads=0,writes=0;
  const cache=new Map(),intervals=new Map(),navigation=[],pending=[];const viewport={windowWidth:375,windowHeight:603,screenHeight:667,screenTop:64,statusBarHeight:20,safeArea:{bottom:667}};
- const wx={env:{USER_DATA_PATH:'/synthetic'},getFileSystemManager:()=>({accessSync(){throw Error('synthetic missing');},unlinkSync(){throw Error('No actual files');}}),
+ const frames=[];const wx={env:{USER_DATA_PATH:'/synthetic'},getFileSystemManager:()=>({accessSync(){throw Error('synthetic missing');},unlinkSync(){throw Error('No actual files');}}),
   getStorageSync(key){reads++;if(fault.read||fault.failReads.delete(reads))throw Error('synthetic read failure');return structuredClone(storage.get(key));},
   setStorageSync(key,value){writes++;if(fault.write)throw Error('synthetic write failure');storage.set(key,structuredClone(value));},removeStorageSync:key=>storage.delete(key),showToast(){},
   getWindowInfo:()=>viewport,getSystemInfoSync:()=>viewport,reLaunch:o=>navigation.push(o),
   createSelectorQuery(){let callback;const q={select(){return q;},boundingClientRect(cb){callback=cb;return q;},exec(){callback({left:12,top:600,width:351,height:64});return q;}};return q;}};
  class Clock extends Date {static now(){return now;}}
- const context=vm.createContext({wx,Page:d=>definition=d,Date:Clock,setInterval(fn){const n=++serial;intervals.set(n,fn);return n;},clearInterval:n=>intervals.delete(n)});
+ const context=vm.createContext({wx,Page:d=>definition=d,Date:Clock,requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},cancelAnimationFrame(){},setInterval(fn){const n=++serial;intervals.set(n,fn);return n;},clearInterval:n=>intervals.delete(n)});
  function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file).exports;assert.ok(realOutputs.has(file),'require must stay inside actual bundle closure');const module={exports:{}};cache.set(file,module);const run=vm.runInContext('(function(module,exports,require){'+realOutputs.get(file)+'\n})',context);run(module,module.exports,id=>load(path.resolve(path.dirname(file),id)));return module.exports;}
  const api=load(realFacade),owner=load(path.join(realOut,'lib/family.js'));assert.equal(owner.familyClearEpoch,api.familyClearEpoch);assert.equal(owner.readFamilySnapshot,api.readFamilySnapshot);assert.equal(typeof api.readFamilySnapshot,'function');if(prepared)assert.equal(api.prepareBalance(api.familyClearEpoch()),true);if(failSnapshotStart)fault.failReads.add(reads+2);
  load(path.join(realOut,'subpackages/balance-workshop/play/play.js'));const p={...definition,data:structuredClone(definition.data)};p.setData=(patch,done)=>{Object.assign(p.data,patch);done?.();};p.onLoad();p.onShow();
@@ -283,7 +284,8 @@ function realHarness({record=fixtureRecord(),read=false,write=false,prepared=fal
  const buttons=()=>visibleButtons(templateNodes,p.data,false);
  const invoke=(handler,fields={})=>{const b=buttons().find(v=>v.handler===handler&&Object.entries(fields).every(([k,x])=>String(v.dataset[k])===String(x)));assert.ok(b,handler+' must be visible and enabled');p[handler]({currentTarget:{dataset:structuredClone(b.dataset)}});};
  const tap=action=>invoke('action',{action}),place=(id,x)=>{invoke('select',{id});invoke('destination',{x});tap('confirm');};
- return {p,api,owner,storage,fault,cache,intervals,navigation,event,buttons,invoke,tap,place,enter:()=>invoke('prepare'),pending,advance(ms){now+=ms;},stats(){return {reads,writes,now};}};
+ const touch=(handler,points,changed=points)=>p[handler]({...event(),touches:points.map(([clientX,clientY,identifier=7])=>({clientX,clientY,identifier})),changedTouches:changed.map(([clientX,clientY,identifier=7])=>({clientX,clientY,identifier}))});
+ return {p,api,owner,storage,fault,cache,intervals,navigation,event,buttons,invoke,tap,place,touch,frames,enter:()=>invoke('prepare'),pending,advance(ms){now+=ms;},stats(){return {reads,writes,now};}};
 }
 test('平衡真实bundle冷读失败与双故障零默认写入，保留记录且可退出；只写失败可信可玩',()=>{
  for(const write of [false,true]){
@@ -303,7 +305,7 @@ test('平衡真实bundle热读取故障暂停3秒结算且不补算10秒不可�
 test('平衡真实bundle第二读失败不得开始活动，真实休息恢复不清空或延长，clear仍真正失效',()=>{
  const h=realHarness({prepared:true,failSnapshotStart:true,record:fixtureRecord({budget:{used:12000,active:null,restUntil:0}})});assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._state,null);assert.equal(h.storage.get('family-play:v1').budget.used,12000);assert.equal(h.storage.get('family-play:v1').budget.active,null);h.invoke('retryRead');assert.equal(h.p.data.view,'play');assert.equal(h.p.data.large,true);
  const rest=realHarness({prepared:true,record:fixtureRecord({budget:{used:600000,active:null,restUntil:61000}})});assert.equal(rest.p.data.view,'rest');const state=JSON.stringify(rest.p._state);rest.fault.read=true;rest.p.tick();assert.equal(rest.p.data.view,'unavailable');rest.advance(5000);rest.fault.read=false;rest.invoke('retryRead');assert.equal(rest.p.data.view,'rest');assert.equal(rest.storage.get('family-play:v1').budget.restUntil,61000);assert.equal(JSON.stringify(rest.p._state),state);rest.advance(60000);rest.p.tick();assert.equal(rest.p.data.view,'play');assert.equal(rest.storage.get('family-play:v1').budget.restUntil,0);
- h.fault.read=true;h.p.tick();assert.equal(h.owner.clearFamily(),true);h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._epoch,1);assert.equal(h.p._state,null);h.fault.read=false;h.invoke('retryRead');assert.equal(h.p.data.view,'prepare');assert.equal(h.api.balancePrepared(),false);
+ h.fault.read=true;h.p.tick();assert.equal(h.owner.clearFamily(),true);h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._epoch,0);assert.equal(h.p._expired,true);assert.equal(h.p._state,null);assert.equal(h.storage.has('family-play:v1'),false);h.fault.read=false;h.invoke('retryRead');assert.equal(h.p._epoch,1);assert.equal(h.p.data.view,'prepare');assert.equal(h.api.balancePrepared(),false);
 });
 test('平衡真实bundle预算基底冲突保持未知与正式布局，当前退出失败解锁而旧fail不解新请求',()=>{
  const h=realHarness();h.enter();h.place('B',1);h.advance(3000);h.fault.read=true;h.p.tick();const raw=h.storage.get('family-play:v1');h.storage.set('family-play:v1',{...raw,budget:{used:100,active:null,restUntil:0}});const before=h.stats().writes;h.fault.read=false;h.invoke('retryRead');assert.equal(h.p.data.view,'unavailable');assert.match(h.p.data.readMessage,/冲突/);assert.equal(h.stats().writes,before);assert.equal(h.p._state.positions.B,1);
@@ -313,4 +315,26 @@ test('平衡真实bundle预算基底冲突保持未知与正式布局，当前�
 test('平衡真实bundle无效顶层与同epoch异常缺失均保持未知，不能回写默认新档',()=>{
  const invalid=realHarness({record:false});assert.equal(invalid.p.data.view,'unavailable');assert.equal(invalid.stats().writes,0);assert.equal(invalid.storage.get('family-play:v1'),false);assert.equal(invalid.p._state,null);
  const h=realHarness();h.enter();h.place('B',1);h.storage.delete('family-play:v1');const n=h.stats().writes;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(h.stats().writes,n);assert.equal(h.storage.has('family-play:v1'),false);assert.equal(h.p._state.positions.B,1);assert.equal(h.api.balancePrepared(),true);
+});
+
+test('平衡r4真实bundle clear后旧退出fail零读取零写入不重建记录，显式隐藏重试不复活页面',()=>{
+ const h=realHarness();h.enter();h.invoke('home');const fail=h.navigation.at(-1).fail;h.owner.clearFamily();h.advance(17);const before=h.stats();fail();assert.equal(h.stats().writes,before.writes);assert.equal(h.stats().reads,before.reads);assert.equal(h.storage.has('family-play:v1'),false);assert.equal(h.p._leaving,false);assert.equal(h.p.data.view,'unavailable');assert.ok(h.buttons().some(v=>v.handler==='home'));assert.ok(h.buttons().some(v=>v.handler==='retryRead'));
+ const retry=h.event();h.p.onHide();const hidden=h.stats();h.p.retryRead(retry);assert.equal(h.p._visible,false);assert.equal(h.stats().writes,hidden.writes);assert.equal(h.stats().reads,hidden.reads);
+});
+test('平衡r4真实bundle 新epoch活动后旧fail/旧hide/旧timer不暂停新预算',()=>{
+ const h=realHarness();h.enter();const timer=Array.from(h.intervals.values())[0];h.invoke('home');const fail=h.navigation.at(-1).fail;h.owner.clearFamily();assert.equal(h.owner.patchState({ready:true,playReady:true,limit:10}),true);assert.equal(h.api.readFamilySnapshot(true).ok,true);h.advance(1017);const before=h.stats(),budget=structuredClone(h.storage.get('family-play:v1').budget);fail();timer();h.p.onHide();assert.equal(h.stats().writes,before.writes);assert.equal(h.stats().reads,before.reads);assert.deepEqual(h.storage.get('family-play:v1').budget,budget);
+});
+test('平衡r4真实bundle 跨毫秒60move/10measure/20纯绘制零预算写，当前timer/end仍结算',()=>{
+ const h=realHarness();h.enter();h.touch('touchStart',[[180,620]]);assert.ok(h.p._gesture);const formal=JSON.stringify(h.p._state),before=h.stats();
+ for(let i=0;i<60;i++){h.advance(17);h.touch('touchMove',[[190+i%20,620]]);}for(let i=0;i<10;i++){h.advance(19);h.p.measureRail();}for(let i=0;i<20;i++){h.advance(23);h.p.paint();}
+ assert.equal(h.stats().writes,before.writes);assert.equal(JSON.stringify(h.p._state),formal);assert.equal(h.frames.length,0,'native-view balance schedules no RAF callbacks');
+ Array.from(h.intervals.values())[0]();assert.equal(h.storage.get('family-play:v1').budget.used,h.stats().now-1000);h.advance(137);h.touch('touchEnd',[],[[250,620]]);assert.equal(h.storage.get('family-play:v1').budget.used,h.stats().now-1000);assert.equal(JSON.stringify(h.p._state),formal);assert.ok(h.p._preview);
+});
+test('平衡r4真实bundle 当前预览checked读取故障暂停且恢复，旧token仍零读写',()=>{
+ const h=realHarness();h.enter();h.touch('touchStart',[[180,620]]);const old=h.event({id:'B'});h.advance(3000);h.fault.read=true;const before=h.stats();h.touch('touchMove',[[200,620]]);assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._preview,null);assert.equal(h.p._state.positions.B,null);assert.equal(h.stats().writes,before.writes);h.advance(10000);h.fault.read=false;h.invoke('retryRead');assert.equal(h.storage.get('family-play:v1').budget.used,3000);const current=h.stats();h.p.select(old);assert.equal(h.stats().writes,current.writes);assert.equal(h.stats().reads,current.reads);
+});
+
+test('平衡r4真实bundle 旧触摸ID即使带当前dataset也先拒绝，不读取或取消新手势',()=>{
+ const h=realHarness();h.enter();h.touch('touchStart',[[180,620,9]]);const gesture=h.p._gesture;h.fault.read=true;h.advance(17);const before=h.stats();h.touch('touchMove',[[200,620,7]]);h.touch('touchEnd',[],[[200,620,7]]);h.touch('touchCancel',[],[[200,620,7]]);assert.equal(h.stats().reads,before.reads);assert.equal(h.stats().writes,before.writes);assert.equal(h.p._gesture,gesture);
+ h.touch('touchMove',[[200,620,9]]);assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._gesture,null);
 });

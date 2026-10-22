@@ -7,7 +7,7 @@ const runtimeBundle = await build({ entryPoints: ['miniprogram/src/lib/family.ts
 const pageBundle = await build({ entryPoints: ['miniprogram/src/subpackages/shadow-play/play/play.ts'], bundle: true, write: false, format: 'cjs', platform: 'browser', plugins: [{ name: 'actual-main-facade', setup(b) { b.onResolve({ filter: /family-runtime\.ts$/ }, () => ({ path: 'actual-runtime', external: true })); } }] });
 function harness({ read = false, stored } = {}) {
   let now = 1000, definition, writes = 0;
-  const storage = new Map(), fault = { read, write: false }, navigation = [], callbacks = [];
+  const storage = new Map(), fault = { read, write: false }, navigation = [], callbacks = [], timers = [];
   if (stored !== undefined) storage.set(key, structuredClone(stored));
   class Clock extends Date { static now() { return now; } }
   const ctx = new Proxy({}, { get: () => () => {}, set: () => true });
@@ -22,11 +22,11 @@ function harness({ read = false, stored } = {}) {
   const runtimeModule = { exports: {} };
   vm.runInNewContext(runtimeBundle.outputFiles[0].text, { wx, Date: Clock, module: runtimeModule, exports: runtimeModule.exports });
   const api = runtimeModule.exports, pageModule = { exports: {} };
-  vm.runInNewContext(pageBundle.outputFiles[0].text, { wx, Date: Clock, module: pageModule, exports: pageModule.exports, require(n) { assert.equal(n, 'actual-runtime'); return api; }, Page(p) { definition = p; }, setInterval: () => 1, clearInterval() {} });
+  vm.runInNewContext(pageBundle.outputFiles[0].text, { wx, Date: Clock, module: pageModule, exports: pageModule.exports, require(n) { assert.equal(n, 'actual-runtime'); return api; }, Page(p) { definition = p; }, setInterval: fn => { timers.push(fn); return timers.length; }, clearInterval() {} });
   const p = { ...definition, data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } };
   p.onLoad(); p.onShow();
   const event = (data = {}) => ({ currentTarget: { dataset: { token: p.data.token, ...data } } });
-  return { p, api, storage, fault, navigation, callbacks, event, advance(n) { now += n; }, writes: () => writes,
+  return { p, api, storage, fault, navigation, callbacks, timers, event, advance(n) { now += n; }, writes: () => writes,
     enter() { p.prepare(event()); }, action(action) { p.action(event({ action })); } };
 }
 test('影子实际runtime：冷启动读取失败零写入/不准备，恢复不覆盖偏好与真实休息', () => {
@@ -67,4 +67,42 @@ test('影子实际runtime：读取未知期间退出失败可重试，故障不�
   h.fault.read = true; h.p.tick(); h.p.home(h.event()); h.navigation[0].fail();
   assert.equal(h.p.data.view, 'pending'); assert.equal(h.p._leaving, false); assert.match(h.p.data.exitError, /没退出成功/);
   assert.equal(JSON.stringify(h.p._state), before); h.p.home(h.event()); assert.equal(h.navigation.length, 2);
+});
+test('影子v4：旧Canvas/测量/输入在clear后零写，不影响新会话预算', () => {
+  const h = harness(); h.enter(); const old = h.callbacks.splice(0), event = h.event({ action: 'right' });
+  h.p.onHide(); assert.equal(h.api.clearFamily(), true); const count = h.writes();
+  h.advance(1); old.forEach(f => f()); h.p.action(event); h.p.retryRead(event); h.p.onHide();
+  assert.equal(h.writes(), count); assert.equal(h.storage.has(key), false);
+  h.p.onShow(); h.enter(); h.advance(2000); const before = JSON.stringify(h.storage.get(key).budget), writes = h.writes();
+  old.forEach(f => f()); h.p.action(event);
+  assert.equal(h.writes(), writes); assert.equal(JSON.stringify(h.storage.get(key).budget), before);
+});
+test('影子v4：60move与10measure跨毫秒零预算写，正式end和timer仍结算', () => {
+  const h = harness(); h.enter(); while (h.callbacks.length) h.callbacks.shift()();
+  const from = h.p.data.handles[0].left;
+  const touch = x => ({ ...h.event({ object: 'A' }), touches: [{ identifier: 1, x, y: 24 }], changedTouches: [] });
+  h.p.touchStart(touch(from)); const before = JSON.stringify(h.p._state), writes = h.writes(), budget = JSON.stringify(h.storage.get(key).budget);
+  for (let n = 0; n < 60; n++) { h.advance(1); h.p.touchMove(touch(from + 20 + n / 100)); }
+  for (let n = 0; n < 10; n++) { h.advance(1); h.p.measureRail(); while (h.callbacks.length) h.callbacks.shift()(); }
+  assert.equal(h.writes(), writes); assert.equal(JSON.stringify(h.storage.get(key).budget), budget); assert.equal(JSON.stringify(h.p._state), before);
+  h.p.touchEnd({ ...h.event(), touches: [], changedTouches: [{ identifier: 1, x: from + 33, y: 24 }] });
+  assert.equal(h.p._state.boards[0].x, .5); assert.equal(h.storage.get(key).budget.used, 70);
+  h.advance(1000); h.p.tick(); assert.equal(h.storage.get(key).budget.used, 1070);
+});
+test('影子v4：只读move发现故障暂停，隐藏后retry不能复活，恢复不补算', () => {
+  const h = harness(); h.enter(); while (h.callbacks.length) h.callbacks.shift()();
+  const from = h.p.data.handles[0].left, touch = { ...h.event({ object: 'A' }), touches: [{ identifier: 1, x: from, y: 24 }] };
+  h.p.touchStart(touch); h.advance(3000); h.fault.read = true; h.p.touchMove(touch);
+  assert.equal(h.p.data.view, 'pending'); assert.equal(h.p._preview, null);
+  const retry = h.event(); h.p.onHide(); h.advance(10000); h.fault.read = false; const writes = h.writes(); h.p.retryRead(retry);
+  assert.equal(h.p._visible, false); assert.equal(h.writes(), writes);
+  h.p.onShow(); assert.equal(h.p.data.view, 'play'); assert.equal(h.storage.get(key).budget.used, 3000);
+});
+
+test('影子v4：旧定时器与退出失败回调在替换会话前拒绝，当前定时器仍计时', () => {
+  const h = harness(); h.enter(); const timer = h.timers[0]; h.p.home(h.event()); const fail = h.navigation[0].fail;
+  h.p.onHide(); h.api.clearFamily(); h.p.onShow(); h.enter(); h.advance(2000);
+  const writes = h.writes(), budget = JSON.stringify(h.storage.get(key).budget);
+  timer(); fail(); assert.equal(h.writes(), writes); assert.equal(JSON.stringify(h.storage.get(key).budget), budget);
+  h.timers.at(-1)(); assert.equal(h.storage.get(key).budget.used, 2000);
 });

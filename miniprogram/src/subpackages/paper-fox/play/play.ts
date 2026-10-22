@@ -1,4 +1,4 @@
-import { readFamilySnapshot, childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox } from '../../../lib/family-runtime.ts';
+import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, paperFoxPrepared, preparePaperFox } from '../../../lib/family-runtime.ts';
 import { createPaperFox, reducePaperFox, getPaperFoxFrame, PAPER_FOX_NOTES, type PaperFoxState, type PaperFoxAction } from '../../../../../packages/family/paper-fox.ts';
 
 Page({
@@ -19,7 +19,10 @@ Page({
     // Manual scrolling does not update the bound scroll-top value. Force a
     // distinct value, then return to zero after native rendering confirms it.
     this.setData({ roundId, scrollTop: 1 }, () => {
-      if (this.alive() && session === this._session && this.data.roundId === roundId && this.data.view === 'play') this.setData({ scrollTop: 0 });
+      if (!this.alive() || session !== this._session || this.data.roundId !== roundId || this.data.view !== 'play') return;
+      const checked = readStateChecked();
+      if (!checked.ok) { this.readUnavailable(); return; }
+      if (checked.epoch === this._epoch) this.setData({ scrollTop: 0 });
     });
   },
   onShow() {
@@ -45,7 +48,7 @@ Page({
   },
   tick(): boolean {
     if (!this.alive()) { this.stopClock(); return false; }
-    const snapshot = readFamilySnapshot(this._game !== null && this.data.view !== 'rest' && paperFoxPrepared());
+    const snapshot = readFamilySnapshot(this._game !== null && paperFoxPrepared());
     if (!snapshot.ok) { this.readUnavailable(); return false; }
     this.setData({ large: snapshot.state.large });
     if (this._game && !paperFoxPrepared()) {

@@ -1,4 +1,4 @@
-<view wx:if="{{storageUnavailable}}" class="family"><view class="headline">暂时读不到游戏状态</view><view class="body">进度留在当前页面，游戏已暂停。重试后会重新确认准备状态和休息时间。</view><button class="primary" bindtap="retryStorage">重试读取</button></view>
+<view wx:if="{{storageUnavailable}}" class="family"><view class="headline">暂时读不到游戏状态</view><view class="body">进度留在当前页面，游戏已暂停。重试后会重新确认准备状态和休息时间。</view><button class="primary" data-storage-token="{{storageToken}}" bindtap="retryStorage">重试读取</button></view>
 <block wx:else>
 <view class="family snack-page {{help?'snack-help-page':''}}">
  <view class="snack-title">水果点心店</view>

@@ -9,7 +9,7 @@
 </template>
 <view class="pb {{large?'pb-large':''}}">
   <view class="pb-header"><button data-token="{{token}}" disabled="{{navBusy}}" bindtap="home">{{navBusy?'退出中':'退出'}}</button><view class="pb-heading"><text wx:if="{{view==='play'}}">第{{level}}/6关</text><text wx:else>咔哒出发箱</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" disabled="{{navBusy}}" data-action="tools" bindtap="action">操作</button><view wx:else class="pb-spacer"></view></view>
-  <scroll-view class="pb-scroll" scroll-y="{{true}}" scroll-into-view="{{scrollTarget}}" scroll-with-animation="{{false}}" bindscroll="scroll" show-scrollbar="{{true}}">
+  <scroll-view class="pb-scroll" data-token="{{token}}" scroll-y="{{true}}" scroll-into-view="{{scrollTarget}}" scroll-with-animation="{{false}}" bindscroll="scroll" show-scrollbar="{{true}}">
     <view class="pb-content" style="padding-bottom:{{safe+24}}px">
       <view wx:if="{{notice && (view!=='play' || panel)}}" class="pb-notice" aria-live="polite">{{notice}}</view>
       <view wx:if="{{view==='pending'}}" class="pb-intro"><view class="pb-title">正在确认游戏状态</view><view>{{readIssue || '读取当前准备、游戏时间和休息后才能继续。'}}</view><button data-token="{{token}}" disabled="{{navBusy}}" bindtap="retry">重试读取</button></view>

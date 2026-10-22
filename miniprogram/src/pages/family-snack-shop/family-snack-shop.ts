@@ -63,7 +63,9 @@ Page({
   _drag: null as DragSession | null,
   _audio: null as SnackAudio | null, _audioInterruption: null as (() => void) | null,
   _soundRun: 0, _soundActive: 0, _audioOptionEpoch: 0,
-  data: { storageUnavailable: false, view: 'play' as 'play' | 'rest', help: null as HelpTab | null, soundEnabled: false, soundMessage: '', ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [quietCue(0)] },
+  data: { storageUnavailable: false, storageToken: 0, view: 'play' as 'play' | 'rest', help: null as HelpTab | null, soundEnabled: false, soundMessage: '', ...board(createSnackShop()), ...restingDrag(), foods, snackToken: 0, cues: [quietCue(0)] },
+  _shown: false, _shownEpoch: -1, _storageToken: 0,
+  rotateStorageToken() { ++this._storageToken; if (this.data.storageUnavailable) this.setData({ storageToken: this._storageToken }); },
   permission() {
     const result = readStateChecked();
     if (!result.ok) { this.storageFailed(); return null; }
@@ -79,13 +81,18 @@ Page({
   },
   storageFailed() {
     if (this.data.storageUnavailable) return;
-    this.setData({ storageUnavailable: true }); this._visible = false; this._showRun++;
+    this.rotateStorageToken(); this.setData({ storageUnavailable: true, storageToken: this._storageToken }); this._visible = false; this._showRun++;
     if (this._timer) clearInterval(this._timer); this._timer = null;
     this.stopSound(); this._drag = null; this._renderedToken = 0; this.setData({ ...restingDrag(), snackToken: ++this._epoch, cues: [quietCue(this._epoch)] });
   },
-  retryStorage() { this.onShow(); },
+  retryStorage(e?: WechatMiniprogram.TouchEvent) {
+    const token = e?.currentTarget?.dataset?.storageToken;
+    if (!this._shown || this._shownEpoch !== familyClearEpoch() || !this.data.storageUnavailable
+      || (token !== this.data.storageToken && token !== String(this.data.storageToken))) return;
+    this.rotateStorageToken(); this.resumeStorage();
+  },
   onLoad() { this._clearEpoch = familyClearEpoch(); },
-  validSession() { if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && this.data.view === 'play'); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
+  validSession(settleHidden = false) { if ((!this._shown || !this._visible) && !settleHidden) return false; if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && this.data.view === 'play'); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
   stopClock() { if (this._timer) clearInterval(this._timer); this._timer = null; },
   stopSound() {
     this._soundActive = 0; ++this._soundRun; ++this._audioOptionEpoch;
@@ -94,15 +101,18 @@ Page({
     this._audio?.stop();
   },
   soundCurrent(run: number, show: number, clear: number) {
+    if (this._clearEpoch !== familyClearEpoch()) { this.invalidate(); return false; }
+    if (!this._shown || !this._visible || this.data.view !== 'play' || this.data.help || !this.data.soundEnabled
+      || run !== this._soundActive || show !== this._showRun || clear !== this._clearEpoch) return false;
     if (!this.validSession()) { this.invalidate(); return false; }
-    return this._visible && this.data.view === 'play' && !this.data.help && this.data.soundEnabled
-      && run === this._soundActive && show === this._showRun && clear === this._clearEpoch;
+    return true;
   },
   failSound(run: number, show: number, clear: number, option?: number) {
     if (!this.soundCurrent(run, show, clear) || (option !== undefined && option !== this._audioOptionEpoch)) return;
     this.stopSound(); this.setData({ soundMessage: '声音暂不可用，可以继续看图玩。' });
   },
   playSound(phrase: SnackPhraseKey) {
+    if (!this._shown || !this._visible) return;
     this.stopSound();
     if (!this.validSession()) { this.invalidate(); return; }
     if (!this._visible || this.data.view !== 'play' || this.data.help || !this.data.soundEnabled) return;
@@ -172,6 +182,10 @@ Page({
     });
   },
   onShow() {
+    this._shown = true; this._shownEpoch = familyClearEpoch(); this.rotateStorageToken(); this.resumeStorage();
+  },
+  resumeStorage() {
+    if (!this._shown || this._shownEpoch !== familyClearEpoch()) return;
     this.stopSound();
     this._visible = false; ++this._showRun; this.stopClock();
     const permission = this.permission(); if (!permission) return;
@@ -188,6 +202,9 @@ Page({
     this._timer = setInterval(() => { if (this._visible && show === this._showRun) this.clock(); }, 1000);
   },
   onHide() {
+    this._shown = false; this.rotateStorageToken(); this.pausePage();
+  },
+  pausePage() {
     this.stopSound();
     this._drag = null;
     const wasVisible = this._visible;
@@ -370,13 +387,14 @@ Page({
     else if (action.type === 'taste') { const reaction = reactionForTaste(next); if (reaction) this.playSound(reaction.key); }
   },
   exit() {
-    this.onHide(); const show = this._showRun, clear = this._clearEpoch;
+    this.pausePage(); const show = this._showRun, clear = this._clearEpoch;
     const current = () => {
-      if (show !== this._showRun || this._visible) return false;
-      if (clear !== this._clearEpoch || !this.validSession()) { this.invalidate(); return false; }
+      if (clear !== familyClearEpoch() || clear !== this._clearEpoch) { this.invalidate(); return false; }
+      if (!this._shown || this._shownEpoch !== familyClearEpoch() || show !== this._showRun || this._visible) return false;
+      if (clear !== this._clearEpoch || !this.checkedSession()) { this.invalidate(); return false; }
       return true;
     };
-    const restore = () => { if (current()) this.onShow(); };
+    const restore = () => { if (current()) this.resumeStorage(); };
     const home = () => { if (!current()) return; try { wx.reLaunch({ url: '/pages/family-home/family-home', fail: restore }); } catch { restore(); } };
     try { wx.navigateBack({ fail: home }); } catch { home(); }
   },

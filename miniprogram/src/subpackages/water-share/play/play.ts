@@ -1,4 +1,4 @@
-import { readFamilySnapshot, childBudget, familyClearEpoch, waterSharePrepared, prepareWaterShare } from '../../../lib/family-runtime.ts';
+import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, waterSharePrepared, prepareWaterShare } from '../../../lib/family-runtime.ts';
 import { WATER_LEVELS, WATER_NAMES, WATER_METADATA, createWaterSession, waterDefinition, waterSessionValid, waterSolved, waterTransition, waterCommit, waterUndo, waterRecall, waterReason, type WaterSession, type WaterVariant } from '../../../../../packages/family/water-share.ts';
 type Touch = {
     identifier: number;
@@ -32,8 +32,10 @@ type Preview = {
     action: string;
     revision: number;
 };
+// A visibility lease for instances of this Page; budget remains owned by family-runtime.
+let shownWaterPage: object | null = null;
 Page({
-    _epoch: -1, _session: 0, _revision: 0, _layout: 0, _renderId: 0, _visible: false, _leaving: false, _leaveRequest: 0,
+    _epoch: -1, _showGeneration: 0, _session: 0, _revision: 0, _layout: 0, _renderId: 0, _visible: false, _leaving: false, _leaveRequest: 0,
     _view: 'prepare', _tools: false, _about: false, _pending: 'L1' as WaterVariant, _current: 'L1' as WaterVariant,
     _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null,
     _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _exitNotice: '', _prepareNotice: '', _readReason: '', _large: false, _storageUnsaved: false, _confirm: '',
@@ -73,21 +75,32 @@ Page({
             screenTop?: number;
         };
     }; const i = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(); const top = 'screenTop' in i ? Number(i.screenTop) : (i.statusBarHeight || 0) + 44; return { large: this._large, safe: Math.max(0, Math.min(34, Math.min(i.screenHeight, top + i.windowHeight) - (i.safeArea?.bottom ?? i.screenHeight))) }; },
-    alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
+    shown(){return this._visible&&shownWaterPage===this;},
+    alive() { return this.shown() && !this._leaving && this._epoch === familyClearEpoch(); },
+    expireLocal(){this.stopClock();this.stopAck();++this._renderId;this.clearGames();this._leaving=false;this._readReason='';this._storageUnsaved=false;this._view='expired';},
+    storageFailed(reason:string){if(this._view!=='unavailable'){this.invalidate();this._tools=false;this._confirm='';this._pending=this._current;}this._readReason=reason;this._view='unavailable';this._storageUnsaved=false;},
+    startClock(){this.stopClock();const generation=this._showGeneration,epoch=this._epoch;this._timer=setInterval(()=>this.tick(generation,epoch),1000);},
+    checked(){
+        if(!this.alive()||this._view!=='play')return false;
+        const read=readStateChecked();
+        if(!read.ok||read.epoch!==this._epoch||this._epoch!==familyClearEpoch()){
+            if(this._epoch!==familyClearEpoch())this.expireLocal();else this.storageFailed(read.ok?'conflict':read.reason);
+            this.render();return false;
+        }
+        if(!waterSharePrepared()){this.clearGames();this._view='prepare';this.render();return false;}
+        if(this._large!==read.state.large){this._large=read.state.large;++this._layout;this.invalidate();this.render();return false;}
+        const seconds=Math.max(0,Math.ceil((read.state.budget.restUntil-Date.now())/1000));
+        if(seconds){this.invalidate();this._tools=false;this._view='rest';this.data.restSeconds=seconds;this.render();return false;}
+        return true;
+    },
     // Authority, preferences and budget come from one complete checked snapshot.
     permit() {
-        if (!this._visible || this._leaving) return false;
-        const epoch=familyClearEpoch();
-        if(this._epoch!==epoch){this.clearGames();this._epoch=epoch;this._view='prepare';}
+        if(!this.alive())return false;
         const active=this._view==='play' && !!this.game() && waterSharePrepared();
-        const snapshot=readFamilySnapshot(active);
+        let snapshot=readFamilySnapshot(active);
+        if(snapshot.ok&&!active&&snapshot.epoch===this._epoch&&this._epoch===familyClearEpoch()&&waterSharePrepared()&&snapshot.budget.restUntil<=Date.now())snapshot=readFamilySnapshot(true);
         if(!snapshot.ok || snapshot.epoch!==this._epoch || snapshot.epoch!==familyClearEpoch()){
-            if(this._view!=='unavailable'){
-                this.invalidate();this._tools=false;this._confirm='';this._pending=this._current;
-            }
-            this._readReason=snapshot.ok?'conflict':snapshot.reason;
-            this._view='unavailable';
-            this._storageUnsaved=false;
+            if(this._epoch!==familyClearEpoch())this.expireLocal();else this.storageFailed(snapshot.ok?'conflict':snapshot.reason);
             return false;
         }
         this._readReason='';
@@ -111,6 +124,7 @@ Page({
     },
     valid(e: Input) { return this.alive() && String(e.currentTarget.dataset.token) === String(this._session); },
     input(e: Input) {
+        if(!this.valid(e))return false;
         const before=this._view,epoch=this._epoch,session=this._session;
         const allowed=this.permit();
         if(before!==this._view||epoch!==this._epoch||session!==this._session){this.render();return false;}
@@ -118,11 +132,19 @@ Page({
         if(accepted)this._exitNotice='';
         return accepted;
     },
-    onShow() { this._visible = true; this._leaving = false; ++this._leaveRequest; this.stopClock(); this.invalidate(); this._tools = false; this._about = false; this._confirm = ''; this._exitNotice = ''; this.permit(); this.render(); this._timer = setInterval(() => this.tick(), 1000); },
-    onHide() { this._visible = false; ++this._leaveRequest; this.stopClock(); this.stopAck(); ++this._renderId; this._rendering = false; this.invalidate(); childBudget(false); },
-    onUnload() { this.onHide(); this.clearGames(); },
-    onResize() { if (!this.alive())
-        return; ++this._layout; this.invalidate(); this._notice = ['布局更新了，试倒已取消', '正式水量保持不变']; this.permit(); this.render(); },
+    onShow() {
+        shownWaterPage=this;this._visible=true;++this._showGeneration;this._leaving=false;++this._leaveRequest;this.stopClock();this.invalidate();this._tools=false;this._about=false;this._confirm='';this._exitNotice='';
+        if(this._epoch!==familyClearEpoch()){this.expireLocal();this.render();return;}
+        this.permit();this.render();this.startClock();
+    },
+    onHide() {
+        const settle=this.alive()&&this._view==='play'&&!!this.game();
+        const epoch=this._epoch;
+        this._visible=false;if(shownWaterPage===this)shownWaterPage=null;++this._showGeneration;++this._leaveRequest;this.stopClock();this.stopAck();++this._renderId;this._rendering=false;this.invalidate();
+        if(settle&&epoch===familyClearEpoch()&&shownWaterPage===null)childBudget(false);
+    },
+    onUnload(){this.onHide();this.clearGames();},
+    onResize(){if(!this.alive())return;++this._layout;this.invalidate();this._notice=['布局更新了，试倒已取消','正式水量保持不变'];if(this._view==='play'&&!this.checked())return;this.render();},
     onPageScroll() { if (!this.alive())
         return; this._rects = null; ++this._query; if (this._gesture) {
         this.invalidate();
@@ -131,8 +153,9 @@ Page({
     }
     else
         this.measure(); },
-    tick() {
-        if(!this._visible||this._leaving)return;
+    tick(generation?:number,epochToken?:number) {
+        if(!this.shown()||this._leaving||(generation!==undefined&&generation!==this._showGeneration)||(epochToken!==undefined&&epochToken!==this._epoch))return;
+        if(this._epoch!==familyClearEpoch()){this.expireLocal();this.render();return;}
         const before=this._view,epoch=this._epoch,rest=this.data.restSeconds,large=this._large,reason=this._readReason,unsaved=this._storageUnsaved;
         this.permit();
         if(before!==this._view||epoch!==this._epoch||rest!==this.data.restSeconds||large!==this._large||reason!==this._readReason||unsaved!==this._storageUnsaved)this.render();
@@ -171,7 +194,7 @@ Page({
     },
     render() {
         this.stopAck();
-        const id = ++this._renderId, epoch = this._epoch, session = this._session;
+        const id = ++this._renderId, epoch = this._epoch, session = this._session,generation=this._showGeneration;
         this._rendering = true;
         const patch = this.projection();
         let attemptId = 0;
@@ -179,7 +202,7 @@ Page({
             if (id !== this._renderId)
                 return;
             const serial = ++attemptId;
-            const current = () => id === this._renderId && serial === attemptId && session === this._session && epoch === this._epoch && this.alive();
+            const current = () => id === this._renderId && serial === attemptId && session === this._session && epoch === this._epoch && generation===this._showGeneration && this.shown()&&!this._leaving&&(patch.view==='expired'||epoch===familyClearEpoch());
             const recover = () => { if (!current())
                 return; this.stopAck(); if (!fallback) {
                 this._numeric = true;
@@ -188,7 +211,7 @@ Page({
             else
                 this.failedDisplay(); };
             const release = () => { if (!current())
-                return; this.stopAck(); if(patch.view==='play')this.permit(); if(this._view!==patch.view || session!==this._session || epoch!==this._epoch||this._storageUnsaved!==patch.storageUnsaved){this.render();return;} this._rendering = false; this._fault = false; this.measure(); };
+                return; this.stopAck(); if(patch.view==='play'&&!patch.tools&&!this.checked())return; if(this._view!==patch.view || session!==this._session || epoch!==this._epoch||this._storageUnsaved!==patch.storageUnsaved){this.render();return;} this._rendering = false; this._fault = false; this.measure(); };
             const ack = () => { if (!current())
                 return; try {
                 this.setData({ busy: false }, release);
@@ -211,7 +234,7 @@ Page({
     }
     catch { /* input remains frozen */ } },
     prepare(e: Input) {
-        if(this._fault&&this._visible&&!this._leaving){this.permit();this._numeric=true;this.render();return;}
+        if(this._fault&&this.alive()){this._numeric=true;this._tools=true;this.render();return;}
         if(!this.valid(e)||this._rendering)return;
         this.permit();
         if(this._view!=='prepare'||this.data.restSeconds>0){this.render();return;}
@@ -257,8 +280,7 @@ Page({
     } this._games[this._current] = session; this.invalidate(); this._notice = [`${WATER_NAMES[p.action[0]]}向${WATER_NAMES[p.action[2]]}${'PQ'.includes(p.action[2])?'交':'倒'}${result.amount}格`]; this.render(); },
     action(e: Input) {
         // Recovery and exit stay reachable even if the failed old view has an old token.
-        if (this._fault && e.currentTarget.dataset.action === 'tools' && this._visible && !this._leaving) {
-            this.permit();
+        if (this._fault && e.currentTarget.dataset.action === 'tools' && this.alive()) {
             this._numeric = true;
             this._tools = true;
             this.render();
@@ -367,6 +389,7 @@ Page({
     measure(done?: (rects: Rect[]) => void) {
         if (!this.alive() || this._view !== 'play' || this._tools || this._rendering)
             return;
+        if(!this.checked())return;
         const query = ++this._query, session = this._session, layout = this._layout, epoch = this._epoch, revision = this._revision;
         try {
             wx.createSelectorQuery().selectAll('.vessel-tap').boundingClientRect((values: unknown) => {
@@ -412,7 +435,7 @@ Page({
         return; if ((e.touches?.length ?? 0) !== 1 || e.touches![0].identifier !== g.id) {
         this.cancelDrag('多指操作已取消，水还在原处');
         return;
-    } if (!this.input(e) || g.session !== this._session || g.layout !== this._layout || g.ending)
+    } if (!this.checked() || g.session !== this._session || g.layout !== this._layout || g.ending)
         return; const t = e.touches![0]; if (Number.isFinite(t.clientX) && Number.isFinite(t.clientY) && Math.hypot(t.clientX! - g.x, t.clientY! - g.y) >= 8)
         g.moved = true; },
     touchEnd(e: Input) { if(!this.valid(e))return; const g = this._gesture; if (!g)
@@ -423,7 +446,7 @@ Page({
         this.cancelDrag('没有倒水，正式水量保持不变');
         return;
     } g.ending = true; this._dropTimer = setTimeout(() => { if (this._gesture === g)
-        this.cancelDrag('位置没有及时更新，请用点按试倒'); }, 1500); this.measure(rects => { if(this._gesture!==g)return; if(!this.permit()){this.shortState();this.render();return;} if(g.session!==this._session||g.layout!==this._layout)return; if (this._dropTimer !== null)
+        this.cancelDrag('位置没有及时更新，请用点按试倒'); }, 1500); this.measure(rects => { if(this._gesture!==g||g.session!==this._session||g.layout!==this._layout)return; if(!this.checked())return; if (this._dropTimer !== null)
         clearTimeout(this._dropTimer); this._dropTimer = null; const target = rects.findIndex(r => t.clientX! >= r.left && t.clientX! < r.left + r.width && t.clientY! >= r.top && t.clientY! < r.top + r.height); this._gesture = null; const sourceRect = rects['SAB'.indexOf(g.source)]; const gripTap = !g.moved && t.clientX! >= sourceRect.left && t.clientX! < sourceRect.left + sourceRect.width && t.clientY! >= sourceRect.top + sourceRect.height && t.clientY! < sourceRect.top + sourceRect.height + 52; if (gripTap || (!g.moved && target === 'SAB'.indexOf(g.source))) {
         this.selectSource(g.source);
         return;
@@ -438,18 +461,25 @@ Page({
         if(!g || g.session!==this._session || g.layout!==this._layout || e.currentTarget.dataset.id!==g.source)return;
         if(e.changedTouches?.length && !e.changedTouches.some(t=>t.identifier===g.id))return;
         // Cancellation changes no water and must also interrupt an unacknowledged draw.
-        if(!this.permit()){this.render();return;}
+        if(!this.checked())return;
         if(this._gesture!==g)return;
         this.cancelDrag();
     },
     noop() { },
-    home() { if (!this._visible || this._leaving)
-        return; this._exitNotice = ''; this._leaving = true; const request = ++this._leaveRequest; this.stopClock(); this.stopAck(); ++this._renderId; this.invalidate(); childBudget(false); try {
-        wx.reLaunch({ url: '/pages/family-home/family-home', fail: () => this.exitFailed(request) });
-    }
-    catch {
-        this.exitFailed(request);
-    } },
-    exitFailed(request: number) { if (!this._visible || !this._leaving || request !== this._leaveRequest)
-        return; this._leaving = false; this.invalidate(); this.permit(); this._exitNotice = '未退出，可以再点“退出”重试'; this.render(); this.stopClock(); this._timer = setInterval(() => this.tick(), 1000); },
+    home(e:Input) {
+        if(!this.shown()||this._leaving)return;
+        const token=String(e?.currentTarget?.dataset.token);
+        if(token!==String(this._session)&&!(this._fault&&token===String(this.data.token)))return;
+        const settle=this.alive()&&this._view==='play'&&!!this.game();
+        const epoch=this._epoch,generation=this._showGeneration,request=++this._leaveRequest;
+        this._exitNotice='';this._leaving=true;this.stopClock();this.stopAck();++this._renderId;this.invalidate();
+        if(settle&&epoch===familyClearEpoch())childBudget(false);
+        try{wx.reLaunch({url:'/pages/family-home/family-home',fail:()=>this.exitFailed(request,epoch,generation)});}catch{this.exitFailed(request,epoch,generation);}
+    },
+    exitFailed(request:number,epoch:number,generation:number){
+        if(!this.shown()||!this._leaving||request!==this._leaveRequest||generation!==this._showGeneration||epoch!==this._epoch)return;
+        this._leaving=false;
+        if(epoch!==familyClearEpoch()){this.expireLocal();this._exitNotice='未退出，本次会话已结束，可以再点“退出”重试';this.render();return;}
+        this.invalidate();this.permit();this._exitNotice='未退出，可以再点“退出”重试';this.render();this.startClock();
+    },
 });

@@ -1,5 +1,7 @@
 <view class="family evidence-page {{large?'large':''}}">
  <view class="topbar"><button class="nav-button" bindtap="back">← 返回</button><text>学习依据</text></view>
+ <view wx:if="{{storageUnavailable}}" class="paper"><view class="body">暂时无法读取本机记录，资料先收起。请重试，也可以返回。</view><button class="secondary" data-token="{{token}}" bindtap="retryRead">重试读取</button></view>
+ <block wx:if="{{accessReady}}">
  <view wx:if="{{story}}" class="headline compact">{{title}}</view>
  <view wx:if="{{!units.length}}" class="paper"><view class="body">没有找到这份资料，请返回重新选择。</view><button class="secondary" bindtap="back">返回</button></view>
  <view wx:if="{{story}}" class="boundary">这些资料支持下面的方法原则；剧情、人物反应和数值是原创模拟，不是研究预测。</view>
@@ -8,7 +10,7 @@
   <view class="section-heading">背后的原理</view><view class="body">{{unit.claim}}</view>
   <view class="boundary">适用边界：{{unit.boundary}}</view>
   <view class="section-heading">生活里怎么用</view><view class="body">{{unit.action}}</view>
-  <button class="source-details-toggle answer-toggle" data-unit="{{unit.id}}" bindtap="toggleAnswer" aria-expanded="{{unit.answerExpanded}}">{{unit.answerExpanded?'收起例题与答案 ▴':'看看例题与答案 ▾'}}</button>
+  <button class="source-details-toggle answer-toggle" data-token="{{token}}" data-unit="{{unit.id}}" bindtap="toggleAnswer" aria-expanded="{{unit.answerExpanded}}">{{unit.answerExpanded?'收起例题与答案 ▴':'看看例题与答案 ▾'}}</button>
   <view wx:if="{{unit.answerExpanded}}" class="paper"><view class="eyeline">例题与明确答案</view><view class="body">{{unit.question}}</view><view class="answer-key">{{unit.answerText}}</view><view class="body">{{unit.answerReason}}</view></view>
   <view class="section-heading">依据来自哪里</view><view class="body">{{unit.evidence}}</view>
   <view wx:for="{{unit.sources}}" wx:key="id" wx:for-item="source" class="paper evidence-source">
@@ -16,7 +18,7 @@
    <view class="tag">{{source.relationshipLabel}}</view><view class="body">{{source.claimSummary}}</view><view class="source-meta">本题不能推出：{{source.claimBoundary}}</view>
    <view class="source-meta">资料类型：{{source.evidence}}</view>
    <view class="boundary">这份资料的边界：{{source.boundary}}</view>
-   <button class="source-details-toggle" data-unit="{{unit.id}}" data-source="{{source.id}}" bindtap="toggleSource" aria-expanded="{{source.expanded}}">{{source.expanded?'收起出处与核对范围 ▴':'具体出处与核对范围 ▾'}}</button>
+   <button class="source-details-toggle" data-token="{{token}}" data-unit="{{unit.id}}" data-source="{{source.id}}" bindtap="toggleSource" aria-expanded="{{source.expanded}}">{{source.expanded?'收起出处与核对范围 ▴':'具体出处与核对范围 ▾'}}</button>
    <view wx:if="{{source.expanded}}" class="source-details">
     <view class="source-meta">本题具体依据：{{source.claimLocator}}</view>
     <view class="source-meta">核对范围：{{source.access}}</view><view class="source-meta">原资料位置：{{source.locator}}</view>
@@ -24,4 +26,5 @@
   </view>
  </view>
  <button wx:if="{{units.length}}" class="secondary" bindtap="back">返回上一页</button>
+ </block>
 </view>

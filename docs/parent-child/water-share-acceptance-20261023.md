@@ -1,3 +1,33 @@
+# 《山泉分水站》验收与证据账 r4
+
+当前为 **implementation-04（r4）存储副作用边界修复候选**，供父线集成与原独立审查复评。六关、七委托变体、固定六维96及真人长期目标继续保留；本轮冻结不代表整体完成。父线历史回执：r3集成head `666dfc45f1404bdda1fa8e0b7730c6f843f4585b` 全仓1165/1165；该回执不覆盖本轮新head。
+
+## r4 当前交付与验证边界
+
+本轮只改本款Page、模板、页面/实际runtime测试，并抽取测试共用harness。规则、题面、checker、规则测试、WXSS、Page JSON和已批准方案保持原字节；没有追加玩法或共享实现。正式交互先检查token、epoch、可见实例所有权、show generation和session，再允许完整快照或结算。跨epoch旧退出失败只进入本地过期说明和可重试退出，不继承新预算；旧onHide、重复隐藏、旧定时器和迟到视图回调不会改变新活动。同epoch当前退出失败仍可恢复，存储失败不冒充隐藏。
+
+移动、测量和视图确认使用 `readStateChecked` 只读守卫；正式开始、松手、确认及当前定时回调仍使用完整快照和正常计时。`shownWaterPage`仅是Page可见实例租约，不是第二套预算runtime。当前只读失败保留正式水账与交付历史，取消短暂态并给出pending重试；恢复后继续正确计时。
+
+| 本轮实际证据 | 结果与限制 |
+| --- | --- |
+| 四份定向测试 | 53/53，exit0；其中13项使用实际main/facade/owner单例与正常分包桥接（原6项加边界7项），共享API未mock；Map、时间、视图和导航为合成环境 |
+| 旧回调与输入 | clear后旧退出失败不重建记录；新epoch活动不被暂停；旧hide、token、timer、视图ack及同epoch另一可见Page的旧回调均零写；stale/hidden分支还断言零读 |
+| 跨毫秒纯帧 | 每次事件推进1ms：60次move、10次measure、20次render/ack均零存储写，正式水账不变。该游戏没有RAF引擎，未将20次视图确认冒称真实RAF |
+| 正向计时 | 调用实际注册的当前interval：2000ms时used1000；松手2100时1100、确认2200时1200、hide2300时1300并清active。故障4000/恢复14000/结算16000仍used5000，保留正式进度 |
+| 类型检查 | 本款owned诊断0，exit0；非拥有文件21条诊断，主要缺本地publication及旧调用方nullable适配。不是完整typecheck通过，交父线最终集成检查 |
+| 官方模板编译 | WCC exit0，stdout 57,830字节，stderr空；WXSS原字节未变，复用r2 WCSC exit0的精确产物及hash |
+| 隔离分包 | 4文件合计37,521字节；静态依赖唯一主包facade，不复制runtime。不能替代父线累计包预算 |
+
+实际依赖按父线明确授权同步，仅作只读验证依赖，**不列入本轮integrationFiles**：`family.ts` SHA256 `e001d625e7b63264f75a49ad61613c16dafe9608c7e9c0f7690f2d5238dc0d70`；`family-runtime.ts` `b67479118e0b4aa7bececb897d2f736adf3f9f729bd4dc7e595b77c0f4d2eff2`。实际父线publication只读依赖为 `401b00d40f3f040e98a6a96102e7e4a616c2de30e9e55b00a37879e9a9aab521`。实际bundle元数据记录依赖来源与单例桥接；未生成共享配置或publication。
+
+复现入口为 `python3 artifacts/water-share-20261023/implementation-04/run-checks.py`；精确argv/cwd/退出码见 `command-results.json`，最终注册interval强化后的测试回执见 `final-targeted-result.json`。源码未变的类型、模板与构建证据沿用本轮已通过结果，不重复执行。父线原probe、r3复现1/7通过6失败、首轮50/53、两条owned类型失败及修复均保留在 `failure-history.json` 和原始日志；没有覆盖失败记录。当前冻结以同目录 `review-manifest.json` 绑定，`freeze.py --check` 校验精确拥有文件与证据库存。
+
+待父线：仅导入清单7份净变更，生成新head并统一全仓check和累计预算；原独立Astra复评副作用边界；真实原生当前/过期退出、pending重试、拖动取消及320/375/430标准/大字。原生由父线独占，窗口/信任尚待解决。独立固定六维96、内容/权利/适龄及儿童家庭证据仍未齐；本线不自行打分或宣布全部完成。冻结后保持候选不变，待明确复评反馈再迭代，下一步边界见 `next-actions.json`。
+
+---
+
+以下为r3及更早历史，原文中的“当前”仅指当时；本轮以以上r4事实为准。
+
 # 《山泉分水站》验收与证据账 r3
 
 当前为 **implementation-03（r3）共享读取故障适配候选，已收口冻结，待父线唯一一次全仓检查、新head与独立复评**。沿用已建立的本款长期目标，不重复创建目标，不以manifest或测试数将六关/96/真人目标标为完成。父线回执：r2已集成至 `60db4c872d8590adbd56e5ea381c3734fefe8a27`，W1/W2/W3独立关闭；随后共享P1的最小方案独立PASS，本轮按该方案仅适配本款Page及测试。数理规则与题面不变。

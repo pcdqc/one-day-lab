@@ -1,4 +1,4 @@
-<view wx:if="{{storageUnavailable}}" class="family"><view class="headline">暂时读不到游戏状态</view><view class="body">进度留在当前页面，游戏已暂停。重试后会重新确认准备状态和休息时间。</view><button class="primary" data-action="retry-storage" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">重试读取</button></view>
+<view wx:if="{{storageUnavailable}}" class="family"><view class="headline">暂时读不到游戏状态</view><view class="body">进度留在当前页面，游戏已暂停。重试后会重新确认准备状态和休息时间。</view><button class="primary" data-storage-token="{{storageToken}}" data-action="retry-storage" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">重试读取</button></view>
 <block wx:else>
 <view class="family cafe-page">
  <view class="topbar"><button class="nav-button" data-action="exit" data-cafe-token="{{cafeToken}}" catchtap="cafeAction">← 回游戏屋</button><button wx:if="{{view!=='rest'}}" class="nav-button cafe-sound" data-action="sound" data-cafe-token="{{cafeToken}}" catchtap="cafeAction" aria-label="{{soundEnabled?'关闭游戏屋声音':'开启游戏屋声音，下次表演生效'}}">{{soundEnabled?'♫ 声音开':'♪ 开声音'}}</button><text wx:else>两个人 · 一个手机</text></view>

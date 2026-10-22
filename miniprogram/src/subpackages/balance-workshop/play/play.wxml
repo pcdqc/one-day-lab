@@ -8,9 +8,9 @@
   <text wx:if="{{view!=='play' && notice}}">{{notice}}</text>
   <text wx:if="{{budgetPending && view!=='unavailable' && view!=='exit-pending'}}">使用时间暂未保存，仍遵守当前限额和休息。</text>
   <view wx:if="{{view==='unavailable'}}" class="bw-prepare">
-    <text class="bw-heading">暂时无法读取</text><text>{{readMessage}}</text>
+    <text class="bw-heading">{{expired?'设置已变化':'暂时无法读取'}}</text><text>{{readMessage}}</text>
     <text>{{hasGame?'已放好的配重与本次六关进度保留，试摆已取消。':'读取成功后再开始，尚未新建摆法。'}}</text>
-    <button class="primary" data-token="{{token}}" bindtap="retryRead">重试读取</button>
+    <button class="primary" data-token="{{token}}" bindtap="retryRead">{{expired?'重新确认':'重试读取'}}</button>
     <text>也可以用上方退出，稍后再来。恢复后会核对实际限额和剩余休息。</text>
   </view>
   <view wx:elif="{{view==='prepare'}}" class="bw-prepare">

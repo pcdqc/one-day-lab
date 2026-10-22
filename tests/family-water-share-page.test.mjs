@@ -22,11 +22,11 @@ const bundle=await build({entryPoints:[base+'.ts'],bundle:true,write:false,forma
 const copy=x=>structuredClone(x);
 function harness(options={}){
  let definition,epoch=0,prepared=false,restUntil=0,now=100000,large=false,id=0;
- const snapshots=[],displayReads=[],prepareCalls=[];
+ const snapshots=[],checkedReads=[],displayReads=[],prepareCalls=[];
  const callbacks=[],queries=[],timers=new Map(),intervals=new Map(),navigation=[],toasts=[],budgets=[];
  const fault={setData:0,allSetData:false,delay:false,queryDelay:false,queryFail:false,read:!!options.readFail,reason:options.reason||'read',failAt:0,persisted:true,prepareFail:false,settleNull:false,snapshotEpoch:null};
  const rects=[0,1,2].map(i=>({left:12+i*101,top:150,width:93,height:144}));
- const runtime={readState(){displayReads.push(true);return {large:false};},
+ const runtime={readStateChecked(){checkedReads.push(true);if(fault.read)return {ok:false,epoch,reason:fault.reason};return {ok:true,epoch:fault.snapshotEpoch??epoch,source:'stored',state:{large,playReady:true,budget:{used:0,active:null,restUntil}}};},readState(){displayReads.push(true);return {large:false};},
   readFamilySnapshot(active){const call={active,epoch};snapshots.push(call);if(fault.read||snapshots.length===fault.failAt){call.ok=false;return {ok:false,epoch,reason:fault.reason};}call.ok=true;const budget={used:0,active:active&&restUntil<=now?now:null,restUntil};return {ok:true,epoch:fault.snapshotEpoch??epoch,state:{large,playReady:true,budget:copy(budget)},budget,persisted:fault.persisted};},
   childBudget(active){budgets.push(active);return fault.read||fault.settleNull?null:{restUntil};},familyClearEpoch:()=>epoch,waterSharePrepared:()=>prepared,
   prepareWaterShare(e){prepareCalls.push(e);if(e!==epoch||fault.read||fault.prepareFail)return false;prepared=true;return true;}};
@@ -45,7 +45,7 @@ function harness(options={}){
  const move=code=>{const [a,b]=code.split('>');tap('choose',{id:a});tap('choose',{id:b});action('confirm');};
  const switchTo=id=>{if(id==='L6b'&&p._current!=='L6a'&&p._current!=='L6b')switchTo('L6a');action('tools');tap('chooseLevel',{id});action('switch');};
  const touch=(handler,source,points,changed=points)=>p[handler]({...event({id:source}),touches:points.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier}))});
- return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,snapshots,displayReads,prepareCalls,runtime,restDeadline:()=>restUntil,text:()=>visibleText(root.children,p.data).join('\n'),buttons:()=>buttons(root.children,p.data),
+ return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,snapshots,checkedReads,displayReads,prepareCalls,runtime,restDeadline:()=>restUntil,text:()=>visibleText(root.children,p.data).join('\n'),buttons:()=>buttons(root.children,p.data),
   newPage(){const q={...definition,data:copy(definition.data)};q.setData=(patch,done)=>{Object.assign(q.data,copy(patch));done?.();};q.onLoad();q.onShow();return q;},
   enter(){tap('prepare');},flush(){for(let limit=0;callbacks.length||queries.length;limit++){assert.ok(limit<100);while(callbacks.length)callbacks.shift()();while(queries.length)queries.shift()();}},
   advance(ms){now+=ms;for(const [n,t]of [...timers])if(t.at<=now){timers.delete(n);t.f();}},expire(){restUntil=now+5000;},clear(){epoch++;prepared=false;},unprepare(){prepared=false;},large(v){large=v;}};
@@ -72,7 +72,7 @@ test('multi-touch/outside/cancel and delayed old layout callbacks clear trial an
 });
 test('epoch/preparation/real rest are rechecked before actions; stale callbacks cannot unlock new view',()=>{
  const h=harness();h.enter();h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});const old=h.event({action:'confirm'});h.expire();h.p.action(old);assert.equal(h.p.data.view,'rest');assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);h.advance(6000);h.p.tick();assert.equal(h.p.data.view,'play');assert.equal(h.p._preview,null);
- h.fault.delay=true;h.p.onResize();assert.equal(h.p._rendering,true);h.clear();h.p.tick();h.flush();assert.equal(h.p.data.view,'prepare');assert.equal(Object.keys(h.p._games).length,0);assert.equal(h.p._rendering,false);h.p.action(old);assert.equal(h.p.data.view,'prepare');
+ h.fault.delay=true;h.p.onResize();assert.equal(h.p._rendering,true);h.clear();h.p.tick();h.flush();assert.equal(h.p.data.view,'expired');assert.equal(Object.keys(h.p._games).length,0);assert.equal(h.p._rendering,false);h.p.action(old);assert.equal(h.p.data.view,'expired');
 });
 test('setData fallback acknowledges full snapshot before unlocking; double failure freezes but tools retries',()=>{
  const h=harness();h.enter();h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});h.fault.setData=1;h.fault.delay=true;h.p.action(h.event({action:'confirm'}));assert.equal(h.p._rendering,true);assert.equal(h.p._numeric,true);assert.deepEqual(copy(h.p.game().state.v),[2,4,0]);h.p.choose(h.event({id:'S'}));assert.equal(h.p._selected,'');h.flush();assert.equal(h.p._rendering,false);assert.equal(h.p.data.numeric,true);
@@ -82,8 +82,8 @@ test('old delayed successful draw cannot acknowledge a newer fallback; hide and 
  const h=harness();h.enter();h.fault.delay=true;h.p.onResize();h.advance(1501);assert.equal(h.p._numeric,true);const old=h.callbacks.shift();old();assert.equal(h.p._rendering,true);h.flush();assert.equal(h.p._rendering,false);
  h.p.onResize();h.p.onHide();h.flush();assert.equal(h.p._visible,false);assert.equal(h.p._rendering,false);h.p.onUnload();assert.equal(Object.keys(h.p._games).length,0);
 });
-test('exit failure rechecks epoch and rest instead of reopening old game',()=>{
- const h=harness();h.enter();h.move('S>A');h.p.home();h.expire();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'rest');assert.deepEqual(copy(h.p.game().state.v),[2,4,0]);h.advance(6000);h.p.tick();h.p.home();h.clear();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'prepare');assert.equal(Object.keys(h.p._games).length,0);
+test('exit failure preserves same-epoch rest; expired epoch recovers locally with a usable exit instead of acquiring newer budget',()=>{
+ const h=harness();h.enter();h.move('S>A');h.p.home(h.event());h.expire();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'rest');assert.deepEqual(copy(h.p.game().state.v),[2,4,0]);h.advance(6000);h.p.tick();h.p.home(h.event());h.clear();h.navigation.at(-1).fail();assert.equal(h.p.data.view,'expired');assert.equal(Object.keys(h.p._games).length,0);assert.equal(h.p._leaving,false);h.tap('home');assert.equal(h.navigation.length,3);
 });
 test('corrupt live state blocks input and explicit reset rebuilds only current variant',()=>{
  const h=harness();h.enter();h.p.game().state.v[0]=99;h.p.render();assert.equal(h.p.data.broken,true);h.action('tools');h.action('reset');h.action('apply-confirm');assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);assert.equal(h.p.data.broken,false);
@@ -192,5 +192,5 @@ test('P1 known write failure stays playable but says unsaved; preferences come o
  const h=harness();h.enter();h.large(true);h.fault.persisted=false;h.p.tick();assert.equal(h.p.data.view,'play');assert.equal(h.p.data.large,true);assert.equal(h.p.data.storageUnsaved,true);assert.match(h.text(),/当前计时尚未保存/);h.move('S>A');const before=copy(h.p._games);h.fault.read=true;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(h.p.data.large,true);assert.deepEqual(copy(h.p._games),before);assert.equal(h.displayReads.length,0);h.fault.read=false;h.fault.persisted=true;h.tap('retryRead');assert.equal(h.p.data.storageUnsaved,false);assert.equal(h.p.data.large,true);assert.deepEqual(copy(h.p._games),before);
 });
 test('P1 snapshot epoch mismatch is unknown, but actual reliable clear invalidates old formal sessions even during unknown',()=>{
- const h=harness();h.enter();h.move('S>A');const before=copy(h.p._games);h.fault.snapshotEpoch=1;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.deepEqual(copy(h.p._games),before);h.fault.snapshotEpoch=null;h.fault.read=true;h.clear();h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.equal(Object.keys(h.p._games).length,0);h.fault.read=false;h.tap('retryRead');assert.equal(h.p.data.view,'prepare');assert.equal(Object.keys(h.p._games).length,0);
+ const h=harness();h.enter();h.move('S>A');const before=copy(h.p._games);h.fault.snapshotEpoch=1;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.deepEqual(copy(h.p._games),before);h.fault.snapshotEpoch=null;h.fault.read=true;h.clear();h.p.tick();assert.equal(h.p.data.view,'expired');assert.equal(Object.keys(h.p._games).length,0);h.fault.read=false;const calls=h.snapshots.length;h.p.retryRead(h.event());assert.equal(h.snapshots.length,calls);assert.equal(h.p.data.view,'expired');const next=h.newPage();assert.equal(next.data.view,'prepare');assert.equal(Object.keys(next._games).length,0);
 });

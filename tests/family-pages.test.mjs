@@ -652,25 +652,25 @@ test("依据例题和出处分别按条目展开，往返保持，重新载入�
   assert.ok(source.claimLocator && source.access && source.locator);
   assert.ok(before.every(u => u.sources.every(s => !s.expanded)));
   assert.ok(before.every(u => !u.answerExpanded));
-  evidence.toggleAnswer(event({unit:unit.id})); evidence.onShow();
+  evidence.toggleAnswer(event({token:evidence.data.token,unit:unit.id})); evidence.onShow();
   for (const u of evidence.data.units) assert.equal(u.answerExpanded, u.id === unit.id);
-  evidence.toggleAnswer(event({unit:"missing"}));
+  evidence.toggleAnswer(event({token:evidence.data.token,unit:"missing"}));
   assert.equal(evidence.data.units[0].answerExpanded, true);
   assert.ok(evidence.data.units.every(u => u.sources.every(s => !s.expanded)), "展开答案不展开出处");
-  evidence.toggleAnswer(event({unit:unit.id}));
+  evidence.toggleAnswer(event({token:evidence.data.token,unit:unit.id}));
   assert.deepEqual(structuredClone(evidence.data.units), before, "收起例题不修改正文");
-  evidence.toggleSource(event({unit:unit.id, source:source.id})); evidence.onShow();
+  evidence.toggleSource(event({token:evidence.data.token,unit:unit.id, source:source.id})); evidence.onShow();
   for (const u of evidence.data.units) for (const s of u.sources) {
     assert.equal(s.expanded, u.id === unit.id && s.id === source.id, "相同来源在另一情境中不跟着展开");
   }
   const expanded = structuredClone(evidence.data.units);
-  evidence.toggleSource(event({unit:"missing", source:source.id}));
-  evidence.toggleSource(event({unit:unit.id, source:"missing"}));
+  evidence.toggleSource(event({token:evidence.data.token,unit:"missing", source:source.id}));
+  evidence.toggleSource(event({token:evidence.data.token,unit:unit.id, source:"missing"}));
   assert.deepEqual(structuredClone(evidence.data.units), expanded);
-  evidence.toggleSource(event({unit:unit.id, source:source.id}));
+  evidence.toggleSource(event({token:evidence.data.token,unit:unit.id, source:source.id}));
   assert.deepEqual(structuredClone(evidence.data.units), before, "展开收起不改正文与边界");
-  evidence.toggleSource(event({unit:unit.id, source:source.id}));
-  evidence.toggleAnswer(event({unit:unit.id}));
+  evidence.toggleSource(event({token:evidence.data.token,unit:unit.id, source:source.id}));
+  evidence.toggleAnswer(event({token:evidence.data.token,unit:unit.id}));
   evidence.onLoad({unit:unit.id});
   assert.equal(evidence.data.units[0].answerExpanded, false);
   assert.ok(evidence.data.units[0].sources.every(s => !s.expanded));

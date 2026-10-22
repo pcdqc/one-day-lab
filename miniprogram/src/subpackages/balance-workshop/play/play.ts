@@ -1,4 +1,4 @@
-import {readFamilySnapshot, childBudget, familyClearEpoch, balancePrepared, prepareBalance} from '../../../lib/family-runtime.ts';
+import {readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, balancePrepared, prepareBalance} from '../../../lib/family-runtime.ts';
 import {BALANCE_LEVELS, BALANCE_SOCKETS, createBalance, balanceLevel, reduceBalance, balanceResult, balanceSlot, balanceLocation, type BalanceState, type BalanceAction} from '../../../../../packages/family/balance-workshop.ts';
 import {taskLabel, feedback, fixedText} from './presentation.ts';
 type Touch = {identifier: number; clientX?: number; clientY?: number};
@@ -8,19 +8,20 @@ type Gesture = {id: number; session: number; selected: string; x: number; y: num
 type Saved = {state: BalanceState; history: BalanceState[]; ever: boolean[]; task: number; started: boolean};
 type WindowInfo = Pick<WechatMiniprogram.SystemInfo,'windowWidth'|'windowHeight'|'screenHeight'|'statusBarHeight'|'safeArea'> & {screenTop?: number};
 Page({
-  _readOk:false, _resumeView:'prepare', _epoch: -1, _session: 0, _visible: false, _leaving: false, _request: 0, _layout: 0, _measure: 0,
+  _expired:false, _clockGeneration:0, _readOk:false, _resumeView:'prepare', _epoch: -1, _session: 0, _visible: false, _leaving: false, _request: 0, _layout: 0, _measure: 0,
   _state: null as BalanceState | null, _preview: null as BalanceState | null, _intent: null as BalanceAction | null,
   _started:false, _history: [] as BalanceState[], _ever: [false], _saved: {} as Record<number,Saved>,
   _gesture: null as Gesture | null, _rail: null as Rect | null, _ignoreTapUntil: 0,
   _clock: null as ReturnType<typeof setInterval> | null,
-  data: {view:'prepare', readMessage:'', hasGame:false, budgetPending:false, token:0, large:false, safe:0, width:296, tools:false, about:false, task:0, selected:'B', level:1, title:'', taskText:'', fixed:'',
+  data: {view:'prepare', expired:false, readMessage:'', hasGame:false, budgetPending:false, token:0, large:false, safe:0, width:296, tools:false, about:false, task:0, selected:'B', level:1, title:'', taskText:'', fixed:'',
     feedback:[] as string[], localFeedback:[] as string[], notice:'', previewing:false, dragging:false, geometryError:false, measuring:true, restSeconds:0,
     selectedText:'', destination:'当前没有试摆', ready:false, canUndo:false, solved:false, allDone:false, everText:'', resultText:'', pivotText:'',
     objects:[] as {id:string; label:string; selected:boolean}[], slots:[] as {x:number; label:string; disabled:boolean; reason:string; accessibilityLabel:string; selected:boolean}[],
     details:[] as string[], holes:BALANCE_SOCKETS.map(x=>({x,label:['零','一','二','三','四'][Math.abs(x)],left:(x+4)/8*100})), layers:[] as {id:string; preview:boolean; beam:string; pivot:string; loads:{id:string;mass:number;style:string;fixed:boolean}[]}[],
     levels:[] as {id:number;title:string;ever:boolean;current:boolean}[], commissions:[] as {id:number;label:string;selected:boolean;ever:boolean}[]},
   onLoad() { this._epoch=familyClearEpoch(); },
-  alive() { return this._visible && !this._leaving && this._epoch===familyClearEpoch(); },
+  alive() { return this._visible && !this._leaving && !this._expired && this._epoch===familyClearEpoch(); },
+  visibleInput(e:Input) { return this._visible && !this._leaving && String(e.currentTarget.dataset.token)===String(this._session); },
   valid(e: Input) { return this.alive() && String(e.currentTarget.dataset.token)===String(this._session); },
   canPlay():boolean { return this._readOk && this.alive() && this.data.view==='play' && balancePrepared() && this._state!==null; },
   playable():boolean { return this.tick() && this.canPlay(); },
@@ -30,12 +31,40 @@ Page({
     const top=info.screenTop ?? (info.statusBarHeight||0)+44;
     return {width:Math.max(240,Math.min((info.windowWidth||320)-24,406)), safe:Math.max(0,Math.min(34,Math.min(info.screenHeight,top+info.windowHeight)-(info.safeArea?.bottom ?? info.screenHeight)))};
   },
-  stopClock() { if(this._clock!==null) clearInterval(this._clock); this._clock=null; },
-  startClock() { this.stopClock(); if(this.alive()) this._clock=setInterval(()=>this.tick(),1000); },
+  stopClock() { ++this._clockGeneration; if(this._clock!==null) clearInterval(this._clock); this._clock=null; },
+  startClock() {
+    this.stopClock(); if(!this.alive()) return;
+    const generation=this._clockGeneration, request=this._request, epoch=this._epoch;
+    this._clock=setInterval(()=>{
+      if(!this._visible || this._leaving || generation!==this._clockGeneration || request!==this._request || epoch!==this._epoch) return;
+      if(epoch!==familyClearEpoch()) {this.expireLocal(); return;}
+      this.tick();
+    },1000);
+  },
   cancel() { this._gesture=null; this._preview=null; this._intent=null; this.setData({previewing:false,dragging:false}); },
   invalidate() { this.cancel(); ++this._session; this.setData({token:this._session}); },
   releaseLayout() { ++this._layout; ++this._measure; this._rail=null; this.setData({measuring:true}); },
   clearGames() { this._started=false; this._state=null; this._history=[]; this._ever=[false]; this._saved={}; this.cancel(); },
+  expireLocal() {
+    // No checked read/snapshot here: this page no longer owns the shared epoch.
+    // Only a new visible user retry or genuine onShow may adopt current state.
+    this._expired=true; this._readOk=false; this.stopClock(); this.clearGames();
+    this.invalidate(); this.releaseLayout(); this._resumeView='prepare';
+    this.setData({view:'unavailable',expired:true,readMessage:'家庭设置已变化，本页操作已暂停。请重新确认，或退出。',hasGame:false,tools:false,about:false,task:0,selected:'B'});
+  },
+  frameReady():boolean {
+    if(!this.canPlay()) return false;
+    const checked=readStateChecked();
+    if(this._epoch!==familyClearEpoch() || checked.epoch!==this._epoch) {this.expireLocal(); return false;}
+    if(!checked.ok) {this.unavailable(checked.reason); return false;}
+    if(!balancePrepared()) return false;
+    const restSeconds=Math.max(0,Math.ceil((checked.state.budget.restUntil-Date.now())/1000));
+    if(restSeconds>0) {this.invalidate(); this.releaseLayout(); this._resumeView='rest'; this.setData({view:'rest',restSeconds,tools:false,about:false}); return false;}
+    if(checked.state.large!==this.data.large) {
+      this.invalidate(); this.releaseLayout(); this.setData({large:checked.state.large}); this.paint('字号变了，试摆已取消'); this.measureRail(); return false;
+    }
+    return this.canPlay();
+  },
   syncEpoch() {
     const epoch=familyClearEpoch();
     if(this._epoch===epoch) return;
@@ -51,8 +80,8 @@ Page({
   },
   onShow() {
     this.stopClock(); this.releaseLayout(); this._visible=true; this._leaving=false; ++this._request;
-    this._readOk=false; this.syncEpoch(); this.invalidate();
-    this.setData({...this.dimensions(),tools:false,about:false,geometryError:false,notice:''});
+    this._expired=false; this._readOk=false; this.syncEpoch(); this.invalidate();
+    this.setData({...this.dimensions(),tools:false,about:false,geometryError:false,expired:false,notice:''});
     this.tick(); if(this._readOk) {this.paint(); this.measureRail();} this.startClock();
   },
   onReady() { this.measureRail(); },
@@ -63,30 +92,30 @@ Page({
   onUnload() { this.onHide(); this.clearGames(); },
   onResize() {
     if(!this.alive()) return;
-    this.invalidate(); this.releaseLayout(); this.setData(this.dimensions()); this.tick();
-    if(this._readOk) {this.paint('尺寸变了，试摆已取消'); this.measureRail();}
+    this.invalidate(); this.releaseLayout(); this.setData(this.dimensions());
+    if(this.frameReady()) {this.paint('尺寸变了，试摆已取消'); this.measureRail();}
   },
   onPageScroll() {
-    if(!this.playable() || this.data.tools) return;
+    if(!this.frameReady() || this.data.tools) return;
     if(this._gesture) {this.invalidate(); this.paint('没放下，配重还在原位');}
     this._rail=null; this.measureRail();
   },
   tick():boolean {
-    if(!this._visible || this._leaving) return false;
-    this.syncEpoch();
+    if(!this._visible || this._leaving || this._expired) return false;
+    if(this._epoch!==familyClearEpoch()) {this.expireLocal(); return false;}
     const active=this._state!==null && balancePrepared() && (this.data.view==='play' || ((this.data.view==='unavailable' || this.data.view==='exit-pending') && this._resumeView==='play'));
     let snapshot=readFamilySnapshot(active);
     if(!snapshot.ok) {this.unavailable(snapshot.reason); return false;}
-    if(snapshot.epoch!==familyClearEpoch()) {this.syncEpoch(); this.unavailable('conflict'); return false;}
+    if(snapshot.epoch!==familyClearEpoch()) {this.expireLocal(); return false;}
     // A known prepare/rest/pending view may now be eligible to play. A fresh
     // complete active snapshot must succeed; never splice its budget into prefs
     // from the first read, or begin activity using the last-good display value.
     if(!active && balancePrepared() && snapshot.budget.restUntil<=Date.now()) {
       snapshot=readFamilySnapshot(true);
       if(!snapshot.ok) {this.unavailable(snapshot.reason); return false;}
-      if(snapshot.epoch!==familyClearEpoch()) {this.syncEpoch(); this.unavailable('conflict'); return false;}
+      if(snapshot.epoch!==familyClearEpoch()) {this.expireLocal(); return false;}
     }
-    this.syncEpoch(); this._readOk=true;
+    this._readOk=true;
     const prepared=balancePrepared();
     if(!prepared && this._state) {this.clearGames(); this.invalidate(); this.releaseLayout(); this.setData({task:0,selected:'B'});}
     if(prepared && !this._state) {this._state=createBalance(); this._ever=[false]; this.setData({task:0,selected:'B'});}
@@ -97,11 +126,13 @@ Page({
     this._resumeView=view;
     this.setData({view,large:snapshot.state.large,restSeconds,budgetPending:!snapshot.persisted,readMessage:'',hasGame:this._state!==null,
       ...(view!=='play'?{tools:false,about:false}:{})});
-    if(changed) {this.paint(this.data.notice); if(this.canPlay()) this.measureRail(true);}
+    if(changed) {this.paint(this.data.notice); if(this.canPlay()) this.measureRail();}
     return this.canPlay();
   },
   retryRead(e:Input) {
-    if(!this.valid(e) || this.data.view!=='unavailable') return;
+    if(!this.visibleInput(e) || this.data.view!=='unavailable') return;
+    if(!this._expired && this._epoch!==familyClearEpoch()) {this.expireLocal(); return;}
+    if(this._expired) {this.onShow(); return;}
     this.tick();
     if(this._readOk) {this.paint('已重新读取，按当前使用时间继续'); this.measureRail();}
   },
@@ -155,12 +186,12 @@ Page({
       levels:BALANCE_LEVELS.map((v,i)=>({id:i+1,title:v.title,ever:i+1===official.level?allDone:!!this._saved[i+1]?.ever.every(Boolean),current:i+1===official.level})),
       commissions:l.tasks.map((_,i)=>({id:i,label:taskLabel(official,i),selected:i===task,ever:!!this._ever[i]}))});
   },
-  measureRail(checked=false) {
-    if(!this.alive() || this.data.view!=='play' || this.data.tools || !(checked?this.canPlay():this.playable())) return;
+  measureRail() {
+    if(!this.alive() || this.data.view!=='play' || this.data.tools || !this.frameReady()) return;
     const session=this._session, epoch=this._epoch, generation=this._layout, request=++this._measure;
     const accept=(value:unknown)=>{
       if(!this.alive() || this.data.tools || session!==this._session || epoch!==this._epoch || generation!==this._layout || request!==this._measure) return;
-      if(!this.playable() || session!==this._session || generation!==this._layout || request!==this._measure) return;
+      if(!this.frameReady() || session!==this._session || generation!==this._layout || request!==this._measure) return;
       const r=value as Rect;
       if(!r || ![r.left,r.top,r.width,r.height].every(Number.isFinite) || r.width<=48 || r.height<48) {
         this._rail=null; if(this._gesture) this.invalidate(); this.setData({geometryError:true,measuring:false}); this.paint('图示尺寸未能读取，可以用孔位按钮继续'); return;
@@ -188,7 +219,7 @@ Page({
     return `${intent.id}已经在${balanceSlot(intent.x)}，没有移动`;
   },
   select(e: Input) {
-    if(!this.ready(e) || Date.now()<this._ignoreTapUntil) return;
+    if(Date.now()<this._ignoreTapUntil || !this.ready(e)) return;
     const id=String(e.currentTarget.dataset.id), l=balanceLevel(this._state!);
     if(!(id==='pivot' && l.pivots.length>1) && !l.pieces.some(v=>v.id===id && !v.fixed)) return;
     this._started=true; this.invalidate(); this.setData({selected:id}); this.paint(); this.measureRail();
@@ -237,9 +268,10 @@ Page({
     return {x:t.clientX!-r.left,y:t.clientY!-r.top};
   },
   touchStart(e: Input) {
-    if(!this.ready(e)) return;
+    if(!this.valid(e) || !this.canPlay() || this.data.tools) return;
     if(e.touches?.length!==1) {this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); this.measureRail(); return;}
     const point=this.point(e.touches[0]); if(!point || point.x<0 || point.x>this._rail!.width || point.y<0 || point.y>this._rail!.height) return;
+    if(!this.ready(e)) return;
     this._started=true; this.invalidate(); const selected=this.data.selected;
     this._gesture={id:e.touches[0].identifier,session:this._session,selected,x:point.x,y:point.y,from:selected==='pivot'?this._state!.p:(this._state!.positions[selected] ?? 0),horizontal:false};
     this.paint();
@@ -253,9 +285,10 @@ Page({
     return g.selected==='pivot'?{type:'pivot',p:x}:{type:'place',id:g.selected,x};
   },
   touchMove(e:Input) {
-    if(!this.ready(e)) return; const g=this._gesture;
+    if(!this.valid(e)) return; const g=this._gesture;
     if(!g || g.session!==this._session) return;
-    if(e.touches?.length!==1 || e.touches[0].identifier!==g.id) {this.touchCancel(e); return;}
+    if(e.touches?.length!==1) {if(e.touches?.some(t=>t.identifier===g.id)) this.touchCancel(); return;}
+    if(e.touches[0].identifier!==g.id || !this.frameReady()) return;
     const p=this.point(e.touches[0]); if(!p) {this.touchCancel(e); return;}
     const dx=p.x-g.x, dy=p.y-g.y;
     if(!g.horizontal) {
@@ -268,9 +301,12 @@ Page({
     this.paint(next===this._state?this.blockedReason(intent):'');
   },
   touchEnd(e:Input) {
-    if(!this.ready(e)) return; const g=this._gesture;
+    if(!this.valid(e)) return; const g=this._gesture;
     if(!g || g.session!==this._session) return;
-    const point=e.changedTouches?.find(t=>t.identifier===g.id), p=point && this.point(point);
+    const point=e.changedTouches?.find(t=>t.identifier===g.id); if(!point) return;
+    if(e.changedTouches?.length!==1 || e.touches?.length) {this.touchCancel(); return;}
+    if(!this.ready(e) || this._gesture!==g) return;
+    const p=this.point(point);
     this._ignoreTapUntil=Date.now()+350;
     if(!p || e.changedTouches?.length!==1 || e.touches?.length || (!g.horizontal && (Math.abs(p.x-g.x)<8 || Math.abs(p.y-g.y)>=Math.abs(p.x-g.x)))) {this.touchCancel(e); return;}
     // Recompute from final touchend, including changes since the last move.
@@ -279,18 +315,24 @@ Page({
   },
   touchCancel(e?:Input) {
     if(e && !this.valid(e)) return;
-    if(!this.playable()) return;
+    const g=this._gesture; if(!g || g.session!==this._session) return;
+    if(e?.changedTouches?.length && !e.changedTouches.some(t=>t.identifier===g.id)) return;
+    if(!this.frameReady()) return;
     this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); this.measureRail();
   },
   home(e:Input) {
-    if(!this.valid(e)) return;
-    const request=++this._request, settle=!!this._state && balancePrepared();
+    if(!this.visibleInput(e)) return;
+    if(!this._expired && this._epoch!==familyClearEpoch()) {this.expireLocal(); return;}
+    const epoch=this._epoch, request=++this._request, settle=this.alive() && !!this._state && balancePrepared();
     this._leaving=true; this._readOk=false; this.stopClock(); this.invalidate(); this.releaseLayout(); this.setData({view:'exit-pending'}); if(settle) childBudget(false);
+    const session=this._session, generation=this._layout;
     wx.reLaunch({url:'/pages/family-home/family-home',fail:()=>{
-      if(!this._visible || !this._leaving || request!==this._request) return;
-      // The current visible request still needs a recovery path after clearEpoch.
-      // Reuse show recovery: discard old-epoch drafts, reread preparation/budget,
-      // and consume the request so duplicate or older failures cannot take over.
+      if(!this._visible || !this._leaving || request!==this._request || session!==this._session || generation!==this._layout) return;
+      if(this._expired || epoch!==familyClearEpoch() || epoch!==this._epoch) {
+        this._leaving=false; ++this._request; this.expireLocal(); this.setData({notice:'没退出成功，家庭设置已变化；可以重新确认或再退出'}); return;
+      }
+      // Current same-owner failure may recover. Old epochs never read or settle
+      // another session; their local exit/retry remains available above.
       this.onShow();
       this.setData({notice:'没退出成功，可以继续或再退出'}); this.paint('没退出成功，可以继续或再退出');
     }});

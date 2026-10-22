@@ -69,7 +69,7 @@ Page({
   },
   tick(): boolean {
     if (!this.alive()) { this.stopClock(); this.releaseCanvas(); return false; }
-    const snapshot = readFamilySnapshot(this._game !== null && this.data.view !== 'rest' && paperHidePrepared());
+    const snapshot = readFamilySnapshot(this._game !== null && paperHidePrepared());
     if (!snapshot.ok) { this.readUnavailable(); return false; }
     this.setData({ large: snapshot.state.large });
     if (this._game && !paperHidePrepared()) { this.releaseCanvas(); this._game = null; this._effect = null; ++this._session; this.setData({ view: 'prepare', game: null, token: this._session }); }
@@ -115,6 +115,7 @@ Page({
     this.paint();
   },
   canvasReadAvailable() {
+    if (!this.alive() || this.data.view !== 'play') return false;
     // Binding/measurement only refreshes presentation. Formal actions and
     // timer advances still require a complete snapshot in tick().
     const result = readStateChecked();
@@ -159,6 +160,7 @@ Page({
     let first: number | null = null;
     const frame = (time: number) => {
       if (!this.alive() || gen !== this._drawGen || session !== this._session || canvas !== this._canvas || this.data.view !== 'play') return;
+      if (!this.canvasReadAvailable() || gen !== this._drawGen || session !== this._session) return;
       first ??= time; const progress = Math.min(1, Math.max(0, (time - first) / duration));
       if (!render(progress)) return;
       if (progress < 1) this._raf = canvas.requestAnimationFrame(frame);
@@ -235,7 +237,7 @@ Page({
   touchStart(e: TouchInput) {
     if (!this.valid(e) || this.data.view !== 'play' || !this._game || !this._canvas || !paperHidePrepared() || this.data.busy) return;
     if (e.touches?.length !== 1) { this.cancelGesture(); this.draw(); return; }
-    this.tick(); if (this.data.view !== 'play') return;
+    if (!this.canvasReadAvailable()) return;
     this.cancelGesture();
     const seed = e, session = this._session; this._pendingTouch = seed;
     // The stage is outside every scroll-view and speech has a fixed height.
@@ -264,12 +266,13 @@ Page({
     }
   },
   touchMove(e: TouchInput) {
+    if (!this.valid(e)) return;
     if (this.data.busy) return;
     if (this.alive() && e.touches?.length !== 1) { this.cancelGesture(); this.draw(); return; }
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !paperHidePrepared() || !this._game || !this._rect) return;
     if (e.touches?.length !== 1 || e.touches[0].identifier !== g.id) { this.cancelGesture(); this.draw(); return; }
-    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
+    if (!this.canvasReadAvailable() || g.session !== this._session) return;
     const p = this.point(e.touches[0], this._rect); if (!p) return;
     if (g.action) { g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 4; return; }
     if (!g.object || g.object === 'curtain') return;
@@ -278,10 +281,11 @@ Page({
     this._preview = reduceHide(this._game, { type: 'move', object: g.object, x: p.x - g.offset.x, y: p.y - g.offset.y }); this.draw();
   },
   touchEnd(e: TouchInput) {
+    if (!this.valid(e)) return;
     this._pendingTouch = null;
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !this._game || !paperHidePrepared() || !this._rect) { this.cancelGesture(); return; }
-    if (!this.tick() || this.data.view !== 'play' || g.session !== this._session) return;
+    if (!this.canvasReadAvailable() || g.session !== this._session) return;
     const t = e.changedTouches?.find(t => t.identifier === g.id), p = t && this.point(t, this._rect);
     if (!p || e.touches?.length) { this.cancelGesture(); this.draw(); return; }
     g.moved ||= Math.hypot(p.x - g.start.x, p.y - g.start.y) >= 4;
@@ -292,7 +296,7 @@ Page({
     else if (!g.object && this.data.selected !== 'curtain') this.commit({ type: 'move', object: this.data.selected, x: p.x - (this.data.selected === 'fox' ? 40 : 66), y: p.y - (this.data.selected === 'fox' ? 38 : 58) });
     if (!this.data.busy) { this.cancelGesture(); this.draw(); }
   },
-  touchCancel() { this.cancelGesture(); if (!this.data.busy) this.draw(); },
+  touchCancel(e?: TouchInput) { if (e && !this.valid(e)) return; this.cancelGesture(); if (!this.data.busy) this.draw(); },
   home(e: WechatMiniprogram.TouchEvent) {
     if (!this.valid(e)) return;
     const epoch = this._epoch, request = ++this._leaveRequest, settle = this._game !== null && paperHidePrepared();

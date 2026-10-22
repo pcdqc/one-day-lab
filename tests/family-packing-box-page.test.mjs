@@ -156,8 +156,8 @@ test('prepare旧导航null owner不能匹配新session；重复失败不能清�
  const h=harness(),{p}=h;h.tap('home');const old=h.navigation[0];p.onHide();p.onShow();h.tap('prepare');h.tap('home');const current=h.navigation[1];old.fail();assert.equal(p.data.navBusy,true);current.fail();assert.equal(p.data.navBusy,false);h.tap('home');old.fail();current.fail();assert.equal(p.data.navBusy,true);h.navigation[2].fail();assert.equal(p.data.navBusy,false);
 });
 test('旧Canvas回调先核epoch；首次查询失败仍有原生格位；拖动滚动取消重绘正式态',()=>{
- const h=harness(),{p}=h;h.tap('prepare');h.fault.delay=true;p.releaseCanvas();p.initCanvas();h.family.clearFamily();h.pending.splice(0).forEach(f=>f());assert.equal(p._session,null);assert.equal(p.data.view,'prepare');
- h.fault.delay=false;h.fault.query=true;h.tap('prepare');assert.equal(p.data.canvasError,true);h.place('mat',[0,0,0]);assert.equal(p.data.tiles.length,1);assert.equal(p.data.tiles[0].width,p.data.cellSize*2-8);
+ const h=harness(),{p}=h;h.tap('prepare');h.fault.delay=true;p.releaseCanvas();p.initCanvas();h.family.clearFamily();h.pending.splice(0).forEach(f=>f());assert.equal(p._session,null);assert.equal(p.data.view,'pending');assert.equal(h.storage.has('family-play:v1'),false,'stale query cannot recreate cleared records');
+ h.fault.delay=false;p.retry(h.event());assert.equal(p.data.view,'prepare');h.fault.query=true;h.tap('prepare');assert.equal(p.data.canvasError,true);h.place('mat',[0,0,0]);assert.equal(p.data.tiles.length,1);assert.equal(p.data.tiles[0].width,p.data.cellSize*2-8);
  h.fault.query=false;h.action('retry-canvas');h.tap('select',{id:'book'});h.action('drag');h.touch('touchStart',[[25,25]]);h.touch('touchMove',[[220,25]]);assert.ok(p._states[1].preview);const draws=h.draws;p.scroll();assert.equal(p._gesture,null);assert.equal(p._states[1].preview,null);assert.ok(h.draws>draws);assert.equal(p._states[1].layout.book,null);
 });
 test('拖动松手从合法move改为越界不沿用旧候选；hide和真实休息保正式且清试摆',()=>{
@@ -248,8 +248,8 @@ test('snapshot Page：未知取消试摆不清正式局面或准备；恢复仍�
 test('snapshot Page：pending时真实clear仍清旧session，旧导航fail不能碰新请求',()=>{
  const h=harness(),{p}=h;h.tap('prepare');h.place('book',[0,0,0]);h.tap('home');const old=h.navigation[0];h.fault.storage=true;p.sync();assert.equal(p.data.navBusy,true);
  assert.equal(h.family.clearFamily(),true);p.sync();assert.equal(p._session,null);assert.deepEqual(plain(p._states),{});assert.equal(p.data.view,'pending');
- h.tap('home');const current=h.navigation[1];old.fail();assert.equal(p.data.navBusy,true);current.fail();assert.equal(p.data.navBusy,false);assert.match(p.data.readIssue,/读不到/);
- h.fault.storage=false;p.sync();assert.equal(p.data.view,'prepare');assert.equal(p._session,null);
+ h.tap('home');const current=h.navigation[1];old.fail();assert.equal(p.data.navBusy,true);current.fail();assert.equal(p.data.navBusy,false);assert.match(p.data.readIssue,/会话已变化/);assert.equal(h.storage.has('family-play:v1'),false);
+ h.fault.storage=false;p.retry(h.event());assert.equal(p.data.view,'prepare');assert.equal(p._session,null);
 });
 
 test('真实snapshot：prepare读取未知拒绝新许可但不撤销既有准备',()=>{
@@ -292,4 +292,43 @@ test('真实snapshot：拖动坐标测量回调先遇读取未知，不绑定旧
  const h=harness(),{p}=h;h.tap('prepare');h.place('mat',[0,0,0]);h.tap('select',{id:'book'});const before=plain(p._states);h.fault.delay=true;h.action('drag');assert.ok(h.pending.length>=2);
  h.fault.storage=true;h.pending.pop()();assert.equal(p.data.view,'pending');assert.equal(p._rect,null);assert.equal(p._ctx,null);assert.equal(p.data.dragArmed,false);assert.deepEqual(plain(p._states),before);
  h.fault.storage=false;h.fault.delay=false;p.sync();h.pending.splice(0).forEach(f=>f());assert.equal(p.data.view,'play');assert.equal(p._rect,null);assertMountedPainting(h,'recovered after stale drag measurement');assert.deepEqual(plain(p._states),before);
+});
+test('r3旧epoch：clear后旧action与Canvas查询不创建新默认记录',()=>{
+ for(const kind of ['action','canvas']){
+  const h=harness(),{p}=h;h.tap('prepare');h.place('book',[0,0,0]);let invoke;
+  if(kind==='action'){const old=h.event({action:'undo'});invoke=()=>p.action(old);}else{h.fault.delay=true;p.releaseCanvas();p.initCanvas();invoke=h.pending.shift();assert.ok(invoke);}
+  h.family.clearFamily();const writes=h.writes;h.advance(1);invoke();assert.equal(h.writes,writes,kind+' stale event writes nothing');assert.equal(h.storage.has('family-play:v1'),false);assert.equal(p._session,null);
+ }
+});
+test('r3旧回调：新会话active时旧timer/退出fail零写且不改当前预算',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');const oldTimer=[...h.intervals.values()][0];h.tap('home');const oldFail=h.navigation[0].fail;
+ p.onHide();h.family.clearFamily();p.onShow();h.tap('prepare');const sid=p._session,budget=plain(h.storage.get('family-play:v1').budget),writes=h.writes;
+ h.advance(1);oldTimer();h.advance(1);oldFail();assert.equal(h.writes,writes);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);assert.equal(p._session,sid);assert.equal(p.data.view,'play');
+});
+test('r3高频：跨毫秒60move/10measure/20绘制帧不改正式状态且零预算写',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');h.place('mat',[0,0,0]);h.tap('select',{id:'book'});h.action('drag');h.touch('touchStart',[[25,25]]);
+ const {preview:_,...formal}=plain(p._states[1]),writes=h.writes,budget=plain(h.storage.get('family-play:v1').budget);
+ for(let n=0;n<60;n++){h.advance(1);h.touch('touchMove',[[210+n%10,25]]);}
+ for(let n=0;n<10;n++){h.advance(1);p.measureDrag();}
+ for(let n=0;n<20;n++){h.advance(1);p.draw();}
+ const {preview:__,...after}=plain(p._states[1]);assert.deepEqual(after,formal);assert.equal(h.writes,writes);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);
+ h.touch('touchEnd',[],[[220,25]]);assert.ok(h.writes>writes,'current end still settles real elapsed time');assert.ok(h.family.readState().budget.used>=90);
+});
+test('r3隐藏retry：读取失败不是hide，真正hide后显式retry零读写不复活',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');h.fault.storage=true;p.sync();assert.equal(p._visible,true);assert.equal(p.data.view,'pending');p.onHide();h.fault.storage=false;
+ const reads=h.reads,writes=h.writes;h.advance(1);p.retry(h.event());assert.equal(p._visible,false);assert.equal(h.reads,reads);assert.equal(h.writes,writes);p.onShow();assert.equal(p.data.view,'play');
+});
+test('r3正常计时：当前timer继续结算；epoch屏障只允许当前显式retry重新启动',()=>{
+ const h=harness(),{p}=h;h.advance(1000);h.tap('prepare');const clock=[...h.intervals.values()][0];h.advance(1000);clock();assert.equal(h.family.readState().budget.used,1000);
+ const old=h.event({action:'undo'});h.family.clearFamily();p.action(old);assert.equal(p._epochInvalid,true);assert.equal(h.intervals.size,0);assert.equal(h.storage.has('family-play:v1'),false);
+ p.retry(h.event());assert.equal(p.data.view,'prepare');assert.equal(p._epochInvalid,false);assert.equal(h.intervals.size,1);h.tap('prepare');h.advance(1000);[...h.intervals.values()][0]();assert.equal(h.family.readState().budget.used,1000);
+});
+
+test('r3跨Page：新epoch新页活动时旧hide/事件/Canvas/clock/fail全部零读写',()=>{
+ const h=harness(),old=h.p;h.tap('prepare');h.place('book',[0,0,0]);const action=h.event({action:'undo'}),clock=[...h.intervals.values()][0];h.tap('home');const fail=h.navigation[0].fail;
+ h.fault.delay=true;old.releaseCanvas();old.initCanvas();const canvas=h.pending.shift();assert.ok(canvas);h.family.clearFamily();h.fault.delay=false;
+ const fresh=h.page();fresh.prepare({currentTarget:{dataset:{token:fresh.data.token}}});assert.equal(fresh.data.view,'play');
+ const budget=plain(h.storage.get('family-play:v1').budget),writes=h.writes,reads=h.reads;h.fault.storage=true;
+ for(const invoke of [()=>old.action(action),canvas,clock,fail,()=>old.onHide(),()=>old.retry({currentTarget:{dataset:{token:old.data.token}}})]){h.advance(1);invoke();}
+ assert.equal(h.writes,writes);assert.equal(h.reads,reads);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);assert.equal(fresh.data.view,'play');assert.notEqual(fresh._session,null);
 });

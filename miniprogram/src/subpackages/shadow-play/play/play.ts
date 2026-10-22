@@ -1,4 +1,4 @@
-import { readState, readFamilySnapshot, childBudget, familyClearEpoch, shadowPlayPrepared, prepareShadowPlay } from '../../../lib/family-runtime.ts';
+import { readState, readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, shadowPlayPrepared, prepareShadowPlay } from '../../../lib/family-runtime.ts';
 import { createShadow, shadowLevel, shadowAxis, shadowObject, shadowStep, reduceShadow, shadowResults, shadowSolved, shadowProjection, shadowCells, shadowExtent, SHADOW_LEVELS, SHADOW_METADATA, type ShadowState } from '../../../../../packages/family/shadow-play.ts';
 import { drawShadow } from './scene.ts';
 import { SHADOW_TASKS, shadowName, shadowFeedback, shadowTargetSummary, shadowLevelLabel } from './presentation.ts';
@@ -12,7 +12,7 @@ Page({
   _trusted: false, _epoch: -1, _session: 0, _visible: false, _leaving: false, _leaveRequest: 0, _canvasGen: 0, _railGen: 0,
   _state: null as ShadowState | null, _levels: {} as Record<number, Saved>, _history: [] as ShadowState[], _ever: false,
   _gesture: null as Gesture | null, _preview: null as ShadowState | null, _ignoreTapUntil: 0,
-  _clock: null as ReturnType<typeof setInterval> | null,
+  _clockGen: 0, _clock: null as ReturnType<typeof setInterval> | null,
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null, _rail: null as Rect | null,
   data: { readError: '', exitError: '', persisted: true, view: 'prepare', token: 0, large: false, safe: 0, width: 296, height: 148, tools: false, about: false, canvasError: false,
     selected: 'A', motion: true, paths: false, previewing: false, dragging: false, restSeconds: 0, level: 1, title: '', lockText: '', tasks: [] as string[], feedback: [] as string[],
@@ -31,7 +31,21 @@ Page({
     const width = Math.max(240, Math.min((i.windowWidth || 320) - 24, 400));
     return { safe, width, height: width / 2, large: readState().large };
   },
-  stopClock() { if (this._clock !== null) clearInterval(this._clock); this._clock = null; },
+  stopClock() { ++this._clockGen; if (this._clock !== null) clearInterval(this._clock); this._clock = null; },
+  startClock() {
+    if (!this.alive()) return;
+    const generation = ++this._clockGen;
+    this._clock = setInterval(() => { if (generation === this._clockGen && this.alive()) this.tick(); }, 1000);
+  },
+  observe() {
+    if (!this.playable()) return false;
+    const checked = readStateChecked();
+    if (!checked.ok || checked.epoch !== this._epoch) { this.unavailable(checked.ok ? 'conflict' : checked.reason); return false; }
+    if (checked.state.budget.restUntil > Date.now()) {
+      this.releaseCanvas(); this.invalidate(); this.setData({ view: 'rest', tools: false, restSeconds: Math.ceil((checked.state.budget.restUntil - Date.now()) / 1000) }); return false;
+    }
+    return true;
+  },
   cancelGesture() { this._gesture = null; this._preview = null; this.setData({ previewing: false, dragging: false }); },
   invalidate() { this.cancelGesture(); ++this._session; this.setData({ token: this._session }); },
   releaseCanvas() { ++this._canvasGen; this._canvas = null; this._ctx = null; this._rail = null; this.cancelGesture(); },
@@ -41,7 +55,7 @@ Page({
     if (this._epoch !== familyClearEpoch()) this.clearGames();
     this._epoch = familyClearEpoch();
     this.invalidate(); this.setData({ ...this.dimensions(), tools: false, about: false, canvasError: false, selected: this._state?.level === 3 ? 'L' : 'A', view: this._state ? 'play' : 'prepare' });
-    this.tick(); this.paint(); this.initCanvas(); if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
+    this.tick(); this.paint(); this.initCanvas(); this.startClock();
   },
   onReady() { this.initCanvas(); },
   onHide() {
@@ -63,7 +77,7 @@ Page({
   },
   tick() {
     if (this._visible && !this._leaving && this._epoch !== familyClearEpoch()) {
-      this._trusted = false; this.clearGames(); this.releaseCanvas(); this._epoch = familyClearEpoch(); this.invalidate();
+      this._trusted = false; this.clearGames(); this.releaseCanvas(); this._epoch = familyClearEpoch(); this.invalidate(); this.setData({ view: 'prepare', tools: false }); return;
     }
     if (!this.alive()) { this._trusted = false; this.stopClock(); this.releaseCanvas(); return; }
     let snapshot = readFamilySnapshot(this._state !== null && shadowPlayPrepared() && this.data.view === 'play');
@@ -121,8 +135,8 @@ Page({
   measureRail() {
     const session = this._session, epoch = this._epoch, generation = this._canvasGen, railGeneration = ++this._railGen;
     try { wx.createSelectorQuery().select('#shadowRail').boundingClientRect((value: unknown) => {
-      this.tick();
       if (!this.playable() || this.data.tools || session !== this._session || epoch !== this._epoch || generation !== this._canvasGen || railGeneration !== this._railGen) return;
+      if (!this.observe()) return;
       const r = value as Rect; this._rail = r?.width > 0 ? r : null;
     }).exec(); } catch { this._rail = null; }
   },
@@ -131,8 +145,8 @@ Page({
     if (this._ctx || this.data.canvasError) { this.measureRail(); return; }
     const generation = ++this._canvasGen, epoch = this._epoch, session = this._session;
     try { wx.createSelectorQuery().select('#shadowCanvas').fields({ node: true, size: true }).exec((values: Array<{node?: WechatMiniprogram.Canvas; width: number; height: number}>) => {
-      this.tick();
       if (!this.playable() || this.data.tools || generation !== this._canvasGen || epoch !== this._epoch || session !== this._session) return;
+      if (!this.observe()) return;
       try {
         const value = values?.[0], canvas = value?.node; if (!canvas || !value.width || !value.height) throw Error('No canvas');
         const context = canvas.getContext('2d') as CanvasRenderingContext2D; if (!context) throw Error('No context');
@@ -201,8 +215,9 @@ Page({
   },
   touchMove(e: Input) {
     if (!this.valid(e)) return;
-    this.tick(); if (!this.valid(e)) return; const g = this._gesture;
+    const g = this._gesture;
     if (!g || !this.playable() || this.data.tools || g.session !== this._session) return;
+    if (!this.observe()) return;
     if (e.touches?.length !== 1 || e.touches[0].identifier !== g.id) { this.cancelGesture(); this.paint(['没放下，物件还在原位', '可以重新拖动或用按钮挪']); return; }
     const p = this.point(e.touches[0]); if (!p) return;
     const dx = p.x - g.startX, dy = p.y - g.startY;
@@ -225,7 +240,9 @@ Page({
   },
   touchEnd(e: Input) {
     if (!this.valid(e)) return;
-    this.tick(); if (!this.valid(e)) return; const g = this._gesture;
+    const g = this._gesture;
+    if (!g || g.session !== this._session || !this.playable()) return;
+    this.tick(); if (!this.valid(e)) return;
     if (!g || !this.playable() || g.session !== this._session || this.data.tools) { this.cancelGesture(); this.paint(); return; }
     const touch = e.changedTouches?.find(t => t.identifier === g.id), p = touch && this.point(touch);
     this.cancelGesture(); this._ignoreTapUntil = Date.now() + 350;
@@ -242,7 +259,7 @@ Page({
     this._leaving = true; this.setData({ exitError: '' }); this.stopClock(); this.releaseCanvas(); this.invalidate(); if (settle) childBudget(false);
     wx.reLaunch({ url: '/pages/family-home/family-home', fail: () => {
       if (!this._visible || !this._leaving || request !== this._leaveRequest || epoch !== this._epoch || epoch !== familyClearEpoch()) return;
-      this._leaving = false; this.invalidate(); this.setData({ exitError: '没退出成功，可以再试退出' }); this.tick(); this.paint(['没退出成功', '可以继续，也可以再退出']); this.initCanvas(); if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
+      this._leaving = false; this.invalidate(); this.setData({ exitError: '没退出成功，可以再试退出' }); this.tick(); this.paint(['没退出成功', '可以继续，也可以再退出']); this.initCanvas(); this.startClock();
     } });
   },
 });

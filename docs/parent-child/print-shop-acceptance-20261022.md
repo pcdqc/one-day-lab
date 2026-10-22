@@ -1,8 +1,41 @@
 # 《小街印书铺》验收与证据账本
 
-2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r6-trusted-snapshot`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；r5独立Astra限定代码复评PASS；r6共享读取P1适配已完成本线真实共享bundle/Map检查，待父线统一集成和独立复评；完整原生/评分/真人证据未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
+2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r7-readonly-effects`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；r5限定代码PASS保留；r6独立复评NOT PASS（PS-R6-01）；r7真实bundle/Map及空目录验证已通过，待父线精确新head复评；完整原生/评分/真人证据未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
 
-## 当前回收：r6共享读取未知与故障恢复（2026-10-23）
+## 当前回收：r7纯检查与CI输出自建（2026-10-23）
+
+正式独立Astra回执为父线 `astra-code-review/r6/review.json`，base `60db4c872d8590adbd56e5ea381c3734fefe8a27` / head `666dfc45f1404bdda1fa8e0b7730c6f843f4585b`。结论NOT PASS，唯一新P2 PS-R6-01：正式局面不变的60次移动、10次测量、20帧动画分别写预算60/10/20次。它不是原生卡顿或数据丢失测量；缺陷是实际共享snapshot写入进入了预览/绘制路径。pending导航锁、未知保留六关、旧token、第二读失败、原r5时序在r6评审中仍获得限定通过。
+
+本线只读阅读review/independent-results/independent.mjs/harness.mjs及共享恢复合同原文，先对比后按明确授权同步两个父线共享依赖，未改共享实现。精确验证依赖见 `dependency-snapshot-r7.json`，与独立报告SHA一致；父线仍不应从本树回收覆盖共享文件。
+
+### 修复及前后证据
+
+- 新跨毫秒用例在每次回调之间实际推进VM时钟，先4项失败：60move/10measure/20RAF仍写60/10/20次，旧tick/timer在clear后可创建记录，日志 `targeted-r7-before.log`；旧Page与三份非零计数JSON保留。
+- 纯move/测量/Canvas初始化/绘制/布局定位/RAF/结果确认改为readStateChecked检查，先拒绝过期身份再读；同epoch prepared与静态未来restUntil均校验，读取失败保留正式状态并进入unavailable。当前正式start/end/按钮和周期timer仍完整snapshot结算。
+- timer绑定clock generation/epoch；旧epoch的tick不再先sync后写。真实_visible不等于读取故障，retry不调用onShow；隐藏后的旧retry和旧clock不能复活或写入新可见会话。旧onHide和退出fail在读写预算前验证自身所有权，保留pending导航锁。
+- 拆分副作用时发现恢复/关闭帮助等路径会少算首段，`activation-r7-before.log` 记录4项自查失败；控制器现在显式启动活动快照，完整重读失败仍停操作。最终验证休息到期、关闭帮助、切关、已有prepared冷进入、重开五条路径的首段1秒正常结算，渲染不再承担该职责。
+
+最终真实共享bundle/Map检查100项全部通过（23规则/77 Page），主日志为 `clean-output-r7.log`。相同真实时钟推进下60move/10measure/20RAF均写0次，各自仍真实读取60/10/20次；正式局面与已存budget不变。合法松手累计61ms、当前timer累计1000ms；纯预览read故障的1/4/14/16秒时间线累计5000ms。新增旧clear/新active会话、隐藏重试、旧clock、静态休息和旧退出fail计数均零越权读写，原r5/r6恢复、时序、六关和对照保留。
+
+### CI根因与真正空输出验证
+
+父线提供GitHub Actions PR152/run39838147345日志，本线核对3处ENOENT：layout-model-r3.json及reveal-scroll-r5-b3/b6.json的父目录不存在。此修复计划和范围已明确授权，按gh-fix-ci处理已有日志，不重复要求批准；未操作Git或远端CI。
+
+测试模块现在自行 `fs.mkdirSync(evidenceRoot,{recursive:true})`；默认仍输出到专属ignored artifacts，也支持 `PRINT_SHOP_TEST_OUTPUT_DIR` 指定独立输出根。布局、揭纸、高频计数及bundle路径全部使用该根，未跳过或削弱任何断言，不依赖既有目录。
+
+实际通过Python tempfile在本线ignored artifacts下创建全新空根，确认其中不存在nested-output，然后以以下真实进程运行（具体绝对路径在 `clean-output-r7.json`）：
+
+`PRINT_SHOP_TEST_OUTPUT_DIR=<全新空根>/nested-output node --experimental-strip-types --test tests/family-print-shop.test.ts tests/family-print-shop-page.test.mjs`
+
+结果：100项通过、退出0；nested-output由测试自己创建，布局1份、揭纸2份、高频计数3份共6文件存在。0份源文件复制；不做git archive、不复制整树或配置、不删除旧artifacts。它证明本机空输出目录回归，不冒称Ubuntu远端CI已重跑。远端修复结果由父线接入/推送新head后确认。
+
+### 工程与剩余关口
+
+独占及真实导入闭包类型检查退出0；隔离包61,483字节≤98,304，209/501/501含空槽布局及5字形仍匹配。WXML/WXSS/scene/规则/SVG未变，官方WCC/WCSC按当前源SHA复用既有成功证据，未无意义重编译。打包脚本legacy producerRevision的解释继续保留，实际当前报告为 `implementation-evidence-r7.json`。
+
+r7只改Page、Page测试和两份文档共4文件；完整18hash、精确变化、依赖和验证见 `implementation-review-receipt-r7.json`，回收说明见 `implementation-review-packet-r7.md`。旧r6及CI失败、初次只读拆分激活缺陷日志都保留。父线负责最终整合全仓、远端CI和同Astra精确新head复评；PS-R6-01未自行标关闭。原生六关、实际手势/长页翻页/窄屏大字与故障提示、固定六维96和真人关口仍不据测试数冒称完成。方案§15的独立审计与真实外部依赖继续有效，本版冻结后不暗改。
+
+## 历史回收：r6共享读取未知与故障恢复（2026-10-23）
 
 父线r5已集成于 `60db4c872d8590adbd56e5ea381c3734fefe8a27`；本线只读核对父线 `astra-code-review/r5/review.json`，结论为“PASS — bounded code re-review only”，揭纸滚动P2代码级关闭、r4 B5文案接受、原三P2维持关闭；未给原生或96。新共享P1 PB-CODE-02按父线独立PASS方案实施，方案文件 `artifacts/packing-box-20261023/shared-read-failure-plan/review.md`；Page适配不是共享P1整体关闭证据。
 

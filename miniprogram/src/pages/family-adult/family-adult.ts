@@ -77,7 +77,7 @@ Page({
   contrastRun: null as ContrastRun | null,
   data: {
     reviewed,
-    storageUnavailable: false,
+    storageUnavailable: false, readToken: 0,
     storyUnsaved: false,
     contrastEntryToken: 0,
     contrastToken: 0,
@@ -138,10 +138,22 @@ Page({
     ending: { title: "", text: "" },
     ages: catalog.ages,
   },
+  _readShown: false, _readEpoch: -1, _readSerial: 0,
+  rotateReadToken() { ++this._readSerial; if (this.data.storageUnavailable) this.setData({ readToken: this._readSerial }); },
+  readPending() { this.rotateReadToken(); this.setData({ storageUnavailable: true, readToken: this._readSerial }); },
+  retryRead(e?: WechatMiniprogram.TouchEvent) {
+    const token = e?.currentTarget?.dataset?.readToken;
+    if (!this._readShown || this._readEpoch !== familyClearEpoch() || !this.data.storageUnavailable
+      || (token !== this.data.readToken && token !== String(this.data.readToken))) return;
+    this.rotateReadToken(); this.retryStorage();
+  },
   onLoad(q: Record<string, string | undefined> = {}) {
     if (q.favorites === "1") this.setData({ view: "tools", onlyFavorites: true, allFavoriteAges: true });
   },
   onShow() {
+    this._readShown = true; this._readEpoch = familyClearEpoch(); this.rotateReadToken(); this.retryStorage();
+  },
+  retryStorage() {
     const s = this.trustedState();
     if (!s) return;
     this.storageEpoch = familyClearEpoch();
@@ -173,6 +185,7 @@ Page({
     this.filterTools();
   },
   storagePending() {
+    this.readPending();
     this.storyVisible = false; this.contrastVisible = false; this.scrollEpoch++;
     this.setData({ storageUnavailable: true, quizToken: ++this.quizEpoch,
       contrastToken: ++this.contrastEpoch, storySession: ++storySessionSerial });
@@ -196,21 +209,21 @@ Page({
     this.setData({ storageUnavailable: false });
     return checked.state;
   },
-  retryStorage() { this.onShow(); },
   retryStorySave() {
     if (!this.storyVisible || !this.data.storyUnsaved || !this.data.run || !this.trustedState()) return;
     const run = this.data.run;
     if (patchState(latest => ({ stories: { ...latest.stories, [run.storyId]: run } }))) this.setData({ storyUnsaved: false });
   },
   onHide() {
+    this._readShown = false; this.rotateReadToken();
     this.storyVisible = false; this.contrastVisible = false; this.scrollEpoch++;
     this.setData({ quizToken: ++this.quizEpoch });
     this.setData({ contrastToken: ++this.contrastEpoch, contrastEntryToken: this.contrastEpoch });
   },
-  onUnload() { this.storyVisible = false; this.contrastVisible = false; this.clearContrast(); this.clearQuiz(); },
+  onUnload() { this._readShown = false; this.rotateReadToken(); this.storyVisible = false; this.contrastVisible = false; this.clearContrast(); this.clearQuiz(); },
   toggleLarge() {
     if (this.contrastRun && !this.contrastVisible) return;
-    if (patchState(latest => ({ large: !latest.large }))) this.onShow();
+    if (patchState(latest => ({ large: !latest.large }))) this.retryStorage();
   },
   avatarError() { this.setData({ avatar: "" }); },
   home() {
@@ -237,7 +250,7 @@ Page({
       if (!patchState({ age: age.id })) return;
       this.setData({ topic: "全部主题", onlyFavorites: false, allFavoriteAges: false, problemId: "", problemTitle: "", searchQuery: "", toolLimit: 12 });
       this.home();
-      this.onShow();
+      this.retryStorage();
     }
   },
   tools() {
@@ -336,7 +349,7 @@ Page({
     if (this.contrastRun && !this.contrastVisible) return;
     const id = e.currentTarget.dataset.id;
     if (!catalog.units.some((u) => u.id === id)) return;
-    if (patchState(latest => ({ favorites: latest.favorites.includes(id) ? latest.favorites.filter(x => x !== id) : [...latest.favorites, id] }))) this.onShow();
+    if (patchState(latest => ({ favorites: latest.favorites.includes(id) ? latest.favorites.filter(x => x !== id) : [...latest.favorites, id] }))) this.retryStorage();
   },
   evidence(e: WechatMiniprogram.TouchEvent) {
     if (this.data.view === "quiz") { this.quizEvidence(e); return; }
