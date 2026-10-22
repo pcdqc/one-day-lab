@@ -68,10 +68,56 @@ test('输入不可变，所有合法摆放/搬动/旋转/撤回保持库存与�
   }
 });
 test('人物与车站中文按实际画布宽度投影，标准18/大字22 CSS px', () => {
-  for (const width of [240,296,320,360]) for (const large of [false,true]) {
+  for (const width of [240,296,320,360,400]) for (const large of [false,true]) {
     let font='';const labels:Array<[string,number]>=[];
     const ctx=new Proxy({}, {set:(_target,key,value)=>{if(key==='font')font=String(value);return true;},get:(_target,key)=>key==='fillText'?(label:string)=>labels.push([label,parseFloat(font)*width/500]):()=>{}}) as CanvasRenderingContext2D;
     drawRoad(ctx,createRoad(),{width,large});
     for(const label of ['小兔','奶奶','车站'])assert.ok(labels.some(([text,size])=>text===label&&Math.abs(size-(large?22:18))<.001),`${width}/${large}/${label}`);
+  }
+});
+test('庭院锚点迁移后每帧只画一把伞，交接/关动效不改真实所有者', () => {
+  const pickup = drive(layout(createRoad(), ['EW',null,'NE','SW',null]));
+  const complete = first();
+  for (const [state,previous,expected] of [[createRoad(),null,[165,130]],[pickup,createRoad(),null],[complete,pickup,[335,130]]] as const) {
+    for (const progress of [0,.5,1]) {
+      const before=structuredClone(state), old=previous&&structuredClone(previous), points:number[][]=[];
+      let x=0,y=0,fill='',stroke='';const stack:Array<[number,number,string,string]>=[],shaft:number[][]=[];
+      const ctx=new Proxy({}, {set:(_t,k,v)=>{if(k==='fillStyle')fill=String(v);if(k==='strokeStyle')stroke=String(v);return true;},get:(_t,k)=>{
+        if(k==='save')return()=>stack.push([x,y,fill,stroke]);
+        if(k==='restore')return()=>{[x,y,fill,stroke]=stack.pop()!;};
+        if(k==='translate')return(a:number,b:number)=>{x+=a;y+=b;};
+        if(k==='moveTo'||k==='lineTo')return(a:number,b:number)=>{if(stroke==='#79533c')shaft.push([x+a,y+b]);};
+        if(k==='fill')return()=>{if(fill==='#cf7441')points.push([x,y]);};
+        return()=>{};
+      }}) as CanvasRenderingContext2D;
+      drawRoad(ctx,state,{previous,progress,width:240});assert.equal(points.length,1);
+      if(expected&&progress===1) {
+        assert.deepEqual(points[0],expected);const [[ax,ay],[bx,by]]=shaft,[hx,hy]=expected,dx=bx-ax,dy=by-ay;
+        const projection=((hx-ax)*dx+(hy-ay)*dy)/(dx*dx+dy*dy);
+        assert.ok(projection>=0&&projection<=1);assert.ok(Math.abs(dy*(hx-ax)-dx*(hy-ay))/Math.hypot(dx,dy)<=1,'实际伞杆必须经过握持手部，不只对齐绘制原点');
+      }
+      assert.deepEqual(state,before);assert.deepEqual(previous,old);assert.equal(stack.length,0);
+    }
+  }
+});
+test('边界断口的真实车身在曲线上停稳，整段停止动效不被画布裁掉', () => {
+  let gap=drive(layout(createRoad(),['SW','SW',null,'NS',null]));
+  for(const action of [{type:'move',from:'A',to:'C'},{type:'rotate',pad:'C'},{type:'move',from:'B',to:'E'},{type:'rotate',pad:'E'},{type:'rotate',pad:'D'}])gap=reduceRoad(gap,action as never);
+  gap=drive(gap);assert.equal(gap.status,'gap');assert.equal(gap.car.edge,'W');
+  const previous={...gap,car:{...gap.car,edge:null},status:'moving' as const,running:true};
+  for(const progress of [0,.25,.5,.75,1]) {
+    let m=[1,0,0,1,0,0],fill='',points:number[][]=[];const stack:Array<[number[],string]>=[],bodies:number[][][]=[];
+    const point=(x:number,y:number)=>points.push([m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]);
+    const ctx=new Proxy({}, {set:(_t,k,v)=>{if(k==='fillStyle')fill=String(v);return true;},get:(_t,k)=>{
+      if(k==='save')return()=>stack.push([[...m],fill]);if(k==='restore')return()=>{[m,fill]=stack.pop()!;};
+      if(k==='translate')return(x:number,y:number)=>{m[4]+=m[0]*x+m[2]*y;m[5]+=m[1]*x+m[3]*y;};
+      if(k==='scale')return(x:number,y:number)=>{m[0]*=x;m[1]*=x;m[2]*=y;m[3]*=y;};
+      if(k==='rotate')return(t:number)=>{const [a,b,c,d]=m,co=Math.cos(t),si=Math.sin(t);[m[0],m[1],m[2],m[3]]=[a*co+c*si,b*co+d*si,-a*si+c*co,-b*si+d*co];};
+      if(k==='beginPath')return()=>{points=[];};if(k==='moveTo'||k==='lineTo')return point;
+      if(k==='quadraticCurveTo')return(a:number,b:number,c:number,d:number)=>{point(a,b);point(c,d);};
+      if(k==='fill')return()=>{if(fill==='#37758a')bodies.push([...points]);};return()=>{};
+    }}) as CanvasRenderingContext2D;
+    drawRoad(ctx,gap,{previous,progress,width:240});assert.equal(bodies.length,1);
+    for(const [x,y] of bodies[0])assert.ok(x>=0&&x<=500&&y>=0&&y<=400,`裁车 ${progress}: ${x},${y}`);
   }
 });
