@@ -60,6 +60,7 @@ export function drawHide(ctx: CanvasRenderingContext2D, state: HideState, select
   if (state.fox.place === 'desk' || kind === 'tuck' && p < 1) drawFox();
   // A loose fox stays on the desk behind the curtain; only the held book and its contents come forward.
   if (state.holding) curtain(ctx, state, previous, kind === 'curtain' ? p : 1);
+  if (state.holding) targets(ctx, state, book, presentation.large === true, false);
   paperBook(ctx, book, state, presentation, p);
   if (state.fox.place === 'inside') {
     if (state.book.open) {
@@ -91,7 +92,7 @@ export function drawHide(ctx: CanvasRenderingContext2D, state: HideState, select
     text(ctx, '拖一拖', fox.x+40, fox.y-11, presentation.large ? 13 : 11);
   }
   if (!state.holding) curtain(ctx, state, previous, kind === 'curtain' ? p : 1);
-  targets(ctx, state, book, presentation.large === true, false);
+  if (!state.holding) targets(ctx, state, book, presentation.large === true, false);
   ctx.fillStyle = '#c5a17d'; ctx.fillRect(0, 356, 360, 4);
   ctx.fillStyle = '#f8e9cc'; ctx.fillRect(0, 356, 360, 1);
   line(ctx, [[0,358],[360,358]], '#a38367', 1);

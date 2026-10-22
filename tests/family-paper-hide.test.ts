@@ -10,20 +10,22 @@ const move = (state: HideState, object: 'book' | 'fox', x: number, y: number) =>
 
 test('持书时desk狐仍在帘后，inside狐在手中书前；绘制层与实际可见命中相符', () => {
   function order(state: HideState) {
-    let fill = ''; const calls: string[] = [];
-    const ctx = new Proxy({}, { set(_target, key, value) { if (key === 'fillStyle') fill = String(value); return true; },
-      get(_target, key) { return () => { if (key === 'fill' || key === 'fillRect') calls.push(fill); }; } }) as CanvasRenderingContext2D;
+    let fill = '', stroke = ''; const calls: string[] = [];
+    const ctx = new Proxy({}, { set(_target, key, value) { if (key === 'fillStyle') fill = String(value); if (key === 'strokeStyle') stroke = String(value); return true; },
+      get(_target, key) { return () => { if (key === 'fill' || key === 'fillRect') calls.push(fill); if (key === 'stroke') calls.push(stroke); }; } }) as CanvasRenderingContext2D;
     drawHide(ctx, state, 'fox');
-    return { fox: calls.indexOf('#db914b'), curtain: calls.indexOf('#a38b6e'), book: calls.indexOf('#244654') };
+    return { fox: calls.indexOf('#db914b'), curtain: calls.indexOf('#a38b6e'), book: calls.indexOf('#244654'), windMark: calls.indexOf('#648b85') };
   }
   const desk = reduceHide(reduceHide(move(createHide(), 'fox', 272, 170), { type: 'curtain' }), { type: 'visit' });
   const a = order(desk); assert.ok(a.fox >= 0 && a.fox < a.curtain && a.curtain < a.book);
+  assert.ok(a.windMark >= 0 && a.windMark < a.book, '背景窗的风向标也不能浮到手中书上');
   assert.equal(hitHide(desk, { x: 300, y: 200 }), 'curtain');
   const restored = order(reduceHide(desk, { type: 'restore' }));
   assert.ok(restored.fox < restored.book && restored.book < restored.curtain);
   let tucked = reduceHide(move(createHide(), 'book', 200, 200), { type: 'book' });
   tucked = reduceHide(reduceHide(reduceHide(tucked, { type: 'tuck' }), { type: 'curtain' }), { type: 'visit' });
   const b = order(tucked); assert.ok(b.curtain < b.book && b.book < b.fox);
+  assert.ok(b.windMark < b.book);
   assert.equal(hitHide(tucked, { x: 300, y: 165 }), 'fox');
 });
 
