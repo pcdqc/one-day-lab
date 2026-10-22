@@ -1,0 +1,428 @@
+import { readState, childBudget, familyClearEpoch, waterSharePrepared, prepareWaterShare } from '../../../lib/family-runtime.ts';
+import { WATER_LEVELS, WATER_NAMES, WATER_METADATA, createWaterSession, waterDefinition, waterSessionValid, waterSolved, waterTransition, waterCommit, waterUndo, waterRecall, waterFeedback, waterReason, type WaterSession, type WaterVariant } from '../../../../../packages/family/water-share.ts';
+type Touch = {
+    identifier: number;
+    clientX?: number;
+    clientY?: number;
+};
+type Input = {
+    currentTarget: {
+        dataset: Record<string, unknown>;
+    };
+    touches?: Touch[];
+    changedTouches?: Touch[];
+};
+type Rect = {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+};
+type Gesture = {
+    id: number;
+    source: string;
+    session: number;
+    layout: number;
+    x: number;
+    y: number;
+    moved: boolean;
+    ending: boolean;
+};
+type Preview = {
+    action: string;
+    revision: number;
+};
+Page({
+    _epoch: -1, _session: 0, _revision: 0, _layout: 0, _renderId: 0, _visible: false, _leaving: false, _leaveRequest: 0,
+    _view: 'prepare', _tools: false, _about: false, _pending: 'L1' as WaterVariant, _current: 'L1' as WaterVariant,
+    _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null,
+    _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _confirm: '',
+    _timer: null as ReturnType<typeof setInterval> | null, _ack: null as ReturnType<typeof setTimeout> | null, _dropTimer: null as ReturnType<typeof setTimeout> | null,
+    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], vessels: [] as Array<{
+            id: string;
+            name: string;
+            amount: number;
+            capacity: number;
+            cup: string;
+            fill: string;
+            ghost: string;
+            selected: boolean;
+        }>, boxes: [] as Array<{
+            id: string;
+            need: number;
+            delivered: number;
+            name: string;
+        }>, levels: [] as Array<{
+            id: string;
+            title: string;
+            status: string;
+            chosen: boolean;
+        }>, commission: false, commissionName: '', pendingName: '', confirmation: '', recallText: '', metadata: WATER_METADATA },
+    game() { return this._games[this._current]; },
+    stopClock() { if (this._timer !== null)
+        clearInterval(this._timer); this._timer = null; },
+    stopAck() { if (this._ack !== null)
+        clearTimeout(this._ack); this._ack = null; },
+    shortState() { if (this._dropTimer !== null)
+        clearTimeout(this._dropTimer); this._dropTimer = null; this._selected = ''; this._preview = null; this._gesture = null; this._rects = null; ++this._query; },
+    invalidate() { this.shortState(); this._notice = []; ++this._session; ++this._revision; },
+    clearGames() { this._games = {}; this._current = 'L1'; this._pending = 'L1'; this._confirm = ''; this._tools = false; this._about = false; this.invalidate(); },
+    onLoad() { this._epoch = familyClearEpoch(); },
+    dimensions() { const api = wx as typeof wx & {
+        getWindowInfo?: () => WechatMiniprogram.SystemInfo & {
+            screenTop?: number;
+        };
+    }; const i = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(); const top = 'screenTop' in i ? Number(i.screenTop) : (i.statusBarHeight || 0) + 44; return { large: readState().large, safe: Math.max(0, Math.min(34, Math.min(i.screenHeight, top + i.windowHeight) - (i.safeArea?.bottom ?? i.screenHeight))) }; },
+    alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
+    // Every action re-reads the shared preparation, epoch and real budget first.
+    permit() {
+        if (!this._visible || this._leaving)
+            return false;
+        if (this._epoch !== familyClearEpoch()) {
+            this.clearGames();
+            this._epoch = familyClearEpoch();
+            this._view = 'prepare';
+        }
+        if (!waterSharePrepared()) {
+            if (Object.keys(this._games).length)
+                this.clearGames();
+            this._view = 'prepare';
+        }
+        const budget = childBudget(this._view === 'play' && waterSharePrepared());
+        const seconds = Math.max(0, Math.ceil((budget.restUntil - Date.now()) / 1000));
+        if (seconds) {
+            if (this._view !== 'rest') {
+                this.invalidate();
+                this._tools = false;
+                this._confirm = '';
+            }
+            this._view = 'rest';
+            this.data.restSeconds = seconds;
+            return false;
+        }
+        this.data.restSeconds = 0;
+        if (this._view === 'rest') {
+            this.invalidate();
+            this._view = waterSharePrepared() ? 'play' : 'prepare';
+        }
+        if (waterSharePrepared() && !this.game()) {
+            this._games[this._current] = createWaterSession(this._current);
+            this._view = 'play';
+        }
+        return this._view === 'play' && waterSharePrepared();
+    },
+    valid(e: Input) { return this.alive() && String(e.currentTarget.dataset.token) === String(this._session); },
+    input(e: Input) { const before = this._view, epoch = this._epoch; const allowed = this.permit(); if (before !== this._view || epoch !== this._epoch) {
+        this.render();
+        return false;
+    } return allowed && this.valid(e) && !this._rendering && !this._fault; },
+    onShow() { this._visible = true; this._leaving = false; ++this._leaveRequest; this.stopClock(); this.invalidate(); this._tools = false; this._about = false; this._confirm = ''; this.permit(); this.render(); this._timer = setInterval(() => this.tick(), 1000); },
+    onHide() { this._visible = false; ++this._leaveRequest; this.stopClock(); this.stopAck(); ++this._renderId; this._rendering = false; this.invalidate(); childBudget(false); },
+    onUnload() { this.onHide(); this.clearGames(); },
+    onResize() { if (!this.alive())
+        return; ++this._layout; this.invalidate(); this._notice = ['布局更新了，试倒已取消', '正式水量保持不变']; this.permit(); this.render(); },
+    onPageScroll() { if (!this.alive())
+        return; this._rects = null; ++this._query; if (this._gesture) {
+        this.invalidate();
+        this._notice = ['没有倒水，正式水量保持不变'];
+        this.render();
+    }
+    else
+        this.measure(); },
+    tick() { if (!this._visible || this._leaving)
+        return; const before = this._view, epoch = this._epoch, rest = this.data.restSeconds; this.permit(); const large = readState().large; if (large !== this.data.large) {
+        ++this._layout;
+        this.invalidate();
+    } if (before !== this._view || epoch !== this._epoch || rest !== this.data.restSeconds || large !== this.data.large)
+        this.render(); },
+    projection() {
+        const g = this.game(), l = waterDefinition(this._current)!;
+        const broken = !!g && !waterSessionValid(g);
+        const s = !broken && g ? g.state : createWaterSession(this._current).state;
+        const r = this._preview && this._preview.revision === this._revision ? waterTransition(s, this._preview.action) : null;
+        const lines: string[] = [];
+        if (r?.ok && this._preview) {
+            const a = this._preview.action, i = 'SAB'.indexOf(a[0]), j = 'SAB'.indexOf(a[2]);
+            lines.push(`试倒：${WATER_NAMES[a[0]]}给${WATER_NAMES[a[2]]}${r.amount}格`);
+            lines.push(j >= 0 ? `${WATER_NAMES[a[0]]}${s.v[i]}→${r.state.v[i]}，${WATER_NAMES[a[2]]}${s.v[j]}→${r.state.v[j]}` : `杯中${s.v[i]}→0，盒中0→${r.amount}`);
+        }
+        const ever = (id: WaterVariant) => !!this._games[id]?.ever;
+        const completed = ['L1', 'L2', 'L3', 'L4', 'L5'].filter(id => ever(id as WaterVariant)).length + (ever('L6a') && ever('L6b') ? 1 : 0);
+        return { ...this.dimensions(), view: this._view, token: this._session, tools: this._tools, about: this._about, numeric: this._numeric, busy: false, broken, level: l.level, title: l.title, task: l.task, rule: l.reserve ? '倒空或装满就停；不足保留量整次不倒' : '倒空或装满就停', total: `本份共${l.initial.reduce((a, b) => a + b, 0)}格`, selected: this._selected, dragging: !!this._gesture, solved: !broken && !!g && waterSolved(s), ever: !!g?.ever, completed, canUndo: !broken && !!g?.previous, canRecall: !broken && !!g?.deliveries.length, canConfirm: !!r?.ok && !broken, restSeconds: this.data.restSeconds, previewing: !!r?.ok, previewLines: lines,
+            feedback: broken ? ['这份状态无法继续', '可在操作中重新摆本份'] : this._notice.length ? this._notice : waterFeedback(s),
+            vessels: ['S', 'A', 'B'].map((id, i) => ({ id, name: WATER_NAMES[id], amount: s.v[i], capacity: l.capacity[i], cup: `height:${l.capacity[i] * 8}px`, fill: `height:${s.v[i] * 8}px;display:${s.v[i] ? 'block' : 'none'}`, ghost: r?.ok ? `bottom:${r.state.v[i] * 8}px` : '', selected: id === this._selected })),
+            boxes: l.targets.map((need, k) => ({ id: 'PQ'[k], need, delivered: s.d[k], name: WATER_NAMES['PQ'[k]] })),
+            levels: WATER_LEVELS.filter(x => x.id !== 'L6b').map(x => ({ id: x.id, title: `${x.level} ${x.title}`, status: x.level === 6 ? (ever('L6a') && ever('L6b') ? '两份曾完成' : '两份不同委托') : (ever(x.id) ? '本次曾完成' : this._games[x.id] ? '进度保留' : '尚未开始'), chosen: this._pending === x.id || (x.id === 'L6a' && this._pending === 'L6b') })),
+            commission: l.level === 6, commissionName: this._current === 'L6b' ? '留四' : '分完', pendingName: waterDefinition(this._pending)!.title + (this._pending === 'L6a' ? ' · 分完' : this._pending === 'L6b' ? ' · 留四' : ''), confirmation: this._confirm,
+            recallText: !broken && g?.deliveries.length ? `退回${WATER_NAMES['PQ'[g.state.d.findIndex((n, k) => n > 0 && g.deliveries[g.deliveries.length - 1].d[k] === 0)]] || '最近一盒'}交付前；之后的量取也会撤回。` : '还没有交付', metadata: WATER_METADATA };
+    },
+    render() {
+        this.stopAck();
+        const id = ++this._renderId, epoch = this._epoch, session = this._session;
+        this._rendering = true;
+        const patch = this.projection();
+        let attemptId = 0;
+        const attempt = (fallback: boolean) => {
+            if (id !== this._renderId)
+                return;
+            const serial = ++attemptId;
+            const current = () => id === this._renderId && serial === attemptId && session === this._session && epoch === this._epoch && this.alive();
+            const recover = () => { if (!current())
+                return; this.stopAck(); if (!fallback) {
+                this._numeric = true;
+                attempt(true);
+            }
+            else
+                this.failedDisplay(); };
+            const release = () => { if (!current())
+                return; this.stopAck(); this.permit(); if(this._view!==patch.view || session!==this._session || epoch!==this._epoch){this.render();return;} this._rendering = false; this._fault = false; this.measure(); };
+            const ack = () => { if (!current())
+                return; try {
+                this.setData({ busy: false }, release);
+            }
+            catch {
+                recover();
+            } };
+            this._ack = setTimeout(recover, 1500);
+            try {
+                this.setData(fallback ? { ...patch, busy: true, numeric: true, feedback: ['已切到数字工作台，正式水量保留', '可在操作中重试图形显示'] } : { ...patch, busy: true }, ack);
+            }
+            catch {
+                recover();
+            }
+        };
+        attempt(this._numeric);
+    },
+    failedDisplay() { this.stopAck(); ++this._renderId; this._fault = true; this._rendering = true; this.shortState(); try {
+        wx.showToast({ title: '显示未更新，可点操作重试或退出', icon: 'none', duration: 2500 });
+    }
+    catch { /* input remains frozen */ } },
+    prepare(e: Input) { if (this._fault && this._visible && !this._leaving) {
+        this.permit();
+        this._numeric = true;
+        this.render();
+        return;
+    } if (!this.valid(e) || this._rendering)
+        return; this.permit(); if (this._view !== 'prepare' || this.data.restSeconds > 0)
+        return; if (!prepareWaterShare(this._epoch))
+        return; this.clearGames(); this._games.L1 = createWaterSession(); this._view = 'play'; this.permit(); this.render(); },
+    selectSource(id: string) { const s = this.game()!.state; if (!'SAB'.includes(id) || id.length !== 1)
+        return; if (!s.v['SAB'.indexOf(id)]) {
+        this._notice = ['这里没有水，先选有水的容器'];
+        this.render();
+        return;
+    } this._selected = id; this._preview = null; ++this._session; this._notice = [`已选${WATER_NAMES[id]}，再点去处`]; this.render(); },
+    choose(e: Input) { if (!this.input(e) || this._tools || !waterSessionValid(this.game()!))
+        return; const id = String(e.currentTarget.dataset.id); if (this._preview) {
+        this._notice = ['先确认或取消这次试倒'];
+        this.render();
+        return;
+    } if (!this._selected) {
+        this.selectSource(id);
+        return;
+    } if (id === this._selected) {
+        this.invalidate();
+        this._notice = ['已取消选择，水还在原处'];
+        this.render();
+        return;
+    } this.preview(this._selected + '>' + id); },
+    preview(action: string) { const r = waterTransition(this.game()!.state, action); if (!r.ok) {
+        this._notice = [waterReason(this.game()!.state, action, r.reason)];
+        this.render();
+        return;
+    } this._preview = { action, revision: this._revision }; ++this._session; this._notice = ['试倒还没生效，确认后才移水']; this.render(); try {
+        wx.pageScrollTo({ selector: '#waterPreview', duration: 150 });
+    }
+    catch { /* normal scrolling remains available */ } },
+    commit() { const p = this._preview, g = this.game(); if (!p || !g || p.revision !== this._revision)
+        return; const { session, result } = waterCommit(g, p.action); if (!result.ok) {
+        this._notice = [waterReason(g.state, p.action, result.reason)];
+        this._preview = null;
+        this.render();
+        return;
+    } this._games[this._current] = session; this.invalidate(); this._notice = [`已倒${result.amount}格，水量记录已更新`, ...waterFeedback(session.state)]; this.render(); },
+    action(e: Input) {
+        // Recovery and exit stay reachable even if the failed old view has an old token.
+        if (this._fault && e.currentTarget.dataset.action === 'tools' && this._visible && !this._leaving) {
+            this.permit();
+            this._numeric = true;
+            this._tools = true;
+            this.render();
+            return;
+        }
+        if (!this.input(e))
+            return;
+        const a = String(e.currentTarget.dataset.action), g = this.game();
+        if (!g)
+            return;
+        if (a === 'tools') {
+            this.invalidate();
+            this._tools = !this._tools;
+            this._pending = this._current;
+            this._confirm = '';
+            this.render();
+            return;
+        }
+        if (a === 'cancel') {
+            this.invalidate();
+            this._notice = ['已取消试倒，正式水量保持不变'];
+            this.render();
+            return;
+        }
+        if (a === 'confirm' && !this._tools) {
+            this.commit();
+            return;
+        }
+        if (a === 'undo' && !this._tools) {
+            const next = waterUndo(g);
+            if (next === g) {
+                this._notice = ['还没有可撤回的一步'];
+                this.render();
+                return;
+            }
+            this._games[this._current] = next;
+            this.invalidate();
+            this._notice = ['已撤回这一步；可重新倒水', ...waterFeedback(next.state)];
+            this.render();
+            return;
+        }
+        if (a === 'about' && this._tools) {
+            this._about = !this._about;
+            this.render();
+            return;
+        }
+        if (a === 'graphics' && this._tools) {
+            this._numeric = false;
+            this.invalidate();
+            this._tools = false;
+            this._notice = ['正在重试图形显示'];
+            this.render();
+            return;
+        }
+        if (a === 'recall' && this._tools && g.deliveries.length) {
+            this._confirm = 'recall';
+            this.render();
+            return;
+        }
+        if (a === 'reset' && this._tools) {
+            this._confirm = 'reset';
+            this.render();
+            return;
+        }
+        if (a === 'cancel-confirm' && this._tools) {
+            this._confirm = '';
+            this.render();
+            return;
+        }
+        if (a === 'apply-confirm' && this._tools) {
+            if (this._confirm === 'recall')
+                this._games[this._current] = waterRecall(g);
+            else if (this._confirm === 'reset')
+                this._games[this._current] = { ...createWaterSession(this._current), ever: g.ever === true };
+            else
+                return;
+            this.invalidate();
+            this._confirm = '';
+            this._tools = false;
+            this._notice = ['已恢复这份工作台', ...waterFeedback(this.game()!.state)];
+            this.render();
+            return;
+        }
+        if (a === 'switch' && this._tools) {
+            this.change(this._pending);
+            return;
+        }
+        if (a === 'next' && !this._tools && waterSolved(g.state)) {
+            const l = waterDefinition(this._current)!;
+            this.change(l.level < 6 ? WATER_LEVELS.find(x => x.level === l.level + 1)!.id : this._current === 'L6a' ? 'L6b' : 'L6a');
+        }
+    },
+    chooseLevel(e: Input) { if (!this.input(e) || !this._tools)
+        return; const id = String(e.currentTarget.dataset.id); if (!waterDefinition(id))
+        return; this._pending = id as WaterVariant; this._confirm = ''; this.render(); },
+    change(id: WaterVariant) { if (!waterDefinition(id))
+        return; this.invalidate(); this._current = id; this._games[id] ??= createWaterSession(id); this._tools = false; this._confirm = ''; this._notice = []; this.render(); try {
+        wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    }
+    catch { /* scroll manually */ } },
+    measure(done?: (rects: Rect[]) => void) {
+        if (!this.alive() || this._view !== 'play' || this._tools || this._rendering)
+            return;
+        const query = ++this._query, session = this._session, layout = this._layout, epoch = this._epoch, revision = this._revision;
+        try {
+            wx.createSelectorQuery().selectAll('.vessel-tap').boundingClientRect((values: unknown) => {
+                if (!this.alive() || session !== this._session || layout !== this._layout || epoch !== this._epoch || revision !== this._revision || query !== this._query || this._tools)
+                    return;
+                const r = values as Rect[];
+                if (!Array.isArray(r) || r.length !== 3 || r.some(x => !x || ![x.left, x.top, x.width, x.height].every(Number.isFinite) || x.width < 48 || x.height < 48)) {
+                    this._rects = null;
+                    if (done)
+                        this.cancelDrag('位置没有更新好，请用点按试倒');
+                    return;
+                }
+                this._rects = r;
+                if (done)
+                    done(r);
+            }).exec();
+        }
+        catch {
+            this._rects = null;
+            if (done)
+                this.cancelDrag('位置没有更新好，请用点按试倒');
+        }
+    },
+    surfaceTouch(e: Input) { if ((this._gesture || this._preview || this._selected) && (e.touches?.length ?? 0) > 1)
+        this.cancelDrag('多指操作已取消，水还在原处'); },
+    touchStart(e: Input) { if ((e.touches?.length ?? 0) !== 1) {
+        if (this._gesture)
+            this.cancelDrag('多指操作已取消，水还在原处');
+        return;
+    } if (!this.input(e) || this._tools || this._preview || !waterSessionValid(this.game()!))
+        return; const t = e.touches![0], source = String(e.currentTarget.dataset.id); if (!['S', 'A', 'B'].includes(source) || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY))
+        return; if (!this.game()!.state.v['SAB'.indexOf(source)]) {
+        this._notice = ['这里没有水，先选有水的容器'];
+        this.render();
+        return;
+    } if (!this._rects) {
+        this.measure();
+        this._notice = ['位置正在更新，可用点按选择'];
+        this.render();
+        return;
+    } this._selected = source; this._gesture = { id: t.identifier, source, session: this._session, layout: this._layout, x: t.clientX!, y: t.clientY!, moved: false, ending: false }; this._notice = [`已握住${WATER_NAMES[source]}，松手只会试倒`]; this.render(); },
+    touchMove(e: Input) { const g = this._gesture; if (!g)
+        return; if ((e.touches?.length ?? 0) !== 1 || e.touches![0].identifier !== g.id) {
+        this.cancelDrag('多指操作已取消，水还在原处');
+        return;
+    } if (!this.input(e) || g.session !== this._session || g.layout !== this._layout || g.ending)
+        return; const t = e.touches![0]; if (Number.isFinite(t.clientX) && Number.isFinite(t.clientY) && Math.hypot(t.clientX! - g.x, t.clientY! - g.y) >= 8)
+        g.moved = true; },
+    touchEnd(e: Input) { const g = this._gesture; if (!g)
+        return; if (!this.input(e) || g.session !== this._session || g.layout !== this._layout || (e.touches?.length ?? 0) > 0) {
+        this.cancelDrag('没有倒水，正式水量保持不变');
+        return;
+    } const t = e.changedTouches?.find(x => x.identifier === g.id); if (!t || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY)) {
+        this.cancelDrag('没有倒水，正式水量保持不变');
+        return;
+    } g.ending = true; this._dropTimer = setTimeout(() => { if (this._gesture === g)
+        this.cancelDrag('位置没有及时更新，请用点按试倒'); }, 1500); this.measure(rects => { if(this._gesture!==g)return; if(!this.permit()){this.shortState();this.render();return;} if(g.session!==this._session||g.layout!==this._layout)return; if (this._dropTimer !== null)
+        clearTimeout(this._dropTimer); this._dropTimer = null; const target = rects.findIndex(r => t.clientX! >= r.left && t.clientX! < r.left + r.width && t.clientY! >= r.top && t.clientY! < r.top + r.height); this._gesture = null; const sourceRect = rects['SAB'.indexOf(g.source)]; const gripTap = !g.moved && t.clientX! >= sourceRect.left && t.clientX! < sourceRect.left + sourceRect.width && t.clientY! >= sourceRect.top + sourceRect.height && t.clientY! < sourceRect.top + sourceRect.height + 52; if (gripTap || (!g.moved && target === 'SAB'.indexOf(g.source))) {
+        this.selectSource(g.source);
+        return;
+    } if (target < 0 || target === 'SAB'.indexOf(g.source)) {
+        this.cancelDrag('没有倒水，可以重新试倒');
+        return;
+    } this.preview(g.source + '>' + 'SAB'[target]); }); },
+    cancelDrag(note = '已取消拖动，水还在原处') { this.invalidate(); this._notice = [note]; this.render(); },
+    touchCancel() { if (this._gesture)
+        this.cancelDrag(); },
+    noop() { },
+    home() { if (!this._visible || this._leaving)
+        return; this._leaving = true; const request = ++this._leaveRequest; this.stopClock(); this.stopAck(); ++this._renderId; this.invalidate(); childBudget(false); try {
+        wx.reLaunch({ url: '/pages/family-home/family-home', fail: () => this.exitFailed(request) });
+    }
+    catch {
+        this.exitFailed(request);
+    } },
+    exitFailed(request: number) { if (!this._visible || !this._leaving || request !== this._leaveRequest)
+        return; this._leaving = false; this.invalidate(); this.permit(); this._notice = ['未退出，可以再试']; this.render(); this.stopClock(); this._timer = setInterval(() => this.tick(), 1000); },
+});

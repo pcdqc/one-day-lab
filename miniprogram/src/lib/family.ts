@@ -81,6 +81,27 @@ export function preparePrintShop(epoch: number) {
   printShopPreparedEpoch = epoch;
   return true;
 }
+let balancePreparedEpoch = -1;
+export function balancePrepared() { return balancePreparedEpoch === clearEpoch; }
+export function prepareBalance(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  balancePreparedEpoch = epoch;
+  return true;
+}
+let waterSharePreparedEpoch = -1;
+export function waterSharePrepared() { return waterSharePreparedEpoch === clearEpoch; }
+export function prepareWaterShare(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  waterSharePreparedEpoch = epoch;
+  return true;
+}
+let packingPreparedEpoch = -1;
+export function packingPrepared() { return packingPreparedEpoch === clearEpoch; }
+export function preparePacking(epoch: number) {
+  if (epoch !== clearEpoch) return false;
+  packingPreparedEpoch = epoch;
+  return true;
+}
 let trialFault = false;
 function trialProjection(trial: TheatreTrial): TheatreTrial {
   return trialFault ? reduceTrial(trial, { type: "writeFailure", date: theatreDate() }) : trial;

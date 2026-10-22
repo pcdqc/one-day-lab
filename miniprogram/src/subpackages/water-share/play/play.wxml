@@ -1,0 +1,74 @@
+<view class="water {{large ? 'large' : ''}}" style="padding-bottom:{{safe + 16}}px" bindtouchstart="surfaceTouch" bindtouchmove="surfaceTouch">
+  <view class="top">
+    <button class="small" bindtap="home">退出</button>
+    <view class="heading"><text>{{level}}/6 山泉分水站</text><text>{{title}}</text></view>
+    <button class="small" data-token="{{token}}" data-action="tools" bindtap="action" wx:if="{{view === 'play'}}">操作</button>
+  </view>
+  <view wx:if="{{view === 'prepare'}}" class="prepare">
+    <text>有限的水，两只量杯。</text><text>点容器试倒，看看水去了哪里。</text>
+    <text>{{metadata.boundary}}</text>
+    <button class="primary" data-token="{{token}}" bindtap="prepare" disabled="{{busy}}">开始量水</button>
+  </view>
+  <view wx:if="{{view === 'rest'}}" class="prepare">
+    <text>该休息一会儿了</text><text>还有{{restSeconds}}秒</text><text>已倒的水留在这次工作台；休息结束再继续。</text>
+    <button bindtap="home">退出休息</button>
+  </view>
+  <block wx:if="{{view === 'play'}}">
+    <view wx:if="{{tools}}" class="tools">
+      <text class="title">操作与选择关卡</text>
+      <text>本次曾完成{{completed}}/6关；进度仅留在这次页面。</text>
+      <view class="levels"><button wx:for="{{levels}}" wx:key="id" class="level {{item.chosen ? 'chosen' : ''}}" data-id="{{item.id}}" data-token="{{token}}" bindtap="chooseLevel" disabled="{{busy}}"><text>{{item.title}}</text><text>{{item.status}}</text></button></view>
+      <view wx:if="{{commission}}" class="commission">
+        <text>同一开局，两份试验，各用各的8格。原进度保留。</text>
+        <view class="row"><button data-id="L6a" data-token="{{token}}" bindtap="chooseLevel">选分完</button><button data-id="L6b" data-token="{{token}}" bindtap="chooseLevel">选留四</button></view>
+      </view>
+      <text>待选：{{pendingName}}</text>
+      <button class="primary" data-action="switch" data-token="{{token}}" bindtap="action" disabled="{{busy}}">开始 / 继续待选关</button>
+      <text>换关只在按上方按钮后生效；返回保留当前关。</text>
+      <button data-action="reset" data-token="{{token}}" bindtap="action" disabled="{{busy}}">重新摆本份</button>
+      <button data-action="recall" data-token="{{token}}" bindtap="action" disabled="{{!canRecall || busy}}">退回最近交付前</button>
+      <text wx:if="{{!canRecall}}">还没有交付，可先用量杯量水。</text>
+      <view wx:if="{{confirmation}}" class="confirmation">
+        <text wx:if="{{confirmation === 'reset'}}">只重摆当前这份，交付也回到开局。其它关与曾完成保留。</text>
+        <text wx:if="{{confirmation === 'recall'}}">{{recallText}}</text>
+        <view class="row"><button data-action="cancel-confirm" data-token="{{token}}" bindtap="action">保留现在</button><button class="primary" data-action="apply-confirm" data-token="{{token}}" bindtap="action">确认恢复</button></view>
+      </view>
+      <button wx:if="{{numeric}}" data-action="graphics" data-token="{{token}}" bindtap="action">重试图形显示</button>
+      <button data-action="about" data-token="{{token}}" bindtap="action">装置说明与依据</button>
+      <view wx:if="{{about}}" class="about"><text>{{metadata.boundary}}</text><text wx:for="{{metadata.facts}}" wx:key="*this">{{item}}</text><text>依据：{{metadata.source}}</text><text>{{metadata.url}}</text><text>保留锁与无损倾倒是本游戏规则。量杯只能倒空或装满；交付盒不能用于量取。</text><text>撤回这一步只回退最近一步；退回交付前还会撤回之后的量取。</text></view>
+      <button data-action="tools" data-token="{{token}}" bindtap="action">返回工作台</button>
+    </view>
+    <view wx:if="{{!tools}}" class="bench">
+      <text class="task">{{task}}</text>
+      <text wx:if="{{commission}}">当前委托：{{commissionName}}。换委托在“操作”里。</text>
+      <text class="rule">{{rule}}</text>
+      <text wx:if="{{numeric}}">数字工作台：各容器仍用相同的格。</text>
+      <view class="vessels">
+        <view wx:for="{{vessels}}" wx:key="id" class="vessel">
+          <button class="vessel-tap {{item.selected ? 'chosen' : ''}}" data-id="{{item.id}}" data-token="{{token}}" bindtap="choose" disabled="{{busy || broken}}" aria-label="{{item.name}}，当前{{item.amount}}格，容量{{item.capacity}}格">
+            <text>{{item.name}}</text>
+            <view class="slot" wx:if="{{!numeric}}"><view class="cup" style="{{item.cup}}"><view class="liquid" style="{{item.fill}}"></view><view class="ticks"></view></view><view wx:if="{{previewing}}" class="ghost" style="{{item.ghost}}"></view></view>
+            <view class="number-slot" wx:if="{{numeric}}"><text>{{item.amount}}格</text></view>
+            <text>{{item.amount}}/{{item.capacity}}</text>
+          </button>
+          <view class="grip" data-id="{{item.id}}" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" catchtap="noop" aria-role="button" aria-label="拖倒{{item.name}}，也可点按容器">拖倒</view>
+        </view>
+      </view>
+      <text>当前 / 容量（格）。{{total}}</text>
+      <text wx:if="{{selected}}">已选{{selected === 'S' ? '水罐' : selected === 'A' ? '大杯' : '小杯'}}；点去处试倒。</text>
+      <text wx:if="{{dragging}}">握住中，松手只会试倒；正式水量未变。</text>
+      <view class="boxes"><button wx:for="{{boxes}}" wx:key="id" class="box {{item.delivered ? 'delivered' : ''}}" data-id="{{item.id}}" data-token="{{token}}" bindtap="choose" disabled="{{busy || broken}}"><text>{{item.name}}：要{{item.need}}格</text><text>{{item.delivered ? '已交' + item.delivered + '格' : '尚未交付'}}</text><text>点按交水</text></button></view>
+      <view id="waterPreview" class="feedback" aria-live="polite">
+        <block wx:if="{{previewing}}"><text wx:for="{{previewLines}}" wx:key="*this">{{item}}</text><text>正式水位保持不动；确认才移水。</text></block>
+        <block wx:if="{{!previewing}}"><text wx:for="{{feedback}}" wx:key="*this">{{item}}</text></block>
+        <text wx:if="{{busy}}">显示更新中，请稍候。</text>
+      </view>
+      <view wx:if="{{previewing}}" class="row"><button data-action="cancel" data-token="{{token}}" bindtap="action" disabled="{{busy}}">取消试倒</button><button class="primary" data-action="confirm" data-token="{{token}}" bindtap="action" disabled="{{!canConfirm || busy}}">倒过去</button></view>
+      <button wx:if="{{!previewing}}" data-action="undo" data-token="{{token}}" bindtap="action" disabled="{{!canUndo || busy}}">撤回这一步</button>
+      <text wx:if="{{!canUndo}}">只撤回最近一次成功动作；当前没有可撤回的一步。</text>
+      <text wx:if="{{!solved}}">当前尚未全部合格{{ever ? '；本份曾完成' : ''}}</text>
+      <view wx:if="{{solved}}" class="result"><text>当前这份合格</text><text>本次曾完成{{completed}}/6关</text><button class="primary" data-action="next" data-token="{{token}}" bindtap="action">{{level === 6 ? '试试另一份委托' : '下一关'}}</button><text>也可继续试倒；改变后会重新判断当前结果。</text></view>
+      <text class="boundary">屏内模拟，格数不是实际用水建议。</text>
+    </view>
+  </block>
+</view>

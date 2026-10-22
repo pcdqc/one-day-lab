@@ -4,6 +4,8 @@ import { createRoad, roadLevel, roadPads, roadAt, type RoadState, type Owner } f
 import { drawRoad, roadCarPoint } from '../miniprogram/src/subpackages/road-delivery/play/scene.ts';
 
 type Point = { x: number; y: number };
+type TextBox = Point & {font:number};
+function outsideName(p:Point,label:TextBox,margin=0) { return p.x<label.x-label.font-margin || p.x>label.x+label.font+margin || p.y<label.y-label.font/2-margin || p.y>label.y+label.font/2+margin; }
 // A small affine Canvas recorder observes what is actually painted, including
 // nested portrait transforms, instead of searching scene source for constants.
 function canvas() {
@@ -32,7 +34,7 @@ function canvas() {
 }
 const anchors = [
   { labels: [[150,176],[350,176],[350,347]], owners: [[139.8,134],[360.2,134]] },
-  { labels: [[150,176],[350,176],[350,347]], owners: [[139.8,134],[350,134.6]] },
+  { labels: [[150,176],[350,124],[350,347]], owners: [[139.8,134],[350,184.6]] },
   { labels: [[150,176],[350,176],[350,347]], owners: [[139.8,134],[360.2,134]] },
   { labels: [[150,176],[350,176],[50,347]], owners: [[150,127.4],[360.2,134]] },
   { labels: [[150,176],[350,476],[150,447]], owners: [[139.8,134],[350,428.4]] },
@@ -72,7 +74,7 @@ test('六图三种真实owner及交接只有一把伞，人物持伞始终锚在
         assert.ok(Math.hypot(anchor.x-expected[0],anchor.y-expected[1])<1e-8);
         const [x,y] = roadLevel(s).portraits[owner];
         assert.ok(anchor.x-9*.8 >= x*100 && anchor.x+9*.8 <= (x+1)*100);
-        assert.ok(anchor.y-24*.8 >= y*100 && anchor.y+22*.8 <= y*100+76-(22/.48)/2);
+        assert.ok(anchor.y-24*.8 >= y*100 && anchor.y+16*.8 <= (y+1)*100);
       }
     }
     const previous = { ...createRoad(id), owner: 'car' as const }, s = { ...previous, owner: 'grandma' as const, status: 'complete' as const };
@@ -174,10 +176,10 @@ test('240至430宽标准与大字：纸雕随空间放大、实绘手杆仍吻�
       const portrait=Object.values(roadLevel(s).portraits).find(([x,y])=>point.x>=x*100 && point.x<=(x+1)*100 && point.y>=y*100 && point.y<=(y+1)*100);
       assert.ok(portrait,`width ${width} level ${id}: sprite left its non-road cell`);
       const label=c.texts.find(t=>t.x===portrait[0]*100+50 && t.text!=='车站')!;
-      assert.ok(point.y<label.y-label.font/2,`width ${width} level ${id}: sprite overlaps label`);
+      assert.ok(outsideName(point,label),`width ${width} level ${id}: sprite overlaps label`);
     }
-    const [px,py]=roadLevel(s).portraits[owner],label=c.texts.find(t=>t.x===px*100+50 && t.y===py*100+76)!;
-    for(const point of c.umbrellas[0])assert.ok(point.y<label.y-label.font/2 && point.y>=py*100 && point.x>=px*100 && point.x<=(px+1)*100);
+    const [px,py]=roadLevel(s).portraits[owner],label=c.texts.find(t=>t.text===(owner==='rabbit'?'小兔':'奶奶'))!;
+    for(const point of c.umbrellas[0])assert.ok(outsideName(point,label) && point.y>=py*100 && point.x>=px*100 && point.x<=(px+1)*100);
     if(id===1 && owner==='rabbit' && !complete && !large) {
       const rabbitPoints=c.spritePaths.flat().filter(p=>p.x<200),span=Math.max(...rabbitPoints.map(p=>p.x))-Math.min(...rabbitPoints.map(p=>p.x));observedWidths.push(span);
     }
@@ -195,7 +197,7 @@ test('实绘曲线伞面避开眼鼻嘴区域：六关不同手向、最小和�
     const s:RoadState={...createRoad(id),owner:'grandma',status:'complete'},c=canvas();drawRoad(c.ctx,s,{width,large});
     assert.equal(c.canopies.length,1);assert.ok(c.canopies[0].length>100,'observe sampled real quadratic silhouette');
     const [x,y]=roadLevel(s).portraits.grandma,label=c.texts.find(t=>t.text==='奶奶')!;
-    for(const p of c.canopies[0])assert.ok(p.x>x*100 && p.x<(x+1)*100 && p.y>y*100 && p.y<label.y-label.font/2);
+    for(const p of c.canopies[0])assert.ok(p.x>x*100 && p.x<(x+1)*100 && p.y>y*100 && p.y<(y+1)*100 && outsideName(p,label));
     const face=c.facial.filter(p=>p.x>x*100 && p.x<(x+1)*100 && p.y>y*100 && p.y<(y+1)*100);
     assert.ok(face.length>25,'actual transformed eye and mouth detail samples');
     // Include a one-unit margin around every sampled eye/mouth region, rather
@@ -216,6 +218,7 @@ test('六图实际门口的离散踏脚石和窄门槛朝向真实道路，保�
         assert.ok(stone.rx*2<26 && stone.ry*2<26);
         assert.ok((stone.center.x-cx)*(doorX-x)+(stone.center.y-cy)*(doorY-y)>0);
         if(doorY<y)assert.ok(stone.center.x-cx>=24 && stone.center.x-cx<=32);
+        else if(doorY>y)assert.equal(stone.center.x-cx,34);
         else assert.equal(Math.sign(stone.center.x-cx),Math.sign(doorX-x));
         assert.equal(Math.sign(stone.center.y-cy),Math.sign(doorY-y));
       }
@@ -237,4 +240,27 @@ test('宽屏站牌背景按实绘文字收紧，文字字号与锚点保持一�
     if(!large)spans.push(maxX-minX);
   }
   assert.ok(spans[1]<spans[0],'wide-board station plate should not dominate the larger character');
+});
+
+
+test('上下门口标记与完整姓名框保持3单位净空：240/430标准大字', () => {
+  for(const width of [240,430])for(const large of [false,true])for(let id=1;id<=6;id++) {
+    const s=createRoad(id),c=canvas();drawRoad(c.ctx,s,{width,large});
+    for(const [i,owner] of (['rabbit','grandma'] as const).entries()) {
+      const [x,y]=roadLevel(s).portraits[owner],label=c.texts.find(t=>t.text===(owner==='rabbit'?'小兔':'奶奶'))!;
+      assert.ok(label.x-label.font>=x*100 && label.x+label.font<=(x+1)*100 && label.y-label.font/2>=y*100 && label.y+label.font/2<=(y+1)*100);
+      if(roadLevel(s)[owner][1]===y)continue;
+      const minX=label.x-label.font-3,maxX=label.x+label.font+3,minY=label.y-label.font/2-3,maxY=label.y+label.font/2+3;
+      for(const stone of c.stones.slice(i*2,i*2+2)) {
+        const ex=Math.hypot(stone.rx*Math.cos(stone.angle),stone.ry*Math.sin(stone.angle)),ey=Math.hypot(stone.rx*Math.sin(stone.angle),stone.ry*Math.cos(stone.angle));
+        const dx=Math.max(minX-stone.center.x,0,stone.center.x-maxX),dy=Math.max(minY-stone.center.y,0,stone.center.y-maxY);
+        assert.ok((dx/ex)**2+(dy/ey)**2>1,`L${id} ${owner}: stone touches expanded name box`);
+      }
+      for(const p of c.thresholds[i])assert.ok(outsideName(p,label,3),`L${id} ${owner}: doorstep touches expanded name box`);
+      // Lower doorways alone use the upper name row; upper/horizontal doorways
+      // retain the established lower row and actual adjacent logical doorway.
+      if(roadLevel(s)[owner][1]>y)assert.ok(label.y<y*100+30);
+      else assert.equal(label.y,y*100+76);
+    }
+  }
 });

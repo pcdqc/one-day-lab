@@ -1,0 +1,52 @@
+page{background:#e3edf0;color:#183a4a}
+.bw{box-sizing:border-box;padding:12px;font-family:system-ui,-apple-system,sans-serif;font-size:18px;line-height:24px;color:#183a4a;max-width:454px;margin:0 auto;overflow-wrap:anywhere}
+.bw.large{font-size:22px;line-height:28px}
+.bw text{display:block;font-size:inherit;line-height:inherit}
+.bw button{box-sizing:border-box;min-width:48px;min-height:48px;width:100%;margin:0;padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:inherit;font-size:inherit;font-weight:600;line-height:inherit;border:2px solid #235c70;border-radius:10px;background:#faf7ed;color:#183a4a;white-space:normal;overflow-wrap:anywhere}
+.bw button::after{border:0}
+.bw button[disabled]{background:#d8e1e4;color:#475e68;border-color:#7a929d;opacity:1}
+.bw button.primary{background:#235c70;color:#fff}
+.bw button.primary[disabled]{background:#d8e1e4;color:#475e68}
+.bw button.selected{border:3px solid #183a4a;background:#c5dce5;text-decoration:underline;text-underline-offset:4px}
+.bw-header{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:12px}
+.bw-header button{width:60px;flex:0 0 60px;padding:8px 4px}
+.bw-header .bw-title{font-size:22px;line-height:28px;font-weight:700;flex:1;text-align:center}
+.bw-heading{font-size:22px!important;line-height:28px!important;font-weight:700}
+.bw-prepare,.bw-tools,.bw-about,.bw-workbench,.bw-task,.bw-selection,.bw-feedback,.bw-details,.bw-fallback{display:flex;flex-direction:column;gap:8px}
+.bw-task{min-height:56px}
+.bw-history{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:2px solid #7a929d;padding-bottom:8px}
+.bw-board{position:relative;height:192px;box-sizing:border-box;background:#faf7ed;border-radius:8px;overflow:visible;align-self:center}
+.bw-layer{position:absolute;inset:0}
+.bw-beam{position:absolute;height:8px;background:#acc7d4;border:2px solid #183a4a;box-sizing:border-box}
+.bw-pivot{position:absolute;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:24px solid #235c70}
+.bw-load{position:absolute;box-sizing:border-box;width:28px;height:48px;border:1px solid #183a4a;background:#acc7d4;border-radius:14px 14px 4px 4px;text-align:center;z-index:1}
+.bw-load text{height:23px;font-size:18px;line-height:23px;position:relative;z-index:2}
+.large .bw-load text{font-size:22px;line-height:23px}
+.bw-load.fixed{background:#e7d6a7;border-style:double}
+.bw-hook{position:absolute;top:47px;left:12px;height:20px;width:2px;background:#183a4a}
+.bw-board-note{position:absolute;bottom:4px;left:4px;right:4px;text-align:center}
+.has-preview .official{opacity:.35}
+.trial .bw-beam,.trial .bw-load{border-style:dashed}
+.trial .bw-load{background:#faf7ed}
+.trial .bw-hook{background:transparent;border-left:2px dashed #183a4a}
+.bw-feedback{min-height:56px;border-left:5px solid #235c70;padding:8px 10px;background:#faf7ed}
+.bw-trial-text{border-top:2px dashed #235c70;padding-top:8px}
+.bw-objects{display:flex;gap:8px;min-height:72px}
+.bw-objects button{flex:1;min-width:0;min-height:72px;padding:8px 4px}
+.bw-selection{min-height:56px}
+.bw-rail{min-height:48px;box-sizing:border-box;border:2px dashed #235c70;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;touch-action:pan-y;background:#faf7ed}
+.bw-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bw-slot{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bw-slot button{padding:8px;min-height:48px}
+.bw-slot text{text-align:center}
+.bw-slot-note{min-height:56px}
+.bw-pivot-space{min-height:108px;display:flex;align-items:center}
+.bw-actions{display:flex;gap:8px;align-items:stretch}
+.bw-actions button{flex:1;min-width:0}
+.bw-reserved{min-height:48px;display:flex;align-items:center}
+.bw-details{border-top:2px solid #7a929d;padding-top:8px}
+.bw-url{word-break:break-all}
+
+.bw-hole{position:absolute;top:0;width:6px;height:6px;box-sizing:border-box;border:1px solid #183a4a;border-radius:50%;background:#d9ab44;margin-left:-3px}
+.bw-hole-names{position:absolute;left:0;right:0;top:128px;height:28px}
+.bw-hole-names text{position:absolute;width:24px;text-align:center}

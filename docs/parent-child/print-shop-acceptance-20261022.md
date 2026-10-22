@@ -1,8 +1,36 @@
 # 《小街印书铺》验收与证据账本
 
-2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r2-wcc`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；产品工程检查已完成，原生、独立代码审查/评分及真人证据待完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
+2026-10-22；合同 `print-shop-contract-v1`，研究模型 `print-shop-design-model-v1-p2-r1`，产品里程碑 `print-shop-implementation-r3-touch-layout`，对应 [具体方案](print-shop-plan-20261022.md)。状态：**内容draft；独立方案已PASS；r2首次独立代码审查NOT PASS（三项P2）；r3本线修复与适用检查通过，待同Astra复评；完整原生/评分/真人证据未完成**。基线 `69aba6623ae90f9683eb4f6d1b08660004f8693f`；工作树 `/Users/johnsig/github/one-day-lab-print-shop`，分支 `codex/print-shop-six-levels-20261022`，尚未提交。不授予分数、真人签收或发布资格。
 
-## 当前限定修复：r2官方模板编译（2026-10-23）
+## 当前回收：r3触摸、揭纸与反馈布局（2026-10-23）
+
+父线已将r2集成于 `2fb50700561d46a652692b7233c85dae8462edc2` 并同步C5，报告884/884、WCC14/WCSC15全0；这是父线转达的历史集成证据，不是r3整合结果。首次Astra代码审查会话 `01a16481-fca4-7081-ad7e-b301882569c9` 正式NOT PASS，精确base `aeedd1f66b0f9455abe0f60d3eb1d1d1e29f2a41` / head同上。正式review.json、touch-results与独立脚本均归父线；本线只读review.json、核对复现，不覆盖。
+
+| 反馈/发现 | 本线r3修正 | 当前证据边界 |
+| --- | --- | --- |
+| 多指结束仍提交 | end要求剩余触点为0且结束者为唯一原指；取消后抑制合成点击，迟到松手重置抑制窗口 | VM复现控件外第二指、已有墨字块、同时结束、第二start/move、cancel、迟到最后松手；无原生手势证明 |
+| 旧touchCancel清新拖影 | start/move/end/cancel先拒绝旧token；cancel核对当前手势与取消者 | resize后四类旧事件均不得改新拖影/正式状态；新手势仍能落在最终槽 |
+| 右侧缩放冒充左翻 | 有符号左铰链翻转，先背后面，完全向左展开后固定尺寸平移，再到阅读尺寸 | 4类版×3尺寸×12关键进度，记录真实drawPrint仿射绘制并查左右/上下边界；旧RAF跨切关/后台/resize/减动效不绘制、不回写 |
+| C5 375初图反馈第二行被固定栏截住 | 开版/覆纸短反馈放台面上沿；揭纸结果与交页/换纸/续套在印面下沿、材料之前；按实际windowHeight收紧图版 | 已view_image实看父线C5初图；新布局无原生截图，不声称遮挡已在设备上消失 |
+| 凸面层次与阶段含义 | 未上墨原mask内部压边；“印版→纸背↶印面”用字重/底色；覆纸说明沿左边翻开 | 压边不进入纸页与上墨覆盖；原鸟9×9和全部规则文件指纹不变；触点/字形实际可辨性待原生 |
+
+先在r2上执行新增触摸回归，25项中16通过、9失败，退出1，保留 `targeted-r3-before.log` 与源/测试指纹 `reproduction-r3.json`。r2原始WCC失败史及各版回执保持不变。增加布局测试时曾把已禁用字槽当作可点击控件，修正为模板顺序检查与当前可用按钮检查；关键帧检查促使阅读阶段明确拆为“固定尺寸平移→居中展开”，不能将单纯向右展开算作平移。
+
+当前最终检查：
+
+- `node --experimental-strip-types --test tests/family-print-shop.test.ts tests/family-print-shop-page.test.mjs`：56/56，退出0；规则23项、Page/模板/触摸/恢复33项，日志 `targeted-r3.log`。
+- `node_modules/.bin/tsc --noEmit`：退出0、无诊断；未运行会生成共享文件的npm脚本。
+- 父线指定官方WCC/WCSC只传本线源WXML/WXSS：均退出0、stderr为0字节；命令与源SHA在 `official-compile-r3.json`，生成代码只保存在本线ignored artifacts。
+- `node --experimental-strip-types scripts/print-shop-design-check.mjs`：退出0；B3/B4/B6分别209/501/501含空槽布局，缺字命中0；5字形资源匹配；隔离分包57,266字节≤98,304，不证明父线注册分包或主包增量。
+- 本轮没有提交、推送、改共享文件、读写AppID配置、操作UI或改变真实预算/休息。父线负责r3全套集成预检与同Astra复评。
+
+`layout-model-r3.json` 仅记录504px模拟窗口下的模型：320/375/430普通字号对应台面288×132、343×154、398×154，大字对应288×114、343×114、398×114。这些不是原生文字换行、可见性或触点测量。上墨/覆纸滚向 `#printWork`，揭纸（包括失败反馈）/交付滚向 `#printResult`，换纸/续套回工作面；tick不抢滚。
+
+C5真实证据保持冻结：父线转达B1空白试印失败反馈已观察；换纸后上墨/覆纸/揭纸期间遇到家庭真实休息，B1成功未被证明；本线没有更改休息记录。待父线复验六关、B5两色顺序/B6两页顺序、窄屏大字、旧事件与真实拖动、减动效/回前后台/画布失败恢复。内部96、真人内容/权利/适龄及家庭体验仍未完成，不因本线绿测试而关闭。
+
+精确18文件清单与相对r2变化见 `implementation-review-receipt-r3.json`，回收包见 `implementation-review-packet-r3.md`。本线收到明确新反馈后才能解冻r3对应文件；持续目标保持active，当前不结案。
+
+## 历史限定修复：r2官方模板编译（2026-10-23）
 
 父线集成三款游戏后报告878/878检查通过，但官方WCC在印书铺第28行退出2：`Bad attr wx:else: wx:if not found`。本线使用父线指定的官方WCC、仅传本线源WXML，实际复现同一报错，输出保存在 `wcc-r1-before.stdout/stderr`。r1的840项、本线模拟解析器和父线的878项均不能证明官方模板能编译；878是父线转达结果，本线未冒称重跑。
 

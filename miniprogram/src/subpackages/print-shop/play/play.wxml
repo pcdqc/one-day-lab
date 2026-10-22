@@ -21,18 +21,32 @@
   <view wx:else class="ps-work">
    <view class="ps-task"><text class="ps-level-name">{{game.level}} · {{title}}</text><view>{{task}}</view></view>
    <view id="printWork" class="ps-surface-heading"><text>{{sceneTitle}}</text><text wx:if="{{!inspectReadonly && game.phase==='open'}}">{{game.ink?'已上墨':'未上墨'}}</text></view>
+   <view wx:if="{{game.phase!=='revealed'}}" class="ps-feedback ps-work-feedback" aria-live="polite"><view wx:if="{{notice}}">{{notice}}</view><view>{{feedback}}</view></view>
    <view class="ps-stage {{plateSurface?'ps-board':'ps-paper'}}" style="width:{{width}}px;height:{{height}}px">
     <canvas wx:if="{{!canvasError}}" type="2d" id="printCanvas" class="ps-canvas" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{sceneTitle}}。{{game.phase==='covered'?'纸背朝上；揭纸后看印面。':'下方有同样可用的选字、字槽与印刷按钮。'}}"></canvas>
     <view wx:else class="ps-native-scene" aria-label="{{sceneTitle}}，原生等价印迹">
      <view wx:if="{{covered}}" class="ps-paper-back"><text>纸背朝上</text><text>印面在下面</text></view>
      <block wx:else>
      <view wx:for="{{runs}}" wx:key="key" class="ps-ink-run" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view>
+     <view wx:for="{{reliefRuns}}" wx:key="key" class="ps-relief-run" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view>
      </block>
     </view>
     <view class="ps-top-mark" aria-hidden="true"></view>
     <image wx:if="{{ghost}}" class="ps-drag-ghost" src="../assets/type-{{ghost.asset}}.svg" style="left:{{ghost.x}}px;top:{{ghost.y}}px" mode="aspectFit" aria-hidden="true"/>
    </view>
-   <view class="ps-flip-guide"><text class="{{game.phase==='open'?'ps-step-current':''}}">凸面</text><text>→</text><text class="{{game.phase==='covered'?'ps-step-current':''}}">纸背</text><text>↶</text><text class="{{game.phase==='revealed'?'ps-step-current':''}}">左翻看印面</text></view>
+   <view id="printResult" class="ps-result">
+    <view wx:if="{{game.phase==='revealed'}}" class="ps-feedback" aria-live="polite"><view wx:if="{{notice}}">{{notice}}</view><view>{{feedback}}</view></view>
+    <block wx:if="{{game.phase==='revealed' && !inspectReadonly}}">
+     <view class="ps-paper-actions">
+      <button disabled="{{!canDeliver}}" class="{{canDeliver?'ps-primary':''}}" data-token="{{token}}" data-action="deliver" bindtap="action">交这张</button>
+      <button wx:if="{{game.level===5 && game.sheet.length===1}}" disabled="{{!canContinue}}" data-token="{{token}}" data-action="continue" bindtap="action">再套一版</button>
+      <button disabled="{{!canNew}}" data-token="{{token}}" data-action="new" bindtap="action">换新纸</button>
+     </view>
+     <view class="ps-selection">换新纸保留版面与已交页。</view>
+    </block>
+   </view>
+   <view class="ps-flip-guide"><text class="{{game.phase==='open'?'ps-step-current':''}}">印版</text><text>→</text><text class="{{game.phase==='covered'?'ps-step-current':''}}">纸背</text><text>↶</text><text class="{{game.phase==='revealed'?'ps-step-current':''}}">印面</text></view>
+   <view wx:if="{{!inspectReadonly && game.phase==='covered'}}" class="ps-selection">沿左边翻开，看看印面。</view>
    <view wx:if="{{canvasError}}" class="ps-notice">画布暂不可用。这里仍是实际印迹，下方按钮可继续操作。</view>
    <button wx:if="{{inspectReadonly}}" class="ps-primary ps-return" data-token="{{token}}" data-inspection="work" bindtap="inspect">回到操作台</button>
    <block wx:if="{{textBoard}}">
@@ -54,14 +68,6 @@
     <view><button disabled="{{!canCover}}" class="{{canCover && game.ink?'ps-primary':''}}" data-token="{{token}}" data-action="cover" bindtap="action" aria-label="覆纸压印">覆纸</button><text>{{coverReason}}</text></view>
     <view><button disabled="{{!canLift}}" class="{{canLift?'ps-primary':''}}" data-token="{{token}}" data-action="lift" bindtap="action">揭纸</button><text>{{liftReason}}</text></view>
    </view>
-   <view class="ps-feedback" aria-live="polite"><view>{{notice}}</view><view>{{feedback}}</view></view>
-   <view class="ps-current">{{currentStatus}}</view>
-   <view class="ps-paper-actions">
-    <button disabled="{{!canDeliver}}" class="{{canDeliver?'ps-primary':''}}" data-token="{{token}}" data-action="deliver" bindtap="action">交这张</button>
-    <button wx:if="{{game.level===5 && game.phase==='revealed' && game.sheet.length===1}}" disabled="{{!canContinue}}" data-token="{{token}}" data-action="continue" bindtap="action">再套一版</button>
-    <button disabled="{{!canNew}}" data-token="{{token}}" data-action="new" bindtap="action">换新纸</button>
-   </view>
-   <view class="ps-selection">换新纸只替换当前试印，版面与已交页保留。</view>
    <view class="ps-inspect-actions"><button wx:if="{{game.phase==='revealed' && !inspectReadonly}}" data-token="{{token}}" data-inspection="plate" bindtap="inspect">只读看印版</button><button wx:if="{{hasReference}}" data-token="{{token}}" data-inspection="reference" bindtap="inspect">看上一张样页</button></view>
    <view class="ps-shelf"><view class="ps-heading">已交页架</view><view wx:for="{{shelves}}" wx:key="id" class="ps-shelf-row"><text>《{{item.label}}》：{{item.delivered?'已交付':'还没交'}}</text><button wx:if="{{item.delivered}}" data-token="{{token}}" data-inspection="{{item.id}}" bindtap="inspect">查看</button></view></view>
    <view wx:if="{{complete}}" class="ps-complete">这一关已交齐。可以留在台上试印，也可从“操作”换一关。</view>

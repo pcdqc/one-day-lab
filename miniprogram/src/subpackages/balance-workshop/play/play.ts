@@ -1,0 +1,234 @@
+import {readState, childBudget, familyClearEpoch, balancePrepared, prepareBalance} from '../../../lib/family-runtime.ts';
+import {BALANCE_LEVELS, BALANCE_SOCKETS, createBalance, balanceLevel, reduceBalance, balanceResult, balanceSlot, balanceLocation, type BalanceState, type BalanceAction} from '../../../../../packages/family/balance-workshop.ts';
+import {taskLabel, feedback, fixedText} from './presentation.ts';
+type Touch = {identifier: number; clientX?: number; clientY?: number};
+type Input = {currentTarget: {dataset: Record<string, unknown>}; touches?: Touch[]; changedTouches?: Touch[]};
+type Rect = {left: number; top: number; width: number; height: number};
+type Gesture = {id: number; session: number; selected: string; x: number; y: number; from: number; horizontal: boolean};
+type Saved = {state: BalanceState; history: BalanceState[]; ever: boolean[]; task: number};
+type WindowInfo = Pick<WechatMiniprogram.SystemInfo,'windowWidth'|'windowHeight'|'screenHeight'|'statusBarHeight'|'safeArea'> & {screenTop?: number};
+Page({
+  _epoch: -1, _session: 0, _visible: false, _leaving: false, _request: 0, _layout: 0, _measure: 0,
+  _state: null as BalanceState | null, _preview: null as BalanceState | null, _intent: null as BalanceAction | null,
+  _history: [] as BalanceState[], _ever: [false], _saved: {} as Record<number,Saved>,
+  _gesture: null as Gesture | null, _rail: null as Rect | null, _ignoreTapUntil: 0,
+  _clock: null as ReturnType<typeof setInterval> | null,
+  data: {view:'prepare', token:0, large:false, safe:0, width:296, tools:false, about:false, task:0, selected:'B', level:1, title:'', taskText:'', fixed:'',
+    feedback:[] as string[], notice:'', previewText:'', previewing:false, dragging:false, geometryError:false, measuring:true, restSeconds:0,
+    selectedText:'', destination:'先选一个孔，再点放下', ready:false, canUndo:false, solved:false, allDone:false, everText:'', resultText:'', pivotText:'',
+    objects:[] as {id:string; label:string; selected:boolean}[], slots:[] as {x:number; label:string; disabled:boolean; reason:string; selected:boolean}[],
+    details:[] as string[], holes:BALANCE_SOCKETS.map(x=>({x,label:['零','一','二','三','四'][Math.abs(x)],left:(x+4)/8*100})), layers:[] as {id:string; preview:boolean; beam:string; pivot:string; loads:{id:string;mass:number;style:string;fixed:boolean}[]}[],
+    levels:[] as {id:number;title:string;ever:boolean;current:boolean}[], commissions:[] as {id:number;label:string;selected:boolean;ever:boolean}[]},
+  onLoad() { this._epoch=familyClearEpoch(); },
+  alive() { return this._visible && !this._leaving && this._epoch===familyClearEpoch(); },
+  valid(e: Input) { return this.alive() && String(e.currentTarget.dataset.token)===String(this._session); },
+  playable() { return this.alive() && this.data.view==='play' && balancePrepared() && this._state!==null; },
+  ready(e: Input, tools=false) { if (!this.valid(e)) return false; this.tick(); return this.valid(e) && this.playable() && (tools || !this.data.tools); },
+  dimensions() {
+    const api=wx as typeof wx & {getWindowInfo?:()=>WindowInfo}; const info:WindowInfo=api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync();
+    const top=info.screenTop ?? (info.statusBarHeight||0)+44;
+    return {width:Math.max(240,Math.min((info.windowWidth||320)-24,406)), large:readState().large,
+      safe:Math.max(0,Math.min(34,Math.min(info.screenHeight,top+info.windowHeight)-(info.safeArea?.bottom ?? info.screenHeight)))};
+  },
+  stopClock() { if(this._clock!==null) clearInterval(this._clock); this._clock=null; },
+  startClock() { this.stopClock(); if(this.alive()) this._clock=setInterval(()=>this.tick(),1000); },
+  cancel() { this._gesture=null; this._preview=null; this._intent=null; this.setData({previewing:false,dragging:false}); },
+  invalidate() { this.cancel(); ++this._session; this.setData({token:this._session}); },
+  releaseLayout() { ++this._layout; ++this._measure; this._rail=null; this.setData({measuring:true}); },
+  clearGames() { this._state=null; this._history=[]; this._ever=[false]; this._saved={}; this.cancel(); },
+  onShow() {
+    this.stopClock(); this.releaseLayout(); this._visible=true; this._leaving=false; ++this._request;
+    if(this._epoch!==familyClearEpoch() || !balancePrepared()) this.clearGames();
+    this._epoch=familyClearEpoch();
+    if(balancePrepared() && !this._state) {this._state=createBalance(); this._ever=[false]; this.setData({task:0,selected:'B'});}
+    this.invalidate(); this.setData({...this.dimensions(),view:this._state?'play':'prepare',tools:false,about:false,geometryError:false,notice:'',task:this._state ? this.data.task : 0});
+    this.tick(); this.paint(); this.measureRail(); this.startClock();
+  },
+  onReady() { this.measureRail(); },
+  onHide() {
+    const settle=this.alive() && this._state!==null && balancePrepared();
+    this._visible=false; ++this._request; this.invalidate(); this.stopClock(); this.releaseLayout(); if(settle) childBudget(false);
+  },
+  onUnload() { this.onHide(); this.clearGames(); },
+  onResize() { if(!this.alive()) return; this.invalidate(); this.releaseLayout(); this.setData(this.dimensions()); this.paint('尺寸变了，试摆已取消'); this.measureRail(); },
+  onPageScroll() {
+    if(!this.playable() || this.data.tools) return;
+    if(this._gesture) {this.invalidate(); this.paint('没放下，配重还在原位');}
+    this._rail=null; this.measureRail();
+  },
+  tick() {
+    if(!this._visible || this._leaving) return;
+    if(this._epoch!==familyClearEpoch() || (this._state && !balancePrepared())) {
+      this.clearGames(); this._epoch=familyClearEpoch(); this.invalidate(); this.releaseLayout(); this.setData({view:'prepare',tools:false,about:false,task:0});
+    }
+    const budget=childBudget(this._state!==null && this.data.view==='play');
+    const restSeconds=Math.max(0,Math.ceil((budget.restUntil-Date.now())/1000));
+    if(restSeconds>0) {
+      if(this.data.view!=='rest') {this.invalidate(); this.releaseLayout();}
+      this.setData({view:'rest',tools:false,about:false,restSeconds});
+    } else if(this.data.view==='rest') {
+      this.invalidate(); this.setData({view:this._state?'play':'prepare',restSeconds:0}); this.paint(); this.measureRail();
+    }
+  },
+  prepare(e: Input) {
+    if(!this.valid(e)) return; this.tick();
+    if(!this.valid(e) || this.data.view!=='prepare' || !prepareBalance(this._epoch)) return;
+    this.clearGames(); this._state=createBalance(); this.invalidate(); this.setData({view:'play',selected:'B',task:0}); this.tick(); this.paint(); this.measureRail();
+  },
+  paint(notice='') {
+    const official=this._state; if(!official) return;
+    const l=balanceLevel(official), s=this._preview || official, task=this.data.task, current=balanceResult(official,task);
+    const movable=l.pieces.filter(v=>!v.fixed), selected=(this.data.selected==='pivot' && l.pivots.length>1) || movable.some(v=>v.id===this.data.selected) ? this.data.selected : movable[0].id;
+    this._ever[task] ||= current.qualified;
+    const object=movable.find(v=>v.id===selected), pivot=selected==='pivot';
+    const domains=pivot ? l.pivots : object!.slots;
+    const slots=(pivot ? [-1,0,1] : BALANCE_SOCKETS).map(x=>{
+      const occupant=l.pieces.find(v=>s.positions[v.id]===x && v.id!==selected);
+      const disabled=!domains.includes(x) || (!pivot && !!occupant);
+      return {x,label:balanceSlot(x),disabled,reason:!domains.includes(x)?'本关不用':!pivot && occupant ? `已有${occupant.id}`:'',selected:!disabled && (pivot?s.p===x:s.positions[selected]===x)};
+    });
+    const selectedText=pivot ? `支点；现在${balanceSlot(official.p)}` : `${selected}，${object!.mass}份重；${balanceLocation(official,selected)}`;
+    const destination=this._intent ? (this._intent.type==='pivot' ? `试摆支点到${balanceSlot(this._intent.p)}` : `试摆${selected}到${balanceSlot(this._intent.x)}`) : '先选一个孔，再点放下';
+    const unit=(this.data.width-32)/8, pixel=(x:number)=>16+(x+4)*unit;
+    const layer=(board:BalanceState, preview:boolean)=>{
+      const angle=balanceResult(board,task).direction*8, radians=angle*Math.PI/180;
+      return {id:preview?'preview':'official',preview,beam:`left:16px;top:100px;width:${this.data.width-32}px;transform-origin:${(board.p+4)/8*100}% 50%;transform:rotate(${angle}deg);`,
+        pivot:`left:${pixel(board.p)-12}px;top:104px;`,loads:l.pieces.filter(v=>board.positions[v.id]!==null).map(v=>{const x=board.positions[v.id]!;
+          return {id:v.id,mass:v.mass,fixed:v.fixed,style:`left:${pixel(board.p)+(x-board.p)*unit*Math.cos(radians)-14}px;top:${104+(x-board.p)*unit*Math.sin(radians)-68}px;`};})};
+    };
+    const allDone=l.tasks.every((_,i)=>this._ever[i]);
+    this.setData({token:this._session,selected,level:official.level,title:l.title,taskText:taskLabel(official,task),fixed:fixedText(official),
+      feedback:feedback(official,task),notice,previewing:!!this._preview,previewText:this._preview ? `试摆：${feedback(s,task).join('；')}；尚未放下`:'',
+      selectedText,destination,ready:!!this._intent,canUndo:this._history.length>0,solved:current.qualified,allDone,
+      everText:`曾完成 ${this._ever.filter(Boolean).length}/${l.tasks.length}`,resultText:`按水平位置比较：左作用${current.left}，右作用${current.right}`,
+      pivotText:`支点在${balanceSlot(s.p)}；孔位名称固定，距离从支点算`,
+      objects:[...movable.map(v=>({id:v.id,label:`${v.id} ${v.mass}份重`,selected:v.id===selected})),...(l.pivots.length>1?[{id:'pivot',label:'挪支点',selected:pivot}]:[])],slots,
+      details:l.pieces.map(v=>`${v.id}，${v.mass}份重${v.fixed?'，固定':''}；${balanceLocation(s,v.id)}`),
+      layers:this._preview?[layer(official,false),layer(s,true)]:[layer(official,false)],
+      levels:BALANCE_LEVELS.map((v,i)=>({id:i+1,title:v.title,ever:i+1===official.level?allDone:!!this._saved[i+1]?.ever.every(Boolean),current:i+1===official.level})),
+      commissions:l.tasks.map((_,i)=>({id:i,label:taskLabel(official,i),selected:i===task,ever:!!this._ever[i]}))});
+  },
+  measureRail() {
+    if(!this.playable() || this.data.tools) return;
+    const session=this._session, epoch=this._epoch, generation=this._layout, request=++this._measure;
+    const accept=(value:unknown)=>{
+      if(!this.playable() || this.data.tools || session!==this._session || epoch!==this._epoch || generation!==this._layout || request!==this._measure) return;
+      const r=value as Rect;
+      if(!r || ![r.left,r.top,r.width,r.height].every(Number.isFinite) || r.width<=48 || r.height<48) {
+        this._rail=null; if(this._gesture) this.invalidate(); this.setData({geometryError:true,measuring:false}); this.paint('图示尺寸未能读取，可以用孔位按钮继续'); return;
+      }
+      this._rail=r; this.setData({geometryError:false,measuring:false});
+    };
+    try {wx.createSelectorQuery().select('#balanceRail').boundingClientRect(accept).exec();} catch {accept(null);}
+  },
+  setPreview(intent: BalanceAction) {
+    if(!this._state) return;
+    const next=reduceBalance(this._state,intent);
+    this.invalidate();
+    if(next===this._state) {this.paint('孔位已占用、不可用，或已经在这里；还在原位'); this.measureRail(); return;}
+    this._intent=intent; this._preview=next; this.paint(); this.measureRail();
+  },
+  select(e: Input) {
+    if(!this.ready(e) || Date.now()<this._ignoreTapUntil) return;
+    const id=String(e.currentTarget.dataset.id), l=balanceLevel(this._state!);
+    if(!(id==='pivot' && l.pivots.length>1) && !l.pieces.some(v=>v.id===id && !v.fixed)) return;
+    this.invalidate(); this.setData({selected:id}); this.paint(); this.measureRail();
+  },
+  destination(e: Input) {
+    if(!this.ready(e)) return;
+    const x=Number(e.currentTarget.dataset.x);
+    this.setPreview(this.data.selected==='pivot'?{type:'pivot',p:x}:{type:'place',id:this.data.selected,x});
+  },
+  changeLevel(id:number,reset=false) {
+    if(!this.playable() || !Number.isInteger(id) || id<1 || id>6) return;
+    const s=this._state!; this._saved[s.level]={state:s,history:this._history,ever:[...this._ever],task:this.data.task};
+    const saved=reset?undefined:this._saved[id], oldEver=this._saved[id]?.ever;
+    this.invalidate(); this.releaseLayout(); this._state=saved?.state || createBalance(id); this._history=saved?.history || [];
+    this._ever=saved?.ever.slice() || (reset && oldEver ? oldEver.slice() : BALANCE_LEVELS[id-1].tasks.map(()=>false));
+    this.setData({selected:id===1?'B':'A',task:saved?.task || 0,tools:false,about:false}); this.paint(reset?'已回开局，保留曾完成记录':''); this.measureRail();
+  },
+  chooseLevel(e: Input) {if(this.ready(e,true) && this.data.tools) this.changeLevel(Number(e.currentTarget.dataset.level));},
+  commission(e: Input) {
+    if(!this.ready(e,true) || !this.data.tools || this._state!.level!==6) return;
+    const task=Number(e.currentTarget.dataset.task); if(!Number.isInteger(task) || task<0 || task>1) return;
+    this.invalidate(); this.setData({task}); this.paint('委托换好了，梁上配重保持原位');
+  },
+  action(e: Input) {
+    if(!this.ready(e,true)) return; const a=e.currentTarget.dataset.action;
+    if(a==='tools') {this.invalidate(); this.releaseLayout(); this.setData({tools:!this.data.tools,about:false}); this.paint(); this.measureRail(); return;}
+    if(a==='about' && this.data.tools) {this.invalidate(); this.setData({about:!this.data.about}); this.paint(); return;}
+    if(a==='reset' && this.data.tools) {this.changeLevel(this._state!.level,true); return;}
+    if(this.data.tools) return;
+    if(a==='cancel') {this.invalidate(); this.paint('试摆已取消，配重还在原位'); this.measureRail();}
+    else if(a==='confirm') {
+      const intent=this._intent, previous=this._state!; if(!intent) return;
+      const next=reduceBalance(previous,intent); this.invalidate();
+      if(next!==previous) {this._history=[...this._history.slice(-19),previous]; this._state=next; this.paint('已放下；现在的结果在上方');}
+      else this.paint('这次没放下，配重还在原位');
+      this.measureRail();
+    } else if(a==='rack' && this.data.selected!=='pivot') this.setPreview({type:'place',id:this.data.selected,x:null});
+    else if(a==='undo') {
+      const previous=this._history[this._history.length-1]; if(!previous) {this.paint('还没放下过，暂无可撤销步骤'); return;}
+      this.invalidate(); this._history=this._history.slice(0,-1); this._state=previous; this.paint('已撤销上一步，当前委托重新检查'); this.measureRail();
+    } else if(a==='next' && this.data.allDone && this._state!.level<6) this.changeLevel(this._state!.level+1);
+    else if(a==='retry') {this.invalidate(); this.releaseLayout(); this.paint(); this.measureRail();}
+  },
+  point(t:Touch) {
+    const r=this._rail; if(!r || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY)) return null;
+    return {x:t.clientX!-r.left,y:t.clientY!-r.top};
+  },
+  touchStart(e: Input) {
+    if(!this.ready(e)) return;
+    if(e.touches?.length!==1) {this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); this.measureRail(); return;}
+    const point=this.point(e.touches[0]); if(!point || point.x<0 || point.x>this._rail!.width || point.y<0 || point.y>this._rail!.height) return;
+    this.invalidate(); const selected=this.data.selected;
+    this._gesture={id:e.touches[0].identifier,session:this._session,selected,x:point.x,y:point.y,from:selected==='pivot'?this._state!.p:(this._state!.positions[selected] ?? 0),horizontal:false};
+    this.paint();
+  },
+  dragIntent(g:Gesture,point:{x:number;y:number}):BalanceAction|null {
+    const r=this._rail!; if(point.y< -24 || point.y>r.height+24 || point.x<0 || point.x>r.width) return null;
+    const wanted=g.from+(point.x-g.x)/(r.width-48)*8;
+    const values=g.selected==='pivot'?[-1,0,1]:[...BALANCE_SOCKETS];
+    if(wanted<values[0] || wanted>values[values.length-1]) return null;
+    const x=values.sort((a,b)=>Math.abs(a-wanted)-Math.abs(b-wanted) || Math.abs(a-g.from)-Math.abs(b-g.from) || a-b)[0];
+    return g.selected==='pivot'?{type:'pivot',p:x}:{type:'place',id:g.selected,x};
+  },
+  touchMove(e:Input) {
+    if(!this.ready(e)) return; const g=this._gesture;
+    if(!g || g.session!==this._session) return;
+    if(e.touches?.length!==1 || e.touches[0].identifier!==g.id) {this.touchCancel(e); return;}
+    const p=this.point(e.touches[0]); if(!p) {this.touchCancel(e); return;}
+    const dx=p.x-g.x, dy=p.y-g.y;
+    if(!g.horizontal) {
+      if(Math.abs(dy)>=8 && Math.abs(dy)>=Math.abs(dx)) {this.touchCancel(e); return;}
+      if(Math.abs(dx)<8) return; g.horizontal=true; this.setData({dragging:true});
+    }
+    const intent=this.dragIntent(g,p);
+    if(!intent) {this.touchCancel(e); return;}
+    const next=reduceBalance(this._state!,intent); this._preview=next===this._state?null:next; this._intent=null;
+    this.paint(next===this._state?'这里不可放，松手会保持原位':'拖动只是试摆，松手后再点放下');
+  },
+  touchEnd(e:Input) {
+    if(!this.ready(e)) return; const g=this._gesture;
+    if(!g || g.session!==this._session) return;
+    const point=e.changedTouches?.find(t=>t.identifier===g.id), p=point && this.point(point);
+    this._ignoreTapUntil=Date.now()+350;
+    if(!p || e.changedTouches?.length!==1 || e.touches?.length || (!g.horizontal && (Math.abs(p.x-g.x)<8 || Math.abs(p.y-g.y)>=Math.abs(p.x-g.x)))) {this.touchCancel(e); return;}
+    // Recompute from final touchend, including changes since the last move.
+    const intent=this.dragIntent(g,p); this.invalidate();
+    if(intent) this.setPreview(intent); else {this.paint('没放下，配重还在原位'); this.measureRail();}
+  },
+  touchCancel(e?:Input) {
+    if(e && !this.valid(e)) return;
+    this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); this.measureRail();
+  },
+  home(e:Input) {
+    if(!this.valid(e)) return;
+    const epoch=this._epoch, request=++this._request, settle=!!this._state && balancePrepared();
+    this._leaving=true; this.stopClock(); this.invalidate(); this.releaseLayout(); this.setData({view:'exit-pending'}); if(settle) childBudget(false);
+    wx.reLaunch({url:'/pages/family-home/family-home',fail:()=>{
+      if(!this._visible || !this._leaving || request!==this._request || epoch!==this._epoch || epoch!==familyClearEpoch()) return;
+      this._leaving=false; this.invalidate(); this.setData({view:this._state?'play':'prepare',notice:'没退出成功，可以继续或再退出'}); this.tick(); this.paint('没退出成功，可以继续或再退出'); this.measureRail(); this.startClock();
+    }});
+  },
+});

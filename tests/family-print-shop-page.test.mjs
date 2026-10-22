@@ -65,7 +65,7 @@ for(const width of [320,375,430])for(const large of [false,true])test(`实际WXM
    else h.act(p,a[0]);}
   assert.equal(p.data.complete,true,`level ${level}`);if(level===6){const first=plain(p.data.game.accepted.home);h.act(p,'new');assert.equal(p.data.complete,true);assert.equal(p.data.game.sheet.length,0);assert.deepEqual(plain(p.data.game.accepted.home),first);}
  }
- assert.ok(h.scrolls.length>0);assert.ok(h.scrolls.every(s=>s.selector==='#printWork'));assert.equal(h.api.readState().budget.active!==null,true);assert.equal(Object.keys(h.api.readState()).some(k=>/print|sheet/i.test(k)),false);
+ assert.ok(h.scrolls.length>0);assert.ok(h.scrolls.every(s=>['#printWork','#printResult'].includes(s.selector)));assert.equal(h.api.readState().budget.active!==null,true);assert.equal(Object.keys(h.api.readState()).some(k=>/print|sheet/i.test(k)),false);
 });
 test('Page两种双页交付顺序、红先黑先，以及只读和当前操作分离',async()=>{
  const h=await harness(),p=h.enter();h.select(p,6);
@@ -95,7 +95,7 @@ test('拖动、Canvas点槽、纵滚与触摸取消保持材料；降级同样�
  const h=await harness({canvas:true}),p=h.enter();h.select(p,3);Object.assign(h.rect,{height:p.data.height});
  h.tap(p,'material',{glyph:'家'});h.touch(p,'Start',[[50,190]]);h.touch(p,'End',[],[[50,190]]);assert.equal(p.data.game.slots[0],'家');
  h.touch(p,'Start',[[50,190]]);h.touch(p,'Move',[[120,190]]);h.touch(p,'End',[],[[120,190]]);assert.equal(p.data.game.slots[0],null);assert.equal(p.data.game.slots[1],'家');
- const snapshot=plain(p.data.game);h.touch(p,'Start',[[120,190]]);p.touchCancel();h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
+ const snapshot=plain(p.data.game);h.touch(p,'Start',[[120,190]]);h.touch(p,'Cancel',[]);h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
  h.touch(p,'Start',[[120,190]]);p.onPageScroll();h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
  h.touch(p,'Start',[[120,190],[121,190,2]]);h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
  assert.ok(h.drawCount()>0);assert.equal(h.frames.size,0);
@@ -119,4 +119,79 @@ test('模板reader拒绝WCC报错的同节点else/for及断开的条件分支',(
  assert.throws(()=>parseTemplate('<view wx:if="{{ok}}"></view><view wx:else></view><view wx:else></view>'),/adjacent/);
  const valid=parseTemplate('<view wx:if="{{covered}}"></view><block wx:else><view wx:for="{{runs}}"></view></block>');
  assert.equal(valid[1].name,'block');assert.equal(valid[1].children[0].attrs['wx:for'],'{{runs}}');
+});
+
+// Coordinates are page coordinates; final release deliberately differs from the
+// last move. These assert formal slots, selected material, ghost and tap effects.
+const slotPoint=(h,p,slot)=>[h.rect.left+12+(p.data.width-24)/4*(slot+.5),h.rect.top+30];
+for(const ending of ['remaining-finger','two-ended','cancel','second-start','second-move'])test(`当前手势${ending}取消且后续合成tap不能选字或放字（模拟）`,async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);
+ const source=[50,h.rect.top+p.data.height+40],dest=slotPoint(h,p,0),before=plain(p.data.game);
+ h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'Move',[dest]);assert.ok(p.data.ghost);
+ if(ending==='remaining-finger')h.touch(p,'End',[[...dest,2]],[dest]);
+ if(ending==='two-ended')h.touch(p,'End',[],[dest,[...dest,2]]);
+ if(ending==='cancel')h.touch(p,'Cancel',[]);
+ if(ending==='second-start'){h.touch(p,'Start',[dest,[...dest,2]]);h.touch(p,'End',[],[dest]);}
+ if(ending==='second-move'){h.touch(p,'Move',[dest,[...dest,2]]);h.touch(p,'End',[],[dest]);}
+ assert.deepEqual(plain(p.data.game),before);assert.equal(p._drag,null);assert.equal(p.data.ghost,null);
+ h.tap(p,'material',{glyph:'家'});h.tap(p,'cell',{slot:0});assert.equal(p.data.material,null);assert.equal(p.data.selected,null);assert.deepEqual(plain(p.data.game),before);
+ h.advance(351);h.place(p,'家',0);assert.equal(p.data.game.slots[0],'家');
+});
+for(const phase of ['Start','Move','End','Cancel'])test(`旧token touch${phase}不得清掉新手势、拖影或改正式状态（模拟）`,async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);const old=p.data.token;p.onResize();h.tap(p,'material',{glyph:'家'});
+ const start=slotPoint(h,p,0),last=slotPoint(h,p,1),final=slotPoint(h,p,2);
+ h.touch(p,'Start',[start]);h.touch(p,'Move',[last]);const drag=p._drag,snapshot=plain(p.data),ignore=p._ignoreTapUntil;
+ h.touch(p,phase,[],[final],{token:old});assert.equal(p._drag,drag);assert.deepEqual(plain(p.data),snapshot);assert.equal(p._ignoreTapUntil,ignore);
+ h.touch(p,'End',[],[final]);assert.deepEqual(plain(p.data.game.slots),[null,null,'家',null]);assert.equal(p.data.ghost,null);
+});
+test('最终松手坐标决定落槽；无move仍识别拖放，回程仍是拖放而非点击（模拟）',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);
+ const start=[50,h.rect.top+p.data.height+40],one=slotPoint(h,p,1),two=slotPoint(h,p,2);
+ h.touch(p,'Start',[start],[start],{glyph:'家'});h.touch(p,'End',[],[two]);assert.deepEqual(plain(p.data.game.slots),[null,null,'家',null]);
+ h.advance(351);h.touch(p,'Start',[two]);h.touch(p,'Move',[one]);h.touch(p,'End',[],[two]);assert.deepEqual(plain(p.data.game.slots),[null,null,'家',null]);assert.equal(p.data.selected,null);
+ h.advance(351);h.touch(p,'Start',[two]);h.touch(p,'Move',[one]);h.touch(p,'End',[],[[h.rect.left-5,h.rect.top+30]]);assert.deepEqual(plain(p.data.game.slots),[null,null,'家',null]);assert.match(p.data.notice,/没有放进槽/);
+ h.advance(351);h.place(p,'回',1);const before=plain(p.data.game);h.touch(p,'Start',[two]);h.touch(p,'Move',[slotPoint(h,p,0)]);h.touch(p,'End',[],[one]);assert.deepEqual(plain(p.data.game),before);assert.match(p.data.notice,/已有字/);
+});
+
+test('触摸结束身份/坐标缺失取消，单指轻点仍可选字；普通tick不抢滚（模拟）',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);const source=[50,h.rect.top+p.data.height+40],dest=slotPoint(h,p,0);
+ for(const changed of [[[...dest,2]],[],[[NaN,dest[1]]]]){
+  const before=plain(p.data.game);h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'Move',[dest]);h.touch(p,'End',[],changed);assert.deepEqual(plain(p.data.game),before);assert.equal(p._drag,null);assert.equal(p.data.ghost,null);h.tap(p,'material',{glyph:'家'});assert.equal(p.data.material,null);h.advance(351);
+ }
+ h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'End',[],[source]);h.tap(p,'material',{glyph:'家'});assert.equal(p.data.material,'家');
+ const n=h.scrolls.length;p.tick();p.tick();assert.equal(h.scrolls.length,n);
+});
+test('动作滚动到工作面或结果；结果按钮在材料前，模型尺寸覆盖320/375/430及大字',async()=>{
+ const estimates=[];
+ for(const width of [320,375,430])for(const large of [false,true]){
+  const h=await harness({width,large,canvas:true}),p=h.enter();assert.ok(p.data.height>=112&&p.data.height<=220);estimates.push({viewportWidth:width,viewportHeight:h.viewport.windowHeight,font:large?22:18,stageWidth:p.data.width,stageHeight:p.data.height});
+  assert.ok(p.data.height<Math.round(p.data.width*.65),'B1 stage shorter than r2');
+  assert.equal(controls(template,plain(p.data)).some(c=>c.event.currentTarget.dataset.action==='new'),false);
+  h.act(p,'cover');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'lift');assert.equal(h.scrolls.at(-1).selector,'#printResult');assert.match(p.data.feedback,/没有墨/);
+  const c=controls(template,plain(p.data)),newIndex=c.findIndex(c=>c.event.currentTarget.dataset.action==='new');assert.ok(newIndex>=0);
+  h.act(p,'new');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'ink');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'cover');h.act(p,'lift');h.act(p,'deliver');assert.equal(h.scrolls.at(-1).selector,'#printResult');assert.match(p.data.notice,/书架/);
+  h.select(p,3);h.cycle(p);const all=controls(template,plain(p.data));assert.ok(all.some(c=>c.event.currentTarget.dataset.action==='new'));
+ }
+ fs.writeFileSync('artifacts/print-shop-20261022/layout-model-r3.json',JSON.stringify({status:'VM dimension model only; no native text wrapping, visibility or touch geometry proof',estimates},null,2)+'\n');
+ const wxml=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),css=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxss','utf8');assert.ok(wxml.indexOf('ps-work-feedback')<wxml.indexOf('ps-stage'));assert.ok(wxml.indexOf('id="printResult"')<wxml.indexOf('ps-flip-guide'));assert.ok(wxml.indexOf('id="printResult"')<wxml.indexOf('ps-slot-row'));assert.match(wxml,/>印版<.*>纸背<.*>印面</);assert.match(wxml,/沿左边翻开/);assert.ok(!css.includes('text-decoration:underline'));
+});
+
+test('审查原始复现：版上有墨字块拖动，控件外第二指仍在，版面/墨和合成tap均不变',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);h.place(p,'家',0);h.act(p,'ink');
+ const before=plain(p.data.game),start=slotPoint(h,p,0),dest=slotPoint(h,p,1);
+ h.touch(p,'Start',[start]);h.touch(p,'Move',[dest]);h.touch(p,'End',[[1000,1000,2]],[dest]);
+ h.tap(p,'cell',{slot:1});h.tap(p,'material',{glyph:'鸟'});assert.deepEqual(plain(p.data.game),before);assert.equal(p.data.game.ink,true);assert.equal(p.data.selected,null);assert.equal(p.data.material,null);
+});
+for(const change of ['level','hide','resize','motion'])test(`揭纸旧RAF跨${change}不再绘制或更改新状态（实际Page回调模拟）`,async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');p.action(h.credential(p,'action',{action:'lift'}));assert.equal(h.frames.size,1);
+ const first=[...h.frames.values()][0];h.frames.clear();first(0);const old=[...h.frames.values()][0];assert.equal(typeof old,'function');
+ if(change==='level')h.select(p,3);if(change==='hide')p.onHide();if(change==='resize')p.onResize();if(change==='motion'){p.data.motion=false;p.draw(true);assert.equal(h.frames.size,0);}
+ const before=plain(p.data),draws=h.drawCount();old(300);old(600);assert.equal(h.drawCount(),draws);assert.deepEqual(plain(p.data),before);
+});
+
+test('多指取消后迟到的最后松手仍抑制合成tap，新单指手势可恢复（模拟）',async()=>{
+ const h=await harness({canvas:true}),p=h.enter();h.select(p,3);const source=[50,h.rect.top+p.data.height+40],dest=slotPoint(h,p,0),before=plain(p.data.game);
+ h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'Move',[dest]);h.touch(p,'End',[[...dest,2]],[dest]);h.advance(1000);
+ h.touch(p,'End',[],[[...dest,2]]);h.tap(p,'material',{glyph:'家'});h.tap(p,'cell',{slot:0});assert.deepEqual(plain(p.data.game),before);assert.equal(p.data.material,null);
+ h.advance(351);h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'End',[],[dest]);assert.equal(p.data.game.slots[0],'家');
 });

@@ -220,23 +220,39 @@ test('首页/直达用独立准备，共享唯一runtime，冷启与清除使旧
   const cold=await harness();assert.equal(cold.api.roadPrepared(),false);
   assert.ok(!Object.keys(h.sub.metafile.inputs).some(i=>i.includes('miniprogram/src/lib/')));
 });
-test('三款分包共用真实runtime但准备互不复用，旧epoch与冷启失效且准备不写记录', async () => {
+test('各游戏共用真实runtime但准备互不复用，旧epoch与冷启失效且准备不写记录', async () => {
   const h = await harness(), epoch = h.api.familyClearEpoch(), writes = h.writes();
   assert.equal(h.api.prepareShadowPlay(epoch - 1), false);
   assert.equal(h.api.preparePrintShop(epoch - 1), false);
+  assert.equal(h.api.prepareBalance(epoch - 1), false);
+  assert.equal(h.api.prepareWaterShare(epoch - 1), false);
+  assert.equal(h.api.preparePacking(epoch - 1), false);
   assert.equal(h.api.prepareShadowPlay(epoch), true);
   assert.equal(h.api.shadowPlayPrepared(), true);
   assert.equal(h.api.printShopPrepared(), false);
   assert.equal(h.api.roadPrepared(), false);
+  assert.equal(h.api.balancePrepared(), false);
   assert.equal(h.api.preparePrintShop(epoch), true);
+  assert.equal(h.api.balancePrepared(), false);
+  assert.equal(h.api.prepareBalance(epoch), true);
+  assert.equal(h.api.balancePrepared(), true);
+  assert.equal(h.api.waterSharePrepared(), false);
+  assert.equal(h.api.prepareWaterShare(epoch), true);
+  assert.equal(h.api.packingPrepared(), false);
+  assert.equal(h.api.preparePacking(epoch), true);
+  assert.equal(h.api.packingPrepared(), true);
+  assert.equal(h.api.waterSharePrepared(), true);
   assert.equal(h.api.prepareRoad(epoch), true);
   assert.equal(h.writes(), writes, 'session-only preparation must not save records');
   const cold = await harness();
-  for (const name of ['roadPrepared', 'shadowPlayPrepared', 'printShopPrepared']) assert.equal(cold.api[name](), false);
+  for (const name of ['roadPrepared', 'shadowPlayPrepared', 'printShopPrepared', 'balancePrepared', 'waterSharePrepared', 'packingPrepared']) assert.equal(cold.api[name](), false);
   h.tap(h.page('mine'), 'clear'); // simulated storage only; never native records
-  for (const name of ['roadPrepared', 'shadowPlayPrepared', 'printShopPrepared']) assert.equal(h.api[name](), false);
+  for (const name of ['roadPrepared', 'shadowPlayPrepared', 'printShopPrepared', 'balancePrepared', 'waterSharePrepared', 'packingPrepared']) assert.equal(h.api[name](), false);
   assert.equal(h.api.prepareShadowPlay(epoch), false);
   assert.equal(h.api.preparePrintShop(epoch), false);
+  assert.equal(h.api.prepareBalance(epoch), false);
+  assert.equal(h.api.prepareWaterShare(epoch), false);
+  assert.equal(h.api.preparePacking(epoch), false);
 });
 test('真实模板点选完成两份，取伞稳定停车；中央归还保留入向', async () => {
   const h=await harness(),p=h.enter();h.first(p);

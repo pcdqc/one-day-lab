@@ -16,7 +16,7 @@
  <view class="rd-header"><button data-token="{{token}}" bindtap="home">退出</button><view wx:if="{{view==='play' && game}}" class="rd-status"><text>{{game.level}}/6 {{levelName}}</text><text>{{ownerText}}</text></view><view wx:else class="rd-status"><text>拼路送伞</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'收起':'操作'}}</button><view wx:else class="rd-header-spacer"></view></view>
  <block wx:if="{{view==='play' && game}}">
  <view class="rd-play {{tools?'rd-play-tools':''}}">
-  <view class="rd-task" aria-label="{{task}}"><text class="rd-task-part" wx:for="{{taskParts}}" wx:key="index">{{item}}</text></view>
+  <view class="rd-task {{game.mission===2 && game.status==='complete'?'rd-task-finished':''}}" aria-label="{{task}}"><text class="rd-task-part" wx:for="{{taskParts}}" wx:key="index">{{item}}</text></view>
   <scroll-view wx:if="{{tools}}" class="rd-help" scroll-y="{{true}}" show-scrollbar="{{true}}"><view wx:if="{{panel==='levels'}}" class="rd-help-content rd-level-panel">
    <view class="rd-help-title">选一张小镇</view><view>本次已完成 {{completedCount}}/6 关。切换后，当前道路留着；退出后从头开始。</view>
    <view class="rd-level-cards"><button wx:for="{{levelCards}}" wx:key="id" class="rd-level-card {{item.selected?'rd-selected':''}}" aria-label="第{{item.id}}关，{{item.name}}，{{item.status}}{{item.current?'，当前关':''}}，点选后还需确认" data-token="{{token}}" data-level="{{item.id}}" bindtap="pickLevel"><text class="rd-level-number">{{item.current?'当前第':'第'}}{{item.id}}关</text><text class="rd-level-title">{{item.name}}</text><text class="rd-level-state">{{item.status}}</text></button></view>

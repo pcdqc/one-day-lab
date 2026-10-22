@@ -30,10 +30,11 @@ function vehicle(s: RoadState, previous: RoadState | null, p: number) {
 function houseAnchor(s: RoadState, owner: 'rabbit' | 'grandma', spriteScale: number) {
   const level = roadLevel(s), [x, y] = level.portraits[owner], [doorX, doorY] = level[owner];
   const dx = Math.sign(doorX - x), dy = Math.sign(doorY - y);
-  // Leave room for the downward hand/closed handle and the upward open canopy.
+  // A lower doorway puts the name above the portrait so its stepping stones
+  // cannot read as punctuation attached to the name, including at 48px cells.
   const growth = clamp((spriteScale - .5) / .24);
-  const portraitY = dy > 0 ? 25 + 10.32 * growth : dy < 0 && owner === 'grandma' ? 32 + 3.32 * growth : 31 + 4.32 * growth;
-  return { x: x * 100 + 50, y: y * 100 + portraitY, dx, dy };
+  const portraitY = dy > 0 ? 75 - 10.5 * growth : dy < 0 && owner === 'grandma' ? 32 + 3.32 * growth : 31 + 4.32 * growth;
+  return { x: x * 100 + 50, y: y * 100 + portraitY, labelY: y * 100 + (dy > 0 ? 24 - 10 * growth : 76), dx, dy };
 }
 function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number): Point {
   if (owner === 'car') return { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 };
@@ -110,12 +111,12 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     // Two tiny stepping stones point at the real doorway without adding a road port.
     ctx.fillStyle = '#ab9572';
     const doorwayAngle = Math.atan2(anchor.dy,anchor.dx);
-    for (const distance of [32, 42]) {
-      ctx.beginPath(); ctx.ellipse(px * 100 + 50 + anchor.dx * distance + (anchor.dy < 0 ? distance === 32 ? 32 : 24 : 0), py * 100 + 50 + anchor.dy * distance, 4.2, 2.8, doorwayAngle, 0, Math.PI * 2); ctx.fill();
+    for (const distance of anchor.dy > 0 ? [30, 40] : [32, 42]) {
+      ctx.beginPath(); ctx.ellipse(px * 100 + 50 + anchor.dx * distance + (anchor.dy > 0 ? 34 : anchor.dy < 0 ? distance === 32 ? 32 : 24 : 0), py * 100 + 50 + anchor.dy * distance, 4.2, 2.8, doorwayAngle, 0, Math.PI * 2); ctx.fill();
     }
-    // Above-door portraits leave the roof/ears clear via a short side path.
+    // Vertical doorways leave the roof/ears and name clear via a side path.
     // A short perpendicular doorstep, well below the 26-unit vehicle lane.
-    ctx.save(); ctx.translate(px*100+50+anchor.dx*47+(anchor.dy < 0 ? 12 : 0),py*100+50+anchor.dy*47); ctx.rotate(doorwayAngle);
+    ctx.save(); ctx.translate(px*100+50+anchor.dx*47+(anchor.dy > 0 ? 34 : anchor.dy < 0 ? 12 : 0),py*100+50+anchor.dy*47); ctx.rotate(doorwayAngle);
     ctx.fillStyle = '#967b57'; ctx.fillRect(-1.5,-7,3,14); ctx.restore();
     ctx.save(); ctx.translate(anchor.x, anchor.y); ctx.scale(spriteScale, spriteScale); ctx.translate(0, -124);
     paper(ctx, x - 39, 105, 78, 56, 5); ctx.fillStyle = '#d3bea0'; ctx.fill();
@@ -143,7 +144,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `${font}px sans-serif`; ctx.fillStyle = '#3d594a';
   for (const owner of ['rabbit', 'grandma'] as const) {
-    const [x, y] = level.portraits[owner]; ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', x * 100 + 50, y * 100 + 76);
+    const anchor = houseAnchor(s,owner,spriteScale); ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', anchor.x, anchor.labelY);
   }
   const [sx, sy] = level.stationSign, [stationX, stationY] = level.station.position;
   const signWidth = Math.min(94,Math.max(56,font*2+8)), signHeight = Math.min(54,Math.max(35,font+10));
