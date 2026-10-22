@@ -95,3 +95,24 @@ test('庭院锚点迁移后每帧只画一把伞，交接/关动效不改真实�
     }
   }
 });
+test('边界断口的真实车身在曲线上停稳，整段停止动效不被画布裁掉', () => {
+  let gap=drive(layout(createRoad(),['SW','SW',null,'NS',null]));
+  for(const action of [{type:'move',from:'A',to:'C'},{type:'rotate',pad:'C'},{type:'move',from:'B',to:'E'},{type:'rotate',pad:'E'},{type:'rotate',pad:'D'}])gap=reduceRoad(gap,action as never);
+  gap=drive(gap);assert.equal(gap.status,'gap');assert.equal(gap.car.edge,'W');
+  const previous={...gap,car:{...gap.car,edge:null},status:'moving' as const,running:true};
+  for(const progress of [0,.25,.5,.75,1]) {
+    let m=[1,0,0,1,0,0],fill='',points:number[][]=[];const stack:Array<[number[],string]>=[],bodies:number[][][]=[];
+    const point=(x:number,y:number)=>points.push([m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]);
+    const ctx=new Proxy({}, {set:(_t,k,v)=>{if(k==='fillStyle')fill=String(v);return true;},get:(_t,k)=>{
+      if(k==='save')return()=>stack.push([[...m],fill]);if(k==='restore')return()=>{[m,fill]=stack.pop()!;};
+      if(k==='translate')return(x:number,y:number)=>{m[4]+=m[0]*x+m[2]*y;m[5]+=m[1]*x+m[3]*y;};
+      if(k==='scale')return(x:number,y:number)=>{m[0]*=x;m[1]*=x;m[2]*=y;m[3]*=y;};
+      if(k==='rotate')return(t:number)=>{const [a,b,c,d]=m,co=Math.cos(t),si=Math.sin(t);[m[0],m[1],m[2],m[3]]=[a*co+c*si,b*co+d*si,-a*si+c*co,-b*si+d*co];};
+      if(k==='beginPath')return()=>{points=[];};if(k==='moveTo'||k==='lineTo')return point;
+      if(k==='quadraticCurveTo')return(a:number,b:number,c:number,d:number)=>{point(a,b);point(c,d);};
+      if(k==='fill')return()=>{if(fill==='#37758a')bodies.push([...points]);};return()=>{};
+    }}) as CanvasRenderingContext2D;
+    drawRoad(ctx,gap,{previous,progress,width:240});assert.equal(bodies.length,1);
+    for(const [x,y] of bodies[0])assert.ok(x>=0&&x<=500&&y>=0&&y<=400,`裁车 ${progress}: ${x},${y}`);
+  }
+});

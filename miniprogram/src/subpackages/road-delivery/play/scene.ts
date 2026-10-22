@@ -13,21 +13,18 @@ function onRoad(s: RoadState, t: number): Point {
   const local = track(roadAt(s, s.car.x, s.car.y) || 'NS', s.car.entry, t);
   return { x: s.car.x * 100 + local.x, y: s.car.y * 100 + local.y };
 }
-export function roadCarPoint(s: RoadState): Point { return onRoad(s, s.car.edge ? 1 : .5); }
+// At a gap, the front bumper reaches the real exit while the body stays on paper.
+const carStop = (s: RoadState) => s.car.edge ? .65 : .5;
+export function roadCarPoint(s: RoadState): Point { return onRoad(s, carStop(s)); }
 function vehicle(s: RoadState, previous: RoadState | null, p: number) {
-  const changed = previous && (previous.car.x !== s.car.x || previous.car.y !== s.car.y);
-  let point = roadCarPoint(s), tangent = { x: 1, y: 0 };
-  if (previous && changed && p < 1) {
-    if (p < .5 && !previous.car.edge) point = onRoad(previous, .5 + p);
-    else point = onRoad(s, previous.car.edge ? p * .5 : (p - .5));
-    const after = previous.car.edge ? onRoad(s, Math.min(.5, p * .5 + .01)) : p < .49 ? onRoad(previous, .51 + p) : onRoad(s, Math.min(.5, Math.max(0, p - .49)));
-    tangent = { x: after.x - point.x, y: after.y - point.y };
-  } else {
-    if (previous && !changed && s.car.edge && p < 1) point = onRoad(s, .5 + .5 * p);
-    const a = onRoad(s, s.car.edge ? .98 : .49), b = onRoad(s, s.car.edge ? 1 : .51);
-    tangent = { x: b.x - a.x, y: b.y - a.y };
-  }
-  return { ...point, angle: Math.atan2(tangent.y, tangent.x) };
+  let roadState = s, t = carStop(s);
+  if (previous && p < 1 && (previous.car.x !== s.car.x || previous.car.y !== s.car.y)) {
+    const start = carStop(previous), remaining = 1 - start, distance = (remaining + .5) * p;
+    if (distance < remaining) { roadState = previous; t = start + distance; }
+    else t = distance - remaining;
+  } else if (previous && p < 1) t = carStop(previous) + (carStop(s) - carStop(previous)) * p;
+  const point = onRoad(roadState, t), a = onRoad(roadState, Math.max(0, t - .01)), b = onRoad(roadState, Math.min(1, t + .01));
+  return { ...point, angle: Math.atan2(b.y - a.y, b.x - a.x) };
 }
 function ownerPoint(owner: Owner, car: { x: number; y: number; angle: number }): Point {
   return owner === 'car' ? { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 }
@@ -126,10 +123,10 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   paper(ctx,7,-10,15,20,3); ctx.fillStyle = '#5e9bad'; ctx.fill(); ctx.fillStyle = '#d6e7dd'; ctx.fillRect(11,-7,7,14);
   ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4); ctx.restore();
   const finalUmbrella = ownerPoint(s.owner,car), umbrella = transfer ? mix(ownerPoint(previous.owner,car),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
-  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0,-17); ctx.lineTo(0,15); ctx.quadraticCurveTo(0,22,7,17); ctx.stroke();
+  const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9), canopy = open ? -20 : 0;
+  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(canopy,-17); ctx.lineTo(0,15); ctx.quadraticCurveTo(0,22,7,17); ctx.stroke();
   ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
-  const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9);
-  ctx.beginPath(); if(open){ctx.moveTo(-27,0);ctx.quadraticCurveTo(-21,-33,0,-33);ctx.quadraticCurveTo(21,-33,27,0);ctx.quadraticCurveTo(13,-7,0,0);ctx.quadraticCurveTo(-13,-7,-27,0);}else{ctx.moveTo(0,-24);ctx.lineTo(9,7);ctx.lineTo(-7,7);ctx.closePath();}ctx.fill();ctx.stroke();ctx.restore();
+  ctx.beginPath(); if(open){ctx.moveTo(canopy-27,0);ctx.quadraticCurveTo(canopy-21,-33,canopy,-33);ctx.quadraticCurveTo(canopy+21,-33,canopy+27,0);ctx.quadraticCurveTo(canopy+13,-7,canopy,0);ctx.quadraticCurveTo(canopy-13,-7,canopy-27,0);}else{ctx.moveTo(0,-24);ctx.lineTo(9,7);ctx.lineTo(-7,7);ctx.closePath();}ctx.fill();ctx.stroke();ctx.restore();
   if(s.car.edge && s.status==='gap') { const port=ports[s.car.edge],x=s.car.x*100+port.x,y=s.car.y*100+port.y;ctx.strokeStyle='#ac6637';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke(); }
   if(presentation.ghost){const g=presentation.ghost;ctx.save();ctx.globalAlpha=.7;ctx.translate(g.x-50,g.y-50);piece(0,0,g.road,false);ctx.restore();}
 }
