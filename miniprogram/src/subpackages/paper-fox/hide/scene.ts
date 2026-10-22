@@ -6,6 +6,7 @@ export interface HidePresentation {
   readonly progress?: number;
   readonly effect?: HideWindEffect | null;
   readonly large?: boolean;
+  readonly intro?: boolean;
 }
 const C = { wall: '#cbd7c6', wallLight: '#e3e8d7', ink: '#384e49', cream: '#f4ead0', paper: '#fff7df', blue: '#355d70', blueLight: '#608492', blueDark: '#244654', amber: '#db914b', skin: '#e9bd91', sleeve: '#9b766d' };
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -53,6 +54,7 @@ export function drawHide(ctx: CanvasRenderingContext2D, state: HideState, select
   // Broad, fixed fibres: no random per-frame noise or fake interactive objects.
   for (const [x, y, length] of [[12,174,42],[205,170,29],[23,302,35],[113,331,54],[254,330,39],[172,286,25]]) line(ctx, [[x!,y!],[x!+length!,y!-1]], '#e7cfab', .8);
   grandma(ctx, headX, book, contact, true);
+  if (state.holding) curtain(ctx, state, previous, kind === 'curtain' ? p : 1);
   if (presentation.effect) wind(ctx, presentation.effect, kind === 'wind' ? p : 1);
   oval(ctx, book.x + 69, state.book.y + 113, 65 - contact * 12, 6 + contact * 2, 'rgba(76,62,45,.12)');
   const drawFox = () => paperFox(ctx, fox);
@@ -76,14 +78,19 @@ export function drawHide(ctx: CanvasRenderingContext2D, state: HideState, select
     line(ctx, [[book.x+book.width-12,book.y+book.height-3],[book.x+book.width-2,book.y+book.height-3]], '#77674e', 1.5);
   }
   hands(ctx, book, headX, contact);
-  curtain(ctx, state, previous, kind === 'curtain' ? p : 1);
-  targets(ctx, state, book, presentation.large === true);
+  targets(ctx, state, book, presentation.large === true, true);
   // A quiet corner mark selects the book without inventing a fox outline through occlusion.
   if (selected === 'book') {
     const x = book.x - 3, y = book.y - 3;
     line(ctx, [[x,y+12],[x,y],[x+12,y]], '#56765e', 2);
     line(ctx, [[x+138,y+106],[x+138,y+122],[x+124,y+122]], '#56765e', 2);
   }
+  if (presentation.intro) {
+    ctx.fillStyle = '#fff5dc'; ctx.fillRect(fox.x+11, fox.y-24, 58, 18);
+    text(ctx, '拖一拖', fox.x+40, fox.y-11, presentation.large ? 13 : 11);
+  }
+  if (!state.holding) curtain(ctx, state, previous, kind === 'curtain' ? p : 1);
+  targets(ctx, state, book, presentation.large === true, false);
   ctx.fillStyle = '#c5a17d'; ctx.fillRect(0, 356, 360, 4);
   ctx.fillStyle = '#f8e9cc'; ctx.fillRect(0, 356, 360, 1);
   line(ctx, [[0,358],[360,358]], '#a38367', 1);
@@ -254,9 +261,10 @@ function wind(ctx: CanvasRenderingContext2D, effect: HideWindEffect, p: number) 
   }
   ctx.restore();
 }
-function targets(ctx: CanvasRenderingContext2D, state: HideState, book: Rect, large: boolean) {
+function targets(ctx: CanvasRenderingContext2D, state: HideState, book: Rect, large: boolean, onBook: boolean) {
   const targets=hideSceneTargets(state);
   for (const target of targets) {
+    if ((target.id === 'book' || target.id === 'tuck') !== onBook) continue;
     if (target.id==='book') {
       // Page-corner symbol follows animated geometry, not the final state's location.
       const base=bookRect(state), x=target.rect.x+book.x-base.x, y=target.rect.y+book.y-base.y;

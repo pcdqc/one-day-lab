@@ -1,11 +1,36 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BOOK_SIZE, CURTAIN_RECT, FOX_PARTS, FOX_SIZE, HIDE_SIZE, bookRect, createHide, foxRect, hideFrame, hitHide, reduceHide, resolveHideWind, hideDropAction, hideSceneTargets, hideTuckRect, hideTuckRim, WIND_BAND } from '../packages/family/paper-hide.ts';
+import { BOOK_SIZE, CURTAIN_RECT, FOX_PARTS, FOX_SIZE, HIDE_SIZE, bookRect, createHide, foxRect, hideFrame, hitHide, reduceHide, resolveHideWind, hideDropAction, hideSceneTargets, hideSceneTargetAt, hideTuckRect, hideTuckRim, WIND_BAND } from '../packages/family/paper-hide.ts';
 import type { HideAction, HideState } from '../packages/family/paper-hide.ts';
 const legacyHide = () => reduceHide(createHide(), { type: 'move', object: 'book', x: 62, y: 184 });
 const play = (...actions: HideAction[]) => actions.reduce(reduceHide, legacyHide());
 const inside = () => play({ type: 'book' }, { type: 'tuck' });
 const move = (state: HideState, object: 'book' | 'fox', x: number, y: number) => reduceHide(state, { type: 'move', object, x, y });
+
+test('落帘的环与帘身不被后面的夹口穿透，未遮挡夹口仍可用', () => {
+  const open = reduceHide(move(createHide(), 'book', 200, 200), { type: 'book' });
+  const closedCurtain = reduceHide(open, { type: 'curtain' });
+  assert.equal(hideSceneTargetAt(closedCurtain, { x: 314, y: 261 }, 'fox')?.id, 'curtain');
+  assert.equal(hideSceneTargetAt(closedCurtain, { x: 314, y: 240 }, 'fox'), null);
+  assert.equal(hitHide(closedCurtain, { x: 314, y: 240 }), 'curtain');
+  assert.equal(hideSceneTargetAt(closedCurtain, { x: 277, y: 240 }, 'fox')?.id, 'tuck');
+  assert.equal(hideSceneTargetAt(open, { x: 314, y: 261 }, 'fox')?.id, 'tuck');
+  assert.equal(hideDropAction(closedCurtain, 'fox', { x: 314, y: 261 }, { x: 40, y: 38 })?.type, 'move', '拖入被帘挡住的夹口也不能偷偷夹入');
+});
+
+test('持书在帘前，夹入的狐按真实书页压边可见与可点，背景帘不抢点', () => {
+  let state = reduceHide(move(createHide(), 'book', 200, 200), { type: 'book' });
+  state = reduceHide(reduceHide(reduceHide(state, { type: 'tuck' }), { type: 'curtain' }), { type: 'visit' });
+  assert.equal(hideFrame(state).occluders.length, 1);
+  assert.equal(hitHide(state, { x: 300, y: 165 }), 'fox');
+  assert.equal(hideSceneTargetAt(state, { x: 300, y: 165 }, 'fox'), null);
+  assert.equal(hitHide(state, { x: 328, y: 113 }), 'book');
+  assert.equal(hideSceneTargetAt(state, { x: 328, y: 113 }, 'fox'), null);
+  assert.equal(hideSceneTargetAt(state, { x: 338, y: 261 }, 'fox')?.id, 'curtain');
+  const closedBook = reduceHide(state, { type: 'book' });
+  assert.equal(hitHide(closedBook, { x: 300, y: 165 }), 'book');
+  assert.equal(hitHide(closedBook, { x: 340, y: 190 }), 'fox', '书外尾巴在背景帘前');
+});
 
 test('固定几何导出给绘制端，所有顶点都在狐狸局部矩形内', () => {
   assert.deepEqual(HIDE_SIZE, { width: 360, height: 360 });

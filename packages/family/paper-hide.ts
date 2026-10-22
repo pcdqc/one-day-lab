@@ -69,7 +69,11 @@ export function hideTuckRim(state: HideState): Rect {
   return { x: book.x + 76, y: book.y + 101, width: 40, height: 4 };
 }
 function occluders(state: HideState): readonly Rect[] {
-  return [state.fox.place === 'desk' || !state.book.open ? bookRect(state) : hideTuckRim(state), state.curtainOpen ? { ...CURTAIN_RECT, height: 28 } : CURTAIN_RECT];
+  return [state.fox.place === 'desk' || !state.book.open ? bookRect(state) : hideTuckRim(state),
+    ...(!state.holding || state.fox.place === 'desk' ? [hideCurtainRect(state)] : [])];
+}
+export function hideCurtainRect(state: HideState): Rect {
+  return state.curtainOpen ? { ...CURTAIN_RECT, height: 28 } : CURTAIN_RECT;
 }
 function visibleSamples(state: HideState, blockers: readonly Rect[]) {
   const fox = foxRect(state);
@@ -85,11 +89,12 @@ export function hideFrame(state: HideState) {
 }
 export function hitHide(state: HideState, point: HidePoint): HideObject | null {
   if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
-  const curtain = state.curtainOpen ? { ...CURTAIN_RECT, height: 28 } : CURTAIN_RECT;
-  if (inRect(point, curtain)) return 'curtain';
+  const curtain = hideCurtainRect(state);
+  if (!state.holding && inRect(point, curtain)) return 'curtain';
   const blockers = occluders(state);
   if (!blockers.some(rect => inRect(point, rect)) && visibleSamples(state, blockers).some(sample => Math.hypot(sample.x - point.x, sample.y - point.y) <= 5)) return 'fox';
-  return inRect(point, bookRect(state)) ? 'book' : null;
+  if (inRect(point, bookRect(state))) return 'book';
+  return inRect(point, curtain) ? 'curtain' : null;
 }
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 function edit(state: HideState, patch: Partial<HideState>, feedback: string): HideState {
@@ -239,11 +244,22 @@ export function hideSceneTargets(state: HideState): readonly HideSceneTarget[] {
     target('wind', { x: 253, y: 26, width: 82, height: 75 }, { type: 'wind' }, state.holding ? '放回书后试风' : '试风', !state.holding),
   ]);
 }
+/** Actions only exist on their visible layer; a covered page cannot intercept the curtain. */
+export function hideSceneTargetAt(state: HideState, point: HidePoint, selected: HideObject): HideSceneTarget | null {
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
+  const hit = hitHide(state, point);
+  return hideSceneTargets(state).find(target => {
+    if (!target.enabled || target.id === 'tuck' && selected !== 'fox' || !inRect(point, target.rect)) return false;
+    if (!state.holding && inRect(point, hideCurtainRect(state))) return target.id === 'curtain';
+    if (state.holding && (hit === 'book' || hit === 'fox')) return hit === 'book' && target.id === 'book';
+    return true;
+  }) ?? null;
+}
 export function hideDropAction(state: HideState, object: HideObject, point: HidePoint, offset: HidePoint): HideAction | null {
   if (![point.x, point.y, offset.x, offset.y].every(Number.isFinite) || !inRect(point, { x: 0, y: 0, ...HIDE_SIZE })) return null;
   if (object === 'curtain') return { type: 'curtain' };
   if (object !== 'fox' && object !== 'book' || object === 'book' && state.holding) return null;
   const x = point.x - offset.x, y = point.y - offset.y;
-  if (object === 'fox' && hideFrame(state).canTuck && inRect({ x: x + FOX_SIZE.width / 2, y: y + FOX_SIZE.height / 2 }, hideTuckRect(state))) return { type: 'tuck' };
+  if (object === 'fox' && hideSceneTargetAt(state, { x: x + FOX_SIZE.width / 2, y: y + FOX_SIZE.height / 2 }, 'fox')?.id === 'tuck') return { type: 'tuck' };
   return { type: 'move', object, x, y };
 }

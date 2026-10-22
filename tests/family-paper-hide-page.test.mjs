@@ -658,11 +658,66 @@ test('busy禁用物件并拒绝当前凭据；关动效立即静态终态，旧R
   p.action(rejectedButton(p, 'action', { action: 'book' }));
   worldTouch(h, p, 'start', [[250, 270]]); worldTouch(h, p, 'end', [], [[200, 240]]);
   assert.equal(p._game, scene); assert.equal(p._gesture, null); assert.equal(p.data.tools, false);
+  assert.equal(p.data.busy, true); assert.equal(h.rafs.size, 1, '被拒绝的触摸结束不能取消呈现');
   h.tap(p, 'action', 'motion'); assert.equal(p.data.motion, false); assert.equal(p.data.busy, false);
   assert.equal(p._game, scene); assert.equal(p._game.fox.x, 150);
   const draws = h.draws(), writes = h.writes(); oldRAF(1000);
   assert.equal(h.draws(), draws); assert.equal(h.writes(), writes);
   h.tap(p, 'action', 'visit'); assert.equal(p.data.busy, false); assert.equal(p._game.holding, true);
+});
+
+test('风翻页拿书忙时的end/cancel和多指序列均不取消RAF，仍正常绘出提交终态', async () => {
+  for (const action of ['wind', 'book', 'visit']) for (const input of ['end', 'cancel', 'multi']) {
+    const h = await harness(), p = h.enter(); h.tap(p, 'action', action);
+    const committed = p._game, first = [...h.rafs.values()][0]; assert.ok(first);
+    h.rafs.clear(); first(0);
+    const pending = [...h.rafs.keys()], draws = h.draws();
+    worldTouch(h, p, 'start', [[250, 270]]);
+    if (input === 'multi') worldTouch(h, p, 'move', [[240, 250], [245, 255, 2]]);
+    if (input === 'cancel') worldTouch(h, p, 'cancel', []);
+    worldTouch(h, p, 'end', [], [[240, 250]]);
+    assert.equal(p.data.busy, true, action + '/' + input);
+    assert.deepEqual([...h.rafs.keys()], pending); assert.equal(h.draws(), draws);
+    assert.equal(p._game, committed); h.flush(p);
+    assert.ok(h.draws() > draws, '最终帧实际继续绘制'); assert.equal(p._game, committed);
+  }
+});
+
+test('真实场景帘环与帘身遵守前景命中，与原生开帘按钮一致', async () => {
+  for (const point of [[314, 261], [314, 240]]) {
+    const h = await harness(), p = h.enter();
+    p.commit({ type: 'move', object: 'book', x: 200, y: 200 }); h.flush(p);
+    h.act(p, 'book'); h.select(p, 'curtain'); h.act(p, 'curtain'); h.select(p, 'fox');
+    worldTouch(h, p, 'start', [point]); worldTouch(h, p, 'end', [], [point]); h.flush(p);
+    assert.equal(p._game.curtainOpen, true); assert.equal(p._game.fox.place, 'desk');
+  }
+});
+
+test('首行动提示选中不消失，有效动作后消失，后台不重播，新的局重新提示', async () => {
+  const h = await harness(), p = h.enter(); const intro = p.data.stageLine;
+  assert.match(intro, /拖一拖狐狸/); h.select(p, 'book'); assert.equal(p.data.stageLine, intro);
+  h.act(p, 'book'); assert.doesNotMatch(p.data.stageLine, /拖一拖/);
+  p.onHide(); p.onShow(); assert.doesNotMatch(p.data.stageLine, /拖一拖/);
+  p.onUnload(); const next = h.enter(); assert.match(next.data.stageLine, /拖一拖狐狸/);
+});
+
+test('同局仅换压住与夹入：风后可预测，揭晓后邀请另一固定方式，旧原因不跨新布局归因', async () => {
+  const h = await harness(), p = h.enter(); h.act(p, 'book');
+  p.commit({ type: 'move', object: 'book', x: 62, y: 184 }); h.flush(p);
+  p.commit({ type: 'move', object: 'fox', x: 100, y: 210 }); h.flush(p);
+  const book = plain(p._game.book), curtain = p._game.curtainOpen;
+  h.tap(p, 'action', 'wind'); h.flush(p); assert.match(p.data.stageLine, /书压住.*风吹不动/); assert.match(p.data.stageLine, /会跟走吗/);
+  h.tap(p, 'action', 'visit'); h.flush(p); assert.match(p.data.stageLine, /留在桌上/); assert.match(p.data.stageLine, /夹进书页/);
+  h.tap(p, 'action', 'restore'); h.flush(p); h.act(p, 'tuck');
+  h.tap(p, 'action', 'wind'); h.flush(p); assert.match(p.data.stageLine, /页边夹住/); assert.match(p.data.stageLine, /会跟走吗/);
+  h.tap(p, 'action', 'visit'); h.flush(p); assert.match(p.data.stageLine, /一起走/); assert.match(p.data.stageLine, /只用书压住/);
+  assert.deepEqual(plain(p._game.book), book); assert.equal(p._game.curtainOpen, curtain);
+  h.tap(p, 'action', 'restore'); h.flush(p);
+  p.commit({ type: 'move', object: 'fox', x: 100, y: 210 }); h.flush(p);
+  h.tap(p, 'action', 'wind'); h.flush(p);
+  p.commit({ type: 'move', object: 'book', x: 12, y: 145 }); h.flush(p);
+  h.tap(p, 'action', 'visit'); h.flush(p);
+  assert.doesNotMatch(p.data.stageLine, /夹进书页|压住/, '布局改动后不能借旧风原因归因');
 });
 
 test('Canvas共享目标可直接翻页夹入拉帘试风邀请放回，与辅助动作完全等价', async () => {
