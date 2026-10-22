@@ -1,5 +1,7 @@
 # 拼路送伞工程与原生验收
 
+最终应用修订为C4 / `1f9ef21dad96f1dd6cf8a66c22a9e7f2f544821d`，冻结输入`b8f889e068cd57eb60571a5e9af9f83c6a884b440b91b7ee264d99a287d9f0d6`，两树127输入/79产物逐字一致。下文C3路径保留有效部分，C3安全区缺口由C4覆盖；最终完整check786/786（check-004.log）、20定向，官方WCC12/WCSC13退出0，主包1,418,310、送伞32,051、总1,570,346 bytes。最终独立复评/PR/主树/二维码仍以实际交付回执核实。
+
 2026-10-22，方案独立Astra PASS、精确代码修复复评PASS；完整check785/785，C3六组原生分配路径已完成。最终证据复核、PR/双CI、主树交付与新二维码以Astra关口和两树本机artifacts/road-delivery-20261022/delivery.json核实；这些交付项未实际完成时不把本文件当最终候选。全部长期目标与真人观察保持未完成。
 
 ## 版本与模拟检查
@@ -61,3 +63,11 @@ Astra首审两个P2已复现并修复，修前两新增回归均失败，修后�
 最终该轮Console **0错误、26警告**，没有清除。实际见系统灰度库说明、资源预加载未使用、wx.getSystemInfoSync弃用及worker reportRealtimeAction不支持等；未逐条归因全部26项，不写成全部无害，也不扩大为真机验证。受控Canvas故障、多指/epoch等仍只有模拟证据。本轮三次真实休息均自然到期，未修改或编译绕过休息。
 
 当前具体操作入口和可选工程解法见[内部验收指引](road-delivery-internal-guide.md)。六组完成只覆盖表中分配路径，不宣称每组都走完两份、每一帧/原生故障或儿童理解通过。最终集成/主树/预览以交付回执实际结果为准。
+
+### C4：独立审查新增安全区P2及修后原生
+
+Astra针对8a38c37最终证据补查：430大字按钮地图底栏伸入Home指示条，不能以成功点击代替完整触点在安全区内。根因是把safeArea.bottom屏幕坐标与windowHeight尺寸直接比较；含导航时漏补。新增实际bundle回归修前12/13（safe-area-before.log），修后采用getWindowInfo.screenTop+windowHeight统一屏幕坐标，仅补实际重叠；旧API降级限本页标准44px原生导航+statusBarHeight。含34px、已扣0、部分扣16、缺失safeArea均覆盖，类型和全检通过。[腾讯一手窗口字段说明](https://www.tencentcloud.com/document/product/1219/57697)用于核字段语义；微信官网该页网络读取失败，没有使用替代UI接口或配置。
+
+实际普通编译C4首次显示“项目根目录未找到app.json”，记c4-compile-observation.jpg；此时磁盘127输入/79产物核对均完整匹配。产物同步曾移动旧dist后再复制新dist，与工具热重载有时间窗口，属于合理原因推断，未读配置来倒推根因。再次普通编译后正常首页，c4-compile-retry-observation.jpg；未清缓存/记录或手动清Console。此启动失败不记原生通过，恢复后的路径单独执行。
+
+修后430大字全程按钮地图重新走完两份：c4-430-large-safe-controls/safe-first-complete/safe-two-complete.jpg，底栏整体在Home条上方，真实接归还/退出均可点。320和375各标准/大字及430标准重新进入、捕获地图/固定材料动作并退出；c4-320/375/430-*-capacity.jpg，其中320大字另验操作面板滚动。这里只补受影响容量，不冒称五组重新跑完整两份；运输规则、拖动、后台和旧游戏未改，沿用C3有效证据。修后该轮Console0错误6警告，普通编译自身刷新了该轮显示，没有手动清除，不抹掉此前0/26及启动失败记录。
