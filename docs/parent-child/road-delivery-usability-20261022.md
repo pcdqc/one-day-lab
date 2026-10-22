@@ -48,3 +48,16 @@ C2/fd0b6c962fdca281b6a9d5d604336f2dc2063869，输入00ad6f45cc3ed9692197c73c9006
 
 
 产品初评turn01a16386-901b-7282-b251-6b7fcadc31bd确认四项实质改善，提出两处P3呈现：station仍绿色继续、connected仍错误圈。补充合同road-delivery-usability-feedback-addendum.md经独立Astra正式PASS turn01a16388-f388-73c0-b1ae-428f686fbb5f，SHA25660a6a2c3dadc36e401bcab58884ec1287abfaff19c0a7a889f85d2b7fe4b1ce4，才实现同一只读分类投影mustRetry/feedbackStatus/scene suppressGapMarker。运输规则不改；只隐藏已接通下一步的旧错误圈，车真实停点/owner不变。第二次真实休息仍在，不同步或编译新修订，等待自然结束后补受影响原生。
+
+C3/f22de4161ba4d45cc75877a35f1453a8e32da995，输入95d5cb89aff0eb7a3293a79da435727657d546c18c55a51de3f01e475141f146，134/85，check004805/805、targeted00539/39，WCC/WCSC成功、送伞43792/总1582087。补充代码独立复评turn01a1638a-10d5-78d3-b636-d2909c2cdcd5通过，无新增P1/P2；真实station继续禁用与handler拒绝、重试主强调，connected反馈中性色/仅隐藏圈，规则事实保持。仍待受影响375、430与路由重复性原生补验。PR151先以draft创建跑CI，不表示原生/最终审查已通过。
+
+
+## C3原生补齐与证据复用
+
+第二次真实休息自然结束后奶奶持伞/首份成功/原路网保持（c2-natural-rest-ended-first-received），C2接归还、实际奶奶取伞后搬E→B归还，两份完成并退出（c2-430-standard-two-deliveries）。随后才同步C3/95d5cb89并普通编译，未绕过休息。
+
+C3 430大字全按钮放旋/搬动/试走/取送/切份完整两份，c3-430-large-button-map/buttons-first/buttons-two，实际收起后Canvas终态同两份送到并退出（canvas-final），完整任务及底部安全区可见。C3 375标准零库存可编辑缺口，首拖因设备从92%变89%而沿用旧坐标未生效，保留drag-observation；依据新实际画面校准后真实B→C，提示眼前已接通/色条中性/无旧圈（c3-375-standard-connected-no-error-ring），车仍原停点。C3 375大字A NS朝界外，实际继续按钮禁用、绿色主强调重试，点击回站后退出（c3-375-large-station-primary-retry）。不把首拖尝试当成功。
+
+最终六组按合同分配：320标准/大字C2的规则提示、原摆法、交接、两行语义容量/100px按钮未被C3补充改变，按不受影响范围复用；375标准/大字C2完整路径及两来源重试/材料拖放/车底锁定复用，C3补station动作强调和connected圈色；430标准C2完整两份/真实休息/后台稳定停驶复用，430大字C3全按钮两份。不是每组重跑全部两份，也不是所有证据同一个版本；scene C3只加错误圈控制，车/伞几何、手势和布局无差异。mock故障、epoch、多指等仍明确模拟；手机真人未发生。
+
+C3普通编译后430大字初入时又有2条SDK路由错误：20:19:47 routeDone with a webviewId 418 is not found；不能把它当此前appLaunch同一条。全按钮两份过程中计数未增。之后稳定430正常退出再进入，2/8→2/10、旧20:19:47时间戳保持，未观察新同类错误，游戏可进入并退出。430→375切换先确认首页稳定再进入，工具重载自然刷新后0/6；375标准退出、375大字再入/玩/退出，末0/12无新同类错误。未手动清Console，不能由计数刷新推断错误无害或根因已知。阶段时间戳与动作记录在console-route-observation.json，交独立Astra核。
