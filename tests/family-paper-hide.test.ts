@@ -2,10 +2,30 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BOOK_SIZE, CURTAIN_RECT, FOX_PARTS, FOX_SIZE, HIDE_SIZE, bookRect, createHide, foxRect, hideFrame, hitHide, reduceHide, resolveHideWind, hideDropAction, hideSceneTargets, hideSceneTargetAt, hideTuckRect, hideTuckRim, WIND_BAND } from '../packages/family/paper-hide.ts';
 import type { HideAction, HideState } from '../packages/family/paper-hide.ts';
+import { drawHide } from '../miniprogram/src/subpackages/paper-fox/hide/scene.ts';
 const legacyHide = () => reduceHide(createHide(), { type: 'move', object: 'book', x: 62, y: 184 });
 const play = (...actions: HideAction[]) => actions.reduce(reduceHide, legacyHide());
 const inside = () => play({ type: 'book' }, { type: 'tuck' });
 const move = (state: HideState, object: 'book' | 'fox', x: number, y: number) => reduceHide(state, { type: 'move', object, x, y });
+
+test('持书时desk狐仍在帘后，inside狐在手中书前；绘制层与实际可见命中相符', () => {
+  function order(state: HideState) {
+    let fill = ''; const calls: string[] = [];
+    const ctx = new Proxy({}, { set(_target, key, value) { if (key === 'fillStyle') fill = String(value); return true; },
+      get(_target, key) { return () => { if (key === 'fill' || key === 'fillRect') calls.push(fill); }; } }) as CanvasRenderingContext2D;
+    drawHide(ctx, state, 'fox');
+    return { fox: calls.indexOf('#db914b'), curtain: calls.indexOf('#a38b6e'), book: calls.indexOf('#244654') };
+  }
+  const desk = reduceHide(reduceHide(move(createHide(), 'fox', 272, 170), { type: 'curtain' }), { type: 'visit' });
+  const a = order(desk); assert.ok(a.fox >= 0 && a.fox < a.curtain && a.curtain < a.book);
+  assert.equal(hitHide(desk, { x: 300, y: 200 }), 'curtain');
+  const restored = order(reduceHide(desk, { type: 'restore' }));
+  assert.ok(restored.fox < restored.book && restored.book < restored.curtain);
+  let tucked = reduceHide(move(createHide(), 'book', 200, 200), { type: 'book' });
+  tucked = reduceHide(reduceHide(reduceHide(tucked, { type: 'tuck' }), { type: 'curtain' }), { type: 'visit' });
+  const b = order(tucked); assert.ok(b.curtain < b.book && b.book < b.fox);
+  assert.equal(hitHide(tucked, { x: 300, y: 165 }), 'fox');
+});
 
 test('落帘的环与帘身不被后面的夹口穿透，未遮挡夹口仍可用', () => {
   const open = reduceHide(move(createHide(), 'book', 200, 200), { type: 'book' });

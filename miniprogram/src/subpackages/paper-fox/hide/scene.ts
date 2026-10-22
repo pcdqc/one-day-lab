@@ -54,11 +54,12 @@ export function drawHide(ctx: CanvasRenderingContext2D, state: HideState, select
   // Broad, fixed fibres: no random per-frame noise or fake interactive objects.
   for (const [x, y, length] of [[12,174,42],[205,170,29],[23,302,35],[113,331,54],[254,330,39],[172,286,25]]) line(ctx, [[x!,y!],[x!+length!,y!-1]], '#e7cfab', .8);
   grandma(ctx, headX, book, contact, true);
-  if (state.holding) curtain(ctx, state, previous, kind === 'curtain' ? p : 1);
   if (presentation.effect) wind(ctx, presentation.effect, kind === 'wind' ? p : 1);
   oval(ctx, book.x + 69, state.book.y + 113, 65 - contact * 12, 6 + contact * 2, 'rgba(76,62,45,.12)');
   const drawFox = () => paperFox(ctx, fox);
   if (state.fox.place === 'desk' || kind === 'tuck' && p < 1) drawFox();
+  // A loose fox stays on the desk behind the curtain; only the held book and its contents come forward.
+  if (state.holding) curtain(ctx, state, previous, kind === 'curtain' ? p : 1);
   paperBook(ctx, book, state, presentation, p);
   if (state.fox.place === 'inside') {
     if (state.book.open) {
