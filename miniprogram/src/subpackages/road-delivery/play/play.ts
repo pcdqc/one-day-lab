@@ -1,7 +1,7 @@
 import { readState, childBudget, familyClearEpoch, roadPrepared, prepareRoad } from '../../../lib/family-runtime.ts';
 import { createRoad, reduceRoad, roadStock, roadAt, roadPad, roadLocked, ROAD_PADS, ROAD_TASKS, ROAD_METADATA, type RoadState, type Road, type Pad, type RoadAction } from '../../../../../packages/family/road-delivery.ts';
 import { drawRoad } from './scene.ts';
-import { roadFeedback, roadTaskParts, type RoadNotice } from './presentation.ts';
+import { roadFeedback, roadTaskParts, roadRecovery, type RoadNotice } from './presentation.ts';
 type Touch = { identifier: number; x?: number; y?: number; clientX?: number; clientY?: number };
 type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
 type Rect = { left: number; top: number; width: number; height: number };
@@ -18,7 +18,7 @@ Page({
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
   data: { view: 'prepare', large: false, roomy: false, token: 0, restSeconds: 0, width: 240, safe: 0, tools: false, canvasError: false,
     motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
-    stock: { curve: 2, straight: 1 }, task: ROAD_TASKS[1], taskParts: roadTaskParts(1), feedback: '', feedbackLines: [] as string[], ownerText: '', canRotate: false, canRemove: false, retryLabel: '回站重试', retryDescription: '', rows: [] as Array<{key: string; cells: Array<Record<string, unknown>>}>,
+    stock: { curve: 2, straight: 1 }, task: ROAD_TASKS[1], taskParts: roadTaskParts(1), feedback: '', feedbackLines: [] as string[], ownerText: '', canRotate: false, canRemove: false, mustRetry: false, feedbackStatus: 'ready', retryLabel: '回站重试', retryDescription: '', rows: [] as Array<{key: string; cells: Array<Record<string, unknown>>}>,
     selection: '', materialGlyph: '', previewStraight: 'NS', previewCurve: 'NE', metadata: ROAD_METADATA },
   onLoad() { this._epoch = familyClearEpoch(); },
   alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
@@ -95,7 +95,7 @@ Page({
     const feedbackLines = roadFeedback(s, this._hasTried, { active: this._choiceActive, material, selected: this.data.selected }, this._notice);
     const editable = !s.running && s.status !== 'complete';
     const source = s.mission === 1 ? '小兔' : '奶奶';
-    this.setData({ game: s, stock: roadStock(s), task: ROAD_TASKS[s.mission], taskParts: roadTaskParts(s.mission), feedbackLines, feedback: feedbackLines.join(' '),
+    this.setData({ game: s, mustRetry: s.status === 'gap' && roadRecovery(s) === 'station', feedbackStatus: s.status === 'gap' && roadRecovery(s) === 'connected' ? 'ready' : s.status, stock: roadStock(s), task: ROAD_TASKS[s.mission], taskParts: roadTaskParts(s.mission), feedbackLines, feedback: feedbackLines.join(' '),
       canRotate: editable && Boolean(material || (selectedRoad && pad && !roadLocked(s, pad.id))),
       canRemove: editable && Boolean(selectedRoad && pad && !roadLocked(s, pad.id)),
       retryLabel: s.owner === 'car' ? '还伞重试' : '回站重试',
@@ -135,7 +135,7 @@ Page({
     if (!canvas || !ctx || this.data.canvasError || this.data.tools) { done?.(); return; }
     const gen = this._drawGen, session = this._session;
     const render = (progress: number) => {
-      try { drawRoad(ctx, s, { previous, progress, selected: this.data.selected, ghost: this._ghost, large: this.data.large, width: this.data.width }); return true; }
+      try { drawRoad(ctx, s, { previous, progress, selected: this.data.selected, ghost: this._ghost, large: this.data.large, width: this.data.width, suppressGapMarker: s.status === 'gap' && roadRecovery(s) === 'connected' }); return true; }
       catch { this.canvasFailed(); return false; }
     };
     if (!previous || !this.data.motion || !canvas.requestAnimationFrame) { if (render(1)) done?.(); return; }
@@ -215,6 +215,7 @@ Page({
     if (action === 'motion') { this.cancelGesture(); this.stopDrive(); ++this._session; this.setData({ motion: !this.data.motion, token: this._session }); this.draw(); if (this._game.running) this.schedule(); return; }
     if (action === 'run' && this._game.running) { this.commit({ type: 'pause' }); return; }
     if (this.data.busy || (action === 'rotate' && !this.data.canRotate) || (action === 'remove' && !this.data.canRemove)) return;
+    if (action === 'run' && this.data.mustRetry) return;
     if (action === 'run' || action === 'restart' || action === 'next') this.commit({ type: action });
     else if (action === 'rotate' && this.data.material) {
       const cycle: Record<Road, Road> = { NS: 'EW', EW: 'NS', NE: 'ES', ES: 'SW', SW: 'WN', WN: 'NE' };

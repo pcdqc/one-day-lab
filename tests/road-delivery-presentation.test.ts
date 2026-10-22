@@ -1,3 +1,4 @@
+import { drawRoad } from '../miniprogram/src/subpackages/road-delivery/play/scene.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoad, reduceRoad, ROAD_TASKS, type RoadState, type Road } from '../packages/family/road-delivery.ts';
@@ -28,5 +29,14 @@ test('所有反馈组合保持两行短句，不把邻格接通宣称为送达',
     const lines=roadFeedback(s,tried,{active:true,material,selected},notice);assert.equal(lines.length,2);
     for(const line of lines)assert.ok([...line].length<=12,`${[...line].length}: ${line}`);
     if(s.status==='gap')assert.doesNotMatch(lines.join(''),/路线正确|可以送达/);
+  }
+});
+
+test('修后只抑制旧断口标记，不改变车辆停点、状态或唯一所有者', () => {
+  const s=at(0,1,'N',{A:'SW',B:'SW',C:null,D:'NS',E:null});s.car.edge='S';
+  for(const suppress of [false,true]) {
+    const before=structuredClone(s);let color='',circles=0;
+    const ctx=new Proxy({}, {set:(_t,k,v)=>{if(k==='strokeStyle')color=String(v);return true;},get:(_t,k)=>k==='arc'?()=>{if(color==='#ac6637')circles++;}:()=>{}}) as CanvasRenderingContext2D;
+    drawRoad(ctx,s,{suppressGapMarker:suppress});assert.equal(circles,suppress?0:1);assert.deepEqual(s,before);
   }
 });

@@ -33,3 +33,18 @@
 
 
 独立代码初审turn01a16370-b0d3-7ce2-99d9-a53f9324ae67针对dbb91e5确认一项P2，不PASS：拖路/同方向材料到车底，规则拒绝但Page保留旧选择或用目标形状相等误判提交成功。父线实际bundle修前回归失败（locked-drag-before.log）；统一commit失败时识别锁定，清selected/material并显示回站原因，移除拖放后的“形状相等即选中”及重复外层选中写入，成功选择只由真正改变规则的commit设置。补精确A→D和同向NS材料→D两条模拟；不曾修改运输规则。仍待检查/原生与独立复评。
+
+
+C2/fd0b6c962fdca281b6a9d5d604336f2dc2063869，输入00ad6f45cc3ed9692197c73c900605b1c636d944abc646ac6ad8619ad745afaf，134/85，check003 803/803、targeted004 37/37，官方WCC12/WCSC13成功，送伞43463、总1581758 bytes。独立代码P2复评turn01a16376-e715-7bd0-85fd-bf1a6bd76bd1通过，整体最终审查待原生矩阵及精确提交绑定。
+
+真实休息由304→186→128秒自然到期进入准备页（natural-rest-ended-prepare.jpg），未改预算/存储；普通编译异步回首页后计数刷新为0/4，非手动清Console。到期后同步C2并普通编译，再开始新原生路径。320标准已真实原摆法、取伞、画布点选A搬C、原位重接首份及退出；320大字真实首份及自愿接归还任务，两行完整且奶奶称谓不拆。375标准真实零库存断口、拖B→C即时眼前已接通、旋转直料EW拖E原生端口左右相连、收回后复用送达、归还实际还伞重试回奶奶并完成两份；375大字真实A NS朝界外稳定停点，D NS路块和同向材料拖A均清选且旋转/收回禁用，再关动效取兔伞、带伞B WN边界→重试回兔。对应native图、必要字段native-interaction-evidence.json，不是模拟或真人证据。
+
+切换375大字到430标准时，最初startRoad在重载期间找不到入口，随后实际首页与游戏进入成功。Console出现2错误，实际文本为appLaunch with non-empty page stack及SystemError(appServiceSDKScriptError)的Page route错误，时间20:04:43；可见栈仅WAServiceMainContext/WASubContext，未见项目帧。根因未确定，不写全部无害；console-route-observation.json记录，已交独立Astra窄审。不清Console、不改配置/权限/网络。430标准已开始流程、真实后台返回车在上方路且伞在车斗，停驶等待手动继续；两份及另一字号仍待，不能先算六组完成。
+
+
+独立Astra窄审turn01a16381-5eac-7571-888f-455c16a35bc2确认P2修复精确绑定fd0b6c9及00ad6f45；新增路由异常不足以判本轮代码阻断，也不能称无害。首页/App生命周期无差异，新Page未增加导航。最终430验收须补稳定设备正常退出/重新进入、设备切换先确认首页再点入口，观察新时间戳/操作结果；稳定环境若复发则暂停最终原生PASS定位。
+
+430标准后台间隔后仍停同一上方路段/伞在车斗，手动继续后实际奶奶接到伞；之后发生本轮第二次真实休息，首次观察413秒，尚未接归还，不能记该组两份。保持原局等自然结束，不同步/编译绕过；期间继续独立文档工作。375标准退出后的第一次字号切换因过渡未找到按钮，后续实际首页确认后成功；保留为自动化尝试，不算产品功能失败。
+
+
+产品初评turn01a16386-901b-7282-b251-6b7fcadc31bd确认四项实质改善，提出两处P3呈现：station仍绿色继续、connected仍错误圈。补充合同road-delivery-usability-feedback-addendum.md经独立Astra正式PASS turn01a16388-f388-73c0-b1ae-428f686fbb5f，SHA25660a6a2c3dadc36e401bcab58884ec1287abfaff19c0a7a889f85d2b7fe4b1ce4，才实现同一只读分类投影mustRetry/feedbackStatus/scene suppressGapMarker。运输规则不改；只隐藏已接通下一步的旧错误圈，车真实停点/owner不变。第二次真实休息仍在，不同步或编译新修订，等待自然结束后补受影响原生。

@@ -400,3 +400,11 @@ test('路块与同方向材料拖到车底均清选并说明回站，不能把�
     assert.deepEqual(plain(p._game),before);assert.equal(p.data.selected,null);assert.equal(p.data.material,null);assert.match(p.data.feedback,/车下的路暂时不能改/);assert.match(p.data.feedback,/回站重试/);p.onHide();
   }
 });
+
+test('实际station断口禁用继续而主强调重试，修好edit下一步恢复继续与正常反馈色', async () => {
+  const h=await harness(),p=h.enter();h.place(p,'D','NS');h.pad(p,'A');h.act(p,'rotate');h.act(p,'run');h.pump(p);
+  assert.equal(p.data.mustRetry,true);assert.ok(!buttons(templates.road,p.data).some(b=>b.handler==='action'&&b.event.currentTarget.dataset.action==='run'));
+  assert.match(fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxml'),'utf8'),/rd-retry {{mustRetry\?'rd-primary'/);
+  h.act(p,'restart');assert.equal(p.data.mustRetry,false);h.pad(p,'A');h.act(p,'rotate');h.pad(p,'D');h.act(p,'remove');h.place(p,'D','SW');h.place(p,'B','NE');h.act(p,'run');h.pump(p);
+  assert.equal(p.data.mustRetry,false);assert.equal(p.data.feedbackStatus,'gap');h.pad(p,'B');h.pad(p,'C');assert.equal(p.data.feedbackStatus,'ready');assert.equal(p.data.mustRetry,false);assert.match(p.data.feedback,/眼前已接通/);p.onHide();
+});
