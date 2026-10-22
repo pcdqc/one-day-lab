@@ -280,3 +280,12 @@ test('模拟六种窗口/字号容量：触点≥48且总高度可容纳，仅�
     assert.ok(p.data.width/5>=48);assert.ok(p.data.width*.8+256+p.data.safe<=height);p.onHide();
   }
 });
+test('准备页退出失败后投影新token，仍可确认开始而不是死页', async () => {
+  const h=await harness(),p=h.page('road');h.tap(p,'home');h.navigation.at(-1).fail();
+  assert.equal(p.data.view,'prepare');h.tap(p,'prepare');assert.equal(p.data.view,'play');assert.ok(p._game);
+});
+test('慢Canvas初始化期间点选材料仍安装最新画面，后续可摆路', async () => {
+  const h=await harness();h.fault.delay=true;const p=h.enter();assert.equal(p._canvas,null);
+  h.tap(p,'material',{kind:'curve'});for(const callback of h.measures.splice(0))callback();
+  assert.ok(p._canvas,'非布局选择不能丢弃仍有效的Canvas初始化');h.pad(p,'D');assert.equal(p._game.tiles.D,'NE');
+});

@@ -75,7 +75,7 @@ Page({
     this._game = createRoad(); ++this._session; this.setData({ view: 'play', token: this._session }); this.tick(); this.paint(); this.initCanvas();
   },
   paint() {
-    const s = this._game; if (!s) return;
+    const s = this._game; if (!s) { this.setData({ token: this._session }); return; }
     const rows = Array.from({ length: 4 }, (_, y) => ({ key: String(y), cells: Array.from({ length: 5 }, (_, x) => {
       const pad = roadPad(x, y), road = roadAt(s, x, y), house = x === 0 && y === 1 ? '小兔' : x === 4 && y === 1 ? '奶奶' : '';
       const car = s.car.x === x && s.car.y === y;
@@ -95,10 +95,10 @@ Page({
   },
   initCanvas() {
     if (!this.alive() || this.data.view !== 'play' || this.data.tools || this.data.canvasError) return;
-    const gen = ++this._canvasGen, session = this._session;
+    const gen = ++this._canvasGen, epoch = this._epoch;
     try {
       wx.createSelectorQuery().select('#roadCanvas').fields({ node: true, size: true, rect: true }).select('#roadMaterials').boundingClientRect().exec((result: Array<Rect & { node?: WechatMiniprogram.Canvas }>) => {
-        if (!this.alive() || gen !== this._canvasGen || session !== this._session || this.data.view !== 'play' || this.data.tools) return;
+        if (!this.alive() || gen !== this._canvasGen || epoch !== this._epoch || this.data.view !== 'play' || this.data.tools || this.data.canvasError) return;
         const r = result?.[0], canvas = r?.node;
         if (!canvas || !r.width || !r.height) { this.canvasFailed(); return; }
         try {

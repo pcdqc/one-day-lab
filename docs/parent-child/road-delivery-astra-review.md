@@ -12,9 +12,11 @@
 
 地图、库存、取伞停车或改路权限实质变化须复评受影响方案；普通实现细节、原生问题修正不重复方向审批。
 
-## 代码关口：待新独立会话
+## 代码关口：新独立会话进行中
 
-实现及原生证据齐备后另开新独立`gpt-6-astra`用户会话，以精确base/head净差异审查；阻断修复后同会话复评。未通过前不合入、不交新候选。
+新独立`gpt-6-astra`用户会话`01a16290-a34d-7243-80cc-0d29ec3bb122`，标题“Astra 拼路送伞独立代码审查”；首审base `bcadd9e78cd5776ff4b6cb8462d8ebf22864b8b0`、head `af9743e473a8c1609a1fa59c9d73ce6f8118f8ea`，核真实净差异及原生部分证据。未通过前不合入、不交新候选。
+
+首审复现两个P2：准备页退出失败后paint因无game不更新token；慢Canvas初始化期间选材料改变session，回调被永久丢弃。主线实际bundle新增两回归，修前均失败（astra-regression-before.log）；改为无game仍投影token、Canvas回调用canvasGen/epoch/visible/view守卫后18/18，完整check784/784。待同会话针对新精确提交及最终原生复评，不能记已关闭。
 
 ## 保护与证据边界
 
