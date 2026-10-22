@@ -1,3 +1,7 @@
+2026-10-22《拼路送伞》工程候选已完成方案与代码独立Astra关口；应用行为提交960129e，冻结输入62eaf4e00c1252bccc1221e5c03a7685105ab3e899bd9d5db48d88692c1f46ab。5×4同一地图、两弯两直复用、两份连续取送已实现；不是自动寻路。完整check785/785，六组原生按分配路径完成，具体失败、修复与证据边界见[原生验收](road-delivery-acceptance.md)及[Astra关口](road-delivery-astra-review.md)。PR149、双CI、主树同步/普通编译及临交付新内部码的最终机器回执保存在两树artifacts/road-delivery-20261022/delivery.json；仅回执中实际完成的项目算通过。手机扫码、双端真机、具名真人签收、儿童/家庭理解、趣味及主动复玩未取得，D5与全部长期目标继续保留。旧游戏、记录、配置WIP、全部原分支/工作树/历史保留。以下此前状态作为历史保留，不能覆盖本段当前事实。
+
+---
+
 # 2026-10-22接续：拼路送伞从具体方案推进到完整落地
 
 用户本轮要求更新文档、给新会话prompt、按推荐方案持续推进直至完整落地。本会话只整理文档，不代开主执行会话；用户会自行开启。先读根AGENTS → [当前详细目标](road-delivery-goal.md) → [研究](road-delivery-research-20261022.md) → [Astra原始方向审查](road-delivery-astra-direction-review-20261022.md)。
