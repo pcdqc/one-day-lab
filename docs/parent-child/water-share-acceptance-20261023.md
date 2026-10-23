@@ -1,3 +1,23 @@
+# 《山泉分水站》验收与证据账 quality-r7
+
+本轮按原独立Astra `gamehouse-quality-r7-water-drag-plan/review.md/json` APPROVE完成限定代码候选；仍待父线新head工程检查、原Astra代码复评及受影响原生。阶段95保持，不预加分；六关、固定六维96及真人/儿童理解、趣味、复玩目标未完成。
+
+产品仅改本款play.ts：一次有效松手授权，保存一个带完整身份和首次end起1500ms截止的最终client落点；所属render完整release后只读验证、唯一当前测量、先消费再最多一次preview。普通input原字节保留，正式水仍须用户点“倒过去”。重复end/release不续期或重放结算；授权耗时及readonly检查跨过截止点也拒绝。
+
+shortState统一清落点、timer、gesture及query；覆盖scroll（含scrollTop不变）、resize、hide/unload、新可见实例、取消/多指、tools/换关、新动作、rest/unprepared/epoch/unknown、新render和数字fallback。fallback从清理后的正式模型重新projection，不重放旧拖动patch。没有改触点协议或滚动容错，未加原生追踪。
+
+**最终55/55定向测试exit0**，保留基线44项，新增11个异步组覆盖两个ack竞态、唯一测量/单次消费、重复/乱序回调、1499/1500/1501及未派发timer、授权与readonly耗时、失效矩阵、降级重投影、坏载荷原负向、busy及后续独立tap。预览前正式局不变；确认后本局(5,0,0)、已交(0,3)。
+
+**实际main owner/facade单例与正常Page桥接5场景exit0**：两个ack阶段下end used200；release/query跨毫秒0额外写；confirm used500；hide used600且active=null。clear后的迟到ack/query零读零写、不重建记录；unknown release无补写。共享API未mock，但Map、时间、视图、几何及触点为合成环境，不是原生结果。
+
+owned类型诊断0、非拥有21条既有诊断；隔离包40,375字节，不能替代父线全仓/累计预算。WXML/WXSS/规则/JSON/checker原字节，复用r6 WCC和r2 WCSC有效证据。精确基线/新SHA、净diff、命令/退出、失败历史和机制见 `artifacts/water-share-quality-r7/manifest.json` 及 `summary.md`。最终入口 `run-current-checks.py` 的四条命令均exit0；首轮50/51的测试等待错误与后来51/54/55通过日志均保留。
+
+父线C11已报告r6下320大字正常关卡、L5/L6恢复与历史对照，同时两次拖倒取消；旧原生不能覆盖本修复。父线复评后仍需320大字及375代表性正常/短拖、预览取消确认；两次原生根因尚未确定。没有改shared、模板/样式、规则水账、Git/PR、配置/AppID、真实记录/休息或UI。Terra不在可用子代理模型中，按AGENTS由主会话回退执行定向命令。
+
+---
+
+以下r6及更早历史的“当前”仅指当时，本轮以以上r7为准。
+
 # 《山泉分水站》验收与证据账 quality-r6
 
 本轮已按独立Astra quality-r5方案限定批准完成WA-1/WA-2实现与本线验证，供父线集成和独立代码复评；**不是整体完成、原生通过或96通过**。本款独占计划见 `water-share-quality-r6-plan-20261023.md`，精确基线/审批指纹见 `artifacts/water-share-quality-r6/baseline.json`，冻结交件以同目录 `manifest.json` 为准。父线传入4ddaa6ae、1256/1256及CI成功仅为此前版本回执，不覆盖新产品。

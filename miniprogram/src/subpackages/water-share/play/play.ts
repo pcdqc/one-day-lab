@@ -23,23 +23,41 @@ type Gesture = {
     source: string;
     session: number;
     layout: number;
+    revision: number;
     x: number;
     y: number;
     moved: boolean;
     ending: boolean;
+};
+type PendingDrop = {
+    gesture: Gesture;
+    source: string;
+    finger: number;
+    x: number;
+    y: number;
+    session: number;
+    revision: number;
+    layout: number;
+    epoch: number;
+    generation: number;
+    variant: WaterVariant;
+    game: WaterSession;
+    render: number;
+    deadline: number;
+    measuring: boolean;
 };
 type Preview = {
     action: string;
     revision: number;
 };
 // A visibility lease for instances of this Page; budget remains owned by family-runtime.
-let shownWaterPage: object | null = null;
+let shownWaterPage: { shortState(): void } | null = null;
 // Proven forward-dead region after early delivery of 3; recovery still uses each session's own checkpoint.
 const oneCellDeadVolumes = new Set(['5,0,0', '0,5,0', '2,0,3', '0,2,3', '2,3,0', '3,2,0', '0,3,2', '3,0,2']);
 Page({
     _epoch: -1, _showGeneration: 0, _session: 0, _revision: 0, _layout: 0, _renderId: 0, _visible: false, _leaving: false, _leaveRequest: 0,
     _view: 'prepare', _tools: false, _about: false, _pending: 'L1' as WaterVariant, _current: 'L1' as WaterVariant,
-    _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null,
+    _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null, _drop: null as PendingDrop | null,
     _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _exitNotice: '', _prepareNotice: '', _readReason: '', _large: false, _storageUnsaved: false, _confirm: '',
     _timer: null as ReturnType<typeof setInterval> | null, _ack: null as ReturnType<typeof setTimeout> | null, _dropTimer: null as ReturnType<typeof setTimeout> | null,
     data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', comparisonText: '', vessels: [] as Array<{
@@ -68,7 +86,7 @@ Page({
     stopAck() { if (this._ack !== null)
         clearTimeout(this._ack); this._ack = null; },
     shortState() { if (this._dropTimer !== null)
-        clearTimeout(this._dropTimer); this._dropTimer = null; this._selected = ''; this._preview = null; this._gesture = null; this._rects = null; ++this._query; },
+        clearTimeout(this._dropTimer); this._dropTimer = null; this._drop = null; this._selected = ''; this._preview = null; this._gesture = null; this._rects = null; ++this._query; },
     invalidate() { this.shortState(); this._notice = []; ++this._session; ++this._revision; },
     clearGames() { this._games = {}; this._current = 'L1'; this._pending = 'L1'; this._confirm = ''; this._tools = false; this._about = false; this._exitNotice = ''; this.invalidate(); },
     onLoad() { this.clearGames(); this._prepareNotice=''; this._epoch = familyClearEpoch(); },
@@ -135,6 +153,7 @@ Page({
         return accepted;
     },
     onShow() {
+        if(shownWaterPage!==this)shownWaterPage?.shortState();
         shownWaterPage=this;this._visible=true;++this._showGeneration;this._leaving=false;++this._leaveRequest;this.stopClock();this.invalidate();this._tools=false;this._about=false;this._confirm='';this._exitNotice='';
         if(this._epoch!==familyClearEpoch()){this.expireLocal();this.render();return;}
         this.permit();this.render();this.startClock();
@@ -196,27 +215,36 @@ Page({
             recallText: !broken && g?.deliveries.length ? `退回${WATER_NAMES['PQ'[g.state.d.findIndex((n, k) => n > 0 && g.deliveries[g.deliveries.length - 1].d[k] === 0)]] || '最近一盒'}交付前；之后的量取也会撤回。` : '还没有交付', metadata: WATER_METADATA };
     },
     render() {
+        // A final point belongs to one render only; never transfer it to a new view.
+        if (this._drop) {
+            this.shortState();
+            this._notice = ['没有倒水，正式水量保持不变'];
+        }
         this.stopAck();
         const id = ++this._renderId, epoch = this._epoch, session = this._session,generation=this._showGeneration;
         this._rendering = true;
-        const patch = this.projection();
+        let patch = this.projection();
         let attemptId = 0;
         const attempt = (fallback: boolean) => {
             if (id !== this._renderId)
                 return;
             const serial = ++attemptId;
             const current = () => id === this._renderId && serial === attemptId && session === this._session && epoch === this._epoch && generation===this._showGeneration && this.shown()&&!this._leaving&&(patch.view==='expired'||epoch===familyClearEpoch());
-            const recover = () => { if (!current())
-                return; this.stopAck(); if (!fallback) {
+            const abandon = () => { if (this._drop?.render === id) this.shortState(); };
+            const recover = () => { if (!current()) { abandon(); return; } this.stopAck(); if (!fallback) {
+                const hadGesture = !!this._gesture;
+                this.shortState();
+                if (hadGesture) this._notice = ['没有倒水，正式水量保持不变'];
                 this._numeric = true;
+                patch = this.projection();
                 attempt(true);
             }
             else
                 this.failedDisplay(); };
-            const release = () => { if (!current())
-                return; this.stopAck(); if(patch.view==='play'&&!patch.tools&&!this.checked())return; if(this._view!==patch.view || session!==this._session || epoch!==this._epoch||this._storageUnsaved!==patch.storageUnsaved){this.render();return;} this._rendering = false; this._fault = false; this.measure(); };
-            const ack = () => { if (!current())
-                return; try {
+            const release = () => { if (!current()) { abandon(); return; } this.stopAck(); if(patch.view==='play'&&!patch.tools&&!this.checked())return; if(this._view!==patch.view || session!==this._session || epoch!==this._epoch||this._storageUnsaved!==patch.storageUnsaved){this.render();return;} this._rendering = false; this._fault = false;
+                const drop = this._drop;
+                if (drop) this.finishDrop(drop); else this.measure(); };
+            const ack = () => { if (!current()) { abandon(); return; } try {
                 this.setData({ busy: false }, release);
             }
             catch {
@@ -246,7 +274,7 @@ Page({
         }
         this._prepareNotice='';this._exitNotice='';this.permit();this.render();
     },
-    selectSource(id: string) { const s = this.game()!.state; if (!'SAB'.includes(id) || id.length !== 1)
+    selectSource(id: string) { if(this._drop)this.shortState(); const s = this.game()!.state; if (!'SAB'.includes(id) || id.length !== 1)
         return; if (!s.v['SAB'.indexOf(id)]) {
         this._notice = ['这里没有水，先选有水的容器'];
         this.render();
@@ -266,7 +294,7 @@ Page({
         this.render();
         return;
     } this.preview(this._selected + '>' + id); },
-    preview(action: string) { const r = waterTransition(this.game()!.state, action); if (!r.ok) {
+    preview(action: string) { if(this._drop)this.shortState(); const r = waterTransition(this.game()!.state, action); if (!r.ok) {
         this._notice = [waterReason(this.game()!.state, action, r.reason)];
         this.render();
         return;
@@ -390,14 +418,16 @@ Page({
     }
     catch { /* scroll manually */ } },
     measure(done?: (rects: Rect[]) => void) {
-        if (!this.alive() || this._view !== 'play' || this._tools || this._rendering)
+        if (!this.alive() || this._view !== 'play' || this._tools || this._rendering || (this._drop && !done))
             return;
         if(!this.checked())return;
-        const query = ++this._query, session = this._session, layout = this._layout, epoch = this._epoch, revision = this._revision;
+        const query = ++this._query, session = this._session, layout = this._layout, epoch = this._epoch, revision = this._revision, owner = done ? this._drop : null;
         try {
             wx.createSelectorQuery().selectAll('.vessel-tap').boundingClientRect((values: unknown) => {
-                if (!this.alive() || session !== this._session || layout !== this._layout || epoch !== this._epoch || revision !== this._revision || query !== this._query || this._tools)
+                if (!this.alive() || session !== this._session || layout !== this._layout || epoch !== this._epoch || revision !== this._revision || query !== this._query || this._tools) {
+                    if (owner && this._drop === owner && !this.currentDrop(owner)) this.shortState();
                     return;
+                }
                 const r = values as Rect[];
                 if (!Array.isArray(r) || r.length !== 3 || r.some(x => !x || ![x.left, x.top, x.width, x.height].every(Number.isFinite) || x.width < 48 || x.height < 48)) {
                     this._rects = null;
@@ -422,7 +452,8 @@ Page({
         if (this._gesture)
             this.cancelDrag('多指操作已取消，水还在原处');
         return;
-    } if (!this.input(e) || this._tools || this._preview || !waterSessionValid(this.game()!))
+    } if(this._drop){this.cancelDrag('没有倒水，正式水量保持不变');return;}
+        if (!this.input(e) || this._tools || this._preview || !waterSessionValid(this.game()!))
         return; const t = e.touches![0], source = String(e.currentTarget.dataset.id); if (!['S', 'A', 'B'].includes(source) || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY))
         return; if (!this.game()!.state.v['SAB'.indexOf(source)]) {
         this._notice = ['这里没有水，先选有水的容器'];
@@ -433,7 +464,7 @@ Page({
         this._notice = ['位置正在更新，可用点按选择'];
         this.render();
         return;
-    } this._selected = source; this._gesture = { id: t.identifier, source, session: this._session, layout: this._layout, x: t.clientX!, y: t.clientY!, moved: false, ending: false }; this._notice = []; this.render(); },
+    } this._selected = source; this._gesture = { id: t.identifier, source, session: this._session, layout: this._layout, revision: this._revision, x: t.clientX!, y: t.clientY!, moved: false, ending: false }; this._notice = []; this.render(); },
     touchMove(e: Input) { if(!this.valid(e))return; const g = this._gesture; if (!g)
         return; if ((e.touches?.length ?? 0) !== 1 || e.touches![0].identifier !== g.id) {
         this.cancelDrag('多指操作已取消，水还在原处');
@@ -441,22 +472,73 @@ Page({
     } if (!this.checked() || g.session !== this._session || g.layout !== this._layout || g.ending)
         return; const t = e.touches![0]; if (Number.isFinite(t.clientX) && Number.isFinite(t.clientY) && Math.hypot(t.clientX! - g.x, t.clientY! - g.y) >= 8)
         g.moved = true; },
-    touchEnd(e: Input) { if(!this.valid(e))return; const g = this._gesture; if (!g)
-        return; if (!this.input(e) || g.session !== this._session || g.layout !== this._layout || (e.touches?.length ?? 0) > 0) {
-        this.cancelDrag('没有倒水，正式水量保持不变');
-        return;
-    } const t = e.changedTouches?.find(x => x.identifier === g.id); if (!t || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY)) {
-        this.cancelDrag('没有倒水，正式水量保持不变');
-        return;
-    } g.ending = true; this._dropTimer = setTimeout(() => { if (this._gesture === g)
-        this.cancelDrag('位置没有及时更新，请用点按试倒'); }, 1500); this.measure(rects => { if(this._gesture!==g||g.session!==this._session||g.layout!==this._layout)return; if(!this.checked())return; if (this._dropTimer !== null)
-        clearTimeout(this._dropTimer); this._dropTimer = null; const target = rects.findIndex(r => t.clientX! >= r.left && t.clientX! < r.left + r.width && t.clientY! >= r.top && t.clientY! < r.top + r.height); this._gesture = null; const sourceRect = rects['SAB'.indexOf(g.source)]; const gripTap = !g.moved && t.clientX! >= sourceRect.left && t.clientX! < sourceRect.left + sourceRect.width && t.clientY! >= sourceRect.top + sourceRect.height && t.clientY! < sourceRect.top + sourceRect.height + 52; if (gripTap || (!g.moved && target === 'SAB'.indexOf(g.source))) {
-        this.selectSource(g.source);
-        return;
-    } if (target < 0 || target === 'SAB'.indexOf(g.source)) {
-        this.cancelDrag('没有倒水，可以重新试倒');
-        return;
-    } this.preview(g.source + '>' + 'SAB'[target]); }); },
+    touchEnd(e: Input) {
+        if (!this.valid(e)) return;
+        const g = this._gesture;
+        if (!g || g.ending) return;
+        if (this._view !== 'play' || this._tools || this._fault || e.currentTarget.dataset.id !== g.source || g.session !== this._session || g.layout !== this._layout || g.revision !== this._revision || (e.touches?.length ?? 0) > 0) {
+            this.cancelDrag('没有倒水，正式水量保持不变');
+            return;
+        }
+        const t = e.changedTouches?.find(x => x.identifier === g.id);
+        if (!t || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY)) {
+            this.cancelDrag('没有倒水，正式水量保持不变');
+            return;
+        }
+        const deadline = Date.now() + 1500;
+        // Settle/authorize this physical end once, even when its own view release is pending.
+        // Ordinary input() still refuses every busy button; continuation uses readonly checked().
+        const view = this._view, epoch = this._epoch, session = this._session;
+        const allowed = this.permit();
+        if (view !== this._view || epoch !== this._epoch || session !== this._session || this._gesture !== g) {
+            this.render();
+            return;
+        }
+        if (!allowed || !this.valid(e) || this._fault || !waterSessionValid(this.game()!)) {
+            this.cancelDrag('没有倒水，正式水量保持不变');
+            return;
+        }
+        if (Date.now() >= deadline) { this.cancelDrag('位置没有及时更新，请用点按试倒'); return; }
+        const drop: PendingDrop = { gesture: g, source: g.source, finger: g.id, x: t.clientX!, y: t.clientY!, session, revision: this._revision, layout: this._layout, epoch, generation: this._showGeneration, variant: this._current, game: this.game()!, render: this._renderId, deadline, measuring: false };
+        this._drop = drop;
+        g.ending = true;
+        this._dropTimer = setTimeout(() => {
+            if (this._drop !== drop) return;
+            if (!this.shown()) { this.shortState(); return; }
+            this.cancelDrag('位置没有及时更新，请用点按试倒');
+        }, Math.max(0, deadline - Date.now()));
+        if (!this._rendering) this.finishDrop(drop);
+    },
+    currentDrop(drop: PendingDrop) {
+        return this._drop === drop && this._gesture === drop.gesture && this.alive() && this._view === 'play' && !this._tools && !this._fault && this._epoch === drop.epoch && this._showGeneration === drop.generation && this._session === drop.session && this._revision === drop.revision && this._layout === drop.layout && this._current === drop.variant && this.game() === drop.game && waterSessionValid(drop.game) && this._renderId === drop.render && drop.gesture.source === drop.source && drop.gesture.id === drop.finger;
+    },
+    finishDrop(drop: PendingDrop) {
+        if (!this.currentDrop(drop)) {
+            if (this._drop === drop) { this.shortState(); if (this.shown()) this.render(); }
+            return;
+        }
+        if (Date.now() >= drop.deadline) { this.cancelDrag('位置没有及时更新，请用点按试倒'); return; }
+        if (this._rendering || drop.measuring || !this.checked() || !this.currentDrop(drop)) return;
+        if (Date.now() >= drop.deadline) { this.cancelDrag('位置没有及时更新，请用点按试倒'); return; }
+        drop.measuring = true;
+        this.measure(rects => {
+            if (!this.currentDrop(drop)) return;
+            if (Date.now() >= drop.deadline) { this.cancelDrag('位置没有及时更新，请用点按试倒'); return; }
+            if (!this.checked() || !this.currentDrop(drop)) return;
+            if (Date.now() >= drop.deadline) { this.cancelDrag('位置没有及时更新，请用点按试倒'); return; }
+            // Consume before any projection, so duplicate/late callbacks cannot create another preview.
+            this._drop = null;
+            if (this._dropTimer !== null) clearTimeout(this._dropTimer);
+            this._dropTimer = null;
+            this._gesture = null;
+            const target = rects.findIndex(r => drop.x >= r.left && drop.x < r.left + r.width && drop.y >= r.top && drop.y < r.top + r.height);
+            const sourceRect = rects['SAB'.indexOf(drop.source)], g = drop.gesture;
+            const gripTap = !g.moved && drop.x >= sourceRect.left && drop.x < sourceRect.left + sourceRect.width && drop.y >= sourceRect.top + sourceRect.height && drop.y < sourceRect.top + sourceRect.height + 52;
+            if (gripTap || (!g.moved && target === 'SAB'.indexOf(drop.source))) { this.selectSource(drop.source); return; }
+            if (target < 0 || target === 'SAB'.indexOf(drop.source)) { this.cancelDrag('没有倒水，可以重新试倒'); return; }
+            this.preview(drop.source + '>' + 'SAB'[target]);
+        });
+    },
     cancelDrag(note = '已取消拖动，水还在原处') { this.invalidate(); this._notice = [note]; this.render(); },
     touchCancel(e: Input) {
         if(!this.valid(e))return;

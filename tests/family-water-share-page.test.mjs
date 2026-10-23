@@ -22,7 +22,7 @@ function visibleText(nodes,scope,result=[]){for(const n of nodes){const a=n.attr
 const bundle=await build({entryPoints:[base+'.ts'],bundle:true,write:false,format:'cjs',platform:'browser',target:'es2018',plugins:[{name:'explicit-simulated-shared-runtime',setup(b){b.onResolve({filter:/family-runtime\.ts$/},()=>({path:'test-runtime',external:true}));}}]});
 const copy=x=>structuredClone(x);
 function harness(options={}){
- let definition,epoch=0,prepared=false,restUntil=0,now=100000,large=false,id=0;
+ let definition,epoch=0,prepared=false,restUntil=0,now=100000,large=false,id=0,queryCount=0;
  const snapshots=[],checkedReads=[],displayReads=[],prepareCalls=[];
  const callbacks=[],queries=[],timers=new Map(),intervals=new Map(),navigation=[],toasts=[],budgets=[];
  const fault={setData:0,allSetData:false,delay:false,queryDelay:false,queryFail:false,read:!!options.readFail,reason:options.reason||'read',failAt:0,persisted:true,prepareFail:false,settleNull:false,snapshotEpoch:null};
@@ -33,7 +33,7 @@ function harness(options={}){
   prepareWaterShare(e){prepareCalls.push(e);if(e!==epoch||fault.read||fault.prepareFail)return false;prepared=true;return true;}};
  const forbidden=()=>{throw Error('Network forbidden in water game');};
  const wx={getWindowInfo:()=>({windowWidth:320,windowHeight:504,screenHeight:568,screenTop:64,statusBarHeight:20,safeArea:{bottom:568}}),pageScrollTo(){},showToast:o=>toasts.push(o),reLaunch:o=>navigation.push(o),request:forbidden,downloadFile:forbidden,uploadFile:forbidden,connectSocket:forbidden,
-  createSelectorQuery(){if(fault.queryFail)throw Error('query failure');let cb;const q={selectAll(){return q;},boundingClientRect(f){cb=f;return q;},exec(){const deliver=()=>cb(copy(rects));if(fault.queryDelay)queries.push(deliver);else deliver();return q;}};return q;}};
+  createSelectorQuery(){if(fault.queryFail)throw Error('query failure');let cb;const q={selectAll(){return q;},boundingClientRect(f){cb=f;return q;},exec(){queryCount++;const deliver=()=>cb(copy(rects));if(fault.queryDelay)queries.push(deliver);else deliver();return q;}};return q;}};
  class Clock extends Date{static now(){return now;}}
  const module={exports:{}};
  vm.runInNewContext(bundle.outputFiles[0].text,{Page:p=>{definition=p;},wx,module,exports:module.exports,require(name){assert.equal(name,'test-runtime');return runtime;},Date:Clock,setInterval(f){const n=++id;intervals.set(n,f);return n;},clearInterval(n){intervals.delete(n);},setTimeout(f,ms){const n=++id;timers.set(n,{f,at:now+ms});return n;},clearTimeout(n){timers.delete(n);}});
@@ -46,7 +46,7 @@ function harness(options={}){
  const move=code=>{const [a,b]=code.split('>');tap('choose',{id:a});tap('choose',{id:b});action('confirm');};
  const switchTo=id=>{if(id==='L6b'&&p._current!=='L6a'&&p._current!=='L6b')switchTo('L6a');action('tools');tap('chooseLevel',{id});action('switch');};
  const touch=(handler,source,points,changed=points)=>p[handler]({...event({id:source}),touches:points.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier}))});
- return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,snapshots,checkedReads,displayReads,prepareCalls,runtime,restDeadline:()=>restUntil,text:()=>visibleText(root.children,p.data).join('\n'),buttons:()=>buttons(root.children,p.data),
+ return {p,tap,action,move,switchTo,event,touch,rects,fault,callbacks,queries,timers,navigation,toasts,budgets,intervals,snapshots,checkedReads,displayReads,prepareCalls,runtime,queryCount:()=>queryCount,elapse:ms=>{now+=ms;},now:()=>now,restDeadline:()=>restUntil,text:()=>visibleText(root.children,p.data).join('\n'),buttons:()=>buttons(root.children,p.data),
   newPage(){const q={...definition,data:copy(definition.data)};q.setData=(patch,done)=>{Object.assign(q.data,copy(patch));done?.();};q.onLoad();q.onShow();return q;},
   enter(){tap('prepare');},flush(){for(let limit=0;callbacks.length||queries.length;limit++){assert.ok(limit<100);while(callbacks.length)callbacks.shift()();while(queries.length)queries.shift()();}},
   advance(ms){now+=ms;for(const [n,t]of [...timers])if(t.at<=now){timers.delete(n);t.f();}},expire(){restUntil=now+5000;},clear(){epoch++;prepared=false;},unprepare(){prepared=false;},large(v){large=v;}};
@@ -269,4 +269,112 @@ test('WA-2 does not forbid the common A>B start of the longer valid L6a solution
  assert.equal(h.p.data.solved,true);const a=copy(h.p.game());h.action('next');assert.deepEqual(copy(h.p.game().state.v),[4,4,0]);assert.deepEqual(copy(h.p.game().state.d),[0,0]);assert.equal(h.p.data.comparisonText,'');
  for(const code of ['A>B','B>Q','A>P'])h.move(code);
  assert.equal(h.p.data.solved,true);assert.deepEqual(copy(h.p._games.L6a),a);assert.equal(h.p.data.completed,1);assert.doesNotMatch(h.text(),/节水|消耗更少|必须改变首步/);
+});
+
+function dragRacePage(){
+ const h=harness();h.enter();h.switchTo('L6a');for(const a of ['A>P','S>A','A>Q'])h.move(a);h.action('next');for(const a of ['A>B','B>Q','A>P'])h.move(a);h.action('undo');
+ assert.deepEqual(copy(h.p.game().state.v),[4,1,0]);assert.deepEqual(copy(h.p.game().state.d),[0,3]);return h;
+}
+const dragStart=h=>h.touch('touchStart','A',[[159,320]]);
+const dragMove=h=>h.touch('touchMove','A',[[58,220]]);
+const dragEnd=h=>h.touch('touchEnd','A',[],[[58,220]]);
+function releaseViews(h){for(let i=0;h.callbacks.length;i++){assert.ok(i<30);h.callbacks.shift()();}}
+function queuedDrag(second=false){const h=dragRacePage();h.fault.delay=true;dragStart(h);if(second)h.callbacks.shift()();dragMove(h);dragEnd(h);assert.ok(h.p._drop);return h;}
+test('drag r7 both pending ack stages queue one final point; one measured preview and explicit-only water commit',()=>{
+ for(const second of [false,true]){
+  const h=dragRacePage(),formal=copy(h.p._games);let previews=0;const original=h.p.preview;h.p.preview=function(a){previews++;return original.call(this,a);};
+  h.fault.delay=true;dragStart(h);if(second)h.callbacks.shift()();dragMove(h);
+  const reads=h.snapshots.length,queries=h.queryCount();dragEnd(h);assert.equal(h.snapshots.length,reads+1,'one physical end authorization');
+  const drop=h.p._drop,deadline=drop.deadline;assert.equal(drop.gesture.ending,true);assert.equal(h.p._preview,null);assert.deepEqual(copy(h.p._games),formal);
+  h.touch('touchEnd','A',[],[[260,210]]);assert.equal(h.p._drop,drop);assert.equal(drop.deadline,deadline);assert.equal(h.snapshots.length,reads+1);
+  h.fault.queryDelay=true;let lastRelease;while(h.callbacks.length){lastRelease=h.callbacks.shift();lastRelease();}
+  assert.equal(h.queryCount(),queries+1,'release owns only one terminal measurement');assert.equal(h.queries.length,1);assert.equal(h.p._preview,null);
+  lastRelease();assert.equal(h.queryCount(),queries+1,'duplicate release does not issue another query');
+  const query=h.queries.shift();query();query();h.fault.queryDelay=false;h.flush();
+  assert.equal(previews,1);assert.equal(h.p._drop,null);assert.equal(h.p._dropTimer,null);assert.equal(h.p._preview.action,'A>S');assert.deepEqual(copy(h.p._games),formal);assert.equal(h.snapshots.length,reads+1,'release/query do not replay permit');
+  h.action('cancel');assert.deepEqual(copy(h.p._games),formal);h.fault.delay=false;h.flush();
+  dragStart(h);dragMove(h);dragEnd(h);assert.equal(h.p._preview.action,'A>S');h.action('confirm');assert.deepEqual(copy(h.p.game().state.v),[5,0,0]);assert.deepEqual(copy(h.p.game().state.d),[0,3]);
+ }
+});
+test('drag r7 global busy input remains blocked while a terminal point waits, and later independent taps work',()=>{
+ const h=queuedDrag(),formal=copy(h.p._games),drop=h.p._drop;
+ h.action('tools');assert.equal(h.p._tools,false);assert.equal(h.p._drop,drop);assert.deepEqual(copy(h.p._games),formal);
+ h.fault.delay=false;h.flush();assert.equal(h.p._preview.action,'A>S');h.action('cancel');h.tap('choose',{id:'A'});assert.equal(h.p._selected,'A');h.tap('choose',{id:'S'});assert.equal(h.p._preview.action,'A>S');
+});
+test('drag r7 uses one deadline through release and query, including expired callbacks before timeout dispatch',()=>{
+ for(const elapsed of [1499,1500,1501]){
+  const h=dragRacePage(),formal=copy(h.p._games);dragStart(h);dragMove(h);h.fault.queryDelay=true;dragEnd(h);
+  const deadline=h.p._drop.deadline,timer=h.p._dropTimer;assert.equal(h.timers.get(timer).at,deadline);h.elapse(elapsed);h.queries.shift()();
+  if(elapsed<1500)assert.equal(h.p._preview.action,'A>S');else{assert.equal(h.p._preview,null);assert.equal(h.p._drop,null);assert.match(h.text(),/位置没有及时更新/);}
+  assert.deepEqual(copy(h.p._games),formal);
+ }
+ const h=queuedDrag(),deadline=h.p._drop.deadline,timer=h.p._dropTimer;h.elapse(1000);h.fault.queryDelay=true;releaseViews(h);
+ assert.equal(h.p._drop.deadline,deadline);assert.equal(h.p._dropTimer,timer);assert.equal(h.timers.get(timer).at,deadline);
+ h.elapse(500);h.queries.shift()();assert.equal(h.p._preview,null);assert.equal(h.p._drop,null);h.flush();assert.equal(h.p._preview,null);
+ const late=queuedDrag();const release=late.callbacks.at(-1);late.advance(1501);release();late.flush();assert.equal(late.p._drop,null);assert.equal(late.p._preview,null);
+});
+test('drag r7 identity invalidation drops every pending point and late callbacks do not authorize old work',()=>{
+ const cases=[
+  ['scroll even at zero',h=>h.p.onPageScroll({scrollTop:0})],['resize',h=>h.p.onResize()],['new gesture while ending',h=>dragStart(h)],
+  ['touchcancel',h=>h.touch('touchCancel','A',[],[[159,320]])],
+  ['multitouch',h=>h.p.surfaceTouch({...h.event(),touches:[{identifier:1},{identifier:2}]})],
+  ['hide/show',h=>{h.p.onHide();h.p.onShow();}],['new visible Page',h=>h.newPage()],
+  ['unload',h=>h.p.onUnload()],['exit',h=>h.p.home(h.event())],
+  ['rest',h=>{h.expire();h.p.tick();}],['unprepared',h=>{h.unprepare();h.p.tick();}],
+  ['epoch clear',h=>{h.clear();h.p.tick();}],['unknown',h=>{h.fault.read=true;h.p.tick();}],
+  ['unrelated render',h=>h.p.render()],
+ ];
+ for(const [name,invalidate] of cases){
+  const h=queuedDrag();invalidate(h);assert.equal(h.p._drop,null,name);assert.equal(h.p._dropTimer,null,name);assert.equal(h.p._gesture,null,name);
+  const snapshots=h.snapshots.length,formal=copy(h.p._games);h.fault.delay=false;h.flush();
+  assert.equal(h.p._preview,null,name);assert.equal(h.snapshots.length,snapshots,name+' late release no permit');assert.deepEqual(copy(h.p._games),formal,name);
+ }
+});
+test('drag r7 tools, switching and fresh official action cancel a measured pending request before late query',()=>{
+ for(const edit of ['tools','switch','commit']){
+  const h=queuedDrag();h.fault.queryDelay=true;releaseViews(h);const old=h.queries.shift();assert.ok(h.p._drop.measuring);
+  h.fault.queryDelay=false;h.fault.delay=false;
+  if(edit==='commit'){h.tap('choose',{id:'S'});assert.equal(h.p._drop,null);assert.equal(h.p._preview.action,'A>S');h.action('confirm');assert.deepEqual(copy(h.p.game().state.v),[5,0,0]);}
+  else{h.action('tools');assert.equal(h.p._drop,null);if(edit==='switch'){h.tap('chooseLevel',{id:'L2'});h.action('switch');assert.equal(h.p._current,'L2');}}
+  const formal=copy(h.p._games),preview=copy(h.p._preview);old();h.flush();assert.deepEqual(copy(h.p._games),formal);assert.deepEqual(copy(h.p._preview),preview);
+ }
+});
+test('drag r7 digit fallback reprojects cleaned formal state instead of replaying the old drag patch',()=>{
+ const h=queuedDrag(),formal=copy(h.p._games);h.advance(1501);assert.equal(h.p._numeric,true);assert.equal(h.p._drop,null);assert.equal(h.p._gesture,null);assert.equal(h.p.data.dragging,false);assert.equal(h.p.data.selected,'');assert.doesNotMatch(h.p.data.actionHint,/握住|已选/);assert.equal(h.p.data.previewing,false);h.flush();assert.equal(h.p._preview,null);assert.deepEqual(copy(h.p._games),formal);
+ const fail=dragRacePage(),before=copy(fail.p._games);fail.fault.allSetData=true;dragStart(fail);dragEnd(fail);assert.equal(fail.p._fault,true);assert.equal(fail.p._drop,null);assert.equal(fail.p._gesture,null);assert.deepEqual(copy(fail.p._games),before);
+});
+test('drag r7 final coordinates, rejected payloads and source/target alternatives retain original boundaries',()=>{
+ const invalid=[
+  h=>h.touch('touchEnd','A',[[58,220]],[[58,220]]),
+  h=>h.touch('touchEnd','A',[],[[58,220,99]]),
+  h=>h.p.touchEnd({...h.event({id:'A'}),touches:[],changedTouches:[{identifier:1,pageX:58,pageY:220}]}),
+  h=>h.touch('touchEnd','S',[],[[58,220]]),
+ ];
+ for(const end of invalid){const h=dragRacePage(),formal=copy(h.p._games);dragStart(h);dragMove(h);end(h);assert.equal(h.p._drop,null);assert.equal(h.p._preview,null);assert.deepEqual(copy(h.p._games),formal);}
+ const final=queuedDrag();final.fault.queryDelay=true;releaseViews(final);const query=final.queries.shift();final.rects[0].left=400;query();assert.equal(final.p._preview,null);assert.match(final.text(),/没有倒水，可以重新试倒/);
+ const fresh=dragRacePage();dragStart(fresh);fresh.touch('touchMove','A',[[260,210]]);dragEnd(fresh);assert.equal(fresh.p._preview.action,'A>S','use end rather than last move');
+ const tap=dragRacePage();dragStart(tap);tap.touch('touchEnd','A',[],[[159,320]]);assert.equal(tap.p._selected,'A');assert.equal(tap.p._preview,null);
+ const same=dragRacePage();dragStart(same);same.touch('touchMove','A',[[159,220]]);same.touch('touchEnd','A',[],[[159,220]]);assert.equal(same.p._preview,null);
+ const empty=dragRacePage();empty.touch('touchStart','B',[[260,320]]);assert.equal(empty.p._gesture,null);assert.match(empty.text(),/这里没有水/);
+ const full=harness();full.enter();full.move('S>A');full.touch('touchStart','S',[[40,320]]);full.touch('touchMove','S',[[140,210]]);full.touch('touchEnd','S',[],[[140,210]]);assert.equal(full.p._preview,null);assert.match(full.text(),/目标已经满了/);
+});
+test('drag r7 authorization time counts toward the original end deadline, not a renewed timer',()=>{
+ const h=dragRacePage(),formal=copy(h.p._games);dragStart(h);dragMove(h);
+ const original=h.runtime.readFamilySnapshot;h.runtime.readFamilySnapshot=function(active){h.elapse(1500);return original(active);};dragEnd(h);
+ assert.equal(h.p._drop,null);assert.equal(h.p._dropTimer,null);assert.equal(h.p._preview,null);assert.match(h.text(),/位置没有及时更新/);assert.deepEqual(copy(h.p._games),formal);
+});
+test('drag r7 late old background query cannot steal the owned final measurement or overwrite its result',()=>{
+ const h=dragRacePage(),formal=copy(h.p._games);h.fault.queryDelay=true;h.p.measure();const old=h.queries.shift();
+ h.fault.delay=true;dragStart(h);dragMove(h);dragEnd(h);releaseViews(h);assert.equal(h.queries.length,1);const final=h.queries.shift();
+ old();assert.equal(h.p._preview,null);assert.ok(h.p._drop);final();h.fault.queryDelay=false;h.flush();assert.equal(h.p._preview.action,'A>S');old();assert.equal(h.p._preview.action,'A>S');assert.deepEqual(copy(h.p._games),formal);
+});
+test('drag r7 unknown/unprepared/rest at physical end never become a busy-only queued request',()=>{
+ for(const invalidate of [h=>{h.fault.read=true;},h=>h.unprepare(),h=>h.expire()]){
+  const h=dragRacePage();h.fault.delay=true;dragStart(h);dragMove(h);invalidate(h);dragEnd(h);assert.equal(h.p._drop,null);assert.equal(h.p._gesture,null);assert.equal(h.p._preview,null);h.flush();assert.equal(h.p._preview,null);
+ }
+});
+test('drag r7 a readonly check crossing the deadline cannot consume a late final point',()=>{
+ const h=dragRacePage(),formal=copy(h.p._games);dragStart(h);dragMove(h);h.fault.queryDelay=true;dragEnd(h);h.elapse(1490);
+ const original=h.runtime.readStateChecked;h.runtime.readStateChecked=()=>{h.elapse(10);return original();};h.queries.shift()();
+ assert.equal(h.p._drop,null);assert.equal(h.p._preview,null);assert.match(h.text(),/位置没有及时更新/);assert.deepEqual(copy(h.p._games),formal);
 });
