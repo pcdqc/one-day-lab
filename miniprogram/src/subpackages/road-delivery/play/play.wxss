@@ -94,3 +94,6 @@
 .rd-dock>.rd-tool{flex-direction:column;gap:0}
 .rd-tool-icon{font-size:18px;line-height:18px;height:18px;font-weight:700}
 @media (max-width:300px){.rd-tool-icon{display:none}}
+
+/* Keep narrow ownership text readable within the same 44px status box. */
+.rd-status>.rd-level-short{font-size:18px;line-height:22px;letter-spacing:0;text-shadow:none;font-weight:600}

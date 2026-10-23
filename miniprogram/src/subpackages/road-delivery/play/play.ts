@@ -23,7 +23,7 @@ Page({
     pendingLevel: 0, pendingName: '', pendingDecision: '', pendingStarted: false, levelName: '', levelIntro: '', levelStock: { curve: 2, straight: 2 }, completedCount: 0,
     levelCards: [] as Array<{ id: number; name: string; status: string; current: boolean; started: boolean; selected: boolean; decision: string }>,
     motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
-    stock: { curve: 2, straight: 1 }, task: ROAD_TASKS[1], taskParts: roadTaskParts(1), feedback: '', feedbackLines: [] as string[], ownerText: '', canRotate: false, canRemove: false, mustRetry: false, feedbackStatus: 'ready', retryLabel: '回站重试', retryDescription: '', rows: [] as Array<{key: string; cells: Array<Record<string, unknown>>}>,
+    stock: { curve: 2, straight: 1 }, task: ROAD_TASKS[1], taskParts: roadTaskParts(1), feedback: '', feedbackLines: [] as string[], ownerText: '', ownerShortText: '', narrowHeader: false, canRotate: false, canRemove: false, mustRetry: false, feedbackStatus: 'ready', retryLabel: '回站重试', retryDescription: '', rows: [] as Array<{key: string; cells: Array<Record<string, unknown>>}>,
     selection: '', materialGlyph: '', previewStraight: 'NS', previewCurve: 'NE', metadata: ROAD_METADATA },
   onLoad() { this._epoch = familyClearEpoch(); },
   alive() { return this._visible && !this._leaving && this._epoch === familyClearEpoch(); },
@@ -46,7 +46,7 @@ Page({
     const cell = Math.max(0, Math.min(((i.windowWidth || 320) - 16) / 5, (available - budget) / rows));
     const fixedFits = cell >= 48, scrollTap = !fixedFits && (i.windowWidth || 320) >= 240;
     const side = scrollTap ? 48 : cell;
-    return { width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0,
+    return { width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0, narrowHeader: (i.windowWidth || 320) <= 300,
       fixedFits, scrollTap, fits: fixedFits || scrollTap, scrollViewport: Math.max(1, available - 152),
       materialsHeight: scrollTap ? 48 : 48 + 16 * u, dockHeight: scrollTap ? 48 : 48 + 8 * u,
       layoutGaps: scrollTap ? 8 : 8 + 16 * u, layoutBudget: scrollTap ? 152 : budget };
@@ -146,7 +146,8 @@ Page({
       canRemove: editable && Boolean(selectedRoad && pad && !roadLocked(s, pad.id)),
       retryLabel: s.owner === 'car' ? '还伞重试' : '回站重试',
       retryDescription: s.owner === 'car' ? `车回站，伞还给${source}，道路保留` : '车回站重试，道路和材料保留',
-      ownerText: s.owner === 'car' ? '伞在车斗里' : `伞在${s.owner === 'rabbit' ? '小兔' : '奶奶'}手里`, rows,
+      ownerText: s.owner === 'car' ? '伞在车斗里' : `伞在${s.owner === 'rabbit' ? '小兔' : '奶奶'}手里`,
+      ownerShortText: s.owner === 'car' ? '车载伞' : `${s.owner === 'rabbit' ? '小兔' : '奶奶'}持伞`, rows,
       selection: material ? `${material === 'NS' || material === 'EW' ? '直路' : '弯路'}：${ports[material]}相连` : pad ? `${pad.name}：${selectedRoad ? ports[selectedRoad] + '相连' : '空纸槽'}` : '点材料，再点空纸槽',
       materialGlyph: material ? glyph[material] : '', previewStraight: preview === 'NS' || preview === 'EW' ? preview : 'NS',
       previewCurve: preview && preview !== 'NS' && preview !== 'EW' ? preview : 'NE', token: this._session });

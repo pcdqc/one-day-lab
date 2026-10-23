@@ -1,6 +1,7 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { createRoad, roadLevel, roadPads, roadAt, type RoadState, type Owner } from '../packages/family/road-delivery.ts';
+import { createRoad, reduceRoad, roadLevel, roadPads, roadAt, type RoadAction, type RoadState, type Owner } from '../packages/family/road-delivery.ts';
 import { drawRoad, roadCarPoint } from '../miniprogram/src/subpackages/road-delivery/play/scene.ts';
 
 type Point = { x: number; y: number };
@@ -326,11 +327,12 @@ test('纸玩人物/房屋与唯一动态伞在六关各门口方向和大字下�
 
 
 test('新人物美术的取送交接中间帧只绘一把伞，沿真实车握点与新人物握点插值',()=>{
- const art=Object.fromEntries(['rabbit','grandma','rabbitHouse','grandmaHouse'].map(k=>[k,{id:k}])) as any;
+ const art=Object.fromEntries(['rabbit','grandma','rabbitHouse','grandmaHouse','car'].map(k=>[k,{id:k}])) as any;
  for(let id=1;id<=6;id++)for(const width of [240,359])for(const large of [false,true])for(const owner of ['rabbit','grandma'] as const){
   const a={...createRoad(id),owner:'car' as const},b={...a,owner,status:'complete' as const},start=canvas(),end=canvas();drawRoad(start.ctx,a,{art,width,large});drawRoad(end.ctx,b,{art,width,large});
   const from=umbrellaAnchor(start),to=umbrellaAnchor(end);
-  for(const progress of [0,.3,.65,.8,1]){const c=canvas();drawRoad(c.ctx,b,{art,width,large,previous:a,progress});const point=umbrellaAnchor(c),t=Math.max(0,Math.min(1,(progress-.65)/.35));assert.ok(Math.hypot(point.x-(from.x+(to.x-from.x)*t),point.y-(from.y+(to.y-from.y)*t))<.001);assert.equal(c.images.length,4);}
+  const center=roadCarPoint(a);assert.ok(Math.abs(Math.hypot(from.x-center.x,from.y-center.y)-11.25)<1e-8,'PNG car uses the enlarged grip');
+  for(const progress of [0,.3,.65,.8,1]){const c=canvas();drawRoad(c.ctx,b,{art,width,large,previous:a,progress});const point=umbrellaAnchor(c),t=Math.max(0,Math.min(1,(progress-.65)/.35));assert.ok(Math.hypot(point.x-(from.x+(to.x-from.x)*t),point.y-(from.y+(to.y-from.y)*t))<.001);assert.equal(c.images.length,5);}
  }
 });
 
@@ -343,4 +345,35 @@ test('纸玩车辆PNG沿真实道路旋转，六关断口停点与过渡帧完�
    for(const progress of [0,.5,1]){const c=canvas();drawRoad(c.ctx,s,{art,previous,progress});const images=c.images.filter(i=>i.image===car);assert.equal(images.length,1);for(const p of images[0].points)assert.ok(p.x>=0&&p.x<=500&&p.y>=0&&p.y<=l.height*100);}
   }
  }
+});
+
+
+test('六关所有取伞方向及连续归还证书中的PNG车辆与人物同绘，行进/转弯/交接抽样帧不裁切',()=>{
+ const certificates=JSON.parse(readFileSync('docs/parent-child/road-delivery-six-levels-certificates-20261022.json','utf8'));
+ const art=Object.fromEntries(['rabbit','grandma','rabbitHouse','grandmaHouse','car'].map(k=>[k,{id:k}])) as any;
+ let frames=0,transfers=0;
+ function replay(initial:RoadState,actions:RoadAction[]) {
+  let state=initial;
+  for(const action of actions){const previous=state;state=reduceRoad(state,action);if(action.type!=='step')continue;
+   assert.notDeepEqual(state,previous,'certificate step advances the real reducer');
+   for(const width of [240,414])for(const large of [false,true])for(const progress of [0,.3,.65,.8,1]){
+    const c=canvas();drawRoad(c.ctx,state,{art,width,large,previous,progress});
+    assert.equal(c.images.length,5);assert.equal(c.umbrellaOrigins.length,1);assert.ok(c.balanced());
+    const car=c.images.find(i=>i.image===art.car)!;const height=roadLevel(state).height*100;
+    for(const p of car.points)assert.ok(p.x>=0&&p.x<=500&&p.y>=0&&p.y<=height,`L${state.level} mission${state.mission} ${JSON.stringify(state.car)} p${progress} car clips canvas`);
+    // Convex sprite boxes must be separated along x or y from every portrait.
+    const bounds=(ps:Point[])=>({left:Math.min(...ps.map(p=>p.x)),right:Math.max(...ps.map(p=>p.x)),top:Math.min(...ps.map(p=>p.y)),bottom:Math.max(...ps.map(p=>p.y))});
+    const cb=bounds(car.points);
+    for(const person of c.images.filter(i=>i.image===art.rabbit||i.image===art.grandma)) {const pb=bounds(person.points);assert.ok(cb.right<=pb.left||cb.left>=pb.right||cb.bottom<=pb.top||cb.top>=pb.bottom,'moving truck does not cover a person');}
+    frames++;
+   }
+   if(previous.owner!==state.owner)transfers++;
+  }
+  assert.equal(state.status,'complete');return state;
+ }
+ for(const level of certificates.levels){
+  const finals=level.missions[0].certificates.map((c:{actions:RoadAction[]})=>replay(createRoad(level.definition.id),c.actions));
+  for(const continuation of level.continuation)replay(reduceRoad(finals[continuation.firstStrategy],{type:'next'}),continuation.certificate.actions);
+ }
+ assert.ok(frames>5000);assert.ok(transfers>=48);
 });

@@ -613,3 +613,14 @@ test('真实取伞交接进行中素材就绪不切换握点，交接结束后�
  assert.deepEqual([...h.rafs.keys()],frames);assert.equal(p._drawGen,draw);assert.equal(p._art,null);assert.ok(p._pendingArt);assert.deepEqual(plain(p._game),game);
  h.flush(p);assert.ok(p._art);assert.equal(p._pendingArt,null);assert.deepEqual(plain(p._game),game);assert.equal(h.timeouts.size,0);p.onHide();
 });
+
+
+test('240/300短标题与301宽标题同源显示真实持伞人，resize不改关卡与所有者',async()=>{
+ const h=await harness();Object.assign(h.viewport,{windowWidth:240,windowHeight:536});const p=h.enter();p.setData({large:true});
+ const check=(owner,short,full)=>{assert.equal(p._game.owner,owner);assert.equal(p.data.ownerShortText,short);assert.equal(p.data.ownerText,full);};
+ assert.equal(p.data.narrowHeader,true);check('rabbit','小兔持伞','伞在小兔手里');
+ h.place(p,'D','SW');h.place(p,'C','NE');h.act(p,'run');h.pump(p);check('car','车载伞','伞在车斗里');
+ const saved=plain(p._game);for(const width of [300,301,375,240]){h.viewport.windowWidth=width;p.onResize();h.flush(p);assert.equal(p.data.narrowHeader,width<=300);assert.deepEqual(plain(p._game),saved);check('car','车载伞','伞在车斗里');}
+ h.pad(p,'C');h.pad(p,'B');h.act(p,'rotate');h.act(p,'rotate');h.act(p,'run');h.pump(p);check('grandma','奶奶持伞','伞在奶奶手里');
+ h.act(p,'tools');assert.equal(p.data.narrowHeader,true);check('grandma','奶奶持伞','伞在奶奶手里');p.onHide();
+});
