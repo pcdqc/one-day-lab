@@ -1,3 +1,4 @@
+import { hasPortrait, toyPortrait, type RoadArt } from './art.ts';
 import { roadAt, roadPad, roadLevel, type RoadState, type Road, type Direction, type Pad, type Owner } from '../../../../../packages/family/road-delivery.ts';
 type Point = { x: number; y: number };
 const ports: Record<Direction, Point> = { N: { x: 50, y: 0 }, E: { x: 100, y: 50 }, S: { x: 50, y: 100 }, W: { x: 0, y: 50 } };
@@ -41,14 +42,15 @@ function houseAnchor(s: RoadState, owner: 'rabbit' | 'grandma', spriteScale: num
 function portraitGrip(anchor: { dx: number; dy: number }): Point {
   return { x: anchor.dx ? anchor.dx * 17 : 27, y: 5 + anchor.dy * 11 };
 }
-function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number): Point {
+function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number, art?: RoadArt | null, font = 0): Point {
   if (owner === 'car') return { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 };
+  if (hasPortrait(art, owner)) return toyPortrait(s, owner, font).grip;
   const anchor = houseAnchor(s, owner, spriteScale), grip = portraitGrip(anchor);
   // The arm is painted inside courtyard's spriteScale × 1.2 transform.
   // Both folded and open umbrella shafts pass through their local origin.
   return { x: anchor.x + spriteScale * 1.2 * grip.x, y: anchor.y + spriteScale * 1.2 * grip.y };
 }
-export type RoadPresentation = { suppressGapMarker?: boolean; previous?: RoadState | null; progress?: number; selected?: Pad | null;
+export type RoadPresentation = { art?: RoadArt | null; suppressGapMarker?: boolean; previous?: RoadState | null; progress?: number; selected?: Pad | null;
   ghost?: { road: Road; x: number; y: number } | null; large?: boolean; width?: number };
 function paper(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number) {
   ctx.beginPath(); ctx.moveTo(x + radius, y); ctx.lineTo(x + w - radius, y); ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
@@ -57,6 +59,7 @@ function paper(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   ctx.lineTo(x, y + radius); ctx.quadraticCurveTo(x, y, x + radius, y); ctx.closePath();
 }
 export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentation: RoadPresentation = {}) {
+  const art = presentation.art;
   const level = roadLevel(s), height = level.height * 100;
   const font = (presentation.large ? 22 : 18) * 500 / (presentation.width || 240);
   // More space between the fixed-size Chinese labels and road edges on wide
@@ -67,8 +70,8 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   const previous = presentation.previous && roadLevel(presentation.previous).id === level.id ? presentation.previous : null, p = clamp(presentation.progress ?? 1);
   const transfer = previous && previous.owner !== s.owner;
   const car = vehicle(s, previous, transfer ? clamp(p / .65) : p);
-  ctx.clearRect(0, 0, 500, height); ctx.fillStyle = '#d6e6ca'; ctx.fillRect(0, 0, 500, height);
-  paper(ctx, 3, 3, 494, height - 6, 11); ctx.fillStyle = '#e7f2de'; ctx.fill(); ctx.strokeStyle = '#bed2b0'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.clearRect(0, 0, 500, height); ctx.fillStyle = '#749a59'; ctx.fillRect(0, 0, 500, height);
+  paper(ctx, 3, 3, 494, height - 6, 11); ctx.fillStyle = '#9cbb71'; ctx.fill(); ctx.strokeStyle = '#bed2b0'; ctx.lineWidth = 2; ctx.stroke();
   function tile(x: number, y: number, road: Road, editable: boolean) {
     const entry = road[0] as Direction, exit = [...road].find(d => d !== entry) as Direction;
     ctx.save(); ctx.translate(x * 100, y * 100);
@@ -84,19 +87,24 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     const ox = x * 100, oy = y * 100;
     if (road) {
       paper(ctx, ox + 4, oy + (selected ? 10 : 8), 92, 89, 7); ctx.fillStyle = selected ? '#91b8c9' : '#b7ccbd'; ctx.fill();
-      paper(ctx, ox + 4, oy + 3, 92, 90, 7); ctx.fillStyle = '#f8fcff'; ctx.fill(); ctx.strokeStyle = selected ? '#26789b' : '#a7c1c7'; ctx.lineWidth = selected ? 3 : 1.5; ctx.stroke();
+      paper(ctx, ox + 4, oy + 3, 92, 90, 7); ctx.fillStyle = '#fff3d8'; ctx.fill(); ctx.strokeStyle = selected ? '#d79f25' : '#d2c29b'; ctx.lineWidth = selected ? 3 : 1.5; ctx.stroke();
       if (selected) { paper(ctx, ox + 9, oy + 8, 82, 80, 4); ctx.strokeStyle = '#63a7c3'; ctx.lineWidth = 1.5; ctx.stroke(); }
       ctx.strokeStyle = selected ? '#26789b' : '#a0b7bf'; ctx.lineWidth = 1.5;
       for (let n = 0; n < 3; n++) { ctx.beginPath(); ctx.moveTo(ox + 77 + n * 5, oy + 12); ctx.lineTo(ox + 73 + n * 5, oy + 18); ctx.stroke(); }
       tile(x, y, road, true);
     } else {
       paper(ctx, ox + 5, oy + 5, 90, 89, 6); ctx.fillStyle = '#cadccb'; ctx.fill();
-      paper(ctx, ox + 7, oy + 8, 86, 83, 5); ctx.fillStyle = '#f4faf0'; ctx.fill();
-      ctx.strokeStyle = selected ? '#26789b' : '#91aca5'; ctx.lineWidth = selected ? 3 : 2;
+      paper(ctx, ox + 7, oy + 8, 86, 83, 5); ctx.fillStyle = '#98b96b'; ctx.fill();
+      ctx.strokeStyle = selected ? '#ffd555' : '#f1f6d2'; ctx.lineWidth = selected ? 3 : 2;
       ctx.setLineDash([6, 5]); paper(ctx, ox + 9, oy + 10, 82, 79, 5); ctx.stroke(); ctx.setLineDash([]);
     }
   }
   for (let y = 0; y < level.height; y++) for (let x = 0; x < 5; x++) {
+    const ox=x*100, oy=y*100;
+    paper(ctx,ox+2,oy+7,96,92,12); ctx.fillStyle='#627e47'; ctx.fill();
+    paper(ctx,ox+2,oy+1,96,93,12); ctx.fillStyle='#a9c87d'; ctx.fill();
+    if (art?.grass) { ctx.save(); ctx.clip(); ctx.drawImage(art.grass,ox+2,oy+1,96,93); ctx.restore(); }
+    ctx.strokeStyle='#d9e5ad'; ctx.lineWidth=2; ctx.stroke();
     const pad = roadPad(x, y, s), road = roadAt(s, x, y);
     if (pad) piece(x, y, road, presentation.selected === pad.id);
     else if (road) tile(x, y, road, false);
@@ -118,6 +126,13 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     // A short perpendicular doorstep, well below the 26-unit vehicle lane.
     ctx.save(); ctx.translate(px*100+50+anchor.dx*47+(anchor.dy > 0 ? 34 : anchor.dy < 0 ? 12 : 0),py*100+50+anchor.dy*47); ctx.rotate(doorwayAngle);
     ctx.fillStyle = '#967b57'; ctx.fillRect(-1.5,-7,3,14); ctx.restore();
+    if (hasPortrait(art, owner)) {
+      const a = toyPortrait(s,owner,font), h=a.house, b=a.body;
+      ctx.drawImage(art![rabbit?'rabbitHouse':'grandmaHouse']!,a.x+h.x,a.y+h.y,h.width,h.height);
+      ctx.save(); ctx.translate(a.x+50,a.y+b.y); ctx.scale(a.side,1);
+      ctx.drawImage(art![owner]!, -b.width/2,0,b.width,b.height); ctx.restore();
+      return;
+    }
     ctx.save(); ctx.translate(anchor.x, anchor.y); ctx.scale(spriteScale, spriteScale); ctx.translate(0, -124);
     paper(ctx, x - 39, 105, 78, 56, 5); ctx.fillStyle = '#d3bea0'; ctx.fill();
     paper(ctx, x - 37, 101, 74, 56, 4); ctx.fillStyle = rabbit ? '#ead4ae' : '#d1d9c7'; ctx.fill();
@@ -144,7 +159,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `${font}px sans-serif`; ctx.fillStyle = '#3d594a';
   for (const owner of ['rabbit', 'grandma'] as const) {
-    const anchor = houseAnchor(s,owner,spriteScale); ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', anchor.x, anchor.labelY);
+    const anchor = hasPortrait(art,owner) ? {x:toyPortrait(s,owner,font).x+50,labelY:toyPortrait(s,owner,font).labelY} : houseAnchor(s,owner,spriteScale); ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', anchor.x, anchor.labelY);
   }
   const [sx, sy] = level.stationSign, [stationX, stationY] = level.station.position;
   const signWidth = Math.min(94,Math.max(56,font*2+8)), signHeight = Math.min(54,Math.max(35,font+10));
@@ -157,17 +172,18 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.lineTo(sx * 100 + 50 + signDx * 49, sy * 100 + 47 + signDy * 28); ctx.stroke();
   ctx.save(); ctx.translate(car.x,car.y); ctx.rotate(car.angle);
   ctx.fillStyle = '#3b4b45'; for (const x of [-14,12]) { paper(ctx,x,-16,8,7,2); ctx.fill(); paper(ctx,x,9,8,7,2); ctx.fill(); }
-  paper(ctx,-23,-12,48,24,4); ctx.fillStyle = '#37758a'; ctx.fill(); ctx.strokeStyle = '#245368'; ctx.lineWidth = 1.5; ctx.stroke();
-  paper(ctx,7,-10,15,20,3); ctx.fillStyle = '#5e9bad'; ctx.fill(); ctx.fillStyle = '#d6e7dd'; ctx.fillRect(11,-7,7,14);
+  paper(ctx,-23,-12,48,24,4); ctx.fillStyle = '#d95d46'; ctx.fill(); ctx.strokeStyle = '#245368'; ctx.lineWidth = 1.5; ctx.stroke();
+  paper(ctx,7,-10,15,20,3); ctx.fillStyle = '#ed8a6c'; ctx.fill(); ctx.fillStyle = '#d6e7dd'; ctx.fillRect(11,-7,7,14);
   ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4); ctx.restore();
-  const finalUmbrella = ownerPoint(s,s.owner,car,spriteScale), umbrella = transfer ? mix(ownerPoint(s,previous.owner,car,spriteScale),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
+  const finalUmbrella = ownerPoint(s,s.owner,car,spriteScale,art,font), umbrella = transfer ? mix(ownerPoint(s,previous.owner,car,spriteScale,art,font),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
   const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9);
   // Open outwards from the holding hand, leaving the face visible. Vertical
   // doorways need more lateral clearance than a hand already beside the face.
   const holder = s.owner === 'car' ? null : houseAnchor(s,s.owner,spriteScale);
   const side = holder && holder.dx < 0 ? -1 : 1;
-  const canopy = holder?.dx ? 20 : 16, radius = holder?.dx ? 20 : 14;
-  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.scale(.8,.8);
+  const toyOwner = s.owner !== 'car' && hasPortrait(art,s.owner);
+  const canopy = toyOwner ? 16 : holder?.dx ? 20 : 16, radius = toyOwner ? 14 : holder?.dx ? 20 : 14;
+  ctx.save(); ctx.translate(umbrella.x,umbrella.y); ctx.scale(toyOwner ? .6 : .8,toyOwner ? .6 : .8);
   ctx.strokeStyle = '#79533c'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath();
   if (open) {
     // This complete slanted shaft passes through the hand at local (0,0).

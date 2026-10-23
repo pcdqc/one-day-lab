@@ -11,6 +11,7 @@ function outsideName(p:Point,label:TextBox,margin=0) { return p.x<label.x-label.
 function canvas() {
   let matrix = [1, 0, 0, 1, 0, 0], style: Record<string, unknown> = {}, points: Point[] = [], polygon: Point[] = [];
   const stack: Array<{ matrix: number[]; style: Record<string, unknown> }> = [];
+  const images: Array<{image:unknown;points:Point[]}> = [];
   const texts: Array<Point & { text: string; font: number }> = [], umbrellas: Point[][] = [], umbrellaOrigins: Point[] = [], canopies: Point[][] = [], facial: Point[] = [], headContours: Point[][] = [], shafts: Array<{path:Point[];radius:number}> = [], stones: Array<{center:Point; rx:number; ry:number; angle:number}> = [], thresholds: Point[][] = [], signPanels: Point[][] = [], hands: Array<{owner: 'rabbit' | 'grandma'; point: Point}> = [], cars: Array<Point & { angle: number }> = [], editableRoads: Point[][] = [], spritePaths: Point[][] = [], clears: number[][] = [];
   const point = (x: number, y: number) => ({ x: matrix[0] * x + matrix[2] * y + matrix[4], y: matrix[1] * x + matrix[3] * y + matrix[5] });
   const methods: Record<string, (...args: any[]) => void> = {
@@ -26,11 +27,12 @@ function canvas() {
     fill() { if(style.fillStyle==='#e5dcc4')signPanels.push([...points]); if(style.fillStyle==='#cf7441')canopies.push([...polygon]); if(matrix[0]>=.49 && matrix[0]<1 && matrix[1]===0 && matrix[2]===0) spritePaths.push([...points]); },
     stroke() { if (style.lineWidth === 6 && (style.strokeStyle === '#b67c59' || style.strokeStyle === '#858fa9')) hands.push({owner:style.strokeStyle === '#b67c59' ? 'rabbit':'grandma',point:points.at(-1)!}); if (style.strokeStyle === '#527d8b') editableRoads.push([...points]); if (style.strokeStyle === '#79533c') {umbrellas.push([...points]);umbrellaOrigins.push(point(0,0));shafts.push({path:[...polygon],radius:Number(style.lineWidth)*Math.hypot(matrix[0],matrix[1])/2});} if (style.strokeStyle === '#245368') cars.push({x:matrix[4],y:matrix[5],angle:Math.atan2(matrix[1],matrix[0])}); },
     fillRect(x,y,w,h) { if(style.fillStyle==='#967b57')thresholds.push([point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]); },
+    drawImage(image,x,y,w,h) { images.push({image,points:[point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]}); },
     fillText(text,x,y) { texts.push({ text, ...point(x,y), font: parseFloat(String(style.font)) }); },
     clearRect(...args) { clears.push(args); },
   };
   const ctx = new Proxy({}, { set(_t,key,value) { style[String(key)] = value; return true; }, get(_t,key) { return methods[String(key)] || (() => {}); } }) as CanvasRenderingContext2D;
-  return { ctx, texts, umbrellas, umbrellaOrigins, canopies, facial, headContours, shafts, stones, thresholds, signPanels, hands, cars, editableRoads, spritePaths, clears, balanced: () => stack.length === 0 };
+  return { ctx, images, texts, umbrellas, umbrellaOrigins, canopies, facial, headContours, shafts, stones, thresholds, signPanels, hands, cars, editableRoads, spritePaths, clears, balanced: () => stack.length === 0 };
 }
 const anchors = [
   { labels: [[150,176],[350,176],[350,347]], owners: [[139.8,134],[360.2,134]] },
@@ -305,4 +307,19 @@ test('所有竖向持伞完整形状避开实绘脸耳，格边/姓名/道路及
       assert.equal(c.canopies.length,1);assert.equal(c.shafts.length,1);
     }
   }
+});
+
+
+test('纸玩人物/房屋与唯一动态伞在六关各门口方向和大字下不遮名字、不越人物格', () => {
+ const art=Object.fromEntries(['rabbit','grandma','rabbitHouse','grandmaHouse'].map(k=>[k,{id:k}])) as any;
+ for(let id=1;id<=6;id++)for(const width of [240,359,414])for(const large of [false,true])for(const owner of ['rabbit','grandma'] as const){
+  const s={...createRoad(id),owner,status:'complete' as const}, c=canvas();drawRoad(c.ctx,s,{art,width,large});
+  assert.equal(c.images.length,4);assert.equal(c.umbrellas.length,1);assert.equal(c.hands.length,0,'no duplicate fallback characters');
+  for(const record of c.images){const who=(record.image as any).id.startsWith('rabbit')?'rabbit':'grandma', [x,y]=roadLevel(s).portraits[who]; const label=c.texts.find(t=>t.text===(who==='rabbit'?'小兔':'奶奶'))!;
+   for(const point of record.points){assert.ok(point.x>=x*100&&point.x<=(x+1)*100&&point.y>=y*100&&point.y<=(y+1)*100);assert.ok(outsideName(point,label,1),'art stays clear of live name');}
+  }
+  const [x,y]=roadLevel(s).portraits[owner],label=c.texts.find(t=>t.text===(owner==='rabbit'?'小兔':'奶奶'))!;
+  for(const point of c.canopies.flat()){assert.ok(point.x>=x*100&&point.x<=(x+1)*100&&point.y>=y*100&&point.y<=(y+1)*100,`L${id} ${owner} ${width} ${large} umbrella`);assert.ok(outsideName(point,label,1),'umbrella does not cover name');}
+  assert.ok(c.balanced());
+ }
 });

@@ -1,0 +1,179 @@
+{
+  "status": "draft",
+  "generator": "built-in imagegen",
+  "reference": "approved-design.png",
+  "sourceAtlasSha256": "518edeac00f55cfbcab8518f4fa8991bb7dc8233bc0028f09e7508f72eb269d7",
+  "sourceEnvironmentSha256": "cafa5421332f06930e33893068dd4c156e94d5b4fba408d3ea3314e63bc00ff6",
+  "sourceAtlasSize": [
+    1254,
+    1254
+  ],
+  "files": [
+    {
+      "file": "toy-rabbit.png",
+      "crop": [
+        160,
+        50,
+        575,
+        660
+      ],
+      "size": [
+        136,
+        200
+      ],
+      "alphaBounds": [
+        1,
+        0,
+        136,
+        200
+      ],
+      "bytes": 32519,
+      "sha256": "30f7472ce1776bc3a7012a73365401294d9fd1fccf003d0b631fef331eac60df"
+    },
+    {
+      "file": "toy-grandma.png",
+      "crop": [
+        735,
+        40,
+        1170,
+        660
+      ],
+      "size": [
+        140,
+        200
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        140,
+        200
+      ],
+      "bytes": 40163,
+      "sha256": "fdac5bfeb6505248ed998f59e5d816b788cc0995243936e7afb8bbc619a4d192"
+    },
+    {
+      "file": "toy-rabbit-house.png",
+      "crop": [
+        70,
+        680,
+        590,
+        1215
+      ],
+      "size": [
+        208,
+        214
+      ],
+      "alphaBounds": [
+        2,
+        0,
+        208,
+        212
+      ],
+      "bytes": 60674,
+      "sha256": "d845030e74e426cdf0752102e070c80f9be506a2c89d879e892d2a935ee84bca"
+    },
+    {
+      "file": "toy-grandma-house.png",
+      "crop": [
+        670,
+        680,
+        1190,
+        1215
+      ],
+      "size": [
+        208,
+        214
+      ],
+      "alphaBounds": [
+        2,
+        4,
+        206,
+        214
+      ],
+      "bytes": 61252,
+      "sha256": "4a96cd55ff4838ec4b9509825fae7a8f3322ae18a4b109f0f1f19820b4cd0193"
+    },
+    {
+      "file": "toy-rabbit-avatar.png",
+      "crop": [
+        190,
+        110,
+        480,
+        400
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        80,
+        80
+      ],
+      "bytes": 10993,
+      "sha256": "7fb1783c25fafd970cd1eee8cccf8e0fda36b596066e90bb2f6480dc337d78a1"
+    },
+    {
+      "file": "toy-grandma-avatar.png",
+      "crop": [
+        770,
+        90,
+        1090,
+        410
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        80,
+        80
+      ],
+      "bytes": 14501,
+      "sha256": "1b40962106541a393ab23061229a6ce5c5424b63143445e0c4bb0f2ceac8341f"
+    },
+    {
+      "file": "toy-environment.jpg",
+      "size": [
+        540,
+        960
+      ],
+      "bytes": 109830,
+      "sha256": "0ead3d83aa660464ff1ba7fa1ce460f20f6a6a7a158020e03f03d2580c08f802"
+    },
+    {
+      "file": "toy-grass.jpg",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 2683,
+      "sha256": "a0629de34083555792713326ae13462791c28886680025444502b46ddb4726ad"
+    }
+  ],
+  "characterGrip": {
+    "rabbit": [
+      0.915,
+      0.587
+    ],
+    "grandma": [
+      0.903,
+      0.598
+    ]
+  },
+  "humanRightsAgeReview": "pending",
+  "noThirdPartyDownloadedAssets": true,
+  "characterFoot": {
+    "rabbit": [
+      0.5,
+      0.96
+    ],
+    "grandma": [
+      0.5,
+      0.96
+    ]
+  }
+}

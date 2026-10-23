@@ -1,6 +1,7 @@
 import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, roadPrepared, prepareRoad } from '../../../lib/family-runtime.ts';
 import { createRoad, reduceRoad, roadStock, roadAt, roadPad, roadPads, roadLevel, roadHouse, roadLocked, ROAD_LEVELS, ROAD_TASKS, ROAD_METADATA, type RoadState, type Road, type Pad, type RoadAction } from '../../../../../packages/family/road-delivery.ts';
 import { drawRoad } from './scene.ts';
+import { loadRoadArt, type RoadArt } from './art.ts';
 import { roadFeedback, roadTaskParts, roadRecovery, type RoadNotice } from './presentation.ts';
 type Touch = { identifier: number; x?: number; y?: number; clientX?: number; clientY?: number };
 type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
@@ -14,6 +15,7 @@ Page({
   _game: null as RoadState | null, _notice: '' as RoadNotice, _choiceActive: false, _hasTried: false, _ignoreTapUntil: 0,
   _levels: {} as Record<number, { game: RoadState; tried: boolean }>,
   _clock: null as ReturnType<typeof setInterval> | null, _timer: null as ReturnType<typeof setTimeout> | null,
+  _art: null as RoadArt | null, _pendingArt: null as RoadArt | null, _disposeArt: null as (() => void) | null,
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
   _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _scrollRequest: 0, _raf: null as number | null,
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
@@ -30,7 +32,7 @@ Page({
   stopDraw() { ++this._drawGen; if (this._raf !== null && this._canvas) this._canvas.cancelAnimationFrame(this._raf); this._raf = null; if (this.data.busy) this.setData({ busy: false }); },
   stopDrive() { if (this._timer !== null) clearTimeout(this._timer); this._timer = null; this.stopDraw(); },
   cancelGesture() { this._gesture = null; this._ghost = null; },
-  releaseCanvas() { this.stopDrive(); this.cancelGesture(); ++this._canvasGen; this._canvas = null; this._ctx = null; this._rect = null; this._trayRect = null; },
+  releaseCanvas() { this.stopDrive(); this.cancelGesture(); ++this._canvasGen; this._disposeArt?.(); this._disposeArt = null; this._art = null; this._pendingArt = null; this._canvas = null; this._ctx = null; this._rect = null; this._trayRect = null; },
   dimensions() {
     const api = wx as typeof wx & { getWindowInfo?: () => WindowInfo };
     const i: WindowInfo = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(), h = i.windowHeight || 504;
@@ -122,7 +124,7 @@ Page({
         : l.portraits.grandma[0] === x && l.portraits.grandma[1] === y ? '奶奶' : '';
       const station = l.station.position[0] === x && l.station.position[1] === y;
       const sign = l.stationSign[0] === x && l.stationSign[1] === y;
-      return { key: `${x},${y}`, pad: pad?.id || '', road: road || '', car, place: house ? '门口' : portrait || (sign ? '车站' : ''),
+      return { key: `${x},${y}`, pad: pad?.id || '', road: road || '', car, portrait: portrait === '小兔' ? 'rabbit' : portrait === '奶奶' ? 'grandma' : '', place: house ? '门口' : portrait || (sign ? '车站' : ''),
         selected: pad?.id === this.data.selected, label: pad ? `${pad.name}纸槽，${road ? ports[road] + '相连' : '空'}${car ? '，小车占用' : ''}`
           : `${house ? house + '门口，' : portrait ? portrait + '，' : station || sign ? '车站，' : ''}${road ? ports[road] + '固定路' : '草地'}${car ? '，小车在这里' : ''}` };
     }) }));
@@ -176,7 +178,13 @@ Page({
           const dpr = Math.min(3, wx.getSystemInfoSync().pixelRatio || 1);
           canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
           ctx.scale(canvas.width / 500, canvas.height / (roadLevel(this._game || 1).height * 100));
-          this.stopDraw(); this._canvas = canvas; this._ctx = ctx; this._rect = r; this._trayRect = result[1] || null; this.draw();
+          this.stopDraw(); this._disposeArt?.(); this._art = null; this._pendingArt = null; this._canvas = canvas; this._ctx = ctx; this._rect = r; this._trayRect = result[1] || null; this.draw();
+          const current = () => this.alive() && gen === this._canvasGen && epoch === this._epoch && canvas === this._canvas && this.data.view === 'play' && !this.data.tools && !this.data.scrollTap && !this.data.canvasError;
+          this._disposeArt = loadRoadArt(canvas, current, art => {
+            if (!current()) return;
+            this._pendingArt = art;
+            if (!this.data.busy && !this._game?.running) this.draw();
+          });
         } catch { this.canvasFailed(); }
       });
     } catch { this.canvasFailed(); }
@@ -186,9 +194,11 @@ Page({
     const s = this._game, canvas = this._canvas, ctx = this._ctx;
     if (!s || !this.alive() || this.data.view !== 'play') return;
     if (!canvas || !ctx || this.data.canvasError || this.data.tools || this.data.scrollTap) { done?.(); return; }
-    const gen = this._drawGen, session = this._session;
+    if (this._pendingArt && !s.running) { this._art = this._pendingArt; this._pendingArt = null; }
+    // Pin the entire art/geometry set for this animation, including both owners.
+    const art = this._art, gen = this._drawGen, session = this._session;
     const render = (progress: number) => {
-      try { drawRoad(ctx, s, { previous, progress, selected: this.data.selected, ghost: this._ghost, large: this.data.large, width: this.data.width, suppressGapMarker: s.status === 'gap' && roadRecovery(s) === 'connected' }); return true; }
+      try { drawRoad(ctx, s, { art, previous, progress, selected: this.data.selected, ghost: this._ghost, large: this.data.large, width: this.data.width, suppressGapMarker: s.status === 'gap' && roadRecovery(s) === 'connected' }); return true; }
       catch { this.canvasFailed(); return false; }
     };
     if (!previous || !this.data.motion || !canvas.requestAnimationFrame) { if (render(1)) done?.(); return; }
@@ -200,7 +210,9 @@ Page({
       first ??= time; const progress = Math.min(1, Math.max(0, (time - first) / duration));
       if (!render(progress)) return;
       if (progress < 1) this._raf = canvas.requestAnimationFrame(frame);
-      else { this._raf = null; this.setData({ busy: false }); done?.(); }
+      else { this._raf = null; this.setData({ busy: false }); done?.();
+        if (this._pendingArt && !this._game?.running && this.alive() && canvas === this._canvas && gen === this._drawGen) this.draw();
+      }
     };
     this._raf = canvas.requestAnimationFrame(frame);
   },

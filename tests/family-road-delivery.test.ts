@@ -115,7 +115,7 @@ test('边界断口的真实车身在曲线上停稳，整段停止动效不被�
       if(k==='rotate')return(t:number)=>{const [a,b,c,d]=m,co=Math.cos(t),si=Math.sin(t);[m[0],m[1],m[2],m[3]]=[a*co+c*si,b*co+d*si,-a*si+c*co,-b*si+d*co];};
       if(k==='beginPath')return()=>{points=[];};if(k==='moveTo'||k==='lineTo')return point;
       if(k==='quadraticCurveTo')return(a:number,b:number,c:number,d:number)=>{point(a,b);point(c,d);};
-      if(k==='fill')return()=>{if(fill==='#37758a')bodies.push([...points]);};return()=>{};
+      if(k==='fill')return()=>{if(fill==='#d95d46')bodies.push([...points]);};return()=>{};
     }}) as CanvasRenderingContext2D;
     drawRoad(ctx,gap,{previous,progress,width:240});assert.equal(bodies.length,1);
     for(const [x,y] of bodies[0])assert.ok(x>=0&&x<=500&&y>=0&&y<=400,`裁车 ${progress}: ${x},${y}`);

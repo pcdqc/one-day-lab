@@ -105,7 +105,8 @@ async function harness() {
   const rect = { left: 40, top: 100, width: 240, height: 192 };
   const tray = { left: 10, top: 340, width: 300, height: 48 };
   const ctx = new Proxy({}, { get: (_, key) => key === 'measureText' ? () => ({ width: 30 }) : () => { draws++; if (fault.draw) throw Error('Mock draw failure'); }, set: () => true });
-  const canvas = { getContext: () => ctx, requestAnimationFrame: fn => { const n = ++id; rafs.set(n, fn); return n; }, cancelAnimationFrame: n => rafs.delete(n) };
+  const images = [];
+  const canvas = { createImage: () => { const image = {}; images.push(image); return image; }, getContext: () => ctx, requestAnimationFrame: fn => { const n = ++id; rafs.set(n, fn); return n; }, cancelAnimationFrame: n => rafs.delete(n) };
   function deliver(fn) { if (fault.delay) measures.push(fn); else fn(); }
 
   let definition, now = new Date(2026, 9, 21, 10).getTime(), id = 0, writes = 0;
@@ -205,7 +206,7 @@ async function harness() {
     assert.equal(p._game.status,'pickup');pad(p,'C');pad(p,'B');act(p,'rotate');act(p,'rotate');act(p,'run');pump(p);
     assert.equal(p._game.status,'complete');
   }
-  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,layouts,rafs,canvas,wx,
+  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,layouts,rafs,canvas,images,wx,
     advance:milliseconds=>{now+=milliseconds;},pulse:()=>{for(const tick of [...intervals.values()])tick();},writes:()=>writes};
 }
 
@@ -575,4 +576,26 @@ test('三动作底栏保留运行暂停，工具重试唯一可达且选关无�
  const desc=renderedRoad(p).find(e=>e.node.attrs.class==='rd-retry-help');assert.ok(desc);
  h.act(p,'restart');assert.match(p.data.feedback,/车已回站/);assert.equal(p.data.tools,true);
  h.act(p,'levels');assert.ok(!actions().some(a=>['run','restart','rotate','remove'].includes(a)));p.onHide();
+});
+
+
+test('素材在行车/交接中加载只登记就绪，不取消 RAF 或丢失下一步；释放后拒绝旧回调', async () => {
+ const h=await harness(),p=h.enter(), images=[...h.images];
+ h.tap(p,'action','run'); const drive=[...h.timeouts.values()];h.timeouts.clear();for(const callback of drive)callback();
+ assert.equal(p.data.busy,true); const rafs=[...h.rafs.keys()], generation=p._drawGen, game=plain(p._game);
+ for(const image of images) image.onload();
+ assert.deepEqual([...h.rafs.keys()],rafs); assert.equal(p._drawGen,generation); assert.deepEqual(plain(p._game),game);
+ assert.equal(p._art,null); assert.ok(p._pendingArt);
+ h.pump(p); assert.ok(!p.data.busy); assert.ok(p._art || p._pendingArt);
+ const stale=h.images.map(i=>i.onload);p.onHide(); const stopped=p._drawGen;
+ for(const callback of stale) callback();
+ assert.equal(p._drawGen,stopped);assert.equal(p._art,null);assert.equal(p._pendingArt,null);assert.equal(p._canvas,null);
+});
+test('单素材错误仍可试走，旧画布素材完成不替换新画布资源',async()=>{
+ const h=await harness(),p=h.enter(),old=h.images.map(i=>i.onload);
+ p.onResize();const fresh=h.images.slice(-5);
+ for(const callback of old)callback();assert.equal(p._art,null);
+ fresh[0].onerror();for(const image of fresh.slice(1))image.onload();
+ assert.equal(p.data.canvasError,false);assert.ok(p._art.grandma);assert.equal(p._art.rabbit,undefined);
+ h.act(p,'run');h.pump(p);assert.notEqual(p._game.status,'ready');p.onHide();
 });
