@@ -152,6 +152,90 @@
       ],
       "bytes": 2683,
       "sha256": "a0629de34083555792713326ae13462791c28886680025444502b46ddb4726ad"
+    },
+    {
+      "file": "toy-terrain.png",
+      "crop": [
+        20,
+        40,
+        640,
+        645
+      ],
+      "size": [
+        192,
+        188
+      ],
+      "alphaBounds": [
+        3,
+        1,
+        191,
+        188
+      ],
+      "bytes": 98030,
+      "sha256": "7836e2c3e7380be2cd31521e2783e8f955dbf582a7706d5e80bfee5fef340063"
+    },
+    {
+      "file": "toy-piece.png",
+      "crop": [
+        655,
+        58,
+        1235,
+        637
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        160,
+        160
+      ],
+      "bytes": 38768,
+      "sha256": "39530fac07f97ef1466ee46306efb6822f491e9f9ed2d2c3c641222824d2f3c3"
+    },
+    {
+      "file": "toy-garden.png",
+      "crop": [
+        15,
+        745,
+        665,
+        1185
+      ],
+      "size": [
+        152,
+        103
+      ],
+      "alphaBounds": [
+        3,
+        1,
+        152,
+        101
+      ],
+      "bytes": 32693,
+      "sha256": "2027f0baa58e119f7afe39a03967c1f5efb4ad690f24e1671ec64e2aacb97311"
+    },
+    {
+      "file": "toy-sign.png",
+      "crop": [
+        720,
+        670,
+        1215,
+        1210
+      ],
+      "size": [
+        180,
+        196
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        176,
+        195
+      ],
+      "bytes": 42335,
+      "sha256": "6a7d5a38be3bad4f4db212d350ab35ae90232327f1fec79bc51c39ab8f284f04"
     }
   ],
   "characterGrip": {
@@ -175,5 +259,10 @@
       0.5,
       0.96
     ]
-  }
+  },
+  "terrainSourceSha256": "979f15be92a0a4378e69fa9f16e8c6a0edcf19f5419881588cf92ec9095ff1d1",
+  "terrainSourceSize": [
+    1254,
+    1254
+  ]
 }

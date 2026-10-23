@@ -579,7 +579,7 @@ test('三动作底栏保留运行暂停，工具重试唯一可达且选关无�
 });
 
 
-test('素材在行车/交接中加载只登记就绪，不取消 RAF 或丢失下一步；释放后拒绝旧回调', async () => {
+test('素材在行车中加载只登记就绪，不取消 RAF 或丢失下一步；释放后拒绝旧回调', async () => {
  const h=await harness(),p=h.enter(), images=[...h.images];
  h.tap(p,'action','run'); const drive=[...h.timeouts.values()];h.timeouts.clear();for(const callback of drive)callback();
  assert.equal(p.data.busy,true); const rafs=[...h.rafs.keys()], generation=p._drawGen, game=plain(p._game);
@@ -593,9 +593,23 @@ test('素材在行车/交接中加载只登记就绪，不取消 RAF 或丢失�
 });
 test('单素材错误仍可试走，旧画布素材完成不替换新画布资源',async()=>{
  const h=await harness(),p=h.enter(),old=h.images.map(i=>i.onload);
- p.onResize();const fresh=h.images.slice(-5);
+ p.onResize();const fresh=h.images.slice(old.length);
  for(const callback of old)callback();assert.equal(p._art,null);
  fresh[0].onerror();for(const image of fresh.slice(1))image.onload();
  assert.equal(p.data.canvasError,false);assert.ok(p._art.grandma);assert.equal(p._art.rabbit,undefined);
  h.act(p,'run');h.pump(p);assert.notEqual(p._game.status,'ready');p.onHide();
+});
+
+
+test('真实取伞交接进行中素材就绪不切换握点，交接结束后再启用且只完成一次',async()=>{
+ const h=await harness(),p=h.enter();h.place(p,'D','SW');h.place(p,'C','NE');h.tap(p,'action','run');
+ for(let n=0;n<20&&p._game.owner==='rabbit';n++){
+  const pending=[...h.timeouts.values()];h.timeouts.clear();for(const callback of pending)callback();
+  if(p._game.owner==='car')break;h.flush(p);
+ }
+ assert.equal(p._game.owner,'car');assert.equal(p._game.status,'pickup');assert.equal(p.data.busy,true);
+ const frames=[...h.rafs.keys()],draw=p._drawGen,game=plain(p._game);
+ for(const image of h.images)image.onload();
+ assert.deepEqual([...h.rafs.keys()],frames);assert.equal(p._drawGen,draw);assert.equal(p._art,null);assert.ok(p._pendingArt);assert.deepEqual(plain(p._game),game);
+ h.flush(p);assert.ok(p._art);assert.equal(p._pendingArt,null);assert.deepEqual(plain(p._game),game);assert.equal(h.timeouts.size,0);p.onHide();
 });

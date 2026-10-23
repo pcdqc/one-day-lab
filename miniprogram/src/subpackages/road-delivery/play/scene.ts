@@ -78,9 +78,9 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     const a = ports[entry], b = ports[exit];
     function path() { ctx.beginPath(); ctx.moveTo(a.x, a.y); if (road === 'NS' || road === 'EW') ctx.lineTo(b.x, b.y); else ctx.quadraticCurveTo(50, 50, b.x, b.y); }
     ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-    path(); ctx.strokeStyle = editable ? '#ffffff' : '#c6ddcf'; ctx.lineWidth = editable ? 37 : 34; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#527d8b' : '#87a7a5'; ctx.lineWidth = 26; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#f4fbff' : '#dbe9df'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
+    path(); ctx.strokeStyle = editable ? '#ffffff' : '#c6ddcf'; ctx.lineWidth = editable ? 47 : 44; ctx.stroke();
+    path(); ctx.strokeStyle = editable ? '#527d8b' : '#91a4b4'; ctx.lineWidth = 36; ctx.stroke();
+    path(); ctx.strokeStyle = editable ? '#f4fbff' : '#edf3f5'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }
   function piece(x: number, y: number, road: Road | null, selected: boolean) {
@@ -91,24 +91,26 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
       if (selected) { paper(ctx, ox + 9, oy + 8, 82, 80, 4); ctx.strokeStyle = '#63a7c3'; ctx.lineWidth = 1.5; ctx.stroke(); }
       ctx.strokeStyle = selected ? '#26789b' : '#a0b7bf'; ctx.lineWidth = 1.5;
       for (let n = 0; n < 3; n++) { ctx.beginPath(); ctx.moveTo(ox + 77 + n * 5, oy + 12); ctx.lineTo(ox + 73 + n * 5, oy + 18); ctx.stroke(); }
+      if (art?.piece) { ctx.drawImage(art.piece,ox+3,oy+1,94,96); if(selected){paper(ctx,ox+4,oy+3,92,91,7);ctx.strokeStyle='#e0aa28';ctx.lineWidth=3;ctx.stroke();} }
       tile(x, y, road, true);
     } else {
       paper(ctx, ox + 5, oy + 5, 90, 89, 6); ctx.fillStyle = '#cadccb'; ctx.fill();
       paper(ctx, ox + 7, oy + 8, 86, 83, 5); ctx.fillStyle = '#98b96b'; ctx.fill();
+      if(art?.grass)ctx.drawImage(art.grass,ox+3,oy+1,94,96);
       ctx.strokeStyle = selected ? '#ffd555' : '#f1f6d2'; ctx.lineWidth = selected ? 3 : 2;
       ctx.setLineDash([6, 5]); paper(ctx, ox + 9, oy + 10, 82, 79, 5); ctx.stroke(); ctx.setLineDash([]);
     }
   }
   for (let y = 0; y < level.height; y++) for (let x = 0; x < 5; x++) {
     const ox=x*100, oy=y*100;
-    paper(ctx,ox+2,oy+7,96,92,12); ctx.fillStyle='#627e47'; ctx.fill();
-    paper(ctx,ox+2,oy+1,96,93,12); ctx.fillStyle='#a9c87d'; ctx.fill();
-    if (art?.grass) { ctx.save(); ctx.clip(); ctx.drawImage(art.grass,ox+2,oy+1,96,93); ctx.restore(); }
-    ctx.strokeStyle='#d9e5ad'; ctx.lineWidth=2; ctx.stroke();
+    if (art?.grass) { ctx.save();ctx.globalAlpha=.88;ctx.drawImage(art.grass,ox,oy,100,100);ctx.restore(); }
+    else { paper(ctx,ox+2,oy+7,96,92,12); ctx.fillStyle='#627e47'; ctx.fill();
+      paper(ctx,ox+2,oy+1,96,93,12); ctx.fillStyle='#a9c87d'; ctx.fill();ctx.strokeStyle='#d9e5ad'; ctx.lineWidth=2; ctx.stroke(); }
     const pad = roadPad(x, y, s), road = roadAt(s, x, y);
     if (pad) piece(x, y, road, presentation.selected === pad.id);
     else if (road) tile(x, y, road, false);
     else if (!Object.values(level.portraits).some(([px, py]) => px === x && py === y) && !(level.stationSign[0] === x && level.stationSign[1] === y)) {
+      if(art?.garden){ctx.drawImage(art.garden,ox+10,oy+27,80,54);continue;}
       ctx.fillStyle = '#c0cca7'; ctx.beginPath(); ctx.ellipse(x * 100 + 45, y * 100 + 47, 10, 6, -.5, 0, Math.PI * 2); ctx.ellipse(x * 100 + 55, y * 100 + 43, 10, 5, -.8, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#9eaf87'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x * 100 + 48, y * 100 + 51); ctx.lineTo(x * 100 + 54, y * 100 + 36); ctx.stroke();
     }
@@ -159,12 +161,15 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `${font}px sans-serif`; ctx.fillStyle = '#3d594a';
   for (const owner of ['rabbit', 'grandma'] as const) {
-    const anchor = hasPortrait(art,owner) ? {x:toyPortrait(s,owner,font).x+50,labelY:toyPortrait(s,owner,font).labelY} : houseAnchor(s,owner,spriteScale); ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', anchor.x, anchor.labelY);
+    const anchor = hasPortrait(art,owner) ? {x:toyPortrait(s,owner,font).x+50,labelY:toyPortrait(s,owner,font).labelY} : houseAnchor(s,owner,spriteScale);
+    if(hasPortrait(art,owner)){const w=Math.min(98,font*2+8);paper(ctx,anchor.x-w/2,anchor.labelY-font/2-2,w,font+4,3);ctx.fillStyle='#fff3d8';ctx.fill();ctx.fillStyle='#294b43';}
+    ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', anchor.x, anchor.labelY);
   }
   const [sx, sy] = level.stationSign, [stationX, stationY] = level.station.position;
   const signWidth = Math.min(94,Math.max(56,font*2+8)), signHeight = Math.min(54,Math.max(35,font+10));
   paper(ctx, sx*100+50-signWidth/2+1, sy*100+47-signHeight/2+3, signWidth, signHeight, 4); ctx.fillStyle = '#cfc3a8'; ctx.fill();
   paper(ctx, sx*100+50-signWidth/2, sy*100+47-signHeight/2, signWidth, signHeight, 4); ctx.fillStyle = '#e5dcc4'; ctx.fill(); ctx.strokeStyle = '#bfb092'; ctx.lineWidth = 1.5; ctx.stroke();
+  if(art?.sign && font<28){const w=(font*2+8)/.72,h=w*196/180;ctx.drawImage(art.sign,sx*100+50-w/2,sy*100+47-h*.51,w,h);}
   ctx.fillStyle = '#4f6753'; ctx.fillText('车站', sx * 100 + 50, sy * 100 + 47);
   ctx.strokeStyle = '#af946b'; ctx.lineWidth = 2; ctx.beginPath();
   const signDx = Math.sign(stationX - sx), signDy = Math.sign(stationY - sy);
@@ -192,7 +197,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     if (holder?.dx) ctx.quadraticCurveTo(-side * 12,hookY+5,-side * 14,hookY-1);
     else ctx.quadraticCurveTo(0,hookY+5,4,hookY-1);
   } else { ctx.moveTo(0,-17); ctx.lineTo(0,10); ctx.quadraticCurveTo(0,16,7,12); }
-  ctx.stroke(); ctx.fillStyle = '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
+  ctx.stroke(); ctx.fillStyle = toyOwner ? '#e45543' : '#cf7441'; ctx.strokeStyle = '#975932'; ctx.lineWidth = 1.5;
   ctx.beginPath();
   if(open){
     const cx = side * canopy;

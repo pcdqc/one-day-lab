@@ -24,7 +24,7 @@ function canvas() {
     quadraticCurveTo(a,b,x,y) { const start=polygon.at(-1),control=point(a,b),end=point(x,y); if(start) for(let i=1;i<=32;i++){const t=i/32;polygon.push({x:(1-t)**2*start.x+2*(1-t)*t*control.x+t*t*end.x,y:(1-t)**2*start.y+2*(1-t)*t*control.y+t*t*end.y});} points.push(control,end); },
     ellipse(x,y,rx,ry,a) { if(['#fff9e8','#f3d0ab','#e9bea3'].includes(String(style.fillStyle))) headContours.push(Array.from({length:72},(_,i)=>{const t=i*Math.PI/36,ex=rx*Math.cos(t),ey=ry*Math.sin(t);return point(x+ex*Math.cos(a)-ey*Math.sin(a),y+ex*Math.sin(a)+ey*Math.cos(a));})); if(style.fillStyle==='#ab9572')stones.push({center:point(x,y),rx,ry,angle:a}); const ex=Math.hypot(rx*Math.cos(a),ry*Math.sin(a)),ey=Math.hypot(rx*Math.sin(a),ry*Math.cos(a)); points.push(point(x-ex,y-ey),point(x+ex,y+ey)); },
     arc(x,y,r) { if(['#d3d1c8','#f3d0ab'].includes(String(style.fillStyle)))headContours.push(Array.from({length:72},(_,i)=>point(x+r*Math.cos(i*Math.PI/36),y+r*Math.sin(i*Math.PI/36)))); points.push(point(x-r,y-r),point(x+r,y+r)); if(style.fillStyle==='#344b42' || style.strokeStyle==='#8b6756') { for(let i=0;i<24;i++) facial.push(point(x+Math.cos(i*Math.PI/12)*r,y+Math.sin(i*Math.PI/12)*r)); facial.push(point(x,y)); } },
-    fill() { if(style.fillStyle==='#e5dcc4')signPanels.push([...points]); if(style.fillStyle==='#cf7441')canopies.push([...polygon]); if(matrix[0]>=.49 && matrix[0]<1 && matrix[1]===0 && matrix[2]===0) spritePaths.push([...points]); },
+    fill() { if(style.fillStyle==='#e5dcc4')signPanels.push([...points]); if(['#cf7441','#e45543'].includes(String(style.fillStyle)))canopies.push([...polygon]); if(matrix[0]>=.49 && matrix[0]<1 && matrix[1]===0 && matrix[2]===0) spritePaths.push([...points]); },
     stroke() { if (style.lineWidth === 6 && (style.strokeStyle === '#b67c59' || style.strokeStyle === '#858fa9')) hands.push({owner:style.strokeStyle === '#b67c59' ? 'rabbit':'grandma',point:points.at(-1)!}); if (style.strokeStyle === '#527d8b') editableRoads.push([...points]); if (style.strokeStyle === '#79533c') {umbrellas.push([...points]);umbrellaOrigins.push(point(0,0));shafts.push({path:[...polygon],radius:Number(style.lineWidth)*Math.hypot(matrix[0],matrix[1])/2});} if (style.strokeStyle === '#245368') cars.push({x:matrix[4],y:matrix[5],angle:Math.atan2(matrix[1],matrix[0])}); },
     fillRect(x,y,w,h) { if(style.fillStyle==='#967b57')thresholds.push([point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]); },
     drawImage(image,x,y,w,h) { images.push({image,points:[point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]}); },
@@ -321,5 +321,15 @@ test('纸玩人物/房屋与唯一动态伞在六关各门口方向和大字下�
   const [x,y]=roadLevel(s).portraits[owner],label=c.texts.find(t=>t.text===(owner==='rabbit'?'小兔':'奶奶'))!;
   for(const point of c.canopies.flat()){assert.ok(point.x>=x*100&&point.x<=(x+1)*100&&point.y>=y*100&&point.y<=(y+1)*100,`L${id} ${owner} ${width} ${large} umbrella`);assert.ok(outsideName(point,label,1),'umbrella does not cover name');}
   assert.ok(c.balanced());
+ }
+});
+
+
+test('新人物美术的取送交接中间帧只绘一把伞，沿真实车握点与新人物握点插值',()=>{
+ const art=Object.fromEntries(['rabbit','grandma','rabbitHouse','grandmaHouse'].map(k=>[k,{id:k}])) as any;
+ for(let id=1;id<=6;id++)for(const width of [240,359])for(const large of [false,true])for(const owner of ['rabbit','grandma'] as const){
+  const a={...createRoad(id),owner:'car' as const},b={...a,owner,status:'complete' as const},start=canvas(),end=canvas();drawRoad(start.ctx,a,{art,width,large});drawRoad(end.ctx,b,{art,width,large});
+  const from=umbrellaAnchor(start),to=umbrellaAnchor(end);
+  for(const progress of [0,.3,.65,.8,1]){const c=canvas();drawRoad(c.ctx,b,{art,width,large,previous:a,progress});const point=umbrellaAnchor(c),t=Math.max(0,Math.min(1,(progress-.65)/.35));assert.ok(Math.hypot(point.x-(from.x+(to.x-from.x)*t),point.y-(from.y+(to.y-from.y)*t))<.001);assert.equal(c.images.length,4);}
  }
 });

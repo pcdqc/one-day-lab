@@ -79,8 +79,10 @@
   </view>
   <block wx:if="{{fits && (!tools || panel!=='levels')}}">
    <block wx:if="{{!scrollTap || tools}}"><template is="roadFeedback" data="{{feedbackStatus:feedbackStatus,feedbackLines:feedbackLines}}"/> <template wx:if="{{game.status==='complete'}}" is="roadCompletion" data="{{game:game,completedCount:completedCount}}"/></block>
+   <view class="rd-workbench">
    <template wx:if="{{game.status!=='complete'}}" is="roadMaterials" data="{{game:game,busy:busy,stock:stock,material:material,previewStraight:previewStraight,previewCurve:previewCurve,token:token,scrollTap:scrollTap}}"/>
    <template is="roadDock" data="{{game:game,busy:busy,token:token,mustRetry:mustRetry,canRotate:canRotate,canRemove:canRemove,retryDescription:retryDescription,retryLabel:retryLabel}}"/>
+   </view>
   </block>
  </view>
  </block>
