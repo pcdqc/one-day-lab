@@ -156,10 +156,10 @@
     {
       "file": "toy-terrain.png",
       "crop": [
-        20,
-        40,
-        640,
-        645
+        46,
+        73,
+        1210,
+        1188
       ],
       "size": [
         192,
@@ -171,8 +171,14 @@
         191,
         188
       ],
-      "bytes": 98030,
-      "sha256": "7836e2c3e7380be2cd31521e2783e8f955dbf582a7706d5e80bfee5fef340063"
+      "bytes": 79019,
+      "sha256": "b953df58c5cf2f1abbd29869d631f2122140f4aa518b28bd0ff0c58481dcac6d",
+      "source": "road-r3-terrain-source.png",
+      "sourceSha256": "a2e1966cab54e0d9fa209a14ee49005e84137ceaa44b21960cf02d999b2b040d",
+      "sourceDirectory": "artifacts/gamehouse-ui-series-20261024",
+      "exportScript": "artifacts/gamehouse-ui-series-20261024/export-road-r3.py",
+      "priorSha256": "7836e2c3e7380be2cd31521e2783e8f955dbf582a7706d5e80bfee5fef340063",
+      "revision": "R3 warm felt / sparse garden; draft art"
     },
     {
       "file": "toy-piece.png",
@@ -198,23 +204,29 @@
     {
       "file": "toy-garden.png",
       "crop": [
-        15,
-        745,
-        665,
-        1185
+        320,
+        320,
+        1187,
+        707
       ],
       "size": [
         152,
         103
       ],
       "alphaBounds": [
-        3,
-        1,
-        152,
-        101
+        5,
+        20,
+        147,
+        83
       ],
-      "bytes": 32693,
-      "sha256": "2027f0baa58e119f7afe39a03967c1f5efb4ad690f24e1671ec64e2aacb97311"
+      "bytes": 15036,
+      "sha256": "e2008d6b4d2f7b910f4ab872705cae0801c45ed7dc949e15e8705edb4a5b1caf",
+      "source": "road-r3-garden-source.png",
+      "sourceSha256": "e4eaf0e5af49a7a54921a94f13034f49033fc1fe4de4b91b79138382ed9e841e",
+      "sourceDirectory": "artifacts/gamehouse-ui-series-20261024",
+      "exportScript": "artifacts/gamehouse-ui-series-20261024/export-road-r3.py",
+      "priorSha256": "2027f0baa58e119f7afe39a03967c1f5efb4ad690f24e1671ec64e2aacb97311",
+      "revision": "R3 warm felt / sparse garden; draft art"
     },
     {
       "file": "toy-sign.png",

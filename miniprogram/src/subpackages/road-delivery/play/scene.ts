@@ -42,9 +42,9 @@ function houseAnchor(s: RoadState, owner: 'rabbit' | 'grandma', spriteScale: num
 function portraitGrip(anchor: { dx: number; dy: number }): Point {
   return { x: anchor.dx ? anchor.dx * 17 : 27, y: 5 + anchor.dy * 11 };
 }
-function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number, art?: RoadArt | null, font = 0): Point {
+function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number, art?: RoadArt | null, font = 0, cell = 0): Point {
   if (owner === 'car') { const grip = art?.car ? 11.25 : 9; return { x: car.x - Math.cos(car.angle) * grip, y: car.y - Math.sin(car.angle) * grip }; }
-  if (hasPortrait(art, owner)) return toyPortrait(s, owner, font).grip;
+  if (hasPortrait(art, owner)) return toyPortrait(s, owner, font, cell).grip;
   const anchor = houseAnchor(s, owner, spriteScale), grip = portraitGrip(anchor);
   // The arm is painted inside courtyard's spriteScale × 1.2 transform.
   // Both folded and open umbrella shafts pass through their local origin.
@@ -62,6 +62,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   const art = presentation.art;
   const level = roadLevel(s), height = level.height * 100;
   const font = (presentation.large ? 22 : 18) * 500 / (presentation.width || 240);
+  const cell = (presentation.width || 240) / 5;
   // More space between the fixed-size Chinese labels and road edges on wide
   // boards lets the paper characters retain their face and clothing details.
   const desiredScale = .5 + .24 * clamp(((presentation.width || 240) - 240) / 160);
@@ -132,7 +133,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     ctx.save(); ctx.translate(px*100+50+anchor.dx*47+(anchor.dy > 0 ? 34 : anchor.dy < 0 ? 12 : 0),py*100+50+anchor.dy*47); ctx.rotate(doorwayAngle);
     ctx.fillStyle = '#967b57'; ctx.fillRect(-1.5,-7,3,14); ctx.restore();
     if (hasPortrait(art, owner)) {
-      const a = toyPortrait(s,owner,font), h=a.house, b=a.body;
+      const a = toyPortrait(s,owner,font,cell), h=a.house, b=a.body;
       ctx.drawImage(art![rabbit?'rabbitHouse':'grandmaHouse']!,a.x+h.x,a.y+h.y,h.width,h.height);
       ctx.save(); ctx.translate(a.x+50,a.y+b.y); ctx.scale(a.side,1);
       ctx.drawImage(art![owner]!, -b.width/2,0,b.width,b.height); ctx.restore();
@@ -164,8 +165,9 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `${font}px sans-serif`; ctx.fillStyle = '#3d594a';
   for (const owner of ['rabbit', 'grandma'] as const) {
-    const anchor = hasPortrait(art,owner) ? {x:toyPortrait(s,owner,font).x+50,labelY:toyPortrait(s,owner,font).labelY} : houseAnchor(s,owner,spriteScale);
-    if(hasPortrait(art,owner)){const w=Math.min(98,font*2+8);paper(ctx,anchor.x-w/2,anchor.labelY-font/2-2,w,font+4,3);ctx.fillStyle='#fff3d8';ctx.fill();ctx.fillStyle='#294b43';}
+    const portrait = hasPortrait(art,owner) ? toyPortrait(s,owner,font,cell) : null;
+    const anchor = portrait ? {x:portrait.x+50,labelY:portrait.labelY} : houseAnchor(s,owner,spriteScale);
+    if(portrait){paper(ctx,anchor.x-portrait.labelWidth/2,anchor.labelY-portrait.labelHeight/2,portrait.labelWidth,portrait.labelHeight,portrait.labelRadius);ctx.fillStyle='#fff3d8';ctx.fill();ctx.fillStyle='#294b43';}
     ctx.fillText(owner === 'rabbit' ? '小兔' : '奶奶', anchor.x, anchor.labelY);
   }
   const [sx, sy] = level.stationSign, [stationX, stationY] = level.station.position;
@@ -187,7 +189,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4);
   }
   ctx.restore();
-  const finalUmbrella = ownerPoint(s,s.owner,car,spriteScale,art,font), umbrella = transfer ? mix(ownerPoint(s,previous.owner,car,spriteScale,art,font),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
+  const finalUmbrella = ownerPoint(s,s.owner,car,spriteScale,art,font,cell), umbrella = transfer ? mix(ownerPoint(s,previous.owner,car,spriteScale,art,font,cell),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
   const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9);
   // Open outwards from the holding hand, leaving the face visible. Vertical
   // doorways need more lateral clearance than a hand already beside the face.

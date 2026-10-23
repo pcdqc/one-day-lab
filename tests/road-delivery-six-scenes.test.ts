@@ -12,8 +12,9 @@ function outsideName(p:Point,label:TextBox,margin=0) { return p.x<label.x-label.
 function canvas() {
   let matrix = [1, 0, 0, 1, 0, 0], style: Record<string, unknown> = {}, points: Point[] = [], polygon: Point[] = [];
   const stack: Array<{ matrix: number[]; style: Record<string, unknown> }> = [];
-  const images: Array<{image:unknown;points:Point[]}> = [];
-  const texts: Array<Point & { text: string; font: number }> = [], umbrellas: Point[][] = [], umbrellaOrigins: Point[] = [], canopies: Point[][] = [], facial: Point[] = [], headContours: Point[][] = [], shafts: Array<{path:Point[];radius:number}> = [], stones: Array<{center:Point; rx:number; ry:number; angle:number}> = [], thresholds: Point[][] = [], signPanels: Point[][] = [], hands: Array<{owner: 'rabbit' | 'grandma'; point: Point}> = [], cars: Array<Point & { angle: number }> = [], roadSurfaces: Point[][] = [], spritePaths: Point[][] = [], clears: number[][] = [];
+  let paintOrder = 0;
+  const images: Array<{image:unknown;points:Point[];order:number}> = [];
+  const texts: Array<Point & { text: string; font: number;order:number }> = [], umbrellas: Point[][] = [], umbrellaOrigins: Point[] = [], canopies: Point[][] = [], facial: Point[] = [], headContours: Point[][] = [], shafts: Array<{path:Point[];radius:number}> = [], stones: Array<{center:Point; rx:number; ry:number; angle:number}> = [], thresholds: Point[][] = [], signPanels: Point[][] = [], hands: Array<{owner: 'rabbit' | 'grandma'; point: Point}> = [], cars: Array<Point & { angle: number }> = [], roadSurfaces: Point[][] = [], spritePaths: Point[][] = [], clears: number[][] = [];
   const point = (x: number, y: number) => ({ x: matrix[0] * x + matrix[2] * y + matrix[4], y: matrix[1] * x + matrix[3] * y + matrix[5] });
   const methods: Record<string, (...args: any[]) => void> = {
     save() { stack.push({ matrix: [...matrix], style: { ...style } }); },
@@ -28,8 +29,8 @@ function canvas() {
     fill() { if(style.fillStyle==='#e5dcc4')signPanels.push([...points]); if(['#cf7441','#e45543'].includes(String(style.fillStyle)))canopies.push([...polygon]); if(matrix[0]>=.49 && matrix[0]<1 && matrix[1]===0 && matrix[2]===0) spritePaths.push([...points]); },
     stroke() { if (style.lineWidth === 6 && (style.strokeStyle === '#b67c59' || style.strokeStyle === '#858fa9')) hands.push({owner:style.strokeStyle === '#b67c59' ? 'rabbit':'grandma',point:points.at(-1)!}); if (style.strokeStyle === '#91a4b4' && style.lineWidth === 30) roadSurfaces.push([...points]); if (style.strokeStyle === '#79533c') {umbrellas.push([...points]);umbrellaOrigins.push(point(0,0));shafts.push({path:[...polygon],radius:Number(style.lineWidth)*Math.hypot(matrix[0],matrix[1])/2});} if (style.strokeStyle === '#245368') cars.push({x:matrix[4],y:matrix[5],angle:Math.atan2(matrix[1],matrix[0])}); },
     fillRect(x,y,w,h) { if(style.fillStyle==='#967b57')thresholds.push([point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]); },
-    drawImage(image,x,y,w,h) { images.push({image,points:[point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]}); },
-    fillText(text,x,y) { texts.push({ text, ...point(x,y), font: parseFloat(String(style.font)) }); },
+    drawImage(image,x,y,w,h) { images.push({image,points:[point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)],order:paintOrder++}); },
+    fillText(text,x,y) { texts.push({ text, ...point(x,y), font: parseFloat(String(style.font)),order:paintOrder++ }); },
     clearRect(...args) { clears.push(args); },
   };
   const ctx = new Proxy({}, { set(_t,key,value) { style[String(key)] = value; return true; }, get(_t,key) { return methods[String(key)] || (() => {}); } }) as CanvasRenderingContext2D;
@@ -311,16 +312,28 @@ test('所有竖向持伞完整形状避开实绘脸耳，格边/姓名/道路及
 });
 
 
-test('纸玩人物/房屋与唯一动态伞在六关各门口方向和大字下不遮名字、不越人物格', () => {
+test('纸玩姓名盖低处底座但不盖脸和手，六关折伞/张伞不压字、不越人物格', () => {
  const art=Object.fromEntries(['rabbit','grandma','rabbitHouse','grandmaHouse'].map(k=>[k,{id:k}])) as any;
- for(let id=1;id<=6;id++)for(const width of [240,359,414])for(const large of [false,true])for(const owner of ['rabbit','grandma'] as const){
-  const s={...createRoad(id),owner,status:'complete' as const}, c=canvas();drawRoad(c.ctx,s,{art,width,large});
+ for(let id=1;id<=6;id++)for(const width of [240,289.5,290,295,328.75,359,414])for(const large of [false,true])for(const owner of ['rabbit','grandma'] as const)for(const status of ['ready','complete'] as const){
+  const s={...createRoad(id),owner,status}, c=canvas();drawRoad(c.ctx,s,{art,width,large});
   assert.equal(c.images.length,4);assert.equal(c.umbrellas.length,1);assert.equal(c.hands.length,0,'no duplicate fallback characters');
   for(const record of c.images){const who=(record.image as any).id.startsWith('rabbit')?'rabbit':'grandma', [x,y]=roadLevel(s).portraits[who]; const label=c.texts.find(t=>t.text===(who==='rabbit'?'小兔':'奶奶'))!;
-   for(const point of record.points){assert.ok(point.x>=x*100&&point.x<=(x+1)*100&&point.y>=y*100&&point.y<=(y+1)*100);assert.ok(outsideName(point,label,1),'art stays clear of live name');}
+   const overlay=width/5>=58&&roadLevel(s)[who][1]<=y;
+   for(const point of record.points){assert.ok(point.x>=x*100&&point.x<=(x+1)*100&&point.y>=y*100&&point.y<=(y+1)*100);if(!overlay)assert.ok(outsideName(point,label,1),'legacy art stays clear of live name');}
+   assert.ok(label.order>record.order,'live name is painted after artwork, never underneath it');
+   assert.ok(Math.abs(label.font*width/500-(large?22:18))<1e-8,'live name retains logical font size');
+   if(overlay&&(record.image===art.rabbit||record.image===art.grandma)){
+    const [tl,tr,,bl]=record.points,at=(u:number,v:number)=>({x:tl.x+(tr.x-tl.x)*u+(bl.x-tl.x)*v,y:tl.y+(tr.y-tl.y)*u+(bl.y-tl.y)*v});
+    for(const u of [0,1])for(const v of [0,.55])assert.ok(outsideName(at(u,v),label,1),'upper portrait including face stays clear of name');
+    const hand=at(who==='rabbit'?.915:.903,who==='rabbit'?.587:.598);
+    assert.ok(outsideName(hand,label,1),'real image hand stays clear of name');
+    if(who===owner)assert.ok(Math.hypot(hand.x-c.umbrellaOrigins[0].x,hand.y-c.umbrellaOrigins[0].y)<1e-8,'umbrella is anchored to the transformed image hand');
+    const overlap=Math.max(0,bl.y-(label.y-label.font/2));assert.ok(overlap<=(bl.y-tl.y)*.36,'only lower body can be behind the name');
+   }
   }
   const [x,y]=roadLevel(s).portraits[owner],label=c.texts.find(t=>t.text===(owner==='rabbit'?'小兔':'奶奶'))!;
   for(const point of c.canopies.flat()){assert.ok(point.x>=x*100&&point.x<=(x+1)*100&&point.y>=y*100&&point.y<=(y+1)*100,`L${id} ${owner} ${width} ${large} umbrella`);assert.ok(outsideName(point,label,1),'umbrella does not cover name');}
+  for(const shaft of c.shafts)for(const point of shaft.path){assert.ok(point.x-shaft.radius>=x*100&&point.x+shaft.radius<=(x+1)*100&&point.y-shaft.radius>=y*100&&point.y+shaft.radius<=(y+1)*100,'complete shaft stays in the portrait cell');assert.ok(outsideName(point,label,shaft.radius),'complete shaft avoids name');}
   assert.ok(c.balanced());
  }
 });
