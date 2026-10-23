@@ -1,5 +1,5 @@
 import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, printShopPrepared, preparePrintShop } from '../../../lib/family-runtime.ts';
-import { createPrint, reducePrint, printActionReason, printVerdict, printMatch, printComplete, printStock, printTargetLabel, GLYPHS, GLYPH_ASSETS, PRINT_LEVELS, PRINT_METADATA, type PrintState, type PrintAction, type PrintLevel, type Glyph, type Plate, type Slot, type Offset, type PrintTarget } from '../../../../../packages/family/print-shop.ts';
+import { createPrint, reducePrint, printActionReason, printVerdict, printMatch, printComplete, printStock, printTargetLabel, printDeliveryProgress, GLYPHS, GLYPH_ASSETS, PRINT_LEVELS, PRINT_METADATA, type PrintState, type PrintAction, type PrintLevel, type Glyph, type Plate, type Slot, type Offset, type PrintTarget } from '../../../../../packages/family/print-shop.ts';
 import { drawPrint, printScene, printRuns, printReliefRuns } from './scene.ts';
 type Input={currentTarget:{dataset:Record<string,unknown>};touches?:Touch[];changedTouches?:Touch[]};
 type Touch={identifier:number;clientX?:number;clientY?:number;x?:number;y?:number};
@@ -127,7 +127,9 @@ Page({
     const coverReason=readonly?'只读查看':s.phase==='open'?'压出印迹':s.phase==='covered'?'纸已盖好':paperFirst;
     const liftReason=readonly?'只读查看':s.phase==='covered'?'左翻看印面':s.phase==='open'?'先覆纸':'已经揭开';
     const match=printMatch(s),targets=PRINT_LEVELS[s.level-1].targets;
-    this.setData({game:s,title:PRINT_LEVELS[s.level-1].title,task:PRINT_LEVELS[s.level-1].task,feedback:readonly?'这里只读查看，版面和纸页都不会改变。点“回到操作台”继续。':printVerdict(s),token:this._session,
+    const progress=s.level===6&&s.phase==='revealed'&&targets.some(id=>Boolean(s.accepted[id]))?printDeliveryProgress(s):'';
+    const feedback=printVerdict(s)+(progress&&!this.data.notice.includes(progress)?progress:'');
+    this.setData({game:s,title:PRINT_LEVELS[s.level-1].title,task:PRINT_LEVELS[s.level-1].task,feedback:readonly?'这里只读查看，版面和纸页都不会改变。点“回到操作台”继续。':feedback,token:this._session,
       editable,textBoard:scene.text,plateSurface:scene.plate,covered:scene.covered,runs:printRuns(scene,this.data.width,this.data.height),reliefRuns:printReliefRuns(scene,this.data.width,this.data.height),
       sceneTitle:readonly?inspection==='plate'?'只读 · 当前印版':inspection==='reference'?'只读 · 上一张样页':`只读 · 已交《${printTargetLabel(inspection as PrintTarget)}》`:s.phase==='open'?'印版 · 凸面朝上':s.phase==='covered'?'纸背 · 印面朝下':'这一张 · 印面朝上',
       inkReason,coverReason,liftReason,canInk:active&&!printActionReason(s,{type:'ink'})&&!s.ink,canCover:active&&!printActionReason(s,{type:'cover'}),canLift:active&&!printActionReason(s,{type:'lift'}),canDeliver:active&&!printActionReason(s,{type:'deliver'}),canContinue:active&&!printActionReason(s,{type:'continue'}),canNew:active&&!printActionReason(s,{type:'new'}),
@@ -147,7 +149,7 @@ Page({
     if(!this.allowed()||this.data.inspection!=='work')return;
     const s=this._game!,reason=printActionReason(s,a),next=reducePrint(s,a);this.cancelDrag();this.stopDraw();
     if(next===s){this.setData({notice:reason||'当前状态保留。'});this.paint();this.draw();return;}
-    this._game=next;++this._session;this.setData({notice:a.type==='deliver'?`《${printTargetLabel(printMatch(next)!)}》已放到书架。`:a.type==='new'?'新纸放好了；版面和已交页保留。':a.type==='continue'?'这张纸保留着，换另一块版再上墨。':a.type==='restart'?'本关从初始材料重新开始。':'',inspection:'work',selected:null,material:null,token:this._session});
+    this._game=next;++this._session;this.setData({notice:a.type==='deliver'?(next.level===6?printDeliveryProgress(next):`《${printTargetLabel(printMatch(next)!)}》已放到书架。`):a.type==='new'?'新纸放好了；版面和已交页保留。':a.type==='continue'?'这张纸保留着，换另一块版再上墨。':a.type==='restart'?'本关从初始材料重新开始。':'',inspection:'work',selected:null,material:null,token:this._session});
     this.paint();if(a.type==='lift'){this.reveal();return;}this.draw();
     if(['ink','cover','deliver','new','continue'].includes(a.type)){try{wx.pageScrollTo({selector:a.type==='deliver'?'#printResult':'#printWork',duration:this.data.motion?160:0});}catch{/* Buttons and normal vertical scrolling remain available. */}}
   },

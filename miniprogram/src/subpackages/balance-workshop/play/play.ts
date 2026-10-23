@@ -166,7 +166,8 @@ Page({
       if(r.used!==l.tasks[task].used) text+=`；${feedback(board,task)[1]}`;
       return text;
     };
-    const localFeedback=this._preview?[`${destination}，尚未放下`,`${this._intent?'点放下后':'松手后再点放下'}：${outcome(s,true)}`]:notice?[notice,`现在：${outcome(official)}`]:!this._started?['先选一个孔试摆，再点放下']:[`已选${pivot?'支点':selected}，可以换孔试摆`,`现在：${outcome(official)}`];
+    const trial=this._preview ? balanceResult(s,task) : null;
+    const localFeedback=trial?[destination,`试摆：左作用${trial.left}，右作用${trial.right}，尚未放下`,`${this._intent?'点放下后':'松手后再点放下'}：${outcome(s,true)}`]:notice?[notice,`现在：${outcome(official)}`]:!this._started?['先选一个孔试摆，再点放下']:[`已选${pivot?'支点':selected}，可以换孔试摆`,`现在：${outcome(official)}`];
     const unit=(this.data.width-32)/8, pixel=(x:number)=>16+(x+4)*unit;
     const layer=(board:BalanceState, preview:boolean)=>{
       const angle=balanceResult(board,task).direction*8, radians=angle*Math.PI/180;
@@ -178,7 +179,7 @@ Page({
     this.setData({token:this._session,selected,level:official.level,title:l.title,taskText:taskLabel(official,task),fixed:fixedText(official),
       feedback:feedback(official,task),localFeedback,notice,previewing:!!this._preview,
       selectedText,destination,ready:!!this._intent,canUndo:this._history.length>0,solved:current.qualified,allDone,
-      everText:`曾完成 ${this._ever.filter(Boolean).length}/${l.tasks.length}`,resultText:`按水平位置比较：左作用${current.left}，右作用${current.right}`,
+      everText:`曾完成 ${this._ever.filter(Boolean).length}/${l.tasks.length}`,resultText:`现在（按水平位置比较）：左作用${current.left}，右作用${current.right}`,
       pivotText:`支点在${balanceSlot(s.p)}；孔位名称固定，距离从支点算`,
       objects:[...movable.map(v=>({id:v.id,label:`${v.id} ${v.mass}份重`,selected:v.id===selected})),...(l.pivots.length>1?[{id:'pivot',label:'挪支点',selected:pivot}]:[])],slots,
       details:l.pieces.map(v=>`${v.id}，${v.mass}份重${v.fixed?'，固定':''}；${balanceLocation(s,v.id)}`),

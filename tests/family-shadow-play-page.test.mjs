@@ -339,3 +339,19 @@ test('影子准备操作自身读取失败也有可见重试且不授予准备',
   assert.equal(h.p.data.view, 'pending'); assert.equal(h.runtime.shadowPlayPrepared(), false); assert.equal(h.p._state, null);
   h.fault.failPrepare = false; h.p.retryRead(h.event()); assert.equal(h.p.data.view, 'prepare'); h.enter(); assert.equal(h.p.data.view, 'play');
 });
+
+test('SH-3 Page正式/试摆/曾完成分离，双向换槽、undo及重摆不新增完成戳', () => {
+  const h = harness(); h.enter(); h.tap('tools'); h.p.chooseLevel(h.event({level:6})); const {p}=h;
+  const from=p.data.handles[0].left;
+  h.touch('touchStart',[[from,24]]); h.touch('touchMove',[[from-62,24]]);
+  assert.equal(p.data.previewing,true); assert.equal(p._ever,false); assert.equal(p.data.solved,false);
+  assert.doesNotMatch(p.data.feedback.join(''),/两窗现在各有|还可以试试各/);
+  h.touch('touchCancel',[]); h.tap('left');h.tap('left');
+  assert.equal(p.data.solved,true);assert.match(p.data.feedback.join(''),/各有1盏.*试试各2盏/);
+  h.tap('depth',{value:3}); assert.match(p.data.feedback.join(''),/各有2盏.*试试各1盏/);
+  h.tap('depth',{value:4}); assert.match(p.data.feedback.join(''),/各有2盏/);
+  h.tap('tools');h.tap('undo');h.tap('tools'); assert.match(p.data.feedback.join(''),/各有2盏/);
+  h.tap('depth',{value:2});assert.match(p.data.feedback.join(''),/各有1盏/);
+  h.tap('right');assert.equal(p.data.solved,false);assert.equal(p._ever,true);assert.doesNotMatch(p.data.feedback.join(''),/两窗现在各有|还可以试试各/);
+  h.tap('tools');h.tap('reset');assert.equal(p._ever,false);assert.equal(p._history.length,0);assert.doesNotMatch(p.data.feedback.join(''),/两窗现在各有|还可以试试各/);
+});

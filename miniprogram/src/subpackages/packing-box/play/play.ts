@@ -234,7 +234,10 @@ Page({
     this._navigationIssue = '';
     const r = packingStep(s, action); this._states[this._current] = r.state;
     const op = (action as { op: string }).op;
-    const messages: Record<string, string> = { edited: Object.keys(s.passes).length ? '已放好。装法改变，原来的试拿结果需要重试。' : '已放好。', unchanged: '位置和朝向没变，试拿结果保留。', undone: '已撤销摆放。这是新装法，需要重新试拿。',
+    const pieceId = (action as { id?: PackingId }).id;
+    const stowName = op === 'stow' && pieceId && packingLevel(s.level).pieces.includes(pieceId) ? PACKING_NAMES[pieceId] : '';
+    const editedMessage = stowName ? `${stowName}已收回桌面。` : '已放好。';
+    const messages: Record<string, string> = { edited: editedMessage + (Object.keys(s.passes).length ? '装法改变，原来的试拿结果需要重试。' : ''), unchanged: stowName ? `${stowName}已在桌面，位置没变。` : '位置和朝向没变，试拿结果保留。', undone: '已撤销摆放。这是新装法，需要重新试拿。',
       'preview-valid': '这是试摆，还没有放下。', 'preview-invalid': '这里放不下，原物件留在原位。', cancelled: '已取消试摆，正式位置保留。', 'blocked-placement': '这里放不下，请换格位或取消。',
       'missing-items': '还有物件在桌面，先把它们装进箱。', started: '盖已合上。从正面箱口抽取，不能上提或横移。', taken: '已拿出。接着选择要拿的物件。',
       'must-keep-others': '这份只拿垫，其余五件必须留在原位。', 'book-cup-first': '这份要先拿书和杯，再拿其余四件。',

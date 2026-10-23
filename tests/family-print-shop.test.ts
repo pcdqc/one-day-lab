@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRINT_RESEARCH as research } from './family-print-shop-fixtures.mjs';
-import { createPrint, reducePrint, printPlateMask, printMatch, printComplete, printStock, printGlyph, printTextMask, PRINT_LEVELS, type PrintState, type PrintAction, type PrintLevel, type Glyph, type Slot } from '../packages/family/print-shop.ts';
+import { createPrint, reducePrint, printPlateMask, printMatch, printComplete, printStock, printVerdict, printActionReason, printDeliveryProgress, printGlyph, printTextMask, PRINT_LEVELS, type PrintState, type PrintAction, type PrintLevel, type Glyph, type Slot } from '../packages/family/print-shop.ts';
 const points=(pixels:number[],width:number)=>pixels.map(p=>`${p%width},${Math.floor(p/width)}`);
 const action=(a:unknown[]):PrintAction|null=>{
  const [type,...args]=a;
@@ -87,5 +87,30 @@ test('揭纸实际绘制：有符号左翻、先纸背后印面、左侧展开�
    if(progress>.45&&progress<.72){assert.ok(scales[0]<0);assert.ok(frame.left+frame.width<=frame.hingeX+.0001);const ink=fills.filter(r=>r.color==='#173B57');assert.ok(ink.every(r=>r.right<=frame.hingeX+.1));}
   }
   const opened=printRevealFrame(scene,width,height,.72),translated=printRevealFrame(scene,width,height,.86),read=printRevealFrame(scene,width,height,1);assert.ok(opened.left<translated.left);assert.ok(Math.abs(opened.width-translated.width)<.0001);assert.ok(Math.abs(translated.left+translated.width/2-width/2)<.0001);assert.ok(Math.abs(read.left-m.x)<.0001);assert.ok(Math.abs(read.width-m.w)<.0001);assert.deepEqual(s,snapshot);
+ }
+});
+
+// quality-r6: approved PR-2/3; expected orientation is independent of product mirror helpers.
+test('quality-r6 B2四种实际印面诊断、唯一正确像素与旧纸快照',()=>{
+ for(const plate of ['left','right'] as const)for(const rotation of [0,1]){
+  let s=reducePrint(createPrint(2),{type:'plate',plate});if(rotation)s=reducePrint(s,{type:'turn'});s=run(s,cycle);
+  const right=(plate==='left'&&rotation===0)||(plate==='right'&&rotation===1),down=rotation===0;
+  assert.match(printVerdict(s),new RegExp(`这张嘴朝${right?'右':'左'}，脚在${down?'下面':'上面'}`));
+  assert.equal(printMatch(s)==='bird',right&&down);
+  if(!printMatch(s)){assert.match(printVerdict(s),/左右镜像，上下不变；转半圈会改变上下/);assert.doesNotMatch(printVerdict(s),/鸟纹甲|鸟纹乙|换一块版|转回来/);}
+  const sheet=structuredClone(s.sheet);s=reducePrint(s,{type:'new'});s=reducePrint(s,{type:'turn'});assert.deepEqual(sheet[0].rotation,rotation);assert.notDeepEqual(s.rotation,sheet[0].rotation);
+ }
+});
+test('quality-r6 B6缺页来自accepted：双顺序、重复、齐套及新纸不改变快照',()=>{
+ for(const first of ['home','hill'] as const){
+  const second=first==='home'?'hill':'home';let s=createPrint(6);
+  for(const [slot,glyph]of [first==='home'?'家':'山','回','鸟','小'].entries())s=reducePrint(s,{type:'place',slot:slot as Slot,glyph:glyph as Glyph});
+  s=run(s,[...cycle,{type:'deliver'}]);const saved=structuredClone(s.accepted);
+  assert.match(printDeliveryProgress(s),new RegExp(`已交《小鸟回${first==='home'?'家':'山'}》，还差《小鸟回${second==='home'?'家':'山'}》`));
+  assert.match(printActionReason(s,{type:'deliver'})!,new RegExp(`还差《小鸟回${second==='home'?'家':'山'}》`));assert.equal(reducePrint(s,{type:'deliver'}),s);
+  s=run(s,[{type:'new'},...cycle]);assert.deepEqual(s.accepted,saved);assert.match(printDeliveryProgress(s),/还差/);
+  s=run(s,[{type:'new'},{type:'remove',slot:0},{type:'place',slot:0,glyph:second==='home'?'家':'山'},...cycle,{type:'deliver'}]);
+  assert.equal(printDeliveryProgress(s),'两页已交齐。');assert.match(printActionReason(s,{type:'deliver'})!,/两页已交齐/);assert.doesNotMatch(printVerdict(s),/还差|还需要另一页/);
+  assert.deepEqual(s.accepted[first],saved[first]);assert.equal(printStock(s).length,1);
  }
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {build} from 'esbuild';
+import {createWater,waterTransition,waterSolved,waterSessionValid} from '../packages/family/water-share.ts';
 import {WATER_CATALOG} from '../scripts/water-share-design-check.mjs';
 const base='miniprogram/src/subpackages/water-share/play/play';
 const template=fs.readFileSync(base+'.wxml','utf8');
@@ -123,7 +124,7 @@ test('W1 numeric fallback preserves visible rule refusal, success, undo and deli
  const h=harness();h.enter();h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);
  h.switchTo('L4');for(const a of ['S>A','A>B','B>S','A>B'])h.move(a);const before=copy(h.p.game());h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});
  assert.match(h.text(),/只剩3格.*至少要留4格.*没倒/);assert.deepEqual(copy(h.p.game()),before);h.action('undo');assert.match(h.text(),/已撤回这一步/);
- h.switchTo('L5');h.move('S>B');assert.match(h.text(),/水罐向小杯倒3格/);h.move('B>Q');assert.match(h.text(),/桌上5格，已交3格，共8格/);assert.match(h.text(),/退回交付前/);h.action('tools');h.action('recall');h.action('apply-confirm');assert.match(h.text(),/已退回二号盒交付前/);assert.deepEqual(copy(h.p.game().state.v),[5,0,3]);assert.equal(h.p.data.numeric,true);
+ h.switchTo('L5');h.move('S>B');assert.match(h.text(),/水罐向小杯倒3格/);h.move('B>Q');assert.match(h.text(),/桌上5格，已交3格，共8格/);assert.match(h.text(),/退回最近交付前/);h.action('tools');h.action('recall');h.action('apply-confirm');assert.match(h.text(),/已退回二号盒交付前/);assert.deepEqual(copy(h.p.game().state.v),[5,0,3]);assert.equal(h.p.data.numeric,true);
 });
 test('W2 current exit failure is visible in prepare, rest, tools and bench with a retry path; old requests stay inert',()=>{
  for(const view of ['prepare','rest','tools','bench']){
@@ -193,4 +194,79 @@ test('P1 known write failure stays playable but says unsaved; preferences come o
 });
 test('P1 snapshot epoch mismatch is unknown, but actual reliable clear invalidates old formal sessions even during unknown',()=>{
  const h=harness();h.enter();h.move('S>A');const before=copy(h.p._games);h.fault.snapshotEpoch=1;h.p.tick();assert.equal(h.p.data.view,'unavailable');assert.deepEqual(copy(h.p._games),before);h.fault.snapshotEpoch=null;h.fault.read=true;h.clear();h.p.tick();assert.equal(h.p.data.view,'expired');assert.equal(Object.keys(h.p._games).length,0);h.fault.read=false;const calls=h.snapshots.length;h.p.retryRead(h.event());assert.equal(h.snapshots.length,calls);assert.equal(h.p.data.view,'expired');const next=h.newPage();assert.equal(next.data.view,'prepare');assert.equal(Object.keys(next._games).length,0);
+});
+
+// Enumerate actual forward-reachable states, then reverse from solved states. This solver is test-only.
+function forwardDeadPaths(id){
+ const key=s=>JSON.stringify([s.v,s.d]),states=[createWater(id)],paths=[[]],index=new Map([[key(states[0]),0]]),edges=[];
+ for(let i=0;i<states.length;i++){
+  edges[i]=[];
+  for(const a of ['S','A','B'])for(const b of ['S','A','B','P','Q']){
+   const r=waterTransition(states[i],a+'>'+b);if(!r.ok)continue;
+   let j=index.get(key(r.state));if(j===undefined){j=states.length;index.set(key(r.state),j);states.push(r.state);paths.push([...paths[i],a+'>'+b]);}edges[i].push(j);
+  }
+ }
+ const canSolve=new Set(states.flatMap((s,i)=>waterSolved(s)?[i]:[]));let changed=true;
+ while(changed){changed=false;edges.forEach((es,i)=>{if(!canSolve.has(i)&&es.some(j=>canSolve.has(j))){canSolve.add(i);changed=true;}});}
+ return states.flatMap((s,i)=>canSolve.has(i)?[]:[{state:s,path:paths[i]}]);
+}
+function qualityPage(id,numeric=false){
+ const h=harness();h.large(true);h.enter();
+ if(id==='L6b'){h.switchTo('L6a');for(const a of ['A>P','S>A','A>Q'])h.move(a);assert.equal(h.p.data.solved,true);}
+ h.switchTo(id);
+ if(numeric){h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);}
+ return h;
+}
+test('WA-1 all forward-dead states in both variants retain visible recovery and exact real checkpoints in normal/numeric',()=>{
+ for(const id of ['L5','L6b']){
+  const dead=forwardDeadPaths(id);assert.equal(dead.length,8,id);
+  for(const numeric of [false,true])for(const {state,path} of dead){
+   const h=qualityPage(id,numeric);
+   for(const a of path){h.move(a);assert.equal(waterSessionValid(h.p.game()),true);assert.equal(h.p.data.broken,false);}
+   assert.deepEqual(copy(h.p.game().state),state);assert.equal(h.p.data.large,true);
+   assert.match(h.text(),/照现在的分法量不出1格；可在“操作”里退回最近交付前。/);
+   assert.equal(h.p.data.numeric,numeric);assert.equal(h.p.data.canRecall,true);
+   const formal=copy(h.p.game()),checkpoint=copy(formal.deliveries.at(-1));
+   // The warning is a projection; redraw and cancelled confirmation must not alter any water/history.
+   h.p.render();assert.deepEqual(copy(h.p.game()),formal);
+   h.action('tools');h.action('recall');assert.match(h.text(),/之后的量取也会撤回/);h.action('cancel-confirm');assert.deepEqual(copy(h.p.game()),formal);
+   h.action('recall');h.action('apply-confirm');
+   assert.deepEqual(copy(h.p.game().state),checkpoint);assert.equal(waterSessionValid(h.p.game()),true);assert.equal(h.p.game().deliveries.length,formal.deliveries.length-1);
+   assert.equal(h.p.game().state.v.concat(h.p.game().state.d).reduce((a,b)=>a+b,0),8);
+   if(id==='L6b'){assert.equal(h.p._games.L6a.ever,true);assert.equal(waterSolved(h.p._games.L6a.state),true);}
+  }
+ }
+});
+test('WA-1 solvable three-first, no delivery, both deliveries, L6a and corrupt sessions never receive the dead-region advice',()=>{
+ for(const id of ['L5','L6b'])for(const numeric of [false,true]){
+  const h=qualityPage(id,numeric);assert.equal(h.p.data.recoveryHint,'');
+  const path=id==='L5'?['S>A','A>B','B>S','A>B','S>A','A>B','B>S','A>B','B>Q']:['A>B','B>Q'];
+  for(const a of path)h.move(a);
+  assert.deepEqual(copy(h.p.game().state.v),[4,1,0]);assert.deepEqual(copy(h.p.game().state.d),[0,3]);assert.equal(h.p.data.recoveryHint,'');h.move('A>P');assert.equal(h.p.data.solved,true);assert.equal(h.p.data.recoveryHint,'');
+ }
+ const a=qualityPage('L6a');assert.equal(a.p.data.recoveryHint,'');a.move('A>B');assert.equal(a.p.data.recoveryHint,'');
+ const broken=qualityPage('L5');broken.move('S>B');broken.move('B>Q');assert.ok(broken.p.data.recoveryHint);
+ // Negative boundary only: deliberately corrupt the checkpoint list and require the existing broken-state recovery.
+ broken.p.game().deliveries=[];broken.p.render();assert.equal(broken.p.data.broken,true);assert.equal(broken.p.data.recoveryHint,'');assert.match(broken.text(),/这份状态无法继续/);
+});
+test('WA-2 completed comparison is historical, limited to both L6 variants, survives undo/reset and numeric display',()=>{
+ const phrase='曾完成的两份对照：每份8格。分完交8、留0；留四交4、留4。';
+ for(const first of ['L6a','L6b'])for(const numeric of [false,true]){
+  const h=harness();h.large(true);h.enter();
+  if(numeric){h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);}
+  h.switchTo(first);for(const a of first==='L6a'?['A>P','S>A','A>Q']:['A>B','A>P','B>Q'])h.move(a);
+  assert.equal(h.p.data.comparisonText,'');assert.doesNotMatch(h.text(),/曾完成的两份对照/);
+  h.action('next');for(const a of first==='L6a'?['A>B','A>P','B>Q']:['A>P','S>A','A>Q'])h.move(a);
+  assert.equal(h.p.data.solved,true);assert.equal(h.p.data.comparisonText,phrase);assert.match(h.text(),/曾完成的两份对照：每份8格/);
+  h.action('undo');assert.equal(h.p.data.solved,false);assert.equal(h.p.data.comparisonText,phrase);assert.match(h.text(),/当前尚未全部合格/);assert.equal(h.p.data.completed,1);
+  h.action('tools');h.action('reset');h.action('apply-confirm');assert.equal(h.p.data.solved,false);assert.equal(h.p.data.comparisonText,phrase);assert.equal(h.p.data.numeric,numeric);
+  h.switchTo('L1');assert.equal(h.p.data.comparisonText,'');assert.doesNotMatch(h.text(),/曾完成的两份对照/);
+ }
+});
+test('WA-2 does not forbid the common A>B start of the longer valid L6a solution or merge its water with L6b',()=>{
+ const h=harness();h.enter();h.switchTo('L6a');
+ for(const a of ['A>B','B>A','A>P','S>A','A>Q'])h.move(a);
+ assert.equal(h.p.data.solved,true);const a=copy(h.p.game());h.action('next');assert.deepEqual(copy(h.p.game().state.v),[4,4,0]);assert.deepEqual(copy(h.p.game().state.d),[0,0]);assert.equal(h.p.data.comparisonText,'');
+ for(const code of ['A>B','B>Q','A>P'])h.move(code);
+ assert.equal(h.p.data.solved,true);assert.deepEqual(copy(h.p._games.L6a),a);assert.equal(h.p.data.completed,1);assert.doesNotMatch(h.text(),/节水|消耗更少|必须改变首步/);
 });

@@ -80,6 +80,7 @@
         <text wx:if="{{ever && !solved}}">本份曾完成</text>
         <text>本次曾完成{{completed}}/6关</text>
         <text wx:if="{{commission}}">{{commissionProgress}}</text>
+        <text wx:if="{{comparisonText}}">{{comparisonText}}</text>
         <text wx:if="{{recoveryHint}}">{{recoveryHint}}</text>
         <button wx:if="{{!previewing}}" data-action="undo" data-token="{{token}}" bindtap="action" disabled="{{!canUndo || busy}}">撤回这一步</button>
         <text wx:if="{{!canUndo && !previewing}}">当前没有可撤回的一步。</text>

@@ -34,13 +34,15 @@ type Preview = {
 };
 // A visibility lease for instances of this Page; budget remains owned by family-runtime.
 let shownWaterPage: object | null = null;
+// Proven forward-dead region after early delivery of 3; recovery still uses each session's own checkpoint.
+const oneCellDeadVolumes = new Set(['5,0,0', '0,5,0', '2,0,3', '0,2,3', '2,3,0', '3,2,0', '0,3,2', '3,0,2']);
 Page({
     _epoch: -1, _showGeneration: 0, _session: 0, _revision: 0, _layout: 0, _renderId: 0, _visible: false, _leaving: false, _leaveRequest: 0,
     _view: 'prepare', _tools: false, _about: false, _pending: 'L1' as WaterVariant, _current: 'L1' as WaterVariant,
     _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null,
     _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _exitNotice: '', _prepareNotice: '', _readReason: '', _large: false, _storageUnsaved: false, _confirm: '',
     _timer: null as ReturnType<typeof setInterval> | null, _ack: null as ReturnType<typeof setTimeout> | null, _dropTimer: null as ReturnType<typeof setTimeout> | null,
-    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', vessels: [] as Array<{
+    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', comparisonText: '', vessels: [] as Array<{
             id: string;
             name: string;
             amount: number;
@@ -182,10 +184,11 @@ Page({
         const otherName = other==='L6a'?'分完':'留四';
         const nextLabel = l.level===6 ? (ever('L6a')&&ever('L6b')?'再玩另一份委托':`试试${otherName}委托`) : `下一关：${WATER_LEVELS.find(x=>x.level===l.level+1)!.title}`;
         const actionHint = this._gesture ? `握住${WATER_NAMES[this._gesture.source]}，松手只会试倒` : this._selected ? `已选${WATER_NAMES[this._selected]}；点去处试倒` : l.level===1&&s.v.every((n,i)=>n===l.initial[i]) ? '先点水罐，再点杯子' : '点有水的容器，再点去处';
-        const recoveryHint = s.variant==='L5'&&s.d[1]===3&&s.d[0]===0&&s.v[0]===5&&s.v[1]===0&&s.v[2]===0 ? '这时量不出1格；可在“操作”里退回交付前。' : '';
+        const recoveryHint = !broken && !!g && (s.variant==='L5'||s.variant==='L6b') && s.d[0]===0 && s.d[1]===3 && oneCellDeadVolumes.has(s.v.join(',')) ? '照现在的分法量不出1格；可在“操作”里退回最近交付前。' : '';
+        const comparisonText = !broken && l.level===6 && ever('L6a') && ever('L6b') ? '曾完成的两份对照：每份8格。分完交8、留0；留四交4、留4。' : '';
 
         return { ...this.dimensions(), view: this._view, token: this._session, tools: this._tools, about: this._about, numeric: this._numeric, busy: false, broken, level: l.level, title: l.title, task: l.task, rule: l.reserve ? '倒空或装满就停；不足保留量整次不倒' : '倒空或装满就停', total: `本份共${l.initial.reduce((a, b) => a + b, 0)}格`, selected: this._selected, dragging: !!this._gesture, solved: !broken && !!g && waterSolved(s), ever: !!g?.ever, completed, canUndo: !broken && !!g?.previous, canRecall: !broken && !!g?.deliveries.length, canConfirm: !!r?.ok && !broken, restSeconds: this.data.restSeconds, previewing: !!r?.ok, previewLines: lines,
-            hasFormal: Object.keys(this._games).length>0, exitNotice: this._exitNotice, prepareNotice: this._prepareNotice, storageUnsaved: this._storageUnsaved, readIssue: this._readReason==='invalid'?'本机状态暂时无法确认。':this._readReason==='conflict'?'本机计时状态暂时无法确认。':'暂时无法读取本机状态。', actionHint, recoveryHint, nextLabel, commissionProgress: l.level===6?`分完：${ever('L6a')?'曾完成':'尚未完成'}；留四：${ever('L6b')?'曾完成':'尚未完成'}`:'', feedback: broken ? ['这份状态无法继续', '可在操作中重新摆本份'] : [...this._notice, ledger],
+            hasFormal: Object.keys(this._games).length>0, exitNotice: this._exitNotice, prepareNotice: this._prepareNotice, storageUnsaved: this._storageUnsaved, readIssue: this._readReason==='invalid'?'本机状态暂时无法确认。':this._readReason==='conflict'?'本机计时状态暂时无法确认。':'暂时无法读取本机状态。', actionHint, recoveryHint, comparisonText, nextLabel, commissionProgress: l.level===6?`分完：${ever('L6a')?'曾完成':'尚未完成'}；留四：${ever('L6b')?'曾完成':'尚未完成'}`:'', feedback: broken ? ['这份状态无法继续', '可在操作中重新摆本份'] : [...this._notice, ledger],
             vessels: ['S', 'A', 'B'].map((id, i) => ({ id, name: WATER_NAMES[id], amount: s.v[i], capacity: l.capacity[i], cup: `height:${l.capacity[i] * 8}px`, fill: `height:${s.v[i] * 8}px;display:${s.v[i] ? 'block' : 'none'}`, ghost: r?.ok ? `bottom:${r.state.v[i] * 8}px` : '', selected: id === this._selected })),
             boxes: l.targets.map((need, k) => ({ id: 'PQ'[k], need, delivered: s.d[k], name: WATER_NAMES['PQ'[k]] })),
             levels: WATER_LEVELS.filter(x => x.id !== 'L6b').map(x => ({ id: x.id, title: `${x.level} ${x.title}`, status: x.level === 6 ? (ever('L6a') && ever('L6b') ? '两份曾完成' : '两份不同委托') : (ever(x.id) ? '本次曾完成' : this._games[x.id] ? '进度保留' : '尚未开始'), chosen: this._pending === x.id || (x.id === 'L6a' && this._pending === 'L6b') })),

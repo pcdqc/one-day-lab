@@ -46,6 +46,10 @@
      <view class="ps-selection">换新纸保留版面与已交页。</view>
     </block>
    </view>
+   <block wx:if="{{game.level===5 && game.phase==='open' && game.sheet.length===1 && !inspectReadonly}}">
+    <view class="ps-paper-actions"><button disabled="{{!canNew}}" data-token="{{token}}" data-action="new" bindtap="action">换新纸</button></view>
+    <view class="ps-selection">换新纸清掉当前印迹，保留版面与已交页。</view>
+   </block>
    <view class="ps-flip-guide"><text class="{{game.phase==='open'?'ps-step-current':''}}">印版</text><text>→</text><text class="{{game.phase==='covered'?'ps-step-current':''}}">纸背</text><text>↶</text><text class="{{game.phase==='revealed'?'ps-step-current':''}}">印面</text></view>
    <view wx:if="{{!inspectReadonly && game.phase==='covered'}}" class="ps-selection">沿左边翻开，看看印面。</view>
    <view wx:if="{{canvasError}}" class="ps-notice">画布暂不可用。这里仍是实际印迹，下方按钮可继续操作。</view>

@@ -222,6 +222,35 @@ test('UI r2：两份结果与整关独立、无第7关；长拒绝反馈不截�
  assert.deepEqual(plain(p.data.missions.map(x=>x.status)),['已试好','已试好']);
  const tube=p.data.pieces.find(x=>x.id==='tube');assert.equal(tube.shapeWidth/tube.shapeHeight,3,'taken tray preserves snapshot orientation; collision model unaffected');
 });
+test('PK-1：收回/放下/未变/非法反馈与实际状态一致，返回仍恢复整份快照',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');
+ h.tap('select',{id:'book'});const onTable=plain(p._states[1]);p.action(h.event({action:'stow'}));
+ assert.equal(p.data.workFeedback,'书已在桌面，位置没变。');assert.deepEqual(plain(p._states[1]),onTable);
+ h.place('mat',[0,0,0]);h.place('book',[2,0,0]);h.place('cup',[2,1,0]);
+ const packed=plain(p._states[1]);h.stow('book');
+ assert.equal(p.data.workFeedback,'书已收回桌面。');assert.equal(p._states[1].layout.book,null);assert.equal(p.data.selected,'');
+ assert.equal(p._states[1].revision,packed.revision+1);assert.equal(p._states[1].history.length,packed.history.length+1);assert.deepEqual(plain(p._states[1].passes),{});
+ h.place('book',[2,0,0]);assert.equal(p.data.workFeedback,'已放好。');
+ h.tap('select',{id:'book'});h.tap('cell',{x:0,y:0});const badPreview=plain(p._states[1]);p.action(h.event({action:'commit'}));
+ assert.deepEqual(plain(p._states[1]),badPreview);assert.match(p.data.workFeedback,/碰到其他物件/);h.action('cancel');
+ const beforeInvalid=plain(p._states[1]);p.apply({op:'stow',id:'unknown'});
+ assert.deepEqual(plain(p._states[1]),beforeInvalid);assert.equal(p.data.workFeedback,'当前步骤不能这样操作，请查看操作条件。');assert.doesNotMatch(p.data.workFeedback,/undefined|已收回|已放好/);
+ h.stow('book');h.action('undo');assert.equal(p.data.workFeedback,'已撤销摆放。这是新装法，需要重新试拿。');assert.deepEqual(plain(p._states[1].layout),packed.layout);
+ h.choose(3);const original=plain(p._states[3].layout);h.action('start');h.take('ball');h.action('return');
+ assert.equal(p.data.workFeedback,'已按这次装法放回全部物件。');assert.deepEqual(plain(p._states[3].layout),original);assert.equal(p._states[3].trial,null);
+});
+test('PK-1：真编辑才清当前戳并提示重试；曾完成和旧关/失效事件不冒充当前动作',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');h.place('mat',[0,0,0]);h.place('book',[2,0,0]);h.place('cup',[2,1,0]);h.action('checkPack');
+ const completed=plain(p._states[1]);h.place('book',[2,0,0]);
+ assert.equal(p.data.workFeedback,'位置和朝向没变，试拿结果保留。');assert.equal(p._states[1].revision,completed.revision);assert.deepEqual(plain(p._states[1].passes),completed.passes);assert.equal(p.data.complete,true);
+ h.stow('book');assert.equal(p.data.workFeedback,'书已收回桌面。装法改变，原来的试拿结果需要重试。');assert.deepEqual(plain(p._states[1].passes),{});assert.equal(p.data.complete,false);assert.equal(p._states[1].everComplete,true);assert.match(p.data.status,/曾完成/);
+ h.tap('select',{id:'book'});const old=h.event({action:'stow'});h.choose(2);const second=plain(p._states[2]),feedback=p.data.workFeedback;p.action(old);
+ assert.deepEqual(plain(p._states[2]),second);assert.equal(p.data.workFeedback,feedback);assert.doesNotMatch(p.data.workFeedback,/书已收回/);
+ h.choose(1);h.place('book',[2,0,0]);assert.equal(p.data.workFeedback,'已放好。','everComplete alone does not imply a current stamp was cleared');assert.equal(p.data.complete,false);
+ h.action('checkPack');h.stow('cup');assert.equal(p.data.workFeedback,'杯已收回桌面。装法改变，原来的试拿结果需要重试。');
+ h.tap('select',{id:'cup'});const repeated=plain(p._states[1]);p.action(h.event({action:'stow'}));assert.equal(p.data.workFeedback,'杯已在桌面，位置没变。');assert.deepEqual(plain(p._states[1]),repeated);
+ const hidden=h.event({action:'stow'});p.onHide();const hiddenState=plain(p._states),hiddenFeedback=p.data.workFeedback;p.action(hidden);assert.deepEqual(plain(p._states),hiddenState);assert.equal(p.data.workFeedback,hiddenFeedback);
+});
 test('snapshot Page：cold pending可退出；读失败与当前导航失败同时可见且零默认写入',()=>{
  const h=harness({coldReadFault:true}),{p}=h;assert.equal(p.data.view,'pending');assert.equal(p._epoch,h.runtime.familyClearEpoch());assert.equal(p._session,null);assert.equal(h.writes,0);
  h.tap('home');const first=h.navigation[0];assert.equal(p.data.navBusy,true);p.sync();assert.equal(p.data.navBusy,true);first.fail();

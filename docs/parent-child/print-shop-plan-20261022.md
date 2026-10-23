@@ -312,3 +312,13 @@ r6父线集成head `666dfc45f1404bdda1fa8e0b7730c6f843f4585b` 的独立Astra结�
 CI新增明确授权范围：PR152/run39838147345的三项ENOENT来自测试写布局/揭纸证据前未建artifacts目录，本机旧目录掩盖问题。测试加载时recursive mkdir，并可用PRINT_SHOP_TEST_OUTPUT_DIR把全部输出及bundle路径放到独立目录；所有原断言保留，不改CI或跳过测试。实际用全新空根目录及不存在的nested-output运行真实共享/Map全套100项，退出0、六份预期证据存在；没有复制源码/归档整树、读AppID配置或删旧证据，见 `clean-output-r7.json`。
 
 r7独占闭包tsc通过，隔离包61,483字节≤98,304；WXML/WXSS未变，按精确源指纹复用官方编译成功证据。新增只修改Page、Page测试和两份文档共4文件，规则/mask/scene/SVG/界面文案均保持r6。精确清单和实际命令见r7 receipt/packet，父线接入新head后统一全仓、远端CI和同Astra复评。长期六关/固定六维96及真人/原生缺口仍未完成，§15独立工作与外部依赖划分继续适用。
+
+## quality-r6 限定反馈与恢复改进（2026-10-23）
+
+独立 Astra 合同见父线 `artifacts/gamehouse-quality-r5-astra-plan/review.md`，本节仅落实 PR-1/2/3，不新增玩法、关卡、状态机或难度承诺。quality-r5 审计文档保留为实施前证据，不回写其发现。
+
+- PR-1：工作视图 B5、open 且保留一层时，在正常文档流提供唯一“换新纸”入口和“换新纸清掉当前印迹，保留版面与已交页”说明；沿用原 new/canNew/token/allowed。revealed 原入口不变，covered 必须先揭纸；有效或空白首层都可自愿换纸。固定底栏仍只有上墨、覆纸、揭纸。
+- PR-2：B2 从已印层的 plate/rotation 快照报告当前嘴向、脚向；失败同时说明目标、当前印版到印面的左右镜像与上下不变，以及半转会改变上下。不给正确版名称、槽位、幽灵答案，不保证一次调整就成功。
+- PR-3：B6 成功交付的 notice 从 accepted 派生“已交…还差…”或“两页已交齐”；重复交付拒绝也保留实际缺页信息，重复试印未交时在结果反馈补同一进度。notice 已含进度时不再在 feedback 重复。当前试印与历史已交仍分开，不自动换纸或换字。
+
+规则动作、mask、两层上限、库存、印面判断、420ms 揭纸与滚动时序、共享预算/休息和持久数据均沿用。证据与显式文件指纹见 `artifacts/print-shop-quality-r6/manifest.json`。这批实现尚待父线原生验证、集成及独立 Astra 代码复评；原有六关与六维96长期目标仍未完成，score=null，全部内容继续 draft。

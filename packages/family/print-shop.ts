@@ -101,12 +101,19 @@ export function printMatch(s:PrintState):PrintTarget|null {
 }
 export function printComplete(s:PrintState):boolean{return PRINT_LEVELS[s.level-1].targets.every(id=>Boolean(s.accepted[id]));}
 export const printTargetLabel=(id:PrintTarget)=>({bird:'右向鸟纹',home:'小鸟回家',hill:'小鸟回山',flower:'红花黑框'})[id];
+/** B6 progress is derived from delivered snapshots, never from the current sheet. */
+export function printDeliveryProgress(s:PrintState):string {
+  const targets=PRINT_LEVELS[s.level-1].targets,remaining=targets.filter(id=>!s.accepted[id]);
+  if(!remaining.length)return s.level===6?'两页已交齐。':'本关已交齐。';
+  const delivered=targets.filter(id=>Boolean(s.accepted[id]));
+  return `${delivered.length?`已交${delivered.map(id=>`《${printTargetLabel(id)}》`).join('')}，`:''}还差${remaining.map(id=>`《${printTargetLabel(id)}》`).join('')}。`;
+}
 export function printActionReason(s:PrintState,a:PrintAction):string|null {
   if(a.type==='restart')return null;
   if(a.type==='deliver') {
     if(s.phase!=='revealed')return '先揭纸，看看这一张。';
     const id=printMatch(s);if(!id||!PRINT_LEVELS[s.level-1].targets.includes(id))return printVerdict(s);
-    return s.accepted[id]?`《${printTargetLabel(id)}》已经交过，还需要另一页。`:null;
+    return s.accepted[id]?(s.level===6?`《${printTargetLabel(id)}》已经交过。${printDeliveryProgress(s)}`:`《${printTargetLabel(id)}》已经交过，还需要另一页。`):null;
   }
   if(a.type==='lift')return s.phase==='covered'&&s.pending?null:'先覆纸压印，再揭纸。';
   if(a.type==='continue')return s.level===5&&s.phase==='revealed'&&s.sheet.length===1?null:'再套一版只用于这张纸的第一次印后。';
@@ -146,8 +153,14 @@ export function printVerdict(s:PrintState):string {
   if(s.phase!=='revealed')return s.phase==='covered'?'纸背朝上；揭开后看印面。':s.ink?'凸面已经上墨，可以覆纸压印。':'凸面还没有墨，可以先上墨，也能试一张空白。';
   if(!s.sheet.some(l=>l.pixels.length))return '纸上没有墨。换新纸，先上墨再印。';
   const id=printMatch(s);
+  if(s.level===2){
+    const l=s.sheet[0],mouthRight=(l.plate==='left')!==Boolean(l.rotation);
+    const observed=`这张嘴朝${mouthRight?'右':'左'}，脚在${l.rotation?'上面':'下面'}。`;
+    if(!id)return `${observed}要嘴朝右、脚在下面。从当前印版到印面是左右镜像，上下不变；转半圈会改变上下。换新纸后调整印版再试。`;
+    return `${observed}${s.accepted.bird?'这一页已交过。':'符合委托，可以交到书架。'}`;
+  }
   if(id&&PRINT_LEVELS[s.level-1].targets.includes(id))return s.accepted[id]?`这张符合《${printTargetLabel(id)}》，这一页已交过。`:`这张符合《${printTargetLabel(id)}》，可以交到书架。`;
-  if(s.level<=2){const l=s.sheet[0];return l.rotation?'脚在上面，还不能交。换新纸，把版转回来或换一块版。':'鸟嘴朝左，还不能交。换新纸，换一块版再印。';}
+  if(s.level===1){const l=s.sheet[0];return l.rotation?'脚在上面，还不能交。换新纸，把版转回来或换一块版。':'鸟嘴朝左，还不能交。换新纸，换一块版再印。';}
   if(s.level===5) {
     if(s.sheet.length===1)return '这张只有一种版，点“再套一版”，纸会保留。';
     if(!s.sheet.some(l=>l.color==='red')||!s.sheet.some(l=>l.color==='black'))return '这张少了一种颜色的图版。换新纸，两块版各印一次。';

@@ -126,3 +126,11 @@ B；材料盘 → 右二，离支点2格           56
 - [OpenStax：12.1 Conditions for Static Equilibrium](https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium)，定义与式12.2/12.5：静态平衡需合力与合力矩同时为零。本作反力由理想支点承担，仅显示力矩方向；不声称动态稳定、梁弯曲/承重设计或学习效果。
 
 读到的页面未核定确切发布日期；`sources.json`记录精确阅读范围与不用范围。所有关卡和文字为原创设计推导，不代表上述机构认可本产品。方案、模型、证书和实际命令绑定见专属验收记录与`review-manifest.json`。
+
+## quality-r6 BW-1 已批准展示合同补充（2026-10-23）
+
+以父线 `artifacts/gamehouse-quality-r5-astra-plan/review.md` 的BW-1 APPROVE为本次实施范围，批准正文副本及SHA保存于本款 `artifacts/balance-workshop-quality-r6/`。原六关、合法解、力学、动作、历史和恢复合同不变；BW-2挂线与BW-4加难未实施，BW-3仍需新合同独立复评。
+
+正式resultText标“现在（按水平位置比较）：左作用L，右作用R”。既有近确认反馈保留试摆目的地，再列“试摆：左作用L′，右作用R′，尚未放下”，随后保留“点放下后”或拖动中的“松手后再点放下”及方向／委托用量判断。两套读数均调用现有balanceResult计算完整布局，不能以固定孔号或所选物单独计算替代。试摆合格不更新正式局或曾完成；取消、拒绝、后台取消后不残留试摆读数，确认后才更新“现在”。
+
+复用既有流式反馈区及自然换行，不加面板、控件、答案孔位、数学问答、固定高度或paint滚动行为。仅本款play.ts、Page测试及本款文档发生变化；规则、presentation、WXML、WXSS不变。工程验证结果以同目录实际回执为准；原生、独立代码复评及真人六维目标仍由父线后续验收，本节不构成代码／原生／96签收。

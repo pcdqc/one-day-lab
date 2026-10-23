@@ -338,3 +338,56 @@ test('平衡r4真实bundle 旧触摸ID即使带当前dataset也先拒绝，不�
  const h=realHarness();h.enter();h.touch('touchStart',[[180,620,9]]);const gesture=h.p._gesture;h.fault.read=true;h.advance(17);const before=h.stats();h.touch('touchMove',[[200,620,7]]);h.touch('touchEnd',[],[[200,620,7]]);h.touch('touchCancel',[],[[200,620,7]]);assert.equal(h.stats().reads,before.reads);assert.equal(h.stats().writes,before.writes);assert.equal(h.p._gesture,gesture);
  h.touch('touchMove',[[200,620,9]]);assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._gesture,null);
 });
+
+test('平衡BW-1近确认试摆数值来自完整布局，B3距离与B4双力臂可区分且未提交',()=>{
+ const h=harness({large:true});h.enter();h.choose(3);
+ const now='现在（按水平位置比较）：左作用8，右作用0';
+ assert.equal(h.p.data.resultText,now);
+ for(const [x,right] of [[1,2],[2,4],[3,6]]){
+  h.invoke('destination',{x});
+  assert.equal(h.p.data.resultText,now);
+  assert.equal(h.p.data.localFeedback[1],`试摆：左作用8，右作用${right}，尚未放下`);
+  assert.match(h.p.data.localFeedback[2],/点放下后：左边作用大，会向下沉.*配重都放上梁/);
+  assert.equal(h.p._state.positions.A,null);assert.equal(h.p._ever[0],false);
+  assert.ok(h.buttons().some(b=>b.handler==='action'&&b.dataset.action==='confirm'));
+  h.tap('cancel');assert.equal(h.p.data.resultText,now);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/试摆：左作用|尚未放下/);
+ }
+ h.choose(4);h.invoke('select',{id:'pivot'});
+ for(const [x,left,right] of [[-1,2,2],[1,4,0]]){
+  h.invoke('destination',{x});assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用3，右作用1');
+  assert.equal(h.p.data.localFeedback[1],`试摆：左作用${left}，右作用${right}，尚未放下`);
+  assert.equal(h.p._state.p,0);assert.equal(h.p._ever[0],false);
+  if(x===-1){assert.match(h.p.data.localFeedback[2],/点放下后：会摆平，符合当前委托/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/已完成|已摆好/);}
+  else {assert.match(h.p.data.details.join('；'),/F.*在支点上，距0格/);assert.match(h.p.data.localFeedback[2],/左边作用大，会向下沉/);}
+  h.tap('cancel');
+ }
+ h.invoke('destination',{x:-1});h.tap('confirm');assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用2，右作用2');assert.equal(h.p._ever[0],true);
+ assert.doesNotMatch(h.p.data.localFeedback.join('；'),/试摆：左作用|尚未放下/);
+});
+
+test('平衡BW-1取回、拒绝、后台、拖动与B6平衡用量不足都保留正式和未提交边界',()=>{
+ const h=harness();h.enter();h.place('B',2);
+ h.tap('rack');assert.equal(h.p.data.localFeedback[1],'试摆：左作用2，右作用0，尚未放下');assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用2，右作用2');
+ assert.equal(h.p._state.positions.B,2);h.tap('confirm');assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用2，右作用0');assert.equal(h.p._state.positions.B,null);
+ h.invoke('destination',{x:2});h.p.destination(h.event({x:-2}));assert.equal(h.p.data.previewing,false);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/试摆：左作用|尚未放下/);assert.match(h.p.data.resultText,/左作用2，右作用0/);
+ h.invoke('destination',{x:2});h.p.onHide();h.p.onShow();assert.equal(h.p.data.previewing,false);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/试摆：左作用|尚未放下/);assert.match(h.p.data.resultText,/左作用2，右作用0/);
+ const from=148,unit=(h.rect.width-48)/8;h.touch('touchStart',[[from,24]]);h.touch('touchMove',[[from+unit,24]]);
+ assert.equal(h.p.data.ready,false);assert.match(h.p.data.localFeedback[2],/松手后再点放下/);assert.match(h.p.data.localFeedback[1],/试摆：左作用2，右作用1，尚未放下/);
+ h.touch('touchEnd',[],[[from+2*unit,24]]);assert.equal(h.p.data.ready,true);assert.match(h.p.data.localFeedback[2],/点放下后/);assert.equal(h.p._state.positions.B,null);h.tap('cancel');
+ h.advance(400);h.choose(6);h.place('A',4);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.invoke('select',{id:'B'});h.invoke('destination',{x:2});
+ assert.equal(h.p.data.localFeedback[1],'试摆：左作用16，右作用16，尚未放下');assert.match(h.p.data.localFeedback[2],/梁会平.*三块都要添上/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/符合当前委托|已完成|已摆好/);
+ assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用16，右作用12');assert.equal(h.p._ever[1],false);assert.equal(h.p.data.solved,false);
+});
+
+test('平衡BW-1最长近确认反馈按流式布局增长，不增固定高度或paint滚动动作',()=>{
+ const css=fs.readFileSync(base+'.wxss','utf8'),source=fs.readFileSync(base+'.ts','utf8');
+ const rule=css.match(/\.bw-local-feedback\{([^}]+)\}/)[1];assert.match(rule,/flex-direction:column/);assert.match(rule,/min-height:48px/);assert.doesNotMatch(rule,/(?:^|;)height:|max-height:|overflow:hidden/);
+ assert.match(css,/overflow-wrap:anywhere/);const paint=source.slice(source.indexOf("  paint(notice='')"),source.indexOf('  measureRail()'));
+ assert.doesNotMatch(paint,/pageScrollTo|scroll-into-view|scrollTop/);
+ assert.ok(template.indexOf('data-action="confirm"')<template.indexOf('id="balanceLocalFeedback"'));
+ assert.ok(template.indexOf('id="balanceLocalFeedback"')<template.indexOf('data-action="undo"'));
+ // 320px / 22px font: content296; the added numeric feedback may wrap,
+ // so it is allowed to wrap beyond one 28px line. No height cap implies natural growth;
+ // this is a static capacity contract, not native scrolling/hitbox evidence.
+ assert.ok([... '试摆：左作用16，右作用16，尚未放下'].length*22>296);assert.equal((296-8)/2,144);
+});

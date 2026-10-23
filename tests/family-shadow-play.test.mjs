@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createShadow, reduceShadow, shadowStep, shadowResults, shadowSolved, shadowLevel, shadowProjection, shadowCells, SHADOW_LEVELS } from '../packages/family/shadow-play.ts';
 import { checkShadowDesign, SHADOW_CATALOG } from '../scripts/shadow-play-design-check.mjs';
+import { shadowFeedback } from '../miniprogram/src/subpackages/shadow-play/play/presentation.ts';
 import { drawShadow } from '../miniprogram/src/subpackages/shadow-play/play/scene.ts';
 const design = checkShadowDesign();
 const stateAt = (n, row) => ({ level: n, boards: SHADOW_LEVELS[n - 1].boards.map(b => ({ ...row.objects[b.id] })), lamps: SHADOW_LEVELS[n - 1].lamps.map(l => ({ ...row.objects[l.id] })) });
@@ -72,4 +73,36 @@ test('影子知识对照：平移不补高度/不代替旋转，动灯动板反�
   const near = stateAt(6, design[5].traces.main.at(-1)), middle = stateAt(6, design[5].traces.alternate.at(-1));
   assert.deepEqual(shadowResults(near).map(t => t.counts), [[0], [1], [1]]);
   assert.deepEqual(shadowResults(middle).map(t => t.counts), [[0], [2], [2]]);
+});
+
+test('SH-1全部148合法状态提示真实性与四个错误轴反例/逆向', () => {
+  for (const [i, level] of design.entries()) for (const row of level.states) {
+    const s = stateAt(i + 1, row), before = JSON.stringify(s), feedback = shadowFeedback(s), text = feedback.join('；');
+    assert.equal(JSON.stringify(s), before);
+    if (text.includes('影子够高')) {
+      assert.equal(s.level, 2); const target = shadowLevel(s).targets[0], b = s.boards[0];
+      assert.ok(3 * b.h / b.z >= target.box[3] && -3 * b.h / b.z <= target.box[2]);
+      assert.equal(shadowSolved(s), false); assert.match(text, /挪方板对齐/);
+    }
+    if (text.includes('高度还不够')) { assert.equal(s.level, 2); assert.ok(6 * s.boards[0].h / s.boards[0].z < 2.5); }
+    if (text.includes('方向对')) { assert.equal(s.level, 5); assert.equal(s.boards[0].r, 90); assert.equal(shadowSolved(s), false); }
+    if (s.level === 6 && !shadowSolved(s)) assert.doesNotMatch(text, /还可以试试各|两窗现在各有/);
+  }
+  for (const x of [-.5, .5]) {
+    const c2 = reduceShadow(reduceShadow(createShadow(2), {object:'A',key:'x',value:x}), {object:'A',key:'z',value:2});
+    assert.match(shadowFeedback(c2)[1], /够高.*挪方板/); assert.doesNotMatch(shadowFeedback(c2)[1], /换.*槽/);
+    for (const z of [3,4]) assert.match(shadowFeedback(reduceShadow(c2,{object:'A',key:'z',value:z}))[1], /高度还不够/);
+    const c5 = reduceShadow(reduceShadow(createShadow(5), {object:'A',key:'x',value:x}), {object:'A',key:'r',value:90});
+    assert.match(shadowFeedback(c5)[1], /方向对.*挪长板/); assert.doesNotMatch(shadowFeedback(c5)[1], /转一下/);
+    assert.match(shadowFeedback(reduceShadow(c5,{object:'A',key:'r',value:0}))[1], /转一下/);
+  }
+});
+test('SH-3比较只从当前合格目标盏数派生，三个深度双向真实性', () => {
+  for (const z of [2,3,4,3,2]) {
+    const s = reduceShadow(reduceShadow(createShadow(6),{object:'A',key:'x',value:0}),{object:'A',key:'z',value:z});
+    const n=z===2?1:2; assert.equal(shadowSolved(s),true);
+    assert.deepEqual(shadowResults(s).map(t=>t.counts),[[0],[n],[n]]);
+    assert.deepEqual(shadowFeedback(s),['中牌两盏都照不到',`两窗现在各有${n}盏照到`,`还可以试试各${n===1?2:1}盏，中牌仍留暗`]);
+    assert.doesNotMatch(shadowFeedback(s).join(''), /完成比较|双倍|亮度/);
+  }
 });

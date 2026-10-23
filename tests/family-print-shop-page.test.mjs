@@ -410,3 +410,44 @@ test('r7读取未知中的导航锁与旧退出fail保持隔离，清除后旧fa
  first.fail();assert.equal(p._leaving,false);assert.equal(p.data.view,'unavailable');assert.match(p.data.notice,/返回/);assert.deepEqual(plain(p._game),game);h.tap(p,'home');const second=h.navigation.at(-1),token=p.data.token;first.fail();assert.equal(p._leaving,true);assert.equal(p.data.token,token);second.fail();assert.equal(p._leaving,false);
  h.fault.read=false;h.tap(p,'home');const oldFail=h.navigation.at(-1).fail;assert.equal(h.family.clearFamily(),true);const current=h.enter(),budget=plain(h.storage.get('family-play:v1').budget),writes=h.writeCount(),reads=h.readCount();h.advance(1);oldFail();assert.equal(h.writeCount(),writes);assert.equal(h.readCount(),reads);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);assert.equal(current.data.view,'play');
 });
+
+// quality-r6 approved PR-1/2/3: use enabled controls expanded from actual WXML.
+const newControls=p=>controls(template,plain(p.data)).filter(c=>c.handler==='action'&&c.event.currentTarget.dataset.action==='new');
+for(const ink of [false,true])for(const canvas of [false,true])test(`quality-r6 B5 ${ink?'有墨':'空白'}首层续套直接换纸，单入口/精确保留 320大字 canvas=${canvas}`,async()=>{
+ const h=await harness({large:true,width:320,canvas}),p=h.enter();h.select(p,5);h.tap(p,'plate',{plate:'flower'});h.tap(p,'position',{dx:0,dy:-2});
+ if(ink)h.act(p,'ink');h.act(p,'cover');assert.equal(newControls(p).length,0);const covered=plain(p._game);p.action({currentTarget:{dataset:{token:p.data.token,action:'new'}}});assert.deepEqual(plain(p._game),covered);
+ h.act(p,'lift');assert.equal(newControls(p).length,1);assert.equal(p.data.game.sheet[0].pixels.length>0,ink);
+ h.act(p,'continue');assert.equal(newControls(p).length,1);assert.equal(p.data.canvasError,!canvas);const before=plain(p._game),event=h.credential(p,'action',{action:'new'});
+ h.act(p,'ink');p.action(event);assert.equal(p.data.game.ink,true,'old token cannot clear paper');
+ h.act(p,'new');assert.equal(p.data.game.phase,'open');assert.deepEqual(plain(p.data.game),{...before,sheet:[],pending:null,ink:false});assert.equal(newControls(p).length,0);assert.match(p.data.notice,/新纸放好了/);assert.equal(h.scrolls.at(-1).selector,'#printWork');
+});
+for(const mode of ['readonly','tools','hidden','rest','unknown'])test(`quality-r6 B5新入口复用守卫 ${mode}`,async()=>{
+ const h=await harness(),p=h.enter();h.select(p,5);h.cycle(p);h.act(p,'continue');const event=h.credential(p,'action',{action:'new'});
+ if(mode==='readonly'){p.setData({inspection:'plate'});p.paint();}
+ if(mode==='tools')h.act(p,'tools');
+ if(mode==='hidden')p.onHide();
+ if(mode==='rest'){h.advance(10*60_000);p.tick();assert.equal(p.data.view,'rest');}
+ if(mode==='unknown'){h.fault.read=true;p.tick();assert.equal(p.data.view,'unavailable');}
+ const before=plain(p._game);p.action(event);p.action({currentTarget:{dataset:{token:p.data.token,action:'new'}}});assert.deepEqual(plain(p._game),before);
+ if(mode!=='hidden')assert.equal(newControls(p).length,0);
+});
+for(const first of ['家','山'])test(`quality-r6 B6 ${first}先：结果缺页、重复拒绝、齐套及只读快照`,async()=>{
+ const h=await harness({large:true,width:320}),p=h.enter();h.select(p,6);for(const [slot,g]of [first,'回','鸟','小'].entries())h.place(p,g,slot);
+ h.cycle(p);h.act(p,'deliver');const second=first==='家'?'山':'家',saved=plain(p._game.accepted);
+ assert.equal(p.data.notice,`已交《小鸟回${first}》，还差《小鸟回${second}》。`);assert.doesNotMatch(p.data.feedback,/还差/,'notice already carries progress without duplicate prose');
+ assert.equal(h.scrolls.at(-1).selector,'#printResult');assert.equal(p.data.canDeliver,false);p.action({currentTarget:{dataset:{token:p.data.token,action:'deliver'}}});assert.match(p.data.notice,/已经交过/);assert.match(p.data.notice,new RegExp(`还差《小鸟回${second}》`));assert.deepEqual(plain(p._game.accepted),saved);
+ h.tap(p,'inspect',{inspection:first==='家'?'home':'hill'});assert.equal(p.data.inspectReadonly,true);assert.doesNotMatch(p.data.feedback,/可以交到/);h.tap(p,'inspect',{inspection:'work'});
+ h.act(p,'new');assert.deepEqual(plain(p._game.accepted),saved);h.tap(p,'cell',{slot:0});h.act(p,'remove');h.place(p,second,0);h.cycle(p);h.act(p,'deliver');assert.equal(p.data.notice,'两页已交齐。');assert.doesNotMatch(p.data.feedback,/还差|还需要另一页/);assert.equal(p.data.complete,true);
+ p.action({currentTarget:{dataset:{token:p.data.token,action:'deliver'}}});assert.match(p.data.notice,/两页已交齐/);assert.doesNotMatch(p.data.notice,/还需要另一页/);assert.equal(Object.keys(p._game.accepted).length,2);assert.deepEqual(plain(p._game.accepted[first==='家'?'home':'hill']),saved[first==='家'?'home':'hill']);
+ h.select(p,4);const reference=plain(p._game.reference);h.tap(p,'inspect',{inspection:'reference'});assert.equal(p.data.inspectReadonly,true);assert.deepEqual(plain(p._game.reference),reference);assert.doesNotMatch(p.data.feedback,/还差/);
+});
+for(const plate of ['left','right'])for(const turned of [false,true])test(`quality-r6 B2 Page纸上快照 ${plate}/${turned}`,async()=>{
+ const h=await harness({large:true,width:320}),p=h.enter();h.select(p,2);h.tap(p,'plate',{plate});if(turned)h.act(p,'turn');h.cycle(p);
+ const right=plate==='left'?!turned:turned;assert.match(p.data.feedback,new RegExp(`这张嘴朝${right?'右':'左'}，脚在${turned?'上面':'下面'}`));assert.equal(p.data.canDeliver,right&&!turned);
+ const sheet=plain(p._game.sheet);h.tap(p,'inspect',{inspection:'plate'});assert.deepEqual(plain(p._game.sheet),sheet);h.tap(p,'inspect',{inspection:'work'});assert.match(p.data.feedback,new RegExp(`脚在${turned?'上面':'下面'}`));h.act(p,'new');h.act(p,'turn');assert.equal(sheet[0].rotation,turned?1:0);
+});
+
+test('quality-r6 B5换新纸保留已交红花快照，改版不改变旧纸；B6重复试印仍显示实际缺页',async()=>{
+ const h=await harness({width:320,large:true}),p=h.enter();h.select(p,5);h.cycle(p);h.act(p,'continue');const first=plain(p._game.sheet[0]);h.tap(p,'plate',{plate:'flower'});h.tap(p,'position',{dx:0,dy:0});assert.deepEqual(plain(p._game.sheet[0]),first);h.cycle(p);h.act(p,'deliver');const accepted=plain(p._game.accepted);h.act(p,'new');h.cycle(p);h.act(p,'continue');h.act(p,'ink');const before=plain(p._game);h.act(p,'new');assert.deepEqual(plain(p._game),{...before,sheet:[],pending:null,ink:false});assert.deepEqual(plain(p._game.accepted),accepted);
+ h.select(p,6);for(const [slot,g]of ['家','回','鸟','小'].entries())h.place(p,g,slot);h.cycle(p);h.act(p,'deliver');h.act(p,'new');h.cycle(p);assert.equal(p.data.notice,'');assert.match(p.data.feedback,/还差《小鸟回山》/);assert.equal(p.data.canDeliver,false);
+});
