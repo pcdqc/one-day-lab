@@ -176,10 +176,14 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.moveTo(sx * 100 + 50 + signDx * signWidth/2, sy * 100 + 47 + signDy * signHeight/2);
   ctx.lineTo(sx * 100 + 50 + signDx * 49, sy * 100 + 47 + signDy * 28); ctx.stroke();
   ctx.save(); ctx.translate(car.x,car.y); ctx.rotate(car.angle);
+  if(art?.car) ctx.drawImage(art.car,-23,-12.25,48,24.5);
+  else {
   ctx.fillStyle = '#3b4b45'; for (const x of [-14,12]) { paper(ctx,x,-16,8,7,2); ctx.fill(); paper(ctx,x,9,8,7,2); ctx.fill(); }
   paper(ctx,-23,-12,48,24,4); ctx.fillStyle = '#d95d46'; ctx.fill(); ctx.strokeStyle = '#245368'; ctx.lineWidth = 1.5; ctx.stroke();
   paper(ctx,7,-10,15,20,3); ctx.fillStyle = '#ed8a6c'; ctx.fill(); ctx.fillStyle = '#d6e7dd'; ctx.fillRect(11,-7,7,14);
-  ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4); ctx.restore();
+  ctx.fillStyle = '#e9d9ba'; ctx.fillRect(-19,-8,22,16); ctx.strokeStyle = '#fff5da'; ctx.lineWidth = 2; ctx.strokeRect(-19,-8,22,16); ctx.fillStyle = '#fff3bf'; ctx.fillRect(23,-8,2,4); ctx.fillRect(23,4,2,4);
+  }
+  ctx.restore();
   const finalUmbrella = ownerPoint(s,s.owner,car,spriteScale,art,font), umbrella = transfer ? mix(ownerPoint(s,previous.owner,car,spriteScale,art,font),finalUmbrella,clamp((p-.65)/.35)) : finalUmbrella;
   const open = s.status === 'complete' && s.mission === 1 && (!transfer || p>.9);
   // Open outwards from the holding hand, leaving the face visible. Vertical

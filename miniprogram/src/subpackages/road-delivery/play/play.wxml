@@ -1,4 +1,5 @@
 <template name="roadContents">
+ <image class="rd-map-ground" src="../assets/{{cell.pad && cell.road?'toy-piece':'toy-terrain'}}.png" mode="scaleToFill" aria-hidden="true"/>
  <image wx:if="{{cell.portrait}}" class="rd-map-house" src="../assets/toy-{{cell.portrait}}-house.png" mode="aspectFit" aria-hidden="true"/>
  <image wx:if="{{cell.portrait}}" class="rd-map-person" src="../assets/toy-{{cell.portrait}}.png" mode="aspectFit" aria-hidden="true"/>
  <image wx:if="{{cell.road}}" class="rd-map-road" src="../assets/road-{{cell.road}}.svg" mode="scaleToFill" aria-hidden="true"/>

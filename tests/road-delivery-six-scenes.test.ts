@@ -333,3 +333,14 @@ test('新人物美术的取送交接中间帧只绘一把伞，沿真实车握�
   for(const progress of [0,.3,.65,.8,1]){const c=canvas();drawRoad(c.ctx,b,{art,width,large,previous:a,progress});const point=umbrellaAnchor(c),t=Math.max(0,Math.min(1,(progress-.65)/.35));assert.ok(Math.hypot(point.x-(from.x+(to.x-from.x)*t),point.y-(from.y+(to.y-from.y)*t))<.001);assert.equal(c.images.length,4);}
  }
 });
+
+
+test('纸玩车辆PNG沿真实道路旋转，六关断口停点与过渡帧完整留在画布',()=>{
+ const car={id:'car'},art={car} as any;
+ for(let id=1;id<=6;id++){const initial=createRoad(id),l=roadLevel(initial);
+  for(let y=0;y<l.height;y++)for(let x=0;x<5;x++){const road=roadAt(initial,x,y);if(!road)continue;
+   const previous={...initial,car:{x,y,entry:road[0] as any,edge:null}},s={...previous,status:'gap' as const,car:{...previous.car,edge:road[1] as any}};
+   for(const progress of [0,.5,1]){const c=canvas();drawRoad(c.ctx,s,{art,previous,progress});const images=c.images.filter(i=>i.image===car);assert.equal(images.length,1);for(const p of images[0].points)assert.ok(p.x>=0&&p.x<=500&&p.y>=0&&p.y<=l.height*100);}
+  }
+ }
+});

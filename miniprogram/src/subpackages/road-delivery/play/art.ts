@@ -1,5 +1,5 @@
 import { roadLevel, type RoadState } from '../../../../../packages/family/road-delivery.ts';
-export const ROAD_ART_FILES = { rabbit: 'toy-rabbit.png', grandma: 'toy-grandma.png', rabbitHouse: 'toy-rabbit-house.png', grandmaHouse: 'toy-grandma-house.png', grass: 'toy-terrain.png', piece: 'toy-piece.png', garden: 'toy-garden.png', sign: 'toy-sign.png' } as const;
+export const ROAD_ART_FILES = { rabbit: 'toy-rabbit.png', grandma: 'toy-grandma.png', rabbitHouse: 'toy-rabbit-house.png', grandmaHouse: 'toy-grandma-house.png', grass: 'toy-terrain.png', piece: 'toy-piece.png', garden: 'toy-garden.png', sign: 'toy-sign.png', car: 'toy-truck.png' } as const;
 export type RoadArt = Partial<Record<keyof typeof ROAD_ART_FILES, CanvasImageSource>>;
 // Loading is presentation-only. One settlement publishes the usable groups;
 // disposal also protects callbacks already queued by the native runtime.

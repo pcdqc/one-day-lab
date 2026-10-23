@@ -236,6 +236,27 @@
       ],
       "bytes": 42335,
       "sha256": "6a7d5a38be3bad4f4db212d350ab35ae90232327f1fec79bc51c39ab8f284f04"
+    },
+    {
+      "file": "toy-truck.png",
+      "crop": [
+        70,
+        90,
+        1590,
+        865
+      ],
+      "size": [
+        192,
+        98
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        192,
+        98
+      ],
+      "bytes": 30051,
+      "sha256": "b0ba75b3924be4883628c3820fbb49dd833af0a861458909768182fc9ce5af12"
     }
   ],
   "characterGrip": {
@@ -264,5 +285,14 @@
   "terrainSourceSize": [
     1254,
     1254
+  ],
+  "truckSourceSha256": "757d508147586a7b4c766fb254c954dd64c87e995f0a99f732e6cdcb9f64cb55",
+  "truckSourceSize": [
+    1630,
+    965
+  ],
+  "truckCargoGrip": [
+    0.292,
+    0.5
   ]
 }

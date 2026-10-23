@@ -67,7 +67,7 @@
 /* Art never participates in hit testing or supplies state text. */
 .rd-environment{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rd>view,.rd>scroll-view{position:relative;z-index:1}
-.rd-avatar{width:32px;height:48px;flex:0 0 32px;pointer-events:none}
+.rd-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#a9cfdc;border:2px solid #e7f5ec;box-sizing:border-box;pointer-events:none}
 .rd-brand{color:#fff6ca;font-weight:800;text-shadow:-1px -1px 0 #123e53,1px -1px 0 #123e53,-1px 1px 0 #123e53,1px 1px 0 #123e53}
 .rd-level-inline{font-size:18px;text-shadow:none;color:#123e53;font-weight:600}
 .rd-header>button{height:40px;min-height:48px;background:#def4ff;border:1px solid #eefcff;border-radius:18px;box-shadow:0 2px 0 #8db7c8}
@@ -82,3 +82,7 @@
 .rd-workbench{flex-shrink:0;margin:0 4px;background:linear-gradient(#d4f0ff,#a4d3eb 65%,#b8dced);border-radius:18px;box-shadow:inset 0 3px 0 #effbff,0 5px 0 #739ab0;padding:0;box-sizing:border-box}
 .rd-workbench .rd-materials,.rd-workbench .rd-dock{margin-left:0;margin-right:0;background:transparent;box-shadow:none}
 @media (max-width:300px){.rd-avatar{display:none}}
+
+.rd-completion{margin:0 8px;background:rgba(255,249,227,.97);border-radius:16px;color:#285a4a}
+
+.rd-map-ground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
