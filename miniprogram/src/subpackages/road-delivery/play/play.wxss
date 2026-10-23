@@ -67,7 +67,7 @@
 /* Art never participates in hit testing or supplies state text. */
 .rd-environment{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rd>view,.rd>scroll-view{position:relative;z-index:1}
-.rd-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#a9cfdc;border:2px solid #e7f5ec;box-sizing:border-box;pointer-events:none}
+.rd-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:#a9cfdc;border:2px solid #e7f5ec;box-sizing:border-box;pointer-events:none}
 .rd-brand{color:#fff6ca;font-weight:800;text-shadow:-1px -1px 0 #123e53,1px -1px 0 #123e53,-1px 1px 0 #123e53,1px 1px 0 #123e53}
 .rd-level-inline{font-size:18px;text-shadow:none;color:#123e53;font-weight:600}
 .rd-header>button{height:40px;min-height:48px;background:#def4ff;border:1px solid #eefcff;border-radius:18px;box-shadow:0 2px 0 #8db7c8}
@@ -86,3 +86,11 @@
 .rd-completion{margin:0 8px;background:rgba(255,249,227,.97);border-radius:16px;color:#285a4a}
 
 .rd-map-ground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* R1: material depth stays within the approved fixed-height budget. */
+.rd-brand{letter-spacing:.5px;text-shadow:-1.5px -1.5px 0 #123e53,1.5px -1.5px 0 #123e53,-1.5px 1.5px 0 #123e53,1.5px 1.5px 0 #123e53,0 2px 0 #fffdf2}
+.rd-materials>button{border:1px solid #82b0c6;background:linear-gradient(#b2d4e4,#deeff7);box-shadow:inset 0 2px 3px #6e9bae66,inset 0 -2px 0 #f7fcff}
+.rd-material-preview{border:2px solid #ecdfbf;box-shadow:0 2px 0 #a48f65,inset 0 2px 0 #fffdf4}
+.rd-dock>.rd-tool{flex-direction:column;gap:0}
+.rd-tool-icon{font-size:18px;line-height:18px;height:18px;font-weight:700}
+@media (max-width:300px){.rd-tool-icon{display:none}}

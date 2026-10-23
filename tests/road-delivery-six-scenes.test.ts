@@ -12,7 +12,7 @@ function canvas() {
   let matrix = [1, 0, 0, 1, 0, 0], style: Record<string, unknown> = {}, points: Point[] = [], polygon: Point[] = [];
   const stack: Array<{ matrix: number[]; style: Record<string, unknown> }> = [];
   const images: Array<{image:unknown;points:Point[]}> = [];
-  const texts: Array<Point & { text: string; font: number }> = [], umbrellas: Point[][] = [], umbrellaOrigins: Point[] = [], canopies: Point[][] = [], facial: Point[] = [], headContours: Point[][] = [], shafts: Array<{path:Point[];radius:number}> = [], stones: Array<{center:Point; rx:number; ry:number; angle:number}> = [], thresholds: Point[][] = [], signPanels: Point[][] = [], hands: Array<{owner: 'rabbit' | 'grandma'; point: Point}> = [], cars: Array<Point & { angle: number }> = [], editableRoads: Point[][] = [], spritePaths: Point[][] = [], clears: number[][] = [];
+  const texts: Array<Point & { text: string; font: number }> = [], umbrellas: Point[][] = [], umbrellaOrigins: Point[] = [], canopies: Point[][] = [], facial: Point[] = [], headContours: Point[][] = [], shafts: Array<{path:Point[];radius:number}> = [], stones: Array<{center:Point; rx:number; ry:number; angle:number}> = [], thresholds: Point[][] = [], signPanels: Point[][] = [], hands: Array<{owner: 'rabbit' | 'grandma'; point: Point}> = [], cars: Array<Point & { angle: number }> = [], roadSurfaces: Point[][] = [], spritePaths: Point[][] = [], clears: number[][] = [];
   const point = (x: number, y: number) => ({ x: matrix[0] * x + matrix[2] * y + matrix[4], y: matrix[1] * x + matrix[3] * y + matrix[5] });
   const methods: Record<string, (...args: any[]) => void> = {
     save() { stack.push({ matrix: [...matrix], style: { ...style } }); },
@@ -25,14 +25,14 @@ function canvas() {
     ellipse(x,y,rx,ry,a) { if(['#fff9e8','#f3d0ab','#e9bea3'].includes(String(style.fillStyle))) headContours.push(Array.from({length:72},(_,i)=>{const t=i*Math.PI/36,ex=rx*Math.cos(t),ey=ry*Math.sin(t);return point(x+ex*Math.cos(a)-ey*Math.sin(a),y+ex*Math.sin(a)+ey*Math.cos(a));})); if(style.fillStyle==='#ab9572')stones.push({center:point(x,y),rx,ry,angle:a}); const ex=Math.hypot(rx*Math.cos(a),ry*Math.sin(a)),ey=Math.hypot(rx*Math.sin(a),ry*Math.cos(a)); points.push(point(x-ex,y-ey),point(x+ex,y+ey)); },
     arc(x,y,r) { if(['#d3d1c8','#f3d0ab'].includes(String(style.fillStyle)))headContours.push(Array.from({length:72},(_,i)=>point(x+r*Math.cos(i*Math.PI/36),y+r*Math.sin(i*Math.PI/36)))); points.push(point(x-r,y-r),point(x+r,y+r)); if(style.fillStyle==='#344b42' || style.strokeStyle==='#8b6756') { for(let i=0;i<24;i++) facial.push(point(x+Math.cos(i*Math.PI/12)*r,y+Math.sin(i*Math.PI/12)*r)); facial.push(point(x,y)); } },
     fill() { if(style.fillStyle==='#e5dcc4')signPanels.push([...points]); if(['#cf7441','#e45543'].includes(String(style.fillStyle)))canopies.push([...polygon]); if(matrix[0]>=.49 && matrix[0]<1 && matrix[1]===0 && matrix[2]===0) spritePaths.push([...points]); },
-    stroke() { if (style.lineWidth === 6 && (style.strokeStyle === '#b67c59' || style.strokeStyle === '#858fa9')) hands.push({owner:style.strokeStyle === '#b67c59' ? 'rabbit':'grandma',point:points.at(-1)!}); if (style.strokeStyle === '#527d8b') editableRoads.push([...points]); if (style.strokeStyle === '#79533c') {umbrellas.push([...points]);umbrellaOrigins.push(point(0,0));shafts.push({path:[...polygon],radius:Number(style.lineWidth)*Math.hypot(matrix[0],matrix[1])/2});} if (style.strokeStyle === '#245368') cars.push({x:matrix[4],y:matrix[5],angle:Math.atan2(matrix[1],matrix[0])}); },
+    stroke() { if (style.lineWidth === 6 && (style.strokeStyle === '#b67c59' || style.strokeStyle === '#858fa9')) hands.push({owner:style.strokeStyle === '#b67c59' ? 'rabbit':'grandma',point:points.at(-1)!}); if (style.strokeStyle === '#91a4b4' && style.lineWidth === 30) roadSurfaces.push([...points]); if (style.strokeStyle === '#79533c') {umbrellas.push([...points]);umbrellaOrigins.push(point(0,0));shafts.push({path:[...polygon],radius:Number(style.lineWidth)*Math.hypot(matrix[0],matrix[1])/2});} if (style.strokeStyle === '#245368') cars.push({x:matrix[4],y:matrix[5],angle:Math.atan2(matrix[1],matrix[0])}); },
     fillRect(x,y,w,h) { if(style.fillStyle==='#967b57')thresholds.push([point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]); },
     drawImage(image,x,y,w,h) { images.push({image,points:[point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h)]}); },
     fillText(text,x,y) { texts.push({ text, ...point(x,y), font: parseFloat(String(style.font)) }); },
     clearRect(...args) { clears.push(args); },
   };
   const ctx = new Proxy({}, { set(_t,key,value) { style[String(key)] = value; return true; }, get(_t,key) { return methods[String(key)] || (() => {}); } }) as CanvasRenderingContext2D;
-  return { ctx, images, texts, umbrellas, umbrellaOrigins, canopies, facial, headContours, shafts, stones, thresholds, signPanels, hands, cars, editableRoads, spritePaths, clears, balanced: () => stack.length === 0 };
+  return { ctx, images, texts, umbrellas, umbrellaOrigins, canopies, facial, headContours, shafts, stones, thresholds, signPanels, hands, cars, roadSurfaces, spritePaths, clears, balanced: () => stack.length === 0 };
 }
 const anchors = [
   { labels: [[150,176],[350,176],[350,347]], owners: [[139.8,134],[360.2,134]] },
@@ -136,8 +136,8 @@ test('六关每个真实纸槽均绘制在定义位置，新增下街纸槽不�
     const s=createRoad(id),pads=roadPads(s);
     const filled={...s,tiles:Object.fromEntries(pads.map(p=>[p.id,'NS'])) as RoadState['tiles']},c=canvas();
     drawRoad(c.ctx,filled);
-    assert.equal(c.editableRoads.length,pads.length);
-    for(const pad of pads)assert.ok(c.editableRoads.some(path=>path[0].x===pad.x*100+50 && path[0].y===pad.y*100 && path.at(-1)?.y===(pad.y+1)*100),`level ${id} pad ${pad.id}`);
+    assert.equal(c.roadSurfaces.length,Array.from({length:roadLevel(s).height},(_,y)=>Array.from({length:5},(_,x)=>roadAt(filled,x,y))).flat().filter(Boolean).length);
+    for(const pad of pads)assert.ok(c.roadSurfaces.some(path=>path[0].x===pad.x*100+50 && path[0].y===pad.y*100 && path.at(-1)?.y===(pad.y+1)*100),`level ${id} pad ${pad.id}`);
   }
 });
 

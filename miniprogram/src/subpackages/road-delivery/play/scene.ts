@@ -43,7 +43,7 @@ function portraitGrip(anchor: { dx: number; dy: number }): Point {
   return { x: anchor.dx ? anchor.dx * 17 : 27, y: 5 + anchor.dy * 11 };
 }
 function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number, art?: RoadArt | null, font = 0): Point {
-  if (owner === 'car') return { x: car.x - Math.cos(car.angle) * 9, y: car.y - Math.sin(car.angle) * 9 };
+  if (owner === 'car') { const grip = art?.car ? 11.25 : 9; return { x: car.x - Math.cos(car.angle) * grip, y: car.y - Math.sin(car.angle) * grip }; }
   if (hasPortrait(art, owner)) return toyPortrait(s, owner, font).grip;
   const anchor = houseAnchor(s, owner, spriteScale), grip = portraitGrip(anchor);
   // The arm is painted inside courtyard's spriteScale × 1.2 transform.
@@ -78,9 +78,12 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     const a = ports[entry], b = ports[exit];
     function path() { ctx.beginPath(); ctx.moveTo(a.x, a.y); if (road === 'NS' || road === 'EW') ctx.lineTo(b.x, b.y); else ctx.quadraticCurveTo(50, 50, b.x, b.y); }
     ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-    path(); ctx.strokeStyle = editable ? '#ffffff' : '#c6ddcf'; ctx.lineWidth = editable ? 47 : 44; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#527d8b' : '#91a4b4'; ctx.lineWidth = 36; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#f4fbff' : '#edf3f5'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
+    // Fixed and movable roads share one material; their bases express ownership.
+    // Concentric strokes retain the same ports at each tile edge.
+    path(); ctx.strokeStyle = '#c4b594'; ctx.lineWidth = 38; ctx.stroke();
+    path(); ctx.strokeStyle = '#fff1d9'; ctx.lineWidth = 36; ctx.stroke();
+    path(); ctx.strokeStyle = '#91a4b4'; ctx.lineWidth = 30; ctx.stroke();
+    path(); ctx.strokeStyle = '#f7f4e9'; ctx.lineWidth = 2.5; ctx.setLineDash([9, 9]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }
   function piece(x: number, y: number, road: Road | null, selected: boolean) {
@@ -176,7 +179,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.moveTo(sx * 100 + 50 + signDx * signWidth/2, sy * 100 + 47 + signDy * signHeight/2);
   ctx.lineTo(sx * 100 + 50 + signDx * 49, sy * 100 + 47 + signDy * 28); ctx.stroke();
   ctx.save(); ctx.translate(car.x,car.y); ctx.rotate(car.angle);
-  if(art?.car) ctx.drawImage(art.car,-23,-12.25,48,24.5);
+  if(art?.car) ctx.drawImage(art.car,-28.75,-15.3125,60,30.625);
   else {
   ctx.fillStyle = '#3b4b45'; for (const x of [-14,12]) { paper(ctx,x,-16,8,7,2); ctx.fill(); paper(ctx,x,9,8,7,2); ctx.fill(); }
   paper(ctx,-23,-12,48,24,4); ctx.fillStyle = '#d95d46'; ctx.fill(); ctx.strokeStyle = '#245368'; ctx.lineWidth = 1.5; ctx.stroke();
