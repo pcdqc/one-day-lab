@@ -25,7 +25,7 @@ export function roadTaskParts(mission: 1 | 2): string[] {
 }
 export function roadFeedback(s: RoadState, tried: boolean, choice: RoadChoice, notice: RoadNotice): [string, string] {
   if (notice === 'invalid') return ['这里不能这样放。', '用空槽，或先收回路块。'];
-  if (notice === 'locked') return ['车下的路暂时不能改。', '回站重试后，再改这里。'];
+  if (notice === 'locked') return ['车下的路暂时不能改。', '操作里可回站重试。'];
   if (notice === 'cancelled') return ['没有放下。', '道路和材料留在原处。'];
   const selectedRoad = choice.selected ? s.tiles[choice.selected] : null;
   const object = choice.material ? `待放：${roadKind(choice.material) === 'curve' ? '弯路' : '直路'}`
@@ -42,7 +42,7 @@ export function roadFeedback(s: RoadState, tried: boolean, choice: RoadChoice, n
   if (s.status === 'complete') return s.mission === 1 ? ['奶奶接到伞了。', '路留着，再送回来？'] : ['小兔接回伞了。', '两份委托都送到了！'];
   if (s.status === 'pickup') return ['伞装好了，车停稳了。', '已铺的路还能搬用。'];
   if (s.status === 'empty') return s.mission === 1 ? ['奶奶看见了空车。', '伞还在小兔手里。'] : ['小兔看见了空车。', '伞还在奶奶手里。'];
-  if (s.status === 'loop') return ['这条路又绕回来了。', '可以改路，或回站重试。'];
+  if (s.status === 'loop') return ['这条路又绕回来了。', '可改路，或到操作里重试。'];
   if (s.running) return [s.owner === 'car' ? '伞在车斗里。' : '空车沿道路试走。', '随时可以暂停。'];
   if (s.status === 'paused') return ['车停稳了。', '可改路，再继续试走。'];
   if (s.feedback.startsWith('车回站了，伞放回')) return [`伞放回${s.mission === 1 ? '小兔' : '奶奶'}手里。`, '车已回站，道路保留。'];

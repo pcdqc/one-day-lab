@@ -209,6 +209,13 @@ async function harness() {
     advance:milliseconds=>{now+=milliseconds;},pulse:()=>{for(const tick of [...intervals.values()])tick();},writes:()=>writes};
 }
 
+function restartThroughVisibleUI(h,p) {
+  const wasTools=p.data.tools;
+  if(!p.data.mustRetry && !wasTools)h.act(p,'tools');
+  h.act(p,'restart');
+  if(!wasTools && p.data.tools)h.act(p,'tools');
+}
+
 // Deterministic actual-bundle mock; not native rendering or human evidence.
 test('首页/直达用独立准备，共享唯一runtime，冷启与清除使旧事件失效', async () => {
   const h=await harness(); h.api.preparePaperHide(h.api.familyClearEpoch());
@@ -257,7 +264,7 @@ test('各游戏共用真实runtime但准备互不复用，旧epoch与冷启失�
 test('真实模板点选完成两份，取伞稳定停车；中央归还保留入向', async () => {
   const h=await harness(),p=h.enter();h.first(p);
   h.act(p,'next');const inherited=plain(p._game.tiles);h.act(p,'run');h.pump(p);
-  assert.equal(p._game.status,'gap');assert.deepEqual(plain(p._game.tiles),inherited);assert.equal(p._game.owner,'grandma');h.act(p,'restart');
+  assert.equal(p._game.status,'gap');assert.deepEqual(plain(p._game.tiles),inherited);assert.equal(p._game.owner,'grandma');restartThroughVisibleUI(h,p);
   h.pad(p,'D');h.act(p,'remove');h.place(p,'D','NS');h.pad(p,'A');h.act(p,'remove');h.place(p,'A','ES');
   h.act(p,'run');h.pump(p);assert.equal(p._game.status,'pickup');assert.equal(p._game.car.entry,'N');assert.equal(p._game.owner,'car');
   const car=plain(p._game.car);h.pad(p,'A');h.pad(p,'C');h.act(p,'rotate');h.act(p,'rotate');h.act(p,'rotate');
@@ -344,7 +351,7 @@ test('新取伞清旧选择，停车后主动选择可见；断口保留恢复�
   h.tap(p,'material',{kind:'straight'});assert.equal(p.data.previewStraight,'NS');h.act(p,'rotate');assert.equal(p.data.previewStraight,'EW');
   h.place(p,'D','SW');h.place(p,'C','NE');h.act(p,'run');h.pump(p);assert.equal(p._game.status,'pickup');
   assert.match(p.data.feedback,/伞装好了/);assert.equal(p.data.selected,null);h.pad(p,'C');assert.match(p.data.feedback,/已选：棋盘弯路/);h.tap(p,'material',{kind:'straight'});assert.match(p.data.feedback,/待放：直路/);
-  h.act(p,'restart');assert.match(p.data.feedback,/伞放回小兔/);assert.equal(p._game.owner,'rabbit');
+  restartThroughVisibleUI(h,p);assert.match(p.data.feedback,/伞放回小兔/);assert.equal(p._game.owner,'rabbit');
   h.act(p,'run');h.pump(p);h.pad(p,'A');h.act(p,'remove');h.act(p,'run');h.pump(p);assert.equal(p._game.status,'gap');
   h.pad(p,'C');assert.match(p.data.feedback,/前方可改路/);p.onHide();
 });
@@ -394,7 +401,7 @@ test('首次规则跨摆旋与后台保留，只有接受试走才消失；新�
   p.onHide();p.onShow();assert.equal(p._hasTried,false);assert.match(p.data.feedback,/先接一段/);
   h.advance(11*60000);h.pulse();assert.equal(p.data.view,'rest');h.advance(10*60000);h.pulse();assert.match(p.data.feedback,/先接一段/);
   h.act(p,'run');h.pump(p);assert.equal(p._hasTried,true);assert.doesNotMatch(p.data.feedback,/先接一段|先试走，停下还能搬/);
-  h.act(p,'restart');p.onHide();p.onShow();assert.equal(p._hasTried,true);assert.doesNotMatch(p.data.feedback,/先接一段/);
+  restartThroughVisibleUI(h,p);p.onHide();p.onShow();assert.equal(p._hasTried,true);assert.doesNotMatch(p.data.feedback,/先接一段/);
   p.onUnload();const next=h.page('road');assert.equal(next._hasTried,false);assert.match(next.data.feedback,/先接一段/);next.onHide();
 });
 test('真实模板对空槽禁用旋转收回，收回清选；车下路不能误选其他路', async () => {
@@ -412,14 +419,13 @@ test('断口即时给可执行恢复，零库存仍可搬修，修后提示眼�
   assert.equal(p.data.retryLabel,'还伞重试');assert.match(p.data.retryDescription,/伞还给小兔，道路保留/);
   h.pad(p,'C');h.pad(p,'B');h.act(p,'rotate');h.act(p,'rotate');h.act(p,'rotate'); // B WN: enter W, exit N outside; C is behind the car.
   h.act(p,'run');h.pump(p);assert.equal(p._game.status,'gap');assert.match(p.data.feedback,/不能原地改通/);assert.match(p.data.feedback,/还伞重试，道路保留/);
-  const tiles=plain(p._game.tiles);h.act(p,'restart');assert.equal(p._game.owner,'rabbit');assert.deepEqual(plain(p._game.tiles),tiles);assert.match(p.data.feedback,/伞放回小兔/);assert.equal(p.data.retryLabel,'回站重试');p.onHide();
+  const tiles=plain(p._game.tiles);restartThroughVisibleUI(h,p);assert.equal(p._game.owner,'rabbit');assert.deepEqual(plain(p._game.tiles),tiles);assert.match(p.data.feedback,/伞放回小兔/);assert.equal(p.data.retryLabel,'回站重试');p.onHide();
 });
 test('两份任务按语义片段逐字保留，归还承接不改所有者；大字按钮宽度稳定', async () => {
   const h=await harness(),p=h.enter();assert.equal(p.data.taskParts.join(''),p.data.task);h.first(p);assert.match(p.data.feedback,/路留着，再送回来/);
   h.act(p,'next');assert.equal(p._game.owner,'grandma');assert.equal(p.data.taskParts.join(''),p.data.task);assert.match(p.data.taskParts.join(''),/奶奶用完了/);
-  const css=fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxss'),'utf8');
-  assert.match(css,/rd-task-part\{white-space:nowrap/);assert.match(css,/rd-retry\{flex:0 0 88px/);assert.match(css,/rd-retry\{flex-basis:100px/);
-  assert.ok((320-16-15-100)/3>=48);assert.ok(100-8-2>=4*22);p.onHide();
+  const task=renderedRoad(p).find(e=>e.node.attrs.class==='rd-task');assert.equal(value(task.node.attrs['aria-label'],task.scope),p.data.task);
+  assert.ok((240-16-10)/4>=48);assert.ok((240-16-10)/2-14>=4*22);p.onHide();
 });
 test('材料拖动取消后再旋转仍明确待放对象，未放材料不离库', async () => {
   const h=await harness(),p=h.enter();h.touch(p,'start',[[450,480]],undefined,'curve');h.touch(p,'move',[[150,150]]);h.touch(p,'end',[],[[150,150]]);
@@ -439,8 +445,8 @@ test('路块与同方向材料拖到车底均清选并说明回站，不能把�
 test('实际station断口禁用继续而主强调重试，修好edit下一步恢复继续与正常反馈色', async () => {
   const h=await harness(),p=h.enter();h.place(p,'D','NS');h.pad(p,'A');h.act(p,'rotate');h.act(p,'run');h.pump(p);
   assert.equal(p.data.mustRetry,true);assert.ok(!buttons(templates.road,p.data).some(b=>b.handler==='action'&&b.event.currentTarget.dataset.action==='run'));
-  assert.match(fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxml'),'utf8'),/rd-retry {{mustRetry\?'rd-primary'/);
-  h.act(p,'restart');assert.equal(p.data.mustRetry,false);h.pad(p,'A');h.act(p,'rotate');h.pad(p,'D');h.act(p,'remove');h.place(p,'D','SW');h.place(p,'B','NE');h.act(p,'run');h.pump(p);
+  assert.equal(buttons(templates.road,p.data).filter(b=>b.event.currentTarget.dataset.action==='restart').length,1);
+  restartThroughVisibleUI(h,p);assert.equal(p.data.mustRetry,false);h.pad(p,'A');h.act(p,'rotate');h.pad(p,'D');h.act(p,'remove');h.place(p,'D','SW');h.place(p,'B','NE');h.act(p,'run');h.pump(p);
   assert.equal(p.data.mustRetry,false);assert.equal(p.data.feedbackStatus,'gap');h.pad(p,'B');h.pad(p,'C');assert.equal(p.data.feedbackStatus,'ready');assert.equal(p.data.mustRetry,false);assert.match(p.data.feedback,/眼前已接通/);p.onHide();
 });
 
@@ -499,7 +505,7 @@ test('模板完成第六关两份仅记1/6；其他关仍可继续，重玩与�
   chooseTown(h,p,1);h.place(p,'D','NS');const first=plain(p._game);chooseTown(h,p,6);
   h.act(p,'tools');h.act(p,'reset-level');assert.equal(p._game.mission,1);assert.equal(p._game.status,'ready');
   assert.equal(p.data.completedCount,0);chooseTown(h,p,1);assert.deepEqual(plain(p._game),first);
-  h.act(p,'restart');assert.deepEqual(plain(p._game.tiles),first.tiles);p.onHide();
+  restartThroughVisibleUI(h,p);assert.deepEqual(plain(p._game.tiles),first.tiles);p.onHide();
 });
 
 
@@ -541,21 +547,32 @@ test('带正式局面短长模式往返使旧手势/测量失效，帮助选关�
 test('滚动反馈只来自输入和关键停点，普通步进/秒tick不抢滚动，迟到滚动回调拒旧',async()=>{
  const h=await harness();Object.assign(h.viewport,{windowWidth:320,windowHeight:480});const p=h.enter();chooseTown(h,p,5);
  h.place(p,'G','NS');h.act(p,'run');const before=p.data.scrollTarget;const timer=[...h.timeouts.values()][0];assert.ok(timer);h.timeouts.clear();timer();assert.equal(p._game.running,true);assert.equal(p.data.scrollTarget,before,'ordinary moving step never resets scroll');
- h.act(p,'run');assert.equal(p._game.running,false);h.act(p,'restart');h.fault.layout=true;h.tap(p,'material',{kind:'curve'});const late=h.layouts.splice(0);assert.ok(late.length);
+ h.act(p,'run');assert.equal(p._game.running,false);restartThroughVisibleUI(h,p);h.fault.layout=true;h.tap(p,'material',{kind:'curve'});const late=h.layouts.splice(0);assert.ok(late.length);
  h.viewport.windowHeight=650;p.onResize();const target=p.data.scrollTarget,writes=h.writes();for(const callback of late)callback();assert.equal(p.data.scrollTarget,target);assert.equal(h.writes(),writes);
  h.fault.layout=false;h.viewport.windowHeight=480;p.onResize();assert.equal(p.data.scrollTap,true);const untouched=plain(p._game);p.touchStart({currentTarget:{dataset:{token:p._session,kind:'curve'}},touches:[{identifier:1,x:50,y:50}],changedTouches:[]});assert.equal(p._gesture,null);assert.deepEqual(plain(p._game),untouched);p.onHide();
 });
 test('240宽仍保留48格点按模式，长中文允许自然换行而不以固定两行裁切',async()=>{
  const h=await harness();h.storage.set(KEY,{large:true});Object.assign(h.viewport,{windowWidth:240,windowHeight:480});const p=h.enter();chooseTown(h,p,6);assert.equal(p.data.scrollTap,true);assert.equal(p.data.width,240);assert.equal(p.data.height,240);assert.ok(buttons(templates.road,p.data).some(b=>b.event.currentTarget.dataset.action==='run'));
- const css=fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxss'),'utf8');assert.match(css,/rd-scroll-body\{display:block;flex:0 0 auto;min-height:0/);assert.match(css,/rd-scroll-tap \.rd-task\{height:auto;min-height:56px/);assert.match(css,/rd-scroll-tap \.rd-feedback\{height:auto;min-height:56px/);assert.match(css,/rd-scroll-tap \.rd-feedback-copy>text\{white-space:normal/);
- assert.ok((240-16-15)/4>=48);assert.ok((240-24)/2>=28+44+24+6+4+2,'two 22px characters plus preview/count fit material control');p.onHide();
+ const css=fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxss'),'utf8');assert.match(css,/rd-scroll-body\{display:block;flex:0 0 auto;min-height:0/);assert.match(css,/rd-scroll-tap \.rd-feedback\{height:auto;min-height:56px/);assert.match(css,/rd-scroll-tap \.rd-feedback-copy>text\{white-space:normal/);
+ assert.ok((240-16-10)/4>=48);assert.ok((240-24)/2>=28+44+24+6+4+2,'two 22px characters plus preview/count fit material control');p.onHide();
 });
 
 
 test('短模式断口修路/带伞重试/锁格拒绝沿原按钮条件',async()=>{
  const h=await harness();Object.assign(h.viewport,{windowWidth:320,windowHeight:430});const p=h.enter();chooseTown(h,p,5);h.act(p,'run');h.pump(p);assert.equal(p._game.status,'gap');assert.equal(p.data.mustRetry,false);assert.match(p.data.scrollTarget,/rd-map-result/);
- h.place(p,'G','NS');assert.equal(p.data.feedbackStatus,'ready');h.act(p,'run');const step=[...h.timeouts.values()][0];h.timeouts.clear();step();h.flush(p);h.act(p,'run');const locked=plain(p._game);h.pad(p,'G');assert.equal(p.data.selected,null);assert.deepEqual(plain(p._game),locked);assert.match(p.data.feedback,/车下的路/);h.act(p,'restart');assert.deepEqual(plain(p._game.tiles),locked.tiles);
+ h.place(p,'G','NS');assert.equal(p.data.feedbackStatus,'ready');h.act(p,'run');const step=[...h.timeouts.values()][0];h.timeouts.clear();step();h.flush(p);h.act(p,'run');const locked=plain(p._game);h.pad(p,'G');assert.equal(p.data.selected,null);assert.deepEqual(plain(p._game),locked);assert.match(p.data.feedback,/车下的路/);restartThroughVisibleUI(h,p);assert.deepEqual(plain(p._game.tiles),locked.tiles);
  const cert=townCertificates.levels[4].missions[0].certificates[0].actions;h.act(p,'tools');h.act(p,'reset-level');let picked=false;
  for(const action of cert){if(action.type==='step')continue;if(action.type==='place')h.place(p,action.pad,action.road);else if(action.type==='remove'||action.type==='rotate'){h.pad(p,action.pad);h.act(p,action.type);}else{h.act(p,action.type);if(action.type==='run')h.pump(p);}if(p._game.status==='pickup'){picked=true;break;}}
- assert.equal(picked,true);assert.equal(p._game.owner,'car');const roads=plain(p._game.tiles);h.act(p,'restart');assert.equal(p._game.owner,'rabbit');assert.deepEqual(plain(p._game.tiles),roads);assert.match(p.data.scrollTarget,/rd-map-result/);p.onHide();
+ assert.equal(picked,true);assert.equal(p._game.owner,'car');const roads=plain(p._game.tiles);restartThroughVisibleUI(h,p);assert.equal(p._game.owner,'rabbit');assert.deepEqual(plain(p._game.tiles),roads);assert.match(p.data.scrollTarget,/rd-map-result/);p.onHide();
+});
+
+test('三动作底栏保留运行暂停，工具重试唯一可达且选关无动作',async()=>{
+ const h=await harness(),p=h.enter();
+ const actions=()=>buttons(templates.road,p.data,[],true).filter(b=>b.handler==='action').map(b=>b.event.currentTarget.dataset.action);
+ assert.deepEqual(actions(),['tools','rotate','remove','run']);
+ h.act(p,'run');assert.equal(p._game.running,true);h.act(p,'run');assert.equal(p._game.running,false);
+ h.act(p,'tools');assert.equal(actions().filter(a=>a==='restart').length,1);
+ const desc=renderedRoad(p).find(e=>e.node.attrs.class==='rd-retry-help');assert.ok(desc);
+ h.act(p,'restart');assert.match(p.data.feedback,/车已回站/);assert.equal(p.data.tools,true);
+ h.act(p,'levels');assert.ok(!actions().some(a=>['run','restart','rotate','remove'].includes(a)));p.onHide();
 });

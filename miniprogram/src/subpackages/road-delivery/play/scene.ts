@@ -67,38 +67,33 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   const previous = presentation.previous && roadLevel(presentation.previous).id === level.id ? presentation.previous : null, p = clamp(presentation.progress ?? 1);
   const transfer = previous && previous.owner !== s.owner;
   const car = vehicle(s, previous, transfer ? clamp(p / .65) : p);
-  ctx.clearRect(0, 0, 500, height); ctx.fillStyle = '#e7dcc1'; ctx.fillRect(0, 0, 500, height);
-  paper(ctx, 3, 3, 494, height - 6, 11); ctx.fillStyle = '#eee5cf'; ctx.fill(); ctx.strokeStyle = '#d3c4a3'; ctx.lineWidth = 2; ctx.stroke();
-  // Sparse, stable fibres; the board has no decorative square grid.
-  ctx.strokeStyle = '#e5dcc6'; ctx.lineWidth = 1;
-  for (let y = 18; y < height - 10; y += 58) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(488, y + 3); ctx.stroke(); }
+  ctx.clearRect(0, 0, 500, height); ctx.fillStyle = '#d6e6ca'; ctx.fillRect(0, 0, 500, height);
+  paper(ctx, 3, 3, 494, height - 6, 11); ctx.fillStyle = '#e7f2de'; ctx.fill(); ctx.strokeStyle = '#bed2b0'; ctx.lineWidth = 2; ctx.stroke();
   function tile(x: number, y: number, road: Road, editable: boolean) {
     const entry = road[0] as Direction, exit = [...road].find(d => d !== entry) as Direction;
     ctx.save(); ctx.translate(x * 100, y * 100);
     const a = ports[entry], b = ports[exit];
     function path() { ctx.beginPath(); ctx.moveTo(a.x, a.y); if (road === 'NS' || road === 'EW') ctx.lineTo(b.x, b.y); else ctx.quadraticCurveTo(50, 50, b.x, b.y); }
     ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-    path(); ctx.strokeStyle = editable ? '#fffdf2' : '#d8ddc7'; ctx.lineWidth = editable ? 37 : 34; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#5d7d70' : '#98aa97'; ctx.lineWidth = 26; ctx.stroke();
-    path(); ctx.strokeStyle = editable ? '#e9efda' : '#dbe4cf'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
+    path(); ctx.strokeStyle = editable ? '#ffffff' : '#c6ddcf'; ctx.lineWidth = editable ? 37 : 34; ctx.stroke();
+    path(); ctx.strokeStyle = editable ? '#527d8b' : '#87a7a5'; ctx.lineWidth = 26; ctx.stroke();
+    path(); ctx.strokeStyle = editable ? '#f4fbff' : '#dbe9df'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }
   function piece(x: number, y: number, road: Road | null, selected: boolean) {
     const ox = x * 100, oy = y * 100;
     if (road) {
-      paper(ctx, ox + 4, oy + (selected ? 10 : 8), 92, 89, 7); ctx.fillStyle = selected ? '#b89a71' : '#c8b898'; ctx.fill();
-      paper(ctx, ox + 4, oy + 3, 92, 90, 7); ctx.fillStyle = '#fff9e9'; ctx.fill(); ctx.strokeStyle = selected ? '#9d5b27' : '#c4b394'; ctx.lineWidth = selected ? 3 : 1.5; ctx.stroke();
-      if (selected) { paper(ctx, ox + 9, oy + 8, 82, 80, 4); ctx.strokeStyle = '#c68b45'; ctx.lineWidth = 1.5; ctx.stroke(); }
-      ctx.strokeStyle = selected ? '#9d5b27' : '#b6a17f'; ctx.lineWidth = 1.5;
+      paper(ctx, ox + 4, oy + (selected ? 10 : 8), 92, 89, 7); ctx.fillStyle = selected ? '#91b8c9' : '#b7ccbd'; ctx.fill();
+      paper(ctx, ox + 4, oy + 3, 92, 90, 7); ctx.fillStyle = '#f8fcff'; ctx.fill(); ctx.strokeStyle = selected ? '#26789b' : '#a7c1c7'; ctx.lineWidth = selected ? 3 : 1.5; ctx.stroke();
+      if (selected) { paper(ctx, ox + 9, oy + 8, 82, 80, 4); ctx.strokeStyle = '#63a7c3'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.strokeStyle = selected ? '#26789b' : '#a0b7bf'; ctx.lineWidth = 1.5;
       for (let n = 0; n < 3; n++) { ctx.beginPath(); ctx.moveTo(ox + 77 + n * 5, oy + 12); ctx.lineTo(ox + 73 + n * 5, oy + 18); ctx.stroke(); }
       tile(x, y, road, true);
     } else {
-      paper(ctx, ox + 5, oy + 5, 90, 89, 6); ctx.fillStyle = '#d9ceb3'; ctx.fill();
-      paper(ctx, ox + 7, oy + 8, 86, 83, 5); ctx.fillStyle = '#e7ddc4'; ctx.fill();
-      ctx.strokeStyle = selected ? '#9d5b27' : '#b8a483'; ctx.lineWidth = selected ? 3 : 2;
-      for (const [dx, dy, sx, sy] of [[12,13,1,1],[88,13,-1,1],[12,86,1,-1],[88,86,-1,-1]]) {
-        ctx.beginPath(); ctx.moveTo(ox + dx + sx * 12, oy + dy); ctx.lineTo(ox + dx, oy + dy); ctx.lineTo(ox + dx, oy + dy + sy * 12); ctx.stroke();
-      }
+      paper(ctx, ox + 5, oy + 5, 90, 89, 6); ctx.fillStyle = '#cadccb'; ctx.fill();
+      paper(ctx, ox + 7, oy + 8, 86, 83, 5); ctx.fillStyle = '#f4faf0'; ctx.fill();
+      ctx.strokeStyle = selected ? '#26789b' : '#91aca5'; ctx.lineWidth = selected ? 3 : 2;
+      ctx.setLineDash([6, 5]); paper(ctx, ox + 9, oy + 10, 82, 79, 5); ctx.stroke(); ctx.setLineDash([]);
     }
   }
   for (let y = 0; y < level.height; y++) for (let x = 0; x < 5; x++) {
