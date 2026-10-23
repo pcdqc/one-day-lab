@@ -167,7 +167,8 @@ Page({
       return text;
     };
     const trial=this._preview ? balanceResult(s,task) : null;
-    const localFeedback=trial?[destination,`试摆：左作用${trial.left}，右作用${trial.right}，尚未放下`,`${this._intent?'点放下后':'松手后再点放下'}：${outcome(s,true)}`]:notice?[notice,`现在：${outcome(official)}`]:!this._started?['先选一个孔试摆，再点放下']:[`已选${pivot?'支点':selected}，可以换孔试摆`,`现在：${outcome(official)}`];
+    const confirmLabel=pivot?'挪好支点':'放下';
+    const localFeedback=trial?[destination,`试摆：左作用${trial.left}，右作用${trial.right}，尚未放下`,`${this._intent?`点${confirmLabel}后`:`松手后再点${confirmLabel}`}：${outcome(s,true)}`]:notice?[notice,`现在：${outcome(official)}`]:!this._started?[`先选一个孔试摆，再点${confirmLabel}`]:[`已选${pivot?'支点':selected}，可以换孔试摆`,`现在：${outcome(official)}`];
     const unit=(this.data.width-32)/8, pixel=(x:number)=>16+(x+4)*unit;
     const layer=(board:BalanceState, preview:boolean)=>{
       const angle=balanceResult(board,task).direction*8, radians=angle*Math.PI/180;

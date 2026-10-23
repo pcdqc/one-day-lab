@@ -357,7 +357,10 @@ test('平衡BW-1近确认试摆数值来自完整布局，B3距离与B4双力臂
   h.invoke('destination',{x});assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用3，右作用1');
   assert.equal(h.p.data.localFeedback[1],`试摆：左作用${left}，右作用${right}，尚未放下`);
   assert.equal(h.p._state.p,0);assert.equal(h.p._ever[0],false);
-  if(x===-1){assert.match(h.p.data.localFeedback[2],/点放下后：会摆平，符合当前委托/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/已完成|已摆好/);}
+  const confirmText=template.match(/data-action="confirm"[^>]*>([^<]+)<\/button>/)[1];
+  assert.equal(value(confirmText,h.p.data),'挪好支点');
+  assert.match(h.p.data.localFeedback[2],/^点挪好支点后：/);
+  if(x===-1){assert.match(h.p.data.localFeedback[2],/点挪好支点后：会摆平，符合当前委托/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/已完成|已摆好/);}
   else {assert.match(h.p.data.details.join('；'),/F.*在支点上，距0格/);assert.match(h.p.data.localFeedback[2],/左边作用大，会向下沉/);}
   h.tap('cancel');
  }
@@ -374,6 +377,10 @@ test('平衡BW-1取回、拒绝、后台、拖动与B6平衡用量不足都保�
  const from=148,unit=(h.rect.width-48)/8;h.touch('touchStart',[[from,24]]);h.touch('touchMove',[[from+unit,24]]);
  assert.equal(h.p.data.ready,false);assert.match(h.p.data.localFeedback[2],/松手后再点放下/);assert.match(h.p.data.localFeedback[1],/试摆：左作用2，右作用1，尚未放下/);
  h.touch('touchEnd',[],[[from+2*unit,24]]);assert.equal(h.p.data.ready,true);assert.match(h.p.data.localFeedback[2],/点放下后/);assert.equal(h.p._state.positions.B,null);h.tap('cancel');
+ h.advance(400);h.choose(4);h.invoke('select',{id:'pivot'});
+ h.touch('touchStart',[[from,24]]);h.touch('touchMove',[[from-unit,24]]);
+ assert.equal(h.p.data.ready,false);assert.match(h.p.data.localFeedback[2],/^松手后再点挪好支点：/);assert.equal(h.p._state.p,0);
+ h.touch('touchEnd',[],[[from-unit,24]]);assert.equal(h.p.data.ready,true);assert.match(h.p.data.localFeedback[2],/^点挪好支点后：/);assert.equal(h.p._state.p,0);h.tap('cancel');
  h.advance(400);h.choose(6);h.place('A',4);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.invoke('select',{id:'B'});h.invoke('destination',{x:2});
  assert.equal(h.p.data.localFeedback[1],'试摆：左作用16，右作用16，尚未放下');assert.match(h.p.data.localFeedback[2],/梁会平.*三块都要添上/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/符合当前委托|已完成|已摆好/);
  assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用16，右作用12');assert.equal(h.p._ever[1],false);assert.equal(h.p.data.solved,false);
