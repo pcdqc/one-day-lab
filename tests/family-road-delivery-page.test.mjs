@@ -58,7 +58,7 @@ function value(raw, scope) {
   if (whole) return vm.runInNewContext('(' + whole[1] + ')', { ...scope });
   return raw.replace(/{{([\s\S]*?)}}/g, (_, expression) => String(vm.runInNewContext('(' + expression + ')', { ...scope })));
 }
-function buttons(nodes, scope, result = [], includeDisabled = false) {
+function buttons(nodes, scope, result = [], includeDisabled = false, observed = []) {
   let chain = false, matched = false;
   for (const node of nodes) {
     const a = node.attrs;
@@ -73,17 +73,18 @@ function buttons(nodes, scope, result = [], includeDisabled = false) {
     } else { chain = false; matched = false; }
     if (!visible || ('hidden' in a && value(a.hidden, scope))) continue;
     const render = local => {
+      observed.push({ node, scope: local });
       if (node.name === 'template' && a.is) {
         const template = templates.road.find(n => n.name === 'template' && n.attrs.name === a.is);
         assert.ok(template, '真实模板定义必须存在');
         const data = vm.runInNewContext('({' + a.data.slice(2, -2) + '})', { ...local });
-        buttons(template.children, { ...local, ...data }, result, includeDisabled); return;
+        buttons(template.children, { ...local, ...data }, result, includeDisabled, observed); return;
       }
       if (node.name === 'button' && a.bindtap && (includeDisabled || !value(a.disabled, local))) {
         const dataset = Object.fromEntries(Object.entries(a).filter(([key]) => key.startsWith('data-')).map(([key, raw]) => [key.slice(5), value(raw, local)]));
         result.push({ handler: a.bindtap, event: { currentTarget: { dataset } } });
       }
-      buttons(node.children, local, result, includeDisabled);
+      buttons(node.children, local, result, includeDisabled, observed);
     };
     if ('wx:for' in a) {
       const items = value(a['wx:for'], scope);
@@ -98,8 +99,8 @@ async function harness() {
   const { main, sub } = await bundles();
   const files = new Map([...main.files, ...sub.files].map(f => [f.path, f.contents]));
   const cache = new Map(), definitions = new Map(), storage = new Map(), intervals = new Map(), timeouts = new Map();
-  const navigation = [], toasts = [], fault = { write: false, query: false, delay: false };
-  const measures = [], rafs = new Map(); let draws = 0;
+  const navigation = [], toasts = [], fault = { write: false, query: false, delay: false, layout: false };
+  const measures = [], layouts = [], rafs = new Map(); let draws = 0;
   const viewport = { windowHeight: 504, windowWidth: 320 };
   const rect = { left: 40, top: 100, width: 240, height: 192 };
   const tray = { left: 10, top: 340, width: 300, height: 48 };
@@ -151,7 +152,7 @@ async function harness() {
     const file = name === 'road' ? path.join(outdir, 'subpackages/road-delivery/play/play.js') : path.join(outdir, `pages/family-${name}/family-${name}.js`);
     if (!definitions.has(file)) { definition = null; load(file); assert.ok(definition); definitions.set(file, definition); }
     const def = definitions.get(file), p = { ...def, data: structuredClone(def.data), template: name };
-    p.setData = (patch, done) => { Object.assign(p.data, patch); done?.(); };
+    p.setData = (patch, done) => { Object.assign(p.data, patch); if(done){if(fault.layout)layouts.push(done);else done();} };
     p.onLoad?.(); p.onShow?.(); return p;
   }
   function credential(p, handler, match) {
@@ -176,8 +177,7 @@ async function harness() {
     if (p.data.view === 'prepare') tap(p, 'prepare'); return p;
   }
   function touch(p, phase, points, changed = points, kind = null, relative = false) {
-    const find = nodes => nodes.flatMap(node => [node, ...find(node.children)]);
-    const node = find(templates.road).find(n => kind ? n.name === 'button' && n.attrs['data-kind'] === kind : n.name === 'canvas');
+    const node = renderedRoad(p).map(entry=>entry.node).find(n => kind ? n.name === 'button' && n.attrs['data-kind'] === kind : n.name === 'canvas');
     const attr = { start:'bindtouchstart',move:'catchtouchmove',end:'bindtouchend',cancel:'bindtouchcancel' }[phase];
     assert.ok(node.attrs[attr]);
     const logicalHeight = roadLevel(p._game || 1).height * 100;
@@ -186,7 +186,7 @@ async function harness() {
   }
   function pad(p,id) {
     const q=roadPads(p._game).find(q=>q.id===id);
-    if(p.data.tools||p.data.canvasError) tap(p,'cell',{pad:id});
+    if(p.data.tools||p.data.canvasError||p.data.scrollTap) tap(p,'cell',{pad:id});
     else {const at=[q.x*100+50,q.y*100+50];touch(p,'start',[at]);touch(p,'end',[],[at]);}
   }
   function place(p,id,road) {
@@ -205,7 +205,7 @@ async function harness() {
     assert.equal(p._game.status,'pickup');pad(p,'C');pad(p,'B');act(p,'rotate');act(p,'rotate');act(p,'run');pump(p);
     assert.equal(p._game.status,'complete');
   }
-  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,rafs,canvas,wx,
+  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,layouts,rafs,canvas,wx,
     advance:milliseconds=>{now+=milliseconds;},pulse:()=>{for(const tick of [...intervals.values()])tick();},writes:()=>writes};
 }
 
@@ -483,8 +483,8 @@ test('六图三视口标准大字容量同源，最小五行不强行撑破，�
     }
     h.fault.delay=true;p.onResize();const stale=h.measures.splice(0);chooseTown(h,p,1);const current=h.measures.splice(0);
     for(const f of stale)f();assert.equal(p._canvas,null);for(const f of current)f();assert.equal(p._canvas,h.canvas);
-    h.fault.delay=false;h.viewport.windowHeight=503;chooseTown(h,p,6);assert.equal(p.data.fits,false);
-    assert.ok(!buttons(templates.road,p.data).some(b=>b.handler==='action'&&b.event.currentTarget.dataset.action==='run'));p.onHide();
+    h.fault.delay=false;h.viewport.windowHeight=503;chooseTown(h,p,6);assert.equal(p.data.fixedFits,false);assert.equal(p.data.scrollTap,true);assert.equal(p.data.fits,true);
+    assert.ok(buttons(templates.road,p.data).some(b=>b.handler==='action'&&b.event.currentTarget.dataset.action==='run'));p.onHide();
   }
 });
 
@@ -500,4 +500,62 @@ test('模板完成第六关两份仅记1/6；其他关仍可继续，重玩与�
   h.act(p,'tools');h.act(p,'reset-level');assert.equal(p._game.mission,1);assert.equal(p._game.status,'ready');
   assert.equal(p.data.completedCount,0);chooseTown(h,p,1);assert.deepEqual(plain(p._game),first);
   h.act(p,'restart');assert.deepEqual(plain(p._game.tiles),first.tiles);p.onHide();
+});
+
+
+function renderedRoad(p) { const observed=[];buttons(templates.road,p.data,[],true,observed);return observed; }
+test('短窗口自动scrollTap：边界容量、安全区及两种字号仍有48格和可见底部操作',async()=>{
+ for(const available of [430,455,456,480,503,504])for(const safe of [0,20])for(const large of [false,true]) {
+  const h=await harness();h.storage.set(KEY,{large});Object.assign(h.viewport,{windowWidth:320,windowHeight:available+safe,screenTop:94,screenHeight:available+safe+94,safeArea:{bottom:available+94}});const p=h.enter();
+  for(const id of [1,5,6]) {
+   chooseTown(h,p,id);const fixed=available>=(roadLevel(id).height===5?504:456);assert.equal(p.data.fixedFits,fixed);assert.equal(p.data.scrollTap,!fixed);assert.equal(p.data.fits,true);assert.equal(p.data.safe,safe);assert.equal(p.data.large,large);
+   assert.equal(p.data.taskParts.join(''),p.data.task);assert.ok(buttons(templates.road,p.data).some(b=>b.handler==='material'));assert.ok(buttons(templates.road,p.data).some(b=>b.event.currentTarget.dataset.action==='run'));
+   if(!fixed) {
+    assert.equal(p.data.width,240);assert.equal(p.data.height,roadLevel(id).height*48);assert.equal(p.data.materialsHeight,48);assert.equal(p.data.dockHeight,48);assert.equal(p.data.scrollViewport,available-152);assert.equal(p._canvas,null);assert.equal(48+p.data.scrollViewport+48+48+8+safe,available+safe);
+    const nodes=renderedRoad(p);assert.equal(nodes.filter(n=>n.node.name==='canvas').length,0);assert.ok(nodes.some(n=>n.node.name==='scroll-view'&&value(n.node.attrs.class,n.scope)?.includes('rd-scroll-body')));
+    for(const {node}of nodes)assert.equal(node.attrs.catchtouchmove,undefined,'no drag capture installed in short mode');
+    assert.equal(nodes.filter(n=>n.node.name==='button'&&n.node.attrs.bindtap==='cell').length,roadPads(p._game).length);
+   }
+  }p.onHide();
+ }
+});
+test('短窗口L5/L6两份使用真实可见按钮完成，停点反馈滚动仅由事件触发',async()=>{
+ for(const id of [5,6]) {
+  const h=await harness();h.storage.set(KEY,{large:true});Object.assign(h.viewport,{windowWidth:320,windowHeight:480});const p=h.enter();chooseTown(h,p,id);assert.equal(p.data.scrollTap,true);assert.equal(p._canvas,null);assert.match(p.data.scrollTarget,/rd-task-start/);
+  const entry=p.data.scrollTarget;p.paint();h.advance(1);h.pulse();assert.equal(p.data.scrollTarget,entry,'paint and seconds never steal scroll position');
+  const cert=townCertificates.levels[id-1];replayTown(h,p,cert.missions[0].certificates[0].actions);assert.equal(p._game.status,'complete');assert.equal(p._game.owner,'grandma');assert.match(p.data.scrollTarget,/rd-map-result/);assert.equal(p.data.motion,true,'short mode never overwrites motion preference');
+  const completed=renderedRoad(p);assert.equal(completed.filter(n=>value(n.node.attrs.class,n.scope)?.split(' ').includes('rd-dock')).length,1);assert.equal(completed.filter(n=>value(n.node.attrs.class,n.scope)?.split(' ').includes('rd-completion')).length,1);assert.equal(completed.filter(n=>value(n.node.attrs.class,n.scope)==='rd-materials').length,0);assert.equal(value(completed.find(n=>value(n.node.attrs.class,n.scope)==='rd-scroll-body').node.attrs.style,p.data),`height:${p.data.scrollViewport+48}px`);
+  const target=p.data.scrollTarget;p.paint();h.pulse();assert.equal(p.data.scrollTarget,target);h.act(p,'next');assert.match(p.data.scrollTarget,/rd-task-start/);
+  replayTown(h,p,cert.continuation.find(c=>c.firstStrategy===0&&c.secondStrategy===1).certificate.actions);assert.equal(p._game.status,'complete');assert.equal(p._game.owner,'rabbit');assert.equal(p.data.completedCount,1);assert.equal(p._canvas,null);p.onHide();
+ }
+});
+test('带正式局面短长模式往返使旧手势/测量失效，帮助选关与真正休息仍保留',async()=>{
+ const h=await harness();Object.assign(h.viewport,{windowWidth:375,windowHeight:650});const p=h.enter();h.place(p,'D','SW');const original=plain(p._game);h.fault.delay=true;p.onResize();const oldMeasures=h.measures.splice(0),old=h.credential(p,'action','run');
+ h.viewport.windowHeight=430;p.onResize();assert.equal(p.data.scrollTap,true);assert.equal(p._canvas,null);for(const callback of oldMeasures)callback();p.action(old);assert.deepEqual(plain(p._game),original);assert.equal(p._gesture,null);assert.equal(p._rect,null);
+ h.fault.delay=false;h.act(p,'tools');assert.ok(buttons(templates.road,p.data).some(b=>b.handler==='cell'));h.act(p,'levels');assert.ok(!buttons(templates.road,p.data).some(b=>b.handler==='material'));h.act(p,'help');h.act(p,'tools');assert.equal(p.data.scrollTap,true);
+ p.onHide();p.onShow();assert.deepEqual(plain(p._game),original);assert.equal(p.data.scrollTap,true);h.viewport.windowHeight=650;p.onResize();assert.equal(p.data.scrollTap,false);assert.equal(p._canvas,h.canvas);assert.deepEqual(plain(p._game),original);
+ h.viewport.windowHeight=430;p.onResize();h.advance(600001);p.tick();assert.equal(p.data.view,'rest');assert.deepEqual(plain(p._game),original);p.onHide();
+});
+
+
+test('滚动反馈只来自输入和关键停点，普通步进/秒tick不抢滚动，迟到滚动回调拒旧',async()=>{
+ const h=await harness();Object.assign(h.viewport,{windowWidth:320,windowHeight:480});const p=h.enter();chooseTown(h,p,5);
+ h.place(p,'G','NS');h.act(p,'run');const before=p.data.scrollTarget;const timer=[...h.timeouts.values()][0];assert.ok(timer);h.timeouts.clear();timer();assert.equal(p._game.running,true);assert.equal(p.data.scrollTarget,before,'ordinary moving step never resets scroll');
+ h.act(p,'run');assert.equal(p._game.running,false);h.act(p,'restart');h.fault.layout=true;h.tap(p,'material',{kind:'curve'});const late=h.layouts.splice(0);assert.ok(late.length);
+ h.viewport.windowHeight=650;p.onResize();const target=p.data.scrollTarget,writes=h.writes();for(const callback of late)callback();assert.equal(p.data.scrollTarget,target);assert.equal(h.writes(),writes);
+ h.fault.layout=false;h.viewport.windowHeight=480;p.onResize();assert.equal(p.data.scrollTap,true);const untouched=plain(p._game);p.touchStart({currentTarget:{dataset:{token:p._session,kind:'curve'}},touches:[{identifier:1,x:50,y:50}],changedTouches:[]});assert.equal(p._gesture,null);assert.deepEqual(plain(p._game),untouched);p.onHide();
+});
+test('240宽仍保留48格点按模式，长中文允许自然换行而不以固定两行裁切',async()=>{
+ const h=await harness();h.storage.set(KEY,{large:true});Object.assign(h.viewport,{windowWidth:240,windowHeight:480});const p=h.enter();chooseTown(h,p,6);assert.equal(p.data.scrollTap,true);assert.equal(p.data.width,240);assert.equal(p.data.height,240);assert.ok(buttons(templates.road,p.data).some(b=>b.event.currentTarget.dataset.action==='run'));
+ const css=fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxss'),'utf8');assert.match(css,/rd-scroll-body\{display:block;flex:0 0 auto;min-height:0/);assert.match(css,/rd-scroll-tap \.rd-task\{height:auto;min-height:56px/);assert.match(css,/rd-scroll-tap \.rd-feedback\{height:auto;min-height:56px/);assert.match(css,/rd-scroll-tap \.rd-feedback-copy>text\{white-space:normal/);
+ assert.ok((240-16-15)/4>=48);assert.ok((240-24)/2>=28+44+24+6+4+2,'two 22px characters plus preview/count fit material control');p.onHide();
+});
+
+
+test('短模式断口修路/带伞重试/锁格拒绝沿原按钮条件',async()=>{
+ const h=await harness();Object.assign(h.viewport,{windowWidth:320,windowHeight:430});const p=h.enter();chooseTown(h,p,5);h.act(p,'run');h.pump(p);assert.equal(p._game.status,'gap');assert.equal(p.data.mustRetry,false);assert.match(p.data.scrollTarget,/rd-map-result/);
+ h.place(p,'G','NS');assert.equal(p.data.feedbackStatus,'ready');h.act(p,'run');const step=[...h.timeouts.values()][0];h.timeouts.clear();step();h.flush(p);h.act(p,'run');const locked=plain(p._game);h.pad(p,'G');assert.equal(p.data.selected,null);assert.deepEqual(plain(p._game),locked);assert.match(p.data.feedback,/车下的路/);h.act(p,'restart');assert.deepEqual(plain(p._game.tiles),locked.tiles);
+ const cert=townCertificates.levels[4].missions[0].certificates[0].actions;h.act(p,'tools');h.act(p,'reset-level');let picked=false;
+ for(const action of cert){if(action.type==='step')continue;if(action.type==='place')h.place(p,action.pad,action.road);else if(action.type==='remove'||action.type==='rotate'){h.pad(p,action.pad);h.act(p,action.type);}else{h.act(p,action.type);if(action.type==='run')h.pump(p);}if(p._game.status==='pickup'){picked=true;break;}}
+ assert.equal(picked,true);assert.equal(p._game.owner,'car');const roads=plain(p._game.tiles);h.act(p,'restart');assert.equal(p._game.owner,'rabbit');assert.deepEqual(plain(p._game.tiles),roads);assert.match(p.data.scrollTarget,/rd-map-result/);p.onHide();
 });

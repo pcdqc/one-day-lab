@@ -41,3 +41,24 @@
 
 .rd-read-pending{padding:24px 16px;display:flex;flex-direction:column;gap:16px;font-size:18px;color:#304b42}.rd-read-pending button{min-height:48px;font-size:inherit}
 .rd-large .rd-read-pending{font-size:22px}
+
+/* Short windows retain the same 48px cells; only the central reading area scrolls. */
+.rd-scroll-tap .rd-play{justify-content:flex-start;min-height:0}
+.rd-scroll-body{display:block;flex:0 0 auto;min-height:0;width:100%;box-sizing:border-box}
+.rd-scroll-body .rd-grid{flex-shrink:0;margin:0 auto}
+.rd-scroll-result{padding:0 0 4px;box-sizing:border-box}
+.rd-scroll-hint{padding:2px 12px 6px;font-size:18px;line-height:24px;color:#64705c}
+.rd-scroll-tap .rd-task{height:auto;min-height:56px;font-size:18px;padding-top:4px;padding-bottom:4px;align-content:center}
+.rd-scroll-tap .rd-task-part{white-space:normal;word-break:break-all}
+.rd-scroll-tap .rd-feedback{height:auto;min-height:56px;padding-top:0;padding-bottom:0}
+.rd-scroll-tap .rd-feedback-copy>text{white-space:normal;word-break:break-all}
+.rd-scroll-body .rd-completion{height:auto;min-height:48px;padding:6px 12px 12px}
+.rd.rd-scroll-tap .rd-dock>button.rd-retry{flex:1;width:0;white-space:normal}
+.rd-large.rd-scroll-tap .rd-task,.rd-large.rd-scroll-tap .rd-scroll-hint{font-size:22px}
+.rd-scroll-tap .rd-materials>button{gap:3px;padding:0 2px}
+.rd-scroll-tap .rd-material-preview{width:28px;height:32px;flex-basis:28px}
+.rd-scroll-tap .rd-count{padding:0;min-width:24px}
+.rd-scroll-tap .rd-dock>button{padding:0 2px;line-height:22px;white-space:normal}
+.rd-scroll-tap .rd-level-card{height:auto;min-height:88px}
+.rd-scroll-tap .rd-level-card>text{white-space:normal;word-break:break-all}
+.rd-large.rd-scroll-tap .rd-level-card{height:auto;min-height:104px}

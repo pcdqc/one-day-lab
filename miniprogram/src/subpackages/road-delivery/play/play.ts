@@ -15,9 +15,9 @@ Page({
   _levels: {} as Record<number, { game: RoadState; tried: boolean }>,
   _clock: null as ReturnType<typeof setInterval> | null, _timer: null as ReturnType<typeof setTimeout> | null,
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
-  _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _raf: null as number | null,
+  _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _scrollRequest: 0, _raf: null as number | null,
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
-  data: { view: 'prepare', large: false, roomy: false, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
+  data: { view: 'prepare', large: false, roomy: false, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
     pendingLevel: 0, pendingName: '', pendingDecision: '', pendingStarted: false, levelName: '', levelIntro: '', levelStock: { curve: 2, straight: 2 }, completedCount: 0,
     levelCards: [] as Array<{ id: number; name: string; status: string; current: boolean; started: boolean; selected: boolean; decision: string }>,
     motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
@@ -42,22 +42,37 @@ Page({
     const available = h - safe, u = Math.max(0, Math.min(1, (available - 504) / 200));
     const rows = roadLevel(this._game || 1).height, budget = 264 + 40 * u;
     const cell = Math.max(0, Math.min(((i.windowWidth || 320) - 16) / 5, (available - budget) / rows));
-    return { width: cell * 5, height: cell * rows, safe, roomy: u > 0, fits: cell >= 48,
-      materialsHeight: 48 + 16 * u, dockHeight: 48 + 8 * u, layoutGaps: 8 + 16 * u, layoutBudget: budget };
+    const fixedFits = cell >= 48, scrollTap = !fixedFits && (i.windowWidth || 320) >= 240;
+    const side = scrollTap ? 48 : cell;
+    return { width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0,
+      fixedFits, scrollTap, fits: fixedFits || scrollTap, scrollViewport: Math.max(1, available - 152),
+      materialsHeight: scrollTap ? 48 : 48 + 16 * u, dockHeight: scrollTap ? 48 : 48 + 8 * u,
+      layoutGaps: scrollTap ? 8 : 8 + 16 * u, layoutBudget: scrollTap ? 152 : budget };
+
+  },
+  focusRoad(where: 'start' | 'result') {
+    if (!this.alive() || !this.data.scrollTap || this.data.tools || this.data.view !== 'play') return;
+    const request = ++this._scrollRequest, session = this._session, epoch = this._epoch;
+    this.setData({ scrollTarget: '', scrollAnchor: request }, () => {
+      if (!this.alive() || request !== this._scrollRequest || session !== this._session || epoch !== this._epoch || !this.data.scrollTap || this.data.tools || this.data.view !== 'play') return;
+      const checked = readStateChecked();
+      if (!checked.ok) { this.readUnavailable(); return; }
+      if (checked.epoch === epoch) this.setData({ scrollTarget: (where === 'start' ? 'rd-task-start-' : 'rd-map-result-') + request });
+    });
   },
   onShow() {
     this.stopClock(); this.releaseCanvas(); this._visible = true; this._leaving = false; this._notice = ''; this._choiceActive = false; ++this._session; ++this._leaveRequest;
     if (this._epoch !== familyClearEpoch()) { this._game = null; this._levels = {}; }
     this._epoch = familyClearEpoch();
     this.setData({ ...this.dimensions(), view: this._game ? 'play' : 'prepare', tools: false, panel: 'help', pendingLevel: 0, canvasError: false, selected: null, material: null, token: this._session });
-    this.tick(); this.paint(); this.initCanvas();
+    this.tick(); this.paint(); this.initCanvas(); this.focusRoad('start');
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
   },
   onReady() { this.initCanvas(); },
   onResize() {
     if (!this.alive()) return;
     if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
-    this.releaseCanvas(); ++this._session; this.setData({ ...this.dimensions(), token: this._session }); this.paint(); this.initCanvas();
+    this.releaseCanvas(); ++this._session; this.setData({ ...this.dimensions(), token: this._session }); this.paint(); this.initCanvas(); this.focusRoad('start');
   },
   onHide() {
     const settle = this.alive() && this._game !== null && roadPrepared();
@@ -95,7 +110,7 @@ Page({
     if (!this.valid(e) || this.data.view !== 'prepare') return;
     if (!this.tick() || this.data.view !== 'prepare') return;
     if (!prepareRoad(this._epoch)) { this.readUnavailable(); return; }
-    this._hasTried = false; this._choiceActive = false; this._notice = ''; this._levels = {}; this._game = createRoad(); ++this._session; this.setData({ ...this.dimensions(), view: 'play', token: this._session }); this.tick(); this.paint(); this.initCanvas();
+    this._hasTried = false; this._choiceActive = false; this._notice = ''; this._levels = {}; this._game = createRoad(); ++this._session; this.setData({ ...this.dimensions(), view: 'play', token: this._session }); this.tick(); this.paint(); this.initCanvas(); this.focusRoad('start');
   },
   paint() {
     const s = this._game; if (!s) { this.setData({ token: this._session }); return; }
@@ -139,7 +154,7 @@ Page({
     this.releaseCanvas(); ++this._session; this.setData({ canvasError: true, token: this._session }); this.paint();
   },
   canvasReadAvailable() {
-    if (!this.alive() || this.data.view !== 'play') return false;
+    if (!this.alive() || this.data.view !== 'play' || this.data.scrollTap) return false;
     // Binding/measurement only refreshes presentation. Formal actions and
     // timer advances still require a complete snapshot in tick().
     const result = readStateChecked();
@@ -147,7 +162,7 @@ Page({
     return result.epoch === this._epoch;
   },
   initCanvas() {
-    if (!this.alive() || this.data.view !== 'play' || this.data.tools || this.data.canvasError || !this.data.fits) return;
+    if (!this.alive() || this.data.view !== 'play' || this.data.tools || this.data.canvasError || !this.data.fits || this.data.scrollTap) return;
     const gen = ++this._canvasGen, epoch = this._epoch;
     try {
       wx.createSelectorQuery().select('#roadCanvas').fields({ node: true, size: true, rect: true }).select('#roadMaterials').boundingClientRect().exec((result: Array<Rect & { node?: WechatMiniprogram.Canvas }>) => {
@@ -170,7 +185,7 @@ Page({
     this.stopDraw();
     const s = this._game, canvas = this._canvas, ctx = this._ctx;
     if (!s || !this.alive() || this.data.view !== 'play') return;
-    if (!canvas || !ctx || this.data.canvasError || this.data.tools) { done?.(); return; }
+    if (!canvas || !ctx || this.data.canvasError || this.data.tools || this.data.scrollTap) { done?.(); return; }
     const gen = this._drawGen, session = this._session;
     const render = (progress: number) => {
       try { drawRoad(ctx, s, { previous, progress, selected: this.data.selected, ghost: this._ghost, large: this.data.large, width: this.data.width, suppressGapMarker: s.status === 'gap' && roadRecovery(s) === 'connected' }); return true; }
@@ -198,6 +213,7 @@ Page({
     if (!this.alive() || !this._game?.running || !roadPrepared() || this.data.view !== 'play') return;
     this.tick(); if (!this.alive() || this.data.view !== 'play' || !this._game?.running) return;
     const previous = this._game; this._game = reduceRoad(previous, { type: 'step' }); this._choiceActive = false; this._notice = ''; ++this._session; this.paint(); this.draw(previous, () => this.schedule());
+    if (!this._game.running) this.focusRoad('result');
   },
   commit(action: RoadAction) {
     if (!this.alive() || !this._game || !roadPrepared() || this.data.view !== 'play') return;
@@ -209,7 +225,7 @@ Page({
         : (action.type === 'place' || action.type === 'remove' || action.type === 'rotate') && roadLocked(previous, action.pad);
       this._notice = locked ? 'locked' : 'invalid';
       if (locked) this.setData({ selected: null, material: null });
-      this.paint(); this.draw(); return;
+      this.paint(); this.draw(); this.focusRoad('result'); return;
     }
     if (action.type === 'place' || action.type === 'move' || action.type === 'rotate') {
       this._choiceActive = true; this.setData({ selected: action.type === 'move' ? action.to : action.pad, material: null });
@@ -218,6 +234,7 @@ Page({
       if (action.type === 'run' && next.running) this._hasTried = true;
     }
     this.stopDrive(); this._game = next; ++this._session; this.paint(); this.draw();
+    this.focusRoad(action.type === 'next' ? 'start' : 'result');
     if (next.running) this.schedule();
   },
   material(e: Input) {
@@ -228,16 +245,16 @@ Page({
     this.tick(); if (this.data.view !== 'play') return;
     const road = (kind === 'curve' ? this.data.previewCurve : this.data.previewStraight) as Road;
     this.cancelGesture(); ++this._session; this.setData({ material: road, selected: null, token: this._session });
-    this._notice = ''; this._choiceActive = true; this.paint(); this.draw();
+    this._notice = ''; this._choiceActive = true; this.paint(); this.draw(); this.focusRoad('result');
   },
   choose(pad: Pad) {
     const s = this._game; if (!s || s.running || s.status === 'complete' || this.data.busy || !roadPads(s).some(p => p.id === pad)) return;
-    if (roadLocked(s, pad)) { this._notice = 'locked'; this._choiceActive = false; this.setData({ selected: null, material: null }); this.paint(); this.draw(); return; }
+    if (roadLocked(s, pad)) { this._notice = 'locked'; this._choiceActive = false; this.setData({ selected: null, material: null }); this.paint(); this.draw(); this.focusRoad('result'); return; }
     if (this.data.material && !s.tiles[pad]) {
       this.commit({ type: 'place', pad, road: this.data.material });
     } else if (this.data.selected && this.data.selected !== pad && s.tiles[this.data.selected] && !s.tiles[pad]) {
       this.commit({ type: 'move', from: this.data.selected, to: pad });
-    } else { ++this._session; this.setData({ selected: pad, material: null, token: this._session }); this._notice = ''; this._choiceActive = true; }
+    } else { ++this._session; this.setData({ selected: pad, material: null, token: this._session }); this._notice = ''; this._choiceActive = true; this.focusRoad('result'); }
     this.paint(); this.draw();
   },
   cell(e: Input) { if (this.valid(e) && this.data.view === 'play') { this.tick(); if (this.data.view === 'play') this.choose(e.currentTarget.dataset.pad as Pad); } },
@@ -265,7 +282,7 @@ Page({
     this._hasTried = saved?.tried || false; this._choiceActive = false; this._notice = ''; this._ignoreTapUntil = 0;
     ++this._session;
     this.setData({ ...this.dimensions(), tools: false, panel: 'help', pendingLevel: 0, canvasError: false, selected: null, material: null, token: this._session });
-    this.paint(); this.initCanvas();
+    this.paint(); this.initCanvas(); this.focusRoad('start');
   },
   action(e: Input) {
     if (!this.valid(e)) return;
@@ -273,7 +290,7 @@ Page({
     const action = e.currentTarget.dataset.action;
     if (action === 'tools') {
       this._game = reduceRoad(this._game, { type: 'pause' });
-      this.releaseCanvas(); this._notice = ''; this._choiceActive = false; ++this._session; this.setData({ tools: !this.data.tools, panel: 'help', pendingLevel: 0, token: this._session }); this.paint(); if (!this.data.tools) this.initCanvas(); return;
+      this.releaseCanvas(); this._notice = ''; this._choiceActive = false; ++this._session; this.setData({ tools: !this.data.tools, panel: 'help', pendingLevel: 0, token: this._session }); this.paint(); if (!this.data.tools) { this.initCanvas(); this.focusRoad('result'); } return;
     }
     if (action === 'levels') {
       this._game = reduceRoad(this._game, { type: 'pause' }); this.releaseCanvas();
@@ -290,7 +307,7 @@ Page({
     if (action === 'run' || action === 'restart' || action === 'next') this.commit({ type: action });
     else if (action === 'rotate' && this.data.material) {
       const cycle: Record<Road, Road> = { NS: 'EW', EW: 'NS', NE: 'ES', ES: 'SW', SW: 'WN', WN: 'NE' };
-      ++this._session; this._notice = ''; this._choiceActive = true; this.setData({ material: cycle[this.data.material], token: this._session }); this.paint(); this.draw();
+      ++this._session; this._notice = ''; this._choiceActive = true; this.setData({ material: cycle[this.data.material], token: this._session }); this.paint(); this.draw(); this.focusRoad('result');
     } else if ((action === 'rotate' || action === 'remove') && this.data.selected) this.commit({ type: action, pad: this.data.selected });
   },
   point(t: Touch) {
@@ -300,6 +317,7 @@ Page({
     return typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y) ? { x: x * 500 / r.width, y: y * roadLevel(this._game || 1).height * 100 / r.height } : null;
   },
   touchStart(e: Input) {
+    if (this.data.scrollTap) return;
     if (!this.valid(e) || this.data.view !== 'play' || !this._game || !roadPrepared() || this._game.running || this.data.busy || this._game.status === 'complete') return;
     this.cancelGesture(); if (e.touches?.length !== 1) { this.draw(); return; }
     if (!this.canvasReadAvailable()) return;
@@ -316,6 +334,7 @@ Page({
     this._gesture = { id: t.identifier, session: this._session, start: p, from, road, moved: false };
   },
   touchMove(e: Input) {
+    if (this.data.scrollTap) return;
     if (!this.valid(e)) return;
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play') return;
@@ -326,6 +345,7 @@ Page({
     if (g.moved && g.road) { this._ghost = { road: g.road, ...p }; this.draw(); }
   },
   touchEnd(e: Input) {
+    if (this.data.scrollTap) return;
     if (!this.valid(e)) return;
     const g = this._gesture;
     if (!g || !this.alive() || g.session !== this._session || this.data.view !== 'play' || !this._game || !roadPrepared()) { this.cancelGesture(); return; }
