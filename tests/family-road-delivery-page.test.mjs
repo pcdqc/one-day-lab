@@ -511,6 +511,40 @@ test('模板完成第六关两份仅记1/6；其他关仍可继续，重玩与�
 
 
 function renderedRoad(p) { const observed=[];buttons(templates.road,p.data,[],true,observed);return observed; }
+test('R2双条件边界与独立尺寸预算，四五行及安全区不挤压48px触点',async()=>{
+ for(const [width,available,safe,enabled]of [[359,804,0,false],[360,602,0,false],[360,603,0,true],[375,603,0,true],[430,804,34,true]]){
+  const h=await harness();Object.assign(h.viewport,{windowWidth:width,windowHeight:available+safe,screenTop:94,screenHeight:available+safe+94,safeArea:{bottom:available+94}});const p=h.enter();
+  for(const id of [1,5]){chooseTown(h,p,id);assert.equal(p.data.redesign,enabled);assert.ok(p.data.width/5>=48);
+   if(enabled){const g=Math.min(1,(available-603)/201),five=id===5;
+    const expected=[64+16*g,(five?56:64)+16*g,56+8*g,(five?64:80)+48*g,(five?52:56)+32*g,(five?16:20)+8*g];
+    assert.deepEqual([p.data.headerHeight,p.data.taskHeight,p.data.feedbackHeight,p.data.materialsHeight,p.data.dockHeight,p.data.layoutGaps],expected);
+    assert.ok(p.data.height+expected.reduce((a,b)=>a+b,0)<=available+.001);
+    assert.equal(p.data.height,p.data.width/5*roadLevel(id).height);assert.ok(p.data.toolIcon+2+28+2<=p.data.dockHeight);
+    assert.ok(60+2<=p.data.materialsHeight);assert.ok(p.data.materialFace+2<=p.data.materialsHeight);
+   }
+  }p.onHide();
+ }
+});
+test('R2真实模板中完成摘要只替换材料一次，普通帮助保留底栏、关卡面板隐藏底栏',async()=>{
+ const h=await harness();Object.assign(h.viewport,{windowWidth:375,windowHeight:603});h.storage.set(KEY,{large:true});const p=h.enter();
+ const count=c=>renderedRoad(p).filter(({node})=>node.name==='view'&&String(node.attrs.class||'').split(' ').includes(c)).length;
+ assert.equal(count('rd-materials'),1);assert.equal(count('rd-completion'),0);h.first(p);
+ assert.equal(count('rd-materials'),0);assert.equal(count('rd-completion'),1);assert.equal(count('rd-dock'),1);
+ h.act(p,'tools');assert.equal(count('rd-completion'),1);assert.equal(count('rd-dock'),1);
+ h.act(p,'levels');for(const c of ['rd-feedback','rd-materials','rd-completion','rd-dock'])assert.equal(count(c),0);
+ h.act(p,'help');assert.equal(count('rd-completion'),1);h.act(p,'tools');h.act(p,'next');
+ assert.equal(count('rd-completion'),0);assert.equal(count('rd-materials'),1);assert.equal(p._game.mission,2);
+ chooseTown(h,p,5);assert.equal(p.data.headerHeight,64);assert.equal(p.data.height,295);p.onHide();
+});
+test('R2尺寸提交后才测量，新旧布局回调错序不能把旧矩形用于拖放',async()=>{
+ const h=await harness();Object.assign(h.viewport,{windowWidth:375,windowHeight:603});const p=h.enter();h.place(p,'D','SW');const saved=plain(p._game);
+ h.touch(p,'start',[[250,250]]);assert.ok(p._gesture);h.fault.layout=true;p.onResize();assert.equal(p._gesture,null);assert.equal(p._rect,null);const old=h.layouts.splice(0);
+ Object.assign(h.viewport,{windowWidth:430,windowHeight:804});h.rect.left=77;h.rect.top=201;h.rect.width=414;h.rect.height=331.2;h.tray.top=600;h.tray.height=128;p.onResize();const fresh=h.layouts.splice(0);
+ for(const cb of old)cb();assert.equal(p._rect,null);h.touch(p,'start',[[250,250]]);assert.equal(p._gesture,null);assert.deepEqual(plain(p._game),saved);
+ h.fault.layout=false;for(const cb of fresh)cb();assert.equal(p._rect.left,77);assert.equal(p._trayRect.top,600);
+ h.touch(p,'start',[[250,250]]);h.touch(p,'move',[[450,50]]);h.touch(p,'end',[],[[450,50]]);assert.equal(p._game.tiles.D,null);assert.equal(p._game.tiles.B,'SW');
+ p.onHide();
+});
 test('短窗口自动scrollTap：边界容量、安全区及两种字号仍有48格和可见底部操作',async()=>{
  for(const available of [430,455,456,480,503,504])for(const safe of [0,20])for(const large of [false,true]) {
   const h=await harness();h.storage.set(KEY,{large});Object.assign(h.viewport,{windowWidth:320,windowHeight:available+safe,screenTop:94,screenHeight:available+safe+94,safeArea:{bottom:available+94}});const p=h.enter();

@@ -19,7 +19,7 @@ Page({
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
   _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _scrollRequest: 0, _raf: null as number | null,
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
-  data: { view: 'prepare', large: false, roomy: false, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
+  data: { view: 'prepare', large: false, roomy: false, redesign: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
     pendingLevel: 0, pendingName: '', pendingDecision: '', pendingStarted: false, levelName: '', levelIntro: '', levelStock: { curve: 2, straight: 2 }, completedCount: 0,
     levelCards: [] as Array<{ id: number; name: string; status: string; current: boolean; started: boolean; selected: boolean; decision: string }>,
     motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
@@ -43,10 +43,23 @@ Page({
     const safe = Math.max(0, Math.min(34, Math.min(bottom, top + h) - (i.safeArea?.bottom ?? bottom)));
     const available = h - safe, u = Math.max(0, Math.min(1, (available - 504) / 200));
     const rows = roadLevel(this._game || 1).height, budget = 264 + 40 * u;
+    // Only the approved roomy layout changes. Short/narrow windows retain
+    // their established fixed/scrolling contract and minimum 48px cells.
+    if ((i.windowWidth || 320) >= 360 && available >= 603) {
+      const grow = Math.max(0, Math.min(1, (available - 603) / 201)), five = rows === 5;
+      const headerHeight = 64 + 16 * grow, taskHeight = (five ? 56 : 64) + 16 * grow, feedbackHeight = 56 + 8 * grow;
+      const materialsHeight = (five ? 64 : 80) + 48 * grow, dockHeight = (five ? 52 : 56) + 32 * grow, layoutGaps = (five ? 16 : 20) + 8 * grow;
+      const layoutBudget = headerHeight + taskHeight + feedbackHeight + materialsHeight + dockHeight + layoutGaps;
+      const side = Math.min((i.windowWidth - 16) / 5, (available - layoutBudget) / rows);
+      if (side >= 48) return { redesign: true, headerHeight, taskHeight, feedbackHeight, materialsHeight, dockHeight, layoutGaps, layoutBudget,
+        avatarSize: 48 + 16 * grow, materialFace: Math.min(materialsHeight - 18, 58 + 28 * grow), toolIcon: Math.min(28, 18 + (dockHeight - 52) * 10 / 36),
+        width: side * 5, height: side * rows, safe, roomy: true, narrowHeader: false, fixedFits: true, scrollTap: false, fits: true, scrollViewport: 0 };
+    }
     const cell = Math.max(0, Math.min(((i.windowWidth || 320) - 16) / 5, (available - budget) / rows));
     const fixedFits = cell >= 48, scrollTap = !fixedFits && (i.windowWidth || 320) >= 240;
     const side = scrollTap ? 48 : cell;
-    return { width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0, narrowHeader: (i.windowWidth || 320) <= 300,
+    return { redesign: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18,
+      width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0, narrowHeader: (i.windowWidth || 320) <= 300,
       fixedFits, scrollTap, fits: fixedFits || scrollTap, scrollViewport: Math.max(1, available - 152),
       materialsHeight: scrollTap ? 48 : 48 + 16 * u, dockHeight: scrollTap ? 48 : 48 + 8 * u,
       layoutGaps: scrollTap ? 8 : 8 + 16 * u, layoutBudget: scrollTap ? 152 : budget };
@@ -167,6 +180,11 @@ Page({
   initCanvas() {
     if (!this.alive() || this.data.view !== 'play' || this.data.tools || this.data.canvasError || !this.data.fits || this.data.scrollTap) return;
     const gen = ++this._canvasGen, epoch = this._epoch;
+    this.cancelGesture(); this._rect = null; this._trayRect = null;
+    // Wait for preceding template/layout changes before reading either rect.
+    this.setData({ width: this.data.width, height: this.data.height }, () => {
+    if (!this.alive() || gen !== this._canvasGen || epoch !== this._epoch || this.data.view !== 'play' || this.data.tools || this.data.canvasError || this.data.scrollTap) return;
+    if (!this.canvasReadAvailable() || gen !== this._canvasGen) return;
     try {
       wx.createSelectorQuery().select('#roadCanvas').fields({ node: true, size: true, rect: true }).select('#roadMaterials').boundingClientRect().exec((result: Array<Rect & { node?: WechatMiniprogram.Canvas }>) => {
         if (!this.alive() || gen !== this._canvasGen || epoch !== this._epoch || this.data.view !== 'play' || this.data.tools || this.data.canvasError) return;
@@ -189,6 +207,7 @@ Page({
         } catch { this.canvasFailed(); }
       });
     } catch { this.canvasFailed(); }
+    });
   },
   draw(previous: RoadState | null = null, done?: () => void) {
     this.stopDraw();
