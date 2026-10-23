@@ -7,7 +7,8 @@ type Touch = { identifier: number; x?: number; y?: number; clientX?: number; cli
 type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
 type Rect = { left: number; top: number; width: number; height: number };
 type Gesture = { id: number; session: number; start: { x: number; y: number }; from: Pad | null; road: Road | null; moved: boolean };
-type WindowInfo = Pick<WechatMiniprogram.SystemInfo, 'windowHeight' | 'windowWidth' | 'screenHeight' | 'statusBarHeight' | 'safeArea'> & { screenTop?: number };
+type WindowInfo = Pick<WechatMiniprogram.SystemInfo, 'windowHeight' | 'windowWidth' | 'screenWidth' | 'screenHeight' | 'statusBarHeight' | 'safeArea'> & { screenTop?: number };
+const windowKey = (i: WindowInfo) => [i.windowWidth, i.windowHeight, i.screenWidth, i.screenHeight, i.screenTop, i.statusBarHeight, i.safeArea?.bottom].join(':');
 const glyph: Record<Road, string> = { NS: '┃', EW: '━', NE: '┗', ES: '┏', SW: '┓', WN: '┛' };
 const ports: Record<Road, string> = { NS: '上下', EW: '左右', NE: '上右', ES: '右下', SW: '下左', WN: '左上' };
 Page({
@@ -19,6 +20,7 @@ Page({
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
   _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _scrollRequest: 0, _raf: null as number | null,
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
+  _layoutGen: 0, _layoutWindow: '', _layoutSize: null as { width: number; height: number } | null,
   data: { view: 'prepare', large: false, roomy: false, redesign: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
     pendingLevel: 0, pendingName: '', pendingDecision: '', pendingStarted: false, levelName: '', levelIntro: '', levelStock: { curve: 2, straight: 2 }, completedCount: 0,
     levelCards: [] as Array<{ id: number; name: string; status: string; current: boolean; started: boolean; selected: boolean; decision: string }>,
@@ -36,34 +38,77 @@ Page({
   dimensions() {
     const api = wx as typeof wx & { getWindowInfo?: () => WindowInfo };
     const i: WindowInfo = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(), h = i.windowHeight || 504;
+    if (this._layoutSize && this._layoutWindow !== windowKey(i)) this.clearLayout();
     // screenTop and safeArea.bottom are screen coordinates. Legacy fallback is
     // for this page's standard native 44px navigation bar, never a custom bar.
     const top = i.screenTop ?? (i.statusBarHeight ?? 0) + 44;
     const bottom = i.screenHeight ?? h;
     const safe = Math.max(0, Math.min(34, Math.min(bottom, top + h) - (i.safeArea?.bottom ?? bottom)));
-    const available = h - safe, u = Math.max(0, Math.min(1, (available - 504) / 200));
+    const windowWidth = this._layoutSize?.width ?? (i.windowWidth || 320);
+    const available = (this._layoutSize?.height ?? h) - safe, u = Math.max(0, Math.min(1, (available - 504) / 200));
     const rows = roadLevel(this._game || 1).height, budget = 264 + 40 * u;
     // Only the approved roomy layout changes. Short/narrow windows retain
     // their established fixed/scrolling contract and minimum 48px cells.
-    if ((i.windowWidth || 320) >= 360 && available >= 603) {
+    if (windowWidth >= 360 && available >= 603) {
       const grow = Math.max(0, Math.min(1, (available - 603) / 201)), five = rows === 5;
       const headerHeight = 64 + 16 * grow, taskHeight = (five ? 56 : 64) + 16 * grow, feedbackHeight = 56 + 8 * grow;
       const materialsHeight = (five ? 64 : 80) + 48 * grow, dockHeight = (five ? 52 : 56) + 32 * grow, layoutGaps = (five ? 16 : 20) + 8 * grow;
       const layoutBudget = headerHeight + taskHeight + feedbackHeight + materialsHeight + dockHeight + layoutGaps;
-      const side = Math.min((i.windowWidth - 16) / 5, (available - layoutBudget) / rows);
+      const side = Math.min((windowWidth - 16) / 5, (available - layoutBudget) / rows);
       if (side >= 48) return { redesign: true, headerHeight, taskHeight, feedbackHeight, materialsHeight, dockHeight, layoutGaps, layoutBudget,
         avatarSize: 48 + 16 * grow, materialFace: Math.min(materialsHeight - 18, 58 + 28 * grow), toolIcon: Math.min(28, 18 + (dockHeight - 52) * 10 / 36),
         width: side * 5, height: side * rows, safe, roomy: true, narrowHeader: false, fixedFits: true, scrollTap: false, fits: true, scrollViewport: 0 };
     }
-    const cell = Math.max(0, Math.min(((i.windowWidth || 320) - 16) / 5, (available - budget) / rows));
-    const fixedFits = cell >= 48, scrollTap = !fixedFits && (i.windowWidth || 320) >= 240;
+    const cell = Math.max(0, Math.min((windowWidth - 16) / 5, (available - budget) / rows));
+    const fixedFits = cell >= 48, scrollTap = !fixedFits && windowWidth >= 240;
     const side = scrollTap ? 48 : cell;
     return { redesign: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18,
-      width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0, narrowHeader: (i.windowWidth || 320) <= 300,
+      width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0, narrowHeader: windowWidth <= 300,
       fixedFits, scrollTap, fits: fixedFits || scrollTap, scrollViewport: Math.max(1, available - 152),
       materialsHeight: scrollTap ? 48 : 48 + 16 * u, dockHeight: scrollTap ? 48 : 48 + 8 * u,
       layoutGaps: scrollTap ? 8 : 8 + 16 * u, layoutBudget: scrollTap ? 152 : budget };
 
+  },
+  clearLayout() { ++this._layoutGen; this._layoutSize = null; this._layoutWindow = ''; },
+  measureLayout() {
+    this.clearLayout();
+    if (!this.alive() || this.data.view === 'pending') return;
+    const gen = this._layoutGen, epoch = this._epoch, view = this.data.view;
+    if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
+    this.releaseCanvas(); ++this._session; this.paint();
+    const current = () => this.alive() && gen === this._layoutGen && epoch === this._epoch && view === this.data.view;
+    const readable = () => {
+      if (!current()) return false;
+      const checked = readStateChecked();
+      if (!checked.ok) { this.readUnavailable(); return false; }
+      return checked.epoch === epoch;
+    };
+    let settled = false, measuredWindow = '';
+    const finish = (rect?: { width: number; height: number } | null) => {
+      if (settled || !readable()) return; settled = true;
+      const api = wx as typeof wx & { getWindowInfo?: () => WindowInfo };
+      const i = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync();
+      if (measuredWindow === windowKey(i) && rect && Number.isFinite(rect.width) && Number.isFinite(rect.height) && rect.width > 0 && rect.height > 0
+        && rect.width <= (i.screenWidth || i.windowWidth || 320) && rect.height <= (i.screenHeight || i.windowHeight || 504)) {
+        this._layoutSize = { width: rect.width, height: rect.height };
+        this._layoutWindow = windowKey(i);
+      }
+      this.setData({ ...this.dimensions(), token: this._session }, () => {
+        if (!readable()) return;
+        this.initCanvas(); this.focusRoad('start');
+      });
+    };
+    // The fixed 100vh border-box is independent of map/material dimensions.
+    // Missing/invalid measurement falls back once; it never adds a guessed bar height.
+    this.setData({ token: this._session }, () => {
+      if (!readable()) return;
+      try {
+        const api = wx as typeof wx & { getWindowInfo?: () => WindowInfo };
+        measuredWindow = windowKey(api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync());
+        wx.createSelectorQuery().select('.rd').boundingClientRect().exec((result: Array<Rect | null>) => finish(result?.[0]));
+      }
+      catch { finish(); }
+    });
   },
   focusRoad(where: 'start' | 'result') {
     if (!this.alive() || !this.data.scrollTap || this.data.tools || this.data.view !== 'play') return;
@@ -76,20 +121,23 @@ Page({
     });
   },
   onShow() {
+    this.clearLayout();
     this.stopClock(); this.releaseCanvas(); this._visible = true; this._leaving = false; this._notice = ''; this._choiceActive = false; ++this._session; ++this._leaveRequest;
     if (this._epoch !== familyClearEpoch()) { this._game = null; this._levels = {}; }
     this._epoch = familyClearEpoch();
     this.setData({ ...this.dimensions(), view: this._game ? 'play' : 'prepare', tools: false, panel: 'help', pendingLevel: 0, canvasError: false, selected: null, material: null, token: this._session });
-    this.tick(); this.paint(); this.initCanvas(); this.focusRoad('start');
+    this.tick(); this.paint(); this.measureLayout(); this.focusRoad('start');
     if (this.alive()) this._clock = setInterval(() => this.tick(), 1000);
   },
-  onReady() { this.initCanvas(); },
+  onReady() { this.measureLayout(); },
   onResize() {
     if (!this.alive()) return;
+    this.clearLayout();
     if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
-    this.releaseCanvas(); ++this._session; this.setData({ ...this.dimensions(), token: this._session }); this.paint(); this.initCanvas(); this.focusRoad('start');
+    this.releaseCanvas(); ++this._session; this.setData({ ...this.dimensions(), token: this._session }); this.paint(); this.measureLayout(); this.focusRoad('start');
   },
   onHide() {
+    this.clearLayout();
     const settle = this.alive() && this._game !== null && roadPrepared();
     if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
     this._visible = false; ++this._session; ++this._leaveRequest; this.stopClock(); this.releaseCanvas();
@@ -116,7 +164,7 @@ Page({
       }
       this.setData({ view: 'rest', restSeconds, token: this._session });
     } else if (this.data.view === 'rest' || this.data.view === 'pending' || (this.data.view === 'prepare' && this._game)) {
-      ++this._session; this.setData({ view: this._game ? 'play' : 'prepare', restSeconds: 0, token: this._session }); this.paint(); this.initCanvas();
+      ++this._session; this.setData({ view: this._game ? 'play' : 'prepare', restSeconds: 0, token: this._session }); this.paint(); this.measureLayout();
     }
     return this.data.view !== 'pending';
   },
@@ -125,7 +173,7 @@ Page({
     if (!this.valid(e) || this.data.view !== 'prepare') return;
     if (!this.tick() || this.data.view !== 'prepare') return;
     if (!prepareRoad(this._epoch)) { this.readUnavailable(); return; }
-    this._hasTried = false; this._choiceActive = false; this._notice = ''; this._levels = {}; this._game = createRoad(); ++this._session; this.setData({ ...this.dimensions(), view: 'play', token: this._session }); this.tick(); this.paint(); this.initCanvas(); this.focusRoad('start');
+    this._hasTried = false; this._choiceActive = false; this._notice = ''; this._levels = {}; this._game = createRoad(); ++this._session; this.setData({ ...this.dimensions(), view: 'play', token: this._session }); this.tick(); this.paint(); this.measureLayout(); this.focusRoad('start');
   },
   paint() {
     const s = this._game; if (!s) { this.setData({ token: this._session }); return; }

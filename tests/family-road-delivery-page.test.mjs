@@ -100,7 +100,7 @@ async function harness() {
   const files = new Map([...main.files, ...sub.files].map(f => [f.path, f.contents]));
   const cache = new Map(), definitions = new Map(), storage = new Map(), intervals = new Map(), timeouts = new Map();
   const navigation = [], toasts = [], fault = { write: false, query: false, delay: false, layout: false };
-  const measures = [], layouts = [], rafs = new Map(); let draws = 0;
+  const measures = [], rootMeasures = [], rootRect = {}, layouts = [], rafs = new Map(); let draws = 0;
   const viewport = { windowHeight: 504, windowWidth: 320 };
   const rect = { left: 40, top: 100, width: 240, height: 192 };
   const tray = { left: 10, top: 340, width: 300, height: 48 };
@@ -120,8 +120,11 @@ async function harness() {
     getSystemInfoSync: () => ({ pixelRatio: 2, ...viewport }),
     createSelectorQuery() {
       if (fault.query) throw Error('Mock canvas unavailable');
-      let callback, init = false;
-      const query = { select(selector) { assert.ok(['#roadCanvas','#roadMaterials'].includes(selector)); return query; }, fields() { init = true; return query; }, boundingClientRect(fn) { callback = fn; return query; }, exec(fn) { deliver(() => { if (init) fn([{ ...rect, node: canvas }, { ...tray }]); else callback({ ...rect }); }); } };
+      let callback, init = false, root = false;
+      const query = { select(selector) { assert.ok(['.rd','#roadCanvas','#roadMaterials'].includes(selector)); root=selector==='.rd'; return query; }, fields() { init = true; return query; }, boundingClientRect(fn) { callback = fn; return query; }, exec(fn) {
+        if(root){const run=()=>fn([fault.rootMissing?null:{width:viewport.windowWidth,height:viewport.windowHeight,...rootRect}]);if(fault.rootDelay)rootMeasures.push(run);else run();}
+        else deliver(() => { if (init) fn([{ ...rect, node: canvas }, { ...tray }]); else callback({ ...rect }); });
+      } };
       return query;
     },
     env: { USER_DATA_PATH: '/mock' }, canIUse: () => false,
@@ -206,7 +209,7 @@ async function harness() {
     assert.equal(p._game.status,'pickup');pad(p,'C');pad(p,'B');act(p,'rotate');act(p,'rotate');act(p,'run');pump(p);
     assert.equal(p._game.status,'complete');
   }
-  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,layouts,rafs,canvas,images,wx,
+  return {main,sub,load,facade,api,storage,intervals,timeouts,navigation,toasts,fault,page,credential,tap,act,flush,enter,touch,pad,place,pump,first,rect,tray,viewport,measures,rootMeasures,rootRect,layouts,rafs,canvas,images,wx,
     advance:milliseconds=>{now+=milliseconds;},pulse:()=>{for(const tick of [...intervals.values()])tick();},writes:()=>writes};
 }
 
@@ -544,6 +547,33 @@ test('R2尺寸提交后才测量，新旧布局回调错序不能把旧矩形用
  h.fault.layout=false;for(const cb of fresh)cb();assert.equal(p._rect.left,77);assert.equal(p._trayRect.top,600);
  h.touch(p,'start',[[250,250]]);h.touch(p,'move',[[450,50]]);h.touch(p,'end',[],[[450,50]]);assert.equal(p._game.tiles.D,null);assert.equal(p._game.tiles.B,'SW');
  p.onHide();
+});
+test('原生API555与根603不一致时按根排版，安全区仍用屏幕坐标且只扣一次',async()=>{
+ for(const [width,apiHeight,rootHeight,safe,screenTop,screenHeight]of [[375,555,603,0,112,667],[430,790,838,34,142,932],[375,603,603,0,64,667]]){
+  const h=await harness();Object.assign(h.viewport,{windowWidth:width,screenWidth:width,windowHeight:apiHeight,screenTop,screenHeight,safeArea:{bottom:screenHeight-safe}});Object.assign(h.rootRect,{width,height:rootHeight});const p=h.enter();
+  assert.equal(p.data.redesign,true);assert.equal(p.data.safe,safe);assert.ok(p.data.height+p.data.layoutBudget+safe<=rootHeight+.001);assert.equal(p._layoutSize.height,rootHeight);
+  if(width===375){assert.equal(p.data.height,263);chooseTown(h,p,5);assert.equal(p.data.height,295);}
+  const saved=plain(p._game),writes=h.writes();p.onReady();assert.equal(h.writes(),writes);assert.deepEqual(plain(p._game),saved);
+  h.act(p,'tools');h.act(p,'tools');assert.equal(p._layoutSize.height,rootHeight);assert.ok(p._canvas);p.onHide();assert.equal(p._layoutSize,null);
+ }
+});
+test('缺失非法根测量有界回退API，仍初始化Canvas而非等待重试',async()=>{
+ for(const bad of [null,{width:375,height:0},{width:375,height:NaN},{width:900,height:603},{width:375,height:900}]){
+  const h=await harness();Object.assign(h.viewport,{windowWidth:375,windowHeight:555,screenWidth:375,screenHeight:667,screenTop:112,safeArea:{bottom:667}});if(bad)Object.assign(h.rootRect,bad);else h.fault.rootMissing=true;
+  const p=h.enter();assert.equal(p.data.redesign,false);assert.equal(p._layoutSize,null);assert.ok(p._canvas);assert.equal(h.rootMeasures.length,0);assert.equal(h.layouts.length,0);p.onHide();
+ }
+ const h=await harness();h.fault.query=true;const p=h.enter();assert.equal(p.data.canvasError,true);assert.equal(p._layoutSize,null);assert.ok(buttons(templates.road,p.data).some(b=>b.handler==='cell'));p.onHide();
+});
+test('根测量与布局提交双重代际守卫，旧窗口/隐藏/view回调不能重新绑定',async()=>{
+ const h=await harness();Object.assign(h.viewport,{windowWidth:375,windowHeight:555,screenWidth:430,screenHeight:932});Object.assign(h.rootRect,{width:375,height:603});h.fault.rootDelay=true;const p=h.enter();const first=h.rootMeasures.splice(0);
+ Object.assign(h.viewport,{windowWidth:430,windowHeight:790});Object.assign(h.rootRect,{width:430,height:838});p.onResize();const fresh=h.rootMeasures.splice(0);
+ for(const f of first)f();assert.equal(p._layoutSize,null);assert.equal(p._canvas,null);
+ const writes=h.writes();h.fault.layout=true;for(const f of fresh)f();assert.equal(p._layoutSize.height,838);assert.equal(p._canvas,null);const late=h.layouts.splice(0);p.onHide();for(const f of late)f();assert.equal(p._layoutSize,null);assert.equal(p._canvas,null);
+ // onHide may settle time; only late measurement callbacks must remain read-only.
+ const hiddenWrites=h.writes();for(const f of [...first,...fresh,...late])f();assert.equal(h.writes(),hiddenWrites);assert.ok(hiddenWrites>=writes);
+ h.fault.layout=false;h.fault.rootDelay=false;p.onShow();assert.equal(p._layoutSize.height,838);assert.ok(p._canvas);
+ h.fault.rootDelay=true;p.onReady();const changing=h.rootMeasures.splice(0);h.viewport.windowHeight=600;
+ for(const f of changing)f();assert.equal(p._layoutSize,null);assert.equal(p.data.redesign,false);assert.ok(p._canvas);p.onHide();
 });
 test('短窗口自动scrollTap：边界容量、安全区及两种字号仍有48格和可见底部操作',async()=>{
  for(const available of [430,455,456,480,503,504])for(const safe of [0,20])for(const large of [false,true]) {
