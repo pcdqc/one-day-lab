@@ -1,4 +1,4 @@
-import { shadowResults, shadowLevel, shadowProjection, type ShadowState } from '../../../../../packages/family/shadow-play.ts';
+import { shadowResults, shadowLevel, shadowProjection, type ShadowState, type ShadowTarget } from '../../../../../packages/family/shadow-play.ts';
 export const SHADOW_TASKS = [
   ['挪方板，让右牌暗下来', '左窗留亮'], ['让高牌暗下来', '右窗留亮'], ['挪小灯，让左牌暗下来', '右窗留亮'],
   ['两边纸牌暗下来', '中窗留亮'], ['横牌暗下来', '下窗留亮'], ['中牌两盏都照不到', '两窗至少一盏照到'],
@@ -43,3 +43,9 @@ export function shadowTargetSummary(s: ShadowState) {
     });
 }
 export function shadowLevelLabel(s: ShadowState) { return `第${s.level}关 ${shadowLevel(s).title}`; }
+
+export function shadowTargetGlyph(level: number, target: Pick<ShadowTarget, 'id' | 'allowedLit'>): string {
+  if ((level === 4 && target.id === '中窗') || (level === 5 && target.id === '下窗')
+    || (level === 6 && (target.id === '左窗' || target.id === '右窗'))) return '';
+  return target.allowedLit[0] === 0 ? '牌' : '窗';
+}

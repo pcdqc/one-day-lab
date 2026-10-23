@@ -15,7 +15,7 @@ page{background:#e3edf0;color:#183a4a}
 .bw-prepare,.bw-tools,.bw-about,.bw-workbench,.bw-task,.bw-selection,.bw-feedback,.bw-details,.bw-fallback{display:flex;flex-direction:column;gap:8px}
 .bw-task{min-height:56px}
 .bw-history{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:2px solid #7a929d;padding-bottom:8px}
-.bw-board{position:relative;height:192px;box-sizing:border-box;background:#faf7ed;border-radius:8px;overflow:visible;align-self:center}
+.bw-board{position:relative;height:210px;box-sizing:border-box;background:#faf7ed;border-radius:8px;overflow:visible;align-self:center}
 .bw-layer{position:absolute;inset:0}
 .bw-beam{position:absolute;height:8px;background:#acc7d4;border:2px solid #183a4a;box-sizing:border-box}
 .bw-pivot{position:absolute;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:24px solid #235c70}
@@ -51,7 +51,7 @@ page{background:#e3edf0;color:#183a4a}
 .bw-url{word-break:break-all}
 
 .bw-hole{position:absolute;top:0;width:6px;height:6px;box-sizing:border-box;border:1px solid #183a4a;border-radius:50%;background:#d9ab44;margin-left:-3px}
-.bw-hole-names{position:absolute;left:0;right:0;top:128px;height:28px}
+.bw-hole-names{position:absolute;left:0;right:0;top:146px;height:28px}
 .bw-hole-names text{position:absolute;width:24px;text-align:center}
 
 .bw-local-feedback{display:flex;flex-direction:column;gap:4px;min-height:48px;border-top:2px solid #7a929d;padding-top:8px}

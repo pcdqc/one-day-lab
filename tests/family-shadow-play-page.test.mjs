@@ -355,3 +355,21 @@ test('SH-3 Page正式/试摆/曾完成分离，双向换槽、undo及重摆不�
   h.tap('right');assert.equal(p.data.solved,false);assert.equal(p._ever,true);assert.doesNotMatch(p.data.feedback.join(''),/两窗现在各有|还可以试试各/);
   h.tap('tools');h.tap('reset');assert.equal(p._ever,false);assert.equal(p._history.length,0);assert.doesNotMatch(p.data.feedback.join(''),/两窗现在各有|还可以试试各/);
 });
+
+test('SH2实际Page降级四窗无字且任务/列表/光学与尺寸投影保留', () => {
+  const h=harness();h.enter();const {p}=h;
+  const omitted=new Set(['4:中窗','5:下窗','6:左窗','6:右窗']);
+  for(const level of [1,2,3,4,5,6]) {
+    h.tap('tools');p.chooseLevel(h.event({level}));
+    const before=JSON.stringify({tasks:p.data.tasks,targets:p.data.targets,cells:p.data.cells,sources:p.data.sourceRects,styles:p.data.targetRects.map(t=>t.style)});
+    for(const t of p.data.targetRects) assert.equal(t.glyph,omitted.has(`${level}:${t.id}`)?'':t.id.includes('窗')?'窗':'牌');
+    p.data.canvasError=true;p.paint();
+    assert.equal(JSON.stringify({tasks:p.data.tasks,targets:p.data.targets,cells:p.data.cells,sources:p.data.sourceRects,styles:p.data.targetRects.map(t=>t.style)}),before);
+    const glyphs=JSON.stringify(p.data.targetRects.map(t=>[t.id,t.glyph]));
+    h.setLarge(true);h.viewport.windowWidth=375;p.onResize();
+    assert.equal(JSON.stringify(p.data.targetRects.map(t=>[t.id,t.glyph])),glyphs);assert.equal(p.data.width,351);
+  }
+  assert.ok(template.includes('class="sp-target" style="{{item.style}}">{{item.glyph}}</view>'));
+  assert.ok(template.includes('aria-label="{{item.label}}"'));assert.ok(template.includes('{{item.countsText}}'));
+  assert.ok(!template.includes('sp-target-annotation'));
+});

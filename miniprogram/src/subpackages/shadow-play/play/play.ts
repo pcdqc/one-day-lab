@@ -1,7 +1,7 @@
 import { readState, readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, shadowPlayPrepared, prepareShadowPlay } from '../../../lib/family-runtime.ts';
 import { createShadow, shadowLevel, shadowAxis, shadowObject, shadowStep, reduceShadow, shadowResults, shadowSolved, shadowProjection, shadowCells, shadowExtent, SHADOW_LEVELS, SHADOW_METADATA, type ShadowState } from '../../../../../packages/family/shadow-play.ts';
 import { drawShadow } from './scene.ts';
-import { SHADOW_TASKS, shadowName, shadowFeedback, shadowTargetSummary, shadowLevelLabel } from './presentation.ts';
+import { SHADOW_TASKS, shadowName, shadowFeedback, shadowTargetSummary, shadowTargetGlyph, shadowLevelLabel } from './presentation.ts';
 type Touch = { identifier: number; clientX?: number; clientY?: number; x?: number; y?: number };
 type Input = { currentTarget: { dataset: Record<string, unknown> }; touches?: Touch[]; changedTouches?: Touch[] };
 type Rect = { left: number; top: number; width: number; height: number };
@@ -125,7 +125,7 @@ Page({
       solved, canUndo: this._history.length > 0, previewing: this._preview !== null,
       feedback: notice || (this._preview ? ['试摆，还没有放下', '松手放下，移出横轨取消'] : shadowFeedback(s)),
       targets: shadowTargetSummary(s), sourceDetails,
-      targetRects: definition.targets.map(t => ({ id: t.id, style: targetStyle(t.box), glyph: t.allowedLit[0] === 0 ? '牌' : '窗' })),
+      targetRects: definition.targets.map(t => ({ id: t.id, style: targetStyle(t.box), glyph: shadowTargetGlyph(s.level, t) })),
       cells: shadowCells(s).map((c, i) => ({ id: String(i), style: targetStyle(c.box), lit: c.lit === 1 && s.lamps.length === 1 ? 2 : c.lit })),
       sourceRects: shadowProjection(s).map((r, i) => ({ id: String(i), style: targetStyle(r.box), lamp: r.lamp })),
       levels: SHADOW_LEVELS.map((l, i) => ({ id: i + 1, title: l.title, ever: i + 1 === s.level ? this._ever : Boolean(this._levels[i + 1]?.ever), current: i + 1 === s.level })), token: this._session });

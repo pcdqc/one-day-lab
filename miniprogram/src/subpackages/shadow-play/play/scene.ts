@@ -1,3 +1,4 @@
+import { shadowTargetGlyph } from './presentation.ts';
 import { shadowCells, shadowLevel, shadowProjection, type ShadowState } from '../../../../../packages/family/shadow-play.ts';
 
 export function drawShadow(ctx: CanvasRenderingContext2D, state: ShadowState, width: number, height: number, paths = false, large = false) {
@@ -27,8 +28,10 @@ export function drawShadow(ctx: CanvasRenderingContext2D, state: ShadowState, wi
   for (const t of shadowLevel(state).targets) {
     const [a, b, c, d] = t.box;
     ctx.strokeStyle = '#a8612d'; ctx.lineWidth = 2; ctx.strokeRect(x(a), y(c), x(b) - x(a), y(d) - y(c));
+    const label = shadowTargetGlyph(state.level, t);
+    if (!label) continue;
     ctx.font = `${large ? 22 : 18}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 3; const label = t.allowedLit[0] === 0 ? '牌' : '窗';
+    ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 3;
     ctx.strokeText(label, x((a + b) / 2), y((c + d) / 2)); ctx.fillStyle = '#263d49'; ctx.fillText(label, x((a + b) / 2), y((c + d) / 2));
   }
 }

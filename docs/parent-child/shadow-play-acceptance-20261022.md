@@ -141,3 +141,12 @@ SH-3：仅C6当前正式合格时，从实际两窗counts派生“现在各有1/
 本轮45/45定向测试首次通过，新增全148合法状态提示真实性（包含112初态可达）、四个错误轴反例及逆向、C6三个深度双向数据核对、真实Page正式/预览/曾完成/undo/reset分离。影子及实际依赖闭包类型零诊断。测试日志与冻结输入见artifacts/shadow-play-quality-r6/manifest.json；不重复全仓门禁，未变WXML/WXSS沿用官方编译证据。现有反馈min-height而无固定最大高度，三行比较可自然增长；这只是源码事实，不是320大字或降级原生可读性验收。
 
 待父线：新head集成、独立代码复评、320大字长反馈/降级操作可达及必要其他宽度原生核验。六维96、儿童理解/趣味/主动复玩均无新增签收；长期目标未完成。
+
+
+## quality-r7 SH-2批准修订实施
+
+按父线gamehouse-quality-r7-astra-plan-r2/review.md的APPROVE白名单，仅C4中窗、C5下窗、C6左窗/右窗去掉中心“窗”字。presentation.shadowTargetGlyph是单一纯映射，scene及Page targetRects共用；所有宽度/字号一致。Canvas框仍绘制，glyph为空才跳过该目标文字与白描边；fallback原插值输出空字符串，不需改模板。其他牌/窗中心字、L/R字、任务、列表名称/状态/来源数及aria保留。
+
+本轮未改WXML、WXSS、规则、目标几何/光学、布局高度、生命周期或shared；不实施原9目标外标行方案。精确显示/Page检查30/30首次通过，覆盖全部目标四项空字与其余保留、C4–6三种宽度/字号组合的Canvas框/光学坐标和L/R保留、真实Page降级及resize映射稳定。影子与实际依赖闭包TypeScript零诊断；未重复无变化全规则，WXML/WXSS官方证据按同字节复用。
+
+父线通知内部阶段影子96已正式给出，批准报告亦明确此事实；该阶段分数不关闭SH-2 P3或完整原生/真人缺口。本次改后仍待精确代码复评及父线320大字C4/C5/C6、部分遮挡/明暗/光路、Canvas/降级和375/430代表画面取证。旧C11截图不替代改后证据。冻结清单及回执见artifacts/shadow-play-quality-r7/manifest.json与summary.md，长期目标未标完成。
