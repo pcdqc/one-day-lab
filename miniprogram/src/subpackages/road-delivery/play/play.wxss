@@ -9,6 +9,7 @@
 .rd-task{height:56px;box-sizing:border-box;flex-shrink:0;padding:0 8px;display:flex;align-items:center;gap:4px;font-size:20px;line-height:28px}
 .rd-destination{flex:1;min-width:0;text-align:center}.rd-destination>text{display:block;line-height:28px;white-space:nowrap;font-weight:700}.rd-destination>.rd-task-verb{font-weight:400;color:#527182}.rd-task-arrow{flex:0 0 16px;width:16px;color:#7296a8;text-align:center;font-size:18px}
 .rd-space{flex:1;min-height:0}
+.rd-help-content>button,.rd-retry-help>button{width:100%}
 .rd-retry-help>text{display:block;margin-top:6px;color:#4d6473}
 
 .rd-stage{flex-shrink:0;margin:0 auto;overflow:hidden;border-radius:16px;box-shadow:0 2px 0 #bfd2ba}
@@ -25,7 +26,7 @@
 .rd-dock{height:var(--rd-dock);flex-shrink:0;display:flex;gap:5px;padding:0 8px;box-sizing:border-box;margin-top:var(--rd-gap)}
 .rd-dock>button{flex:1;width:0;height:100%;white-space:nowrap}.rd-dock>button.rd-main-action{flex:2}
 .rd .rd-primary{background:#bd4b29;color:#ffffff;border-color:#bd4b29;box-shadow:0 3px 0 #94371c}.rd .rd-primary[disabled]{background:#e1e9ed;color:#6c818d;border-color:#cedce3;box-shadow:none}
-.rd-finish>button:first-child{flex:2}.rd-completion{height:var(--rd-materials);flex-shrink:0;display:flex;justify-content:center;align-items:center;padding:0 12px;box-sizing:border-box;text-align:center;color:#bd4b29}
+.rd-finish>button:first-child{flex:2}.rd-completion{height:var(--rd-materials);flex-shrink:0;display:flex;justify-content:center;align-items:center;padding:0 12px;box-sizing:border-box;text-align:center;color:#2e735d}
 .rd-completion text{display:block;line-height:22px}.rd-completion .rd-phase-done{font-weight:650}.rd-completion-stages{display:flex;justify-content:center;width:100%;gap:24px}.rd-completion-stages>view{flex:0 1 136px}
 .rd-help{height:0;min-height:0;flex:1}.rd-play-tools{justify-content:flex-start}.rd-help-content{padding:12px 12px 24px;font-size:18px;line-height:1.6;box-sizing:border-box}
 .rd-help-content>view,.rd-help-content>button{margin-bottom:14px}.rd-help-title{font-weight:700;font-size:25px;line-height:1.4}.rd-help .rd-grid{margin:12px auto}
