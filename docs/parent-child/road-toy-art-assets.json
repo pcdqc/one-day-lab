@@ -252,23 +252,27 @@
     {
       "file": "toy-truck.png",
       "crop": [
-        70,
-        90,
-        1590,
-        865
+        66,
+        97,
+        1571,
+        893
       ],
       "size": [
-        192,
-        98
+        240,
+        127
       ],
       "alphaBounds": [
         0,
         0,
-        192,
-        98
+        240,
+        127
       ],
-      "bytes": 30051,
-      "sha256": "b0ba75b3924be4883628c3820fbb49dd833af0a861458909768182fc9ce5af12"
+      "bytes": 47194,
+      "sha256": "1e5daa905054e4cd1b5974c7e63191b79c6bf6b29dea01cc2f9054792df8e156",
+      "source": "road-r6-truck-source.png",
+      "sourceDirectory": "artifacts/gamehouse-ui-series-20261024",
+      "sourceSha256": "b453d6d9558882578869b12b4c3a64c59414b6aa6b8d849cf848128c2d4903e0",
+      "exportScript": "artifacts/gamehouse-ui-series-20261024/export-road-r6-truck.py"
     }
   ],
   "characterGrip": {
@@ -298,13 +302,13 @@
     1254,
     1254
   ],
-  "truckSourceSha256": "757d508147586a7b4c766fb254c954dd64c87e995f0a99f732e6cdcb9f64cb55",
+  "truckSourceSha256": "b453d6d9558882578869b12b4c3a64c59414b6aa6b8d849cf848128c2d4903e0",
   "truckSourceSize": [
-    1630,
-    965
+    1619,
+    971
   ],
   "truckCargoGrip": [
-    0.292,
+    0.275,
     0.5
   ],
   "r6Vehicle": {
@@ -344,6 +348,38 @@
     "netBytes": 17143,
     "sha256": "1e5daa905054e4cd1b5974c7e63191b79c6bf6b29dea01cc2f9054792df8e156",
     "previousSha256": "b0ba75b3924be4883628c3820fbb49dd833af0a861458909768182fc9ce5af12",
-    "rights": "generated draft; human rights and age sign-off pending"
+    "rights": "generated draft; human rights and age sign-off pending",
+    "previousMetadata": {
+      "file": {
+        "file": "toy-truck.png",
+        "crop": [
+          70,
+          90,
+          1590,
+          865
+        ],
+        "size": [
+          192,
+          98
+        ],
+        "alphaBounds": [
+          0,
+          0,
+          192,
+          98
+        ],
+        "bytes": 30051,
+        "sha256": "b0ba75b3924be4883628c3820fbb49dd833af0a861458909768182fc9ce5af12"
+      },
+      "sourceSha256": "757d508147586a7b4c766fb254c954dd64c87e995f0a99f732e6cdcb9f64cb55",
+      "sourceSize": [
+        1630,
+        965
+      ],
+      "grip": [
+        0.292,
+        0.5
+      ]
+    }
   }
 }
