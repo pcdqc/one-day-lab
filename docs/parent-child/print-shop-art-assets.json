@@ -1,0 +1,61 @@
+{
+  "status": "scoped design approved; implementation validation in progress",
+  "designContract": "artifacts/gamehouse-ui-series-20261024/print-ui-complex-contract-v2.md",
+  "approval": "artifacts/gamehouse-ui-series-20261024/print-ui-complex-review-v2.md",
+  "files": [
+    {
+      "path": "miniprogram/src/subpackages/print-shop/assets/platen.png",
+      "bytes": 438504,
+      "sha256": "35be7d3b341dc5cb8d0b50bf25bd2394cd938209013d589a01aa2c6bc93b03e8",
+      "sourceManifest": "artifacts/gamehouse-ui-series-20261024/print-platen-candidate.json",
+      "source": "print-blank-platen-source.png",
+      "sourceSha256": "d08121c96f06d14923566473ec73f45dd08d2d28f8b228d22de103956096275e",
+      "size": [
+        512,
+        523
+      ],
+      "purpose": "empty platen"
+    },
+    {
+      "path": "miniprogram/src/subpackages/print-shop/assets/blue-cloth.jpg",
+      "bytes": 74040,
+      "sha256": "fb128432a2c88b50e71e8faa9fad7060588278eda01fd307bfba9d2fafa21622",
+      "sourceManifest": "artifacts/gamehouse-ui-series-20261024/print-blue-cloth-candidate.json",
+      "source": "print-blue-cloth-source.png",
+      "sourceSha256": "5bbc42d42ceca1b9751f994e66bf7e3181632939a209eccf9a3933a66d4e0d52",
+      "size": [
+        512,
+        768
+      ],
+      "purpose": "opaque cloth background"
+    }
+  ],
+  "platen": {
+    "output": [
+      512,
+      523
+    ],
+    "contentRectNormalized": [
+      0.13280562884784522,
+      0.09982788296041308,
+      0.862796833773087,
+      0.8485370051635112
+    ],
+    "textOuterWidth": "min(rootWidth - 16, 312)",
+    "otherOuterWidth": "min(rootWidth - 32, 240)",
+    "canvasPadding": 12,
+    "directTouch": "actual transformed mask slot width and height >= 48, measured and trusted, work/open only; otherwise native buttons"
+  },
+  "notBaked": [
+    "glyphs",
+    "bird masks",
+    "ink",
+    "printed layers",
+    "ownership",
+    "history",
+    "text",
+    "enabled state"
+  ],
+  "fallback": "native ink/relief runs and CSS wood; all model state unchanged",
+  "rights": "model-generated original candidates; named human rights and age sign-off pending"
+}

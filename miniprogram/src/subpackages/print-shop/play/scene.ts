@@ -50,9 +50,9 @@ export function printRevealFrame(scene:PrintScene,width:number,height:number,pro
     signedScaleX=-scaleY;hingeX=left+m.w*scaleY;top=m.y+(m.h-m.h*scaleY)/2;face='front';phase='read';}
   return{phase,face,hingeX,signedScaleX,scaleY,left,top,width:Math.abs(signedScaleX)*m.w,height:scaleY*m.h};
 }
-export function drawPrint(ctx:CanvasRenderingContext2D,scene:PrintScene,width:number,height:number,progress=1) {
+export function drawPrint(ctx:CanvasRenderingContext2D,scene:PrintScene,width:number,height:number,progress=1,woodArt=false) {
   const m=printMetrics(scene,width,height);
-  ctx.clearRect(0,0,width,height);ctx.fillStyle=scene.plate?'#D9BE8F':'#FFFDF4';ctx.fillRect(0,0,width,height);
+  ctx.clearRect(0,0,width,height);if(!scene.plate||!woodArt){ctx.fillStyle=scene.covered?'#DCC89B':scene.plate?'#D9BE8F':'#FFFDF4';ctx.fillRect(0,0,width,height);}
   ctx.strokeStyle=scene.plate?'#876A43':'#C8C4AB';ctx.lineWidth=1;ctx.strokeRect(m.x-3,m.y-3,m.w+6,m.h+6);
   if(scene.text&&scene.plate){ctx.strokeStyle='#B3976C';for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(m.x+m.w*i/4,m.y);ctx.lineTo(m.x+m.w*i/4,m.y+m.h);ctx.stroke();}}
   // Ink geometry is already a snapshot. Animation only reveals its front;

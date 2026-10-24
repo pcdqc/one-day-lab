@@ -27,11 +27,11 @@ function controls(nodes,scope,result=[]){let chain=false,matched=false;for(const
  const render=local=>{if(n.name==='button'&&a.bindtap&&!value(a.disabled,local))result.push({handler:a.bindtap,event:{currentTarget:{dataset:Object.fromEntries(Object.entries(a).filter(([k])=>k.startsWith('data-')).map(([k,v])=>[k.slice(5),value(v,local)]))}}});controls(n.children,local,result);};
  if('wx:for'in a){const items=value(a['wx:for'],scope);assert.ok(Array.isArray(items));items.forEach((item,index)=>render({...scope,[a['wx:for-item']||'item']:item,[a['wx:for-index']||'index']:index}));}else render(scope);
  }return result;}
-async function harness({large=false,width=320,canvas=false}={}){
+async function harness({large=false,width=320,canvas=false,height=360}={}){
  const {main,sub}=await bundles(),files=new Map([...main.files,...sub.files].map(f=>[f.path,f.contents])),cache=new Map(),storage=new Map(),clocks=new Map(),frames=new Map(),pendingQueries=[],navigation=[],scrolls=[],scrollCallbacks=[],viewCallbacks=[],events=[],snapshotCalls=[];
- const fault={query:!canvas,delay:false,draw:false,write:false,scrollDelay:false,scrollFail:false,viewDelay:false,read:false,snapshotReason:null,prepareRead:false,snapshotFailAt:0,readAt:0};let facadeOverride=null,snapshotCount=0,readCount=0,writeAttempts=0,definition,now=Date.UTC(2026,9,22,2),id=0,draws=0;
+ const fault={layout:false,headerHeight:64,dockHeight:null,query:!canvas,delay:false,draw:false,write:false,scrollDelay:false,scrollFail:false,viewDelay:false,read:false,snapshotReason:null,prepareRead:false,snapshotFailAt:0,readAt:0};let currentPage=null;let facadeOverride=null,snapshotCount=0,readCount=0,writeAttempts=0,definition,now=Date.UTC(2026,9,22,2),id=0,draws=0;
  const rect={left:16,top:166,width:width-32,height:Math.round((width-32)*.65)};
- const viewport={windowWidth:width,windowHeight:504,screenHeight:568,statusBarHeight:20,pixelRatio:2};
+ const viewport={windowWidth:width,windowHeight:height,screenHeight:height+64,screenTop:64,statusBarHeight:20,pixelRatio:2};
  const ctx=new Proxy({},{get:(_,key)=>()=>{draws++;if(key==='clearRect')events.push({type:'draw',at:now});if(fault.draw)throw Error('mock draw fault');},set:()=>true});
  const node={getContext:()=>ctx,requestAnimationFrame:f=>{const n=++id;frames.set(n,time=>{events.push({type:'frame',time,at:now});f(time);});return n;},cancelAnimationFrame:n=>frames.delete(n)};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
@@ -40,7 +40,17 @@ async function harness({large=false,width=320,canvas=false}={}){
  getStorageSync:key=>{if(key==='family-play:v1'){readCount++;if(fault.read||fault.readAt===readCount)throw Error('mock storage read unavailable');}return structuredClone(storage.get(key));},setStorageSync:(key,data)=>{writeAttempts++;if(fault.write)throw Error('mock storage full');storage.set(key,structuredClone(data));},removeStorageSync:key=>storage.delete(key),
  env:{USER_DATA_PATH:'/mock-only'},getFileSystemManager:()=>({accessSync(){throw Error('no mock avatar');}}),canIUse:()=>false,showToast(){},
  reLaunch:options=>navigation.push(options),pageScrollTo:options=>{scrolls.push(options);events.push({type:'scroll',selector:options.selector,duration:options.duration,at:now});const complete=()=>{events.push({type:'scroll-finished',selector:options.selector,at:now});if(fault.scrollFail)options.fail?.({errMsg:'mock scroll failure'});else options.success?.({errMsg:'pageScrollTo:ok'});options.complete?.({errMsg:'pageScrollTo:ok'});};if(fault.scrollDelay)scrollCallbacks.push(complete);else complete();},
- createSelectorQuery(){if(fault.query)throw Error('mock no canvas');let callback,fields=false;const q={select(selector){assert.equal(selector,'#printCanvas');return q;},fields(){fields=true;return q;},boundingClientRect(f){callback=f;return q;},exec(f){const run=()=>fields?f([{...rect,node}]):callback({...rect});if(fault.delay)pendingQueries.push(run);else run();}};return q;},
+ createSelectorQuery(){if(fault.query)throw Error('mock no canvas');const selections=[];let selected;
+  const q={select(selector){assert.ok(['#printRoot','#printHeader','#printDock','#printNotice','#printCanvas'].includes(selector));selected={selector,fields:false};selections.push(selected);return q;},fields(){selected.fields=true;return q;},boundingClientRect(f){selected.callback=f;return q;},exec(f){
+   const result=selections.map(item=>{
+    if(item.selector==='#printRoot')return fault.layout?null:{left:0,top:0,width:viewport.windowWidth,height:viewport.windowHeight};
+    if(item.selector==='#printHeader')return{left:0,top:0,width:viewport.windowWidth,height:fault.headerHeight};
+    if(item.selector==='#printDock')return{left:0,top:0,width:viewport.windowWidth,height:fault.dockHeight??(currentPage?.data.inspectReadonly?72:currentPage?.data.large?(viewport.windowWidth<360?144:112):96)};
+    if(item.selector==='#printNotice')return currentPage?.data.budgetUnsaved?{left:0,top:64,width:viewport.windowWidth,height:72}:null;
+    if(item.fields&&currentPage)Object.assign(rect,{left:(viewport.windowWidth-currentPage.data.width)/2,width:currentPage.data.width,height:currentPage.data.height});
+    return{...rect,...(item.fields?{node}:{})};
+   });
+   const run=()=>{selections.forEach((item,i)=>item.callback?.(result[i]));f?.(result);};if(fault.delay)pendingQueries.push(run);else run();}};return q;},
  request:forbidden,downloadFile:forbidden,uploadFile:forbidden,connectSocket:forbidden,authorize:forbidden,getUserProfile:forbidden};
  const context=vm.createContext({wx,Date:Clock,Page:p=>definition=p,setInterval:f=>{const n=++id;clocks.set(n,f);return n;},clearInterval:n=>clocks.delete(n),fetch:forbidden});
  function load(file){if(cache.has(file))return cache.get(file).exports;assert.ok(files.has(file),file);const module={exports:{}};cache.set(file,module);vm.runInContext('(function(require,module,exports){'+files.get(file)+'\n})',context)(specifier=>{assert.ok(specifier.startsWith('.'));const resolved=path.resolve(path.dirname(file),specifier);return facadeOverride&&resolved===path.join(outdir,'lib/family-runtime.js')?facadeOverride:load(resolved);},module,module.exports);return module.exports;}
@@ -62,8 +72,10 @@ async function harness({large=false,width=320,canvas=false}={}){
  if(baselineR5)files.set(path.join(outdir,'subpackages/print-shop/play/play.js'),fs.readFileSync('artifacts/print-shop-20261022/page-r5-before-r6.js','utf8'));
 
  load(path.join(outdir,'subpackages/print-shop/play/play.js'));assert.ok(definition);
- function page(){const p={...definition,data:{...(baselineR5?{readFailureReason:'',budgetUnsaved:false}:{}),...structuredClone(definition.data)}};p.setData=(patch,callback)=>{Object.assign(p.data,patch);if(callback){if(fault.viewDelay)viewCallbacks.push(callback);else callback();}};p.onLoad();p.onShow();return p;}
+ function page(){const p={...definition,data:{...(baselineR5?{readFailureReason:'',budgetUnsaved:false}:{}),...structuredClone(definition.data)}};p.setData=(patch,callback)=>{Object.assign(p.data,patch);if(callback){if(fault.viewDelay)viewCallbacks.push(callback);else callback();}};currentPage=p;p.onLoad();p.onShow();return p;}
  function credential(p,handler,match={}){const c=controls(template,plain(p.data)).find(c=>c.handler===handler&&Object.entries(match).every(([k,v])=>c.event.currentTarget.dataset[k]===v));assert.ok(c,`enabled WXML control ${handler}:${JSON.stringify(match)} at ${p.data.game?.level}/${p.data.game?.phase}/${p.data.inspection}`);return structuredClone(c.event);}
+ function flushQueries(){let n=0;while(pendingQueries.length){assert.ok(n++<30);pendingQueries.shift()();}}
+ function flushViewsUntil(check){let n=0;while(!check()&&viewCallbacks.length){assert.ok(n++<30);viewCallbacks.shift()();}}
  function flush(){let n=0;while(frames.size&&n<8){const pending=[...frames.values()];frames.clear();for(const f of pending)f(n++*1000);}assert.equal(frames.size,0);}
  function tap(p,handler,match={}){p[handler](credential(p,handler,match));flush();}
  const act=(p,a)=>tap(p,'action',{action:a});
@@ -72,7 +84,7 @@ async function harness({large=false,width=320,canvas=false}={}){
  const cycle=p=>{act(p,'ink');act(p,'cover');act(p,'lift');};
  const place=(p,glyph,slot)=>{tap(p,'material',{glyph});tap(p,'cell',{slot});};
  const touch=(p,phase,points,changed=points,extra={})=>p['touch'+phase]({currentTarget:{dataset:{token:p.data.token,...extra}},touches:points.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x,clientY:y,identifier}))});
- return{api:facadeOverride,family,storage,snapshotCalls,snapshotCount:()=>snapshotCount,readCount:()=>readCount,writeCount:()=>writeAttempts,pendingQueries,fault,frames,clocks,navigation,scrolls,scrollCallbacks,viewCallbacks,events,viewport,rect,page,enter,tap,act,select,cycle,place,touch,credential,flush,advance:ms=>now+=ms,drawCount:()=>draws};
+ return{flushQueries,flushViewsUntil,api:facadeOverride,family,storage,snapshotCalls,snapshotCount:()=>snapshotCount,readCount:()=>readCount,writeCount:()=>writeAttempts,pendingQueries,fault,frames,clocks,navigation,scrolls,scrollCallbacks,viewCallbacks,events,viewport,rect,page,enter,tap,act,select,cycle,place,touch,credential,flush,advance:ms=>now+=ms,drawCount:()=>draws};
 }
 for(const width of [320,375,430])for(const large of [false,true])test(`实际WXML按钮驱动六关证书 ${width}/${large?'22px':'18px'}（模拟，非原生）`,async()=>{
  const h=await harness({width,large}),p=h.enter();assert.equal(p.data.large,large);assert.equal(p.data.canvasError,true);
@@ -101,7 +113,7 @@ test('覆纸期间后台/resize/工具/降级保留pending；旧token与重复�
 });
 test('切关隔离、清epoch/冷Page不保存，晚到Canvas测量不能覆盖新关',async()=>{
  const h=await harness({canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');const paper=plain(p.data.game);h.select(p,6);h.place(p,'小',3);h.select(p,1);assert.deepEqual(plain(p.data.game),paper);
- h.fault.delay=true;p.onResize();assert.ok(h.pendingQueries.length);h.select(p,5);const current=plain(p.data.game);for(const f of h.pendingQueries.splice(0))f();assert.deepEqual(plain(p.data.game),current);assert.equal(p._level,5);
+ h.fault.delay=true;p.onResize();assert.ok(h.pendingQueries.length);h.select(p,5);const current=plain(p.data.game);h.flushQueries();assert.deepEqual(plain(p.data.game),current);assert.equal(p._level,5);
  const old=h.credential(p,'action',{action:'ink'});assert.equal(h.family.clearFamily(),true);p.action(old);assert.deepEqual(plain(p.data.game),current);p.onShow();assert.equal(p.data.view,'prepare');assert.equal(p.data.game,null);assert.equal(h.api.printShopPrepared(),false);assert.equal(h.api.prepareRoad(h.api.familyClearEpoch()),true);assert.equal(h.api.printShopPrepared(),false);
  h.tap(p,'prepare');h.act(p,'ink');p.onUnload();const next=h.page();assert.equal(next.data.game.ink,false);assert.equal(next.data.game.level,1);assert.equal(next.data.game.sheet.length,0);
 });
@@ -111,20 +123,20 @@ test('共享预算真实函数模拟到休息边界、恢复；退出失败及�
 });
 test('拖动、Canvas点槽、纵滚与触摸取消保持材料；降级同样可完成',async()=>{
  const h=await harness({canvas:true}),p=h.enter();h.select(p,3);Object.assign(h.rect,{height:p.data.height});
- h.tap(p,'material',{glyph:'家'});h.touch(p,'Start',[[50,190]]);h.touch(p,'End',[],[[50,190]]);assert.equal(p.data.game.slots[0],'家');
- h.touch(p,'Start',[[50,190]]);h.touch(p,'Move',[[120,190]]);h.touch(p,'End',[],[[120,190]]);assert.equal(p.data.game.slots[0],null);assert.equal(p.data.game.slots[1],'家');
- const snapshot=plain(p.data.game);h.touch(p,'Start',[[120,190]]);h.touch(p,'Cancel',[]);h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
- h.touch(p,'Start',[[120,190]]);p.onPageScroll();h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
- h.touch(p,'Start',[[120,190],[121,190,2]]);h.touch(p,'End',[],[[210,190]]);assert.deepEqual(plain(p.data.game),snapshot);
+ h.tap(p,'material',{glyph:'家'});h.touch(p,'Start',[slotPoint(h,p,0)]);h.touch(p,'End',[],[slotPoint(h,p,0)]);assert.equal(p.data.game.slots[0],'家');
+ h.touch(p,'Start',[slotPoint(h,p,0)]);h.touch(p,'Move',[slotPoint(h,p,1)]);h.touch(p,'End',[],[slotPoint(h,p,1)]);assert.equal(p.data.game.slots[0],null);assert.equal(p.data.game.slots[1],'家');
+ const snapshot=plain(p.data.game);h.touch(p,'Start',[slotPoint(h,p,1)]);h.touch(p,'Cancel',[]);h.touch(p,'End',[],[slotPoint(h,p,2)]);assert.deepEqual(plain(p.data.game),snapshot);
+ h.touch(p,'Start',[slotPoint(h,p,1)]);p.onPageScroll();h.touch(p,'End',[],[slotPoint(h,p,2)]);assert.deepEqual(plain(p.data.game),snapshot);
+ h.touch(p,'Start',[slotPoint(h,p,1),[...slotPoint(h,p,1),2]]);h.touch(p,'End',[],[slotPoint(h,p,2)]);assert.deepEqual(plain(p.data.game),snapshot);
  assert.ok(h.drawCount()>0);assert.equal(h.frames.size,0);
 });
-test('模板滚动与固定三动作结构自检（不证明实际布局/触点）',()=>{
+test('页面保留正常滚动和未拦截纵向手势（模板检查不代替原生）',()=>{
  const config=JSON.parse(fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.json','utf8'));assert.equal(config.disableScroll,false);
- const wxml=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),css=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxss','utf8');assert.ok(!wxml.includes('catchtouchmove'));assert.match(css,/align-items:center;justify-content:center/);assert.match(css,/min-height:48px;min-width:48px/);assert.match(css,/\.ps-large\{font-size:22px\}/);assert.match(css,/\.ps-print-actions\{display:flex/);assert.match(wxml,/ps-print-actions[\s\S]*data-action="ink"[\s\S]*data-action="cover"[\s\S]*data-action="lift"/);
+ const wxml=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8');assert.ok(!wxml.includes('catchtouchmove'));parseTemplate(wxml);
 });
 
 test('延迟Canvas初始化跨普通动作仍绘制最新状态，跨退出/换关仍拒绝旧测量',async()=>{
- const h=await harness({canvas:true});h.fault.delay=true;const p=h.enter();assert.ok(h.pendingQueries.length);h.act(p,'ink');const snapshot=plain(p.data.game);for(const f of h.pendingQueries.splice(0))f();assert.ok(p._canvas);assert.ok(h.drawCount()>0);assert.deepEqual(plain(p.data.game),snapshot);assert.equal(p.data.game.ink,true);
+ const h=await harness({canvas:true});h.fault.delay=true;const p=h.enter();assert.ok(h.pendingQueries.length);h.act(p,'ink');const snapshot=plain(p.data.game);h.flushQueries();assert.ok(p._canvas);assert.ok(h.drawCount()>0);assert.deepEqual(plain(p.data.game),snapshot);assert.equal(p.data.game.ink,true);
  p.onResize();const stale=[...h.pendingQueries];h.pendingQueries.length=0;p.onHide();for(const f of stale)f();assert.equal(p._canvas,null);assert.equal(h.frames.size,0);
 });
 
@@ -141,7 +153,7 @@ test('模板reader拒绝WCC报错的同节点else/for及断开的条件分支',(
 
 // Coordinates are page coordinates; final release deliberately differs from the
 // last move. These assert formal slots, selected material, ghost and tap effects.
-const slotPoint=(h,p,slot)=>[h.rect.left+12+(p.data.width-24)/4*(slot+.5),h.rect.top+30];
+const slotPoint=(h,p,slot)=>[h.rect.left+(12+(p.data.width-24)/4*(slot+.5))*h.rect.width/p.data.width,h.rect.top+h.rect.height/2];
 for(const ending of ['remaining-finger','two-ended','cancel','second-start','second-move'])test(`当前手势${ending}取消且后续合成tap不能选字或放字（模拟）`,async()=>{
  const h=await harness({canvas:true}),p=h.enter();h.select(p,3);
  const source=[50,h.rect.top+p.data.height+40],dest=slotPoint(h,p,0),before=plain(p.data.game);
@@ -183,15 +195,15 @@ test('动作滚动到工作面或结果；结果按钮在材料前，模型尺�
  const estimates=[];
  for(const width of [320,375,430])for(const large of [false,true]){
   const h=await harness({width,large,canvas:true}),p=h.enter();assert.ok(p.data.height>=112&&p.data.height<=220);estimates.push({viewportWidth:width,viewportHeight:h.viewport.windowHeight,font:large?22:18,stageWidth:p.data.width,stageHeight:p.data.height});
-  assert.ok(p.data.height<Math.round(p.data.width*.65),'B1 stage shorter than r2');
-  assert.equal(controls(template,plain(p.data)).some(c=>c.event.currentTarget.dataset.action==='new'),false);
+  assert.ok(p.data.stageHeight>p.data.height,'the printable inner surface stays inside the platen');
+  assert.equal(controls(template,plain(p.data)).some(c=>c.event.currentTarget.dataset.action==='new'),true);
   h.act(p,'cover');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'lift');assert.equal(h.scrolls.at(-1).selector,'#printResult');assert.match(p.data.feedback,/没有墨/);
   const c=controls(template,plain(p.data)),newIndex=c.findIndex(c=>c.event.currentTarget.dataset.action==='new');assert.ok(newIndex>=0);
   h.act(p,'new');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'ink');assert.equal(h.scrolls.at(-1).selector,'#printWork');h.act(p,'cover');h.act(p,'lift');h.act(p,'deliver');assert.equal(h.scrolls.at(-1).selector,'#printResult');assert.match(p.data.notice,/书架/);
   h.select(p,3);h.cycle(p);const all=controls(template,plain(p.data));assert.ok(all.some(c=>c.event.currentTarget.dataset.action==='new'));
  }
  fs.writeFileSync(path.join(evidenceRoot,'layout-model-r3.json'),JSON.stringify({status:'VM dimension model only; no native text wrapping, visibility or touch geometry proof',estimates},null,2)+'\n');
- const wxml=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),css=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxss','utf8');assert.ok(wxml.indexOf('ps-work-feedback')<wxml.indexOf('ps-stage'));assert.ok(wxml.indexOf('id="printResult"')<wxml.indexOf('ps-flip-guide'));assert.ok(wxml.indexOf('id="printResult"')<wxml.indexOf('ps-slot-row'));assert.match(wxml,/>印版<.*>纸背<.*>印面</);assert.match(wxml,/沿左边翻开/);assert.ok(!css.includes('text-decoration:underline'));
+ const wxml=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),css=fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxss','utf8');assert.ok(wxml.indexOf('ps-flip-guide')<wxml.indexOf('ps-stage'));assert.ok(wxml.indexOf('id="printResult"')<wxml.indexOf('ps-slot-row'));assert.match(wxml,/>印版<.*>纸背<.*>印面</);assert.match(wxml,/沿左边翻开/);assert.ok(!css.includes('text-decoration:underline'));
 });
 
 test('审查原始复现：版上有墨字块拖动，控件外第二指仍在，版面/墨和合成tap均不变',async()=>{
@@ -231,7 +243,7 @@ for(const level of [3,6])test(`r5复现B${level}：先定位画布再启动420ms
 test('r5揭纸等待视图确认和工作面定位；完成帧后再确认结果视图才滚反馈',async()=>{
  const h=await harness({canvas:true}),p=h.enter();h.select(p,6);h.act(p,'ink');h.act(p,'cover');h.scrolls.length=0;
  h.fault.viewDelay=true;h.fault.scrollDelay=true;p.action(h.credential(p,'action',{action:'lift'}));assert.equal(h.scrolls.length,0);assert.equal(h.frames.size,0);assert.equal(h.viewCallbacks.length,1);
- h.viewCallbacks.shift()();assert.deepEqual(h.scrolls.map(s=>s.selector),['#printWork']);assert.equal(h.frames.size,0);
+ h.flushViewsUntil(()=>h.scrolls.length>0);assert.deepEqual(h.scrolls.map(s=>s.selector),['#printWork']);assert.equal(h.frames.size,0);
  h.scrollCallbacks.shift()();let f=[...h.frames.values()][0];h.frames.clear();f(0);f=[...h.frames.values()][0];h.frames.clear();f(420);
  assert.equal(p.data.busy,false);assert.equal(h.frames.size,0);assert.equal(h.scrolls.length,1,'final view acknowledgement still pending');assert.equal(h.viewCallbacks.length,1);
  h.viewCallbacks.shift()();assert.deepEqual(h.scrolls.map(s=>s.selector),['#printWork','#printResult']);
@@ -374,7 +386,7 @@ for(const kind of ['move','measure','RAF'])test(`r7跨毫秒${kind}高频只读�
 });
 test('r7清除后旧timer/tick/输入/测量/RAF先拒绝，零读写且不创建记录；新会话预算不受影响',async()=>{
  const h=await harness({canvas:true}),old=h.enter();h.select(old,3);h.place(old,'家',0);h.act(old,'ink');h.act(old,'cover');
- const clock=[...h.clocks.values()][0];h.fault.viewDelay=true;h.fault.scrollDelay=true;old.action(h.credential(old,'action',{action:'lift'}));const layout=h.viewCallbacks.shift();layout();const position=h.scrollCallbacks.shift();position();const frame=[...h.frames.values()][0];h.frames.clear();
+ const clock=[...h.clocks.values()][0];h.fault.viewDelay=true;h.fault.scrollDelay=true;old.action(h.credential(old,'action',{action:'lift'}));const layout=h.viewCallbacks.shift();layout();h.flushViewsUntil(()=>h.scrollCallbacks.length>0);const position=h.scrollCallbacks.shift();position();const frame=[...h.frames.values()][0];h.frames.clear();
  h.fault.delay=true;old.measureRect();const measure=h.pendingQueries.shift();const event={currentTarget:{dataset:{token:old.data.token,action:'new',slot:0,glyph:'小'}},touches:[],changedTouches:[]};
  const replay=()=>{for(const call of [()=>clock(),()=>old.tick(),()=>layout(),()=>position(),()=>frame(420),()=>measure(),()=>old.action(event),()=>old.cell(event),()=>old.touchStart(event),()=>old.touchMove(event),()=>old.touchEnd(event),()=>old.touchCancel(event),()=>old.prepare(event),()=>old.retryRead(event),()=>old.home(event)]){h.advance(1);call();}};
  assert.equal(h.family.clearFamily(),true);const writes=h.writeCount(),reads=h.readCount();replay();assert.equal(h.writeCount(),writes);assert.equal(h.readCount(),reads);assert.equal(h.storage.has('family-play:v1'),false);
@@ -419,7 +431,7 @@ for(const ink of [false,true])for(const canvas of [false,true])test(`quality-r6 
  h.act(p,'lift');assert.equal(newControls(p).length,1);assert.equal(p.data.game.sheet[0].pixels.length>0,ink);
  h.act(p,'continue');assert.equal(newControls(p).length,1);assert.equal(p.data.canvasError,!canvas);const before=plain(p._game),event=h.credential(p,'action',{action:'new'});
  h.act(p,'ink');p.action(event);assert.equal(p.data.game.ink,true,'old token cannot clear paper');
- h.act(p,'new');assert.equal(p.data.game.phase,'open');assert.deepEqual(plain(p.data.game),{...before,sheet:[],pending:null,ink:false});assert.equal(newControls(p).length,0);assert.match(p.data.notice,/新纸放好了/);assert.equal(h.scrolls.at(-1).selector,'#printWork');
+ h.act(p,'new');assert.equal(p.data.game.phase,'open');assert.deepEqual(plain(p.data.game),{...before,sheet:[],pending:null,ink:false});assert.equal(newControls(p).length,1);assert.match(p.data.notice,/新纸放好了/);assert.equal(h.scrolls.at(-1).selector,'#printWork');
 });
 for(const mode of ['readonly','tools','hidden','rest','unknown'])test(`quality-r6 B5新入口复用守卫 ${mode}`,async()=>{
  const h=await harness(),p=h.enter();h.select(p,5);h.cycle(p);h.act(p,'continue');const event=h.credential(p,'action',{action:'new'});
@@ -450,4 +462,61 @@ for(const plate of ['left','right'])for(const turned of [false,true])test(`quali
 test('quality-r6 B5换新纸保留已交红花快照，改版不改变旧纸；B6重复试印仍显示实际缺页',async()=>{
  const h=await harness({width:320,large:true}),p=h.enter();h.select(p,5);h.cycle(p);h.act(p,'continue');const first=plain(p._game.sheet[0]);h.tap(p,'plate',{plate:'flower'});h.tap(p,'position',{dx:0,dy:0});assert.deepEqual(plain(p._game.sheet[0]),first);h.cycle(p);h.act(p,'deliver');const accepted=plain(p._game.accepted);h.act(p,'new');h.cycle(p);h.act(p,'continue');h.act(p,'ink');const before=plain(p._game);h.act(p,'new');assert.deepEqual(plain(p._game),{...before,sheet:[],pending:null,ink:false});assert.deepEqual(plain(p._game.accepted),accepted);
  h.select(p,6);for(const [slot,g]of ['家','回','鸟','小'].entries())h.place(p,g,slot);h.cycle(p);h.act(p,'deliver');h.act(p,'new');h.cycle(p);assert.equal(p.data.notice,'');assert.match(p.data.feedback,/还差《小鸟回山》/);assert.equal(p.data.canDeliver,false);
+});
+
+test('print-v2 actual measured viewport/dock, safe inset once, short or failed layout falls back to flow',async()=>{
+ const h=await harness({width:375,height:603,large:true,canvas:true}),p=h.enter();
+ assert.equal(p.data.layoutFixed,true);assert.equal(p.data.centralHeight,427);
+ h.viewport.safeArea={bottom:647};p.onResize();assert.equal(p.data.safe,20);assert.equal(p.data.centralHeight,407);
+ h.fault.headerHeight=300;p.reflow();assert.equal(p.data.layoutFixed,false);
+ h.fault.headerHeight=64;h.fault.layout=true;p.reflow();assert.equal(p.data.layoutFixed,false);h.select(p,3);assert.equal(p.data.directTouch,false);
+ h.place(p,'家',0);assert.equal(p.data.game.slots[0],'家');
+ h.fault.layout=false;p.reflow();assert.equal(p.data.layoutFixed,true);assert.equal(p.data.directTouch,true);
+});
+
+test('print-v2 48px applies to both actual slot axes; 240 uses buttons and two-column presentation',async()=>{
+ for(const width of [240,320,375]){
+  const h=await harness({width,height:603,large:true,canvas:true}),p=h.enter();h.select(p,6);
+  assert.equal(p.data.directTouch,width>=320);assert.equal(p.data.narrow,width<300);assert.equal(p.data.layoutFixed,width>=300);
+  if(width>=320){
+   const slot=(p.data.width-24)/4;assert.ok(slot>=48);
+   h.rect.width=p.data.width*47.99/slot;p.measureRect();assert.equal(p.data.directTouch,false);
+   h.rect.width=p.data.width;h.rect.height=p.data.height*47.99/slot;p.measureRect();assert.equal(p.data.directTouch,false);
+   h.rect.height=p.data.height;p.measureRect();assert.equal(p.data.directTouch,true);
+  }
+  if(width===240){const before=plain(p._game),source=[50,h.rect.top+p.data.height+40];h.touch(p,'Start',[source],[source],{glyph:'家'});h.touch(p,'End',[],[slotPoint(h,p,0)]);assert.equal(p._drag,null);assert.deepEqual(plain(p._game),before);}
+  h.place(p,'家',0);h.tap(p,'cell',{slot:0});assert.equal(p.data.canRemove,true);h.act(p,'remove');assert.equal(p.data.game.slots[0],null);
+ }
+});
+
+test('print-v2 fixed scrolling, readonly and phase replacement preserve snapshots and reject old actions',async()=>{
+ const h=await harness({width:375,height:603,large:true,canvas:true}),p=h.enter();h.select(p,4);
+ const reference=plain(p._game.reference),stale=h.credential(p,'action',{action:'ink'});
+ h.tap(p,'inspect',{inspection:'reference'});assert.equal(p.data.layoutFixed,true);assert.equal(p.data.scrollTarget,'printWork');assert.equal(p.data.dock.length,1);
+ p.action(stale);assert.deepEqual(plain(p._game.reference),reference);assert.equal(p.data.game.ink,false);
+ h.tap(p,'inspect',{inspection:'work'});h.act(p,'ink');h.act(p,'cover');const pending=plain(p._game.pending),cover=h.credential(p,'action',{action:'lift'});
+ h.act(p,'lift');assert.equal(p.data.scrollTarget,'printResult');assert.deepEqual(plain(p._game.sheet[0]),pending);p.action(cover);assert.equal(p._game.sheet.length,1);assert.equal(p.data.dock.filter(x=>x.primary).length,1);
+});
+
+test('print-v2 scroll cancels current drag and its follow-up tap cannot clear the paper',async()=>{
+ const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.select(p,6);h.place(p,'家',0);h.act(p,'ink');
+ const before=plain(p._game),start=slotPoint(h,p,0),dest=slotPoint(h,p,1);
+ h.touch(p,'Start',[start]);h.touch(p,'Move',[dest]);assert.ok(p.data.ghost);p.onWorkScroll();h.touch(p,'End',[],[dest]);h.act(p,'new');
+ assert.deepEqual(plain(p._game),before);assert.equal(p.data.ghost,null);h.advance(351);h.act(p,'new');assert.equal(p._game.ink,false);assert.deepEqual(plain(p._game.slots),before.slots);
+});
+
+test('print-v2 late platen success or failure does not restart a reveal or change printed layers',async()=>{
+ for(const failure of [false,true]){
+  const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');p.action(h.credential(p,'action',{action:'lift'}));
+  const paper=plain(p._game.sheet),frameIds=[...h.frames.keys()];assert.equal(p.data.busy,true);
+  if(failure)p.artFailed({currentTarget:{dataset:{art:'platen'}}});else p.artLoaded();
+  assert.deepEqual([...h.frames.keys()],frameIds);assert.deepEqual(plain(p._game.sheet),paper);h.flush();assert.equal(p.data.busy,false);
+  h.act(p,'new');assert.equal(p.data.platenError,failure);assert.equal(p.data.platenReady,!failure);
+ }
+});
+
+test('print-v2 a newly visible unsaved notice recomputes central height; unknown state is scrollable',async()=>{
+ const h=await harness({width:375,height:603,large:true,canvas:true}),p=h.enter();assert.equal(p.data.centralHeight,427);
+ h.fault.write=true;h.advance(1000);p.tick();assert.equal(p.data.budgetUnsaved,true);assert.equal(p.data.centralHeight,347);
+ h.fault.read=true;p.tick();assert.equal(p.data.view,'unavailable');assert.equal(p.data.layoutFixed,false);
 });

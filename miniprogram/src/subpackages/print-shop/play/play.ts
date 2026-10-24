@@ -1,6 +1,7 @@
 import { readStateChecked, readFamilySnapshot, childBudget, familyClearEpoch, printShopPrepared, preparePrintShop } from '../../../lib/family-runtime.ts';
 import { createPrint, reducePrint, printActionReason, printVerdict, printMatch, printComplete, printStock, printTargetLabel, printDeliveryProgress, GLYPHS, GLYPH_ASSETS, PRINT_LEVELS, PRINT_METADATA, type PrintState, type PrintAction, type PrintLevel, type Glyph, type Plate, type Slot, type Offset, type PrintTarget } from '../../../../../packages/family/print-shop.ts';
-import { drawPrint, printScene, printRuns, printReliefRuns } from './scene.ts';
+import { drawPrint, printScene, printRuns, printReliefRuns, printMetrics } from './scene.ts';
+import { printPlaten, printDock } from './presentation.ts';
 type Input={currentTarget:{dataset:Record<string,unknown>};touches?:Touch[];changedTouches?:Touch[]};
 type Touch={identifier:number;clientX?:number;clientY?:number;x?:number;y?:number};
 type Rect={left:number;top:number;width:number;height:number};
@@ -8,13 +9,15 @@ type Drag={id:number;session:number;glyph:Glyph|null;from:Slot|null;tapSlot:Slot
 const isSlot=(n:number):n is Slot=>Number.isInteger(n)&&n>=0&&n<4;
 const isLevel=(n:number):n is PrintLevel=>Number.isInteger(n)&&n>=1&&n<=6;
 type WindowInfo=Pick<WechatMiniprogram.SystemInfo,'windowWidth'|'windowHeight'|'screenHeight'|'statusBarHeight'|'safeArea'>&{screenTop?:number};
+const windowKey=(i:WindowInfo)=>[i.windowWidth,i.windowHeight,i.screenHeight,i.screenTop,i.safeArea?.bottom].join(':');
 const slots=['左一','左二','右二','右一'];
 Page({
+  _layoutGen:0,_layoutTrusted:false,_layoutPending:false,_pendingPlaten:false,
   _clockGen:0,_trusted:false,_resumePlay:false,_epoch:-1,_session:0,_visible:false,_leaving:false,_leaveRequest:0,_canvasGen:0,_drawGen:0,
   _games:{} as Partial<Record<PrintLevel,PrintState>>,_level:1 as PrintLevel,_game:null as PrintState|null,
   _clock:null as ReturnType<typeof setInterval>|null,_canvas:null as WechatMiniprogram.Canvas|null,_ctx:null as CanvasRenderingContext2D|null,
   _rect:null as Rect|null,_raf:null as number|null,_drag:null as Drag|null,_ignoreTapUntil:0,_touchCancelled:false,
-  data:{view:'prepare',readFailureReason:'',budgetUnsaved:false,large:false,token:0,restSeconds:0,tools:false,canvasError:false,motion:true,busy:false,
+  data:{layoutFixed:false,centralHeight:0,scrollTop:0,scrollTarget:'',directTouch:false,stageWidth:240,stageHeight:245.15625,innerLeft:31.87,innerTop:24.47,narrow:false,platenReady:false,platenError:false,clothError:false,dock:[] as ReturnType<typeof printDock>,dockReason:'',deliveryProgress:'',paperPreviewRuns:[] as ReturnType<typeof printRuns>,paperSummary:'',view:'prepare',readFailureReason:'',budgetUnsaved:false,large:false,token:0,restSeconds:0,tools:false,canvasError:false,motion:true,busy:false,
     width:288,height:216,safe:0,game:null as PrintState|null,task:'',title:'',feedback:'',notice:'',inspection:'work',sceneTitle:'印版 · 凸面朝上',selected:null as Slot|null,material:null as Glyph|null,
     ghost:null as {asset:string;x:number;y:number}|null,runs:[] as ReturnType<typeof printRuns>,reliefRuns:[] as ReturnType<typeof printReliefRuns>,covered:false,plateSurface:true,textBoard:false,slots:[] as Array<Record<string,unknown>>,tray:[] as Array<Record<string,unknown>>,plates:[] as Array<Record<string,unknown>>,
     positions:[] as Array<Record<string,unknown>>,levels:[] as Array<Record<string,unknown>>,shelves:[] as Array<Record<string,unknown>>,metadata:PRINT_METADATA,
@@ -31,19 +34,55 @@ Page({
   },
   cancelDrag(){this._drag=null;if(this.data.ghost)this.setData({ghost:null});},
   stopDraw(){++this._drawGen;if(this._raf!==null&&this._canvas)this._canvas.cancelAnimationFrame(this._raf);this._raf=null;if(this.data.busy)this.setData({busy:false});},
-  releaseCanvas(){this.stopDraw();this.cancelDrag();++this._canvasGen;this._canvas=null;this._ctx=null;this._rect=null;},
-  dimensions(large?:boolean){
-    const big=large??this.data.large;
+  releaseCanvas(){this._layoutPending=false;++this._layoutGen;this._layoutTrusted=false;this.setData({directTouch:false,layoutFixed:false});this.stopDraw();this.cancelDrag();++this._canvasGen;this._canvas=null;this._ctx=null;this._rect=null;},
+  dimensions(_large?:boolean){
     const api=wx as typeof wx&{getWindowInfo?:()=>WindowInfo};
     const info:WindowInfo=api.getWindowInfo?api.getWindowInfo():wx.getSystemInfoSync();
-    const width=Math.max(272,Math.min(520,(info.windowWidth||320)-32));
-    // Reserve room for the task, complete short feedback and the fixed dock.
-    const pictureHeight=Math.max(112,Math.min(220,Math.round(width*.46),(info.windowHeight||504)-(big?390:350)));
-    const top=('screenTop' in info?Number(info.screenTop):0)||((info.statusBarHeight||0)+44);
-    const bottom=info.screenHeight||info.windowHeight||568;
-    const safe=Math.max(0,Math.min(34,Math.min(bottom,top+(info.windowHeight||504))-(info.safeArea?.bottom||bottom)));
-    return{width,height:this._level===3||this._level===4||this._level===6?Math.max(120,Math.round(width/4+36)):pictureHeight,safe};
+    // With no screen origin, reserve the known screen edge inset once. No
+    // guessed navigation-bar height is added to the measured content root.
+    const edge=Math.max(0,(info.screenHeight||0)-(info.safeArea?.bottom??info.screenHeight??0));
+    const safe=Number.isFinite(info.screenTop)?Math.max(0,Math.min(info.screenHeight,info.screenTop!+info.windowHeight)-(info.safeArea?.bottom??info.screenHeight)):edge;
+    return{...printPlaten(info.windowWidth||320,this._level),safe,layoutFixed:false,centralHeight:0};
   },
+  reflow(after?:()=>void){
+    if(!this.alive()||this.data.view!=='play'||this.data.tools)return;
+    if(this._drag)this.cancelTouch();this.stopDraw();this._rect=null;this._layoutTrusted=false;++this._canvasGen;
+    this._layoutPending=true;const drawGen=this._drawGen,gen=++this._layoutGen,epoch=this._epoch,session=++this._session;
+    this.setData({directTouch:false,layoutFixed:false,token:session});this.paint();
+    const api=wx as typeof wx&{getWindowInfo?:()=>WindowInfo};
+    const before=api.getWindowInfo?api.getWindowInfo():wx.getSystemInfoSync(),key=windowKey(before);
+    const same=()=>this.alive()&&drawGen===this._drawGen&&gen===this._layoutGen&&epoch===this._epoch&&session===this._session&&this.data.view==='play'&&!this.data.tools;
+    let settled=false;
+    const finish=(rows?:Array<Rect|null>)=>{
+      if(settled||!same()||!this.checkedPlay()||!same())return;settled=true;
+      const now=api.getWindowInfo?api.getWindowInfo():wx.getSystemInfoSync();
+      const [root,head,dock,notice]=rows||[],valid=(r:Rect|null|undefined)=>!!r&&Number.isFinite(r.width)&&Number.isFinite(r.height)&&r.width>0&&r.height>0;
+      const trusted=key===windowKey(now)&&valid(root)&&valid(head)&&valid(dock)&&root!.width<=now.windowWidth+1&&root!.height<=now.screenHeight;
+      this._layoutTrusted=trusted;
+      const dims=this.dimensions(),available=trusted?root!.height-dims.safe-head!.height-dock!.height-(valid(notice)?notice!.height+8:0):0;
+      this.setData({...dims,...(trusted?printPlaten(root!.width,this._level):{}),layoutFixed:trusted&&root!.width>=300&&available>=224,centralHeight:Math.max(0,available),token:session},()=>{
+        if(!same()||!this.checkedPlay()||!same())return;this._layoutPending=false;this.paint();this.initCanvas(after);
+      });
+    };
+    this.setData({token:session},()=>{
+      if(!same())return;
+      try{const q=wx.createSelectorQuery();q.select('#printRoot').boundingClientRect();q.select('#printHeader').boundingClientRect();q.select('#printDock').boundingClientRect();q.select('#printNotice').boundingClientRect();q.exec((rows:Array<Rect|null>)=>finish(rows));}catch{finish();}
+    });
+  },
+  scrollTo(selector:string,duration:number,success?:()=>void,fail?:()=>void){
+    const session=this._session,epoch=this._epoch;
+    const done=()=>{if(this.alive()&&session===this._session&&epoch===this._epoch&&this.checkedPlay()&&session===this._session){this.measureRect();success?.();}};
+    if(this.data.layoutFixed){this.setData({scrollTarget:'',scrollTop:0},()=>{if(!this.alive()||session!==this._session)return;this.setData({scrollTarget:selector.slice(1)},done);});}
+    else{try{wx.pageScrollTo({selector,duration,success:done,fail:()=>{if(this.alive()&&session===this._session)fail?.();}});}catch{fail?.();}}
+  },
+  updateDirectTouch(){
+    const r=this._rect,s=this._game;
+    if(!r||!s||!this._layoutTrusted||!this._trusted||this.data.inspection!=='work'||s.phase!=='open'||this.data.tools||this.data.view!=='play'||![3,4,6].includes(s.level)){if(this.data.directTouch)this.setData({directTouch:false});return;}
+    const m=printMetrics(printScene(s,'work'),this.data.width,this.data.height);
+    this.setData({directTouch:m.w/4*r.width/this.data.width>=48&&m.h*r.height/this.data.height>=48});
+  },
+  artLoaded(){if(!this.alive()||this.data.platenError)return;if(this.data.busy){this._pendingPlaten=true;return;}this.setData({platenReady:true});if(this.data.view==='play'&&!this._layoutPending)this.draw();},
+  artFailed(e:Input){if(!this.alive())return;if(e.currentTarget.dataset.art==='cloth')this.setData({clothError:true});else{this._pendingPlaten=false;this.setData({platenError:true,platenReady:false});if(this.data.view==='play'&&!this.data.busy)this.draw();}},
   syncEpoch(){
     const epoch=familyClearEpoch();if(this._epoch===epoch)return;
     this.releaseCanvas();this._epoch=epoch;this._games={};this._game=null;this._level=1;this._trusted=false;this._resumePlay=false;++this._session;
@@ -62,8 +101,8 @@ Page({
     this.setData({...this.dimensions(),tools:false,canvasError:false,selected:null,material:null,notice:'',token:this._session});
     this.tick(true);this.startClock();
   },
-  onReady(){this.initCanvas();},
-  onResize(){if(!this.alive())return;this.releaseCanvas();++this._session;this.setData({...this.dimensions(),selected:null,material:null,token:this._session});if(this.tick()){this.paint();this.initCanvas();}},
+  onReady(){this.reflow();},
+  onResize(){if(!this.alive())return;this.releaseCanvas();++this._session;this.setData({...this.dimensions(),selected:null,material:null,token:this._session});if(this.tick()){this.paint();this.reflow();}},
   onHide(){const settle=this.alive()&&this._game!==null&&printShopPrepared();this._visible=false;++this._session;++this._leaveRequest;this.stopClock();this.releaseCanvas();if(settle)childBudget(false);},
   onUnload(){this.onHide();this._games={};this._game=null;},
   tick(refresh=false){
@@ -93,8 +132,8 @@ Page({
     this._resumePlay=view==='play';
     const status={view,restSeconds,large:snapshot.state.large,readFailureReason:'',budgetUnsaved:!snapshot.persisted,token:this._session};
     if(rebuild)this.setData({...status,...this.dimensions(snapshot.state.large),tools:false,selected:null,material:null,inspection:'work'});
-    else if(restSeconds!==this.data.restSeconds||status.budgetUnsaved!==this.data.budgetUnsaved||this.data.readFailureReason)this.setData(status);
-    if(rebuild){this.paint();if(view==='play')this.initCanvas();}
+    else if(restSeconds!==this.data.restSeconds||status.budgetUnsaved!==this.data.budgetUnsaved||this.data.readFailureReason){const changed=status.budgetUnsaved!==this.data.budgetUnsaved;this.setData(status);if(changed&&view==='play'&&!this.data.tools)this.reflow();}
+    if(rebuild){this.paint();if(view==='play')this.reflow();}
     return true;
   },
   retryRead(e:Input){if(!this.valid(e)||this.data.view!=='unavailable')return;this.tick(true);},
@@ -129,7 +168,7 @@ Page({
     const match=printMatch(s),targets=PRINT_LEVELS[s.level-1].targets;
     const progress=s.level===6&&s.phase==='revealed'&&targets.some(id=>Boolean(s.accepted[id]))?printDeliveryProgress(s):'';
     const feedback=printVerdict(s)+(progress&&!this.data.notice.includes(progress)?progress:'');
-    this.setData({game:s,title:PRINT_LEVELS[s.level-1].title,task:PRINT_LEVELS[s.level-1].task,feedback:readonly?'这里只读查看，版面和纸页都不会改变。点“回到操作台”继续。':feedback,token:this._session,
+    this.setData({dock:printDock(s,readonly,this._trusted&&this.data.view==='play'&&!this.data.tools),dockReason:readonly?'':s.phase==='open'?'覆纸也能试空白；先覆后揭。':s.phase==='covered'?'揭开后看印面。':'换纸保留版面与已交页。',deliveryProgress:s.level===6||printComplete(s)?printDeliveryProgress(s):'',paperPreviewRuns:printRuns(printScene({...s,phase:'revealed'},'work'),92,92),paperSummary:`工作纸保留${s.sheet.map(l=>l.color==='red'?'红色':'黑色').join('、')}印迹；下一版还没印。`,game:s,title:PRINT_LEVELS[s.level-1].title,task:PRINT_LEVELS[s.level-1].task,feedback:readonly?'这里只读查看，版面和纸页都不会改变。点“回到工作纸”继续。':feedback,token:this._session,
       editable,textBoard:scene.text,plateSurface:scene.plate,covered:scene.covered,runs:printRuns(scene,this.data.width,this.data.height),reliefRuns:printReliefRuns(scene,this.data.width,this.data.height),
       sceneTitle:readonly?inspection==='plate'?'只读 · 当前印版':inspection==='reference'?'只读 · 上一张样页':`只读 · 已交《${printTargetLabel(inspection as PrintTarget)}》`:s.phase==='open'?'印版 · 凸面朝上':s.phase==='covered'?'纸背 · 印面朝下':'这一张 · 印面朝上',
       inkReason,coverReason,liftReason,canInk:active&&!printActionReason(s,{type:'ink'})&&!s.ink,canCover:active&&!printActionReason(s,{type:'cover'}),canLift:active&&!printActionReason(s,{type:'lift'}),canDeliver:active&&!printActionReason(s,{type:'deliver'}),canContinue:active&&!printActionReason(s,{type:'continue'}),canNew:active&&!printActionReason(s,{type:'new'}),
@@ -150,8 +189,7 @@ Page({
     const s=this._game!,reason=printActionReason(s,a),next=reducePrint(s,a);this.cancelDrag();this.stopDraw();
     if(next===s){this.setData({notice:reason||'当前状态保留。'});this.paint();this.draw();return;}
     this._game=next;++this._session;this.setData({notice:a.type==='deliver'?(next.level===6?printDeliveryProgress(next):`《${printTargetLabel(printMatch(next)!)}》已放到书架。`):a.type==='new'?'新纸放好了；版面和已交页保留。':a.type==='continue'?'这张纸保留着，换另一块版再上墨。':a.type==='restart'?'本关从初始材料重新开始。':'',inspection:'work',selected:null,material:null,token:this._session});
-    this.paint();if(a.type==='lift'){this.reveal();return;}this.draw();
-    if(['ink','cover','deliver','new','continue'].includes(a.type)){try{wx.pageScrollTo({selector:a.type==='deliver'?'#printResult':'#printWork',duration:this.data.motion?160:0});}catch{/* Buttons and normal vertical scrolling remain available. */}}
+    this.paint();this.reflow(()=>{if(a.type==='lift')this.reveal();else{this.draw();if(['ink','cover','deliver','new','continue'].includes(a.type))this.scrollTo(a.type==='deliver'?'#printResult':'#printWork',this.data.motion?160:0);}});
   },
   choose(slot:Slot){if(!this.allowed()||this.data.inspection!=='work'||this._game?.phase!=='open')return;
     if(this.data.material){this.commit({type:'place',glyph:this.data.material,slot});return;}
@@ -159,17 +197,17 @@ Page({
   },
   cell(e:Input){if(!this.valid(e)||Date.now()<this._ignoreTapUntil)return;const n=Number(e.currentTarget.dataset.slot);if(isSlot(n))this.choose(n);},
   material(e:Input){if(!this.valid(e)||Date.now()<this._ignoreTapUntil||!this.allowed()||this.data.inspection!=='work'||this._game?.phase!=='open')return;const g=e.currentTarget.dataset.glyph as Glyph;if(!GLYPHS.includes(g)||!printStock(this._game).includes(g))return;this.cancelDrag();++this._session;this.setData({material:g,selected:null,notice:'',token:this._session});this.paint();this.draw();},
-  plate(e:Input){if(!this.valid(e))return;const p=e.currentTarget.dataset.plate;if(['left','right','frame','flower'].includes(String(p)))this.commit({type:'plate',plate:p as Plate});},
-  position(e:Input){if(!this.valid(e))return;const dx=Number(e.currentTarget.dataset.dx),dy=Number(e.currentTarget.dataset.dy);if([-2,0,2].includes(dx)&&[-2,0,2].includes(dy))this.commit({type:'offset',dx:dx as Offset,dy:dy as Offset});},
-  inspect(e:Input){if(!this.valid(e)||!this.allowed())return;const mode=String(e.currentTarget.dataset.inspection),s=this._game!;
+  plate(e:Input){if(!this.valid(e)||Date.now()<this._ignoreTapUntil)return;const p=e.currentTarget.dataset.plate;if(['left','right','frame','flower'].includes(String(p)))this.commit({type:'plate',plate:p as Plate});},
+  position(e:Input){if(!this.valid(e)||Date.now()<this._ignoreTapUntil)return;const dx=Number(e.currentTarget.dataset.dx),dy=Number(e.currentTarget.dataset.dy);if([-2,0,2].includes(dx)&&[-2,0,2].includes(dy))this.commit({type:'offset',dx:dx as Offset,dy:dy as Offset});},
+  inspect(e:Input){if(!this.valid(e)||Date.now()<this._ignoreTapUntil||!this.allowed())return;const mode=String(e.currentTarget.dataset.inspection),s=this._game!;
     if(mode!=='work'&&!(mode==='plate'&&s.phase==='revealed')&&!(mode==='reference'&&s.reference.length)&&!s.accepted[mode as PrintTarget])return;
-    this.stopDraw();this.cancelDrag();++this._session;this.setData({inspection:mode,selected:null,material:null,notice:'',token:this._session});this.paint();this.draw();
+    this.stopDraw();this.cancelDrag();++this._session;this.setData({inspection:mode,selected:null,material:null,notice:'',token:this._session});this.paint();this.reflow(()=>this.scrollTo('#printWork',0));
   },
   level(e:Input){if(!this.valid(e)||!this.alive()||this.data.view!=='play'||!this.data.tools)return;if(!this.tick()||!this.valid(e)||this.data.view!=='play')return;const id=Number(e.currentTarget.dataset.level);if(!isLevel(id))return;
     this.releaseCanvas();this._level=id;this._game=this._games[id]||createPrint(id);++this._session;this.setData({...this.dimensions(),tools:false,canvasError:false,inspection:'work',selected:null,material:null,notice:'',token:this._session});this.tick(true);
   },
   action(e:Input){
-    if(!this.valid(e)||!this.alive()||this.data.view!=='play')return;if(!this.tick()||!this.valid(e)||this.data.view!=='play')return;
+    if(!this.valid(e)||Date.now()<this._ignoreTapUntil||!this.alive()||this.data.view!=='play')return;if(!this.tick()||!this.valid(e)||this.data.view!=='play')return;
     const a=String(e.currentTarget.dataset.action);
     if(a==='tools'){this.releaseCanvas();++this._session;this.setData({tools:!this.data.tools,selected:null,material:null,token:this._session});if(this.data.tools){this.tick();this.paint();}else this.tick(true);return;}
     if(a==='motion'){this.stopDraw();++this._session;this.setData({motion:!this.data.motion,token:this._session});this.paint();this.draw();return;}
@@ -180,22 +218,22 @@ Page({
     if(['ink','cover','lift','continue','new','deliver','turn'].includes(a))this.commit({type:a as 'ink'});
   },
   canvasFailed(){this.releaseCanvas();++this._session;this.setData({canvasError:true,notice:'画布暂不可用，下方按钮和同一张印迹仍可操作。',token:this._session});this.paint();},
-  initCanvas(){
-    if(!this.alive()||this.data.view!=='play'||this.data.tools||this.data.canvasError)return;
-    const gen=++this._canvasGen,epoch=this._epoch;
+  initCanvas(after?:()=>void){
+    if(!this.alive()||this.data.view!=='play'||this.data.tools)return;if(this.data.canvasError){after?.();return;}
+    const gen=++this._canvasGen,epoch=this._epoch,session=this._session;
     try{wx.createSelectorQuery().select('#printCanvas').fields({node:true,size:true,rect:true}).exec((result:Array<Rect&{node?:WechatMiniprogram.Canvas}>)=>{
-      if(!this.alive()||gen!==this._canvasGen||epoch!==this._epoch||this.data.tools||this.data.canvasError||this.data.view!=='play')return;
+      if(!this.alive()||session!==this._session||gen!==this._canvasGen||epoch!==this._epoch||this.data.tools||this.data.canvasError||this.data.view!=='play')return;
       if(!this.checkedPlay()||gen!==this._canvasGen||epoch!==this._epoch)return;
-      const r=result?.[0],canvas=r?.node;if(!canvas||!r.width||!r.height){this.canvasFailed();return;}
-      try{const ctx=canvas.getContext('2d') as CanvasRenderingContext2D;if(!ctx)throw Error('No context');const dpr=Math.min(3,wx.getSystemInfoSync().pixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.scale(canvas.width/r.width,canvas.height/r.height);this.stopDraw();this._canvas=canvas;this._ctx=ctx;this._rect=r;this.draw();}catch{this.canvasFailed();}
-    });}catch{this.canvasFailed();}
+      const r=result?.[0],canvas=r?.node;if(!canvas||!r.width||!r.height){this.canvasFailed();after?.();return;}
+      try{const ctx=canvas.getContext('2d') as CanvasRenderingContext2D;if(!ctx)throw Error('No context');const dpr=Math.min(3,wx.getSystemInfoSync().pixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.scale(canvas.width/this.data.width,canvas.height/this.data.height);this.stopDraw();this._canvas=canvas;this._ctx=ctx;this._rect=r;this.updateDirectTouch();this.draw();after?.();}catch{this.canvasFailed();after?.();}
+    });}catch{this.canvasFailed();after?.();}
   },
   focusResult(){
     const epoch=this._epoch,session=this._session,gen=this._drawGen;
     this.setData({busy:false},()=>{
       if(!this.alive()||epoch!==this._epoch||session!==this._session||gen!==this._drawGen||this.data.view!=='play'||this.data.tools||this.data.inspection!=='work'||this._game?.phase!=='revealed')return;
       if(!this.checkedPlay()||epoch!==this._epoch||session!==this._session||gen!==this._drawGen)return;
-      try{wx.pageScrollTo({selector:'#printResult',duration:this.data.motion?160:0});}catch{/* Result stays beside the imprint and remains manually scrollable. */}
+      this.scrollTo('#printResult',this.data.motion?160:0);
     });
   },
   reveal(){
@@ -208,28 +246,33 @@ Page({
     // No meaningful hinge frame is started while the canvas is offscreen.
     this.setData({busy:true},()=>{
       if(!current())return;
-      try{wx.pageScrollTo({selector:'#printWork',duration:0,success:()=>{if(current())this.draw(true);},fail:fallback});}catch{fallback();}
+      this.scrollTo('#printWork',0,()=>{if(current())this.draw(true);},fallback);
     });
   },
   draw(reveal=false){
-    if(!this.checkedPlay()||!this._game)return;this.stopDraw();
+    if(!this.checkedPlay()||!this._game)return;this._layoutPending=false;this.stopDraw();
     if(!this._ctx||!this._canvas){if(reveal)this.focusResult();return;}
+    if(this._pendingPlaten&&!reveal){this._pendingPlaten=false;this.setData({platenReady:true});}
+    const woodArt=this.data.platenReady&&!this.data.platenError;
     const scene=printScene(this._game,this.data.inspection),ctx=this._ctx,canvas=this._canvas,gen=this._drawGen,session=this._session;
-    const render=(p:number)=>{try{drawPrint(ctx,scene,this.data.width,this.data.height,p);return true;}catch{this.canvasFailed();if(reveal)this.focusResult();return false;}};
+    const render=(p:number)=>{try{drawPrint(ctx,scene,this.data.width,this.data.height,p,woodArt);return true;}catch{this.canvasFailed();if(reveal)this.focusResult();return false;}};
     if(!reveal||!this.data.motion||!canvas.requestAnimationFrame){if(render(1)&&reveal)this.focusResult();return;}
     let start:number|null=null,finished=false;this.setData({busy:true});
     const frame=(time:number)=>{if(finished||!this.alive()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas||this.data.view!=='play')return;if(!this.checkedPlay()||session!==this._session||gen!==this._drawGen||canvas!==this._canvas)return;start??=time;const p=Math.min(1,Math.max(0,(time-start)/420));if(!render(p))return;if(p<1)this._raf=canvas.requestAnimationFrame(frame);else{finished=true;this._raf=null;this.focusResult();}};
     this._raf=canvas.requestAnimationFrame(frame);
   },
-  onPageScroll(){this.cancelDrag();this._rect=null;this.measureRect();},
-  measureRect(){if(!this.alive()||!this._canvas)return;const gen=this._canvasGen;try{wx.createSelectorQuery().select('#printCanvas').boundingClientRect((r:Rect)=>{if(this.alive()&&gen===this._canvasGen&&this.checkedPlay()&&gen===this._canvasGen)this._rect=r&&r.width>0?r:null;}).exec();}catch{this._rect=null;}},
-  point(t:Touch){const r=this._rect;if(!r)return null;const x=typeof t.clientX==='number'?t.clientX-r.left:t.x,y=typeof t.clientY==='number'?t.clientY-r.top:t.y;return typeof x==='number'&&typeof y==='number'&&Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;},
+  onPageScroll(){this.onWorkScroll();},
+  onWorkScroll(){if(this._drag)this.cancelTouch();this._rect=null;this.setData({directTouch:false});this.measureRect();},
+  measureRect(){if(!this.alive()||!this._canvas)return;const gen=this._canvasGen,session=this._session,epoch=this._epoch;
+    try{wx.createSelectorQuery().select('#printCanvas').boundingClientRect((r:Rect)=>{if(this.alive()&&session===this._session&&epoch===this._epoch&&gen===this._canvasGen&&this.checkedPlay()&&session===this._session&&gen===this._canvasGen){this._rect=r&&r.width>0&&r.height>0?r:null;this.updateDirectTouch();}}).exec();}catch{this._rect=null;this.setData({directTouch:false});}},
+  point(t:Touch){const r=this._rect;if(!r)return null;const x=typeof t.clientX==='number'?(t.clientX-r.left)*this.data.width/r.width:t.x,y=typeof t.clientY==='number'?(t.clientY-r.top)*this.data.height/r.height:t.y;return typeof x==='number'&&typeof y==='number'&&Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;},
+  pointSlot(p:{x:number;y:number}){if(!this._game)return null;const m=printMetrics(printScene(this._game,'work'),this.data.width,this.data.height),slot=Math.floor((p.x-m.x)/(m.w/4));return isSlot(slot)&&p.x>=m.x&&p.x<m.x+m.w&&p.y>=m.y&&p.y<=m.y+m.h?slot:null;},
   touchStart(e:Input){
-    if(!this.valid(e)||!this.allowed()||this._game?.phase!=='open'||this.data.inspection!=='work'||![3,4,6].includes(this._level))return;
+    if(!this.valid(e)||!this.data.directTouch||!this.allowed()||this._game?.phase!=='open'||this.data.inspection!=='work'||![3,4,6].includes(this._level))return;
     if(e.touches?.length!==1){this.cancelTouch();return;}this._touchCancelled=false;this.cancelDrag();const t=e.touches[0],p=this.point(t);if(!p)return;
     const g=e.currentTarget.dataset.glyph as Glyph;let glyph:Glyph|null=null,from:Slot|null=null,tapSlot:Slot|null=null;
     if(GLYPHS.includes(g)&&printStock(this._game).includes(g))glyph=g;
-    else if(!g){const slot=Math.floor((p.x-12)/((this.data.width-24)/4));if(isSlot(slot)&&p.x>=12&&p.x<=this.data.width-12&&p.y>=0&&p.y<=this.data.height){tapSlot=slot;from=this._game.slots[slot]?slot:null;glyph=this._game.slots[slot]||this.data.material;}}
+    else if(!g){const slot=this.pointSlot(p);if(slot!==null){tapSlot=slot;from=this._game.slots[slot]?slot:null;glyph=this._game.slots[slot]||this.data.material;}}
     if(!glyph&&tapSlot===null)return;this._drag={id:t.identifier,session:this._session,glyph,from,tapSlot,x:p.x,y:p.y,moved:false};
   },
   cancelTouch(){this.cancelDrag();this._touchCancelled=true;this._ignoreTapUntil=Date.now()+350;},
@@ -251,8 +294,8 @@ Page({
     this.cancelDrag();const moved=d.moved||Math.hypot(p.x-d.x,p.y-d.y)>8;
     if(!moved){if(d.tapSlot!==null)this.choose(d.tapSlot);return;}
     this._ignoreTapUntil=Date.now()+350;
-    const slot=Math.floor((p.x-12)/((this.data.width-24)/4));
-    if(!isSlot(slot)||p.x<12||p.x>this.data.width-12||p.y<0||p.y>this.data.height||!d.glyph){this.setData({notice:'没有放进槽里，字和纸都保留。'});return;}
+    const slot=this.pointSlot(p);
+    if(slot===null||!this.data.directTouch||!d.glyph){this.setData({notice:'没有放进槽里，字和纸都保留。'});return;}
     const s=this._game!;if(d.from===slot)return;if(s.slots[slot]){this.setData({notice:'这里已有字，先取回字盘。'});return;}
     if(d.from===null){this.commit({type:'place',glyph:d.glyph,slot});return;}
     // Atomic local move: do not publish the intermediate remove state.
