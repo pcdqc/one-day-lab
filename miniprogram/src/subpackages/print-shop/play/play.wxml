@@ -21,6 +21,7 @@
    <view>匿名离线，不新增记录。当前试玩只留在本次页面；退出关闭后不保存。本内容、权利与适龄仍待真人审核。</view>
   </view>
   <block wx:else>
+   <view class="ps-viewport" style="{{layoutFixed?'height:'+centralHeight+'px;':'height:auto;'}}">
    <scroll-view id="printScroll" class="ps-scroll" scroll-y="{{layoutFixed}}" scroll-top="{{scrollTop}}" scroll-into-view="{{scrollTarget}}" bindscroll="onWorkScroll" style="{{layoutFixed?'height:'+centralHeight+'px;':'height:auto;'}}">
     <view class="ps-work">
      <view class="ps-task">{{inspectReadonly?sceneTitle:task}}</view>
@@ -64,6 +65,7 @@
      </block>
     </view>
    </scroll-view>
+   </view>
    <view id="printDock" class="ps-dock {{inspectReadonly?'ps-read-dock':''}}" style="{{layoutFixed?'':'margin-bottom:'+safe+'px;'}}">
     <button wx:if="{{inspectReadonly}}" class="ps-primary" data-token="{{token}}" data-inspection="work" bindtap="inspect">回到工作纸</button>
     <block wx:else><view class="ps-dock-buttons"><button wx:for="{{dock}}" wx:key="action" disabled="{{!item.enabled}}" class="{{item.primary?'ps-primary':''}}" data-token="{{token}}" data-action="{{item.action}}" bindtap="action" aria-label="{{item.aria}}">{{item.label}}</button></view><view class="ps-dock-reason">{{dockReason}}</view></block>
