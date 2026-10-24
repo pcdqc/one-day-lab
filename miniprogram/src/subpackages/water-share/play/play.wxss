@@ -5,7 +5,7 @@ text{display:block;overflow-wrap:anywhere}
 .top{display:flex;align-items:flex-start;gap:8px;min-height:72px;margin:0 -16px 12px;padding:8px;box-sizing:border-box;background:#b89465}
 .quiet .top{background:#dde4dc}.heading{flex:1;min-width:0;text-align:center;line-height:30px}.heading text{font-weight:600}.heading text+text{font-weight:400;font-size:18px;line-height:26px}
 .water button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-direction:column;white-space:normal;word-break:break-word;min-height:56px;min-width:48px;margin:0;padding:8px;border:1px solid #b9a380;border-radius:10px;background:#fff5de;box-shadow:0 2px #8e7655;color:#203f46;font:inherit;line-height:inherit;text-align:center}
-.water button::after{border:0}.water button[disabled]{background:#c4ceca;color:#536166;border-color:#a4b2ac;box-shadow:none}.water button.primary{background:#f7cb74}.water button.primary[disabled]{background:#c4ceca}.water button.small{flex:0 0 60px;min-height:56px}
+.water button::after{border:0}.water button[disabled]{background:#c4ceca;color:#536166;border-color:#a4b2ac;box-shadow:none}.water button.primary{background:#f7cb74}.water button.primary[disabled]{background:#c4ceca}.water button.small{flex:0 0 60px;min-height:56px;padding:4px}
 .task,.rule,.legend,.bench>text,.feedback,.result,.confirmation,.tools>text,.about,.prepare>text{padding:10px 12px;margin:8px 0;background:#fff5de;border-radius:10px;box-sizing:border-box}
 .task{font-weight:600}.state-card{min-height:72px;box-sizing:border-box;padding:10px 12px;background:#d4e2dc;border-radius:10px;margin:8px 0}.large .state-card{min-height:80px}
 .vessels{display:flex;gap:8px;margin:8px 0;align-items:flex-start}.vessel{flex:1;min-width:0}

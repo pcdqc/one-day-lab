@@ -4,6 +4,8 @@
 
 ## 当前增量（2026-10-24 16:30 SG，覆盖下文历史）
 
+16:41增补：倒水7f2e8eb已由新Astra独立PASS_SCOPED，两项P2关闭；12文件白名单同步并核201源137dist全匹配，C30普通编译，240大字自然休息/准备、L1点按预览取消、滚动后拖柄底部选择/实际拖倒、确认水量及当前合格均观察。页头60px按钮继承8px padding导致22px两字竖排，拟仅改padding4px；check-water-v2r3.log1360/1360，WCSC新1项，input33cb0be7ed5faa2c3c2ef2fe78e80b1a89d9b681fe7d4a53172a36fd2a490145，待代码复评/原生复核。C29后段50条AX正文误抓焦点摘要，完整截图保留，C6曾完成第6条未入截图，须补捕获；native-c29.json列弱证据，不能据旧摘要算闭合。
+
 当前试玩目录仍为2fe12001fa01b2694c1ab0d38fad0e58da195a1a。影子96f7604普通view实现、印书daa8f2a稳定说明行及2fe1200文案均独立代码PASS_SCOPED；影子设计V1r1已APPROVE_SCOPED。最终check-print-v3r3.log为1354/1354，WCC新1项，输入9ab11fcebbd62ceb81ad6f6ec6d23bc9e19c9d1fc0907f5706a2cdd8a7406342。25项source/dist受控同步，main-print-v3r3-full-match.json确认198源/134dist全匹配；影子包295055B、印书584029B、总3225738B。配置未接触。
 
 C29普通编译新头，375大字印书L6：交付前取消/取回、交第一张后取消/取回均实际成功，家与山两页再次交齐；交齐后取消仍未验，因为自然休息先开始。C28原失败和日志点诊断保留，不因恢复响应就断言根因完全关闭。无断点/日志点残留。旧平台writeFile storage limit日志未清理。
