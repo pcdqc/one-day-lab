@@ -186,8 +186,9 @@ Page({
   },
   commit(a:PrintAction){
     if(!this.allowed()||this.data.inspection!=='work')return;
-    const s=this._game!,reason=printActionReason(s,a),next=reducePrint(s,a);this.cancelDrag();this.stopDraw();
-    if(next===s){this.setData({notice:reason||'当前状态保留。'});this.paint();this.draw();return;}
+    const s=this._game!,reason=printActionReason(s,a),next=reducePrint(s,a);this.cancelDrag();
+    if(next===s){this.setData({notice:reason||'当前状态保留。'});this.paint();return;}
+    this.stopDraw();
     this._game=next;++this._session;this.setData({notice:a.type==='deliver'?(next.level===6?printDeliveryProgress(next):`《${printTargetLabel(printMatch(next)!)}》已放到书架。`):a.type==='new'?'新纸放好了；版面和已交页保留。':a.type==='continue'?'这张纸保留着，换另一块版再上墨。':a.type==='restart'?'本关从初始材料重新开始。':'',inspection:'work',selected:null,material:null,token:this._session});
     this.paint();this.reflow(()=>{if(a.type==='lift')this.reveal();else{this.draw();if(['ink','cover','deliver','new','continue'].includes(a.type))this.scrollTo(a.type==='deliver'?'#printResult':'#printWork',this.data.motion?160:0);}},a.type==='lift');
   },

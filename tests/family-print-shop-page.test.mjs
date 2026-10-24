@@ -555,3 +555,16 @@ test('print-v2r1 a selection during measurement restarts layout and preserves th
  const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.select(p,6);h.fault.delay=true;p.reflow();h.pendingQueries.shift()();assert.equal(p._layoutPending,true);
  h.tap(p,'material',{glyph:'家'});assert.equal(p.data.material,'家');p.artFailed({currentTarget:{dataset:{art:'platen'}}});h.flushQueries();assert.equal(p._layoutPending,false);assert.equal(p.data.directTouch,true);h.tap(p,'material',{glyph:'家'});assert.equal(p.data.material,'家');
 });
+
+for(const stage of ['layout','canvas'])for(const action of ['plate','offset'])test(`print-v2r2 unchanged ${action} during ${stage} keeps the live measurement`,async()=>{
+ const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.select(p,action==='plate'?2:5);if(action==='offset')h.tap(p,'plate',{plate:'flower'});
+ const game=plain(p._game);let after=0;h.fault.delay=true;p.reflow(()=>after++);if(stage==='canvas')h.pendingQueries.shift()();assert.equal(p._layoutPending,true);
+ const gen=p._drawGen,session=p._session;
+ if(action==='plate')h.tap(p,'plate',{plate:p._game.plate});else h.tap(p,'position',{dx:p._game.offset[0],dy:p._game.offset[1]});
+ assert.equal(p._drawGen,gen);assert.equal(p._session,session);assert.equal(p._layoutPending,true);h.flushQueries();assert.equal(after,1);assert.equal(p._layoutPending,false);assert.equal(p._layoutTrusted,true);assert.ok(p._canvas);assert.deepEqual(plain(p._game),game);
+});
+
+test('print-v2r2 a repeated lift cannot cancel the active reveal or duplicate the impression',async()=>{
+ const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');p.action(h.credential(p,'action',{action:'lift'}));
+ const game=plain(p._game),frames=[...h.frames.keys()],gen=p._drawGen;p.commit({type:'lift'});assert.equal(p._drawGen,gen);assert.equal(p.data.busy,true);assert.deepEqual([...h.frames.keys()],frames);h.flush();assert.equal(p.data.busy,false);assert.deepEqual(plain(p._game),game);assert.equal(p._game.sheet.length,1);
+});
