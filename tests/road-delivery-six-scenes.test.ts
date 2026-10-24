@@ -344,7 +344,9 @@ test('新人物美术的取送交接中间帧只绘一把伞，沿真实车握�
  for(let id=1;id<=6;id++)for(const width of [240,359])for(const large of [false,true])for(const owner of ['rabbit','grandma'] as const){
   const a={...createRoad(id),owner:'car' as const},b={...a,owner,status:'complete' as const},start=canvas(),end=canvas();drawRoad(start.ctx,a,{art,width,large});drawRoad(end.ctx,b,{art,width,large});
   const from=umbrellaAnchor(start),to=umbrellaAnchor(end);
-  const center=roadCarPoint(a);assert.ok(Math.abs(Math.hypot(from.x-center.x,from.y-center.y)-11.25)<1e-8,'PNG car uses the enlarged grip');
+  const [tl,tr,,bl]=start.images.find(i=>i.image===art.car)!.points;
+  const bed={x:tl.x+(tr.x-tl.x)*66/240+(bl.x-tl.x)*63.5/127,y:tl.y+(tr.y-tl.y)*66/240+(bl.y-tl.y)*63.5/127};
+  assert.ok(Math.hypot(from.x-bed.x,from.y-bed.y)<1e-8,'umbrella anchors to the measured PNG bed pixel transformed by the actual draw rectangle');
   for(const progress of [0,.3,.65,.8,1]){const c=canvas();drawRoad(c.ctx,b,{art,width,large,previous:a,progress});const point=umbrellaAnchor(c),t=Math.max(0,Math.min(1,(progress-.65)/.35));assert.ok(Math.hypot(point.x-(from.x+(to.x-from.x)*t),point.y-(from.y+(to.y-from.y)*t))<.001);assert.equal(c.images.length,5);}
  }
 });
@@ -364,19 +366,26 @@ test('纸玩车辆PNG沿真实道路旋转，六关断口停点与过渡帧完�
 test('六关所有取伞方向及连续归还证书中的PNG车辆与人物同绘，行进/转弯/交接抽样帧不裁切',()=>{
  const certificates=JSON.parse(readFileSync('docs/parent-child/road-delivery-six-levels-certificates-20261022.json','utf8'));
  const art=Object.fromEntries(['rabbit','grandma','rabbitHouse','grandmaHouse','car'].map(k=>[k,{id:k}])) as any;
- let frames=0,transfers=0;
+ let frames=0,transfers=0,diagonal=0,carGripFrames=0;
  function replay(initial:RoadState,actions:RoadAction[]) {
   let state=initial;
   for(const action of actions){const previous=state;state=reduceRoad(state,action);if(action.type!=='step')continue;
    assert.notDeepEqual(state,previous,'certificate step advances the real reducer');
-   for(const width of [240,414])for(const large of [false,true])for(const progress of [0,.3,.65,.8,1]){
+   for(const width of [240,295,328.75,414])for(const large of [false,true])for(const progress of [0,.3,.64,.65,.66,.8,.91,1]){
     const c=canvas();drawRoad(c.ctx,state,{art,width,large,previous,progress});
     assert.equal(c.images.length,5);assert.equal(c.umbrellaOrigins.length,1);assert.ok(c.balanced());
     const car=c.images.find(i=>i.image===art.car)!;const height=roadLevel(state).height*100;
+    const [tl,tr,,bl]=car.points;
+    if(Math.abs(tr.x-tl.x)>1&&Math.abs(tr.y-tl.y)>1)diagonal++;
+    if(previous.owner===state.owner&&state.owner==='car'){
+     const grip={x:tl.x+(tr.x-tl.x)*66/240+(bl.x-tl.x)*63.5/127,y:tl.y+(tr.y-tl.y)*66/240+(bl.y-tl.y)*63.5/127};
+     assert.ok(Math.hypot(grip.x-c.umbrellaOrigins[0].x,grip.y-c.umbrellaOrigins[0].y)<1e-8,'moving and turning cargo stays on the transformed bed pixel');carGripFrames++;
+    }
     for(const p of car.points)assert.ok(p.x>=0&&p.x<=500&&p.y>=0&&p.y<=height,`L${state.level} mission${state.mission} ${JSON.stringify(state.car)} p${progress} car clips canvas`);
     // Convex sprite boxes must be separated along x or y from every portrait.
     const bounds=(ps:Point[])=>({left:Math.min(...ps.map(p=>p.x)),right:Math.max(...ps.map(p=>p.x)),top:Math.min(...ps.map(p=>p.y)),bottom:Math.max(...ps.map(p=>p.y))});
     const cb=bounds(car.points);
+    for(const label of c.texts.filter(t=>t.text==='小兔'||t.text==='奶奶'))assert.ok(cb.right<=label.x-label.font||cb.left>=label.x+label.font||cb.bottom<=label.y-label.font/2||cb.top>=label.y+label.font/2,'moving truck does not cover live names');
     for(const person of c.images.filter(i=>i.image===art.rabbit||i.image===art.grandma)) {const pb=bounds(person.points);assert.ok(cb.right<=pb.left||cb.left>=pb.right||cb.bottom<=pb.top||cb.top>=pb.bottom,'moving truck does not cover a person');}
     frames++;
    }
@@ -388,5 +397,5 @@ test('六关所有取伞方向及连续归还证书中的PNG车辆与人物同�
   const finals=level.missions[0].certificates.map((c:{actions:RoadAction[]})=>replay(createRoad(level.definition.id),c.actions));
   for(const continuation of level.continuation)replay(reduceRoad(finals[continuation.firstStrategy],{type:'next'}),continuation.certificate.actions);
  }
- assert.ok(frames>5000);assert.ok(transfers>=48);
+ assert.ok(frames>5000);assert.ok(transfers>=48);assert.ok(diagonal>100,'certificate frames include actual oblique turns');assert.ok(carGripFrames>100);
 });

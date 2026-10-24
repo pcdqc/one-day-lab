@@ -44,7 +44,7 @@ function portraitGrip(anchor: { dx: number; dy: number }): Point {
   return { x: anchor.dx ? anchor.dx * 17 : 27, y: 5 + anchor.dy * 11 };
 }
 function ownerPoint(s: RoadState, owner: Owner, car: { x: number; y: number; angle: number }, spriteScale: number, art?: RoadArt | null, font = 0, cell = 0): Point {
-  if (owner === 'car') { const grip = art?.car ? 11.25 : 9; return { x: car.x - Math.cos(car.angle) * grip, y: car.y - Math.sin(car.angle) * grip }; }
+  if (owner === 'car') { const grip = art?.car ? 12.25 : 9; return { x: car.x - Math.cos(car.angle) * grip, y: car.y - Math.sin(car.angle) * grip }; }
   if (hasPortrait(art, owner)) return toyPortrait(s, owner, font, cell).grip;
   const anchor = houseAnchor(s, owner, spriteScale), grip = portraitGrip(anchor);
   // The arm is painted inside courtyard's spriteScale × 1.2 transform.
@@ -183,7 +183,7 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
   ctx.moveTo(sx * 100 + 50 + signDx * signWidth/2, sy * 100 + 47 + signDy * signHeight/2);
   ctx.lineTo(sx * 100 + 50 + signDx * 49, sy * 100 + 47 + signDy * 28); ctx.stroke();
   ctx.save(); ctx.translate(car.x,car.y); ctx.rotate(car.angle);
-  if(art?.car) ctx.drawImage(art.car,-28.75,-15.3125,60,30.625);
+  if(art?.car) ctx.drawImage(art.car,-28.75,-15.875,60,31.75);
   else {
   ctx.fillStyle = '#3b4b45'; for (const x of [-14,12]) { paper(ctx,x,-16,8,7,2); ctx.fill(); paper(ctx,x,9,8,7,2); ctx.fill(); }
   paper(ctx,-23,-12,48,24,4); ctx.fillStyle = '#d95d46'; ctx.fill(); ctx.strokeStyle = '#245368'; ctx.lineWidth = 1.5; ctx.stroke();

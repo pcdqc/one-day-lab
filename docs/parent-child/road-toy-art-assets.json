@@ -306,5 +306,44 @@
   "truckCargoGrip": [
     0.292,
     0.5
-  ]
+  ],
+  "r6Vehicle": {
+    "status": "Astra APPROVE_SCOPED; implementation verification pending",
+    "file": "miniprogram/src/subpackages/road-delivery/assets/toy-truck.png",
+    "source": "artifacts/gamehouse-ui-series-20261024/road-r6-truck-source.png",
+    "sourceManifest": "artifacts/gamehouse-ui-series-20261024/road-r6-truck-candidate.json",
+    "size": [
+      240,
+      127
+    ],
+    "alphaBounds": [
+      0,
+      0,
+      240,
+      127
+    ],
+    "draw": [
+      -28.75,
+      -15.875,
+      60,
+      31.75
+    ],
+    "bedPixel": [
+      66,
+      63.5
+    ],
+    "localGrip": [
+      -12.25,
+      0
+    ],
+    "fallbackGrip": [
+      -9,
+      0
+    ],
+    "bytes": 47194,
+    "netBytes": 17143,
+    "sha256": "1e5daa905054e4cd1b5974c7e63191b79c6bf6b29dea01cc2f9054792df8e156",
+    "previousSha256": "b0ba75b3924be4883628c3820fbb49dd833af0a861458909768182fc9ce5af12",
+    "rights": "generated draft; human rights and age sign-off pending"
+  }
 }
