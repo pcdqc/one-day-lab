@@ -1,7 +1,7 @@
-<view class="water {{large ? 'large' : ''}}" data-token="{{token}}" style="padding-bottom:{{safe + 16}}px" bindtouchstart="surfaceTouch" bindtouchmove="surfaceTouch">
+<view class="water {{view !== 'play' ? 'quiet' : ''}} {{large ? 'large' : ''}}" data-token="{{token}}" style="padding-bottom:{{safe + 16}}px" bindtouchstart="surfaceTouch" bindtouchmove="surfaceTouch">
   <view class="top">
     <button class="small" data-token="{{token}}" bindtap="home">退出</button>
-    <view class="heading"><text>{{level}}/6 山泉分水站</text><text>{{title}}</text></view>
+    <view class="heading"><text>山泉分水站</text><text wx:if="{{hasFormal}}">{{level}}/6</text></view>
     <button class="small" data-token="{{token}}" data-action="tools" bindtap="action" wx:if="{{view === 'play'}}">操作</button>
   </view>
   <view wx:if="{{exitNotice}}" class="feedback" aria-live="polite"><text>{{exitNotice}}</text></view>
@@ -22,7 +22,7 @@
     <button class="primary" data-token="{{token}}" bindtap="prepare" disabled="{{busy}}">开始量水</button>
   </view>
   <view wx:if="{{view === 'rest'}}" class="prepare">
-    <text>该休息一会儿了</text><text>还有{{restSeconds}}秒</text><text>已倒的水留在这次工作台；休息结束再继续。</text>
+    <text class="title">让眼睛歇一会儿</text><text>看看远处，或起身走走。不用守着屏幕等。</text><text>{{hasFormal ? '正式水量和交付都留着，休息后可以继续。' : '休息结束后，可以开始准备。'}}</text>
     <button data-token="{{token}}" bindtap="home">退出休息</button>
   </view>
   <block wx:if="{{view === 'play'}}">
@@ -54,20 +54,31 @@
       <text class="task">{{task}}</text>
       <text wx:if="{{commission}}">当前委托：{{commissionName}}。换委托在“操作”里。</text>
       <text class="rule">{{rule}}</text>
-      <text wx:if="{{numeric}}">已切到数字工作台，各容器仍用相同的格。可在“操作”中重试图形显示。</text>
-      <text wx:if="{{!previewing}}">{{actionHint}}</text>
+      <text wx:if="{{numeric}}">已切到数字工作台。点有水的容器，再点去处试倒；在“操作”中可重试图形显示。</text>
+      <view class="state-card"><text>{{previewing ? '试倒预览 · 尚未移水' : actionHint}}</text></view>
       <view class="vessels">
         <view wx:for="{{vessels}}" wx:key="id" class="vessel">
           <button class="vessel-tap {{item.selected ? 'chosen' : ''}}" data-id="{{item.id}}" data-token="{{token}}" bindtap="choose" disabled="{{busy || broken}}" aria-label="{{item.name}}，当前{{item.amount}}格，容量{{item.capacity}}格">
             <text>{{item.name}}</text>
-            <view class="slot" wx:if="{{!numeric}}"><view class="cup" style="{{item.cup}}"><view class="liquid" style="{{item.fill}}"></view><view class="ticks"></view></view><view wx:if="{{previewing}}" class="ghost" style="{{item.ghost}}"></view></view>
-            <view class="number-slot" wx:if="{{numeric}}"><text>{{item.amount}}格</text></view>
-            <text>{{item.amount}}/{{item.capacity}}</text>
+            <view class="slot" style="width:{{glassWidth}}px;height:{{vesselHeight + rimTop + rimBottom}}px" wx:if="{{!numeric}}" aria-hidden="true">
+              <view class="cup {{artError ? 'cup-fallback' : ''}}" style="{{item.cup}};bottom:{{rimBottom}}px">
+                <view class="liquid" style="{{item.fill}}"></view><view class="ticks"></view>
+                <view wx:if="{{item.reserve}}" class="reserve" style="{{item.reserve}}"></view>
+                <block wx:if="{{!artError}}">
+                  <image class="glass-top" style="height:{{rimTop}}px;top:-{{rimTop}}px" src="../assets/glass-top.png" mode="scaleToFill" data-token="{{token}}" binderror="artFailed"/>
+                  <image class="glass-body" src="../assets/glass-body.png" mode="scaleToFill" data-token="{{token}}" binderror="artFailed"/>
+                  <image class="glass-bottom" style="height:{{rimBottom}}px;bottom:-{{rimBottom}}px" src="../assets/glass-bottom.png" mode="scaleToFill" data-token="{{token}}" binderror="artFailed"/>
+                </block>
+                <view wx:if="{{previewing}}" class="ghost" style="{{item.ghost}}"></view>
+              </view>
+            </view>
+            <view class="number-slot" style="height:{{vesselHeight + rimTop + rimBottom}}px" wx:if="{{numeric}}"><text>点按量水</text></view>
+            <view class="vessel-values"><text>当前</text><text>{{item.amount}}格</text><text>容量</text><text>{{item.capacity}}格</text><text class="preview-label" style="height:{{previewLabelHeight}}px">{{previewing ? '试倒后' : '未试倒'}}</text><text class="preview-value">{{previewing ? item.previewAmount + '格' : '—'}}</text></view>
           </button>
-          <view class="grip" data-id="{{item.id}}" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" catchtap="noop" aria-role="button" aria-label="拖倒{{item.name}}，也可点按容器">拖倒</view>
+          <view wx:if="{{!numeric}}" class="grip" data-id="{{item.id}}" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" catchtap="noop" aria-role="button" aria-label="拖倒{{item.name}}，也可点按容器">拖倒</view>
         </view>
       </view>
-      <text>当前 / 容量（格）。{{total}}</text>
+      <text class="legend" wx:if="{{!numeric}}">实色是当前水量；棕色虚线只表示试倒后水位，确认前水还没移。</text><text class="legend" wx:if="{{numeric}}">当前量保持不变。点容器选择来源，再点去处；确认才移水。拖动暂不可用。</text><text>{{total}}</text>
       <view class="boxes"><button wx:for="{{boxes}}" wx:key="id" class="box {{item.delivered ? 'delivered' : ''}}" data-id="{{item.id}}" data-token="{{token}}" bindtap="choose" disabled="{{item.delivered || busy || broken}}"><text>{{item.name}}：要{{item.need}}格</text><text>{{item.delivered ? '已交' + item.delivered + '格' : '尚未交付'}}</text><text>{{item.delivered ? '已交齐' : '点按交水'}}</text></button></view>
       <view id="waterPreview" class="feedback" aria-live="polite">
         <block wx:if="{{previewing}}"><text wx:for="{{previewLines}}" wx:key="*this">{{item}}</text><text>正式水位保持不动；确认才移水。</text></block>

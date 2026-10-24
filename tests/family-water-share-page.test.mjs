@@ -32,7 +32,7 @@ function harness(options={}){
   childBudget(active){budgets.push(active);return fault.read||fault.settleNull?null:{restUntil};},familyClearEpoch:()=>epoch,waterSharePrepared:()=>prepared,
   prepareWaterShare(e){prepareCalls.push(e);if(e!==epoch||fault.read||fault.prepareFail)return false;prepared=true;return true;}};
  const forbidden=()=>{throw Error('Network forbidden in water game');};
- const wx={getWindowInfo:()=>({windowWidth:320,windowHeight:504,screenHeight:568,screenTop:64,statusBarHeight:20,safeArea:{bottom:568}}),pageScrollTo(){},showToast:o=>toasts.push(o),reLaunch:o=>navigation.push(o),request:forbidden,downloadFile:forbidden,uploadFile:forbidden,connectSocket:forbidden,
+ const wx={getWindowInfo:()=>({windowWidth:options.width||320,windowHeight:504,screenHeight:568,screenTop:64,statusBarHeight:20,safeArea:{bottom:568}}),pageScrollTo(){},showToast:o=>toasts.push(o),reLaunch:o=>navigation.push(o),request:forbidden,downloadFile:forbidden,uploadFile:forbidden,connectSocket:forbidden,
   createSelectorQuery(){if(fault.queryFail)throw Error('query failure');let cb;const q={selectAll(){return q;},boundingClientRect(f){cb=f;return q;},exec(){queryCount++;const deliver=()=>cb(copy(rects));if(fault.queryDelay)queries.push(deliver);else deliver();return q;}};return q;}};
  class Clock extends Date{static now(){return now;}}
  const module={exports:{}};
@@ -377,4 +377,31 @@ test('drag r7 a readonly check crossing the deadline cannot consume a late final
  const h=dragRacePage(),formal=copy(h.p._games);dragStart(h);dragMove(h);h.fault.queryDelay=true;dragEnd(h);h.elapse(1490);
  const original=h.runtime.readStateChecked;h.runtime.readStateChecked=()=>{h.elapse(10);return original();};h.queries.shift()();
  assert.equal(h.p._drop,null);assert.equal(h.p._preview,null);assert.match(h.text(),/位置没有及时更新/);assert.deepEqual(copy(h.p._games),formal);
+});
+
+function visibleElements(nodes,scope,result=[]){for(const n of nodes){if(n.attrs['wx:if']&&!val(n.attrs['wx:if'],scope))continue;const render=local=>{result.push({name:n.name,attrs:Object.fromEntries(Object.entries(n.attrs).map(([k,v])=>[k,val(v,local)]))});visibleElements(n.children,local,result);};if(n.attrs['wx:for'])val(n.attrs['wx:for'],scope).forEach((item,index)=>render({...scope,item,index}));else render(scope);}return result;}
+const elements=h=>visibleElements(root.children,h.p.data);
+const byClass=(h,c)=>elements(h).filter(n=>String(n.attrs.class||'').split(' ').includes(c));
+
+test('water art V2 same-unit formal fill and source/target ghosts retain stable geometry in actual template',()=>{
+ for(const width of [240,320,375,430]){
+  const h=harness({width});h.enter();h.large(true);h.p.tick();
+  const slotBefore=byClass(h,'slot').map(n=>n.attrs.style),labelBefore=byClass(h,'preview-label').map(n=>n.attrs.style);
+  h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});
+  assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);assert.deepEqual(copy(h.p.data.vessels.map(v=>v.previewAmount)),[2,4,0]);
+  assert.deepEqual(byClass(h,'slot').map(n=>n.attrs.style),slotBefore);assert.deepEqual(byClass(h,'preview-label').map(n=>n.attrs.style),labelBefore);
+  assert.equal(byClass(h,'ghost').length,3);assert.deepEqual(copy(h.p.data.vessels.map(v=>v.ghost)),['bottom:24px','bottom:48px','bottom:0px']);
+  assert.deepEqual(copy(h.p.data.vessels.map(v=>v.cup)),['height:72px','height:48px','height:24px']);assert.match(h.p.data.vessels[0].fill,/height:72px/);
+  assert.match(h.text(),/试倒预览 · 尚未移水/);assert.match(h.text(),/试倒后/);h.action('cancel');assert.equal(byClass(h,'ghost').length,0);assert.deepEqual(byClass(h,'slot').map(n=>n.attrs.style),slotBefore);
+ }
+});
+test('water art errors only remove decoration, old callbacks are inert, numeric fallback keeps point actions and recovery',()=>{
+ const h=harness();h.enter();const formal=copy(h.p.game());const old=h.event();h.tap('choose',{id:'S'});h.p.artFailed(old);assert.equal(h.p.data.artError,false);
+ h.fault.setData=1;assert.doesNotThrow(()=>h.p.artFailed(h.event()));assert.deepEqual(copy(h.p.game()),formal);h.p.artFailed(h.event());assert.equal(h.p.data.artError,true);assert.deepEqual(copy(h.p.game()),formal);assert.equal(elements(h).filter(n=>n.name==='image').length,0);assert.equal(byClass(h,'liquid').length,3);
+ h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);assert.equal(byClass(h,'grip').length,0);assert.equal(byClass(h,'number-slot').length,3);assert.match(h.text(),/拖动暂不可用/);assert.doesNotMatch(h.text(),/实色是当前水量/);
+ h.touch('touchStart','S',[[50,300,1]]);assert.equal(h.p._gesture,null);h.move('S>A');assert.deepEqual(copy(h.p.game().state.v),[2,4,0]);h.action('tools');assert.ok(h.buttons().some(b=>b.dataset.action==='graphics'));h.action('graphics');assert.equal(h.p.data.numeric,false);assert.deepEqual(copy(h.p.game().state.v),[2,4,0]);
+});
+test('water quiet rest truthfully distinguishes no formal session and retained session without visible seconds',()=>{
+ const h=harness();h.expire();h.p.tick();assert.equal(h.p.data.view,'rest');assert.match(h.text(),/休息结束后，可以开始准备/);assert.doesNotMatch(h.text(),/还有.*秒|正式水量和交付都留着/);
+ h.advance(5001);h.p.tick();h.enter();h.move('S>A');const formal=copy(h.p.game());h.expire();h.p.tick();assert.match(h.text(),/正式水量和交付都留着/);assert.doesNotMatch(h.text(),/还有.*秒/);assert.deepEqual(copy(h.p.game()),formal);assert.equal(byClass(h,'slot').length,0);
 });

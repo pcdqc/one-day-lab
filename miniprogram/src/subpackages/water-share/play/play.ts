@@ -60,7 +60,7 @@ Page({
     _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null, _drop: null as PendingDrop | null,
     _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _exitNotice: '', _prepareNotice: '', _readReason: '', _large: false, _storageUnsaved: false, _confirm: '',
     _timer: null as ReturnType<typeof setInterval> | null, _ack: null as ReturnType<typeof setTimeout> | null, _dropTimer: null as ReturnType<typeof setTimeout> | null,
-    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', comparisonText: '', vessels: [] as Array<{
+    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, artError: false, glassWidth: 68, rimTop: 14.639, rimBottom: 13.222, vesselHeight: 120, previewLabelHeight: 30, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', comparisonText: '', vessels: [] as Array<{
             id: string;
             name: string;
             amount: number;
@@ -68,6 +68,8 @@ Page({
             cup: string;
             fill: string;
             ghost: string;
+            previewAmount: number;
+            reserve: string;
             selected: boolean;
         }>, boxes: [] as Array<{
             id: string;
@@ -94,7 +96,8 @@ Page({
         getWindowInfo?: () => WechatMiniprogram.SystemInfo & {
             screenTop?: number;
         };
-    }; const i = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(); const top = 'screenTop' in i ? Number(i.screenTop) : (i.statusBarHeight || 0) + 44; return { large: this._large, safe: Math.max(0, Math.min(34, Math.min(i.screenHeight, top + i.windowHeight) - (i.safeArea?.bottom ?? i.screenHeight))) }; },
+    }; const i = api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync(); const top = 'screenTop' in i ? Number(i.screenTop) : (i.statusBarHeight || 0) + 44; const width=Math.max(240,Math.min(584,i.windowWidth||375)),col=(width-48)/3,glassWidth=Math.min(68,col-8),line=this._large?30:26; return { glassWidth, rimTop:glassWidth*31/144, rimBottom:glassWidth*28/144, previewLabelHeight:line*(col-4<(this._large?66:54)?2:1), large: this._large, safe: Math.max(0, Math.min(34, Math.min(i.screenHeight, top + i.windowHeight) - (i.safeArea?.bottom ?? i.screenHeight))) }; },
+    artFailed(e:Input){if(!this.valid(e)||this.data.artError)return;try{this.setData({artError:true});}catch{/* Decoration does not own the display acknowledgement or input lease. */}},
     shown(){return this._visible&&shownWaterPage===this;},
     alive() { return this.shown() && !this._leaving && this._epoch === familyClearEpoch(); },
     expireLocal(){this.stopClock();this.stopAck();++this._renderId;this.clearGames();this._leaving=false;this._readReason='';this._storageUnsaved=false;this._view='expired';},
@@ -206,9 +209,9 @@ Page({
         const recoveryHint = !broken && !!g && (s.variant==='L5'||s.variant==='L6b') && s.d[0]===0 && s.d[1]===3 && oneCellDeadVolumes.has(s.v.join(',')) ? '照现在的分法量不出1格；可在“操作”里退回最近交付前。' : '';
         const comparisonText = !broken && l.level===6 && ever('L6a') && ever('L6b') ? '曾完成的两份对照：每份8格。分完交8、留0；留四交4、留4。' : '';
 
-        return { ...this.dimensions(), view: this._view, token: this._session, tools: this._tools, about: this._about, numeric: this._numeric, busy: false, broken, level: l.level, title: l.title, task: l.task, rule: l.reserve ? '倒空或装满就停；不足保留量整次不倒' : '倒空或装满就停', total: `本份共${l.initial.reduce((a, b) => a + b, 0)}格`, selected: this._selected, dragging: !!this._gesture, solved: !broken && !!g && waterSolved(s), ever: !!g?.ever, completed, canUndo: !broken && !!g?.previous, canRecall: !broken && !!g?.deliveries.length, canConfirm: !!r?.ok && !broken, restSeconds: this.data.restSeconds, previewing: !!r?.ok, previewLines: lines,
+        return { ...this.dimensions(), vesselHeight:Math.max(...l.capacity)*12, view: this._view, token: this._session, tools: this._tools, about: this._about, numeric: this._numeric, busy: false, broken, level: l.level, title: l.title, task: l.task, rule: l.reserve ? '倒空或装满就停；不足保留量整次不倒' : '倒空或装满就停', total: `本份共${l.initial.reduce((a, b) => a + b, 0)}格`, selected: this._selected, dragging: !!this._gesture, solved: !broken && !!g && waterSolved(s), ever: !!g?.ever, completed, canUndo: !broken && !!g?.previous, canRecall: !broken && !!g?.deliveries.length, canConfirm: !!r?.ok && !broken, restSeconds: this.data.restSeconds, previewing: !!r?.ok, previewLines: lines,
             hasFormal: Object.keys(this._games).length>0, exitNotice: this._exitNotice, prepareNotice: this._prepareNotice, storageUnsaved: this._storageUnsaved, readIssue: this._readReason==='invalid'?'本机状态暂时无法确认。':this._readReason==='conflict'?'本机计时状态暂时无法确认。':'暂时无法读取本机状态。', actionHint, recoveryHint, comparisonText, nextLabel, commissionProgress: l.level===6?`分完：${ever('L6a')?'曾完成':'尚未完成'}；留四：${ever('L6b')?'曾完成':'尚未完成'}`:'', feedback: broken ? ['这份状态无法继续', '可在操作中重新摆本份'] : [...this._notice, ledger],
-            vessels: ['S', 'A', 'B'].map((id, i) => ({ id, name: WATER_NAMES[id], amount: s.v[i], capacity: l.capacity[i], cup: `height:${l.capacity[i] * 8}px`, fill: `height:${s.v[i] * 8}px;display:${s.v[i] ? 'block' : 'none'}`, ghost: r?.ok ? `bottom:${r.state.v[i] * 8}px` : '', selected: id === this._selected })),
+            vessels: ['S', 'A', 'B'].map((id, i) => ({ id, name: WATER_NAMES[id], amount: s.v[i], capacity: l.capacity[i], cup: `height:${l.capacity[i] * 12}px`, fill: `height:${s.v[i] * 12}px;display:${s.v[i] ? 'block' : 'none'}`, ghost: r?.ok ? `bottom:${r.state.v[i] * 12}px` : '', previewAmount:r?.ok?r.state.v[i]:s.v[i], reserve:i===0&&l.reserve?`bottom:${l.reserve*12}px`:'', selected: id === this._selected })),
             boxes: l.targets.map((need, k) => ({ id: 'PQ'[k], need, delivered: s.d[k], name: WATER_NAMES['PQ'[k]] })),
             levels: WATER_LEVELS.filter(x => x.id !== 'L6b').map(x => ({ id: x.id, title: `${x.level} ${x.title}`, status: x.level === 6 ? (ever('L6a') && ever('L6b') ? '两份曾完成' : '两份不同委托') : (ever(x.id) ? '本次曾完成' : this._games[x.id] ? '进度保留' : '尚未开始'), chosen: this._pending === x.id || (x.id === 'L6a' && this._pending === 'L6b') })),
             commission: l.level === 6, commissionName: this._current === 'L6b' ? '留四' : '分完', pendingName: waterDefinition(this._pending)!.title + (this._pending === 'L6a' ? ' · 分完' : this._pending === 'L6b' ? ' · 留四' : ''), confirmation: this._confirm,
@@ -453,7 +456,7 @@ Page({
             this.cancelDrag('多指操作已取消，水还在原处');
         return;
     } if(this._drop){this.cancelDrag('没有倒水，正式水量保持不变');return;}
-        if (!this.input(e) || this._tools || this._preview || !waterSessionValid(this.game()!))
+        if (!this.input(e) || this._numeric || this._tools || this._preview || !waterSessionValid(this.game()!))
         return; const t = e.touches![0], source = String(e.currentTarget.dataset.id); if (!['S', 'A', 'B'].includes(source) || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY))
         return; if (!this.game()!.state.v['SAB'.indexOf(source)]) {
         this._notice = ['这里没有水，先选有水的容器'];
