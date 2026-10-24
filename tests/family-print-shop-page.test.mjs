@@ -32,7 +32,7 @@ async function harness({large=false,width=320,canvas=false,height=360}={}){
  const fault={layout:false,headerHeight:64,dockHeight:null,query:!canvas,delay:false,draw:false,write:false,scrollDelay:false,scrollFail:false,viewDelay:false,read:false,snapshotReason:null,prepareRead:false,snapshotFailAt:0,readAt:0};let currentPage=null;let facadeOverride=null,snapshotCount=0,readCount=0,writeAttempts=0,definition,now=Date.UTC(2026,9,22,2),id=0,draws=0;
  const rect={left:16,top:166,width:width-32,height:Math.round((width-32)*.65)};
  const viewport={windowWidth:width,windowHeight:height,screenHeight:height+64,screenTop:64,statusBarHeight:20,pixelRatio:2};
- const ctx=new Proxy({},{get:(_,key)=>()=>{draws++;if(key==='clearRect')events.push({type:'draw',at:now});if(fault.draw)throw Error('mock draw fault');},set:()=>true});
+ const ctx=new Proxy({},{get:(target,key)=>key==='fillStyle'?target[key]:(...args)=>{draws++;if(key==='clearRect')events.push({type:'draw',at:now});if(key==='fillRect')events.push({type:'fill',color:target.fillStyle,args,at:now});if(fault.draw)throw Error('mock draw fault');},set:(target,key,v)=>{target[key]=v;return true;}});
  const node={getContext:()=>ctx,requestAnimationFrame:f=>{const n=++id;frames.set(n,time=>{events.push({type:'frame',time,at:now});f(time);});return n;},cancelAnimationFrame:n=>frames.delete(n)};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
  const forbidden=()=>{throw Error('Network/permission calls forbidden');};
@@ -519,4 +519,39 @@ test('print-v2 a newly visible unsaved notice recomputes central height; unknown
  const h=await harness({width:375,height:603,large:true,canvas:true}),p=h.enter();assert.equal(p.data.centralHeight,427);
  h.fault.write=true;h.advance(1000);p.tick();assert.equal(p.data.budgetUnsaved,true);assert.equal(p.data.centralHeight,347);
  h.fault.read=true;p.tick();assert.equal(p.data.view,'unavailable');assert.equal(p.data.layoutFixed,false);
+});
+
+for(const order of ['old-first','new-first'])test(`print-v2r1 scroll rect ${order} rejects obsolete geometry and touches`,async()=>{
+ const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.select(p,6);h.tap(p,'material',{glyph:'家'});
+ const before=plain(p._game),oldPoint=slotPoint(h,p,0);h.fault.delay=true;p.onWorkScroll();const a=h.pendingQueries.shift();
+ h.rect.top+=360;p.onWorkScroll();const b=h.pendingQueries.shift();
+ if(order==='old-first'){a();assert.equal(p._rect,null);assert.equal(p.data.directTouch,false);h.touch(p,'Start',[oldPoint]);assert.equal(p._drag,null);b();}else{b();a();}
+ assert.equal(p._rect.top,h.rect.top);assert.equal(p.data.directTouch,true);h.touch(p,'Start',[oldPoint]);h.touch(p,'End',[],[oldPoint]);assert.deepEqual(plain(p._game),before);
+ const fresh=slotPoint(h,p,0);h.touch(p,'Start',[fresh]);h.touch(p,'End',[],[fresh]);assert.equal(p._game.slots[0],'家');
+});
+
+test('print-v2r1 canvas initialization cannot reinstall a rect invalidated by scroll or window change',async()=>{
+ const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.select(p,6);h.fault.delay=true;p.initCanvas();const init=h.pendingQueries.shift();
+ h.rect.top+=120;p.onWorkScroll();const scroll=h.pendingQueries.shift();scroll();init();assert.equal(p._rect.top,h.rect.top);h.flushQueries();assert.equal(p._rect.top,h.rect.top);
+ p.onWorkScroll();const stale=h.pendingQueries.shift();h.viewport.windowWidth=320;stale();assert.equal(p._rect,null);assert.equal(p.data.directTouch,false);
+});
+
+test('print-v2r1 lift draws only the back until layout and work scroll settle, then reveals once',async()=>{
+ const h=await harness({width:375,canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');h.events.length=0;h.fault.delay=true;h.fault.scrollDelay=true;
+ p.action(h.credential(p,'action',{action:'lift'}));const paper=plain(p._game.sheet),ink=()=>h.events.filter(e=>e.type==='fill'&&['#173B57','#B1394B'].includes(e.color));
+ assert.equal(ink().length,0);h.flushQueries();assert.equal(h.frames.size,0);assert.equal(ink().length,0);assert.ok(h.events.some(e=>e.type==='fill'&&e.color==='#EDEADB'));
+ h.scrollCallbacks.shift()();assert.equal(h.frames.size,1);const first=[...h.frames.values()][0];h.frames.clear();first(0);assert.equal(ink().length,0);
+ const last=[...h.frames.values()][0];h.frames.clear();last(420);assert.ok(ink().length>0);const fills=ink().length;last(840);assert.equal(ink().length,fills);assert.equal(h.frames.size,0);assert.deepEqual(plain(p._game.sheet),paper);assert.equal(paper.length,1);
+});
+
+for(const waiting of ['view','query'])test(`print-v2r1 platen failure during ${waiting} wait preserves layout and lift continuation`,async()=>{
+ const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');
+ h.fault.viewDelay=waiting==='view';h.fault.delay=waiting==='query';p.action(h.credential(p,'action',{action:'lift'}));assert.equal(p._layoutPending,true);assert.equal(p.data.busy,false);
+ const gen=p._drawGen,paper=plain(p._game.sheet);p.artFailed({currentTarget:{dataset:{art:'platen'}}});assert.equal(p._drawGen,gen);assert.equal(p._layoutPending,true);
+ h.fault.viewDelay=false;h.flushViewsUntil(()=>!h.viewCallbacks.length);h.flushQueries();assert.equal(p._layoutPending,false);assert.equal(p._layoutTrusted,true);assert.equal(h.frames.size,1);h.flush();assert.equal(p.data.busy,false);assert.equal(p.data.scrollTarget,'printResult');assert.equal(p.data.platenError,true);assert.deepEqual(plain(p._game.sheet),paper);
+});
+
+test('print-v2r1 a selection during measurement restarts layout and preserves the pending canvas rebuild',async()=>{
+ const h=await harness({width:375,height:603,canvas:true}),p=h.enter();h.select(p,6);h.fault.delay=true;p.reflow();h.pendingQueries.shift()();assert.equal(p._layoutPending,true);
+ h.tap(p,'material',{glyph:'家'});assert.equal(p.data.material,'家');p.artFailed({currentTarget:{dataset:{art:'platen'}}});h.flushQueries();assert.equal(p._layoutPending,false);assert.equal(p.data.directTouch,true);h.tap(p,'material',{glyph:'家'});assert.equal(p.data.material,'家');
 });
