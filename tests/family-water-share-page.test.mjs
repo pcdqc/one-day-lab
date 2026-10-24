@@ -405,3 +405,29 @@ test('water quiet rest truthfully distinguishes no formal session and retained s
  const h=harness();h.expire();h.p.tick();assert.equal(h.p.data.view,'rest');assert.match(h.text(),/休息结束后，可以开始准备/);assert.doesNotMatch(h.text(),/还有.*秒|正式水量和交付都留着/);
  h.advance(5001);h.p.tick();h.enter();h.move('S>A');const formal=copy(h.p.game());h.expire();h.p.tick();assert.match(h.text(),/正式水量和交付都留着/);assert.doesNotMatch(h.text(),/还有.*秒/);assert.deepEqual(copy(h.p.game()),formal);assert.equal(byClass(h,'slot').length,0);
 });
+
+test('water grip has one geometry source; bottom inside/outside and scrolled final points respect the full 56px target',()=>{
+ for(const scrolled of [false,true])for(const inside of [false,true]){
+  const h=harness();h.enter();assert.equal(h.p.data.gripGap,8);assert.equal(h.p.data.gripHeight,56);assert.match(byClass(h,'grip')[0].attrs.style,/height:56px;margin-top:8px/);
+  if(scrolled){h.rects.forEach(r=>r.top-=70);h.p.onPageScroll();}
+  const r=h.rects[0],bottom=r.top+r.height,nearBottom=bottom+h.p.data.gripGap+h.p.data.gripHeight-.25;
+  h.touch('touchStart','S',[[50,nearBottom,1]]);h.touch('touchEnd','S',[],[[50,inside?nearBottom:nearBottom+.5,1]]);
+  assert.equal(h.p._selected,inside?'S':'');assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);assert.equal(h.p._preview,null);
+ }
+});
+test('query throw and undersized geometry enter an acknowledged numeric fallback once, preserve formal state and recover',()=>{
+ for(const failure of ['throw','rect']){
+  const h=harness();h.enter();h.move('S>A');const formal=copy(h.p.game());
+  if(failure==='throw')h.fault.queryFail=true;else h.rects[0].width=47;
+  h.fault.delay=true;h.p.onPageScroll();assert.equal(h.p._numeric,true);assert.equal(h.p._rendering,true);assert.deepEqual(copy(h.p.game()),formal);
+  h.flush();assert.equal(h.p._rendering,false);assert.equal(byClass(h,'grip').length,0);assert.match(h.text(),/已切到数字工作台/);
+  const queries=h.queryCount();h.p.onPageScroll();assert.equal(h.queryCount(),queries);assert.equal(h.p._rendering,false);
+  h.fault.delay=false;h.move('A>B');assert.deepEqual(copy(h.p.game().state.v),[2,2,2]);h.action('tools');h.fault.queryFail=false;h.rects[0].width=93;h.action('graphics');assert.equal(h.p._numeric,false);assert.equal(h.p._rendering,false);assert.deepEqual(copy(h.p.game().state.v),[2,2,2]);
+ }
+});
+test('late invalid measurement cannot put a newer level or hidden page into numeric fallback',()=>{
+ for(const hide of [false,true]){
+  const h=harness();h.enter();h.fault.queryDelay=true;h.p.onPageScroll();const late=h.queries.shift();h.fault.queryDelay=false;
+  if(hide)h.p.onHide();else h.switchTo('L2');const formal=copy(h.p.game()),token=h.p._session;h.rects[0].width=20;late();assert.equal(h.p._numeric,false);assert.equal(h.p._session,token);assert.deepEqual(copy(h.p.game()),formal);
+ }
+});

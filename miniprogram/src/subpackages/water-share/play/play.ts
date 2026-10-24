@@ -53,6 +53,7 @@ type Preview = {
 // A visibility lease for instances of this Page; budget remains owned by family-runtime.
 let shownWaterPage: { shortState(): void } | null = null;
 // Proven forward-dead region after early delivery of 3; recovery still uses each session's own checkpoint.
+const WATER_GRIP = { gap: 8, height: 56 };
 const oneCellDeadVolumes = new Set(['5,0,0', '0,5,0', '2,0,3', '0,2,3', '2,3,0', '3,2,0', '0,3,2', '3,0,2']);
 Page({
     _epoch: -1, _showGeneration: 0, _session: 0, _revision: 0, _layout: 0, _renderId: 0, _visible: false, _leaving: false, _leaveRequest: 0,
@@ -60,7 +61,7 @@ Page({
     _games: {} as Partial<Record<WaterVariant, WaterSession>>, _selected: '', _preview: null as Preview | null, _gesture: null as Gesture | null, _drop: null as PendingDrop | null,
     _rects: null as Rect[] | null, _query: 0, _numeric: false, _fault: false, _rendering: false, _notice: [] as string[], _exitNotice: '', _prepareNotice: '', _readReason: '', _large: false, _storageUnsaved: false, _confirm: '',
     _timer: null as ReturnType<typeof setInterval> | null, _ack: null as ReturnType<typeof setTimeout> | null, _dropTimer: null as ReturnType<typeof setTimeout> | null,
-    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, artError: false, glassWidth: 68, rimTop: 14.639, rimBottom: 13.222, vesselHeight: 120, previewLabelHeight: 30, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', comparisonText: '', vessels: [] as Array<{
+    data: { view: 'prepare', token: 0, large: false, safe: 0, tools: false, about: false, numeric: false, artError: false, gripGap: WATER_GRIP.gap, gripHeight: WATER_GRIP.height, glassWidth: 68, rimTop: 14.639, rimBottom: 13.222, vesselHeight: 120, previewLabelHeight: 30, busy: false, broken: false, level: 1, title: '', task: '', rule: '', total: '', selected: '', dragging: false, hover: '', solved: false, ever: false, completed: 0, canUndo: false, canRecall: false, canConfirm: false, restSeconds: 0, previewing: false, previewLines: [] as string[], feedback: [] as string[], exitNotice: '', prepareNotice: '', readIssue: '', storageUnsaved: false, hasFormal: false, actionHint: '', recoveryHint: '', nextLabel: '', commissionProgress: '', comparisonText: '', vessels: [] as Array<{
             id: string;
             name: string;
             amount: number;
@@ -421,21 +422,21 @@ Page({
     }
     catch { /* scroll manually */ } },
     measure(done?: (rects: Rect[]) => void) {
-        if (!this.alive() || this._view !== 'play' || this._tools || this._rendering || (this._drop && !done))
+        if (!this.alive() || this._view !== 'play' || this._numeric || this._tools || this._rendering || (this._drop && !done))
             return;
         if(!this.checked())return;
-        const query = ++this._query, session = this._session, layout = this._layout, epoch = this._epoch, revision = this._revision, owner = done ? this._drop : null;
+        const query = ++this._query, session = this._session, layout = this._layout, epoch = this._epoch, revision = this._revision, generation=this._showGeneration, owner = done ? this._drop : null;
+        const current=()=>this.alive()&&session===this._session&&layout===this._layout&&epoch===this._epoch&&revision===this._revision&&query===this._query&&generation===this._showGeneration&&!this._tools&&!this._numeric;
+        const fallback=()=>{if(!current())return;this.invalidate();this._numeric=true;this._notice=['位置没有更新好，已切到数字工作台','点有水的容器，再点去处试倒'];this.render();};
         try {
             wx.createSelectorQuery().selectAll('.vessel-tap').boundingClientRect((values: unknown) => {
-                if (!this.alive() || session !== this._session || layout !== this._layout || epoch !== this._epoch || revision !== this._revision || query !== this._query || this._tools) {
+                if (!current()) {
                     if (owner && this._drop === owner && !this.currentDrop(owner)) this.shortState();
                     return;
                 }
                 const r = values as Rect[];
                 if (!Array.isArray(r) || r.length !== 3 || r.some(x => !x || ![x.left, x.top, x.width, x.height].every(Number.isFinite) || x.width < 48 || x.height < 48)) {
-                    this._rects = null;
-                    if (done)
-                        this.cancelDrag('位置没有更新好，请用点按试倒');
+                    fallback();
                     return;
                 }
                 this._rects = r;
@@ -444,9 +445,7 @@ Page({
             }).exec();
         }
         catch {
-            this._rects = null;
-            if (done)
-                this.cancelDrag('位置没有更新好，请用点按试倒');
+            fallback();
         }
     },
     surfaceTouch(e: Input) { if(!this.valid(e))return; if ((this._gesture || this._preview || this._selected) && (e.touches?.length ?? 0) > 1)
@@ -536,7 +535,7 @@ Page({
             this._gesture = null;
             const target = rects.findIndex(r => drop.x >= r.left && drop.x < r.left + r.width && drop.y >= r.top && drop.y < r.top + r.height);
             const sourceRect = rects['SAB'.indexOf(drop.source)], g = drop.gesture;
-            const gripTap = !g.moved && drop.x >= sourceRect.left && drop.x < sourceRect.left + sourceRect.width && drop.y >= sourceRect.top + sourceRect.height && drop.y < sourceRect.top + sourceRect.height + 52;
+            const gripTap = !g.moved && drop.x >= sourceRect.left && drop.x < sourceRect.left + sourceRect.width && drop.y >= sourceRect.top + sourceRect.height + WATER_GRIP.gap && drop.y < sourceRect.top + sourceRect.height + WATER_GRIP.gap + WATER_GRIP.height;
             if (gripTap || (!g.moved && target === 'SAB'.indexOf(drop.source))) { this.selectSource(drop.source); return; }
             if (target < 0 || target === 'SAB'.indexOf(drop.source)) { this.cancelDrag('没有倒水，可以重新试倒'); return; }
             this.preview(drop.source + '>' + 'SAB'[target]);

@@ -21,7 +21,7 @@ text{display:block;overflow-wrap:anywhere}
 .ghost{position:absolute;left:-2px;right:-2px;border-top:2px dashed #9c4b24;pointer-events:none;z-index:2}.reserve{position:absolute;left:25%;width:50%;border-top:2px solid #875c24;pointer-events:none;z-index:1}
 .number-slot{flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;background:#d4e2dc;border-radius:8px;margin-bottom:16px;padding:4px}
 .vessel-values{width:100%;padding-bottom:8px}.vessel-values text{min-height:26px}.large .vessel-values text{min-height:30px}.preview-label,.preview-value{color:#9c4b24}.preview-label{width:100%;overflow-wrap:anywhere}
-.grip{min-height:56px;min-width:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid #b9a380;border-radius:10px;margin-top:8px;background:#fff5de;box-shadow:0 2px #8e7655;color:#203f46;line-height:inherit}
+.grip{min-width:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid #b9a380;border-radius:10px;background:#fff5de;box-shadow:0 2px #8e7655;color:#203f46;line-height:inherit}
 .water .chosen{border-color:#875c24;background:#f7cb74}.boxes{display:flex;flex-direction:column;gap:8px;margin:8px 0}.water .box{width:100%;min-height:112px}.box.delivered{border-style:double;border-width:3px}
 .row{display:flex;gap:8px;margin:8px 0}.row>button{flex:1;min-width:0}.feedback{min-height:72px}.feedback text+text{margin-top:2px}
 .bench>button,.tools>button,.result button{width:100%;margin:8px 0}.result>text+text,.confirmation>text+text{margin-top:8px}.boundary{margin-top:12px}.title{font-weight:700}
