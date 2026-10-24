@@ -1,4 +1,5 @@
 import { hasPortrait, toyPortrait, type RoadArt } from './art.ts';
+import { roadSurfaceLayers, roadSurfaceGrain } from './surface.ts';
 import { roadAt, roadPad, roadLevel, type RoadState, type Road, type Direction, type Pad, type Owner } from '../../../../../packages/family/road-delivery.ts';
 type Point = { x: number; y: number };
 const ports: Record<Direction, Point> = { N: { x: 50, y: 0 }, E: { x: 100, y: 50 }, S: { x: 50, y: 100 }, W: { x: 0, y: 50 } };
@@ -81,9 +82,10 @@ export function drawRoad(ctx: CanvasRenderingContext2D, s: RoadState, presentati
     ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
     // Fixed and movable roads share one material; their bases express ownership.
     // Concentric strokes retain the same ports at each tile edge.
-    path(); ctx.strokeStyle = '#c4b594'; ctx.lineWidth = 38; ctx.stroke();
-    path(); ctx.strokeStyle = '#fff1d9'; ctx.lineWidth = 36; ctx.stroke();
-    path(); ctx.strokeStyle = '#91a4b4'; ctx.lineWidth = 30; ctx.stroke();
+    for (const [width, color] of roadSurfaceLayers) { path(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); }
+    for (const dot of roadSurfaceGrain[road]) {
+      ctx.beginPath(); ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2); ctx.fillStyle = dot.color; ctx.fill();
+    }
     path(); ctx.strokeStyle = '#f7f4e9'; ctx.lineWidth = 2.5; ctx.setLineDash([9, 9]); ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }

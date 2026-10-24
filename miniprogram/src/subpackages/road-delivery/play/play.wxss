@@ -128,3 +128,9 @@
 .rd-redesign .rd-tool>text:last-child{height:28px;line-height:28px}
 .rd-redesign .rd-completion{margin:0;background:transparent;border-radius:22px 22px 0 0}
 .rd-redesign .rd-completion text{line-height:26px}
+
+/* R4: inset-only material relief; no layout or touch geometry changes. */
+.rd-workbench{background:linear-gradient(#d8f0fb,#b6d9e9 65%,#c5e5f2);box-shadow:inset 0 0 0 2px #effaff,inset 0 0 0 5px #8dbbcf,inset 0 0 0 7px #ceeaf6}
+.rd-material-preview{background:linear-gradient(#fff9e9,#f7ebcf);box-shadow:inset 0 2px 0 #fffdf5,inset 0 -3px 0 #b5a078,inset 2px 0 0 #e5d5b3,inset -2px 0 0 #e5d5b3}
+.rd-dock>button:not(.rd-primary):not([disabled]){background:linear-gradient(#e4f6ff,#bddfec);box-shadow:inset 0 3px 0 #f6fcff,inset 0 -3px 0 #8db7cd,inset 2px 0 0 #edfaff,inset -2px 0 0 #edfaff}
+.rd-workbench .rd-primary:not([disabled]){background:linear-gradient(#ffe983,#ffce49);box-shadow:inset 0 3px 0 #fff5bf,inset 0 -3px 0 #dca82c,inset 2px 0 0 #fff0a0,inset -2px 0 0 #fff0a0}
