@@ -38,7 +38,7 @@ export function shadowTargetSummary(s: ShadowState) {
       || (a.target.box[2] + a.target.box[3]) - (b.target.box[2] + b.target.box[3]) || a.index - b.index)
     .map(({ target }) => {
       const result = results.find(r => r.id === target.id)!;
-      return { id: result.id, label: shadowTargetLabel(result), countsText: `${result.counts.join('/')}盏`,
+      return { id: result.id, label: shadowTargetLabel(result), countsText: `${result.counts.join('、')}盏`,
         status: result.ok ? '已符合' : '待调整', ok: result.ok };
     });
 }

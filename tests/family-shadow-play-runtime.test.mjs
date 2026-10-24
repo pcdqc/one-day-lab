@@ -10,20 +10,19 @@ function harness({ read = false, stored } = {}) {
   const storage = new Map(), fault = { read, write: false }, navigation = [], callbacks = [], timers = [];
   if (stored !== undefined) storage.set(key, structuredClone(stored));
   class Clock extends Date { static now() { return now; } }
-  const ctx = new Proxy({}, { get: () => () => {}, set: () => true });
   const wx = { env: { USER_DATA_PATH: '/synthetic' }, getFileSystemManager: () => ({ accessSync() { throw Error('Missing'); } }),
     getStorageSync(k) { if (fault.read) throw Error('Synthetic read failure'); return structuredClone(storage.get(k)); },
     setStorageSync(k, v) { if (fault.write) throw Error('Synthetic write failure'); writes++; storage.set(k, structuredClone(v)); },
     removeStorageSync(k) { storage.delete(k); }, showToast() {}, reLaunch(o) { navigation.push(o); },
     getSystemInfoSync: () => ({ windowWidth: 320, windowHeight: 504, screenHeight: 568, statusBarHeight: 20, pixelRatio: 1 }),
-    createSelectorQuery() { let selector, callback; const q = { select(s) { selector = s; return q; }, fields() { return q; }, boundingClientRect(c) { callback = c; return q; }, exec(c) {
-      callbacks.push(() => selector === '#shadowRail' ? callback({ left: 12, top: 300, width: 296, height: 48 }) : c([{ node: { getContext: () => ctx }, width: 296, height: 148 }])); return q;
+    createSelectorQuery() { let selected; const selectors=[]; const q = { select(s) { selected={s};selectors.push(selected);return q; }, selectAll(s) { return q.select(s); }, boundingClientRect(c) { selected.callback=c;return q; }, exec(c) {
+      callbacks.push(() => { for(const item of selectors){assert.ok(['#shadowRail','#shadowRail .sp-handle'].includes(item.s));item.callback(item.s==='#shadowRail'?{left:16,top:300,width:288,height:80}:p.data.handles.map(h=>({left:16+h.left-24,top:312,width:48,height:56})));}c?.(); }); return q;
     } }; return q; } };
   const runtimeModule = { exports: {} };
   vm.runInNewContext(runtimeBundle.outputFiles[0].text, { wx, Date: Clock, module: runtimeModule, exports: runtimeModule.exports });
   const api = runtimeModule.exports, pageModule = { exports: {} };
   vm.runInNewContext(pageBundle.outputFiles[0].text, { wx, Date: Clock, module: pageModule, exports: pageModule.exports, require(n) { assert.equal(n, 'actual-runtime'); return api; }, Page(p) { definition = p; }, setInterval: fn => { timers.push(fn); return timers.length; }, clearInterval() {} });
-  const p = { ...definition, data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } };
+  const p = { ...definition, data: structuredClone(definition.data), setData(patch, done) { Object.assign(this.data, patch); done?.(); } };
   p.onLoad(); p.onShow();
   const event = (data = {}) => ({ currentTarget: { dataset: { token: p.data.token, ...data } } });
   return { p, api, storage, fault, navigation, callbacks, timers, event, advance(n) { now += n; }, writes: () => writes,
@@ -44,7 +43,7 @@ test('影子实际runtime：故障只结算可信活动，保留关卡历史，�
   h.advance(3000); h.fault.read = true; const writes = h.writes(); h.p.action(old);
   assert.equal(h.p.data.view, 'pending'); assert.equal(h.writes(), writes); assert.equal(h.api.shadowPlayPrepared(), true);
   h.advance(10000); h.p.tick(); h.callbacks.splice(0).forEach(f => f());
-  assert.equal(JSON.stringify([h.p._state, h.p._history, h.p._levels]), before); assert.equal(h.p._ctx, null);
+  assert.equal(JSON.stringify([h.p._state, h.p._history, h.p._levels]), before); assert.equal(h.p._rail, null);
   h.fault.read = false; h.p.retryRead(h.event()); assert.equal(h.p.data.view, 'play');
   assert.equal(h.storage.get(key).budget.used, 3000); h.p.action(old); assert.equal(JSON.stringify([h.p._state, h.p._history, h.p._levels]), before);
   h.advance(2000); h.p.onHide(); assert.equal(h.storage.get(key).budget.used, 5000);
@@ -68,7 +67,7 @@ test('影子实际runtime：读取未知期间退出失败可重试，故障不�
   assert.equal(h.p.data.view, 'pending'); assert.equal(h.p._leaving, false); assert.match(h.p.data.exitError, /没退出成功/);
   assert.equal(JSON.stringify(h.p._state), before); h.p.home(h.event()); assert.equal(h.navigation.length, 2);
 });
-test('影子v4：旧Canvas/测量/输入在clear后零写，不影响新会话预算', () => {
+test('影子v4：旧测量/输入在clear后零写，不影响新会话预算', () => {
   const h = harness(); h.enter(); const old = h.callbacks.splice(0), event = h.event({ action: 'right' });
   h.p.onHide(); assert.equal(h.api.clearFamily(), true); const count = h.writes();
   h.advance(1); old.forEach(f => f()); h.p.action(event); h.p.retryRead(event); h.p.onHide();
