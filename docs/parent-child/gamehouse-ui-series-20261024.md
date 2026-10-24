@@ -1,3 +1,5 @@
+> 2026-10-24 最新接续入口：[gamehouse-design-restoration-handoff-20261024.md](gamehouse-design-restoration-handoff-20261024.md)。下文为递进历史，开头旧头与active goal描述不代表当前工具状态。
+
 # 六款游戏设计稿与还原：恢复执行记录
 
 ## 当前授权与范围
