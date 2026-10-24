@@ -688,3 +688,16 @@ test('240/300短标题与301宽标题同源显示真实持伞人，resize不改�
  h.pad(p,'C');h.pad(p,'B');h.act(p,'rotate');h.act(p,'rotate');h.act(p,'run');h.pump(p);check('grandma','奶奶持伞','伞在奶奶手里');
  h.act(p,'tools');assert.equal(p.data.narrowHeader,true);check('grandma','奶奶持伞','伞在奶奶手里');p.onHide();
 });
+
+test('R5真实模板仅在R2且品牌有空间时显示艺术标题，旧布局与非游戏视图回退', async()=>{
+ for(const [width,height]of [[240,600],[300,600],[301,600],[359,804],[360,602],[360,603],[375,603],[430,804]])for(const large of [false,true]){
+  const h=await harness();Object.assign(h.viewport,{windowWidth:width,windowHeight:height});h.storage.set(KEY,{large});const p=h.enter();
+  const visible=c=>renderedRoad(p).some(({node})=>String(node.attrs.class||'').split(' ').includes(c));
+  const expected=width>=360&&height>=603;
+  assert.equal(visible('rd-brand-row'),expected,`${width}×${height} / large=${large}`);
+  assert.equal(visible('rd-level-short'),width<=300);assert.equal(visible('rd-brand'),!expected&&width>300);
+  if(expected){p.setData({brandArt:false});assert.equal(visible('rd-brand-row'),false);assert.equal(visible('rd-brand'),true);p.setData({brandArt:true});}
+  for(const view of ['prepare','rest']){p.setData({view});assert.equal(visible('rd-brand-row'),false);}
+  p.onHide();
+ }
+});
