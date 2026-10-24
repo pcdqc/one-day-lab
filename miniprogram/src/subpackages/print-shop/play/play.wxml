@@ -7,7 +7,7 @@
    <view class="ps-heading">换一张工作台</view>
    <button wx:for="{{levels}}" wx:key="id" class="ps-level {{item.current?'ps-selected':''}}" data-token="{{token}}" data-level="{{item.id}}" bindtap="level"><view><text>{{item.id}} · {{item.title}}</text><text>{{item.done?'已交齐':item.current?'当前关':'可直接玩'}}</text></view><text>{{item.difference}}</text></button>
    <button data-token="{{token}}" data-action="motion" bindtap="action">{{motion?'关闭动效':'打开动效'}}</button>
-   <button wx:if="{{canvasError}}" data-token="{{token}}" data-action="canvas" bindtap="action">重试画布</button>
+   <button wx:if="{{surfaceError}}" data-token="{{token}}" data-action="surface" bindtap="action">重试测量</button>
    <view class="ps-explain">换新纸保留版面与已交页。“重新玩本关”会把本关版面、纸与交付页都从头开始。</view>
    <button data-token="{{token}}" data-action="restart" bindtap="action">重新玩本关</button>
    <view class="ps-heading">怎样印</view>
@@ -29,10 +29,15 @@
      <view id="printWork" class="ps-stage" style="width:{{stageWidth}}px;height:{{stageHeight}}px">
       <image wx:if="{{!platenError}}" class="ps-platen {{platenReady?'':'ps-art-pending'}}" src="../assets/platen.png" mode="aspectFit" data-art="platen" bindload="artLoaded" binderror="artFailed" aria-hidden="true"/>
       <view class="ps-plate-inset {{plateSurface?'ps-board':'ps-paper'}} {{platenReady && !platenError?'ps-art-ready':''}}" style="left:{{innerLeft}}px;top:{{innerTop}}px;width:{{width}}px;height:{{height}}px">
-       <canvas wx:if="{{!canvasError}}" type="2d" id="printCanvas" class="ps-canvas" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{sceneTitle}}。下方有同样可用的选字、字槽与印刷按钮。"></canvas>
-       <view wx:else class="ps-native-scene" aria-label="{{sceneTitle}}，原生等价印迹">
-        <view wx:if="{{covered}}" class="ps-paper-back"></view>
-        <block wx:else><view wx:for="{{runs}}" wx:key="key" class="ps-ink-run" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view><view wx:for="{{reliefRuns}}" wx:key="key" class="ps-relief-run" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view></block>
+       <view id="printSurface" class="ps-native-scene" style="background:{{surfaceBackground}}" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{sceneTitle}}。下方有同样可用的选字、字槽与印刷按钮。">
+        <view class="ps-ink-bounds" aria-hidden="true" style="left:{{paperLeft-3}}px;top:{{paperTop-3}}px;width:{{paperWidth+6}}px;height:{{paperHeight+6}}px;border-color:{{plateSurface?'#876a43':'#c8c4ab'}}"></view>
+        <block wx:if="{{textBoard && plateSurface}}"><view wx:for="{{[1,2,3]}}" wx:key="*this" class="ps-slot-divider" aria-hidden="true" style="left:{{paperLeft+paperWidth*item/4}}px;top:{{paperTop}}px;height:{{paperHeight}}px"></view></block>
+        <view wx:if="{{pendingBack || covered}}" class="ps-start-back" aria-hidden="true" style="left:{{paperLeft}}px;top:{{paperTop}}px;width:{{paperWidth}}px;height:{{paperHeight}}px"><view class="ps-back-mark" style="width:{{paperMarkWidth}}px"></view></view>
+        <view wx:elif="{{paperFrame}}" class="ps-flipping-paper" style="{{paperFrame.style}}" aria-hidden="true">
+         <view wx:if="{{paperFrame.face==='back'}}" class="ps-paper-back"><view class="ps-back-mark" style="width:{{paperFrame.markWidth}}px"></view></view>
+         <view wx:else class="ps-paper-front"><view wx:for="{{runs}}" wx:key="key" class="ps-ink-run" style="left:{{item.left-paperLeft}}px;top:{{item.top-paperTop}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view></view>
+        </view>
+        <block wx:else><view wx:for="{{runs}}" wx:key="key" class="ps-ink-run" aria-hidden="true" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view><view wx:for="{{reliefRuns}}" wx:key="key" class="ps-relief-run" aria-hidden="true" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view></block>
        </view>
        <view wx:if="{{covered}}" class="ps-back-caption" aria-hidden="true">纸背朝上</view>
        <image wx:if="{{ghost}}" class="ps-drag-ghost" src="../assets/type-{{ghost.asset}}.svg" style="left:{{ghost.x}}px;top:{{ghost.y}}px" mode="aspectFit" aria-hidden="true"/>
@@ -41,7 +46,7 @@
      <view wx:if="{{!inspectReadonly && game.phase==='open'}}" class="ps-selection">{{game.ink?'已上墨 · 覆纸后再揭开。':'还没上墨 · 上墨后再覆纸。'}}</view>
      <view wx:if="{{game.level===5 && game.phase==='open' && hasSheet && !inspectReadonly}}" class="ps-kept-paper"><view class="ps-mini-paper"><view wx:for="{{paperPreviewRuns}}" wx:key="key" class="ps-ink-run" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px;background:{{item.color}}"></view></view><text>{{paperSummary}}</text></view>
      <view id="printResult" class="ps-feedback" aria-live="polite"><view wx:if="{{notice}}">{{notice}}</view><view>{{feedback}}</view></view>
-     <view wx:if="{{canvasError}}" class="ps-notice">画布暂不可用。这里仍是实际印迹，下方按钮可继续操作。</view>
+     <view wx:if="{{surfaceError}}" class="ps-notice">显示区域暂时无法测量。这里仍是实际印迹，下方按钮可继续操作。</view>
      <block wx:if="{{!inspectReadonly}}">
       <block wx:if="{{game.phase==='open'}}">
        <button class="ps-wide" disabled="{{!canNew}}" data-token="{{token}}" data-action="new" bindtap="action">换新纸</button>

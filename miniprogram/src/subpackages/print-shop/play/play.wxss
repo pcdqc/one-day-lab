@@ -7,7 +7,7 @@ page{height:100%;background:#f4eedf}
 .ps-header>button,.ps-spacer{flex:0 0 52px;min-height:48px;padding:4px;box-shadow:none}.ps-title{flex:1;min-width:0;text-align:center;color:#fff3d7;line-height:1.2}.ps-title>text{display:block;font-size:22px}.ps-title>text+text{font-size:18px;margin-top:2px}.ps-quiet .ps-title{color:#173b57}
 .ps-work{max-width:552px;margin:0 auto;padding:8px 8px 0;box-sizing:border-box}.ps-task,.ps-selection,.ps-feedback{padding:8px 16px;margin:0 0 8px;border-radius:10px;background:#fff3d7;box-sizing:border-box}.ps-task{font-weight:500}.ps-feedback>view:empty{display:none}.ps-feedback>view+view{margin-top:6px}
 .ps-flip-guide{display:flex;gap:4px;margin-bottom:8px}.ps-flip-guide>text{flex:1;min-width:0;box-sizing:border-box;min-height:40px;padding:5px 2px;text-align:center;background:#e6edf1;border-radius:8px}.ps-flip-guide .ps-step-current{background:#ffe397;box-shadow:inset 0 -3px 0 #9b6815;font-weight:650}
-.ps-stage{position:relative;max-width:100%;margin:0 auto 8px;box-sizing:border-box;background:#b98b57;border-radius:10px}.ps-platen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ps-plate-inset{position:absolute;overflow:hidden;border-radius:8px}.ps-board{background:#d9be8f}.ps-board.ps-art-ready{background:transparent}.ps-paper{background:#fffdf4}.ps-canvas,.ps-native-scene{display:block;width:100%;height:100%;position:relative}.ps-native-scene{overflow:hidden}.ps-ink-run,.ps-relief-run{position:absolute;pointer-events:none}.ps-paper-back{height:100%;background:#dcc89b}.ps-back-caption{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ps-stage{position:relative;max-width:100%;margin:0 auto 8px;box-sizing:border-box;background:#b98b57;border-radius:10px}.ps-platen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ps-plate-inset{position:absolute;overflow:hidden;border-radius:8px}.ps-board{background:#d9be8f}.ps-board.ps-art-ready{background:transparent}.ps-paper{background:#fffdf4}.ps-native-scene{display:block;width:100%;height:100%;position:relative}.ps-native-scene{overflow:hidden}.ps-ink-run,.ps-relief-run{position:absolute;pointer-events:none}.ps-paper-back{height:100%;background:#edeadb}.ps-back-caption{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .ps-kept-paper{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:8px;background:#fff3d7;border-radius:10px}.ps-mini-paper{position:relative;flex:0 0 92px;width:92px;height:92px;background:#fffdf4;border-radius:8px;overflow:hidden}.ps-kept-paper>text{flex:1;min-width:0}
 .ps-slot-row{display:flex;gap:4px;margin-bottom:8px}.ps .ps-slot{flex:1;width:0;min-width:48px;min-height:64px;padding:6px 2px;flex-direction:column}.ps .ps-selected{border:3px double #9b6815;background:#ffe397;font-weight:650;box-shadow:0 2px 0 #8a6d42}
 .ps-tray{display:grid;grid-template-columns:repeat(3,minmax(72px,1fr));gap:8px;margin-bottom:8px}.ps-tray.ps-two-columns{grid-template-columns:repeat(2,minmax(72px,1fr))}.ps .ps-type{min-height:108px;padding:8px 4px;flex-direction:column;gap:2px;background:#dbc298}.ps-type image{width:44px;height:40px;flex-shrink:0}.ps-type[disabled] image{opacity:.6}.ps .ps-type[disabled]{background:#bac6ca}.ps-stock{font:inherit}
@@ -20,5 +20,11 @@ page{height:100%;background:#f4eedf}
 .ps-drag-ghost{position:absolute;width:48px;height:48px;pointer-events:none;opacity:.85;background:#fff8d9;border:2px solid #255f91;box-sizing:border-box}
 
 .ps-art-pending{opacity:0}
-/* The native 2D canvas needs a page-level clipping box around the scroll view. */
-.ps-viewport{position:relative;z-index:1}.ps-fixed .ps-viewport{overflow:hidden;clip-path:inset(0)}
+/* Ordinary view artwork is clipped to the measured central viewport. */
+.ps-viewport{position:relative;z-index:1}.ps-fixed .ps-viewport{overflow:hidden}
+
+.ps-flipping-paper{position:absolute;transform-origin:0 0;pointer-events:none}.ps-paper-front{position:relative;width:100%;height:100%;background:#fffdf4}.ps-back-mark{position:absolute;left:0;top:0;bottom:0;background:#255f91}
+
+.ps-start-back{position:absolute;background:#edeadb;pointer-events:none}.ps-ink-bounds{position:absolute;box-sizing:border-box;border:1px solid;pointer-events:none}
+
+.ps-slot-divider{position:absolute;width:1px;background:#b3976c;pointer-events:none}
