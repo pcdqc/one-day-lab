@@ -21,7 +21,7 @@ Page({
   _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _scrollRequest: 0, _raf: null as number | null,
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
   _layoutGen: 0, _layoutWindow: '', _layoutSize: null as { width: number; height: number } | null,
-  data: { view: 'prepare', large: false, roomy: false, redesign: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
+  data: { view: 'prepare', large: false, roomy: false, redesign: false, brandArt: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
     pendingLevel: 0, pendingName: '', pendingDecision: '', pendingStarted: false, levelName: '', levelIntro: '', levelStock: { curve: 2, straight: 2 }, completedCount: 0,
     levelCards: [] as Array<{ id: number; name: string; status: string; current: boolean; started: boolean; selected: boolean; decision: string }>,
     motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
@@ -55,14 +55,14 @@ Page({
       const materialsHeight = (five ? 64 : 80) + 48 * grow, dockHeight = (five ? 52 : 56) + 32 * grow, layoutGaps = (five ? 16 : 20) + 8 * grow;
       const layoutBudget = headerHeight + taskHeight + feedbackHeight + materialsHeight + dockHeight + layoutGaps;
       const side = Math.min((windowWidth - 16) / 5, (available - layoutBudget) / rows);
-      if (side >= 48) return { redesign: true, headerHeight, taskHeight, feedbackHeight, materialsHeight, dockHeight, layoutGaps, layoutBudget,
+      if (side >= 48) return { redesign: true, brandArt: windowWidth - 16 - (this.data.large ? 120 : 104) - 8 >= 178, headerHeight, taskHeight, feedbackHeight, materialsHeight, dockHeight, layoutGaps, layoutBudget,
         avatarSize: 48 + 16 * grow, materialFace: Math.min(materialsHeight - 18, 58 + 28 * grow), toolIcon: Math.min(28, 18 + (dockHeight - 52) * 10 / 36),
         width: side * 5, height: side * rows, safe, roomy: true, narrowHeader: false, fixedFits: true, scrollTap: false, fits: true, scrollViewport: 0 };
     }
     const cell = Math.max(0, Math.min((windowWidth - 16) / 5, (available - budget) / rows));
     const fixedFits = cell >= 48, scrollTap = !fixedFits && windowWidth >= 240;
     const side = scrollTap ? 48 : cell;
-    return { redesign: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18,
+    return { redesign: false, brandArt: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18,
       width: side * 5, height: side * rows, safe, roomy: !scrollTap && u > 0, narrowHeader: windowWidth <= 300,
       fixedFits, scrollTap, fits: fixedFits || scrollTap, scrollViewport: Math.max(1, available - 152),
       materialsHeight: scrollTap ? 48 : 48 + 16 * u, dockHeight: scrollTap ? 48 : 48 + 8 * u,

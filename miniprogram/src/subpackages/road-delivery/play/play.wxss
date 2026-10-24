@@ -134,3 +134,15 @@
 .rd-material-preview{background:linear-gradient(#fff9e9,#f7ebcf);box-shadow:inset 0 2px 0 #fffdf5,inset 0 -3px 0 #b5a078,inset 2px 0 0 #e5d5b3,inset -2px 0 0 #e5d5b3}
 .rd-dock>button:not(.rd-primary):not([disabled]){background:linear-gradient(#e4f6ff,#bddfec);box-shadow:inset 0 3px 0 #f6fcff,inset 0 -3px 0 #8db7cd,inset 2px 0 0 #edfaff,inset -2px 0 0 #edfaff}
 .rd-workbench .rd-primary:not([disabled]){background:linear-gradient(#ffe983,#ffce49);box-shadow:inset 0 3px 0 #fff5bf,inset 0 -3px 0 #dca82c,inset 2px 0 0 #fff0a0,inset -2px 0 0 #fff0a0}
+
+/* R5: real-letter branding, confined to the approved R2 title row. */
+.rd-redesign .rd-brand-row{height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;gap:8px}
+.rd-brand-art{position:relative;width:140px;height:34px;flex:0 0 140px;pointer-events:none}
+.rd-brand-letter{position:absolute;top:1px;width:26px;height:32px;line-height:32px;font-size:26px;font-weight:900;letter-spacing:0;color:#fff5ca;text-shadow:-1px -1px 0 #123e53,1px -1px 0 #123e53,-1px 1px 0 #123e53,1px 1px 0 #123e53,-2px 0 0 #fff9df,2px 0 0 #fff9df,0 -2px 0 #fff9df,0 2px 0 #fff9df,-2px -2px 0 #fff9df,2px -2px 0 #fff9df,-2px 2px 0 #fff9df,2px 2px 0 #fff9df}
+.rd-brand-letter-1{left:2px;transform:rotate(-4deg)}
+.rd-brand-letter-2{left:29px;transform:rotate(3deg);color:#ffd951}
+.rd-brand-letter-3{left:56px;transform:rotate(-3deg)}
+.rd-brand-letter-4{left:83px;transform:rotate(4deg);color:#ffd951}
+.rd-brand-umbrella{position:absolute;left:115px;top:2px;width:24px;height:31px;pointer-events:none}
+.rd-brand-level{flex:0 0 30px;width:30px;font-size:18px;line-height:24px;white-space:nowrap;font-weight:600;color:#123e53}
+.rd-redesign .rd-status>.rd-owner{font-weight:400}
