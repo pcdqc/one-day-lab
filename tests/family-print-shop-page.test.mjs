@@ -22,6 +22,12 @@ function parseTemplate(source=fs.readFileSync('miniprogram/src/subpackages/print
  const tag=token[0],[,closing,name]=tag.match(/^<(\/?)([\w-]+)/);if(closing){assert.equal(stack.pop().name,name);continue;}const attrs={};for(const a of tag.slice(name.length+1).matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g))attrs[a[1]]=a[2]??a[3]??true;assert.ok(!('wx:for'in attrs&&('wx:else'in attrs||'wx:elif'in attrs)),'WCC: for must be nested inside an else/elif container');const siblings=stack.at(-1).children;if('wx:else'in attrs||'wx:elif'in attrs){const previous=siblings.at(-1)?.attrs;assert.ok(previous&&('wx:if'in previous||'wx:elif'in previous),'WCC: else/elif requires an adjacent if/elif sibling');}const node={name,attrs,children:[]};siblings.push(node);if(!tag.endsWith('/>'))stack.push(node);
  }assert.equal(stack.length,1);return root.children;}
 const template=parseTemplate();
+function materialSectionNodes(nodes,scope){
+ for(const n of nodes){
+  if(n.children.some(c=>c.attrs.id==='printMaterials'))return n.children.filter(c=>!('wx:if'in c.attrs)||value(c.attrs['wx:if'],scope)).map(c=>c.attrs.id||c.attrs.class||c.name);
+  const found=materialSectionNodes(n.children,scope);if(found)return found;
+ }
+}
 const value=(v,scope)=>typeof v!=='string'?v:/^{{[\s\S]*}}$/.test(v)?vm.runInNewContext('('+v.slice(2,-2)+')',scope):v.replace(/{{([\s\S]*?)}}/g,(_,s)=>String(vm.runInNewContext('('+s+')',scope)));
 function controls(nodes,scope,result=[]){let chain=false,matched=false;for(const n of nodes){const a=n.attrs;let visible=true;if('wx:if'in a){chain=true;matched=visible=Boolean(value(a['wx:if'],scope));}else if('wx:elif'in a){assert.ok(chain);visible=!matched&&Boolean(value(a['wx:elif'],scope));matched||=visible;}else if('wx:else'in a){assert.ok(chain);visible=!matched;matched=true;}else{chain=false;matched=false;}if(!visible)continue;
  const render=local=>{if(n.name==='button'&&a.bindtap&&!value(a.disabled,local))result.push({handler:a.bindtap,event:{currentTarget:{dataset:Object.fromEntries(Object.entries(a).filter(([k])=>k.startsWith('data-')).map(([k,v])=>[k.slice(5),value(v,local)]))}}});controls(n.children,local,result);};
@@ -589,4 +595,14 @@ test('print-v3 actual WXML hides ink on first revealed commit, has one native su
 
  test('print-v3 frame rejects a changed native window before resize callback',async()=>{
  const h=await harness({surface:true}),p=h.enter();h.act(p,'ink');h.act(p,'cover');p.action(h.credential(p,'action',{action:'lift'}));const frame=[...h.frames.values()][0],count=h.drawCount();h.viewport.windowWidth=240;h.frames.clear();frame(210);assert.equal(h.drawCount(),count);p.onResize();assert.equal(h.frames.size,0);assert.equal(p.data.busy,false);assert.equal(p.data.paperFrame,null);assert.equal(p.data.directTouch,false);
+});
+
+test('print material section remains stable while scroll measurement is pending',async()=>{
+ const h=await harness({large:true,width:375,height:603,surface:true}),p=h.enter();h.select(p,6);
+ h.place(p,'家',0);h.tap(p,'cell',{slot:0});assert.equal(p.data.directTouch,true);
+ const before=materialSectionNodes(template,plain(p.data));h.fault.delay=true;p.onWorkScroll();assert.equal(p.data.directTouch,false);
+ assert.deepEqual(materialSectionNodes(template,plain(p.data)),before,'measurement-only state must not insert a row above remove/cancel');
+ h.act(p,'cancel');assert.equal(p.data.selected,null);h.flushQueries();assert.equal(p.data.directTouch,false,'old-session measurement cannot restore touch');
+ p.onWorkScroll();h.flushQueries();assert.equal(p.data.directTouch,true);
+ assert.deepEqual(materialSectionNodes(template,plain(p.data)),before);
 });

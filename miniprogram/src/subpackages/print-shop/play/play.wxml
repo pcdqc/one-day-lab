@@ -54,7 +54,7 @@
        <block wx:if="{{textBoard}}">
         <view class="ps-selection">字槽按版面从左到右，印面左右相反。</view>
         <view class="ps-slot-row"><button wx:for="{{slots}}" wx:key="slot" class="ps-slot {{item.selected?'ps-selected':''}}" disabled="{{!editable}}" data-token="{{token}}" data-slot="{{item.slot}}" bindtap="cell" aria-label="{{item.name}}槽，{{item.glyph}}"><text>{{item.glyph}}</text></button></view>
-        <view class="ps-selection">{{selection}}</view><view wx:if="{{!directTouch}}" class="ps-selection">点字块，再点下方字槽按钮；这里不用拖动。</view>
+        <view class="ps-selection">{{selection}}</view><view class="ps-selection">点字块，再点下方字槽按钮。</view>
         <view class="ps-tray {{narrow?'ps-two-columns':''}}" id="printMaterials"><button wx:for="{{tray}}" wx:key="glyph" class="ps-type {{item.selected?'ps-selected':''}}" disabled="{{!editable || !item.available}}" data-token="{{token}}" data-glyph="{{item.glyph}}" bindtap="material" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.glyph}}字块，{{item.available?'在字盘':'在印版'}}"><image src="../assets/type-{{item.asset}}.svg" mode="aspectFit" aria-hidden="true"/><text>{{item.glyph}}</text><text class="ps-stock">{{item.available?'在盘':'在版'}}</text></button></view>
         <view class="ps-secondary-row"><button disabled="{{!canRemove}}" data-token="{{token}}" data-action="remove" bindtap="action">取回字盘</button><button disabled="{{!editable || (!material && selected===null)}}" data-token="{{token}}" data-action="cancel" bindtap="action">取消选择</button></view>
        </block>
