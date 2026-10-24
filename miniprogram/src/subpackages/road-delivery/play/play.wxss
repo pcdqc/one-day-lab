@@ -146,3 +146,19 @@
 .rd-brand-umbrella{position:absolute;left:115px;top:2px;width:24px;height:31px;pointer-events:none}
 .rd-brand-level{flex:0 0 30px;width:30px;font-size:18px;line-height:24px;white-space:nowrap;font-weight:600;color:#123e53}
 .rd-redesign .rd-status>.rd-owner{font-weight:400}
+
+/* Quiet rest presentation encourages leaving the screen; time policy is unchanged. */
+.rd.rd-rest{background:#e8ede7;color:#314b43}
+.rd-rest .rd-header{background:#e8ede7}
+.rd-rest .rd-status{color:#314b43}
+.rd-rest .rd-header>button{background:#d7e1d8;border-color:#b5c2b7;box-shadow:none;color:#314b43}
+.rd-rest-content{width:100%;max-width:360px;box-sizing:border-box;margin:0 auto;padding:48px 24px 32px;font-size:20px;line-height:1.65;word-break:normal;overflow-wrap:break-word}
+.rd-rest-title{font-size:26px;line-height:1.4;font-weight:700;margin-bottom:28px}
+.rd-rest-action{margin-bottom:20px}
+.rd-rest-hint{font-size:18px;color:#54665d;margin-bottom:24px}
+.rd-rest-state{margin-bottom:36px}
+.rd-rest .rd-rest-exit{width:100%;min-height:52px;background:#d7e1d8;border-color:#b5c2b7;box-shadow:none;color:#314b43;font-size:20px;line-height:1.4;padding:8px 6px}
+.rd-large .rd-rest-content,.rd-large .rd-rest-exit{font-size:22px}
+.rd-large .rd-rest-title{font-size:28px}
+.rd-large .rd-rest-hint{font-size:20px}
+@media (max-height:600px){.rd-rest-content{padding-top:28px}}

@@ -21,7 +21,7 @@ Page({
   _rect: null as Rect | null, _trayRect: null as Rect | null, _canvasGen: 0, _drawGen: 0, _scrollRequest: 0, _raf: null as number | null,
   _gesture: null as Gesture | null, _ghost: null as { road: Road; x: number; y: number } | null,
   _layoutGen: 0, _layoutWindow: '', _layoutSize: null as { width: number; height: number } | null,
-  data: { view: 'prepare', large: false, roomy: false, redesign: false, brandArt: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18, token: 0, restSeconds: 0, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
+  data: { view: 'prepare', large: false, roomy: false, redesign: false, brandArt: false, headerHeight: 48, taskHeight: 56, feedbackHeight: 56, avatarSize: 48, materialFace: 30, toolIcon: 18, token: 0, restSeconds: 0, restHasGame: false, width: 240, height: 192, safe: 0, fits: true, fixedFits: true, scrollTap: false, scrollViewport: 0, scrollTarget: '', scrollAnchor: 0, materialsHeight: 48, dockHeight: 48, layoutGaps: 8, layoutBudget: 264, tools: false, panel: 'help', canvasError: false,
     pendingLevel: 0, pendingName: '', pendingDecision: '', pendingStarted: false, levelName: '', levelIntro: '', levelStock: { curve: 2, straight: 2 }, completedCount: 0,
     levelCards: [] as Array<{ id: number; name: string; status: string; current: boolean; started: boolean; selected: boolean; decision: string }>,
     motion: true, busy: false, game: null as RoadState | null, selected: null as Pad | null, material: null as Road | null,
@@ -162,7 +162,7 @@ Page({
         if (this._game) this._game = reduceRoad(this._game, { type: 'pause' });
         this.releaseCanvas(); this._choiceActive = false; this._notice = ''; this.setData({ selected: null, material: null }); ++this._session;
       }
-      this.setData({ view: 'rest', restSeconds, token: this._session });
+      this.setData({ view: 'rest', restSeconds, restHasGame: this._game !== null, token: this._session });
     } else if (this.data.view === 'rest' || this.data.view === 'pending' || (this.data.view === 'prepare' && this._game)) {
       ++this._session; this.setData({ view: this._game ? 'play' : 'prepare', restSeconds: 0, token: this._session }); this.paint(); this.measureLayout();
     }

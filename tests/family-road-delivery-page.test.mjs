@@ -701,3 +701,17 @@ test('R5真实模板仅在R2且品牌有空间时显示艺术标题，旧布局�
   p.onHide();
  }
 });
+
+test('安静休息真实模板移除环境和秒数，状态来自当前局，退出仍走原token路径',async()=>{
+ const h=await harness(),p=h.enter();h.place(p,'D','SW');const saved=plain(p._game);h.advance(11*60000);h.pulse();
+ assert.equal(p.data.view,'rest');assert.equal(p.data.restHasGame,true);assert.ok(p.data.restSeconds>0);
+ const visible=c=>renderedRoad(p).some(({node})=>String(node.attrs.class||'').split(' ').includes(c));
+ assert.equal(visible('rd-environment'),false);assert.equal(visible('rd-rest-current'),true);assert.equal(visible('rd-rest-no-game'),false);
+ assert.doesNotMatch(fs.readFileSync(path.join(source,'subpackages/road-delivery/play/play.wxml'),'utf8'),/restSeconds/);
+ const exits=buttons(templates.road,p.data).filter(b=>b.handler==='home');assert.equal(exits.length,2);for(const e of exits)assert.equal(e.event.currentTarget.dataset.token,p.data.token);
+ assert.deepEqual(plain(p._game),saved);h.advance(10*60000);h.pulse();assert.equal(p.data.view,'play');assert.equal(visible('rd-environment'),true);assert.equal(visible('rd-rest-current'),false);assert.deepEqual(plain(p._game),saved);
+ h.advance(11*60000);h.pulse();h.tap(p,'home');p.onUnload();
+ // A cold app starts without the in-memory preparation flag but retains its real rest deadline.
+ const cold=await harness();cold.advance(32*60000);cold.storage.set(KEY,structuredClone(h.storage.get(KEY)));const fresh=cold.enter();assert.equal(fresh.data.view,'rest');assert.equal(fresh.data.restHasGame,false);
+ assert.ok(renderedRoad(fresh).some(({node})=>node.attrs.class==='rd-rest-state rd-rest-no-game'));fresh.onHide();
+});
