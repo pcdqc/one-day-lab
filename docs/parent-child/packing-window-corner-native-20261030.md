@@ -117,3 +117,5 @@ packing-l6-alternate-native-r1.json及冻结105条动作含6张成功图/hash；
 检查器改room src的S144/145只证属性与资源错误，旧背景仍在、节点未退役，**不证组件binderror**；误名packing-room-image-error-240-large.png排除成功。S146尝试Add attribute反而增加重复src，未写成恢复；随后实际切点按图→箱体画面重建节点，S150核原始background.jpg、无missing src、B保持。没有源码/配置或存储修改，没有清日志/缓存。
 
 随后8项src/dist美术故障副本（书/背景/框角/底）经精确基线核对和备份临时替换。热重载后首页入口与准备按钮多次无预期响应，普通编译后曾实际进入prepare但确认仍无结果，未达到真实image error回调场景；不诊断为已确认的新产品缺陷，也不宣称回退通过。底部方框圆控制实际是终止模拟器，后普通编译重启，不算onHide/background验证。已用packing-art-fault-fixture-r1.mjs --restore恢复全部8文件；复核全216输入/153产物无mismatch，故障脚本不得重跑apply。重新编译后实际稳定首页，packing-restored-home-after-art-fault-r1.png保存同帧。故障期与恢复期使用独立日志及manifest身份，没有把临时坏图算d685干净输入。真实预算/时钟/共享记录未手改；输入问题根因及art error/resize/后台矩阵仍开放。
+
+新目标轮续验：实际仍是已恢复的首页；只做标题栏焦点观察，没有得到输入原因的新证明，不再重复编译或改源码试错。已请用户手动做一次收纳入口/准备动作以区分自动化输入与产品不响应，回复仍待。独立工作完成冻结目标/原生240 L6初始图的宽度归一对照，保留选择状态不一致、目标536/原生裁切约532和其他不可转授边界；详见packing-fidelity-followup-20261030.md及packing-fidelity-r1/manifest.json。这不是新原生操作通过，也未实施背景适配提案。
