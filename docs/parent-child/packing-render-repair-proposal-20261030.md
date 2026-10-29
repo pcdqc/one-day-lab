@@ -66,3 +66,7 @@ RR-NATIVE-01本轮页面定向55/55、完整check1371/1371通过；与前轮57�
 后续原生结果：6f72的240/320大字指定裁切反例，已由新Astra原生验收角色01a1895e-cfd1-7053-a54f-a716f1a2caeb重新看16张packet图及P3图、核冻结103条动作，packing-native-acceptance-review-r0为APPROVE_SCOPED，RR-NATIVE-01为CLOSED_SCOPED_240_320_COUNTEREXAMPLES。旧混合动作日志已保留归档并校正映射，独立核对通过；不得用旧混合文件的顶层版本解释后续动作。375/同版L6及完整矩阵仍未通过。
 
 次级按钮P3仅给.pb-secondary的直接button加align-self:flex-start，保留两列、18/22px、至少48px与完整原因；只避免左侧随右侧说明拉高，不缩短整行或改流程。完整check1371/1371及受影响官方WCC/WCSC各新1通过；input fb3349f19adf193d769c9f2869e01a78f906f721bbbbfa5a2d23deb693293264，216输入/153产物，总包3,837,838B，余356,466B，日志check-r3/compile-r3及build/verification-r3.json。尚未提交/独立代码复评/同步或原生验证，运行版仍6f72。
+
+P3后续身份：d685d150ca96474db97969d2c53f69601454c3bb，独立代码复评packing-secondary-code-review-r1限定通过；2项source/dist样式白名单已同步，全清单匹配、备份保留。原生实际编译首页后240大字准备页继续真实休息，P3对齐仍待自然恢复。375 L1预览/取消的6f72补证见native文档及375-partial-r1，不作P3对齐证明。
+
+后续已验：packing-secondary-native-review-r2限定关闭240大字辅助按钮P3，含实际尺寸推导、完整原因和取消选择保书→撤销空板。packing-l6-native-review-r3限定接受同版240大字替代B、盒前一格空通道、双任务顺序通过与两次返回恢复；6图/hash和105条冻结动作保留。双通过后的改装/undo尚未实际执行，误名edit帧实际休息并排除。完整原生/真机/用户与签收仍不通过；不以这些限定闭环宣布整产品完成。
