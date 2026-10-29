@@ -162,3 +162,10 @@
 .rd-large .rd-rest-title{font-size:28px}
 .rd-large .rd-rest-hint{font-size:20px}
 @media (max-height:600px){.rd-rest-content{padding-top:28px}}
+
+/* Impeccable: the toy scene keeps its detail; operation chrome recedes. */
+.rd-header>button{background:#f6f8f0;border-color:#b7c6bd;border-radius:8px;box-shadow:none;color:#253b34}
+.rd-task,.rd-feedback{background:#f7f6ed;color:#253b34;border-radius:8px}
+.rd-workbench{background:#e4ece5;box-shadow:none}
+.rd-dock>button:not(.rd-primary):not([disabled]){background:#f7f8f0;border-color:#b7c6bd;box-shadow:none;border-radius:8px;color:#253b34}
+.rd-workbench .rd-primary:not([disabled]){background:#365e4d;color:#fff;box-shadow:none;border-radius:8px}

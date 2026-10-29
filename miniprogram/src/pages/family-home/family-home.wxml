@@ -1,26 +1,32 @@
-<view class="family {{state.large ? 'large' : ''}}">
+<view class="family home-page {{state.large ? 'large' : ''}}">
   <view wx:if="{{storageUnavailable}}" class="notice" role="alert">暂时读不到本机记录，当前内容尚未更新。<button class="secondary" data-read-token="{{readToken}}" bindtap="retryRead">重新读取</button></view>
- <view class="home-toolbar"><view class="brand">一起长大 <text class="brand-dot">✳</text></view><button class="font-toggle" bindtap="large" aria-label="{{state.large?'切换标准字号':'切换大字模式'}}">Aa {{state.large?'标准字':'大字'}}</button></view>
+ <view class="home-toolbar"><view class="brand">一起长大</view><button class="font-toggle" bindtap="large" aria-label="{{state.large?'切换标准字号':'切换大字模式'}}">{{state.large?'标准字':'大字'}}</button></view>
 
  <block wx:if="{{mode === 'role'}}">
-  <view class="hero"><view class="eyeline">家庭游戏屋</view><view class="headline">今天，<view>一起长大一点。</view></view><view class="mascot"><view class="ear left"></view><view class="ear right"></view><view class="face">● ᴗ ●</view><view class="leaf">✦</view></view></view>
-  <view class="lead">学习、游戏，选一个开始</view>
-  <button class="role-card fox-card" bindtap="road"><view class="fox-seal">路</view><view><view class="role-title">拼路送伞 · 六关小镇</view><view class="role-desc">材料有限 · 取伞后再改办法<view>建议8–9岁，可和家人共读 · 内部草稿</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card shadow-card" bindtap="shadowPlay"><view class="shadow-seal">影</view><view><view class="role-title">影子搭搭乐 · 六关光影</view><view class="role-desc">挪灯与挡板 · 留一扇亮窗<view>建议8–9岁，可和家人共读 · 内部草稿</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card print-card" bindtap="printShop"><view class="print-seal">印</view><view><view class="role-title">小街印书铺 · 六关工艺</view><view class="role-desc">排字与套色 · 印出一页小书<view>建议8–9岁，可和家人共读 · 内部草稿</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card shadow-card" bindtap="waterShare"><view class="shadow-seal">水</view><view><view class="role-title">山泉分水站 · 六关量水</view><view class="role-desc">有限的水 · 分给两处花园<view>建议8–9岁，可和家人共读 · 内部草稿</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card print-card" bindtap="packingBox"><view class="print-seal">箱</view><view><view class="role-title">咔哒出发箱 · 六关收纳</view><view class="role-desc">摆得下，也要拿得出<view>建议8–9岁，可和家人共读 · 内部草稿</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card fox-card" bindtap="balanceWorkshop"><view class="fox-seal">衡</view><view><view class="role-title">小小平衡台 · 六关试摆</view><view class="role-desc">挪配重与支点 · 让横梁平衡<view>建议8–9岁，可和家人共读 · 内部草稿</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card fox-card hide-card" bindtap="paperHide"><view class="fox-seal">藏</view><view><view class="role-title">窗边捉迷藏</view><view class="role-desc">这次你来藏 · 看奶奶怎么找<view>建议8–9岁，可和家人一起玩</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card fox-card" bindtap="paperFox"><view class="fox-seal">寻</view><view><view class="role-title">窗边小侦探</view><view class="role-desc">找回纸狐狸 · 动动桌上的东西<view>建议8–9岁短文读者，可共读</view></view></view><text class="arrow">→</text></button>
-  <button class="role-card adult-card" bindtap="adult"><view class="role-icon">☕</view><view><view class="role-title">大人的学习屋</view><view class="role-desc">分龄知识 · 回应练习</view></view><text class="arrow">→</text></button>
-  <button class="role-card child-card" bindtap="kids"><view class="role-icon">🧩</view><view><view class="role-title">孩子的游戏屋</view><view class="role-desc">3–6岁 · 点一点就能玩</view></view><text class="arrow">→</text></button>
-  <button class="role-card theatre-card" bindtap="theatre"><view class="theatre-seal">戏</view><view><view class="role-title">纸上戏班</view><view class="role-desc">8–9岁阅读冒险 · 给故事换个办法</view></view><text class="arrow">→</text></button>
-  <button class="secondary" bindtap="team">🤝 我们一起玩 →</button>
-  <view class="footnote">不用登录 · 记录留在本机</view>
+  <view class="home-intro"><view class="home-heading">一起动手，<view>试试新办法</view></view></view>
+  <view class="home-context"><view>六个小游戏，每个六关。</view><view>建议8–9岁，可和家人共读 · 内部草稿</view></view>
+  <view class="home-directory">
+   <button class="home-entry" bindtap="road"><view class="entry-copy"><view class="entry-title">拼路送伞</view><view class="entry-description">材料有限，取伞后再改办法</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="printShop"><view class="entry-copy"><view class="entry-title">小街印书铺</view><view class="entry-description">排字与套色，印出一页小书</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="shadowPlay"><view class="entry-copy"><view class="entry-title">影子搭搭乐</view><view class="entry-description">挪灯与挡板，留一扇亮窗</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="waterShare"><view class="entry-copy"><view class="entry-title">山泉分水站</view><view class="entry-description">有限的水，分给两处花园</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="packingBox"><view class="entry-copy"><view class="entry-title">咔哒出发箱</view><view class="entry-description">摆得下，也要拿得出</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="balanceWorkshop"><view class="entry-copy"><view class="entry-title">小小平衡台</view><view class="entry-description">挪配重与支点，让横梁平衡</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+  </view>
+  <view class="home-section"><view class="home-section-title">换一种玩法</view><view class="home-context">建议8–9岁，可和家人共读</view>
+   <button class="home-entry" bindtap="paperHide"><view class="entry-copy"><view class="entry-title">窗边捉迷藏</view><view class="entry-description">这次你来藏，看奶奶怎么找</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="paperFox"><view class="entry-copy"><view class="entry-title">窗边小侦探</view><view class="entry-description">8–9岁短文读者，可和家人共读</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="theatre"><view class="entry-copy"><view class="entry-title">纸上戏班</view><view class="entry-description">8–9岁阅读冒险，给故事换个办法</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+  </view>
+  <view class="home-section"><view class="home-section-title">家人的空间</view>
+   <button class="home-entry" bindtap="adult"><view class="entry-copy"><view class="entry-title">大人的学习屋</view><view class="entry-description">分龄知识 · 回应练习</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="kids"><view class="entry-copy"><view class="entry-title">孩子的游戏屋</view><view class="entry-description">3–6岁，点一点就能玩</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+   <button class="home-entry" bindtap="team"><view class="entry-copy"><view class="entry-title">我们一起玩</view><view class="entry-description">和家人合作，完成一件小事</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+  </view>
+  <view class="footnote home-footer">不用登录 · 记录留在本机</view>
  </block>
  <block wx:elif="{{mode === 'hide-prepare'}}"><view class="play-preparation"><view class="headline compact">第一次，一起藏</view><view class="lead">请大人陪着读小满的话，让孩子自己摆弄狐狸和书。</view><view class="body">可拖动，也可点选再放；随时退出。继续使用家里设置的游戏时间和休息，确认只记在本次打开期间。</view><button class="primary" bindtap="confirmPaperHide">大人确认，一起藏 →</button><button class="secondary" bindtap="back">先返回</button></view></block>
  <block wx:elif="{{mode === 'fox-prepare'}}"><view class="play-preparation"><view class="headline compact">第一次，一起找</view><view class="lead">请大人陪着读第一张纸条，让孩子自己动动桌上的东西。</view><view class="body">随时可以退出；继续使用家里设置的游戏时间和休息。这个确认只记在本次打开期间。</view><button class="primary" bindtap="confirmPaperFox">大人确认，一起找 →</button><button class="secondary" bindtap="back">先返回</button></view></block>
- <block wx:elif="{{mode === 'prepare'}}"><view class="play-preparation"><view class="prepare-icon">🧩</view><view class="headline compact">请大人确认</view><view class="lead">3–6 岁小游戏，可随时重试和退出。</view><view class="body">第一次陪孩子看示范；下次点击就能进入。</view><button class="primary" bindtap="confirmPlay">大人确认，开始玩 →</button><button class="secondary" bindtap="back">先返回</button></view></block>
- <block wx:elif="{{mode === 'gate'}}"><view class="hero small"><view class="big-icon">🌳</view><view class="headline">请大人来帮一下</view></view><view class="lead">{{message || '长按下面按钮，返回大人区。'}}</view><button class="primary" bindlongpress="unlock">长按这里 · 我是大人</button><view class="footnote">仅防止误触，不验证身份。</view><button class="secondary" bindtap="back">返回首页</button></block>
+ <block wx:elif="{{mode === 'prepare'}}"><view class="play-preparation"><view class="headline compact">请大人确认</view><view class="lead">3–6 岁小游戏，可随时重试和退出。</view><view class="body">第一次陪孩子看示范；下次点击就能进入。</view><button class="primary" bindtap="confirmPlay">大人确认，开始玩 →</button><button class="secondary" bindtap="back">先返回</button></view></block>
+ <block wx:elif="{{mode === 'gate'}}"><view class="hero small"><view class="headline">请大人来帮一下</view></view><view class="lead">{{message || '长按下面按钮，返回大人区。'}}</view><button class="primary" bindlongpress="unlock">长按这里 · 我是大人</button><view class="footnote">仅防止误触，不验证身份。</view><button class="secondary" bindtap="back">返回首页</button></block>
 </view>

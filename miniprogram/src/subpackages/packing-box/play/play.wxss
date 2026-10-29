@@ -10,3 +10,8 @@
 
 .pb-drag-surface{position:absolute;inset:0;z-index:2;background:transparent}
 .pb-workbench{border-top:1px solid #d1c7b1;border-bottom:1px solid #d1c7b1;padding:10px 0;margin:12px 0}.pb-work-feedback{min-height:52px;box-sizing:border-box;line-height:26px;padding:4px 0;color:#604c2a;overflow-wrap:anywhere}.pb-large .pb-work-feedback{min-height:68px;line-height:30px}.pb-work-feedback>text{display:block}.pb-guide{line-height:1.45}.pb-control-unit{min-width:0}.pb-control-unit>button{width:100%}.pb-control-reason{margin-top:5px;line-height:1.45;color:#596653;overflow-wrap:anywhere}.pb-edit-pair{display:flex;gap:8px;margin-top:8px}.pb-edit-pair>.pb-control-unit{flex:1;width:0}.pb-secondary>.pb-control-unit{flex:0 0 calc((100% - 8px)/2);width:calc((100% - 8px)/2)}.pb-secondary>.pb-control-unit.pb-wide{flex-basis:100%;width:100%}.pb-run-control,.pb-return-control{margin:12px 0}.pb-result>button{width:100%;margin-top:10px}.pb-piece-name{display:flex;align-items:center;justify-content:center;gap:6px}.pb-stock-shape{border:2px solid #304b42;background:#e7ecdd;box-sizing:content-box;flex-shrink:0}.pb-preview-actions:empty{display:none}
+
+/* Impeccable: ordinary controls only; selected and board geometry stay intact. */
+.pb button{background:#fffdf7;border-color:#aebfb0;border-radius:8px;box-shadow:none;color:#253b34}
+.pb .pb-primary{background:#365e4d;color:#fff;border-color:#365e4d}
+.pb-header{background:#f4f5ed}

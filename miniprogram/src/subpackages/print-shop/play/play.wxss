@@ -28,3 +28,9 @@ page{height:100%;background:#f4eedf}
 .ps-start-back{position:absolute;background:#edeadb;pointer-events:none}.ps-ink-bounds{position:absolute;box-sizing:border-box;border:1px solid;pointer-events:none}
 
 .ps-slot-divider{position:absolute;width:1px;background:#b3976c;pointer-events:none}
+
+/* Impeccable: paper and printing blocks remain the visual focus. */
+.ps button{background:#f7f8f2;border-color:#aebfb9;border-radius:8px;box-shadow:none;color:#253b34}
+.ps-task,.ps-selection,.ps-feedback{background:#f6f3e8;color:#253b34;border-radius:8px}
+.ps-dock{background:#dde7e1}
+.ps .ps-primary{background:#365e4d;border-color:#365e4d;color:#fff}
