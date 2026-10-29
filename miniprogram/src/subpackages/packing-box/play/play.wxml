@@ -13,7 +13,6 @@
   </view>
   <view wx:if="{{previewTile}}" class="pb-ghost {{previewValid?'':'pb-ghost-invalid'}}" style="left:{{previewTile.left}}px;top:{{previewTile.top}}px;width:{{previewTile.width}}px;height:{{previewTile.height}}px" aria-hidden="true">
     <image wx:if="{{!native && !artFailures[previewTile.id]}}" class="pb-sprite" style="{{previewTile.sprite}}" src="{{artRoot+previewTile.id+'.png'}}" mode="aspectFit" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="{{previewTile.id}}" binderror="artError"></image>
-    <text>试摆{{previewTile.name}} · 未放下</text>
   </view>
   <view class="pb-grid" style="width:{{width}}px;height:{{height}}px">
     <view class="pb-row" wx:for="{{rows}}" wx:for-item="row" wx:key="key">

@@ -363,6 +363,25 @@ test('窗边B：窄屏格位、正式/试摆旋转与命中平面使用同一尺
  h.action('commit');assert.deepEqual(plain(p._states[2].layout.tube),[0,0,1]);const tile=p.data.tiles.find(x=>x.id==='tube');assert.equal(tile.width,p.data.cellSize*3-8);assert.equal(tile.height,p.data.cellSize-8);assert.match(tile.sprite,/rotate\(90deg\)/);
  assert.equal(p.data.previewTile,null);assertMountedPainting(h,'rotated confirmation');
 });
+test('预览说明独立于裁切几何：窄屏大字越界和单格仍挂载完整外部状态，取消保正式',()=>{
+ const grid=nodes.find(n=>n.name==='template'&&n.attrs.name==='packingGrid');
+ const ghost=grid.children.find(n=>String(n.attrs.class||'').startsWith('pb-ghost '));
+ assert.ok(ghost);assert.equal(ghost.children.some(n=>n.name==='text'),false,'clipped ghost must not own state copy');
+ for(const width of [240,320]){
+  const h=harness(),{p}=h;h.viewport.windowWidth=width;h.family.patchState({large:true});p.onResize();h.tap('prepare');
+  const check=(valid,formal)=>{
+   assert.equal(p.data.previewValid,valid);assert.match(p.data.workFeedback,/还没有放下/);assert.ok(p.data.selectedName);
+   const v=h.visual(),i=v.findIndex(n=>n.className==='pb-work-feedback');assert.ok(i>=0);
+   assert.equal(v[i+1].name,'text');assert.equal(v[i+1].text,p.data.workFeedback,'full live feedback outside board');
+   assert.equal(h.buttons().some(b=>b.dataset.action==='commit'),valid);assert.ok(h.buttons().some(b=>b.dataset.action==='cancel'));
+   assert.deepEqual(plain(p._states[p._current].layout),formal);h.action('cancel');assert.deepEqual(plain(p._states[p._current].layout),formal);
+  };
+  const first=plain(p._states[1].layout);h.tap('select',{id:'mat'});h.tap('cell',{x:2,y:0});check(false,first);
+  h.tap('select',{id:'book'});h.tap('cell',{x:2,y:0});check(true,first);
+  h.choose(2);const second=plain(p._states[2].layout);h.tap('select',{id:'tube'});h.tap('cell',{x:0,y:0});check(false,second);
+  h.tap('cell',{x:0,y:0});h.action('rotate');check(true,second);
+ }
+});
 test('窗边B：零距离仍有阻挡线，空通道到最近障碍或出口，试拿只移前沿',()=>{
  const h=harness(),{p}=h;h.tap('prepare');h.choose(6);assert.equal(p.data.frameParts.length,9);h.tap('chooseMission',{mission:'matOnly'});h.action('start');h.tap('select',{id:'mat'});
  assert.equal(p.data.frameParts.length,6);assert.ok(p.data.frameParts.every(x=>!x.id.startsWith('2')));assert.equal(p.data.sweepBand,null);assert.equal(p.data.blockerLine.top,p.data.cellSize*2-2.5);

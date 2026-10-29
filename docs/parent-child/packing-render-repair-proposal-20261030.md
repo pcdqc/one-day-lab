@@ -1,6 +1,6 @@
 # 收纳B原生遮挡：渲染修正方案
 
-方案基线为f1a65fbe0fc43d6aa88eb5ac18fe6de69f69b9f0。独立“Astra 收纳窗边出发角具体方案审查”已给APPROVE_RENDER_REPAIR_SCOPED，报告render-repair-design-review-r0.md/json；下列路线已获限定实施通过，当前正在工作树实施，代码与原生仍待验证。它只替代V2的Canvas专属条目，不替换已批准视觉/规则。
+方案基线为f1a65fbe0fc43d6aa88eb5ac18fe6de69f69b9f0。独立“Astra 收纳窗边出发角具体方案审查”已给APPROVE_RENDER_REPAIR_SCOPED，报告render-repair-design-review-r0.md/json；下列路线已获限定实施通过，已实施于701bab92511be7fa78c89014eede660bbf461502，独立代码限定通过并已受控同步，原生复验正在进行。它只替代V2的Canvas专属条目，不替换已批准视觉/规则。
 
 ## 已有证据
 
@@ -34,7 +34,7 @@ NATIVE-OBS-L2-01：实际Canvas格线与不透明正式色块遮住DOM照片/底
 
 两份project配置保持完全不读/hash/复制/写/暂存，原WIP不覆盖，无提交推送/发布权限扩展。当前产品目标active，不提供新的验收候选。
 
-## 实施与工程证据（原生仍待同步复验）
+## 实施与工程证据（原生复验进行中）
 
 收纳Page已移除Canvas节点/scene依赖、初始化、ctx/ready/error和失去作用的重试入口；正式实体只走一组view，照片、真名、填充与占地边界同在，格线在实体下方。无图/native及floor失败使用较深网格；选中/扫掠/阻挡/ghost继续使用真实模型投影和独立事件面。
 
@@ -44,4 +44,16 @@ NATIVE-OBS-L2-01：实际Canvas格线与不透明正式色块遮住DOM照片/底
 
 最新定向57/57、完整check1370/1370；官方WCC新1/复用16、WCSC新1/复用17，均退出0。输入3872e048974db04fb4becbb599ff63541791811b6ec15b3e34f15c0a282a83a8，216输入、153产物；主包1,444,708B、收纳595,073B、总3,837,954B，余356,350B。日志render-repair-targeted-r3.log、render-repair-check-r1.log、render-repair-compile-r1.log，build/verification-r1.json。仅静态/模拟工程证据，未关闭原生遮挡或旧偶发输入事故。
 
-r0定向最初18失败中17项为跨VM数组原型比较、1项为测试在navBusy时选物件，均修正实际测试迁移；r1剩余一项为拖动开启时试图点本应禁用的模式切换，改为用户可达的先取消再切换。失败日志保留，不放宽产品准入。父线自查追踪valid→sync→apply→render、startClock/onHide、旧布局/测量及artError，未修改这些合同的业务结果；平台绘制、物理设备与用户接受仍待实际证据。修正后精确base/head独立代码审查尚待进行。
+r0定向最初18失败中17项为跨VM数组原型比较、1项为测试在navBusy时选物件，均修正实际测试迁移；r1剩余一项为拖动开启时试图点本应禁用的模式切换，改为用户可达的先取消再切换。失败日志保留，不放宽产品准入。父线自查追踪valid→sync→apply→render、startClock/onHide、旧布局/测量及artError，未修改这些合同的业务结果；平台绘制、物理设备与用户接受仍待实际证据。修正后精确base/head独立代码审查已限定通过；原生矩阵尚未通过。
+
+实施提交701bab92511be7fa78c89014eede660bbf461502，代码复审新建“Astra 收纳统一图层代码审查”（01a18904-08bd-7bc1-9fb8-008dfa46f75b，gpt-6-astra），接续旧代码角色01a18892-3744-7182-b398-990d196cfff8。新范围进入渲染实现阶段，未fork旧历史、不转授旧静态通过。代码base为f1a65fb，方案角色仍是同款短范围复审的01a18825。该新角色已针对准确base/head给出APPROVE_SCOPED、零发现，报告render-repair-code-review-r0.md/json；仅准入已授权受控同步与原生复验，不代表合入或新验收候选通过。
+
+受控同步已完成7项：3 source、3 dist及已退役scene源文件移除，移除前核原hash并备份。预检全部旧输入/产物与前一清单一致；同步后216输入和153产物匹配本轮清单，退役scene不再存在。脚本sync-render-repair.mjs仅显式play白名单，排除两份配置；结果render-repair-sync-r1.json。原生普通编译后已实际进入首页及新版收纳准备页，当前遵守真实休息等待，不重置记录/预算。新渲染的正式物件与交互仍待后续真实动作证明。
+
+## 原生复评与RR-NATIVE-01修正中
+
+新代码角色实际看完17张新版选定原图及动作，render-repair-native-review-r1.md/json为REQUEST_CHANGES_SCOPED：限定确认L2正式图层与旋转合盖、L6阻挡共现，另列P2 RR-NATIVE-01：越界ghost内部长状态文案被正确的board几何裁切连带裁掉。它是既有布局被新证据揭示，并非已证明去Canvas引入；外部真名、未放下与原因完整，非法确认仍被拒。
+
+当前最小修正保留preview原始位置/尺寸/旋转、图片/虚线与裁切，移除ghost内部重复长标签及其文字样式，完整说明继续由现有箱外工作台的选中真名+workFeedback承担。不缩18/22px、不省略状态、不扩大占地/放开裁切，不新增图片准入或状态对象。实际WXML新增240/320大字的L1右越界、单格有效、L2竖越界与横有效检查，核完整外部状态、确认禁用/可取消及取消后正式布局不变。工程验证和新head复评正在进行；运行目录仍为701bab9，尚未同步此文字修正。
+
+RR-NATIVE-01本轮页面定向55/55、完整check1371/1371通过；与前轮57项合并定向的范围不同，55为仅Page文件，规则未改并由完整check覆盖。官方WCC/WCSC各新1/分别复用16、17且退出0；输入5cccb420859313b1a934337af1b84d6d229c298bf15583db92f5b35d80a19178，总包3,837,794B、余356,510B。日志targeted-r4/check-r2/compile-r2及build/verification-r2.json。父线核实际净差异仅删除内部文字/样式、添加真实模板回归，现有外部说明/几何/准入保持；静态证据不能替代修正后原生复验，新提交仍须独立复评。
