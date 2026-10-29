@@ -1,14 +1,16 @@
 import { packingLevel, packingSize, packingLegal, packingSweep, PACKING_NAMES, type PackingId, type PackingState } from '../../../../../packages/family/packing-box.ts';
 const fills: Record<PackingId, string> = { mat: '#d9e4ce', tube: '#cde1e5', box: '#edddbf', book: '#e9ced0', cup: '#e4e0f1', ball: '#f3df9e' };
-export function drawPacking(ctx: CanvasRenderingContext2D, s: PackingState, options: { width: number; large: boolean; selected: PackingId | null }) {
+export function drawPacking(ctx: CanvasRenderingContext2D, s: PackingState, options: { width: number; large: boolean; selected: PackingId | null; art?: boolean }) {
   const l = packingLevel(s.level), cell = options.width / l.board[0], height = cell * l.board[1];
-  ctx.clearRect(0, 0, options.width, height); ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, options.width, height);
+  ctx.clearRect(0, 0, options.width, height);
+  if (!options.art) { ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, options.width, height); }
   ctx.strokeStyle = '#c7cbb9'; ctx.lineWidth = 1;
   for (let x = 1; x < l.board[0]; x++) { ctx.beginPath(); ctx.moveTo(x * cell, 0); ctx.lineTo(x * cell, height); ctx.stroke(); }
   for (let y = 1; y < l.board[1]; y++) { ctx.beginPath(); ctx.moveTo(0, y * cell); ctx.lineTo(options.width, y * cell); ctx.stroke(); }
   if (options.selected && s.mode === 'trial' && s.layout[options.selected]) {
     const p = s.layout[options.selected]!, [w, h] = packingSize(options.selected, p), sweep = packingSweep(s, options.selected);
-    ctx.fillStyle = '#d9eaf0'; ctx.fillRect(p[0] * cell + 3, (p[1] + h) * cell, w * cell - 6, (l.board[1] - p[1] - h) * cell);
+    const depth = sweep.distance === null ? l.board[1] - p[1] - h : sweep.distance;
+    ctx.fillStyle = '#ffe7a1b8'; ctx.fillRect(p[0] * cell + 3, (p[1] + h) * cell, w * cell - 6, depth * cell);
     if (sweep.distance !== null) {
       const y = (p[1] + h + sweep.distance) * cell;
       ctx.strokeStyle = '#a8612d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(p[0] * cell + 5, y); ctx.lineTo((p[0] + w) * cell - 5, y); ctx.stroke();

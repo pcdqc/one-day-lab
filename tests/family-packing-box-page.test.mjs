@@ -362,3 +362,33 @@ test('r3跨Page：新epoch新页活动时旧hide/事件/Canvas/clock/fail全部�
  for(const invoke of [()=>old.action(action),canvas,clock,fail,()=>old.onHide(),()=>old.retry({currentTarget:{dataset:{token:old.data.token}}})]){h.advance(1);invoke();}
  assert.equal(h.writes,writes);assert.equal(h.reads,reads);assert.deepEqual(plain(h.storage.get('family-play:v1').budget),budget);assert.equal(fresh.data.view,'play');assert.notEqual(fresh._session,null);
 });
+
+test('窗边B：窄屏格位、正式/试摆旋转与命中平面使用同一尺寸',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');h.choose(2);
+ for(const [viewport,width,rim] of [[375,270,16],[320,270,16],[240,216,8]]){
+  h.viewport.windowWidth=viewport;p.onResize();assert.equal(p.data.width,width);assert.equal(p.data.height,width/2);assert.equal(p.data.cellSize,width/4);assert.equal(p.data.rim,rim);assert.ok(p.data.fits);
+ }
+ h.tap('select',{id:'tube'});h.tap('cell',{x:0,y:0});assert.equal(p.data.previewValid,false);assert.equal(p._states[2].layout.tube,null);
+ assert.ok(!h.buttons().some(x=>x.dataset.action==='commit'));h.action('rotate');assert.equal(p.data.previewValid,true);
+ const ghost=plain(p.data.previewTile);assert.equal(ghost.id,'tube');assert.equal(ghost.width,p.data.cellSize*3-6);assert.equal(ghost.height,p.data.cellSize-6);assert.match(ghost.sprite,/rotate\(90deg\)/);
+ h.action('commit');assert.deepEqual(plain(p._states[2].layout.tube),[0,0,1]);const tile=p.data.tiles.find(x=>x.id==='tube');assert.equal(tile.width,p.data.cellSize*3-8);assert.equal(tile.height,p.data.cellSize-8);assert.match(tile.sprite,/rotate\(90deg\)/);
+ assert.equal(p.data.previewTile,null);assertMountedPainting(h,'rotated confirmation');
+});
+test('窗边B：零距离仍有阻挡线，空通道到最近障碍或出口，试拿只移前沿',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');h.choose(6);assert.equal(p.data.frameParts.length,9);h.tap('chooseMission',{mission:'matOnly'});h.action('start');h.tap('select',{id:'mat'});
+ assert.equal(p.data.frameParts.length,6);assert.ok(p.data.frameParts.every(x=>!x.id.startsWith('2')));assert.equal(p.data.sweepBand,null);assert.equal(p.data.blockerLine.top,p.data.cellSize*2-2.5);
+ assert.ok(h.buttons().some(x=>x.dataset.action==='take'),'blocked attempt remains enabled for model feedback');const before=plain(p._states[6]);h.action('take');assert.deepEqual(plain(p._states[6]),before);assert.match(p.data.workFeedback,/挡在垫前面/);
+ h.action('return');h.repack(h.B);h.tap('chooseMission',{mission:'bookCup'});h.action('start');h.take('book');h.take('cup');h.tap('select',{id:'box'});
+ assert.equal(p.data.blockerLine,null);assert.equal(p.data.sweepBand.top,p.data.cellSize*2);assert.equal(p.data.sweepBand.height,p.data.cellSize,'null distance means free path to exit, not zero');
+ assert.equal(p.data.sweepBand.left,p.data.cellSize*3+3);assert.equal(p.data.trialDone,false);h.action('return');assert.equal(p.data.frameParts.length,9);
+});
+test('窗边B：装饰失败不依赖输入token，不写游戏/预算；旧页旧epoch及销毁事件拒绝',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');const error=asset=>({currentTarget:{dataset:{page:p.data.artPage,epoch:p.data.artEpoch,asset}}});
+ const old=error('mat');h.tap('select',{id:'mat'});const state=plain(p._states),writes=h.writes,token=p.data.token;
+ p.artError(old);assert.equal(p.data.artFailures.mat,true);assert.equal(p.data.token,token);assert.equal(h.writes,writes);assert.deepEqual(plain(p._states),state);
+ h.tap('cell',{x:0,y:0});h.action('commit');assert.deepEqual(plain(p._states[1].layout.mat),[0,0,0],'failed image does not block next genuine action');
+ const hidden=error('cup');p.onHide();const hiddenState=plain(p._states),hiddenWrites=h.writes;p.artError(hidden);assert.equal(p.data.artFailures.cup,true);assert.deepEqual(plain(p._states),hiddenState);assert.equal(h.writes,hiddenWrites);p.onShow();
+ const next=h.page();next.artError(error('book'));assert.ok(!next.data.artFailures.book,'old Page cannot hide successor asset');
+ const oldEpoch=error('book');assert.equal(h.family.clearFamily(),true);p.onShow();p.artError(oldEpoch);assert.ok(!p.data.artFailures.book);
+ const destroyed=error('ball');p.onUnload();p.artError(destroyed);assert.ok(!p.data.artFailures.ball);
+});

@@ -7,6 +7,14 @@ type Rect = { left: number; top: number; width: number; height: number };
 type Gesture = { id: number; token: number; session: number; epoch: number; piece: PackingId; rotation: 0 | 1; rect: Rect };
 type Request = { page: number; generation: number; id: number; owner: number | null; epoch: number };
 type Cell = { key: string; x: number; y: number; id: string; name: string; label: string; selected: boolean; preview: boolean; };
+type Tile = { id: PackingId; name: string; left: number; top: number; width: number; height: number; color: string; selected: boolean; sprite: string };
+type Ghost = { id: PackingId; name: string; left: number; top: number; width: number; height: number; sprite: string };
+type FeedbackRect = { left: number; top: number; width: number; height: number };
+const artRoot = '/subpackages/packing-box/assets/window-corner/';
+// Rotation follows the model's rigid rectangle, never the PNG's alpha bounds.
+function spriteStyle(width: number, height: number, rotated: number) {
+  return rotated ? `width:${height}px;height:${width}px;left:${(width-height)/2}px;top:${(height-width)/2}px;transform:rotate(90deg)` : 'width:100%;height:100%;left:0;top:0';
+}
 let pageSequence = 0;
 Page({
   _page: 0, _epoch: -1, _visible: false, _destroyed: false, _session: null as number | null, _sessionSequence: 0,
@@ -16,19 +24,20 @@ Page({
   _gesture: null as Gesture | null, _rect: null as Rect | null, _geometry: 0, _measureGeneration: 0,
   _canvas: null as WechatMiniprogram.Canvas | null, _ctx: null as CanvasRenderingContext2D | null,
   _ignoreTapUntil: 0, _rotation: 0 as 0 | 1, _notice: '', _readIssue: '', _navigationIssue: '',
-  data: { view: 'pending', token: 0, large: false, restSeconds: 0, width: 296, height: 222, cellSize: 74, fits: true, safe: 0,
+  data: { view: 'pending', token: 0, large: false, restSeconds: 0, width: 296, height: 222, cellSize: 74, fits: true, safe: 0, narrow: false, rim: 16, artRoot, artPage: 0, artEpoch: -1, artFailures: {} as Record<string, boolean>,
+    frameParts: [] as Array<{ id: string; style: string }>, selectedRect: null as FeedbackRect | null, sweepBand: null as FeedbackRect | null, blockerLine: null as FeedbackRect | null,
     navBusy: false, notice: '', readIssue: '', canvasError: false, canvasReady: false, native: false, dragArmed: false, scrollTarget: '',
     panel: '', pendingLevel: 0, pendingName: '', selected: '' as PackingId | '', selection: '点物件，再点箱内格位。',
     level: 1, levelName: '', task: '', mode: 'packing', hasPreview: false, previewValid: false,
     canRotate: false, canStow: false, canUndo: false, canStart: false, canTake: false, canDrag: false,
     reason: '', controlHint: '', workFeedback: '', selectedName: '', initialHint: '', rotateReason: '', stowReason: '', undoReason: '', dragReason: '', startReason: '', showStatus: false, complete: false, completion: '', mission: 'pack' as PackingMission, missionName: '',
     trialDone: false, removed: '', status: '', nextLevel: 0, allPacked: false,
-    tiles: [] as Array<{ id: PackingId; name: string; left: number; top: number; width: number; height: number; color: string; selected: boolean }>, previewTile: null as { left: number; top: number; width: number; height: number } | null,
+    tiles: [] as Tile[], previewTile: null as Ghost | null,
     rows: [] as Array<{ key: string; cells: Cell[] }>, pieces: [] as Array<{ id: PackingId; name: string; status: string; selected: boolean; disabled: boolean; shapeWidth: number; shapeHeight: number }>,
     missions: [] as Array<{ id: PackingMission; name: string; status: string; selected: boolean }>,
     levels: [] as Array<{ id: number; name: string; status: string; selected: boolean; current: boolean }>,
   },
-  onLoad() { this._page = ++pageSequence; this._epoch = familyClearEpoch(); },
+  onLoad() { this._page = ++pageSequence; this._epoch = familyClearEpoch(); this.setData({ artPage: this._page, artEpoch: this._epoch }); },
   bump() { ++this._token; this.setData({ token: this._token }); },
   invalidateNavigation() { ++this._navGeneration; this._request = null; this.setData({ navBusy: false }); },
   stopClock() { ++this._clockGeneration; if (this._clock !== null) clearInterval(this._clock); this._clock = null; },
@@ -62,10 +71,19 @@ Page({
   dimensions() {
     const api = wx as typeof wx & { getWindowInfo?: () => WechatMiniprogram.SystemInfo & { screenTop?: number } };
     const i = (api.getWindowInfo ? api.getWindowInfo() : wx.getSystemInfoSync()) as WechatMiniprogram.SystemInfo & { screenTop?: number };
-    const width = Math.min(384, Math.max(0, i.windowWidth - 24)), l = packingLevel(this._current);
+    const l = packingLevel(this._current), narrow = i.windowWidth <= 300, rim = narrow ? 8 : 16;
+    const width = Math.min(l.board[1] === 2 ? 270 : 336, Math.max(0, i.windowWidth - (narrow ? 24 : 40)));
     const top = i.screenTop ?? ((i.statusBarHeight || 0) + 44), bottom = i.screenHeight || i.windowHeight;
     const safe = Math.max(0, Math.min(34, Math.min(bottom, top + i.windowHeight) - (i.safeArea?.bottom ?? bottom)));
-    return { width, height: width / l.board[0] * l.board[1], cellSize: width / l.board[0], fits: width / l.board[0] >= 48, safe };
+    return { width, height: width / l.board[0] * l.board[1], cellSize: width / l.board[0], fits: width / l.board[0] >= 48, safe, narrow, rim };
+  },
+  artError(e: Input) {
+    const d = e?.currentTarget?.dataset, key = String(d?.asset || '');
+    if (this._destroyed || String(d?.page) !== String(this._page) || String(d?.epoch) !== String(this._epoch) || this._epoch !== familyClearEpoch()) return;
+    if (!['mat', 'tube', 'box', 'book', 'cup', 'ball', 'floor', 'frame'].includes(key) || this.data.artFailures[key]) return;
+    // Decoration may fail or arrive while hidden. It owns no input token, model,
+    // clock, navigation, Canvas acknowledgement or subsequent page's assets.
+    this.setData({ artFailures: { ...this.data.artFailures, [key]: true } });
   },
   epochCurrent() {
     if (!this._visible || this._destroyed) return false;
@@ -196,9 +214,24 @@ Page({
       return { key: `${x},${y}`, x, y, id: id || '', name: id ? PACKING_NAMES[id] : '', selected: Boolean(id && id === selected), preview: ghost,
         label: `从左第${x + 1}格，从后第${y + 1}格，${id ? PACKING_NAMES[id] : '空格'}${ghost ? '，试摆覆盖' : ''}；${selected && editable ? '点选为试摆左后角' : '点选物件'}` };
     }) }));
-    const cellSize = this.data.width / l.board[0], colors: Record<PackingId, string> = { mat: '#d9e4ce', tube: '#cde1e5', box: '#edddbf', book: '#e9ced0', cup: '#e4e0f1', ball: '#f3df9e' };
-    const tiles = l.pieces.flatMap(id => { const p = s.layout[id]; if (!p) return []; const [w,h] = packingSize(id,p); return [{ id, name: PACKING_NAMES[id], left:p[0]*cellSize+4, top:p[1]*cellSize+4, width:w*cellSize-8, height:h*cellSize-8, color:colors[id], selected:id===selected }]; });
-    const previewTile = preview ? (() => { const [w,h] = packingSize(preview.id,preview.at); return {left:preview.at[0]*cellSize+3,top:preview.at[1]*cellSize+3,width:w*cellSize-6,height:h*cellSize-6}; })() : null;
+    const dimensions = this.dimensions(), cellSize = dimensions.cellSize, colors: Record<PackingId, string> = { mat: '#d9e4ce', tube: '#cde1e5', box: '#edddbf', book: '#e9ced0', cup: '#e4e0f1', ball: '#f3df9e' };
+    const tiles = l.pieces.flatMap(id => { const p = s.layout[id]; if (!p) return []; const [w,h] = packingSize(id,p); return [{ id, name: PACKING_NAMES[id], left:p[0]*cellSize+4, top:p[1]*cellSize+4, width:w*cellSize-8, height:h*cellSize-8, color:colors[id], selected:id===selected, sprite:spriteStyle(w*cellSize-8,h*cellSize-8,p[2]) }]; });
+    const previewTile = preview ? (() => { const [w,h] = packingSize(preview.id,preview.at); return {id:preview.id,name:PACKING_NAMES[preview.id],left:preview.at[0]*cellSize+3,top:preview.at[1]*cellSize+3,width:w*cellSize-6,height:h*cellSize-6,sprite:spriteStyle(w*cellSize-6,h*cellSize-6,preview.at[2])}; })() : null;
+    let selectedRect: FeedbackRect | null = null, sweepBand: FeedbackRect | null = null, blockerLine: FeedbackRect | null = null;
+    if (selected && s.layout[selected]) {
+      const p = s.layout[selected]!, [w,h] = packingSize(selected,p);
+      selectedRect = { left:p[0]*cellSize+2,top:p[1]*cellSize+2,width:w*cellSize-4,height:h*cellSize-4 };
+      if (s.mode === 'trial') {
+        const sweep = packingSweep(s,selected), front = (p[1]+h)*cellSize;
+        const depth = (sweep.distance === null ? l.board[1]-p[1]-h : sweep.distance)*cellSize;
+        if (depth > 0) sweepBand = {left:p[0]*cellSize+3,top:front,width:w*cellSize-6,height:depth};
+        if (sweep.distance !== null) blockerLine = {left:p[0]*cellSize+4,top:front+sweep.distance*cellSize-2.5,width:w*cellSize-8,height:5};
+      }
+    }
+    const frameParts = Array.from({length:9},(_,n) => {
+      const x = n%3, y = Math.floor(n/3), r = dimensions.rim;
+      return {id:`${y}${x}`,style:`left:${x===0?-r:x===1?0:dimensions.width}px;top:${y===0?-r:y===1?0:dimensions.height}px;width:${x===1?dimensions.width:r}px;height:${y===1?dimensions.height:r}px`};
+    }).filter(p => s.mode !== 'trial' || !p.id.startsWith('2'));
     const pieces = l.pieces.map(id => ({ id, name: PACKING_NAMES[id], selected: id === selected,
       shapeWidth: packingSize(id, s.layout[id] || s.trial?.snapshot[id] || [0, 0, 0])[0], shapeHeight: packingSize(id, s.layout[id] || s.trial?.snapshot[id] || [0, 0, 0])[1],
       status: s.layout[id] ? '箱内' : s.trial?.removed.includes(id) ? '已取出' : '桌面',
@@ -206,19 +239,19 @@ Page({
     const canRotate = Boolean(editable && knownSelection && PACKING_SHAPES[selected!][0] !== PACKING_SHAPES[selected!][1]);
     const controlHint = editable ? (!selected ? '先选物件，才能转向或收回。' : !s.layout[selected] ? `${PACKING_NAMES[selected]}已在桌面，不必收回。` : !canRotate ? `${PACKING_NAMES[selected]}是正方形套托，无须转向。` : '') + (!s.history.length ? '还没有可撤销的摆放。' : '') : '试拿中不能重新摆放；返回装箱后才能换委托或调整。';
     const selection = selected ? `选中：${PACKING_NAMES[selected]}。${editable ? '点格位试摆，确认后才放下。' : '点“拿出选中物件”试拿。'}` : editable ? '点物件，再点箱内格位。' : '点箱内物件，再点“拿出选中物件”。';
-    this.setData({ ...this.dimensions(), token: this._token, notice, readIssue: this._readIssue, level: s.level, levelName: l.name, task: l.task,
+    this.setData({ ...dimensions, artPage: this._page, artEpoch: this._epoch, frameParts, selectedRect, sweepBand, blockerLine, token: this._token, notice, readIssue: this._readIssue, level: s.level, levelName: l.name, task: l.task,
       mode: s.mode, hasPreview: Boolean(preview), previewValid, rows, tiles, previewTile, pieces, reason, controlHint, selection,
       workFeedback: preview ? reason : this._navigationIssue || this._notice, selectedName: selected ? PACKING_NAMES[selected] : '',
       initialHint: editable ? (allPacked ? '可合盖检查或试拿，也可点物件调整。' : '先点一件物件，再点箱内格位。') : '点要拿的物件，再试拿。',
       rotateReason: !selected ? '先选物件' : !canRotate ? '正方形无须转向' : this.data.dragArmed ? '先结束拖动' : '',
       stowReason: preview ? '先确认或取消试摆' : selected && !s.layout[selected] ? '已在桌面' : !selected ? '先选物件' : this.data.dragArmed ? '先结束拖动' : '',
       undoReason: preview ? '先确认或取消试摆' : !s.history.length ? '还没有已提交的摆放' : this.data.dragArmed ? '先结束拖动' : '',
-      dragReason: preview ? '先确认或取消试摆' : !selected ? '先选物件' : !this.data.fits ? '窗口太窄，请用点按' : '',
-      startReason: preview ? '先确认或取消试摆' : !allPacked ? '还有物件在桌面' : this.data.dragArmed ? '先结束拖动' : !this.data.fits ? '窗口太窄，请扩大后继续' : '',
+      dragReason: preview ? '先确认或取消试摆' : !selected ? '先选物件' : !dimensions.fits ? '窗口太窄，请用点按' : '',
+      startReason: preview ? '先确认或取消试摆' : !allPacked ? '还有物件在桌面' : this.data.dragArmed ? '先结束拖动' : !dimensions.fits ? '窗口太窄，请扩大后继续' : '',
       showStatus: complete || s.everComplete || s.mode === 'trial' || Object.keys(s.passes).length > 0,
       canRotate, canStow: Boolean(editable && knownSelection && s.layout[selected!] && !preview), canUndo: editable && !preview && s.history.length > 0,
       canStart: editable && !preview && allPacked, canTake: Boolean(s.mode === 'trial' && !s.trial?.done && knownSelection && s.layout[selected!]),
-      canDrag: Boolean(editable && knownSelection && this.data.fits && !preview),
+      canDrag: Boolean(editable && knownSelection && dimensions.fits && !preview),
       mission, missionName: PACKING_MISSIONS[mission], trialDone: Boolean(s.trial?.done), allPacked,
       removed: s.trial?.removed.map(k => PACKING_NAMES[k]).join('、') || '还没取出物件',
       status: complete ? '当前装法已完成本关' : s.everComplete ? '本次曾完成；当前已改，需重试' : '当前装法还没完成本关',
@@ -370,7 +403,7 @@ Page({
     if (!this._visible || this.data.view !== 'play' || this.data.panel || this.data.native || this.data.canvasError || !this._ctx) return;
     if (!this.coordinatePermit()) return;
     const s = this._states[this._current]; if (!s) return;
-    try { drawPacking(this._ctx, s, { width: this.data.width, large: this.data.large, selected: this.data.selected || null }); }
+    try { drawPacking(this._ctx, s, { width: this.data.width, large: this.data.large, selected: this.data.selected || null, art: true }); }
     catch { this.canvasFailed(); }
   },
   armDrag() {
