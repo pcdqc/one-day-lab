@@ -1,5 +1,7 @@
 # 咔哒出发箱 B：窗边出发角具体设计合同 V2
 
+> 2026-10-30限定替代：下文保留Canvas绘制/查询/失败重试的原V2条目已由独立具体方案复审APPROVE_RENDER_REPAIR_SCOPED替换，仅限收纳静态等格板。当前实施改为统一view/image，详见[渲染修正提案](packing-render-repair-proposal-20261030.md)及artifacts/gamehouse-product-20261029/render-repair-design-review-r0.md。不保留空Canvas或图片load锁；原几何、点按/拖动测量失效、输入身份、真实预算、无图可玩和原生/真人门槛不变。该批准不是修正后代码或原生通过，旧结论保留其历史范围。
+
 2026-10-29。用户已选择B整体视觉并授权持续迭代至产品级。本合同只覆盖收纳完整新美术与相关UI；V2具体状态方案已由独立Astra通过APPROVE_CONCRETE_SCOPED（2026-10-30，concrete-design-review-r1.md/json）；代码与原生尚待验证。产品基线f81832b，仓库head3a55d2a。现有WIP保留，产品级总目标active。
 
 ## 目标与视觉依据

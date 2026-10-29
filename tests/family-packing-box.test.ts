@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createPacking, packingStep, packingValid, packingLegal, packingSweep, packingComplete, PACKING_LEVELS, type PackingLayout, type PackingState, type PackingId, type PackingPosition, type PackingMission } from '../packages/family/packing-box.ts';
-import { drawPacking } from '../miniprogram/src/subpackages/packing-box/play/scene.ts';
 const fixture = JSON.parse(fs.readFileSync(new URL('./family-packing-box-certificates.json', import.meta.url), 'utf8'));
 const sorted = (v: unknown): unknown => Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a],[b]) => a.localeCompare(b, 'en')).map(([k,v]) => [k,sorted(v)])) : v;
 const hash = (s: PackingState) => { const { level: _, ...rest } = s; return createHash('sha256').update(JSON.stringify(sorted(rest))).digest('hex'); };
@@ -67,10 +66,4 @@ test('坏输入、重复事件与损坏状态拒绝，稀疏间隔阻挡及正�
  assert.ok(packingLegal(PACKING_LEVELS[2],sparse.layout));assert.deepEqual(packingSweep(sparse,'book'),{blockers:['ball'],nearest:['ball'],distance:1});
  let p=packingStep(s,{op:'preview',id:'mat',at:[0,0,0]}).state;p=packingStep(p,{op:'commit'}).state;const rev=p.revision;
  p=packingStep(p,{op:'commit'}).state;assert.equal(p.revision,rev);assert.equal(packingComplete(p),false);
-});
-test('画布实际CSS坐标绘制中文18/22，失败由Page处理；绘制不改变规则',()=>{
- for(const width of [296,351,384])for(const large of [false,true]){
-  const fonts:string[]=[],ctx=new Proxy({},{set(_t,k,v){if(k==='font')fonts.push(String(v));return true;},get:()=>()=>{}}) as CanvasRenderingContext2D;
-  const s=createPacking(6),before=structuredClone(s);drawPacking(ctx,s,{width,large,selected:'mat'});assert.deepEqual(s,before);assert.equal(fonts.length,6);assert.ok(fonts.every(f=>f===`${large?22:18}px sans-serif`));
- }
 });

@@ -23,7 +23,7 @@ export async function checkPackingDesign({revision='r1'}={}){
  host.fileExists=p=>path.resolve(p)===publication||oldExists(p);
  host.readFile=p=>path.resolve(p)===publication?body:oldRead(p);
  host.getSourceFile=(p,version,onError,create)=>path.resolve(p)===publication?ts.createSourceFile(p,body,version,true,ts.ScriptKind.JSON):oldSource(p,version,onError,create);
- const roots=['packages/family/packing-box.ts',page+'.ts','miniprogram/src/subpackages/packing-box/play/scene.ts'].map(p=>path.join(root,p));
+ const roots=['packages/family/packing-box.ts',page+'.ts'].map(p=>path.join(root,p));
  const program=ts.createProgram(roots,options,host),diagnostics=ts.getPreEmitDiagnostics(program);
  assert.equal(diagnostics.length,0,ts.formatDiagnosticsWithColorAndContext(diagnostics,{getCanonicalFileName:p=>p,getCurrentDirectory:()=>root,getNewLine:()=> '\n'}));
  const output=path.join(root,'artifacts/packing-box-20261023',revision==='r1'?'engineering':'engineering-'+revision,'owned-build');
@@ -37,6 +37,6 @@ export async function checkPackingDesign({revision='r1'}={}){
  for(const e of ['.json','.wxml','.wxss']){const dest=path.join(output,'subpackages/packing-box/play/play'+e);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,read(page+e));}
  const viewports=[320,375,430].map(width=>({width,boardWidth:Math.min(width-24,384),fourColumnCell:Math.min(width-24,384)/4}));
  assert.ok(viewports.every(v=>v.fourColumnCell>=48));
- return {typecheck:'owned rules/Page/scene and actual imported shared dependency graph; exact canonical publication projected in memory',typeDiagnostics:0,ownedSubpackageBytes:bytes,mainRuntimeDuplicated:false,viewports,nativeLayout:'not measured; requires parent UI evidence',fullAppBuild:'not run: shared generated files and routes remain parent-owned'};
+ return {typecheck:'owned rules/Page and actual imported shared dependency graph; exact canonical publication projected in memory',typeDiagnostics:0,ownedSubpackageBytes:bytes,mainRuntimeDuplicated:false,viewports,nativeLayout:'not measured; requires parent UI evidence',fullAppBuild:'not run: shared generated files and routes remain parent-owned'};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(await checkPackingDesign({revision:process.argv.find(a=>a.startsWith('--revision='))?.slice(11)||'r1'}),null,2));
