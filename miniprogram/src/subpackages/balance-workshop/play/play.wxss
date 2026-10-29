@@ -24,7 +24,7 @@ page{background:#e3edf0;color:#183a4a}
 .large .bw-load text{font-size:22px;line-height:23px}
 .bw-load.fixed{background:#e7d6a7;border-style:double}
 .bw-hook{position:absolute;top:47px;left:12px;height:20px;width:2px;background:#183a4a}
-.bw-board-note{position:absolute;bottom:4px;left:4px;right:4px;text-align:center}
+.bw-board-note{display:block;text-align:center;line-height:1.4;overflow-wrap:anywhere}
 .has-preview .official{opacity:.35}
 .trial .bw-beam,.trial .bw-load{border-style:dashed}
 .trial .bw-load{background:#faf7ed}
@@ -52,7 +52,7 @@ page{background:#e3edf0;color:#183a4a}
 
 .bw-hole{position:absolute;top:0;width:6px;height:6px;box-sizing:border-box;border:1px solid #183a4a;border-radius:50%;background:#d9ab44;margin-left:-3px}
 .bw-hole-names{position:absolute;left:0;right:0;top:146px;height:28px}
-.bw-hole-names text{position:absolute;width:24px;text-align:center}
+.bw-hole-names text{position:absolute;width:24px;text-align:center;white-space:normal;word-break:break-all;line-height:24px}
 
 .bw-local-feedback{display:flex;flex-direction:column;gap:4px;min-height:48px;border-top:2px solid #7a929d;padding-top:8px}
 
