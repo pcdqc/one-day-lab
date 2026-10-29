@@ -51,8 +51,9 @@ page{background:#e3edf0;color:#183a4a}
 .bw-url{word-break:break-all}
 
 .bw-hole{position:absolute;top:0;width:6px;height:6px;box-sizing:border-box;border:1px solid #183a4a;border-radius:50%;background:#d9ab44;margin-left:-3px}
-.bw-hole-names{position:absolute;left:0;right:0;top:146px;height:28px}
-.bw-hole-names text{position:absolute;width:24px;text-align:center;white-space:normal;word-break:break-all;line-height:24px}
+.bw-hole-names{position:absolute;left:0;right:0;top:146px;height:48px}
+.bw-hole-name{position:absolute;top:0;width:24px;text-align:center}
+.bw-hole-name>text{line-height:24px}
 
 .bw-local-feedback{display:flex;flex-direction:column;gap:4px;min-height:48px;border-top:2px solid #7a929d;padding-top:8px}
 

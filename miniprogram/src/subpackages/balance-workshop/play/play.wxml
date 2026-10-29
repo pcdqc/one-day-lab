@@ -63,7 +63,7 @@
             <text>{{load.mass}}</text><text>{{load.id}}</text><view class="bw-hook"></view>
           </view>
         </view>
-        <view class="bw-hole-names"><text wx:for="{{holes}}" wx:key="x" style="left:{{16+(width-32)*item.left/100-12}}px">{{item.label}}</text><text style="left:{{width/2-12}}px">中</text></view>
+        <view class="bw-hole-names"><view wx:for="{{holes}}" wx:key="x" class="bw-hole-name" style="left:{{16+(width-32)*item.left/100-12}}px" aria-label="{{item.label}}"><text>{{item.label[0]}}</text><text>{{item.label[1]}}</text></view><view class="bw-hole-name" style="left:{{width/2-12}}px"><text>中</text></view></view>
       </view>
       <text wx:if="{{!geometryError}}" class="bw-board-note">{{previewing?'虚线：试摆；实线：现在':'梁下看孔位，配重上看份重'}}</text>
       <view class="bw-history"><text>当前：{{solved?'委托已摆好':'还没摆好'}}</text><text>{{everText}}</text></view>
