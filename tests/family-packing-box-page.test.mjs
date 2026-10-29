@@ -200,12 +200,13 @@ test('PB-CODE-01节点身份：旧查询返回脱离节点时保留fallback，�
  h.pending.splice(0).forEach(f=>f());assertMountedPainting(h,'new binding');assert.notEqual(h.visual().bound,old);
 });
 
-test('UI r2：材料先于说明；试摆原因/确认/取消/转向同区；完成主行动及编辑失效',()=>{
- assert.ok(template.indexOf('class="pb-pieces"')<template.indexOf('id="packingWork"'));
- assert.ok(template.indexOf('class="pb-pieces"')<template.indexOf('class="pb-work-feedback"'));
+test('UI r3：箱口后直接操作、材料随后；试摆动作同区；完成主行动及编辑失效',()=>{
+ assert.ok(template.indexOf('class="pb-exit"')<template.indexOf('id="packingWork"'));
+ assert.ok(template.indexOf('id="packingWork"')<template.indexOf('class="pb-pieces"'));
+ assert.ok(template.indexOf('class="pb-work-feedback"')<template.indexOf('class="pb-pieces"'));
  assert.equal((template.match(/id="packingBoard"/g)||[]).length,1,'stable board owns one template instance');
  const h=harness(),{p}=h;h.tap('prepare');assert.equal(p.data.showStatus,false);assert.equal(p.data.notice,'');
- h.tap('select',{id:'mat'});h.tap('cell',{x:2,y:0});assert.match(p.data.workFeedback,/超出箱边/);
+ h.tap('select',{id:'mat'});assert.equal(p.data.scrollTarget,'boxFocus','selection returns to the box and adjacent immediate controls');h.tap('cell',{x:2,y:0});assert.match(p.data.workFeedback,/超出箱边/);
  for(const action of ['commit','cancel','rotate']){const b=h.buttons(true).find(x=>x.handler==='action'&&x.dataset.action===action);assert.ok(b.containers.includes('packingWork'),action+' is in the selection workbench');}
  h.action('cancel');h.tap('cell',{x:0,y:0});h.action('commit');h.place('book',[2,0,0]);h.place('cup',[2,1,0]);h.action('checkPack');
  const next=h.buttons().find(x=>x.dataset.action==='next'),check=h.buttons().find(x=>x.dataset.action==='checkPack');

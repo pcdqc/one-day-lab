@@ -34,3 +34,18 @@ page{height:100%;background:#f4eedf}
 .ps-task,.ps-selection,.ps-feedback{background:#f6f3e8;color:#253b34;border-radius:8px}
 .ps-dock{background:#dde7e1}
 .ps .ps-primary{background:#365e4d;border-color:#365e4d;color:#fff}
+
+/* In-play hierarchy: one print surface, a continuous process, then editing tools. */
+.ps-work{padding-top:12px}
+.ps-task{padding:4px 8px 12px;background:transparent;color:#173b57;border-radius:0;font-weight:650}
+.ps-flip-guide{gap:0;border-bottom:1px solid #768f9c}
+.ps-flip-guide>text{background:transparent;border-radius:0;color:#173b57;min-height:40px}
+.ps-flip-guide .ps-step-current{background:transparent;box-shadow:inset 0 -2px #173b57;font-weight:700}
+.ps-selection{background:transparent;border-radius:0;padding:4px 8px;margin-bottom:8px;color:#173b57}
+.ps-feedback{border-radius:0;padding:12px 8px;border-top:1px solid #8c9d9d;background:#f5f1e4}
+.ps-kept-paper{border-radius:0}
+.ps-shelf{border-top:1px solid #768f9c;padding-top:16px;margin-top:16px}
+.ps-shelf>.ps-heading{background:transparent;padding:0 8px;border-radius:0;color:#173b57}
+.ps-dock{background:#f0eee2;border-top:1px solid #768f9c}
+.ps .ps-primary:not([disabled]){background:#284f66;border-color:#284f66;color:#fff}
+.ps .ps-new-paper{background:transparent;border-color:#768f9c}

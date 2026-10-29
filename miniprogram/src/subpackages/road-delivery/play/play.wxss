@@ -169,3 +169,17 @@
 .rd-workbench{background:#e4ece5;box-shadow:none}
 .rd-dock>button:not(.rd-primary):not([disabled]){background:#f7f8f0;border-color:#b7c6bd;box-shadow:none;border-radius:8px;color:#253b34}
 .rd-workbench .rd-primary:not([disabled]){background:#365e4d;color:#fff;box-shadow:none;border-radius:8px}
+
+/* In-play hierarchy: the town leads; names, mission and tools stay within measured budgets. */
+.rd-brand-name{font-size:25px;line-height:36px;font-weight:700;color:#253b34;text-shadow:none;letter-spacing:0}
+.rd-large .rd-brand-name{font-size:28px}
+.rd .rd-brand{text-shadow:none;color:#253b34;letter-spacing:0}
+.rd-task{border:0;border-radius:0;background:rgba(250,247,235,.96);box-shadow:none}
+.rd-task-arrow{color:#52645b}
+.rd-feedback{border-radius:0;background:#faf7eb}
+.rd-workbench{border-radius:0;box-shadow:none}
+.rd-redesign .rd-workbench{border-radius:0}
+.rd-dock,.rd-materials{border-radius:0}
+.rd-redesign .rd-materials>button.rd-selected{background:#f7ebc9;box-shadow:none}
+.rd-count,.rd-redesign .rd-count{background:#e8eadf;color:#253b34;border-radius:4px}
+.rd-prep .rd-primary{background:#365e4d;color:#fff;border-color:#365e4d;box-shadow:none}

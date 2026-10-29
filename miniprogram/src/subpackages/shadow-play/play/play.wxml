@@ -47,11 +47,13 @@
       <view class="sp-rail-line" aria-hidden="true"></view>
       <button wx:for="{{handles}}" wx:key="id" class="sp-handle {{item.selected?'sp-selected':''}}" style="left:{{item.left-24}}px" data-token="{{token}}" data-object="{{item.id}}" bindtap="select" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.name}}，可横向拖动，也可点选后用下方左右按钮">{{item.short}}</button>
     </view>
+    <view class="sp-work-controls">
     <view class="sp-selected-status">{{selectedName}}已选中 · {{position}}</view>
     <view class="sp-controls"><view class="sp-control-row"><button disabled="{{!canLeft}}" data-token="{{token}}" data-action="left" bindtap="action" aria-label="{{selectedName}}往左一格">向左</button><button disabled="{{!canRight}}" data-token="{{token}}" data-action="right" bindtap="action" aria-label="{{selectedName}}往右一格">向右</button></view>
       <view wx:if="{{canDepth}}" class="sp-control-row"><button class="sp-slot {{depth==='近灯'?'sp-selected':''}}" disabled="{{depth==='近灯'}}" data-token="{{token}}" data-action="depth" data-value="2" bindtap="action">近灯</button><button class="sp-slot {{depth==='中间'?'sp-selected':''}}" disabled="{{depth==='中间'}}" data-token="{{token}}" data-action="depth" data-value="3" bindtap="action">中间</button><button class="sp-slot {{depth==='近幕'?'sp-selected':''}}" disabled="{{depth==='近幕'}}" data-token="{{token}}" data-action="depth" data-value="4" bindtap="action">近幕</button></view>
       <view wx:else class="sp-fixed-status">前后位置固定。</view>
       <button wx:if="{{canRotate}}" class="sp-turn" data-token="{{token}}" data-action="rotate" bindtap="action">转一下长板</button>
+    </view>
     </view>
     <view class="sp-feedback {{solved?'sp-ready':''}}"><text wx:for="{{feedback}}" wx:key="*this">{{item}}</text></view>
     <view class="sp-actions"><button wx:if="{{solved && level<6}}" class="sp-primary" data-token="{{token}}" data-action="next" bindtap="action">下一关</button><text wx:elif="{{solved}}">这幅摆好了，可以换个摆法</text><button data-token="{{token}}" data-action="paths" bindtap="action">{{paths?'收起光路':'看光路'}}</button></view>

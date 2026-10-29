@@ -59,3 +59,21 @@ page{background:#e3edf0;color:#183a4a}
 /* Impeccable: keep all state borders, holes, weights and trial geometry. */
 .bw button{background:#f7f8f0;border-color:#aebfb0;border-radius:8px;color:#253b34}
 .bw button.primary{background:#365e4d;color:#fff}
+
+/* In-play hierarchy: the beam first, then weight, destination and confirmation. */
+page{background:#f3f2e9}
+.bw{color:#203f46;line-height:26px}
+.bw.large{line-height:30px}
+.bw-header{padding-bottom:12px;border-bottom:1px solid #b8c3b9;margin-bottom:16px}
+.bw-task{gap:8px;margin-bottom:8px}
+.bw-workbench{gap:12px}
+.bw-history{border-bottom:0;padding-bottom:0;gap:4px 16px;font-weight:600}
+.bw-board{background:#e6eae0;border-radius:0}
+.bw-feedback{background:transparent;border-left:0;border-top:1px solid #b8c3b9;padding:12px 0;min-height:0}
+.bw-controls-group{display:flex;flex-direction:column;gap:12px;border-top:1px solid #b8c3b9;border-bottom:1px solid #b8c3b9;padding:16px 0}
+.bw-section-name{font-weight:700}
+.bw-objects button{background:#e5e9df}
+.bw-selection{min-height:0;padding:4px 0}
+.bw-local-feedback{border-top:0;padding-top:0}
+.bw-details{border-top:1px solid #b8c3b9;padding-top:16px;gap:8px}
+.bw-details>text:first-child{font-weight:650}

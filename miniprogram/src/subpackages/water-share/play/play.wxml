@@ -73,7 +73,7 @@
               </view>
             </view>
             <view class="number-slot" style="height:{{vesselHeight + rimTop + rimBottom}}px" wx:if="{{numeric}}"><text>点按量水</text></view>
-            <view class="vessel-values"><text>当前</text><text>{{item.amount}}格</text><text>容量</text><text>{{item.capacity}}格</text><text class="preview-label" style="height:{{previewLabelHeight}}px">{{previewing ? '试倒后' : '未试倒'}}</text><text class="preview-value">{{previewing ? item.previewAmount + '格' : '—'}}</text></view>
+            <view class="vessel-values"><view class="water-value-pair"><text>当前</text><text class="water-amount">{{item.amount}}格</text></view><view class="water-value-pair"><text>容量</text><text>{{item.capacity}}格</text></view><text class="preview-label" style="height:{{previewLabelHeight}}px">{{previewing ? '试倒后' : '未试倒'}}</text><text class="preview-value">{{previewing ? item.previewAmount + '格' : '—'}}</text></view>
           </button>
           <view wx:if="{{!numeric}}" class="grip" style="height:{{gripHeight}}px;margin-top:{{gripGap}}px" data-id="{{item.id}}" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" catchtap="noop" aria-role="button" aria-label="拖倒{{item.name}}，也可点按容器">拖倒</view>
         </view>

@@ -15,3 +15,21 @@
 .pb button{background:#fffdf7;border-color:#aebfb0;border-radius:8px;box-shadow:none;color:#253b34}
 .pb .pb-primary{background:#365e4d;color:#fff;border-color:#365e4d}
 .pb-header{background:#f4f5ed}
+
+/* In-play hierarchy: box mouth and immediate edits precede the materials tray. */
+.pb{background:#f6f2e7;color:#304b42}
+.pb-task-heading{padding:4px 0 8px}
+.pb-title{font-size:24px;line-height:32px;margin-bottom:8px}
+.pb-large .pb-title{font-size:26px;line-height:34px}
+.pb-task{font-weight:400;margin-bottom:0}
+.pb-section-name{font-weight:650;margin-top:20px;margin-bottom:8px!important}
+.pb-workbench{border-top:0;border-bottom:1px solid #b4bcac;padding:4px 0 12px;margin:0 0 12px}
+.pb-work-feedback{color:#604c2a}
+.pb-box-focus{margin-bottom:8px}
+.pb-lid{background:#e5dcc6;border-radius:4px 4px 0 0}
+.pb-exit{border-radius:0;background:#e4e9df;border-bottom:2px solid #526b5f}
+.pb-pieces{margin-top:0}
+.pb .pb-pieces>button{background:#ece8da;border-radius:4px;border-color:#abb09b}
+.pb .pb-pieces>.pb-selected{background:#f7ebc9;border-color:#8c5c2b}
+.pb-secondary{border-top:1px solid #b4bcac;margin-top:20px;padding-top:16px}
+.pb-run-control,.pb-return-control{margin-top:16px}

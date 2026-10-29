@@ -49,8 +49,6 @@
      <view wx:if="{{surfaceError}}" class="ps-notice">显示区域暂时无法测量。这里仍是实际印迹，下方按钮可继续操作。</view>
      <block wx:if="{{!inspectReadonly}}">
       <block wx:if="{{game.phase==='open'}}">
-       <button class="ps-wide" disabled="{{!canNew}}" data-token="{{token}}" data-action="new" bindtap="action">换新纸</button>
-       <view class="ps-selection">换新纸清掉当前印迹，保留版面与已交页。</view>
        <block wx:if="{{textBoard}}">
         <view class="ps-selection">字槽按版面从左到右，印面左右相反。</view>
         <view class="ps-slot-row"><button wx:for="{{slots}}" wx:key="slot" class="ps-slot {{item.selected?'ps-selected':''}}" disabled="{{!editable}}" data-token="{{token}}" data-slot="{{item.slot}}" bindtap="cell" aria-label="{{item.name}}槽，{{item.glyph}}"><text>{{item.glyph}}</text></button></view>
@@ -62,6 +60,8 @@
        <view wx:if="{{placementHint}}" class="ps-selection">{{placementHint}}</view>
        <button wx:if="{{game.level===2}}" class="ps-wide" disabled="{{!editable}}" data-token="{{token}}" data-action="turn" bindtap="action">转半圈</button>
        <block wx:if="{{game.level===5}}"><view class="ps-selection">红花版定位（版面方向）。只改下一次印版，还没印到纸上。</view><view class="ps-position-grid"><button wx:for="{{positions}}" wx:key="key" class="{{item.selected?'ps-selected':''}}" disabled="{{!editable || game.plate!=='flower'}}" data-token="{{token}}" data-dx="{{item.dx}}" data-dy="{{item.dy}}" bindtap="position" aria-label="红花版定位{{item.label}}">{{item.label}}</button></view><view wx:if="{{game.plate!=='flower'}}" class="ps-selection">先选红花版，才能调定位。</view></block>
+       <button class="ps-wide ps-new-paper" disabled="{{!canNew}}" data-token="{{token}}" data-action="new" bindtap="action">换新纸</button>
+       <view class="ps-selection">换新纸清掉当前印迹，保留版面与已交页。</view>
       </block>
       <button wx:if="{{game.phase==='revealed'}}" class="ps-wide" data-token="{{token}}" data-inspection="plate" bindtap="inspect">只读看印版</button>
       <button wx:if="{{hasReference}}" class="ps-wide" data-token="{{token}}" data-inspection="reference" bindtap="inspect">看上一张样页</button>

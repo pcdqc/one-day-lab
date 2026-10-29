@@ -22,7 +22,7 @@
       </view>
       <view wx:elif="{{view==='rest'}}" class="pb-intro"><view class="pb-title">让眼睛歇一会儿</view><view>当前装法和试拿进度都留着。休息后继续，也可以退出。</view><view>还剩{{restSeconds}}秒</view></view>
       <block wx:else>
-        <view class="pb-title">{{levelName}}</view><view class="pb-task">{{task}}</view>
+        <view class="pb-task-heading"><view class="pb-title">{{levelName}}</view><view class="pb-task">{{task}}</view></view>
         <view wx:if="{{panel==='levels'}}" class="pb-panel">
           <view>先选择，再确认。当前关的正式装法和试拿进度保留；退出成功后不保存。</view>
           <view class="pb-levels"><button wx:for="{{levels}}" wx:key="id" class="pb-level {{item.selected?'pb-selected':''}}" data-token="{{token}}" data-level="{{item.id}}" disabled="{{navBusy}}" bindtap="pickLevel"><text>第{{item.id}}关 {{item.name}}</text><text>{{item.current?'当前关 · ':''}}{{item.status}}</text></button></view>
@@ -45,8 +45,6 @@
             </block>
             <view class="pb-exit">正面箱口 ↓</view>
           </view>
-          <view class="pb-pieces" aria-label="物件区"><button wx:for="{{pieces}}" wx:key="id" class="{{item.selected?'pb-selected':''}}" data-token="{{token}}" data-id="{{item.id}}" disabled="{{navBusy || item.disabled || dragArmed || !fits}}" bindtap="select"><view class="pb-piece-name"><view class="pb-stock-shape" style="width:{{item.shapeWidth*6}}px;height:{{item.shapeHeight*6}}px" aria-hidden="true"></view><text>{{item.name}}</text></view><text>{{item.status}}</text></button></view>
-          <view wx:if="{{showStatus}}" id="packingResult" class="pb-result {{complete?'pb-completion':''}}" aria-live="polite"><text>{{status}}</text><text wx:if="{{complete}}">{{completion}}</text><button wx:if="{{complete && nextLevel}}" class="pb-primary" data-token="{{token}}" data-action="next" disabled="{{navBusy}}" bindtap="action">继续第{{nextLevel}}关</button></view>
           <view id="packingWork" class="pb-workbench">
             <view wx:if="{{selectedName}}" class="pb-selection">选中：{{selectedName}}</view><view wx:else class="pb-guide">{{trialDone?'这份已试好，返回装箱会按原装法放回全部物件。':initialHint}}</view>
             <view wx:if="{{selectedName || workFeedback || hasPreview}}" class="pb-work-feedback" aria-live="polite"><text>{{workFeedback}}</text></view>
@@ -54,6 +52,9 @@
             <view wx:else class="pb-control-unit"><button class="pb-primary" data-token="{{token}}" data-action="take" disabled="{{navBusy || !canTake || !fits}}" bindtap="action">拿出选中物件</button><view wx:if="{{!canTake}}" class="pb-control-reason">{{trialDone?'本份已结束':'先选箱内物件'}}</view></view>
             <view wx:if="{{mode==='packing' && selected}}" class="pb-edit-pair"><view class="pb-control-unit"><button data-token="{{token}}" data-action="rotate" disabled="{{navBusy || !canRotate || dragArmed}}" bindtap="action">转向</button><view wx:if="{{rotateReason}}" class="pb-control-reason">{{rotateReason}}</view></view><view class="pb-control-unit"><button data-token="{{token}}" data-action="stow" disabled="{{navBusy || !canStow || dragArmed}}" bindtap="action">收回桌面</button><view wx:if="{{stowReason}}" class="pb-control-reason">{{stowReason}}</view></view></view>
           </view>
+          <view class="pb-section-name">物件</view>
+          <view class="pb-pieces" aria-label="物件区"><button wx:for="{{pieces}}" wx:key="id" class="{{item.selected?'pb-selected':''}}" data-token="{{token}}" data-id="{{item.id}}" disabled="{{navBusy || item.disabled || dragArmed || !fits}}" bindtap="select"><view class="pb-piece-name"><view class="pb-stock-shape" style="width:{{item.shapeWidth*6}}px;height:{{item.shapeHeight*6}}px" aria-hidden="true"></view><text>{{item.name}}</text></view><text>{{item.status}}</text></button></view>
+          <view wx:if="{{showStatus}}" id="packingResult" class="pb-result {{complete?'pb-completion':''}}" aria-live="polite"><text>{{status}}</text><text wx:if="{{complete}}">{{completion}}</text><button wx:if="{{complete && nextLevel}}" class="pb-primary" data-token="{{token}}" data-action="next" disabled="{{navBusy}}" bindtap="action">继续第{{nextLevel}}关</button></view>
           <view class="pb-missions" wx:if="{{missions.length>1}}"><button wx:for="{{missions}}" wx:key="id" class="{{item.selected?'pb-selected':''}}" disabled="{{navBusy || mode!=='packing' || hasPreview || dragArmed}}" data-token="{{token}}" data-mission="{{item.id}}" bindtap="chooseMission"><text>{{item.name}}</text><text>{{item.status}}</text></button></view>
           <view wx:if="{{mode==='packing'}}" class="pb-control-unit pb-run-control"><button wx:if="{{mission==='pack'}}" class="{{complete?'':'pb-primary'}}" data-token="{{token}}" data-action="checkPack" disabled="{{navBusy || !canStart || dragArmed || !fits}}" bindtap="action">合盖检查</button><button wx:else class="{{complete?'':'pb-primary'}}" data-token="{{token}}" data-action="start" disabled="{{navBusy || !canStart || dragArmed || !fits}}" bindtap="action">合盖，开始试拿</button><view wx:if="{{startReason}}" class="pb-control-reason">{{startReason}}</view></view>
           <view wx:else class="pb-control-unit pb-return-control"><view class="pb-boundary">已取出：{{removed}}</view><button class="{{trialDone && !complete?'pb-primary':''}}" data-token="{{token}}" data-action="return" disabled="{{navBusy}}" bindtap="action">返回装箱，全部放回</button></view>
