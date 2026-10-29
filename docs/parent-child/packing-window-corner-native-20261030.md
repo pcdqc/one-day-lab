@@ -73,3 +73,23 @@ L6初始六件均为正式照片+名称+占地。选“只拿垫”开始试拿�
 新实看视觉缺口：L1右侧越界ghost内部“试摆垫·未放下”被箱边裁切；L2竖筒ghost下方文字也被裁切。外部选中真名、未放下/越界原因和禁用确认完整可读；不因此声称文字矩阵通过。已送同范围独立审查核图。375标准/240窄屏的实际根与布局、L6替代装法/双委托/改装/历史、真实素材失败、拖动/滚动测量/窗口/后台及休息后的下一动作仍待补。旧偶发输入事故、物理设备与用户/家庭/内容签收均未关闭，无新验收候选。
 
 自然休息后补（仍为701bab9，未同步文字修正）：实际恢复时球选中、已取书杯垫筒。首次AX取出调用仅滚入离屏按钮，render-repair-l6-first-after-rest-320-large.png中的球仍箱内，排除“首次调用即成功”。随后可见按钮的真实点按将球取出，再取盒后“先书杯”实际已试好、六件全取，本关仍未完成；返回后六件按初始快照重新显示，已试好标记保留。补充hash/边界见render-repair-native-rest-supplement-r1.json。这仅支持本次有效恢复后下一动作，不关闭旧水游戏/首页事故，也不是双委托通过。
+
+## RR-NATIVE-01修正后的原生复验入口
+
+当前产品6f72f3d22f4d518a045c31b1584aff81407bf809，输入5cccb420859313b1a934337af1b84d6d229c298bf15583db92f5b35d80a19178。精确base701bab9的独立代码r2限定通过后，4项source/dist WXML/WXSS白名单同步完成，全清单匹配。普通编译实际首页及已有240×600/97%设备下收纳准备页已见，应用仍大字，准备页显示真实休息。尚未以此证明新头活跃预览、原视觉问题关闭或onResize。新版本动作独立记录于preview-copy-native-actions-r1.json；701截图与恢复证明保持旧版本边界。
+
+701版补充：第一委托通过并返回后，实际把筒收回桌面，第一委托标记清为待试，其余五件仍在箱内，render-repair-l6-edit-clears-pass-320-large.png为该帧。随后只选中球，尚未实际收回，真实休息已到；不能写为替代装法或同版双委托通过。
+
+6f72原生240大字：自然休息结束后实际准备；检查器根240×532、font-size22px，不能用设备600高代替。L1右越界垫、有效单格书，L2下越界竖筒与转横有效，均已实际看到完整外部真名/未放下/原因及正确确认可用性。主动无图表示的L2有效/无效亦已见；取消后盒书杯正式格位保留，最后筒实际确认，四件正式照片/底名/边界/格线共存。八张选定图及hash见preview-copy-native-240-packet-r2.json。Astra原生r3限定APPROVE_SCOPED，仅240指定路径，320原反例与完整矩阵未通过。主动无图不是实际image error注入。
+
+随后切换已有iPhone5 320×568/92%，先看到旧活跃AX中间帧，截图已到首页，随后实际准备；不算onResize。根实测320×504、22px。L1右越界垫和单格书全箱/完整状态/确认取消可同屏，需真实滚动；L2实际只到选筒，下一动作前自然休息599秒，未创建竖筒预览。preview-copy-l2-vertical-invalid-320-large.png实际上是休息页，排除竖筒成功；320部分证据见preview-copy-native-320-partial-r1.json，不关闭RR-NATIVE-01整体项。
+
+归档校正：旧rrTap闭包保留旧记录器，部分6f72动作追加到701文件；新手工记录器又保留旧环境primitive。保留两份原始archive，按已记录同步边界拆分：701 raw[0..100]，6f72为101以后；合并手工记录并保留rawSource/rawIndex，环境按实际设备切换时点校正。当前应读render-repair-native-actions-corrected-701-r1.json、preview-copy-native-actions-corrected-r2.json和native-action-version-audit-r1.json；旧混合文件不是可直接验收的单版日志。图像/hash未改变；校正已送独立r4核对，未核前不提高结论。未来记录改为单对象拥有版本/环境/动作与方法，停止调用旧闭包。701 raw[100]的“tube and ball on table”label也排除：实际已休息，球仅选中仍箱内。
+
+次级区P3：240大字中取消选择直接button与右侧撤销control-unit为flex兄弟，默认stretch令取消按钮随禁用原因增高，见preview-copy-secondary-actions-stretch-240-large.png。Astra r3判为非阻断P3，无文字裁切或不可达证据。父线已仅给该直接次级button加align-self:flex-start，保留48px、大字与完整原因，不改变关卡/几何/操作状态；完整check1371/1371、内容/类型/构建及官方WCC/WCSC各新1通过（check/compile/build/verification-r3）；输入fb3349f19adf193d769c9f2869e01a78f906f721bbbbfa5a2d23deb693293264，216输入/153产物，总包3,837,838B、余356,466B。未提交、未独立代码复评、未同步或原生复验，运行版仍6f72。右侧说明仍决定整行高度，不声称页面必然缩短。
+
+320补齐：自然休息结束后L2保持选中桌面筒，下一实际点格创建竖向无效预览；转横有效、取消保正式盒书杯，再切主动无图分别有效/无效，明确确认后筒占前三格，回正常显示四件照片/底名/边框/格线与已放好。八张实看原图及冻结103条动作见preview-copy-native-320-packet-r2.json、preview-copy-native-actions-snapshot-320-r3.json，不再以旧误名休息帧作证。
+
+代码/原生角色轮换：旧统一图层角色01a18904-08bd-7bc1-9fb8-008dfa46f75b的r4已核归档映射，取消证据加强无需撤回。转入原生验收/小屏整理阶段，新建独立gpt-6-astra角色01a1895e-cfd1-7053-a54f-a716f1a2caeb，未fork旧历史。新角色实际重新看240/320共16张packet图及P3图、核hash及103条冻结日志、重新追踪精确净diff，packing-native-acceptance-review-r0.md/json为APPROVE_SCOPED；RR-NATIVE-01记为CLOSED_SCOPED_240_320_COUNTEREXAMPLES。仅指定裁切反例关闭，不批准完整候选/合入/发布，未验矩阵保持。
+
+375标准初步：切换已有iPhone6/7/8后实际首页，再使用首页“切换标准字号”，实际准备进入L1；检查器根375×603、18px，preview-copy-root-375-standard.png只证根/字号。工具实时画面已见L1右越界完整状态，但未及时保存该帧。随后preview-copy-l1-invalid-375-standard.png实际为自然休息509秒、带旧非法位置提示，不能作为375越界画面成功。取消调用不可用，未执行；375后续仍待自然恢复，不将实时看过的未归档帧伪称独立复核材料。

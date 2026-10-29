@@ -54,6 +54,15 @@ r0定向最初18失败中17项为跨VM数组原型比较、1项为测试在navBu
 
 新代码角色实际看完17张新版选定原图及动作，render-repair-native-review-r1.md/json为REQUEST_CHANGES_SCOPED：限定确认L2正式图层与旋转合盖、L6阻挡共现，另列P2 RR-NATIVE-01：越界ghost内部长状态文案被正确的board几何裁切连带裁掉。它是既有布局被新证据揭示，并非已证明去Canvas引入；外部真名、未放下与原因完整，非法确认仍被拒。
 
-当前最小修正保留preview原始位置/尺寸/旋转、图片/虚线与裁切，移除ghost内部重复长标签及其文字样式，完整说明继续由现有箱外工作台的选中真名+workFeedback承担。不缩18/22px、不省略状态、不扩大占地/放开裁切，不新增图片准入或状态对象。实际WXML新增240/320大字的L1右越界、单格有效、L2竖越界与横有效检查，核完整外部状态、确认禁用/可取消及取消后正式布局不变。工程验证和新head复评正在进行；运行目录仍为701bab9，尚未同步此文字修正。
+当前最小修正保留preview原始位置/尺寸/旋转、图片/虚线与裁切，移除ghost内部重复长标签及其文字样式，完整说明继续由现有箱外工作台的选中真名+workFeedback承担。不缩18/22px、不省略状态、不扩大占地/放开裁切，不新增图片准入或状态对象。实际WXML新增240/320大字的L1右越界、单格有效、L2竖越界与横有效检查，核完整外部状态、确认禁用/可取消及取消后正式布局不变。工程验证与新head独立代码复评已限定通过；文字修正已受控同步，修正后原生复验仍进行中。
 
-RR-NATIVE-01本轮页面定向55/55、完整check1371/1371通过；与前轮57项合并定向的范围不同，55为仅Page文件，规则未改并由完整check覆盖。官方WCC/WCSC各新1/分别复用16、17且退出0；输入5cccb420859313b1a934337af1b84d6d229c298bf15583db92f5b35d80a19178，总包3,837,794B、余356,510B。日志targeted-r4/check-r2/compile-r2及build/verification-r2.json。父线核实际净差异仅删除内部文字/样式、添加真实模板回归，现有外部说明/几何/准入保持；静态证据不能替代修正后原生复验，新提交仍须独立复评。
+RR-NATIVE-01本轮页面定向55/55、完整check1371/1371通过；与前轮57项合并定向的范围不同，55为仅Page文件，规则未改并由完整check覆盖。官方WCC/WCSC各新1/分别复用16、17且退出0；输入5cccb420859313b1a934337af1b84d6d229c298bf15583db92f5b35d80a19178，总包3,837,794B、余356,510B。日志targeted-r4/check-r2/compile-r2及build/verification-r2.json。父线核实际净差异仅删除内部文字/样式、添加真实模板回归，现有外部说明/几何/准入保持；静态证据不能替代修正后原生复验。
+
+文字修正产品提交6f72f3d22f4d518a045c31b1584aff81407bf809，base/merge-base为701bab92511be7fa78c89014eede660bbf461502。独立代码角色同范围r2已APPROVE_SCOPED，无新增P1/P2；RR-NATIVE-01为IMPLEMENTATION_APPROVED_NATIVE_PENDING，报告render-repair-code-review-r2.md/json，不是原生视觉关闭或新候选批准。其已实看701旧版三张自然休息补证，明确排除首次调用仅滚动，限定接受其后球/盒取出、第一委托及返回快照。
+
+新修正按4项显式白名单同步（source/dist各WXML/WXSS），全部216输入/153产物匹配，mismatches空；备份与preview-copy-sync-r1.json保留，不读取两份配置。原生普通编译实际加载首页，再切换已有240×600设备并进入收纳准备页，应用大字保持。此设备切换重载不充当onResize证据；真实休息仍在，未修改预算/时钟/记录。新头活跃预览及完整矩阵仍待，后续原生动作另记preview-copy-native-actions-r1.json，不能与701证据混算。
+
+
+后续原生结果：6f72的240/320大字指定裁切反例，已由新Astra原生验收角色01a1895e-cfd1-7053-a54f-a716f1a2caeb重新看16张packet图及P3图、核冻结103条动作，packing-native-acceptance-review-r0为APPROVE_SCOPED，RR-NATIVE-01为CLOSED_SCOPED_240_320_COUNTEREXAMPLES。旧混合动作日志已保留归档并校正映射，独立核对通过；不得用旧混合文件的顶层版本解释后续动作。375/同版L6及完整矩阵仍未通过。
+
+次级按钮P3仅给.pb-secondary的直接button加align-self:flex-start，保留两列、18/22px、至少48px与完整原因；只避免左侧随右侧说明拉高，不缩短整行或改流程。完整check1371/1371及受影响官方WCC/WCSC各新1通过；input fb3349f19adf193d769c9f2869e01a78f906f721bbbbfa5a2d23deb693293264，216输入/153产物，总包3,837,838B，余356,466B，日志check-r3/compile-r3及build/verification-r3.json。尚未提交/独立代码复评/同步或原生验证，运行版仍6f72。

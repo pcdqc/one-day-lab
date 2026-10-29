@@ -31,6 +31,7 @@
 .pb .pb-pieces>button{background:#ece8da;border-radius:4px;border-color:#abb09b}
 .pb .pb-pieces>.pb-selected{background:#f7ebc9;border-color:#8c5c2b}
 .pb-secondary{border-top:1px solid #b4bcac;margin-top:20px;padding-top:16px}
+.pb-secondary>button{align-self:flex-start}
 .pb-run-control,.pb-return-control{margin-top:16px}
 
 /* B scene: one view/image paint tree; decoration never owns model or hit plane. */
