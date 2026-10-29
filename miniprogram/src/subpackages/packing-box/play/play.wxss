@@ -35,7 +35,10 @@
 .pb-run-control,.pb-return-control{margin-top:16px}
 
 /* B 窗边出发角: decoration never owns the model, Canvas handshake or hit plane. */
-.pb-room{background:#ead1a7 url('/subpackages/packing-box/assets/window-corner/background.jpg') top center/100% auto repeat-y}
+.pb{position:relative}
+.pb-room{background:#ead1a7}
+.pb-room-art{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}
+.pb-header,.pb-scroll{position:relative;z-index:1}
 .pb-header{padding:4px 8px;background:#fff8e8ed;border-bottom:0}
 .pb-header>button,.pb-spacer{width:56px;min-width:56px}
 .pb-heading text{display:block;line-height:1.3}

@@ -23,6 +23,7 @@
   </view>
 </template>
 <view class="pb {{view==='play' && !panel && !native && !canvasError?'pb-room':''}} {{narrow?'pb-narrow':''}} {{large?'pb-large':''}}">
+  <image wx:if="{{view==='play' && !panel && !native && !canvasError && !artFailures.room}}" class="pb-room-art" src="{{artRoot+'background.jpg'}}" mode="widthFix" aria-hidden="true" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="room" binderror="artError"></image>
   <view class="pb-header"><button data-token="{{token}}" disabled="{{navBusy}}" bindtap="home">{{navBusy?'退出中':'退出'}}</button><view class="pb-heading"><view wx:if="{{view==='play'}}" aria-label="咔哒出发箱，第{{level}}关，共6关"><text>{{narrow?'出发箱':'咔哒出发箱'}}</text><text>{{level}}/6</text></view><text wx:else>咔哒出发箱</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" disabled="{{navBusy}}" data-action="tools" bindtap="action">操作</button><view wx:else class="pb-spacer"></view></view>
   <scroll-view class="pb-scroll" data-token="{{token}}" scroll-y="{{true}}" scroll-into-view="{{scrollTarget}}" scroll-with-animation="{{false}}" bindscroll="scroll" show-scrollbar="{{true}}">
     <view class="pb-content" style="padding-bottom:{{safe+24}}px">

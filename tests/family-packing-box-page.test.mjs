@@ -392,3 +392,13 @@ test('窗边B：装饰失败不依赖输入token，不写游戏/预算；旧页�
  const oldEpoch=error('book');assert.equal(h.family.clearFamily(),true);p.onShow();p.artError(oldEpoch);assert.ok(!p.data.artFailures.book);
  const destroyed=error('ball');p.onUnload();p.artError(destroyed);assert.ok(!p.data.artFailures.ball);
 });
+
+
+test('PB-B-CODE-01：本地背景走真实image分支，仅活跃场景挂载且失败不挡操作',()=>{
+ const style=fs.readFileSync(base+'.wxss','utf8');assert.doesNotMatch(style,/url\(\s*['"]?\/?subpackages\//);
+ const root=nodes.find(n=>n.name==='view'),image=root.children.find(n=>n.name==='image'&&n.attrs.class==='pb-room-art');assert.ok(image);assert.equal(image.attrs.binderror,'artError');assert.equal(image.attrs['aria-hidden'],'true');assert.equal(image.attrs['data-asset'],'room');assert.equal(image.attrs.mode,'widthFix');
+ const h=harness(),{p}=h;const shown=()=>fastValue(image.attrs['wx:if'],p.data);assert.equal(shown(),false);h.tap('prepare');assert.equal(shown(),true);assert.equal(value(image.attrs.src,p.data),'/subpackages/packing-box/assets/window-corner/background.jpg');
+ for(const patch of [{view:'rest'},{view:'prepare'},{view:'pending'},{panel:'help'},{native:true},{canvasError:true}])assert.equal(fastValue(image.attrs['wx:if'],{...p.data,...patch}),false);
+ const state=plain(p._states),writes=h.writes;p.artError({currentTarget:{dataset:{page:p.data.artPage,epoch:p.data.artEpoch,asset:'room'}}});assert.equal(shown(),false);assert.deepEqual(plain(p._states),state);assert.equal(h.writes,writes);
+ h.place('book',[0,0,0]);assert.deepEqual(plain(p._states[1].layout.book),[0,0,0]);assertMountedPainting(h,'background failure leaves next input and Canvas intact');
+});

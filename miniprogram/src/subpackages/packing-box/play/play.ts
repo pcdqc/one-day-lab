@@ -80,7 +80,7 @@ Page({
   artError(e: Input) {
     const d = e?.currentTarget?.dataset, key = String(d?.asset || '');
     if (this._destroyed || String(d?.page) !== String(this._page) || String(d?.epoch) !== String(this._epoch) || this._epoch !== familyClearEpoch()) return;
-    if (!['mat', 'tube', 'box', 'book', 'cup', 'ball', 'floor', 'frame'].includes(key) || this.data.artFailures[key]) return;
+    if (!['mat', 'tube', 'box', 'book', 'cup', 'ball', 'floor', 'frame', 'room'].includes(key) || this.data.artFailures[key]) return;
     // Decoration may fail or arrive while hidden. It owns no input token, model,
     // clock, navigation, Canvas acknowledgement or subsequent page's assets.
     this.setData({ artFailures: { ...this.data.artFailures, [key]: true } });

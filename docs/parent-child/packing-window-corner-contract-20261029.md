@@ -59,3 +59,12 @@ V2预览切片曾因CSS grid的默认min-content将短板框中心撑高；已�
 新增回归穿过真实Page绑定与原模型：L2竖向不可确认→转向有效→正式确认；375/320/240等格与旋转；L6零距离阻挡仍可尝试、无障碍空通道到出口、试拿去前沿；同页换token后迟到图片失败不写模型/预算且下一动作可完成、隐藏页失败、旧页/旧epoch/销毁失败拒绝。先前一次测试错误把默认“先书杯”委托拒绝当几何阻挡，已改为显式选择“只拿垫”，未改规则来迎合期待。首轮模板测试的双插值class也已合并为单表达式，不放宽测试求值器。
 
 父线自查边界：error入口仅写artFailures，不调用sync/导航/输入令牌/绘制确认；不依赖可见或输入token来永久丢失同页不变资源失败，跨页/epoch与销毁拒绝。所有正式/预览/反馈尺寸消费同次dimensions与packingSize/packingSweep。仍未用上述模拟断言证明微信原生图层、实际根高、滚动或设备图片失败；必须由独立代码审查及原生证据继续核验。原偶发恢复无响应根因未定；全产品、真人/设备和市场签收仍未通过。
+
+## 首次代码审查与背景修正
+
+新建独立代码角色“Astra 收纳窗边出发角代码审查”（01a18892-3744-7182-b398-990d196cfff8），与具体设计角色分离。base3a55d2a、首实现head48dc659；r0为REQUEST_CHANGES_SCOPED，确定P2 PB-B-CODE-01：WXSS本地背景地址不受微信支持。官方编译和浏览器稿均不足以发现运行时资源限制，报告保留在implementation-code-review-r0.md/json。
+
+修正为根内真实本地image层，widthFix保持比例、顶部对齐；窗口比画幅长时由同色木面承接，不添加纹理重复接缝。活跃play且无面板/native/Canvas错误时才挂载；room图片失败也走既有页面/epoch/素材身份校验，只隐藏装饰，后续点按仍可执行。header/scroll为明确前景，背景非交互，不添加load回执/输入锁。该修正保持选定场景、正文、格位与玩法，属于原方案实现修复；尚需新head复评与实际原生对照，不以源码修改直接关闭发现。
+
+
+背景修正实际检查：定向51/51、check1364/1364，官方WCC/WCSC各新编译1且退出0；输入2c03ee9db3d3348c4765c11c56851b21b384ea2108c92931e47cc91d1df52d78，packing599,644B、总3,842,525B（剩351,779B），主包不变。新日志为implementation-targeted-r3.log、implementation-check-r1.log、implementation-compile-r2.log，build/verification-r1.json。PB-B-CODE-01新增回归消费实际背景image模板，核prepare/rest/pending/panel/native/error不挂载、room失败隐藏及随后真实放书动作；不放宽原生边界。
