@@ -1,5 +1,5 @@
 <page-meta page-style="{{dragging?'overflow:hidden':''}}" />
-<view class="bw {{large?'large':''}}" style="padding-bottom:{{safe+24}}px">
+<view class="bw {{large?'large':''}} {{narrow?'narrow':''}}" style="padding-bottom:{{safe+24}}px">
   <view class="bw-header">
     <button data-token="{{token}}" bindtap="home" disabled="{{view==='exit-pending'}}">退出</button>
     <text class="bw-title">小小平衡台</text>
@@ -50,22 +50,40 @@
     </view>
     <view wx:else class="bw-workbench">
       <view class="bw-task"><text class="bw-heading">{{level}}. {{title}}</text><text>{{taskText}}</text><text wx:if="{{fixed}}">{{fixed}}</text></view>
-      <view wx:if="{{geometryError}}" class="bw-fallback">
-        <text>图示尺寸未能读取，可以用孔位按钮继续。</text>
-        <text wx:for="{{details}}" wx:key="*this">{{item}}</text>
-        <button data-token="{{token}}" data-action="retry" bindtap="action">重试图示</button>
-      </view>
-      <view wx:else class="bw-board {{previewing?'has-preview':''}}" style="width:{{width}}px" aria-label="{{pivotText}}">
-        <view wx:for="{{layers}}" wx:key="id" class="bw-layer {{item.preview?'trial':'official'}}">
-          <view class="bw-beam" style="{{item.beam}}"><view wx:for="{{holes}}" wx:for-item="hole" wx:key="x" class="bw-hole" style="left:{{hole.left}}%"></view></view>
-          <view class="bw-pivot" style="{{item.pivot}}"></view>
-          <view wx:for="{{item.loads}}" wx:for-item="load" wx:key="id" class="bw-load {{load.fixed?'fixed':''}}" style="{{load.style}}">
-            <text>{{load.mass}}</text><text>{{load.id}}</text><view class="bw-hook"></view>
-          </view>
+      <text wx:if="{{geometryError}}">图示尺寸未能读取，可以用孔位按钮继续。</text>
+      <text wx:elif="{{!fits}}">当前空间不足以显示装置，可用下方配重与孔位按钮继续。</text>
+      <view wx:for="{{layers}}" wx:key="id" class="bw-scene {{item.preview?'trial':'official'}}">
+        <text class="bw-section-name">{{item.preview?'试摆 · 尚未放下':geometryError || !fits?'现在（正式位置）':'现在'}}</text>
+        <view wx:if="{{geometryError || !fits}}" class="bw-fallback">
+          <text wx:for="{{item.details}}" wx:for-item="location" wx:key="*this">{{location}}</text>
         </view>
-        <view class="bw-hole-names"><text wx:for="{{holes}}" wx:key="x" style="left:{{16+(width-32)*item.left/100-12}}px">{{item.label}}</text><text style="left:{{width/2-12}}px">中</text></view>
+        <view wx:else class="bw-board" style="width:{{width}}px" aria-label="{{item.pivotText}}">
+          <view class="bw-surface" aria-hidden="true"></view>
+          <view class="bw-pivot-shadow" style="{{item.shadow}}" aria-hidden="true"></view>
+          <view class="bw-pivot" style="{{item.pivot}}" aria-hidden="true">
+            <view wx:if="{{artFailures.pivot}}" class="bw-pivot-plain"></view>
+            <image wx:else class="bw-art" src="{{artRoot}}pivot.png" mode="scaleToFill" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="pivot" binderror="artError" />
+          </view>
+          <view class="bw-beam {{artFailures.beam?'plain':''}}" style="{{item.beam}}">
+            <image wx:if="{{!artFailures.beam}}" class="bw-art" src="{{artRoot}}beam.png" mode="scaleToFill" aria-hidden="true" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="beam" binderror="artError" />
+            <view wx:for="{{holes}}" wx:for-item="hole" wx:key="x" class="bw-hole" style="left:{{12+(width-32)*hole.left/100}}px" aria-hidden="true">
+              <image wx:if="{{!artFailures.pin}}" class="bw-art" src="{{artRoot}}pin.png" mode="scaleToFill" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="pin" binderror="artError" />
+            </view>
+          </view>
+          <view wx:for="{{item.loads}}" wx:for-item="load" wx:key="id" class="bw-load {{load.fixed?'fixed':''}}" style="{{load.style}}">
+            <image wx:if="{{!artFailures.weight}}" class="bw-art" src="{{artRoot}}weight.png" mode="scaleToFill" aria-hidden="true" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="weight" binderror="artError" />
+            <text>{{load.mass}}</text><text>{{load.id}}</text><view class="bw-hook" aria-hidden="true"></view>
+          </view>
+          <view class="bw-axis-pin" style="{{item.pin}}" aria-hidden="true">
+            <image wx:if="{{!artFailures.pin}}" class="bw-art" src="{{artRoot}}pin.png" mode="scaleToFill" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="pin" binderror="artError" />
+          </view>
+          <view class="bw-side-names"><text>左边</text><text>右边</text></view>
+          <view class="bw-hole-names"><text wx:for="{{holes}}" wx:key="x" style="left:{{16+(width-32)*item.left/100-11}}px">{{item.label}}</text><text style="left:{{width/2-11}}px">中</text></view>
+        </view>
+        <text wx:if="{{!geometryError && fits}}" class="bw-board-note">梁下看孔位，配重上看份重{{item.preview?'；虚线试摆尚未放下':''}}</text>
+        <text wx:if="{{item.preview}}">{{item.summary}}；尚未放下</text>
       </view>
-      <text wx:if="{{!geometryError}}" class="bw-board-note">{{previewing?'虚线：试摆；实线：现在':'梁下看孔位，配重上看份重'}}</text>
+      <button wx:if="{{geometryError}}" data-token="{{token}}" data-action="retry" bindtap="action">重试图示</button>
       <view class="bw-history"><text>当前：{{solved?'委托已摆好':'还没摆好'}}</text><text>{{everText}}</text></view>
       <text class="bw-pivot-note">{{pivotText}}</text>
       <view class="bw-feedback" aria-label="装置当前状态"><text wx:for="{{feedback}}" wx:key="*this">{{item}}</text></view>

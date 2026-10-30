@@ -70,6 +70,7 @@ function harness({large=false,queryFault=false,delayed=false,readReason=null}={}
  const choose=id=>{tap('tools');invoke('chooseLevel',{level:id});};
  const touch=(handler,points,changed=points)=>p[handler]({...event(),touches:points.map(([x,y,identifier=1])=>({clientX:x+rect.left,clientY:y+rect.top,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x+rect.left,clientY:y+rect.top,identifier}))});
  return {p,event,buttons,invoke,tap,enter,place,choose,touch,fault,rect,viewport,intervals,pending,navigation,budgetCalls,runtime,snapshotCalls,failSnapshot(n){fault.snapshotFailures.add(snapshotCalls.length+n);},
+ newPage(){const next={...definition,data:structuredClone(definition.data)};next.setData=(patch,done)=>{Object.assign(next.data,patch);done?.();};next.onLoad();next.onShow();return next;},
  advance(ms){now+=ms;},expire(){restUntil=now+5000;},clearEpoch(){epoch++;prepared=false;},unprepare(){prepared=false;},setLarge(value){large=value;}};
 }
 
@@ -149,12 +150,12 @@ test('平衡Page退出失败重新核预算，重复/后台/旧epoch失败不能
  h.navigation.at(-1).fail();assert.equal(h.intervals.size,1);h.p.home(h.event());const old=h.navigation.at(-1).fail;h.p.onHide();old();assert.equal(h.p._visible,false);assert.equal(h.intervals.size,0);
  h.p.onShow();h.p.home(h.event());h.clearEpoch();h.navigation.at(-1).fail();assert.equal(h.p._leaving,false);assert.equal(h.p.data.view,'unavailable');assert.equal(h.p._expired,true);assert.equal(h.p._state,null);assert.ok(h.buttons(false).some(b=>b.handler==='home'));assert.equal(h.intervals.size,0);h.invoke('retryRead');assert.equal(h.p.data.view,'rest');assert.equal(h.intervals.size,1);
 });
-test('平衡Page三视口大字、相邻配重圆片和孔位宽度，独立正常分包仅引用唯一facade',async()=>{
+test('平衡Page窄屏至宽屏大字、相邻配重和孔位宽度，独立正常分包仅引用唯一facade',async()=>{
  const h=harness();h.enter();h.choose(6);
- for(const [width,height] of [[320,504],[375,603],[430,868]])for(const large of [false,true]){
+ for(const [width,height] of [[240,532],[300,532],[301,532],[320,504],[375,603],[430,868]])for(const large of [false,true]){
   h.viewport.windowWidth=width;h.viewport.windowHeight=height;h.rect.width=Math.min(width-24,406);h.setLarge(large);h.p.onResize();assert.equal(h.p.data.width,h.rect.width);assert.equal(h.p.data.large,large);
-  const buttonWidth=(h.p.data.width-24)/4;assert.ok(buttonWidth>=68);assert.ok((large?44:36)+16<=buttonWidth);
-  h.p._state={level:6,p:0,positions:{F:-4,A:2,B:3,C:4}};h.p.paint();const loads=h.p.data.layers[0].loads;const left=loads.map(v=>Number(v.style.match(/left:([\d.-]+)px/)[1])).sort((a,b)=>a-b);for(let i=1;i<left.length;i++)assert.ok(left[i]-left[i-1]>=28);
+  const cols=width<=300?2:4,buttonWidth=(h.p.data.width-8*(cols-1))/cols;assert.ok(buttonWidth>=48);assert.ok((large?44:36)+16<=buttonWidth);
+  h.p._state={level:6,p:0,positions:{F:-4,A:2,B:3,C:4}};h.p.paint();const loads=h.p.data.layers[0].loads;const left=loads.map(v=>Number(v.style.match(/left:([\d.-]+)px/)[1])).sort((a,b)=>a-b);for(let i=1;i<left.length;i++)assert.ok(left[i]-left[i-1]>=(width<=300?22:28));
  }
  const css=fs.readFileSync(base+'.wxss','utf8');assert.match(css,/min-height:48px/);assert.match(css,/align-items:center;justify-content:center/);assert.match(css,/font-size:22px/);assert.match(css,/bw-slot-note\{height:24px/);assert.match(css,/bw-pivot-space\{min-height:76px/);assert.doesNotMatch(css,/height:\s*(?:568|504|1088)px/);assert.ok(!template.includes('catchtouchmove'));assert.ok(template.startsWith('<page-meta page-style="{{dragging?'));
  const source=path.resolve('miniprogram/src'),outdir=path.resolve('artifacts/balance-workshop-20261023/isolated/subpackages/balance-workshop');
@@ -397,4 +398,83 @@ test('平衡BW-1最长近确认反馈按流式布局增长，不增固定高度�
  // so it is allowed to wrap beyond one 28px line. No height cap implies natural growth;
  // this is a static capacity contract, not native scrolling/hitbox evidence.
  assert.ok([... '试摆：左作用16，右作用16，尚未放下'].length*22>296);assert.equal((296-8)/2,144);
+});
+
+// Interpret actual template conditions/loop scopes; this is not native layout.
+function renderedElements(nodes,scope,result=[]) {
+ let chain=false,matched=false;
+ for(const node of nodes){
+  const a=node.attrs;let show=true;
+  if('wx:if' in a){chain=true;matched=show=Boolean(value(a['wx:if'],scope));}
+  else if('wx:elif' in a){assert.ok(chain);show=!matched&&Boolean(value(a['wx:elif'],scope));matched||=show;}
+  else if('wx:else' in a){assert.ok(chain);show=!matched;matched=true;}
+  else{chain=false;matched=false;}
+  if(!show)continue;
+  const render=local=>{result.push({name:node.name,attrs:Object.fromEntries(Object.entries(a).filter(([k])=>!k.startsWith('wx:')).map(([k,v])=>[k,value(v,local)]))});renderedElements(node.children,local,result);};
+  if('wx:for' in a)value(a['wx:for'],scope).forEach((item,index)=>render({...scope,[a['wx:for-item']||'item']:item,index}));else render(scope);
+ }
+ return result;
+}
+const images=p=>renderedElements(templateNodes,p.data).filter(n=>n.name==='image');
+const numeric=(style,key)=>Number(style.match(new RegExp(`${key}:([\\d.-]+)px`))[1]);
+
+test('木工桌正式/试摆分场景，B4零力臂可达，回退位置与当前/曾完成不混合',()=>{
+ const h=harness({queryFault:true});h.enter();h.choose(4);h.invoke('select',{id:'pivot'});h.invoke('destination',{x:1});
+ assert.equal(h.p._state.p,0);assert.equal(h.p._preview.p,1);assert.equal(h.p.data.layers.length,2);
+ const [now,trial]=h.p.data.layers;
+ assert.match(now.pivotText,/现在支点在中/);assert.match(trial.pivotText,/试摆支点在右一/);
+ assert.doesNotMatch(now.details.join('；'),/F.*距0格/);assert.match(trial.details.join('；'),/F.*在支点上，距0格/);
+ assert.equal(images(h.p).length,0);assert.equal(h.buttons().filter(b=>b.dataset.action==='retry').length,1);
+ assert.equal(h.p._ever[0],false);h.tap('confirm');assert.equal(h.p._state.p,1);assert.equal(h.p.data.layers.length,1);assert.match(h.p.data.localFeedback[0],/支点已挪到右一/);
+ h.invoke('destination',{x:-1});h.tap('cancel');assert.equal(h.p._state.p,1);assert.match(h.p.data.localFeedback[0],/试摆已取消/);
+ h.tap('undo');assert.equal(h.p._state.p,0);assert.match(h.p.data.localFeedback[0],/已撤销上一步/);
+ h.fault.queryFault=false;h.tap('retry');assert.equal(h.p.data.geometryError,false);assert.ok(images(h.p).length>0);
+ h.invoke('destination',{x:-1});h.tap('cancel');assert.equal(h.p._state.p,0);assert.match(h.p.data.localFeedback[0],/已取消/);
+ h.choose(2);h.place('B',2);h.place('B',1);assert.equal(h.p.data.solved,false);assert.equal(h.p.data.allDone,true);assert.ok(h.buttons().some(b=>b.dataset.action==='next'));
+ const sceneNodes=renderedElements(templateNodes,h.p.data).filter(n=>String(n.attrs.class||'').split(' ').includes('bw-scene'));
+ assert.equal(sceneNodes.length,1);assert.doesNotMatch(fs.readFileSync(base+'.wxss','utf8'),/\.bw-scene[^}]*position:absolute|\.has-preview \.official/);
+});
+
+test('木工桌各层连杆接真实倾斜孔，240相邻块不重叠，真实p旋转而非中心旋转',()=>{
+ const h=harness();h.enter();
+ for(const width of [240,300,301,375]){
+  h.viewport.windowWidth=width;h.p.onResize();h.choose(4);h.invoke('select',{id:'pivot'});h.invoke('destination',{x:1});
+  assert.equal(h.p.data.width,width-24);assert.equal(h.p.data.narrow,width<=300);
+  for(const [i,scene] of h.p.data.layers.entries()){
+   const state=i?h.p._preview:h.p._state,p=16+(state.p+4)*(h.p.data.width-32)/8,angle=balanceResult(state,0).direction*8*Math.PI/180;
+   assert.equal(numeric(scene.pivot,'left')+48,p);assert.equal(numeric(scene.pin,'left')+4,p);
+   assert.ok(scene.beam.includes(`transform-origin:${p-4}px 50%`));assert.equal(numeric(scene.beam,'left'),4);
+   for(const load of scene.loads){
+    const w=numeric(load.style,'width'),x=numeric(load.style,'left')+w/2,y=numeric(load.style,'top')+72,arm=(state.positions[load.id]-state.p)*(h.p.data.width-32)/8;
+    assert.ok(Math.abs(x-(p+arm*Math.cos(angle)))<1e-9);assert.ok(Math.abs(y-(130+arm*Math.sin(angle)))<1e-9);
+    assert.ok(x-w/2>=0&&x+w/2<=h.p.data.width);assert.ok(y-72>=26&&y<=203);
+   }
+  }
+ }
+ h.viewport.windowWidth=220;h.p.onResize();assert.equal(h.p.data.fits,false);assert.equal(images(h.p).length,0);h.choose(1);h.place('B',2);assert.equal(h.p.data.solved,true);
+});
+
+test('木工桌真实模板逐素材回退，模拟artError不触碰输入/预算且后继确认仍完成',()=>{
+ const h=harness();assert.equal(images(h.p).length,0);h.enter();h.invoke('destination',{x:2});
+ const state=JSON.stringify(h.p._state),preview=JSON.stringify(h.p._preview),token=h.p.data.token,measure=h.p._measure,budget=h.budgetCalls.length,intervals=h.intervals.size;
+ for(const asset of ['beam','weight','pivot','pin']){
+  const image=images(h.p).find(v=>v.attrs['data-asset']===asset);assert.ok(image);
+  h.p.artError({currentTarget:{dataset:{page:image.attrs['data-page'],epoch:image.attrs['data-epoch'],asset}}});
+  assert.equal(images(h.p).filter(v=>v.attrs['data-asset']===asset).length,0);assert.equal(h.p.data.geometryError,false);
+  assert.equal(h.p.data.token,token);assert.equal(h.p._measure,measure);assert.equal(h.budgetCalls.length,budget);assert.equal(h.intervals.size,intervals);
+  assert.equal(JSON.stringify(h.p._state),state);assert.equal(JSON.stringify(h.p._preview),preview);
+ }
+ assert.equal(images(h.p).length,0);h.tap('confirm');assert.equal(h.p._state.positions.B,2);assert.equal(h.p.data.solved,true);h.tap('undo');assert.equal(h.p._state.positions.B,null);
+ h.tap('tools');assert.equal(images(h.p).length,0);h.tap('tools');h.expire();h.p.tick();assert.equal(h.p.data.view,'rest');assert.equal(images(h.p).length,0);
+});
+
+test('木工桌装饰迟到失败按真实Page/epoch隔离，隐藏期不抢输入，销毁后拒绝',()=>{
+ const h=harness();h.enter();const event=asset=>({currentTarget:{dataset:{page:h.p.data.artPage,epoch:h.p.data.artEpoch,asset}}});
+ const old=event('beam');h.p.artError(event('unknown'));assert.equal(Object.keys(h.p.data.artFailures).length,0);
+ h.p.artError({currentTarget:{dataset:{...old.currentTarget.dataset,page:999}}});assert.equal(Object.keys(h.p.data.artFailures).length,0);
+ h.p.onHide();const token=h.p.data.token,budget=h.budgetCalls.length;h.p.artError(old);assert.equal(h.p.data.artFailures.beam,true);assert.equal(h.p.data.token,token);assert.equal(h.budgetCalls.length,budget);
+ h.p.onShow();h.clearEpoch();h.p.artError(event('weight'));assert.equal(h.p.data.artFailures.weight,undefined);
+ h.p.onShow();assert.equal(Object.keys(h.p.data.artFailures).length,0);assert.equal(h.p.data.artEpoch,1);h.p.artError(old);assert.equal(Object.keys(h.p.data.artFailures).length,0);
+ const current=event('pin');h.p.onUnload();h.p.artError(current);assert.equal(Object.keys(h.p.data.artFailures).length,0);
+ const next=h.newPage();assert.notEqual(next.data.artPage,h.p.data.artPage);next.artError(current);assert.equal(Object.keys(next.data.artFailures).length,0);
 });
