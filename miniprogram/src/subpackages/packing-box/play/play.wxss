@@ -37,7 +37,7 @@
 /* B scene: one view/image paint tree; decoration never owns model or hit plane. */
 .pb{position:relative}
 .pb-room{background:#ead1a7}
-.pb-room-art{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}
+.pb-room-art{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .pb-header,.pb-scroll{position:relative;z-index:1}
 .pb-header{padding:4px 8px;background:#fff8e8ed;border-bottom:0}
 .pb-header>button,.pb-spacer{width:56px;min-width:56px}
