@@ -44,3 +44,7 @@
 下一步先实际测印书根与短屏中央区，再定顶栏和dock预算；补操作、准备、读取失败和静态休息线框，把同状态稿/原生差异列清后交新的Astra具体方案角色。当前没有修改印书产品源码，没有新运行素材或安装依赖。平衡与收纳未验项仍继续，不用50张设计导出数量代替体验或验收。
 
 19:30补证：已实际测320大字B1的root504、header65.99、dock144、中央294.01px（inline294.0078125），safe0，无notice。四张原生hover证据见print-baseline-native-measure-r1.json。此后自然休息打断滚动，误名work-scrolled截图已纠正为REST，不认定滚动通过。完整r1已补5套辅助线框，共30套；320首屏设计采用实际根504，但新header/dock仍是提议而非实测。240按既有阈值明确flow，不画固定dock；移除额外顶标、B1不存在的换版动作，换新纸保持真实准入。新具体方案见print-shop-concrete-proposal-20261030.md，须独立新Astra通过后才实施。
+
+## 2026-10-30 r2方案修订
+
+当前以具体方案V2及print-scene-comps-r2为准：三张有效root/header/dock hover；旧viewport-hover截图实际REST，已排除，中央294.0078125来自work-scroll-active inline和有限滚动后图，不能冒充第四张hover。240与测量失败均flow。早期顶边标记描述不作为合同，保留实际左蓝条，不新增顶标。r2补满槽换字真实连续投影、B3空盘/取回、B6 92×92快照页架；F1/F2待独立同范围复审，产品代码尚未改。
