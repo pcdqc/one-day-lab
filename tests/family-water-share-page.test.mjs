@@ -101,6 +101,24 @@ test('large text cancels trial; zero-volume source and invalid numeric state can
  const h=harness();h.enter();h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});h.large(true);h.p.tick();assert.equal(h.p.data.large,true);assert.equal(h.p._preview,null);h.touch('touchStart','A',[[140,320]]);assert.equal(h.p._gesture,null);h.p.game().state.v[0]=99;h.touch('touchStart','S',[[40,320]]);assert.equal(h.p._gesture,null);
 });
 
+test('shared workbench shows trial readings only during preview and keeps formal water through cancel and commit',()=>{
+ for(const width of [240,257,258,259,320,375,584]){
+  const h=harness({width});h.enter();h.large(true);h.p.tick();
+  const nodes=()=>elements(h),by=c=>byClass(h,c);
+  assert.equal(by('bench-ledge').length,1);assert.equal(by('preview-label').length,0);assert.equal(by('preview-value').length,0);assert.equal(by('legend').length,0);
+  assert.doesNotMatch(h.text(),/未试倒|—/);
+  h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});
+  assert.deepEqual(by('water-amount').map(n=>n.text),['6格','0格','0格']);
+  assert.deepEqual(by('preview-label').map(n=>n.text),['试倒后','试倒后','试倒后']);
+  assert.deepEqual(by('preview-value').map(n=>n.text),['2格','4格','0格']);assert.equal(by('legend').length,1);assert.equal(h.p.data.solved,false);
+  assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);h.action('cancel');
+  assert.equal(by('preview-label').length,0);assert.equal(by('preview-value').length,0);assert.equal(by('legend').length,0);assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);
+  h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});h.action('confirm');assert.deepEqual(copy(h.p.game().state.v),[2,4,0]);assert.equal(by('preview-label').length,0);
+  h.p.artFailed(h.event());assert.equal(by('bench-ledge').length,0);assert.equal(nodes().filter(n=>n.name==='image').length,0);assert.equal(by('water-amount').length,3);assert.ok(h.buttons().some(b=>b.handler==='choose'));
+  h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);assert.equal(by('bench-ledge').length,0);assert.equal(by('grip').length,0);assert.match(h.text(),/拖动暂不可用/);assert.match(h.text(),/可重试图形显示/);
+ }
+});
+
 test('second finger also cancels an existing tap preview, leaving no ghost or consumed next tap',()=>{
  const h=harness();h.enter();h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});h.p.surfaceTouch({...h.event(),touches:[{identifier:1},{identifier:2}]});assert.equal(h.p._preview,null);assert.equal(h.p.data.previewing,false);h.tap('choose',{id:'S'});assert.equal(h.p._selected,'S');
 });
@@ -379,20 +397,20 @@ test('drag r7 a readonly check crossing the deadline cannot consume a late final
  assert.equal(h.p._drop,null);assert.equal(h.p._preview,null);assert.match(h.text(),/位置没有及时更新/);assert.deepEqual(copy(h.p._games),formal);
 });
 
-function visibleElements(nodes,scope,result=[]){for(const n of nodes){if(n.attrs['wx:if']&&!val(n.attrs['wx:if'],scope))continue;const render=local=>{result.push({name:n.name,attrs:Object.fromEntries(Object.entries(n.attrs).map(([k,v])=>[k,val(v,local)]))});visibleElements(n.children,local,result);};if(n.attrs['wx:for'])val(n.attrs['wx:for'],scope).forEach((item,index)=>render({...scope,item,index}));else render(scope);}return result;}
+function visibleElements(nodes,scope,result=[]){for(const n of nodes){if(n.attrs['wx:if']&&!val(n.attrs['wx:if'],scope))continue;const render=local=>{result.push({name:n.name,text:n.name==='text'?val(n.text||'',local):'',attrs:Object.fromEntries(Object.entries(n.attrs).map(([k,v])=>[k,val(v,local)]))});visibleElements(n.children,local,result);};if(n.attrs['wx:for'])val(n.attrs['wx:for'],scope).forEach((item,index)=>render({...scope,item,index}));else render(scope);}return result;}
 const elements=h=>visibleElements(root.children,h.p.data);
 const byClass=(h,c)=>elements(h).filter(n=>String(n.attrs.class||'').split(' ').includes(c));
 
 test('water art V2 same-unit formal fill and source/target ghosts retain stable geometry in actual template',()=>{
  for(const width of [240,320,375,430]){
   const h=harness({width});h.enter();h.large(true);h.p.tick();
-  const slotBefore=byClass(h,'slot').map(n=>n.attrs.style),labelBefore=byClass(h,'preview-label').map(n=>n.attrs.style);
+  const slotBefore=byClass(h,'slot').map(n=>n.attrs.style);assert.equal(byClass(h,'preview-label').length,0);
   h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});
   assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);assert.deepEqual(copy(h.p.data.vessels.map(v=>v.previewAmount)),[2,4,0]);
-  assert.deepEqual(byClass(h,'slot').map(n=>n.attrs.style),slotBefore);assert.deepEqual(byClass(h,'preview-label').map(n=>n.attrs.style),labelBefore);
+  assert.deepEqual(byClass(h,'slot').map(n=>n.attrs.style),slotBefore);assert.deepEqual(byClass(h,'preview-label').map(n=>n.attrs.style),Array(3).fill(`height:${h.p.data.previewLabelHeight}px`));
   assert.equal(byClass(h,'ghost').length,3);assert.deepEqual(copy(h.p.data.vessels.map(v=>v.ghost)),['bottom:24px','bottom:48px','bottom:0px']);
   assert.deepEqual(copy(h.p.data.vessels.map(v=>v.cup)),['height:72px','height:48px','height:24px']);assert.match(h.p.data.vessels[0].fill,/height:72px/);
-  assert.match(h.text(),/试倒预览 · 尚未移水/);assert.match(h.text(),/试倒后/);h.action('cancel');assert.equal(byClass(h,'ghost').length,0);assert.deepEqual(byClass(h,'slot').map(n=>n.attrs.style),slotBefore);
+  assert.match(h.text(),/试倒预览 · 尚未移水/);assert.match(h.text(),/试倒后/);h.action('cancel');assert.equal(byClass(h,'ghost').length,0);assert.equal(byClass(h,'preview-label').length,0);assert.deepEqual(byClass(h,'slot').map(n=>n.attrs.style),slotBefore);
  }
 });
 test('water art errors only remove decoration, old callbacks are inert, numeric fallback keeps point actions and recovery',()=>{
