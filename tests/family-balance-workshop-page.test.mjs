@@ -516,3 +516,36 @@ test('木工桌F1旧布局提交与旧查询不能覆盖重排、隐藏恢复、
  const e=harness({delayedPaint:true});e.enter();const oldEpoch=e.layouts.splice(0);e.clearEpoch();oldEpoch.forEach(f=>f());assert.equal(e.measurements.length,0);
  e.p.onShow();e.enter();e.flushLayouts();assert.equal(e.p.data.artEpoch,1);assert.ok(e.p._rail);assert.equal(e.p._preview,null);
 });
+
+test('木工桌把手的可见内容不随测量结果或选中物改变，成功测量后不会再换行重排',()=>{
+ const rail=template.match(/<view id="balanceRail"[^>]*>([\s\S]*?)<\/view>/)[1];
+ assert.doesNotMatch(rail,/{{|wx:if|wx:elif|wx:else/);
+ assert.match(rail,/<text>横向拖这里<\/text><text>松手后查看试摆<\/text>/);
+ const css=fs.readFileSync(base+'.wxss','utf8'),unavailable=css.match(/\.bw-rail\.unavailable\{([^}]+)\}/)[1];
+ assert.deepEqual(unavailable.split(';').filter(Boolean).map(v=>v.split(':')[0]).sort(),['background','border-color','color']);
+ assert.match(template,/id="balanceRail"[^>]*aria-disabled="{{geometryError \|\| measuring}}"/);
+ const h=harness({large:true,delayedPaint:true});h.enter();h.rect.height=76;h.flushLayouts();
+ assert.equal(h.p.data.measuring,false);assert.equal(h.p._rail.height,76);
+ h.touch('touchStart',[[148,70]]);assert.ok(h.p._gesture,'the measured lower half remains a valid start');
+ h.touch('touchEnd',[],[[148+2*(h.rect.width-48)/8,70]]);h.flushLayouts();h.tap('confirm');assert.equal(h.p.data.solved,true);
+});
+
+test('木工桌预算保存提示增删会废弃旧把手，取消在途手势但保留已松手的试摆',()=>{
+ const h=harness({delayedPaint:true,delayed:true});h.enter();h.flushLayouts();h.pending.shift()();
+ const tick=()=>{h.advance(1000);for(const run of h.intervals.values())run();};
+ for(const failed of [true,false]){
+  const old=h.p._rail;h.touch('touchStart',[[148,24]]);h.touch('touchMove',[[180,24]]);assert.ok(h.p._gesture);assert.ok(h.p._preview);
+  h.fault.writeFault=failed;tick();assert.equal(h.p.data.budgetPending,failed);assert.equal(h.p._gesture,null);assert.equal(h.p._preview,null);assert.equal(h.p._state.positions.B,null);
+  assert.equal(h.p._rail,null);assert.equal(h.p._layoutPending,true);assert.match(h.p.data.notice,/提示更新，试摆已取消/);
+  h.touch('touchEnd',[],[[210,24]]);assert.equal(h.p._preview,null);
+  h.rect.top+=failed?180:-180;h.flushLayouts();assert.equal(h.pending.length,1);h.pending.shift()();assert.equal(h.p._rail.top,h.rect.top);assert.notEqual(h.p._rail.top,old.top);
+ }
+ h.invoke('destination',{x:2});h.flushLayouts();h.pending.shift()();const trial=h.p._preview,official=h.p._state;
+ h.fault.writeFault=true;tick();assert.equal(h.p._preview,trial);assert.equal(h.p._state,official);assert.equal(h.p._rail,null);
+ h.rect.top+=180;h.flushLayouts();h.pending.shift()();h.tap('confirm');assert.equal(h.p._state.positions.B,2);assert.equal(h.p.data.solved,true);
+ h.flushLayouts();h.pending.shift()();h.fault.writeFault=false;tick();h.flushLayouts();h.pending.shift()();
+ h.touch('touchStart',[[148,24]]);assert.ok(h.p._gesture,'a new gesture can start after persistence recovers');h.touch('touchCancel',[]);assert.equal(h.p._gesture,null);
+ const start=harness();start.enter();start.fault.writeFault=true;start.touch('touchStart',[[148,24]]);
+ assert.equal(start.p._gesture,null,'a receipt changed during admission cannot reuse the pre-tick point');assert.ok(start.p._rail);
+ start.touch('touchStart',[[148,24]]);assert.ok(start.p._gesture,'the next touch can use the replacement rail');
+});

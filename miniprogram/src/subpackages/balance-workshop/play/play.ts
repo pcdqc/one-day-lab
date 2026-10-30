@@ -134,11 +134,16 @@ Page({
     const restSeconds=Math.max(0,Math.ceil((snapshot.budget.restUntil-Date.now())/1000));
     const view=restSeconds>0?'rest':this._state?'play':'prepare';
     const changed=view!==this.data.view || snapshot.state.large!==this.data.large;
-    if(changed) {this.invalidate(); this.releaseLayout();}
+    const budgetPending=!snapshot.persisted, bannerChanged=budgetPending!==this.data.budgetPending;
+    const interrupted=!!this._gesture && bannerChanged;
+    // A persistence receipt changes the header's height. Cancel a live finger
+    // before publishing it; keep an already released trial when only this
+    // receipt changes. Either way the previous viewport rectangle is obsolete.
+    if(changed || bannerChanged) {if(changed || interrupted) this.invalidate(); this.releaseLayout();}
     this._resumeView=view;
-    this.setData({view,large:snapshot.state.large,restSeconds,budgetPending:!snapshot.persisted,readMessage:'',hasGame:this._state!==null,
+    this.setData({view,large:snapshot.state.large,restSeconds,budgetPending,readMessage:'',hasGame:this._state!==null,
       ...(view!=='play'?{tools:false,about:false}:{})});
-    if(changed) this.paint(this.data.notice);
+    if(changed || bannerChanged) this.paint(interrupted?'提示更新，试摆已取消，配重还在原位':this.data.notice);
     return this.canPlay();
   },
   retryRead(e:Input) {
@@ -305,8 +310,8 @@ Page({
   touchStart(e: Input) {
     if(!this.valid(e) || !this.canPlay() || this.data.tools) return;
     if(e.touches?.length!==1) {this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); return;}
-    const point=this.point(e.touches[0]); if(!point || point.x<0 || point.x>this._rail!.width || point.y<0 || point.y>this._rail!.height) return;
-    if(!this.ready(e)) return;
+    const rail=this._rail, point=this.point(e.touches[0]); if(!point || point.x<0 || point.x>rail!.width || point.y<0 || point.y>rail!.height) return;
+    if(!this.ready(e) || this._rail!==rail) return;
     this._started=true; this.invalidate(true); const selected=this.data.selected;
     this._gesture={id:e.touches[0].identifier,session:this._session,selected,x:point.x,y:point.y,from:selected==='pivot'?this._state!.p:(this._state!.positions[selected] ?? 0),horizontal:false};
     this.paint();

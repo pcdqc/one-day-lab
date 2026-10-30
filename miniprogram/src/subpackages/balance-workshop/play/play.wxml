@@ -94,8 +94,8 @@
         <button wx:for="{{objects}}" wx:key="id" class="{{item.selected?'selected':''}}" data-token="{{token}}" data-id="{{item.id}}" bindtap="select">{{item.label}}</button>
       </view>
       <view class="bw-selection"><text>{{selectedText}}</text><text>{{destination}}</text></view>
-      <view id="balanceRail" class="bw-rail" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
-        <text>{{geometryError?'用下方按钮选孔':measuring?'尺寸读取中，可用下方按钮':selected==='pivot'?'横向拖这里，松手后试挪支点':'横向拖这里，松手后试摆配重'}}</text>
+      <view id="balanceRail" class="bw-rail {{geometryError || measuring?'unavailable':''}}" aria-disabled="{{geometryError || measuring}}" aria-label="{{geometryError?'图示未就绪，请用孔位按钮':measuring?'尺寸读取中，请用孔位按钮':'横向拖动，松手后查看试摆'}}" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
+        <text>横向拖这里</text><text>松手后查看试摆</text>
       </view>
       <text>不可用是本关限制；已有是占用。</text>
       <view class="bw-slots">
