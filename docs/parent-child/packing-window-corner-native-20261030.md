@@ -119,3 +119,17 @@ packing-l6-alternate-native-r1.json及冻结105条动作含6张成功图/hash；
 随后8项src/dist美术故障副本（书/背景/框角/底）经精确基线核对和备份临时替换。热重载后首页入口与准备按钮多次无预期响应，普通编译后曾实际进入prepare但确认仍无结果，未达到真实image error回调场景；不诊断为已确认的新产品缺陷，也不宣称回退通过。底部方框圆控制实际是终止模拟器，后普通编译重启，不算onHide/background验证。已用packing-art-fault-fixture-r1.mjs --restore恢复全部8文件；复核全216输入/153产物无mismatch，故障脚本不得重跑apply。重新编译后实际稳定首页，packing-restored-home-after-art-fault-r1.png保存同帧。故障期与恢复期使用独立日志及manifest身份，没有把临时坏图算d685干净输入。真实预算/时钟/共享记录未手改；输入问题根因及art error/resize/后台矩阵仍开放。
 
 新目标轮续验：实际仍是已恢复的首页；只做标题栏焦点观察，没有得到输入原因的新证明，不再重复编译或改源码试错。已请用户手动做一次收纳入口/准备动作以区分自动化输入与产品不响应，回复仍待。独立工作完成冻结目标/原生240 L6初始图的宽度归一对照，保留选择状态不一致、目标536/原生裁切约532和其他不可转授边界；详见packing-fidelity-followup-20261030.md及packing-fidelity-r1/manifest.json。这不是新原生操作通过，也未实施背景适配提案。
+
+## 用户要求重新拉起后的恢复，2026-10-30
+
+用户明确要求重新拉起开发工具并继续。CUA inventory显示微信开发者工具未运行，按已观察安装路径拉起后回到family-play项目。d685干净运行输入复核216/153清单匹配，没有配置访问。实际入口跳到prepare，准备确认进入L1；选垫、左一后一试摆与确认后，四格正式占用垫、垫显示箱内、真实回执“已放好”。独立动作日志packing-relaunch-native-r1.json，packing-relaunch-active-240-large-r1.png是确认后保留的较低滚动位置，packing-relaunch-board-top-240-large-r1.png是其后上滚的初始空板，不把前者误称首屏或完整箱体图。保持240×600/97%、大字22，没有切设备、清记录或改时间。
+
+Console只读见一条开发工具栈的simulator launch failed，以及预加载/worker提示；未执行Console代码或清日志。这解释仍有工具启动异常记录，不能证明此前卡住根因，更不能把恢复响应称为产品修复。其后实际进入自然休息，文案保留“已放好”、正式装法留着，装置卸载；随后实际自然恢复，同Page保留垫。首个自动激活未切换选择，去掉检查器高亮并激活可见书后，选书→左三后一试摆→确认成功，正式垫与书并存。packing-relaunch-post-rest-book-240-large-r1.png及packing-relaunch-proof-r1.json绑定旧d685，16条日志冻结，不将首次激活记成功。onResize/后台、完整矩阵、物理设备和真人接受继续开放。
+
+## 3afd146：背景覆盖与真实坏图回退（阶段证据）
+
+精确实施、输入、体积、受控4项同步、独立方案/代码角色见packing-fidelity-followup-20261030.md。packing-background-native-review-packet-r1.json为本阶段冻结入口：240×600/97%大字22实际根/背景240×532；320×568/92%大字22为320×504；375×667/92%标准18为375×603。均实际aspectFill；这些不是wx API高/安全区。240和320保存L6初始A顶部及滚动底部原图，240非法预览的正式板不变，确认禁用按钮部分在视口下缘，不能称完整按钮像素已验。375尚缺L6像素，自然休息后再补；设备切换重载不是onResize。
+
+真实坏图r2的8个运行副本触发实际加载失败，房间背景卸载、照片/框底回退后，L1仍能选书、合法预览、正式确认及撤销。packing-art-fault-native-r2.json冻结18动作，三张active/book-committed/undo-materials原图；最终全部8项恢复，完整216/153匹配，报告packing-art-fault-fixture-r2.json，当前运行干净。未直接调用artError、未改休息/预算/记录；不能据此称全部资源键、native与迟到事件都已原生实测。独立原生角色01a18aff-4c8e-7f21-9e9b-6c1cd4332028正在核阶段证据，完整样板、新候选及用户满意未通过。
+
+本阶段后续更新：375自然休息结束后实际可见选关/确认成立，补齐L6顶部/底部及格位图返回选书图，原设置与资源均恢复并取240大字干净L1图。packet-r2冻结77动作/7项hash，r1原件保留。独立01a18aff的r1/r2现均完成，以上增量限定可接受、无确认产品缺陷；报告目录/Users/johnsig/Documents/Codex/2026-10-30/packing-background-native-review-20261030/outputs。元数据差异及成功动作下标按packing-fidelity-followup-20261030.md的勘误处理。上方“375尚缺/正在核”为取证中历史状态；目前只关闭375像素与此次格位图返回子集，完整矩阵、实际后台/resize、真机、家庭与用户接受继续开放。
