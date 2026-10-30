@@ -12,7 +12,7 @@ const artRoot='/subpackages/balance-workshop/assets/woodwork/';
 let pageSequence=0;
 Page({
   _page:0, _destroyed:false,
-  _expired:false, _clockGeneration:0, _readOk:false, _resumeView:'prepare', _epoch: -1, _session: 0, _visible: false, _leaving: false, _request: 0, _layout: 0, _measure: 0,
+  _expired:false, _clockGeneration:0, _readOk:false, _resumeView:'prepare', _epoch: -1, _session: 0, _visible: false, _leaving: false, _request: 0, _layout: 0, _measure: 0, _layoutPending:false,
   _state: null as BalanceState | null, _preview: null as BalanceState | null, _intent: null as BalanceAction | null,
   _started:false, _history: [] as BalanceState[], _ever: [false], _saved: {} as Record<number,Saved>,
   _gesture: null as Gesture | null, _rail: null as Rect | null, _ignoreTapUntil: 0,
@@ -53,9 +53,9 @@ Page({
       this.tick();
     },1000);
   },
-  cancel() { this._gesture=null; this._preview=null; this._intent=null; this.setData({previewing:false,dragging:false}); },
-  invalidate() { this.cancel(); ++this._session; this.setData({token:this._session}); },
-  releaseLayout() { ++this._layout; ++this._measure; this._rail=null; this.setData({measuring:true}); },
+  cancel(preserveDisplay=false) { this._gesture=null; this._preview=null; this._intent=null; this.setData({...(!preserveDisplay?{previewing:false}:{}),dragging:false}); },
+  invalidate(preserveDisplay=false) { this.cancel(preserveDisplay); ++this._session; this.setData({token:this._session}); },
+  releaseLayout() { ++this._layout; ++this._measure; this._rail=null; this._layoutPending=false; this.setData({measuring:true}); },
   clearGames() { this._started=false; this._state=null; this._history=[]; this._ever=[false]; this._saved={}; this.cancel(); },
   expireLocal() {
     // No checked read/snapshot here: this page no longer owns the shared epoch.
@@ -73,7 +73,7 @@ Page({
     const restSeconds=Math.max(0,Math.ceil((checked.state.budget.restUntil-Date.now())/1000));
     if(restSeconds>0) {this.invalidate(); this.releaseLayout(); this._resumeView='rest'; this.setData({view:'rest',restSeconds,tools:false,about:false}); return false;}
     if(checked.state.large!==this.data.large) {
-      this.invalidate(); this.releaseLayout(); this.setData({large:checked.state.large}); this.paint('字号变了，试摆已取消'); this.measureRail(); return false;
+      this.invalidate(); this.releaseLayout(); this.setData({large:checked.state.large}); this.paint('字号变了，试摆已取消'); return false;
     }
     return this.canPlay();
   },
@@ -94,7 +94,7 @@ Page({
     this.stopClock(); this.releaseLayout(); this._visible=true; this._leaving=false; ++this._request;
     this._expired=false; this._readOk=false; this.syncEpoch(); this.invalidate();
     this.setData({...this.dimensions(),tools:false,about:false,geometryError:false,expired:false,notice:''});
-    this.tick(); if(this._readOk) {this.paint(); this.measureRail();} this.startClock();
+    this.tick(); if(this._readOk) {this.paint();} this.startClock();
   },
   onReady() { this.measureRail(); },
   onHide() {
@@ -105,11 +105,11 @@ Page({
   onResize() {
     if(!this.alive()) return;
     this.invalidate(); this.releaseLayout(); this.setData(this.dimensions());
-    if(this.frameReady()) {this.paint('尺寸变了，试摆已取消'); this.measureRail();}
+    if(this.frameReady()) {this.paint('尺寸变了，试摆已取消');}
   },
   onPageScroll() {
     if(!this.frameReady() || this.data.tools) return;
-    if(this._gesture) {this.invalidate(); this.paint('没放下，配重还在原位');}
+    if(this._gesture) {this.invalidate(); this.paint('没放下，配重还在原位'); return;}
     this._rail=null; this.measureRail();
   },
   tick():boolean {
@@ -138,7 +138,7 @@ Page({
     this._resumeView=view;
     this.setData({view,large:snapshot.state.large,restSeconds,budgetPending:!snapshot.persisted,readMessage:'',hasGame:this._state!==null,
       ...(view!=='play'?{tools:false,about:false}:{})});
-    if(changed) {this.paint(this.data.notice); if(this.canPlay()) this.measureRail();}
+    if(changed) this.paint(this.data.notice);
     return this.canPlay();
   },
   retryRead(e:Input) {
@@ -146,7 +146,7 @@ Page({
     if(!this._expired && this._epoch!==familyClearEpoch()) {this.expireLocal(); return;}
     if(this._expired) {this.onShow(); return;}
     this.tick();
-    if(this._readOk) {this.paint('已重新读取，按当前使用时间继续'); this.measureRail();}
+    if(this._readOk) {this.paint('已重新读取，按当前使用时间继续');}
   },
   prepare(e: Input) {
     if(!this.valid(e)) return; this.tick();
@@ -155,10 +155,14 @@ Page({
       this.tick(); if(this._readOk && this.data.view==='prepare') this.setData({notice:'准备尚未确认，请重试'});
       return;
     }
-    this.invalidate(); this.tick(); if(this._readOk) {this.paint(); this.measureRail();}
+    this.invalidate(); this.tick(); if(this._readOk) {this.paint();}
   },
-  paint(notice='') {
+  paint(notice='',measure=true) {
     const official=this._state; if(!official) return;
+    // The whole visible projection is latched for one finger gesture. Neither
+    // an inserted scene nor shrinking text below the rail may move its viewport.
+    // Touchend updates the trial; no formal placement is committed here.
+    if(this._gesture) {this.setData({token:this._session,ready:false}); return;}
     const l=balanceLevel(official), s=this._preview || official, task=this.data.task, current=balanceResult(official,task);
     const movable=l.pieces.filter(v=>!v.fixed), selected=(this.data.selected==='pivot' && l.pivots.length>1) || movable.some(v=>v.id===this.data.selected) ? this.data.selected : movable[0].id;
     this._ever[task] ||= current.qualified;
@@ -195,6 +199,8 @@ Page({
           return {id:v.id,mass:v.mass,fixed:v.fixed,style:`left:${axis+(x-board.p)*unit*Math.cos(radians)-loadWidth/2}px;top:${130+(x-board.p)*unit*Math.sin(radians)-72}px;width:${loadWidth}px;`};})};
     };
     const allDone=l.tasks.every((_,i)=>this._ever[i]);
+    this.releaseLayout(); this._layoutPending=true;
+    const session=this._session,layout=this._layout,epoch=this._epoch;
     this.setData({token:this._session,selected,level:official.level,title:l.title,taskText:taskLabel(official,task),fixed:fixedText(official),
       feedback:feedback(official,task),localFeedback,notice,previewing:!!this._preview,
       selectedText,destination,ready:!!this._intent,canUndo:this._history.length>0,solved:current.qualified,allDone,
@@ -204,10 +210,14 @@ Page({
       details:l.pieces.map(v=>`${v.id}，${v.mass}份重${v.fixed?'，固定':''}；${balanceLocation(s,v.id)}`),
       layers:this._preview?[layer(official,false),layer(s,true)]:[layer(official,false)],
       levels:BALANCE_LEVELS.map((v,i)=>({id:i+1,title:v.title,ever:i+1===official.level?allDone:!!this._saved[i+1]?.ever.every(Boolean),current:i+1===official.level})),
-      commissions:l.tasks.map((_,i)=>({id:i,label:taskLabel(official,i),selected:i===task,ever:!!this._ever[i]}))});
+      commissions:l.tasks.map((_,i)=>({id:i,label:taskLabel(official,i),selected:i===task,ever:!!this._ever[i]}))},()=>{
+        if(this._destroyed || !this.alive() || session!==this._session || layout!==this._layout || epoch!==this._epoch) return;
+        this._layoutPending=false;
+        if(measure) this.measureRail();
+      });
   },
   measureRail() {
-    if(!this.alive() || this.data.view!=='play' || this.data.tools || !this.frameReady()) return;
+    if(this._layoutPending || !this.alive() || this.data.view!=='play' || this.data.tools || !this.frameReady()) return;
     const session=this._session, epoch=this._epoch, generation=this._layout, request=++this._measure;
     const accept=(value:unknown)=>{
       if(!this.alive() || this.data.tools || session!==this._session || epoch!==this._epoch || generation!==this._layout || request!==this._measure) return;
@@ -217,9 +227,12 @@ Page({
         this._rail=null; if(this._gesture) this.invalidate(); this.setData({geometryError:true,measuring:false});
         // The fallback already explains measurement failure. Keep the actual
         // confirm/cancel/undo receipt beside the still-usable buttons.
-        this.paint(this.data.notice || '图示尺寸未能读取，可以用孔位按钮继续'); return;
+        this.paint(this.data.notice || '图示尺寸未能读取，可以用孔位按钮继续',false); return;
       }
-      this._rail=r; this.setData({geometryError:false,measuring:false});
+      // This rectangle belonged to the text fallback. Restoring the full scene
+      // moves the rail, so accept a fresh rectangle after that layout commits.
+      if(this.data.geometryError) {this.setData({geometryError:false}); this.paint(this.data.notice); return;}
+      this._rail=r; this.setData({measuring:false});
     };
     try {wx.createSelectorQuery().select('#balanceRail').boundingClientRect(accept).exec();} catch {accept(null);}
   },
@@ -227,8 +240,8 @@ Page({
     if(!this._state) return;
     this._started=true; const next=reduceBalance(this._state,intent);
     this.invalidate();
-    if(next===this._state) {this.paint(this.blockedReason(intent)); this.measureRail(); return;}
-    this._intent=intent; this._preview=next; this.paint(); this.measureRail();
+    if(next===this._state) {this.paint(this.blockedReason(intent)); return;}
+    this._intent=intent; this._preview=next; this.paint();
   },
   blockedReason(intent:BalanceAction) {
     const state=this._state!, l=balanceLevel(state);
@@ -245,7 +258,7 @@ Page({
     if(Date.now()<this._ignoreTapUntil || !this.ready(e)) return;
     const id=String(e.currentTarget.dataset.id), l=balanceLevel(this._state!);
     if(!(id==='pivot' && l.pivots.length>1) && !l.pieces.some(v=>v.id===id && !v.fixed)) return;
-    this._started=true; this.invalidate(); this.setData({selected:id}); this.paint(); this.measureRail();
+    this._started=true; this.invalidate(); this.setData({selected:id}); this.paint();
   },
   destination(e: Input) {
     if(!this.ready(e)) return;
@@ -258,7 +271,7 @@ Page({
     const saved=reset?undefined:this._saved[id], oldEver=this._saved[id]?.ever;
     this.invalidate(); this.releaseLayout(); this._state=saved?.state || createBalance(id); this._history=saved?.history || []; this._started=saved?.started || false;
     this._ever=saved?.ever.slice() || (reset && oldEver ? oldEver.slice() : BALANCE_LEVELS[id-1].tasks.map(()=>false));
-    this.setData({selected:id===1?'B':'A',task:saved?.task || 0,tools:false,about:false}); this.paint(reset?'已回开局，保留曾完成记录':''); this.measureRail();
+    this.setData({selected:id===1?'B':'A',task:saved?.task || 0,tools:false,about:false}); this.paint(reset?'已回开局，保留曾完成记录':'');
   },
   chooseLevel(e: Input) {if(this.ready(e,true) && this.data.tools) this.changeLevel(Number(e.currentTarget.dataset.level));},
   commission(e: Input) {
@@ -268,23 +281,22 @@ Page({
   },
   action(e: Input) {
     if(!this.ready(e,true)) return; const a=e.currentTarget.dataset.action;
-    if(a==='tools') {this.invalidate(); this.releaseLayout(); this.setData({tools:!this.data.tools,about:false}); this.paint(); this.measureRail(); return;}
+    if(a==='tools') {this.invalidate(); this.releaseLayout(); this.setData({tools:!this.data.tools,about:false}); this.paint(); return;}
     if(a==='about' && this.data.tools) {this.invalidate(); this.setData({about:!this.data.about}); this.paint(); return;}
     if(a==='reset' && this.data.tools) {this.changeLevel(this._state!.level,true); return;}
     if(this.data.tools) return;
-    if(a==='cancel') {this.invalidate(); this.paint('试摆已取消，配重还在原位'); this.measureRail();}
+    if(a==='cancel') {this.invalidate(); this.paint('试摆已取消，配重还在原位');}
     else if(a==='confirm') {
       const intent=this._intent, previous=this._state!; if(!intent) return;
       const next=reduceBalance(previous,intent); this.invalidate();
       if(next!==previous) {this._history=[...this._history.slice(-19),previous]; this._state=next; this.paint(intent.type==='pivot'?`支点已挪到${balanceSlot(intent.p)}`:intent.x===null?`${intent.id}已取回材料盘`:`${intent.id}已放在${balanceSlot(intent.x)}`);}
       else this.paint('这次没放下，配重还在原位');
-      this.measureRail();
     } else if(a==='rack' && this.data.selected!=='pivot') this.setPreview({type:'place',id:this.data.selected,x:null});
     else if(a==='undo') {
       const previous=this._history[this._history.length-1]; if(!previous) {this.paint('还没放下过，暂无可撤销步骤'); return;}
-      this.invalidate(); this._history=this._history.slice(0,-1); this._state=previous; this.paint('已撤销上一步，当前委托重新检查'); this.measureRail();
+      this.invalidate(); this._history=this._history.slice(0,-1); this._state=previous; this.paint('已撤销上一步，当前委托重新检查');
     } else if(a==='next' && this.data.allDone && this._state!.level<6) this.changeLevel(this._state!.level+1);
-    else if(a==='retry') {this.invalidate(); this.releaseLayout(); this.paint(); this.measureRail();}
+    else if(a==='retry') {this.invalidate(); this.releaseLayout(); this.paint();}
   },
   point(t:Touch) {
     const r=this._rail; if(!r || !Number.isFinite(t.clientX) || !Number.isFinite(t.clientY)) return null;
@@ -292,10 +304,10 @@ Page({
   },
   touchStart(e: Input) {
     if(!this.valid(e) || !this.canPlay() || this.data.tools) return;
-    if(e.touches?.length!==1) {this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); this.measureRail(); return;}
+    if(e.touches?.length!==1) {this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); return;}
     const point=this.point(e.touches[0]); if(!point || point.x<0 || point.x>this._rail!.width || point.y<0 || point.y>this._rail!.height) return;
     if(!this.ready(e)) return;
-    this._started=true; this.invalidate(); const selected=this.data.selected;
+    this._started=true; this.invalidate(true); const selected=this.data.selected;
     this._gesture={id:e.touches[0].identifier,session:this._session,selected,x:point.x,y:point.y,from:selected==='pivot'?this._state!.p:(this._state!.positions[selected] ?? 0),horizontal:false};
     this.paint();
   },
@@ -334,14 +346,14 @@ Page({
     if(!p || e.changedTouches?.length!==1 || e.touches?.length || (!g.horizontal && (Math.abs(p.x-g.x)<8 || Math.abs(p.y-g.y)>=Math.abs(p.x-g.x)))) {this.touchCancel(e); return;}
     // Recompute from final touchend, including changes since the last move.
     const intent=this.dragIntent(g,p); this.invalidate();
-    if(intent) this.setPreview(intent); else {this.paint('没放下，配重还在原位'); this.measureRail();}
+    if(intent) this.setPreview(intent); else {this.paint('没放下，配重还在原位');}
   },
   touchCancel(e?:Input) {
     if(e && !this.valid(e)) return;
     const g=this._gesture; if(!g || g.session!==this._session) return;
     if(e?.changedTouches?.length && !e.changedTouches.some(t=>t.identifier===g.id)) return;
     if(!this.frameReady()) return;
-    this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位'); this.measureRail();
+    this.invalidate(); this._ignoreTapUntil=Date.now()+350; this.paint('没放下，配重还在原位');
   },
   home(e:Input) {
     if(!this.visibleInput(e)) return;

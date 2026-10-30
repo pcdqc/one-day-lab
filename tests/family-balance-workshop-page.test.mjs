@@ -46,10 +46,10 @@ function visibleButtons(nodes, scope, includeDisabled = false, result = []) {
   return result;
 }
 const bundle=await build({entryPoints:[base+'.ts'],bundle:true,write:false,format:'cjs',platform:'browser',target:'es2018',plugins:[{name:'runtime-simulation',setup(b){b.onResolve({filter:/family-runtime\.ts$/},()=>({path:'balance-runtime',external:true}));}}]});
-function harness({large=false,queryFault=false,delayed=false,readReason=null}={}) {
- let definition,epoch=0,prepared=false,restUntil=0,now=100000,serial=0;const intervals=new Map(),pending=[],navigation=[],budgetCalls=[];
+function harness({large=false,queryFault=false,delayed=false,delayedPaint=false,readReason=null}={}) {
+ let definition,epoch=0,prepared=false,restUntil=0,now=100000,serial=0;const intervals=new Map(),pending=[],layouts=[],measurements=[],navigation=[],budgetCalls=[];
  const rect={left:12,top:600,width:296,height:64},viewport={windowWidth:320,windowHeight:504,screenHeight:568,screenTop:64,statusBarHeight:20,safeArea:{bottom:568}};
- const snapshotCalls=[]; const fault={queryFault,delayed,invalidRect:false,readReason,writeFault:false,snapshotFailures:new Set()};
+ const snapshotCalls=[]; const fault={queryFault,delayed,delayedPaint,invalidRect:false,readReason,writeFault:false,snapshotFailures:new Set()};
  const runtime={readState:()=>({large:fault.readReason?false:large}),familyClearEpoch:()=>epoch,balancePrepared:()=>prepared,
  prepareBalance(e){if(fault.readReason || e!==epoch || restUntil>now)return false;prepared=true;return true;},
  childBudget(active){budgetCalls.push(active);return fault.readReason?null:{restUntil};},
@@ -57,10 +57,11 @@ function harness({large=false,queryFault=false,delayed=false,readReason=null}={}
  readFamilySnapshot(active){snapshotCalls.push({active});budgetCalls.push(active);const reason=fault.readReason || (fault.snapshotFailures.delete(snapshotCalls.length)?'read':null);return reason?{ok:false,epoch,reason}:{ok:true,epoch,state:{large},budget:{restUntil},persisted:!fault.writeFault};}};
  const forbidden=()=>{throw Error('Network/storage/permissions forbidden in this game');};
  const wx={getWindowInfo:()=>viewport,getSystemInfoSync:()=>viewport,reLaunch:o=>navigation.push(o),request:forbidden,downloadFile:forbidden,uploadFile:forbidden,setStorageSync:forbidden,getUserProfile:forbidden,
-  createSelectorQuery(){if(fault.queryFault)throw Error('query fault');let callback;const q={select(){return q;},boundingClientRect(cb){callback=cb;return q;},exec(){const value=fault.invalidRect?{...rect,width:NaN}:{...rect},deliver=()=>callback(value);if(fault.delayed)pending.push(deliver);else deliver();return q;}};return q;}};
+  createSelectorQuery(){if(fault.queryFault)throw Error('query fault');let callback;const q={select(){return q;},boundingClientRect(cb){callback=cb;return q;},exec(){const value=fault.invalidRect?{...rect,width:NaN}:{...rect},deliver=()=>callback(value);measurements.push(value);if(fault.delayed)pending.push(deliver);else deliver();return q;}};return q;}};
  class Clock extends Date {static now(){return now;}}
  const module={exports:{}};vm.runInNewContext(bundle.outputFiles[0].text,{Page:p=>definition=p,wx,module,exports:module.exports,Date:Clock,require:name=>{assert.equal(name,'balance-runtime');return runtime;},setInterval(fn){const id=++serial;intervals.set(id,fn);return id;},clearInterval:id=>intervals.delete(id)});
- const p={...definition,data:structuredClone(definition.data)};p.setData=(patch,done)=>{Object.assign(p.data,patch);done?.();};p.onLoad();p.onShow();
+ const makePage=()=>{const page={...definition,data:structuredClone(definition.data)};page.setData=(patch,done)=>{Object.assign(page.data,patch);if(done&&fault.delayedPaint)layouts.push(done);else done?.();};page.onLoad();page.onShow();return page;};
+ const p=makePage();
  const event=(data={})=>({currentTarget:{dataset:{token:p.data.token,...data}}});
  const buttons=disabled=>visibleButtons(templateNodes,p.data,disabled);
  const invoke=(handler,fields={})=>{const button=buttons(false).find(v=>v.handler===handler&&Object.entries(fields).every(([k,value])=>String(v.dataset[k])===String(value)));assert.ok(button,`${handler} ${JSON.stringify(fields)} must be visible and enabled in actual template`);p[handler]({currentTarget:{dataset:structuredClone(button.dataset)}});};
@@ -69,8 +70,8 @@ function harness({large=false,queryFault=false,delayed=false,readReason=null}={}
  const place=(id,x)=>{invoke('select',{id});if(x===null)tap('rack');else invoke('destination',{x});tap('confirm');};
  const choose=id=>{tap('tools');invoke('chooseLevel',{level:id});};
  const touch=(handler,points,changed=points)=>p[handler]({...event(),touches:points.map(([x,y,identifier=1])=>({clientX:x+rect.left,clientY:y+rect.top,identifier})),changedTouches:changed.map(([x,y,identifier=1])=>({clientX:x+rect.left,clientY:y+rect.top,identifier}))});
- return {p,event,buttons,invoke,tap,enter,place,choose,touch,fault,rect,viewport,intervals,pending,navigation,budgetCalls,runtime,snapshotCalls,failSnapshot(n){fault.snapshotFailures.add(snapshotCalls.length+n);},
- newPage(){const next={...definition,data:structuredClone(definition.data)};next.setData=(patch,done)=>{Object.assign(next.data,patch);done?.();};next.onLoad();next.onShow();return next;},
+ return {p,event,buttons,invoke,tap,enter,place,choose,touch,fault,rect,viewport,intervals,pending,layouts,measurements,navigation,budgetCalls,runtime,snapshotCalls,failSnapshot(n){fault.snapshotFailures.add(snapshotCalls.length+n);},
+ newPage:makePage,flushLayouts(){for(let i=0;layouts.length;i++){assert.ok(i<20,'layout/measurement must settle without an infinite retry');layouts.shift()();}},
  advance(ms){now+=ms;},expire(){restUntil=now+5000;},clearEpoch(){epoch++;prepared=false;},unprepare(){prepared=false;},setLarge(value){large=value;}};
 }
 
@@ -375,12 +376,12 @@ test('平衡BW-1取回、拒绝、后台、拖动与B6平衡用量不足都保�
  assert.equal(h.p._state.positions.B,2);h.tap('confirm');assert.equal(h.p.data.resultText,'现在（按水平位置比较）：左作用2，右作用0');assert.equal(h.p._state.positions.B,null);
  h.invoke('destination',{x:2});h.p.destination(h.event({x:-2}));assert.equal(h.p.data.previewing,false);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/试摆：左作用|尚未放下/);assert.match(h.p.data.resultText,/左作用2，右作用0/);
  h.invoke('destination',{x:2});h.p.onHide();h.p.onShow();assert.equal(h.p.data.previewing,false);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/试摆：左作用|尚未放下/);assert.match(h.p.data.resultText,/左作用2，右作用0/);
- const from=148,unit=(h.rect.width-48)/8;h.touch('touchStart',[[from,24]]);h.touch('touchMove',[[from+unit,24]]);
- assert.equal(h.p.data.ready,false);assert.match(h.p.data.localFeedback[2],/松手后再点放下/);assert.match(h.p.data.localFeedback[1],/试摆：左作用2，右作用1，尚未放下/);
+ const from=148,unit=(h.rect.width-48)/8,beforeDrag=JSON.stringify(h.p.data.localFeedback);h.touch('touchStart',[[from,24]]);h.touch('touchMove',[[from+unit,24]]);
+ assert.equal(h.p.data.ready,false);assert.equal(h.p._preview.positions.B,1);assert.equal(JSON.stringify(h.p.data.localFeedback),beforeDrag,'visible projection waits for release');
  h.touch('touchEnd',[],[[from+2*unit,24]]);assert.equal(h.p.data.ready,true);assert.match(h.p.data.localFeedback[2],/点放下后/);assert.equal(h.p._state.positions.B,null);h.tap('cancel');
- h.advance(400);h.choose(4);h.invoke('select',{id:'pivot'});
+ h.advance(400);h.choose(4);h.invoke('select',{id:'pivot'});const beforePivotDrag=JSON.stringify(h.p.data.localFeedback);
  h.touch('touchStart',[[from,24]]);h.touch('touchMove',[[from-unit,24]]);
- assert.equal(h.p.data.ready,false);assert.match(h.p.data.localFeedback[2],/^松手后再点挪好支点：/);assert.equal(h.p._state.p,0);
+ assert.equal(h.p.data.ready,false);assert.equal(h.p._preview.p,-1);assert.equal(JSON.stringify(h.p.data.localFeedback),beforePivotDrag);assert.equal(h.p._state.p,0);
  h.touch('touchEnd',[],[[from-unit,24]]);assert.equal(h.p.data.ready,true);assert.match(h.p.data.localFeedback[2],/^点挪好支点后：/);assert.equal(h.p._state.p,0);h.tap('cancel');
  h.advance(400);h.choose(6);h.place('A',4);h.tap('tools');h.invoke('commission',{task:1});h.tap('tools');h.invoke('select',{id:'B'});h.invoke('destination',{x:2});
  assert.equal(h.p.data.localFeedback[1],'试摆：左作用16，右作用16，尚未放下');assert.match(h.p.data.localFeedback[2],/梁会平.*三块都要添上/);assert.doesNotMatch(h.p.data.localFeedback.join('；'),/符合当前委托|已完成|已摆好/);
@@ -390,7 +391,7 @@ test('平衡BW-1取回、拒绝、后台、拖动与B6平衡用量不足都保�
 test('平衡BW-1最长近确认反馈按流式布局增长，不增固定高度或paint滚动动作',()=>{
  const css=fs.readFileSync(base+'.wxss','utf8'),source=fs.readFileSync(base+'.ts','utf8');
  const rule=css.match(/\.bw-local-feedback\{([^}]+)\}/)[1];assert.match(rule,/flex-direction:column/);assert.match(rule,/min-height:48px/);assert.doesNotMatch(rule,/(?:^|;)height:|max-height:|overflow:hidden/);
- assert.match(css,/overflow-wrap:anywhere/);const paint=source.slice(source.indexOf("  paint(notice='')"),source.indexOf('  measureRail()'));
+ assert.match(css,/overflow-wrap:anywhere/);const paint=source.slice(source.indexOf("  paint("),source.indexOf('  measureRail()'));
  assert.doesNotMatch(paint,/pageScrollTo|scroll-into-view|scrollTop/);
  assert.ok(template.indexOf('data-action="confirm"')<template.indexOf('id="balanceLocalFeedback"'));
  assert.ok(template.indexOf('id="balanceLocalFeedback"')<template.indexOf('data-action="undo"'));
@@ -477,4 +478,41 @@ test('木工桌装饰迟到失败按真实Page/epoch隔离，隐藏期不抢输�
  h.p.onShow();assert.equal(Object.keys(h.p.data.artFailures).length,0);assert.equal(h.p.data.artEpoch,1);h.p.artError(old);assert.equal(Object.keys(h.p.data.artFailures).length,0);
  const current=event('pin');h.p.onUnload();h.p.artError(current);assert.equal(Object.keys(h.p.data.artFailures).length,0);
  const next=h.newPage();assert.notEqual(next.data.artPage,h.p.data.artPage);next.artError(current);assert.equal(Object.keys(next.data.artFailures).length,0);
+});
+
+test('木工桌F1手势锁定整幅投影，松手重排后只接受提交布局的新把手',()=>{
+ const projection=p=>JSON.stringify(Object.fromEntries(Object.entries(p.data).filter(([k])=>!['token','ready','dragging'].includes(k))));
+ for(const existingTrial of [false,true]){
+  const h=harness();h.enter();if(existingTrial)h.invoke('destination',{x:1});
+  const shown=projection(h.p),rail=h.p._rail,queries=h.measurements.length,from=148,unit=(rail.width-48)/8;
+  h.touch('touchStart',[[from,24]]);assert.equal(projection(h.p),shown);assert.equal(h.p.data.ready,false);
+  h.touch('touchMove',[[from+unit,24]]);assert.equal(h.p._preview.positions.B,1);assert.equal(projection(h.p),shown);assert.equal(h.p._rail,rail);assert.equal(h.measurements.length,queries);
+  h.fault.delayedPaint=true;h.touch('touchEnd',[],[[from+2*unit,24]]);
+  assert.equal(h.p._preview.positions.B,2);assert.equal(h.p._state.positions.B,null);assert.equal(h.p.data.layers.length,2);assert.equal(h.p._rail,null);assert.equal(h.p._layoutPending,true);
+  h.touch('touchStart',[[from,24]]);assert.equal(h.p._gesture,null,'a pending layout has no valid rail');
+  h.rect.top+=existingTrial?36:350;h.fault.delayed=true;h.flushLayouts();assert.equal(h.p._rail,null);assert.equal(h.pending.length,1);
+  h.pending.shift()();assert.equal(h.p._rail.top,h.rect.top);assert.notEqual(h.p._rail.top,rail.top);assert.equal(h.p._layoutPending,false);
+  h.fault.delayed=false;h.fault.delayedPaint=false;h.tap('confirm');assert.equal(h.p._state.positions.B,2);assert.equal(h.p.data.solved,true);
+ }
+ const h=harness();h.enter();h.touch('touchStart',[[148,24]]);h.touch('touchMove',[[180,130]]);assert.equal(h.p._gesture,null);assert.equal(h.p._preview,null);assert.equal(h.p._state.positions.B,null);
+ h.advance(400);h.invoke('destination',{x:2});h.tap('confirm');assert.equal(h.p.data.solved,true);
+});
+
+test('木工桌F1文字回退恢复时不发布旧矩形，完整场景布局提交后重测才能拖动',()=>{
+ const h=harness({queryFault:true,delayedPaint:true});h.enter();h.flushLayouts();assert.equal(h.p.data.geometryError,true);assert.equal(h.p._rail,null);
+ h.fault.queryFault=false;h.fault.delayed=true;h.rect.top=410;h.tap('retry');assert.equal(h.measurements.length,0);h.flushLayouts();assert.equal(h.pending.length,1);
+ h.pending.shift()();assert.equal(h.p.data.geometryError,false);assert.equal(h.p._rail,null,'fallback rectangle must not become a full-scene rail');assert.equal(h.p._layoutPending,true);
+ h.rect.top=950;h.flushLayouts();assert.equal(h.pending.length,1);h.pending.shift()();assert.equal(h.p._rail.top,950);
+ h.fault.delayed=false;h.fault.delayedPaint=false;h.touch('touchStart',[[148,24]]);h.touch('touchEnd',[],[[148+2*(h.rect.width-48)/8,24]]);
+ assert.equal(h.p._preview.positions.B,2);assert.equal(h.p._state.positions.B,null);h.tap('confirm');assert.equal(h.p.data.solved,true);
+});
+
+test('木工桌F1旧布局提交与旧查询不能覆盖重排、隐藏恢复、销毁后的布局',()=>{
+ const h=harness();h.enter();h.fault.delayed=true;h.p.onPageScroll();const oldQuery=h.pending.shift();
+ h.fault.delayedPaint=true;h.invoke('destination',{x:2});assert.equal(h.p._rail,null);oldQuery();assert.equal(h.p._rail,null);
+ const stalePaints=h.layouts.splice(0);h.p.onHide();h.p.onShow();h.rect.top=920;const before=h.measurements.length;
+ stalePaints.forEach(f=>f());assert.equal(h.measurements.length,before);h.flushLayouts();assert.equal(h.pending.length,1);h.pending.shift()();assert.equal(h.p._rail.top,920);
+ h.invoke('destination',{x:2});const obsolete=h.layouts.splice(0);h.p.onUnload();const count=h.measurements.length;obsolete.forEach(f=>f());assert.equal(h.measurements.length,count);assert.equal(h.p._rail,null);
+ const e=harness({delayedPaint:true});e.enter();const oldEpoch=e.layouts.splice(0);e.clearEpoch();oldEpoch.forEach(f=>f());assert.equal(e.measurements.length,0);
+ e.p.onShow();e.enter();e.flushLayouts();assert.equal(e.p.data.artEpoch,1);assert.ok(e.p._rail);assert.equal(e.p._preview,null);
 });

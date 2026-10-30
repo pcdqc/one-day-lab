@@ -95,7 +95,7 @@
       </view>
       <view class="bw-selection"><text>{{selectedText}}</text><text>{{destination}}</text></view>
       <view id="balanceRail" class="bw-rail" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
-        <text>{{geometryError?'用下方按钮选孔':measuring?'尺寸读取中，可用下方按钮':selected==='pivot'?'横向拖这里，试挪支点':'横向拖这里，试摆所选配重'}}</text>
+        <text>{{geometryError?'用下方按钮选孔':measuring?'尺寸读取中，可用下方按钮':selected==='pivot'?'横向拖这里，松手后试挪支点':'横向拖这里，松手后试摆配重'}}</text>
       </view>
       <text>不可用是本关限制；已有是占用。</text>
       <view class="bw-slots">
