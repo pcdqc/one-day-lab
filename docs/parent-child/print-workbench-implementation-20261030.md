@@ -79,3 +79,10 @@ eff21旧产品83–92在20:35自然恢复后续印山，87实际显示两页交�
 
 
 21:59证据更正：独立原生r3审查中指出print-layout动作2截图/AX已REST。父线重读确认，冻结原件/误名保留，print-layout-erratum-r1.json明确排除320 active dock144；不可用旧Computed残留或动作名作当前状态证明。375动作40–43另有完整active证据，不受此误名自动否定，待独立逐图判断。
+
+
+## 22:08 独立原生r3回核
+
+已读原生角色r3全文，PARTIAL_NATIVE_NOT_FULL_ACCEPTANCE。独立核59动作/52组原图及精确裁切hash/像素并逐图查看，限定认可240 B3排字/空盘取回、53×73.391实际槽按钮、375无notice零底padding完整active603预算与18px、本次B1完整空白→换纸重印→交付只读→返回→正常退出。动作2 active dock144排除、38 REST根排除；375值来自40–43独立原图，不靠勘误转授。N1/N1b仅所见变体继续CLOSED_NATIVE_SCOPED。
+
+24的AX已确认鸟入槽，不能按动作名误记scroll-only；实际四字入槽是18/22/24/26，选择16/20/23/25。31/240 Computed22仍缺；58是空白导航中间画面，59才稳定HOME。报告在本机Documents/Codex/2026-10-30/print-workbench-native-review-20261030/outputs/print-workbench-native-review-r3.md/json。未新增确认产品缺陷，完整矩阵/其余状态/真机与真人门槛保留。
