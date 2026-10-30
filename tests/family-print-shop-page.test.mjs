@@ -127,7 +127,9 @@ test('纸木工作台：满槽先取回、空盘实体归还和已交缩略快�
  h.select(p,3);for(const [slot,glyph] of ['家','回','鸟','小'].entries())h.place(p,glyph,slot);
  assert.equal(p.data.tray.length,0);assert.match(p.data.inPlateText,/家/);
  assert.equal(controls(template,plain(p.data)).filter(c=>c.handler==='material').length,0);
+ assert.match(surfaceLabel(),/字盘空了.*取回字盘/);assert.doesNotMatch(surfaceLabel(),/选字和字槽按钮/);
  h.tap(p,'cell',{slot:0});h.act(p,'remove');assert.deepEqual(plain(p.data.tray).map(t=>t.glyph),['家']);
+ assert.match(surfaceLabel(),/选字和字槽按钮同样可用/);assert.equal(controls(template,plain(p.data)).filter(c=>c.handler==='material').length,1);
  h.select(p,6);for(const [slot,glyph] of ['家','回','鸟','小'].entries())h.place(p,glyph,slot);
  h.cycle(p);h.act(p,'deliver');const home=plain(p.data.shelves.find(t=>t.id==='home').runs);assert.ok(home.length);
  assert.deepEqual(plain(p.data.shelves.find(t=>t.id==='hill').runs),[]);
