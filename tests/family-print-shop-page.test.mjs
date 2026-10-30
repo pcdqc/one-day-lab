@@ -114,6 +114,9 @@ test('倒鸟与B3错序不准交，B4只换一字、样页与上一页不变',as
 });
 test('纸木工作台：满槽先取回、空盘实体归还和已交缩略快照独立（页面模拟）',async()=>{
  const h=await harness({width:240,large:true}),p=h.enter();h.select(p,4);
+ const findSurface=nodes=>{for(const n of nodes){if(n.attrs.id==='printSurface')return n;const found=findSurface(n.children);if(found)return found;}};
+ const surfaceLabel=()=>value(findSurface(template).attrs['aria-label'],plain(p.data));
+ assert.match(surfaceLabel(),/选字和字槽按钮同样可用/);
  assert.equal(p.data.layoutFixed,false);assert.match(p.data.selection,/先点有字的槽/);
  assert.deepEqual(plain(p.data.tray).map(t=>t.glyph),['山']);
  h.tap(p,'material',{glyph:'山'});assert.match(p.data.selection,/先取消选择/);h.act(p,'cancel');
@@ -132,8 +135,11 @@ test('纸木工作台：满槽先取回、空盘实体归还和已交缩略快�
  assert.deepEqual(plain(p.data.shelves.find(t=>t.id==='home').runs),home);
  assert.notDeepEqual(plain(p.data.shelves.find(t=>t.id==='hill').runs),home);
  h.tap(p,'inspect',{inspection:'home'});const saved=plain(p.data.game);
+ assert.match(surfaceLabel(),/只读查看。点回到工作纸继续/);assert.doesNotMatch(surfaceLabel(),/选字|印刷动作/);
  assert.equal(controls(template,plain(p.data)).filter(c=>['material','cell','action'].includes(c.handler)).length,1); // header tools only
  p.commit({type:'new'});assert.deepEqual(plain(p.data.game),saved);h.tap(p,'inspect',{inspection:'work'});
+ assert.match(surfaceLabel(),/印刷动作在下方/);assert.doesNotMatch(surfaceLabel(),/选字|只读查看/);
+ h.select(p,1);assert.doesNotMatch(surfaceLabel(),/选字|字槽/);h.act(p,'cover');assert.doesNotMatch(surfaceLabel(),/选字|字槽/);
  assert.match(fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),/wx:if="{{!tray.length}}"/);
 });
 test('覆纸期间后台/resize/工具/降级保留pending；旧token与重复揭纸不能添层',async()=>{
