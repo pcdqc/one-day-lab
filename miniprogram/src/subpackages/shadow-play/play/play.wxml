@@ -1,6 +1,6 @@
 <page-meta page-style="{{dragging?'overflow:hidden':''}}" />
 <view class="sp {{view!=='play'?'sp-quiet':''}} {{large?'sp-large':''}} {{motion?'sp-motion':''}}" style="padding-bottom:{{safe}}px">
-  <view class="sp-header"><button data-token="{{token}}" bindtap="home">退出</button><view class="sp-title"><text class="sp-title-name"><text>影子</text><text>搭搭乐</text></text><text wx:if="{{hasGame}}">{{level}}/6</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'返回':'操作'}}</button><view wx:else class="sp-header-space"></view></view>
+  <view class="sp-header"><button data-token="{{token}}" bindtap="home">退出</button><view class="sp-title"><view class="sp-title-name"><text>影子</text><text>搭搭乐</text></view><text class="sp-level" wx:if="{{hasGame}}">{{level}}/6</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'返回':'操作'}}</button><view wx:else class="sp-header-space"></view></view>
   <view wx:if="{{exitError}}" class="sp-recovery">{{exitError}}</view>
   <view wx:if="{{view==='pending'}}" class="sp-help"><view class="sp-heading">{{readError}}</view><view>{{hasGame?'已经放好的灯、板和撤销步骤都留着。读取恢复后再继续。':'还没开始新一轮，读取恢复后可以继续准备。'}}</view><button class="sp-primary" data-token="{{token}}" bindtap="retryRead">重试读取</button></view>
   <view wx:elif="{{view==='prepare'}}" class="sp-help">
