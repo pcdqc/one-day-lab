@@ -1,6 +1,6 @@
 <page-meta page-style="{{dragging?'overflow:hidden':''}}" />
 <view class="sp {{view!=='play'?'sp-quiet':''}} {{large?'sp-large':''}} {{motion?'sp-motion':''}}" style="padding-bottom:{{safe}}px">
-  <view class="sp-header"><button data-token="{{token}}" bindtap="home">退出</button><view class="sp-title"><text>影子搭搭乐</text><text wx:if="{{hasGame}}">{{level}}/6</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'返回':'操作'}}</button><view wx:else class="sp-header-space"></view></view>
+  <view class="sp-header"><button data-token="{{token}}" bindtap="home">退出</button><view class="sp-title"><text class="sp-title-name"><text>影子</text><text>搭搭乐</text></text><text wx:if="{{hasGame}}">{{level}}/6</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'返回':'操作'}}</button><view wx:else class="sp-header-space"></view></view>
   <view wx:if="{{exitError}}" class="sp-recovery">{{exitError}}</view>
   <view wx:if="{{view==='pending'}}" class="sp-help"><view class="sp-heading">{{readError}}</view><view>{{hasGame?'已经放好的灯、板和撤销步骤都留着。读取恢复后再继续。':'还没开始新一轮，读取恢复后可以继续准备。'}}</view><button class="sp-primary" data-token="{{token}}" bindtap="retryRead">重试读取</button></view>
   <view wx:elif="{{view==='prepare'}}" class="sp-help">
@@ -26,6 +26,8 @@
     <view wx:if="{{!persisted}}" class="sp-recovery">本次保存未成功；当前游戏时间仍在计算。</view>
     <view class="sp-task"><text wx:for="{{tasks}}" wx:key="*this">{{item}}</text></view>
     <view class="sp-state-label">{{previewing?'试摆 · 尚未放下':'当前摆法'}}</view>
+    <view class="sp-theatre" style="width:{{frameWidth < width ? width : frameWidth}}px">
+    <view wx:if="{{!artError}}" class="sp-supports" style="width:{{frameWidth}}px;top:{{frameHeight-8}}px" aria-hidden="true"><image class="sp-support sp-support-left" src="../assets/frame-1-0.png" mode="scaleToFill" binderror="artFailed"/><image class="sp-support sp-support-right" src="../assets/frame-1-2.png" mode="scaleToFill" binderror="artFailed"/></view>
     <view class="sp-stage {{artError?'sp-art-fallback':''}}" style="width:{{frameWidth}}px;height:{{frameHeight}}px" aria-hidden="true">
       <view class="sp-native-scene" style="left:24px;top:22.9333333333px;width:{{plotWidth}}px;height:{{plotHeight}}px">
         <view wx:for="{{cells}}" wx:key="id" class="sp-light sp-lit-{{item.lit}}" style="{{item.style}}"></view>
@@ -44,9 +46,12 @@
       </view>
     </view>
     <view id="shadowRail" class="sp-rail" style="width:{{width}}px" aria-label="可移动物件横轨">
+      <image wx:if="{{!artError}}" class="sp-crossrail" src="../assets/frame-2-1.png" mode="scaleToFill" binderror="artFailed" aria-hidden="true"/>
       <view class="sp-rail-line" aria-hidden="true"></view>
-      <button wx:for="{{handles}}" wx:key="id" class="sp-handle {{item.selected?'sp-selected':''}}" style="left:{{item.left-24}}px" data-token="{{token}}" data-object="{{item.id}}" bindtap="select" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.name}}，可横向拖动，也可点选后用下方左右按钮">{{item.short}}</button>
+      <button wx:for="{{handles}}" wx:key="id" class="sp-handle {{item.selected?'sp-selected':''}}" style="left:{{item.left-24}}px" data-token="{{token}}" data-object="{{item.id}}" bindtap="select" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.name}}，可横向拖动，也可点选后用下方左右按钮"><view class="sp-glyph" aria-hidden="true"><view wx:if="{{item.lamp}}" class="sp-glyph-lamp"><view class="sp-lamp-head"></view><view class="sp-lamp-stem"></view><view class="sp-lamp-foot"></view></view><view wx:else class="sp-glyph-board" style="width:{{item.glyphWidth}}px;height:{{item.glyphHeight}}px"></view></view><text class="sp-handle-name">{{item.short}}</text></button>
     </view>
+    </view>
+    <view wx:if="{{artError}}" class="sp-art-note">幕框装饰暂不可用，影面和横轨仍可操作。</view>
     <view class="sp-work-controls">
     <view class="sp-selected-status">{{selectedName}}已选中 · {{position}}</view>
     <view class="sp-controls"><view class="sp-control-row"><button disabled="{{!canLeft}}" data-token="{{token}}" data-action="left" bindtap="action" aria-label="{{selectedName}}往左一格">向左</button><button disabled="{{!canRight}}" data-token="{{token}}" data-action="right" bindtap="action" aria-label="{{selectedName}}往右一格">向右</button></view>

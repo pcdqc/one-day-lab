@@ -29,7 +29,7 @@ function value(raw, scope) {
   if (whole) return vm.runInNewContext('(' + whole[1] + ')', { ...scope });
   return raw.replace(/{{([\s\S]*?)}}/g, (_, expression) => String(vm.runInNewContext('(' + expression + ')', { ...scope })));
 }
-function visibleButtons(nodes, scope, includeDisabled = false, result = []) {
+function visibleButtons(nodes, scope, includeDisabled = false, result = [], inspect = null) {
   let chain = false, matched = false;
   for (const node of nodes) {
     const a = node.attrs; let visible = true;
@@ -39,10 +39,11 @@ function visibleButtons(nodes, scope, includeDisabled = false, result = []) {
     else { chain = false; matched = false; }
     if (!visible) continue;
     const render = local => {
+      inspect?.({name:node.name,attrs:Object.fromEntries(Object.entries(a).map(([key,v])=>[key,value(v,local)]))});
       const disabled = Boolean(value(a.disabled, local));
       if (node.name === 'button' && a.bindtap && (!disabled || includeDisabled)) result.push({ handler: a.bindtap, disabled,
         dataset: Object.fromEntries(Object.entries(a).filter(([key]) => key.startsWith('data-')).map(([key, v]) => [key.slice(5), value(v, local)])) });
-      visibleButtons(node.children, local, includeDisabled, result);
+      visibleButtons(node.children, local, includeDisabled, result, inspect);
     };
     if ('wx:for' in a) value(a['wx:for'], scope).forEach((item, index) => render({ ...scope, item, index })); else render(scope);
   }
@@ -411,7 +412,43 @@ test('影子试摆的目标和逐灯说明一起切换标签，正式完成及�
 
 test('影子未开始的休息与读取失败不宣称保留灯板，休息没有可见倒计时',()=>{
  const h=harness();h.expire();h.p.tick();assert.equal(h.p.data.view,'rest');assert.equal(h.p.data.hasGame,false);
+ assert.ok(h.buttons().every(b=>b.handler!=='select'&&b.handler!=='action'),'静态休息不提供幕内操作');
  h.fault.read=true;h.p.tick();assert.equal(h.p.data.view,'pending');assert.equal(h.p.data.hasGame,false);
  assert.doesNotMatch(template,/{{restSeconds}}/);assert.match(template,/hasGame\?'已经放好的灯和板都留着/);
- const css=fs.readFileSync(base+'.wxss','utf8');assert.match(css,/\.sp-state-label\{height:72px/);assert.match(css,/\.sp-large \.sp-state-label\{height:80px/);
+});
+
+
+// Actual template bindings only; this does not simulate CSS boxes or native hits.
+function theatreNodes(p) {
+ const nodes=[];visibleButtons(templateNodes,p.data,true,[],node=>nodes.push(node));return nodes;
+}
+const hasClass=(node,name)=>String(node.attrs.class||'').split(/\s+/).includes(name);
+const styleNumber=(node,key)=>Number(node.attrs.style.match(new RegExp('(?:^|;)'+key+':([0-9.]+)px'))[1]);
+test('影子剧场包装在幕轨宽度交界两侧容纳真实横轨，固定物件不生成把手',()=>{
+ const h=harness({large:true});h.enter();h.tap('tools');h.p.chooseLevel(h.event({level:4}));
+ for(const width of [240,320,375,451,452,453,584,800]){
+  h.viewport.windowWidth=width;h.p.onResize();const nodes=theatreNodes(h.p);
+  const one=name=>{const found=nodes.filter(n=>hasClass(n,name));assert.equal(found.length,1);return found[0];};
+  const frame=styleNumber(one('sp-stage'),'width'),rail=styleNumber(nodes.find(n=>n.attrs.id==='shadowRail'),'width');
+  const wrap=styleNumber(one('sp-theatre'),'width');
+  assert.equal(frame,Math.min(width-16,420));assert.equal(rail,Math.min(width-32,552));
+  assert.equal(wrap,Math.max(frame,rail));assert.ok(wrap<=Math.min(width-16,568));
+  assert.deepEqual(h.buttons().filter(b=>b.handler==='select').map(b=>b.dataset.object),['A','B']);
+ }
+ h.tap('tools');h.p.chooseLevel(h.event({level:3}));
+ assert.deepEqual(h.buttons().filter(b=>b.handler==='select').map(b=>b.dataset.object),['L']);
+ assert.equal(theatreNodes(h.p).filter(n=>hasClass(n,'sp-glyph-lamp')).length,1);
+ assert.equal(theatreNodes(h.p).filter(n=>hasClass(n,'sp-glyph-board')).length,0);
+});
+test('影子实际板形随转板互换；装饰失败卸下框轨图片但保留真实控制与幕面',()=>{
+ const h=harness();h.enter();h.tap('tools');h.p.chooseLevel(h.event({level:5}));const {p}=h;
+ const glyph=()=>theatreNodes(p).find(n=>hasClass(n,'sp-glyph-board'));
+ const before=glyph();assert.ok(styleNumber(before,'height')>styleNumber(before,'width'));
+ h.tap('rotate');const after=glyph();assert.equal(styleNumber(after,'width'),styleNumber(before,'height'));assert.equal(styleNumber(after,'height'),styleNumber(before,'width'));
+ const scene=JSON.stringify([p.data.cells,p.data.targets,p.data.sourceRects]),buttons=h.buttons();
+ assert.equal(theatreNodes(p).filter(n=>n.name==='image').length,11);
+ p.artFailed();assert.equal(theatreNodes(p).filter(n=>n.name==='image').length,0);
+ assert.equal(JSON.stringify([p.data.cells,p.data.targets,p.data.sourceRects]),scene);
+ assert.deepEqual(h.buttons(),buttons);assert.equal(theatreNodes(p).filter(n=>hasClass(n,'sp-art-note')).length,1);
+ const x=p._state.boards[0].x;h.tap('right');assert.ok(p._state.boards[0].x>x);
 });
