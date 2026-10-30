@@ -41,7 +41,7 @@ text{display:block;overflow-wrap:anywhere}
 .bench>.task{background:transparent;border-radius:0;padding:4px 0;font-size:22px;line-height:30px}
 .large .bench>.task{font-size:24px;line-height:32px}
 .bench>.rule,.bench>.legend,.bench>text{background:transparent;border-radius:0;padding:4px 0;margin:4px 0}
-.state-card{min-height:52px;box-sizing:border-box;padding:0;display:flex;align-items:center;background:transparent;border-radius:0;margin:8px 0}
+.state-card{min-height:52px;box-sizing:border-box;padding:0;display:flex;align-items:center;background:transparent;border-radius:0;margin:8px 0;overflow-anchor:none}
 .large .state-card{min-height:60px}
 .water-amount{font-weight:700}
 .water .box{align-items:flex-start;text-align:left;min-height:96px;padding:12px;background:#f6f5eb;border-color:#aebfb0;border-radius:0}
