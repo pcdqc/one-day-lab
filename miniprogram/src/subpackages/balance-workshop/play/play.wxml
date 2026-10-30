@@ -23,7 +23,7 @@
   <view wx:elif="{{view==='rest'}}" class="bw-prepare">
     <text class="bw-heading">先休息一会儿</text>
     <text>配重已经留在原位，试摆已取消。</text>
-    <text>还需休息约{{restSeconds}}秒，可退出稍后回来。</text>
+    <text>看看远处，或起身走走。不用守着屏幕等，也可以退出稍后回来。</text>
   </view>
   <view wx:elif="{{view==='exit-pending'}}" class="bw-prepare"><text>正在退出，配重操作已暂停。</text></view>
   <block wx:elif="{{view==='play'}}">
