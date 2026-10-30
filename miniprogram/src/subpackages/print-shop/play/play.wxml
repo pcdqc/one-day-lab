@@ -1,5 +1,4 @@
 <view id="printRoot" class="ps {{large?'ps-large':''}} {{layoutFixed?'ps-fixed':'ps-flow'}} {{view!=='play'?'ps-quiet':''}}" style="padding-bottom:{{layoutFixed?safe:0}}px">
- <image wx:if="{{view==='play' && !clothError}}" class="ps-cloth" src="../assets/blue-cloth.jpg" mode="aspectFill" data-art="cloth" binderror="artFailed" aria-hidden="true"/>
  <view id="printHeader" class="ps-header"><button data-token="{{token}}" bindtap="home">退出</button><view class="ps-title"><text>{{narrow?'印书铺':'小街印书铺'}}</text><text wx:if="{{game}}">{{game.level}}/6</text></view><button wx:if="{{view==='play'}}" data-token="{{token}}" data-action="tools" bindtap="action">{{tools?'收起':'操作'}}</button><view wx:else class="ps-spacer"></view></view>
  <view wx:if="{{budgetUnsaved && view!=='unavailable'}}" id="printNotice" class="ps-notice">游戏时间暂未保存，仍遵守当前游玩和休息限制。</view>
  <block wx:if="{{view==='play' && game}}">
@@ -27,6 +26,7 @@
      <view class="ps-task">{{inspectReadonly?sceneTitle:task}}</view>
      <view class="ps-flip-guide" aria-label="{{sceneTitle}}"><text class="{{!inspectReadonly && game.phase==='open'?'ps-step-current':''}}">印版</text><text class="{{!inspectReadonly && game.phase==='covered'?'ps-step-current':''}}">纸背</text><text class="{{!inspectReadonly && game.phase==='revealed'?'ps-step-current':''}}">印面</text></view>
      <view id="printWork" class="ps-stage" style="width:{{stageWidth}}px;height:{{stageHeight}}px">
+      <image wx:if="{{!clothError}}" class="ps-cloth" src="../assets/blue-cloth.jpg" mode="aspectFill" data-art="cloth" binderror="artFailed" aria-hidden="true"/>
       <image wx:if="{{!platenError}}" class="ps-platen {{platenReady?'':'ps-art-pending'}}" src="../assets/platen.png" mode="aspectFit" data-art="platen" bindload="artLoaded" binderror="artFailed" aria-hidden="true"/>
       <view class="ps-plate-inset {{plateSurface?'ps-board':'ps-paper'}} {{platenReady && !platenError?'ps-art-ready':''}}" style="left:{{innerLeft}}px;top:{{innerTop}}px;width:{{width}}px;height:{{height}}px">
        <view id="printSurface" class="ps-native-scene" style="background:{{surfaceBackground}}" data-token="{{token}}" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{sceneTitle}}。下方有同样可用的选字、字槽与印刷按钮。">
@@ -51,9 +51,12 @@
       <block wx:if="{{game.phase==='open'}}">
        <block wx:if="{{textBoard}}">
         <view class="ps-selection">字槽按版面从左到右，印面左右相反。</view>
-        <view class="ps-slot-row"><button wx:for="{{slots}}" wx:key="slot" class="ps-slot {{item.selected?'ps-selected':''}}" disabled="{{!editable}}" data-token="{{token}}" data-slot="{{item.slot}}" bindtap="cell" aria-label="{{item.name}}槽，{{item.glyph}}"><text>{{item.glyph}}</text></button></view>
-        <view class="ps-selection">{{selection}}</view><view class="ps-selection">点字块，再点空字槽。</view>
-        <view class="ps-tray {{narrow?'ps-two-columns':''}}" id="printMaterials"><button wx:for="{{tray}}" wx:key="glyph" class="ps-type {{item.selected?'ps-selected':''}}" disabled="{{!editable || !item.available}}" data-token="{{token}}" data-glyph="{{item.glyph}}" bindtap="material" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.glyph}}字块，{{item.available?'在字盘':'在印版'}}"><image src="../assets/type-{{item.asset}}.svg" mode="aspectFit" aria-hidden="true"/><text>{{item.glyph}}</text><text class="ps-stock">{{item.available?'在盘':'在版'}}</text></button></view>
+        <view class="ps-slot-row"><button wx:for="{{slots}}" wx:key="slot" class="ps-slot {{item.selected?'ps-selected':''}}" disabled="{{!editable}}" data-token="{{token}}" data-slot="{{item.slot}}" bindtap="cell" aria-label="{{item.name}}槽，{{item.glyph}}"><text>{{item.slot+1}}</text><text>{{item.glyph}}</text></button></view>
+        <view class="ps-selection" aria-live="polite">{{selection}}</view>
+        <view class="ps-heading ps-tray-heading">字盘 · 凸面是反字</view>
+        <view wx:if="{{inPlateText}}" class="ps-selection">在版：{{inPlateText}}</view>
+        <view wx:if="{{!tray.length}}" class="ps-selection">字盘空了，字块都在版上。</view>
+        <view class="ps-tray {{narrow?'ps-two-columns':''}}" id="printMaterials"><button wx:for="{{tray}}" wx:key="glyph" class="ps-type {{item.selected?'ps-selected':''}}" disabled="{{!editable}}" data-token="{{token}}" data-glyph="{{item.glyph}}" bindtap="material" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel" aria-label="{{item.glyph}}字块，在字盘"><image src="../assets/type-{{item.asset}}.svg" mode="aspectFit" aria-hidden="true"/><text>{{item.glyph}}</text><text class="ps-stock">在盘</text></button></view>
         <view class="ps-secondary-row"><button disabled="{{!canRemove}}" data-token="{{token}}" data-action="remove" bindtap="action">取回字盘</button><button disabled="{{!editable || (!material && selected===null)}}" data-token="{{token}}" data-action="cancel" bindtap="action">取消选择</button></view>
        </block>
        <view wx:if="{{plates.length}}" class="ps-plates"><button wx:for="{{plates}}" wx:key="plate" class="{{item.selected?'ps-selected':''}}" disabled="{{!editable}}" data-token="{{token}}" data-plate="{{item.plate}}" bindtap="plate">{{item.name}}{{item.selected?' · 当前':''}}</button></view>
@@ -66,7 +69,7 @@
       <button wx:if="{{game.phase==='revealed'}}" class="ps-wide" data-token="{{token}}" data-inspection="plate" bindtap="inspect">只读看印版</button>
       <button wx:if="{{hasReference}}" class="ps-wide" data-token="{{token}}" data-inspection="reference" bindtap="inspect">看上一张样页</button>
       <view wx:if="{{deliveryProgress}}" class="ps-feedback">{{deliveryProgress}}<view wx:if="{{complete}}">可以继续试印，或从“操作”换一关。</view></view>
-      <view class="ps-shelf"><view class="ps-heading">已交页架</view><button wx:for="{{shelves}}" wx:key="id" class="ps-wide" disabled="{{!item.delivered}}" data-token="{{token}}" data-inspection="{{item.id}}" bindtap="inspect">{{item.label}} · {{item.delivered?'查看':'还没交'}}</button></view>
+      <view class="ps-shelf"><view class="ps-heading">已交页架 · 只读</view><view wx:for="{{shelves}}" wx:key="id" class="ps-shelf-entry"><block wx:if="{{item.delivered}}"><view class="ps-shelf-name">《{{item.label}}》</view><view class="ps-mini-paper ps-shelf-paper" aria-hidden="true"><view wx:for="{{item.runs}}" wx:for-item="run" wx:key="key" class="ps-ink-run" style="left:{{run.left}}px;top:{{run.top}}px;width:{{run.width}}px;height:{{run.height}}px;background:{{run.color}}"></view></view><view class="ps-selection">缩略图辅助识别；查看可细看。</view></block><button class="ps-wide" disabled="{{!item.delivered}}" data-token="{{token}}" data-inspection="{{item.id}}" bindtap="inspect">{{item.delivered?'查看':'还没交'}}《{{item.label}}》</button></view></view>
      </block>
     </view>
    </scroll-view>

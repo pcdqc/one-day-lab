@@ -112,6 +112,30 @@ test('倒鸟与B3错序不准交，B4只换一字、样页与上一页不变',as
  h.select(p,3);for(const [slot,g]of ['小','鸟','回','家'].entries())h.place(p,g,slot);h.cycle(p);assert.equal(p.data.canDeliver,false);assert.match(p.data.feedback,/字位/);
  h.select(p,4);const reference=plain(p.data.game.reference);h.tap(p,'cell',{slot:0});h.act(p,'remove');h.place(p,'山',0);assert.deepEqual(plain(p.data.game.slots),['山','回','鸟','小']);h.cycle(p);h.act(p,'deliver');assert.deepEqual(plain(p.data.game.reference),reference);
 });
+test('纸木工作台：满槽先取回、空盘实体归还和已交缩略快照独立（页面模拟）',async()=>{
+ const h=await harness({width:240,large:true}),p=h.enter();h.select(p,4);
+ assert.equal(p.data.layoutFixed,false);assert.match(p.data.selection,/先点有字的槽/);
+ assert.deepEqual(plain(p.data.tray).map(t=>t.glyph),['山']);
+ h.tap(p,'material',{glyph:'山'});assert.match(p.data.selection,/先取消选择/);h.act(p,'cancel');
+ h.tap(p,'cell',{slot:0});assert.equal(p.data.canRemove,true);h.act(p,'remove');
+ assert.equal(p.data.game.slots[0],null);assert.ok(p.data.tray.some(t=>t.glyph==='家'));
+ h.place(p,'山',0);h.tap(p,'cell',{slot:0});h.act(p,'cancel');
+ assert.equal(p.data.selected,null);assert.equal(p.data.game.slots[0],'山');assert.ok(!p.data.tray.some(t=>t.glyph==='山'));
+ h.select(p,3);for(const [slot,glyph] of ['家','回','鸟','小'].entries())h.place(p,glyph,slot);
+ assert.equal(p.data.tray.length,0);assert.match(p.data.inPlateText,/家/);
+ assert.equal(controls(template,plain(p.data)).filter(c=>c.handler==='material').length,0);
+ h.tap(p,'cell',{slot:0});h.act(p,'remove');assert.deepEqual(plain(p.data.tray).map(t=>t.glyph),['家']);
+ h.select(p,6);for(const [slot,glyph] of ['家','回','鸟','小'].entries())h.place(p,glyph,slot);
+ h.cycle(p);h.act(p,'deliver');const home=plain(p.data.shelves.find(t=>t.id==='home').runs);assert.ok(home.length);
+ assert.deepEqual(plain(p.data.shelves.find(t=>t.id==='hill').runs),[]);
+ h.act(p,'new');h.tap(p,'cell',{slot:0});h.act(p,'remove');h.place(p,'山',0);h.cycle(p);h.act(p,'deliver');
+ assert.deepEqual(plain(p.data.shelves.find(t=>t.id==='home').runs),home);
+ assert.notDeepEqual(plain(p.data.shelves.find(t=>t.id==='hill').runs),home);
+ h.tap(p,'inspect',{inspection:'home'});const saved=plain(p.data.game);
+ assert.equal(controls(template,plain(p.data)).filter(c=>['material','cell','action'].includes(c.handler)).length,1); // header tools only
+ p.commit({type:'new'});assert.deepEqual(plain(p.data.game),saved);h.tap(p,'inspect',{inspection:'work'});
+ assert.match(fs.readFileSync('miniprogram/src/subpackages/print-shop/play/play.wxml','utf8'),/wx:if="{{!tray.length}}"/);
+});
 test('覆纸期间后台/resize/工具/降级保留pending；旧token与重复揭纸不能添层',async()=>{
  const h=await harness({surface:true}),p=h.enter();h.act(p,'ink');const old=h.credential(p,'action',{action:'cover'});h.act(p,'cover');const pending=plain(p.data.game.pending);p.action(old);assert.deepEqual(plain(p.data.game.pending),pending);p.onHide();assert.equal(h.clocks.size,0);p.action(h.credential({...p,data:{...p.data,token:p.data.token}},'action',{action:'lift'}));assert.equal(p.data.game.phase,'covered');p.onShow();assert.deepEqual(plain(p.data.game.pending),pending);p.onResize();assert.deepEqual(plain(p.data.game.pending),pending);h.act(p,'tools');h.act(p,'tools');assert.deepEqual(plain(p.data.game.pending),pending);h.fault.query=true;p.initSurface();assert.equal(p.data.surfaceError,true);assert.deepEqual(plain(p.data.game.pending),pending);const lift=h.credential(p,'action',{action:'lift'});p.action(lift);p.action(lift);assert.equal(p.data.game.sheet.length,1);assert.equal(p.data.game.pending,null);
 });
