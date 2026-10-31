@@ -89,3 +89,23 @@ water-reserve新log15为后来实际L1初始6/0/0，不当L4恢复。18才重新
 六款原生进展图见artifacts/gamehouse-product-20261029/six-game-native-progress-20261031.png及同名JSON；不同关卡/尺寸/阶段并列，仅用于视觉反馈，影子/分水/平衡含局部，不冒称同条件或全验收。已向用户征求仍有AI拼装感的具体款/区域，反馈未到不记满意。
 
 imagegen内置生成的分水空间方向稿见artifacts/gamehouse-product-20261029/water-scene-deepening-r1/direction-r1.png（SHA1358261fd24c8788ba9d962ecc164d2637359afc0e63a6d1a66de8bd6c02d1ac）；prompt.txt为完整生成提示，manifest.json保来源与自查。输入为真实L5初始8/0/0、容量8/5/3、交付0/0目标1/3。材质/光照/台面联系可作方向，但生成杯体高宽未精确满足8:5:3/等宽，没有18px文字与48px触点/8px间隙测量，纸卡/信息图标过多，不采纳为具体实现。此为未批准的艺术方向，尚未做真实根高/预览/恢复/数字/失败/窄屏等状态稿或Astra具体方案，不修改当前OWN-WORLD和实现合同，不入包、不复制为运行背景、不新增依赖。后续若选择此方向，须用真实状态/几何重排，再独立具体方案审查；图的写实感不证明可操作、学习效果或素材权利签收。
+
+## 连续材质具体稿：方案批准、实现与工程证据
+
+2026-10-31 21:15新阶段：r4从方向图窄裁切重复的木纹接缝被父线拒绝，未入包；新内置image_gen原创建材atlas（SHA700bc3b9a5c624f4d6c7b2e54dc9c2fd9b24142e7012a7c3a07c3e2df60cdea8）与完整prompt/导出manifest在water-scene-deepening-r1/atlas-r1。Pillow矩形裁切/等比缩小/JPEG74、边缘亮度.78，三图共19324B。r5共39套78PNG为模型状态的近似离线稿；600px选择画布/STHeiti近似，不是原生根预算。240/375同几何无材质对照的anchors/buttons/contentHeight相等，不证明运行布局。模型输入沿51条旧状态，模型/TS hash仍匹配，旧WXML/WXSS来源hash不匹配当前，明确只复用状态依据。L5-checkpoint5/0/3交0/0，recovery是恢复后走到4/0/0交1/3最终完成；双历史稿是配对fixture。
+
+具体方案water-station-material-proposal-20261031.md由新独立Astra会话01a19212-0081-7162-82d2-b8cd63170888审查（继任旧Water具体方案阶段，不fork长历史），R1 APPROVE_CONCRETE_SCOPED，父线已读全文。报告Documents/Codex/2026-10-31/water-material-concrete-review-20261031/outputs/water-material-concrete-review-r1.md及evidence-r1.json；实看18图（r5全页12）核32清单项、合计34不同文件。批准wall image显式calc(100% + 16px)宽高，面/边覆盖旧height0/三角border/额外底边，3image无事件、无布局/输入身份，数字/artError/quiet/tools卸下，纯色失败回退。只认可工作台承托增量，交付盒/上方任务仍抽象，不是整方向稿还原或用户满意。
+
+批准后产品5dc47448be0f72d4e447b997bed360a7cd04fef6，base398015d193f80531ad444de6c4fc7d9003f76129，精确6文件：WXML/WXSS/3JPEG/既有模板绑定测试。沿原bench-ledge top公式，只延伸装饰矩形至groupBottom+8；数值只加底色。三杯统一12px、rim、ghost、保留线、提示52/60及overflow-anchor:none、tap底padding8/柄gap8高56、原文字/按钮/事件/ID/token全部不变，TS/model/计时/记录/休息/依赖不改。
+
+授权Terra/medium子代理执行父线run-water-material-checks.mjs r1，回执实际总exit0；父线读取spawnSync实际状态receipt和日志：57定向/1384完整全部通过，三步骤targeted/check/inspect均exit0；官方WCC1新16复用、WCSC1新17复用均0，未变编译复用road-readability-build-r1。input405fb68a7d7b22b6e2f71ad9819d4bbb4786b0627edccb5a06d26718cc44f388、223source/160dist，主1444708B/水127407B/总3921462B，余272842B；实际构建增量20471B，不以19324素材和代替总包增量。water-material-execution/verification/build/targeted/check/inspect-r1记录来源，不用硬写0证明进程。
+
+新独立代码会话01a19219-eb85-78b1-a4c7-83703290c387已送准确base/head/净差异/方案/工程/同步脚本，待结论才apply。sync-water-material.mjs preflight确认5source+5dist共10变更/6新增，旧运行a889、其余223/160逐项归属匹配；配置及Git blob未访问。原生log water-material-native-r1动作1–6明确为a889基线，4实际375标准L5初始8/0/0、5退出中间态、6稳定首页；不把它们当新头验证。新头原生与代码关口待验；旧N1、HOME异常、真机/家庭/用户视觉/具名权利适龄签收继续开放。
+
+随后独立代码R1 APPROVE_CODE_SCOPED，父线已读全文。报告Documents/Codex/2026-10-31/water-material-code-review-20261031/outputs/water-material-code-review-r1.md及evidence-r1.json；评审独立逐核223输入/160产物/Git/素材及旧运行220/157归属，3张JPEG实际单独看过，未重跑。重做preflight后10项apply完成，journal water-material-sync-r1.json complete:true、223/160匹配mismatches[]；保护配置、WIP与历史，无推送/合入/发布。新产品5dc47448be0f72d4e447b997bed360a7cd04fef6，运行Git仍detached69aba662，不能混用。
+
+新原生7普通编译尝试、8导航中间、9实际准备、10实际L1；11/12操作/待选、13才375标准L5初始8/0/0。4旧a889与13新头同视口/字号/状态裁切对照，杯底/标题/数值/柄位置目视一致，台面连续覆盖数据/柄，非Computed rect或逐帧验证。14选源→15试倒小杯正式仍8/0/0、试倒5/0/3→16实际取消，17普通纵滚回杯→18新选源→19预览→20确认才正式5/0/3。没有L5整关通关；21退出中间、22稳定HOME。23切240×600/97%是重载，24稳定HOME，25实际首页切大字，26导航中间，27实际无局REST，没有active240证据。保留真实计时/休息不做修改；等待自然恢复后补240/320，不以等待作失败根因或完成。
+
+冻结27 water-material-native-frozen-r1.json SHA8296d18d0f5b05c65f97f8ffbfdfd5631d5eafc8ba9b1ad7951f2127f29e58b2；packet-r1 SHA f6e636bce3c73984eb9247748b234b290f62495bd1afe641e177197b32a7cabb，15选定原图。water-material-native-crops-r1.json与native-before-after-r1.png记录4/13原图矩形裁切[1791,295,2481,1405]，缩小只为对照展示，不当根CSS测量。新阶段独立原生角色继任旧Water边界角色，只审材质新头的375局部与REST边界，不自动继承旧完整状态结论；240/320和新JPEG真实故障/真机家庭仍待。
+
+原生新角色01a19225-2b25-78f1-a9fc-98e80385f181的R1全文已读：总体PARTIAL_NATIVE，375标准L5点按链ACCEPT_NATIVE_BEHAVIOR_SCOPED。独立核42文件hash，实看21图（15原图/2裁切/拼图/3JPEG），当前10项运行白名单匹配；未重扫全223/160。实际旧4/新13杯区对照和14选源、17取消后杯区已目视接受；15/19预览与20确认都已被既有pageScrollTo带到反馈区，正式/试倒数值仅AX和反馈区实图支持，**没有直接实看杯内ghost及确认后水线**，不能由模板或离屏AX充当杯区视觉。后续须补预览滚回后的杯区、240/320活动态。报告Documents/Codex/2026-10-31/water-material-native-review-20261031/outputs/water-material-native-review-r1.md及evidence-r1.json；原生新JPEG故障/Computed/held/N1/HOME/真机家庭等继续开放，不给完整验收候选。28与29是后续仍REST的观察，不推断准确届满时间、不混入冻结27已审结论。
