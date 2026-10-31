@@ -56,8 +56,9 @@
       <text class="rule">{{rule}}</text>
       <text wx:if="{{numeric}}">已切到数字工作台。点有水的容器，再点去处试倒；在“操作”中可重试图形显示。</text>
       <view class="state-card"><text>{{previewing ? '试倒预览 · 尚未移水' : actionHint}}</text></view>
-      <view class="vessels">
-        <view wx:if="{{!numeric && !artError}}" class="bench-ledge" style="top:{{(large ? 30 : 26) + 8 + vesselHeight + rimTop + rimBottom - 8}}px" aria-hidden="true"><view class="bench-surface"></view><view class="bench-edge"></view></view>
+      <view class="vessels {{!numeric && !artError ? 'scene-material' : ''}}">
+        <image wx:if="{{!numeric && !artError}}" class="workbench-wall" src="../assets/workbench-wall.jpg" mode="scaleToFill" aria-hidden="true"/>
+        <view wx:if="{{!numeric && !artError}}" class="bench-ledge" style="top:{{(large ? 30 : 26) + 8 + vesselHeight + rimTop + rimBottom - 8}}px" aria-hidden="true"><view class="bench-surface"><image class="workbench-texture" src="../assets/workbench-surface.jpg" mode="scaleToFill" aria-hidden="true"/></view><view class="bench-edge"><image class="workbench-texture" src="../assets/workbench-edge.jpg" mode="scaleToFill" aria-hidden="true"/></view></view>
         <view wx:for="{{vessels}}" wx:key="id" class="vessel">
           <button class="vessel-tap {{item.selected ? 'chosen' : ''}}" data-id="{{item.id}}" data-token="{{token}}" bindtap="choose" disabled="{{busy || broken}}" aria-label="{{item.name}}，当前{{item.amount}}格，容量{{item.capacity}}格">
             <text>{{item.name}}</text>

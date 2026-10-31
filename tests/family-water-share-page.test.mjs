@@ -103,8 +103,12 @@ test('large text cancels trial; zero-volume source and invalid numeric state can
 
 test('shared workbench shows trial readings only during preview and keeps formal water through cancel and commit',()=>{
  for(const width of [240,257,258,259,320,375,584]){
-  const h=harness({width});h.enter();h.large(true);h.p.tick();
+  const h=harness({width});assert.equal(byClass(h,'workbench-wall').length,0);h.enter();h.large(true);h.p.tick();
   const nodes=()=>elements(h),by=c=>byClass(h,c);
+  const materials=()=>nodes().filter(n=>n.name==='image'&&/workbench-/.test(n.attrs.src));
+  assert.equal(by('scene-material').length,1);assert.equal(materials().length,3);
+  for(const n of materials()){assert.equal(n.attrs['aria-hidden'],'true');assert.equal(n.attrs.mode,'scaleToFill');assert.ok(!Object.keys(n.attrs).some(k=>/^(bind|catch)/.test(k)));}
+  h.action('tools');assert.equal(materials().length,0);h.action('tools');assert.equal(materials().length,3);
   assert.equal(by('bench-ledge').length,1);assert.equal(by('preview-label').length,0);assert.equal(by('preview-value').length,0);assert.equal(by('legend').length,0);
   assert.doesNotMatch(h.text(),/未试倒|—/);
   h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});
@@ -114,8 +118,9 @@ test('shared workbench shows trial readings only during preview and keeps formal
   assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);h.action('cancel');
   assert.equal(by('preview-label').length,0);assert.equal(by('preview-value').length,0);assert.equal(by('legend').length,0);assert.deepEqual(copy(h.p.game().state.v),[6,0,0]);
   h.tap('choose',{id:'S'});h.tap('choose',{id:'A'});h.action('confirm');assert.deepEqual(copy(h.p.game().state.v),[2,4,0]);assert.equal(by('preview-label').length,0);
-  h.p.artFailed(h.event());assert.equal(by('bench-ledge').length,0);assert.equal(nodes().filter(n=>n.name==='image').length,0);assert.equal(by('water-amount').length,3);assert.ok(h.buttons().some(b=>b.handler==='choose'));
-  h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);assert.equal(by('bench-ledge').length,0);assert.equal(by('grip').length,0);assert.match(h.text(),/拖动暂不可用/);assert.match(h.text(),/可重试图形显示/);
+  h.p.artFailed(h.event());assert.equal(by('scene-material').length,0);assert.equal(by('bench-ledge').length,0);assert.equal(nodes().filter(n=>n.name==='image').length,0);assert.equal(by('water-amount').length,3);assert.ok(h.buttons().some(b=>b.handler==='choose'));
+  h.fault.setData=1;h.p.onResize();assert.equal(h.p.data.numeric,true);assert.equal(by('scene-material').length,0);assert.equal(by('bench-ledge').length,0);assert.equal(by('grip').length,0);assert.match(h.text(),/拖动暂不可用/);assert.match(h.text(),/可重试图形显示/);
+  h.expire();h.p.tick();assert.equal(h.p.data.view,'rest');assert.equal(materials().length,0);
  }
 });
 
