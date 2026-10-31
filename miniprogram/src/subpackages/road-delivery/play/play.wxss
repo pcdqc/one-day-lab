@@ -52,7 +52,7 @@
 .rd-scroll-body{display:block;flex:0 0 auto;min-height:0;width:100%;box-sizing:border-box}
 .rd-scroll-body .rd-grid{flex-shrink:0;margin:0 auto}
 .rd-scroll-result{padding:0 0 4px;box-sizing:border-box}
-.rd-scroll-hint{padding:2px 12px 6px;font-size:18px;line-height:24px;color:#5c7381}
+.rd-scroll-hint{padding:2px 12px 6px;font-size:18px;line-height:24px;color:#253b34;background:#faf7eb}
 .rd-scroll-tap .rd-feedback{height:auto;min-height:56px;padding-top:0;padding-bottom:0}
 .rd-scroll-tap .rd-feedback-copy>text{white-space:normal;word-break:break-all}
 .rd-scroll-body .rd-completion{height:auto;min-height:48px;padding:6px 12px 12px}
