@@ -288,7 +288,7 @@ Page({
       const sweep = packingSweep(s, this.data.selected);
       this._notice = `${sweep.nearest.map(k => PACKING_NAMES[k]).join('和')}挡在${PACKING_NAMES[this.data.selected]}前面，未移动。`;
     } else if (r.result === 'passed') {
-      this._notice = op === 'checkPack' ? '全部装好了，箱盖可以合上。' : r.state.trial?.mission === 'matOnly' ? '垫拿到了，其余五件留在原位。' : r.state.trial?.mission === 'book' ? '书拿到了。' : '书和杯先拿，其余四件也都拿到了。';
+      this._notice = op === 'checkPack' ? '全部装好了，箱盖可以合上。' : r.state.trial?.mission === 'matOnly' ? '垫拿到了，其余五件留在原位。' : r.state.trial?.mission === 'book' ? '书拿到了。' : `${PACKING_NAMES[pieceId!]}已拿出，六件都拿到了。`;
     } else this._notice = messages[r.result] || r.result;
     if (['start', 'return', 'reset', 'undo', 'stow'].includes(op) || (op === 'take' && ['taken', 'passed'].includes(r.result))) this.setData({ selected: '' });
     this.bump(); this.render();

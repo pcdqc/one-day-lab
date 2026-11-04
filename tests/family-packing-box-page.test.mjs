@@ -98,9 +98,9 @@ test('真实facade与真实WXML按钮走完六关，先后/只取/同版双委�
  h.place('mat',[0,0,0]);h.place('book',[2,0,0]);h.place('cup',[2,1,0]);h.action('checkPack');assert.ok(p.data.complete);
  h.action('next');h.place('tube',[0,0,1]);h.action('checkPack');assert.ok(p.data.complete);
  h.action('next');h.action('start');h.take('book');assert.match(p.data.notice,/球挡/);h.take('ball');h.take('book');assert.ok(p.data.complete);
- h.action('next');h.action('start');h.take('ball');assert.match(p.data.notice,/先拿书和杯/);h.action('return');h.stow('book');h.stow('ball');h.place('book',[2,2,0]);h.place('ball',[2,1,0]);h.action('start');for(const k of ['cup','book','ball','box','mat','tube'])h.take(k);assert.ok(p.data.complete);
+ h.action('next');h.action('start');h.take('ball');assert.match(p.data.notice,/先拿书和杯/);h.action('return');h.stow('book');h.stow('ball');h.place('book',[2,2,0]);h.place('ball',[2,1,0]);h.action('start');for(const k of ['cup','book','ball','box','mat','tube'])h.take(k);assert.ok(p.data.complete);assert.equal(p.data.workFeedback,'筒已拿出，六件都拿到了。');assert.equal(p.data.selected,'');
  h.action('next');h.action('start');h.take('book');assert.match(p.data.notice,/其余五件/);h.take('mat');assert.match(p.data.notice,/挡/);h.action('return');h.repack(h.B);h.action('start');h.take('mat');assert.ok(p.data.complete);
- h.action('next');h.repack(h.B);h.tap('chooseMission',{mission:'matOnly'});h.action('start');h.take('mat');assert.equal(p.data.complete,false);h.action('return');h.tap('chooseMission',{mission:'bookCup'});h.action('start');for(const k of ['book','cup','mat','ball','box','tube'])h.take(k);assert.ok(p.data.complete);
+ h.action('next');h.repack(h.B);h.tap('chooseMission',{mission:'matOnly'});h.action('start');h.take('mat');assert.equal(p.data.complete,false);h.action('return');h.tap('chooseMission',{mission:'bookCup'});h.action('start');for(const k of ['book','cup','mat','ball','box','tube'])h.take(k);assert.ok(p.data.complete);assert.equal(p.data.workFeedback,'筒已拿出，六件都拿到了。');assert.equal(p.data.selected,'');
  const state=plain(p._states[6]);h.choose(3);h.choose(6);assert.deepEqual(plain(p._states[6]),state);assert.ok(p.data.complete);
 });
 test('NAV-PREPARE与NAV-PLAY当前失败结清busy；真实休息决定rest，不吞prepared=false',()=>{
