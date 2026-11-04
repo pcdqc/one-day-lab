@@ -9,6 +9,7 @@
   <view class="pb-functional-feedback" aria-hidden="true">
     <view wx:if="{{sweepBand}}" class="pb-sweep-band" style="left:{{sweepBand.left}}px;top:{{sweepBand.top}}px;width:{{sweepBand.width}}px;height:{{sweepBand.height}}px"></view>
     <view wx:if="{{blockerLine}}" class="pb-blocker-line" style="left:{{blockerLine.left}}px;top:{{blockerLine.top}}px;width:{{blockerLine.width}}px;height:{{blockerLine.height}}px"></view>
+    <view wx:for="{{blockerRects}}" wx:key="id" class="pb-blocker-rect" style="left:{{item.left}}px;top:{{item.top}}px;width:{{item.width}}px;height:{{item.height}}px"></view>
     <view wx:if="{{selectedRect}}" class="pb-selected-rect" style="left:{{selectedRect.left}}px;top:{{selectedRect.top}}px;width:{{selectedRect.width}}px;height:{{selectedRect.height}}px"></view>
   </view>
   <view wx:if="{{previewTile}}" class="pb-ghost {{previewValid?'':'pb-ghost-invalid'}}" style="left:{{previewTile.left}}px;top:{{previewTile.top}}px;width:{{previewTile.width}}px;height:{{previewTile.height}}px" aria-hidden="true">
@@ -31,10 +32,10 @@
         <view class="pb-title">装得下，也要拿得到</view><view>把物件摆进箱里、转个身，再合盖试拿。先用的东西，要留出拿取通道。</view>
         <view>面向8–9岁中文短文读者，可和家人共读。当前为内部草稿，适龄与趣味待真人验证。</view>
         <view>原创屏内玩具盒，不是真实家庭日程，不代表学习效果。匿名离线，不新增记录；继续使用家里的游戏时间和休息。</view>
-        <view wx:if="{{restSeconds>0}}">正在休息，还剩{{restSeconds}}秒。休息后再准备，也可以退出。</view>
+        <view wx:if="{{restSeconds>0}}">正在休息。先离开屏幕，休息后再准备，也可以退出。</view>
         <button class="pb-primary" data-token="{{token}}" disabled="{{navBusy || restSeconds>0}}" bindtap="prepare">大人确认，一起装箱</button>
       </view>
-      <view wx:elif="{{view==='rest'}}" class="pb-intro"><view class="pb-title">让眼睛歇一会儿</view><view>当前装法和试拿进度都留着。休息后继续，也可以退出。</view><view>还剩{{restSeconds}}秒</view></view>
+      <view wx:elif="{{view==='rest'}}" class="pb-intro"><view class="pb-title">让眼睛歇一会儿</view><view>休息后可以继续，也可以退出。请先离开屏幕歇一会儿。</view></view>
       <block wx:else>
         <view class="pb-task-heading"><view class="pb-title">{{levelName}}</view><view class="pb-task">{{task}}</view></view>
         <view wx:if="{{panel==='levels'}}" class="pb-panel">
@@ -59,7 +60,7 @@
                 <view wx:if="{{!native && !artFailures.frame}}" class="pb-frame" aria-hidden="true"><image wx:for="{{frameParts}}" wx:key="id" style="{{item.style}}" src="{{artRoot+'tray-'+item.id+'.png'}}" mode="scaleToFill" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="frame" binderror="artError"></image></view>
                 <view id="packingBoard" class="pb-board {{native || artFailures.floor?'pb-board-plain':''}}" style="width:{{width}}px;height:{{height}}px">
                   <image wx:if="{{!native && !artFailures.floor}}" class="pb-floor" src="{{artRoot+'tray-11.png'}}" mode="scaleToFill" aria-hidden="true" data-page="{{artPage}}" data-epoch="{{artEpoch}}" data-asset="floor" binderror="artError"></image>
-                  <template is="packingGrid" data="{{rows:rows,width:width,height:height,cellSize:cellSize,token:token,native:native,tiles:tiles,previewTile:previewTile,previewValid:previewValid,selectedRect:selectedRect,sweepBand:sweepBand,blockerLine:blockerLine,artRoot:artRoot,artPage:artPage,artEpoch:artEpoch,artFailures:artFailures,navBusy:navBusy,dragArmed:dragArmed}}"/>
+                  <template is="packingGrid" data="{{rows:rows,width:width,height:height,cellSize:cellSize,token:token,native:native,tiles:tiles,previewTile:previewTile,previewValid:previewValid,selectedRect:selectedRect,sweepBand:sweepBand,blockerLine:blockerLine,blockerRects:blockerRects,artRoot:artRoot,artPage:artPage,artEpoch:artEpoch,artFailures:artFailures,navBusy:navBusy,dragArmed:dragArmed}}"/>
                   <view wx:if="{{dragArmed}}" class="pb-drag-surface" data-token="{{token}}" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel"></view>
                 </view>
               </view>
@@ -68,9 +69,9 @@
           </view>
           <view id="packingWork" class="pb-workbench">
             <view wx:if="{{selectedName}}" class="pb-selection">选中：{{selectedName}}</view><view wx:else class="pb-guide">{{trialDone?'这份已试好，返回装箱会按原装法放回全部物件。':initialHint}}</view>
-            <view wx:if="{{selectedName || workFeedback || hasPreview}}" class="pb-work-feedback" aria-live="polite"><text>{{workFeedback}}</text></view>
+            <view wx:if="{{workFeedback}}" class="pb-work-feedback" aria-live="polite"><text>{{workFeedback}}</text></view>
             <view wx:if="{{mode==='packing'}}" class="pb-controls pb-preview-actions"><block wx:if="{{hasPreview}}"><button class="pb-primary" data-token="{{token}}" data-action="commit" disabled="{{navBusy || !previewValid || !fits}}" bindtap="action">放在这里</button><button data-token="{{token}}" data-action="cancel" disabled="{{navBusy}}" bindtap="action">取消试摆</button></block></view>
-            <view wx:else class="pb-control-unit"><button class="pb-primary" data-token="{{token}}" data-action="take" disabled="{{navBusy || !canTake || !fits}}" bindtap="action">拿出选中物件</button><view wx:if="{{!canTake}}" class="pb-control-reason">{{trialDone?'本份已结束':'先选箱内物件'}}</view></view>
+            <view wx:else class="pb-control-unit"><button class="pb-primary" data-token="{{token}}" data-action="take" disabled="{{navBusy || !canTake || !fits}}" bindtap="action">{{selectedName?'试拿'+selectedName:'拿出选中物件'}}</button><view wx:if="{{!canTake}}" class="pb-control-reason">{{trialDone?'本份已结束':'先选箱内物件'}}</view></view>
             <view wx:if="{{mode==='packing' && selected}}" class="pb-edit-pair"><view class="pb-control-unit"><button data-token="{{token}}" data-action="rotate" disabled="{{navBusy || !canRotate || dragArmed}}" bindtap="action">转向</button><view wx:if="{{rotateReason}}" class="pb-control-reason">{{rotateReason}}</view></view><view class="pb-control-unit"><button data-token="{{token}}" data-action="stow" disabled="{{navBusy || !canStow || dragArmed}}" bindtap="action">收回桌面</button><view wx:if="{{stowReason}}" class="pb-control-reason">{{stowReason}}</view></view></view>
           </view>
           <view class="pb-section-name">物件</view>

@@ -390,6 +390,42 @@ test('窗边B：零距离仍有阻挡线，空通道到最近障碍或出口，�
  assert.equal(p.data.blockerLine,null);assert.equal(p.data.sweepBand.top,p.data.cellSize*2);assert.equal(p.data.sweepBand.height,p.data.cellSize,'null distance means free path to exit, not zero');
  assert.equal(p.data.sweepBand.left,p.data.cellSize*3+3);assert.equal(p.data.trialDone,false);h.action('return');assert.equal(p.data.frameParts.length,9);
 });
+test('关内因果：L3最近障碍、对象动作和取出后通道随正式状态更新，三尺寸均可走完后继',()=>{
+ const takeNode=(()=>{const find=ns=>{for(const n of ns){if(n.attrs['data-action']==='take')return n;const child=find(n.children);if(child)return child;}};return find(nodes);})();
+ for(const width of [375,320,240]){
+  const h=harness(),{p}=h;h.viewport.windowWidth=width;h.family.patchState({large:width!==375});p.onResize();h.tap('prepare');h.choose(3);h.action('start');
+  const original=plain(p._states[3]);h.tap('select',{id:'book'});assert.equal(p.data.workFeedback,'球挡在书到箱口的通道上。');assert.equal(value(takeNode.body,p.data),'试拿书');
+  assert.deepEqual(plain(p.data.blockerRects.map(r=>r.id)),['ball']);assert.equal(h.visual().filter(n=>n.className==='pb-blocker-rect').length,1);
+  const r=p.data.blockerRects[0];assert.equal(r.top,p.data.cellSize*2+4);assert.equal(r.left,p.data.cellSize*2+4);
+  h.action('take');assert.deepEqual(plain(p._states[3]),original);assert.match(p.data.workFeedback,/球挡在书前面.*未移动/);
+  h.tap('select',{id:'ball'});assert.equal(p.data.workFeedback,'球到箱口的通道没有遮挡。');assert.equal(p.data.blockerRects.length,0);assert.equal(value(takeNode.body,p.data),'试拿球');
+  h.action('take');assert.equal(p._states[3].layout.ball,null);assert.match(p.data.workFeedback,/^球已拿出/);
+  h.tap('select',{id:'book'});assert.equal(p.data.workFeedback,'书到箱口的通道没有遮挡。');assert.equal(p.data.blockerRects.length,0);h.action('take');assert.equal(p.data.complete,true);
+  h.action('return');assert.deepEqual(plain(p._states[3].layout),original.layout);assert.equal(p.data.complete,true);assert.equal(p.data.blockerRects.length,0);
+  h.tap('select',{id:'book'});assert.equal(p.data.workFeedback,'点箱内格位试摆，确认后才放下。');assert.equal(p.data.blockerRects.length,0);
+ }
+});
+test('关内因果：委托规则优先于畅通提示，多最近障碍和无图格位图不丢失原因',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');h.choose(4);h.action('start');h.tap('select',{id:'ball'});
+ assert.equal(p.data.workFeedback,'这份先拿书和杯，再拿其余四件。');assert.doesNotMatch(p.data.workFeedback,/没有遮挡/);const original=plain(p._states[4]);h.action('take');assert.deepEqual(plain(p._states[4]),original);assert.match(p.data.workFeedback,/先拿书和杯/);
+ h.tap('select',{id:'book'});assert.equal(p.data.workFeedback,'球挡在书到箱口的通道上。');h.action('return');h.choose(5);h.action('start');h.tap('select',{id:'book'});
+ assert.equal(p.data.workFeedback,'这份只拿垫，其余五件留在原位。');h.tap('select',{id:'mat'});assert.equal(p.data.workFeedback,'书和杯挡在垫到箱口的通道上。');assert.deepEqual(plain(p.data.blockerRects.map(r=>r.id)),['book','cup']);
+ for(const asset of ['room','frame','floor','mat','book','cup'])p.artError({currentTarget:{dataset:{page:p.data.artPage,epoch:p.data.artEpoch,asset}}});
+ const state=plain(p._states[5]);h.action('native');assert.equal(p.data.native,true);assert.equal(h.visual().filter(n=>n.className==='pb-blocker-rect').length,2);h.action('take');assert.deepEqual(plain(p._states[5]),state);assert.match(p.data.workFeedback,/书和杯挡在垫前面/);
+ h.action('return');h.choose(1);assert.equal(p.data.blockerRects.length,0);assert.doesNotMatch(p.data.workFeedback,/书和杯挡/);h.place('book',[0,0,0]);assert.deepEqual(plain(p._states[1].layout.book),[0,0,0]);
+});
+test('关内回执隔离：受阻到休息、取球到帮助、重建休息静态；导航失败仍可见且恢复可继续',()=>{
+ const h=harness(),{p}=h;h.tap('prepare');h.choose(3);h.action('start');h.take('book');const formal=plain(p._states[3]);assert.match(p.data.notice,/球挡在书/);
+ h.expire();p.sync();assert.equal(p.data.view,'rest');assert.equal(p.data.notice,'');assert.deepEqual(plain(p._states[3]),formal);assert.equal(h.visual().some(n=>n.className==='pb-work-feedback'),false);assert.doesNotMatch(template,/还剩{{restSeconds}}秒/);
+ const until=h.family.readState().budget.restUntil,fresh=h.page();assert.equal(fresh.data.view,'rest');assert.equal(fresh.data.notice,'');assert.equal(fresh._states[3].trial,null);assert.equal(h.family.readState().budget.restUntil,until);assert.doesNotMatch(template,/当前装法和试拿进度都留着/);
+ p.onShow();h.tap('home');h.navigation[0].fail();assert.equal(p.data.view,'rest');assert.match(p.data.notice,/未退出/);h.advance(600001);p.sync();assert.equal(p.data.view,'play');assert.deepEqual(plain(p._states[3]),formal);
+ h.take('ball');assert.match(p.data.notice,/^球已拿出/);const afterBall=plain(p._states[3]);h.action('tools');assert.equal(p.data.panel,'help');assert.equal(p.data.notice,'');assert.deepEqual(plain(p._states[3]),afterBall);assert.equal(h.visual().some(n=>n.className==='pb-work-feedback'),false);
+ h.tap('home');h.navigation[1].fail();assert.match(p.data.notice,/未退出/);h.action('close');h.take('book');assert.equal(p.data.complete,true);
+ const prep=harness();prep.fault.storage=true;prep.tap('prepare');assert.equal(prep.p.data.view,'pending');assert.equal(prep.p.data.notice,'');assert.match(prep.p.data.readIssue,/读不到|记录/);prep.fault.storage=false;prep.p.sync();assert.equal(prep.p.data.view,'prepare');assert.equal(prep.p.data.notice,'');
+ // valid() first syncs; fail only the following preparePacking read, so the
+ // preparation failure is reached rather than being rejected at admission.
+ prep.fault.failAtRead=prep.reads+2;prep.tap('prepare');assert.equal(prep.p.data.view,'prepare');assert.equal(prep.p._session,null);assert.match(prep.p.data.notice,/准备状态已变化/);prep.fault.failAtRead=0;prep.tap('prepare');prep.place('book',[0,0,0]);assert.deepEqual(plain(prep.p._states[1].layout.book),[0,0,0]);
+});
 test('窗边B：装饰失败不依赖输入token，不写游戏/预算；旧页旧epoch及销毁事件拒绝',()=>{
  const h=harness(),{p}=h;h.tap('prepare');const error=asset=>({currentTarget:{dataset:{page:p.data.artPage,epoch:p.data.artEpoch,asset}}});
  const old=error('mat');h.tap('select',{id:'mat'});const state=plain(p._states),writes=h.writes,token=p.data.token;

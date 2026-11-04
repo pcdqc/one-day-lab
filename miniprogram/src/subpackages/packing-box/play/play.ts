@@ -23,7 +23,7 @@ Page({
   _gesture: null as Gesture | null, _rect: null as Rect | null, _measureGeneration: 0,
   _ignoreTapUntil: 0, _rotation: 0 as 0 | 1, _notice: '', _readIssue: '', _navigationIssue: '',
   data: { view: 'pending', token: 0, large: false, restSeconds: 0, width: 296, height: 222, cellSize: 74, fits: true, safe: 0, narrow: false, rim: 16, artRoot, artPage: 0, artEpoch: -1, artFailures: {} as Record<string, boolean>,
-    frameParts: [] as Array<{ id: string; style: string }>, selectedRect: null as FeedbackRect | null, sweepBand: null as FeedbackRect | null, blockerLine: null as FeedbackRect | null,
+    frameParts: [] as Array<{ id: string; style: string }>, selectedRect: null as FeedbackRect | null, sweepBand: null as FeedbackRect | null, blockerLine: null as FeedbackRect | null, blockerRects: [] as Array<FeedbackRect & { id: PackingId }>,
     navBusy: false, notice: '', readIssue: '', native: false, dragArmed: false, scrollTarget: '',
     panel: '', pendingLevel: 0, pendingName: '', selected: '' as PackingId | '', selection: '点物件，再点箱内格位。',
     level: 1, levelName: '', task: '', mode: 'packing', hasPreview: false, previewValid: false,
@@ -187,7 +187,7 @@ Page({
   },
   render(done?: () => void) {
     const s = this._states[this._current];
-    const notice = this._navigationIssue || (this.data.view === 'pending' ? '' : this._notice);
+    const notice = this._navigationIssue || (this.data.view === 'prepare' || (this.data.view === 'play' && !this.data.panel) ? this._notice : '');
     if (!s || this._session === null) { this.setData({ notice, readIssue: this._readIssue, token: this._token }, done); return; }
     const l = packingLevel(s.level), selected = this.data.selected || null, preview = s.preview;
     const allPacked = Object.values(s.layout).every(Boolean), complete = packingComplete(s);
@@ -204,6 +204,15 @@ Page({
     let mission = this.data.mission;
     if (!l.missions.includes(mission)) mission = l.missions[0];
     if (s.trial) mission = s.trial.mission;
+    const takeSweep = selected && s.mode === 'trial' && !s.trial?.done && s.layout[selected] ? packingSweep(s, selected) : null;
+    let selectionHint = selected && editable ? '点箱内格位试摆，确认后才放下。' : '';
+    if (takeSweep && selected) {
+      if (mission === 'matOnly' && selected !== 'mat') selectionHint = '这份只拿垫，其余五件留在原位。';
+      else if (mission === 'bookCup' && s.trial!.removed.length < 2 && selected !== 'book' && selected !== 'cup') selectionHint = '这份先拿书和杯，再拿其余四件。';
+      else selectionHint = takeSweep.nearest.length
+        ? `${takeSweep.nearest.map(id => PACKING_NAMES[id]).join('和')}挡在${PACKING_NAMES[selected]}到箱口的通道上。`
+        : `${PACKING_NAMES[selected]}到箱口的通道没有遮挡。`;
+    }
     const rows = Array.from({ length: l.board[1] }, (_, y) => ({ key: String(y), cells: Array.from({ length: l.board[0] }, (_, x): Cell => {
       const id = packingAt(s, x, y), pp = preview, size = pp ? packingSize(pp.id, pp.at) : null;
       const ghost = Boolean(pp && size && x >= pp.at[0] && x < pp.at[0] + size[0] && y >= pp.at[1] && y < pp.at[1] + size[1]);
@@ -211,6 +220,10 @@ Page({
         label: `从左第${x + 1}格，从后第${y + 1}格，${id ? PACKING_NAMES[id] : '空格'}${ghost ? '，试摆覆盖' : ''}；${selected && editable ? '点选为试摆左后角' : '点选物件'}` };
     }) }));
     const dimensions = this.dimensions(), cellSize = dimensions.cellSize, colors: Record<PackingId, string> = { mat: '#d9e4ce', tube: '#cde1e5', box: '#edddbf', book: '#e9ced0', cup: '#e4e0f1', ball: '#f3df9e' };
+    const blockerRects = (takeSweep?.nearest || []).map(id => {
+      const p = s.layout[id]!, [w, h] = packingSize(id, p);
+      return { id, left:p[0]*cellSize+4, top:p[1]*cellSize+4, width:w*cellSize-8, height:h*cellSize-8 };
+    });
     const tiles = l.pieces.flatMap(id => { const p = s.layout[id]; if (!p) return []; const [w,h] = packingSize(id,p); return [{ id, name: PACKING_NAMES[id], left:p[0]*cellSize+4, top:p[1]*cellSize+4, width:w*cellSize-8, height:h*cellSize-8, color:colors[id], selected:id===selected, sprite:spriteStyle(w*cellSize-8,h*cellSize-8,p[2]) }]; });
     const previewTile = preview ? (() => { const [w,h] = packingSize(preview.id,preview.at); return {id:preview.id,name:PACKING_NAMES[preview.id],left:preview.at[0]*cellSize+3,top:preview.at[1]*cellSize+3,width:w*cellSize-6,height:h*cellSize-6,sprite:spriteStyle(w*cellSize-6,h*cellSize-6,preview.at[2])}; })() : null;
     let selectedRect: FeedbackRect | null = null, sweepBand: FeedbackRect | null = null, blockerLine: FeedbackRect | null = null;
@@ -235,9 +248,9 @@ Page({
     const canRotate = Boolean(editable && knownSelection && PACKING_SHAPES[selected!][0] !== PACKING_SHAPES[selected!][1]);
     const controlHint = editable ? (!selected ? '先选物件，才能转向或收回。' : !s.layout[selected] ? `${PACKING_NAMES[selected]}已在桌面，不必收回。` : !canRotate ? `${PACKING_NAMES[selected]}是正方形套托，无须转向。` : '') + (!s.history.length ? '还没有可撤销的摆放。' : '') : '试拿中不能重新摆放；返回装箱后才能换委托或调整。';
     const selection = selected ? `选中：${PACKING_NAMES[selected]}。${editable ? '点格位试摆，确认后才放下。' : '点“拿出选中物件”试拿。'}` : editable ? '点物件，再点箱内格位。' : '点箱内物件，再点“拿出选中物件”。';
-    this.setData({ ...dimensions, artPage: this._page, artEpoch: this._epoch, frameParts, selectedRect, sweepBand, blockerLine, token: this._token, notice, readIssue: this._readIssue, level: s.level, levelName: l.name, task: l.task,
+    this.setData({ ...dimensions, artPage: this._page, artEpoch: this._epoch, frameParts, selectedRect, sweepBand, blockerLine, blockerRects, token: this._token, notice, readIssue: this._readIssue, level: s.level, levelName: l.name, task: l.task,
       mode: s.mode, hasPreview: Boolean(preview), previewValid, rows, tiles, previewTile, pieces, reason, controlHint, selection,
-      workFeedback: preview ? reason : this._navigationIssue || this._notice, selectedName: selected ? PACKING_NAMES[selected] : '',
+      workFeedback: preview ? reason : this._navigationIssue || this._notice || selectionHint, selectedName: selected ? PACKING_NAMES[selected] : '',
       initialHint: editable ? (allPacked ? '可合盖检查或试拿，也可点物件调整。' : '先点一件物件，再点箱内格位。') : '点要拿的物件，再试拿。',
       rotateReason: !selected ? '先选物件' : !canRotate ? '正方形无须转向' : this.data.dragArmed ? '先结束拖动' : '',
       stowReason: preview ? '先确认或取消试摆' : selected && !s.layout[selected] ? '已在桌面' : !selected ? '先选物件' : this.data.dragArmed ? '先结束拖动' : '',
@@ -268,12 +281,12 @@ Page({
     const editedMessage = stowName ? `${stowName}已收回桌面。` : '已放好。';
     const messages: Record<string, string> = { edited: editedMessage + (Object.keys(s.passes).length ? '装法改变，原来的试拿结果需要重试。' : ''), unchanged: stowName ? `${stowName}已在桌面，位置没变。` : '位置和朝向没变，试拿结果保留。', undone: '已撤销摆放。这是新装法，需要重新试拿。',
       'preview-valid': '这是试摆，还没有放下。', 'preview-invalid': '这里放不下，原物件留在原位。', cancelled: '已取消试摆，正式位置保留。', 'blocked-placement': '这里放不下，请换格位或取消。',
-      'missing-items': '还有物件在桌面，先把它们装进箱。', started: '盖已合上。从正面箱口抽取，不能上提或横移。', taken: '已拿出。接着选择要拿的物件。',
+      'missing-items': '还有物件在桌面，先把它们装进箱。', started: '盖已合上。从正面箱口抽取，不能上提或横移。', taken: `${pieceId ? PACKING_NAMES[pieceId] : '物件'}已拿出。接着选择要拿的物件。`,
       'must-keep-others': '这份只拿垫，其余五件必须留在原位。', 'book-cup-first': '这份要先拿书和杯，再拿其余四件。',
       'restored-snapshot': '已按这次装法放回全部物件。', reset: '本关已回到初态，当前试拿结果已清。', unavailable: '当前步骤不能这样操作，请查看操作条件。', 'invalid-input': '没有识别这个操作，物件保留。', 'invalid-state': '当前局面校验失败，请重新玩本关。', 'already-out': '这件已经取出，不能再拿一次。' };
     if (r.result.startsWith('blocked:') && this.data.selected) {
       const sweep = packingSweep(s, this.data.selected);
-      this._notice = `${sweep.nearest.map(k => PACKING_NAMES[k]).join('和')}挡在${PACKING_NAMES[this.data.selected]}前面。${sweep.distance === 0 ? '已经贴住，没有移动。' : '沿通道取出仍会碰到。'}`;
+      this._notice = `${sweep.nearest.map(k => PACKING_NAMES[k]).join('和')}挡在${PACKING_NAMES[this.data.selected]}前面，未移动。`;
     } else if (r.result === 'passed') {
       this._notice = op === 'checkPack' ? '全部装好了，箱盖可以合上。' : r.state.trial?.mission === 'matOnly' ? '垫拿到了，其余五件留在原位。' : r.state.trial?.mission === 'book' ? '书拿到了。' : '书和杯先拿，其余四件也都拿到了。';
     } else this._notice = messages[r.result] || r.result;
