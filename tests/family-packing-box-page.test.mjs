@@ -420,11 +420,14 @@ test('关内回执隔离：受阻到休息、取球到帮助、重建休息静�
  const until=h.family.readState().budget.restUntil,fresh=h.page();assert.equal(fresh.data.view,'rest');assert.equal(fresh.data.notice,'');assert.equal(fresh._states[3].trial,null);assert.equal(h.family.readState().budget.restUntil,until);assert.doesNotMatch(template,/当前装法和试拿进度都留着/);
  p.onShow();h.tap('home');h.navigation[0].fail();assert.equal(p.data.view,'rest');assert.match(p.data.notice,/未退出/);h.advance(600001);p.sync();assert.equal(p.data.view,'play');assert.deepEqual(plain(p._states[3]),formal);
  h.take('ball');assert.match(p.data.notice,/^球已拿出/);const afterBall=plain(p._states[3]);h.action('tools');assert.equal(p.data.panel,'help');assert.equal(p.data.notice,'');assert.deepEqual(plain(p._states[3]),afterBall);assert.equal(h.visual().some(n=>n.className==='pb-work-feedback'),false);
+ h.action('close');assert.equal(p.data.workFeedback,'');assert.deepEqual(plain(p._states[3]),afterBall);h.action('tools');
  h.tap('home');h.navigation[1].fail();assert.match(p.data.notice,/未退出/);h.action('close');h.take('book');assert.equal(p.data.complete,true);
  const prep=harness();prep.fault.storage=true;prep.tap('prepare');assert.equal(prep.p.data.view,'pending');assert.equal(prep.p.data.notice,'');assert.match(prep.p.data.readIssue,/读不到|记录/);prep.fault.storage=false;prep.p.sync();assert.equal(prep.p.data.view,'prepare');assert.equal(prep.p.data.notice,'');
  // valid() first syncs; fail only the following preparePacking read, so the
  // preparation failure is reached rather than being rejected at admission.
  prep.fault.failAtRead=prep.reads+2;prep.tap('prepare');assert.equal(prep.p.data.view,'prepare');assert.equal(prep.p._session,null);assert.match(prep.p.data.notice,/准备状态已变化/);prep.fault.failAtRead=0;prep.tap('prepare');prep.place('book',[0,0,0]);assert.deepEqual(plain(prep.p._states[1].layout.book),[0,0,0]);
+ const placed=plain(prep.p._states[1].layout);prep.tap('select',{id:'cup'});prep.tap('cell',{x:1,y:0});assert.ok(prep.p._states[1].preview);prep.action('tools');prep.action('close');assert.equal(prep.p._states[1].preview,null);assert.deepEqual(plain(prep.p._states[1].layout),placed);assert.match(prep.p.data.workFeedback,/未确认的试摆已取消/);
+ prep.tap('select',{id:'cup'});prep.rect.width=prep.p.data.width;prep.rect.height=prep.p.data.height;prep.action('drag');assert.equal(prep.p.data.dragArmed,true);prep.action('tools');prep.action('close');assert.equal(prep.p.data.dragArmed,false);assert.match(prep.p.data.workFeedback,/拖动已取消/);assert.deepEqual(plain(prep.p._states[1].layout),placed);
 });
 test('窗边B：装饰失败不依赖输入token，不写游戏/预算；旧页旧epoch及销毁事件拒绝',()=>{
  const h=harness(),{p}=h;h.tap('prepare');const error=asset=>({currentTarget:{dataset:{page:p.data.artPage,epoch:p.data.artEpoch,asset}}});

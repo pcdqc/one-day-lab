@@ -319,7 +319,9 @@ Page({
     if (!this.valid(e, true)) return;
     const action = e.currentTarget.dataset.action, s = this._states[this._current];
     if (action === 'tools' || action === 'levels' || action === 'reset-panel') {
-      this.cancelTransient('未确认的试摆已取消，正式局面保留。'); this.invalidateGeometry();
+      const message = s.preview ? '未确认的试摆已取消，正式局面保留。' : this.data.dragArmed || this._gesture ? '拖动已取消，物件留在原位。' : '';
+      this._notice = '';
+      this.cancelTransient(message); this.invalidateGeometry();
       this.setData({ panel: action === 'levels' ? 'levels' : action === 'reset-panel' ? 'reset' : 'help', pendingLevel: 0 }); this.render(); return;
     }
     if (action === 'close') { this.cancelTransient(); this.setData({ panel: '', pendingLevel: 0 }); this.render(); return; }
