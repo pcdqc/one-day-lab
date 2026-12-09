@@ -2,7 +2,7 @@
 <block wx:else>
 <view wx:if="{{rewardPending}}" class="family feedback">这一轮玩好了，贴纸尚未保存。<button class="primary" bindtap="retryReward">重试保存贴纸</button></view>
 <view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}} {{view==='play' && task.id==='c4' && !rest?'motion-play':''}} {{view==='play' && mission.id==='find' && !rest?'find-play':''}}">
-  <view wx:if="{{view!=='play' || (task.id!=='c1' && task.id!=='c4' && task.id!=='c5' && task.id!=='c6') || rest}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
+  <view wx:if="{{view!=='radio' && (view!=='play' || (task.id!=='c1' && task.id!=='c4' && task.id!=='c5' && task.id!=='c6') || rest)}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
   <block wx:if="{{rest}}">
     <view class="celebration">🌿</view><view class="headline">一起休息一下</view>
     <view class="body">放下手机，到生活里继续合作。约十分钟后再来。</view>
@@ -11,11 +11,55 @@
   <block wx:elif="{{view==='menu'}}">
     <view class="eyebrow">一个手机 · 两个人</view><view class="headline">今天一起玩什么？</view>
     <view class="lead">任选一个，轮流试一试。</view>
+    <button disabled="{{rewardPending}}" class="mission radio-entry {{radioLarge?'radio-large':''}}" data-action="open" data-token="{{radioToken}}" bindtap="radioTap">
+      <text class="mission-icon" aria-hidden="true">📻</text><view><view class="mission-title">心情小电台</view><view class="mission-detail">你讲我听，再换个人当主播</view></view>
+    </button>
     <button wx:for="{{missions}}" wx:key="id" class="mission" data-id="{{item.id}}" bindtap="select">
       <text class="mission-icon">{{item.icon}}</text><view><view class="mission-title">{{item.title}} →</view><view class="mission-detail">{{item.detail}}</view></view>
     </button>
     <view class="footnote">随时可以换活动；换活动后从第一步开始。</view>
   </block>
+  <view wx:elif="{{view==='radio'}}" class="radio {{radioLarge?'radio-large':''}}">
+    <view class="radio-mast"><text>📻 心情小电台</text><button wx:if="{{radio.phase!=='end'}}" class="radio-leave" data-action="leave" data-token="{{radioToken}}" bindtap="radioTap">退出</button></view>
+    <view wx:if="{{radio.phase!=='end'}}" class="radio-role">{{radio.second?'第二轮 · 大人当主播':'第一轮 · 孩子当主播'}}</view>
+    <block wx:if="{{radio.phase==='intro'}}">
+      <view class="radio-title">今天的心情像什么天气？</view>
+      <view>先请孩子选一张天气卡，讲给大人听。大人用自己的话复述，然后交换角色。</view>
+      <view class="radio-note"><text wx:if="{{!reviewed}}">本机试玩草稿 · </text>图卡是原创的想象提示。可以编一件小事，也可以不说。本活动不录音，不记录对话和心情选择。</view>
+      <button class="radio-main" data-action="begin" data-token="{{radioToken}}" bindtap="radioTap">把手机交给孩子</button>
+    </block>
+    <block wx:elif="{{radio.phase==='swap'}}">
+      <view class="radio-title">现在换大人当主播</view><view>孩子只需要听一听。大人的事情不用孩子解决。</view>
+      <button class="radio-main" data-action="begin" data-token="{{radioToken}}" bindtap="radioTap">大人接过手机</button>
+    </block>
+    <block wx:elif="{{radio.phase==='pick'}}">
+      <view class="radio-title">挑一张天气卡</view><view class="radio-hint">这些天气可以有不同的意思。没有合适的就跳过。</view>
+      <view class="radio-cards"><button wx:for="{{skies}}" wx:key="label" class="radio-card {{radio.sky===item.label?'radio-chosen':''}}" aria-label="{{item.label}}{{radio.sky===item.label?'，已选中':''}}" data-choice="{{item.label}}" data-action="sky" data-token="{{radioToken}}" bindtap="radioTap">{{item.icon}} {{item.label}}{{radio.sky===item.label?' ✓':''}}</button></view>
+      <view class="radio-subtitle">想聊哪种时候？</view><view class="radio-cards radio-cards-places"><button wx:for="{{places}}" wx:key="label" class="radio-card {{radio.place===item.label?'radio-chosen':''}}" aria-label="{{item.label}}{{radio.place===item.label?'，已选中':''}}" data-choice="{{item.label}}" data-action="place" data-token="{{radioToken}}" bindtap="radioTap">{{item.icon}} {{item.label}}{{radio.place===item.label?' ✓':''}}</button></view>
+      <button class="radio-main" disabled="{{!radio.sky || !radio.place}}" data-action="tell" data-token="{{radioToken}}" bindtap="radioTap">选好了</button>
+    </block>
+    <block wx:elif="{{radio.phase==='tell'}}">
+      <view class="radio-card-panel">
+        <view class="radio-chosen-pair"><text class="radio-pill">{{radio.skyIcon}} {{radio.sky}}</text><text class="radio-pill">{{radio.placeIcon}} {{radio.place}}</text></view>
+        <view class="radio-prompt-text">{{radio.prompt}} 这张天气卡对你是什么意思？</view>
+      </view>
+      <button class="radio-main" data-action="listen" data-token="{{radioToken}}" bindtap="radioTap">我说好了，请你听听</button>
+    </block>
+    <block wx:elif="{{radio.phase==='listen'}}">
+      <view class="radio-title">{{radio.second?'孩子':'大人'}}来当听众</view>
+      <view class="radio-card-panel"><view>可以说：“我听到你说，{{radio.place}}像「{{radio.sky}}」一样……我理解得对吗？”</view><view class="radio-hint">不用猜答案，也不用急着出主意。</view></view>
+      <button class="radio-main" data-action="check" data-token="{{radioToken}}" bindtap="radioTap">说给主播听了</button>
+    </block>
+    <block wx:elif="{{radio.phase==='check'}}">
+      <view class="radio-title">请把手机交回{{radio.second?'大人':'孩子'}}</view><view>由刚才讲故事的人选。两个人的感受可以不一样。</view>
+      <button class="radio-main" data-action="heard" data-token="{{radioToken}}" bindtap="radioTap">你听懂我的意思啦</button><button class="radio-secondary" data-action="again" data-token="{{radioToken}}" bindtap="radioTap">我再说说</button>
+    </block>
+    <block wx:elif="{{radio.phase==='end'}}">
+      <view class="radio-card-panel"><view class="radio-title">这次聊到这里</view><view>把手机放下吧。想再聊一会儿，或安静坐一坐，都可以。</view></view>
+      <button class="radio-main" data-action="finish" data-token="{{radioToken}}" bindtap="radioTap">收好手机，回家</button>
+    </block>
+    <button wx:if="{{radio.phase!=='end'}}" class="radio-skip" data-action="skip" data-token="{{radioToken}}" bindtap="radioTap">不想说，跳过这一轮</button>
+  </view>
   <block wx:elif="{{view==='done'}}">
     <view class="celebration">🙌 🌱</view><view class="headline">{{mission.id==='find'?'两轮尝试结束啦！':'这次合作完成了！'}}</view>
     <view class="body">{{mission.id==='find'?'找到或没找到，都可以一起休息啦。':'把刚才的玩法带到生活里，也可以再选一个。'}}</view>

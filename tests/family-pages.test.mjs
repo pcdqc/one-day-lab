@@ -3585,3 +3585,39 @@ test('动作车厢同代后台保暂停作品，直接编辑后再后台仍保�
  const h=harness(),home=await h.page('home');home.onLoad();home.kids();home.confirmPlay();const p=await h.page('team');p.onLoad({activity:'motion'});p.onShow();for(const move of ['wave','clap'])motionDo(p,'pick',{move});motionDo(p,'play');motionDo(p,'pause');p.onHide();p.onShow();assert.deepEqual(Array.from(p.data.motion.moves),['wave','clap']);assert.equal(p.data.motion.phase,'paused');
  motionDo(p,'slot',{index:1});motionDo(p,'pick',{move:'palms'});p.onHide();p.onShow();assert.equal(p.data.motion.phase,'edit');assert.equal(p.data.motion.slot,1);assert.deepEqual(Array.from(p.data.motion.moves),['wave','palms']);assert.equal(p._motionTimer,null);assert.equal(h.audios.length,0);p.onUnload();
 });
+
+test("心情小电台通过首页及共玩页的实际模板按钮完成提问、复述、澄清和换人", async () => {
+  const { page, render, viewport } = harness();
+  const home = await page("home");
+  home.onLoad();
+  const entry = templateElements(home, "home").find(b => b.handler === "team");
+  assert.ok(entry);
+  home.team(); home.confirmPlay();
+  const team = await page("team"); team.onShow();
+  function button(action, choice) {
+    return visibleTeamButtons(team).find(b => b.handler === "radioTap" && b.dataset.action === action
+      && (choice === undefined || b.dataset.choice === choice));
+  }
+  function tap(action, choice) {
+    const b = button(action, choice);
+    assert.ok(b && !b.disabled, action);
+    team.radioTap({ currentTarget: { dataset: b.dataset } });
+    render();
+  }
+  tap("open"); tap("begin");
+  assert.equal(button("tell").disabled, true);
+  assert.ok(templateElements(team, "team").some(n => n.className?.split(" ").includes("radio-cards-places")));
+  viewport.top = 130;
+  tap("sky", "小雨"); tap("place", "在家时");
+  assert.equal(viewport.top, 130);
+  tap("tell");
+  const tellText = templateElements(team, "team").map(n => n.text).join("");
+  assert.match(tellText, /🌧️ 小雨/);
+  assert.match(tellText, /🏠 在家时/);
+  tap("listen");
+  assert.match(templateElements(team, "team").map(n => n.text).join(""), /在家时像「小雨」一样/);
+  for (const action of ["check", "again", "listen", "check", "heard", "begin", "skip"]) tap(action);
+  assert.equal(team.data.radio.phase, "end");
+  assert.equal(button("skip"), undefined);
+  tap("finish"); team.onUnload();
+});

@@ -209,3 +209,63 @@ test("切后台的结算触发休息后立即清场，跨完整休息期返回�
     p.onUnload();
   }
 });
+
+function tapRadio(page, action, choice, token = page.data.radioToken) {
+  page.radioTap(event({ action, choice, token }));
+}
+
+test("电台的十二组卡片由讲述者解释，听众复述后由讲述者确认，换人再来", async () => {
+  const { page, storage, navigation } = await harness();
+  for (const sky of page.data.skies) for (const place of page.data.places) {
+    tapRadio(page, "open");
+    for (const second of [false, true]) {
+      assert.equal(page.data.radio.second, second);
+      tapRadio(page, "begin");
+      tapRadio(page, "sky", "未定义卡");
+      tapRadio(page, "place", place.label);
+      tapRadio(page, "tell");
+      assert.equal(page.data.radio.phase, "pick");
+      tapRadio(page, "sky", sky.label);
+      tapRadio(page, "tell");
+      assert.equal(page.data.radio.skyIcon, sky.icon);
+      assert.equal(page.data.radio.placeIcon, place.icon);
+      assert.equal(page.data.radio.prompt, place.prompt);
+      for (const action of ["listen", "check", "again", "listen", "check"]) tapRadio(page, action);
+      const token = page.data.radioToken;
+      tapRadio(page, "heard", undefined, token);
+      tapRadio(page, "skip", undefined, token);
+      assert.equal(page.data.radio.phase, second ? "end" : "swap");
+      assert.equal(page.data.radio.sky, "");
+      assert.equal(page.data.radio.skyIcon, "");
+      assert.equal(page.data.radio.place, "");
+      assert.equal(page.data.radio.placeIcon, "");
+    }
+    tapRadio(page, "finish");
+    assert.equal(navigation.at(-1), "/pages/family-home/family-home");
+    assert.equal(page.data.view, "menu");
+    assert.doesNotMatch(JSON.stringify([...storage]), /晴天|多云|小雨|起风|在家时|出门时|和伙伴一起/);
+    assert.deepEqual(storage.get(key).stickers, []);
+  }
+  page.onUnload();
+});
+
+test("电台可跳过或退出，切后台、准备权限和休息边界均阻止过期操作", async () => {
+  const { page, storage, advance } = await harness();
+  tapRadio(page, "open"); tapRadio(page, "skip"); tapRadio(page, "skip");
+  assert.equal(page.data.radio.phase, "end");
+  tapRadio(page, "finish"); tapRadio(page, "open"); tapRadio(page, "begin");
+  tapRadio(page, "sky", "晴天");
+  const token = page.data.radioToken;
+  advance(5_000); page.onHide(); tapRadio(page, "skip");
+  advance(60_000); page.onShow(); tapRadio(page, "skip", undefined, token);
+  assert.equal(page.data.radio.sky, "晴天");
+  assert.equal(storage.get(key).budget.used, 5_000);
+  tapRadio(page, "leave"); assert.equal(page.data.radio.sky, "");
+  tapRadio(page, "open"); advance(295_000); tapRadio(page, "begin");
+  assert.equal(page.data.rest, true); assert.equal(page.data.view, "menu");
+  tapRadio(page, "open"); assert.equal(page.data.view, "menu");
+  advance(600_001); page.clock(); tapRadio(page, "open");
+  storage.set(key, { ...storage.get(key), playReady: false });
+  tapRadio(page, "begin"); assert.equal(page.data.view, "menu");
+  page.onUnload();
+});

@@ -214,3 +214,28 @@
 }
 /* Static first-group cars are editable; current playback and editing selection stay distinct. */
 .family.motion-play .motion-workshop .motion-slot.motion-current{border-color:#b94722;background:#fff0d1;box-shadow:0 3px 0 #b94722}
+
+.team .radio-entry{background:#edf1e2;border-color:#a4b098}
+.radio-entry .mission-detail{font-size:18px}.radio-entry.radio-large .mission-detail{font-size:22px}
+.radio{color:#263c35;background:#f8f4e9;border-top:6px solid #48675c;border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55;box-sizing:border-box}
+.radio.radio-large{font-size:22px}
+.radio-mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:#38594e;font-weight:700}
+.radio-role{display:inline-block;align-self:flex-start;background:#e3ece0;color:#274a3e;padding:4px 12px;border-radius:999px;font-weight:700}
+.radio-title{font-weight:750;font-size:1.32em;line-height:1.35}
+.radio-subtitle{font-weight:700;margin-top:2px}
+.radio-hint,.radio-note{color:#496157}
+.radio-card-panel{background:#fffdf6;border:2px solid #cbd8cd;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.radio-chosen-pair{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.radio-pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#e0efe4;border:1px solid #8eb19b;color:#1d4235;font-weight:700;white-space:nowrap}
+.radio-prompt-text{font-weight:600;line-height:1.55}
+.radio-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px}
+.radio-cards-places{grid-template-columns:1fr}
+.family .radio button{margin:0;min-height:48px;height:auto;white-space:normal;padding:10px 12px;font-size:inherit;line-height:1.4;border-radius:12px;border:1px solid #889c8d;background:#fffdf6;color:#263c35;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center}
+.family .radio .radio-leave{width:auto;flex-shrink:0;padding:8px 14px;background:#efeae0;border-color:#b8c4b8}
+.family .radio .radio-card{width:100%;min-width:0;min-height:56px;padding:10px 6px;border:2px solid #96ab9d;font-weight:600}
+.family .radio .radio-chosen{background:#dff0e3;color:#1a3d32;border-color:#2c6652;box-shadow:inset 0 0 0 1px #2c6652}
+.family .radio .radio-main{width:100%;min-height:54px;margin-top:4px;padding:12px 14px;font-weight:700;background:#315b4e;color:#fff;border:2px solid #24473c;box-shadow:0 3px 0 #1f3d33}
+.family .radio .radio-secondary{width:100%;min-height:52px;margin-top:4px;padding:12px 14px;font-weight:600;background:#fffdf6;border:2px solid #6f8b7b;color:#263c35}
+.family .radio .radio-skip{width:100%;background:transparent;border:1px dashed #99ada0;color:#4a6359;margin-top:2px}
+.family .radio button[disabled]{background:#e1e2d9;color:#545d56;border-color:#c6cbc2;box-shadow:none}
+@media(max-width:350px){.radio{padding:14px 12px;gap:12px}.family .radio .radio-card{padding:10px 4px}}

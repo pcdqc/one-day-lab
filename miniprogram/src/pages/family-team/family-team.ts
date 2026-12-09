@@ -1,4 +1,5 @@
-import { catalog, readFamilySnapshot, readStateChecked, patchState, childBudget, addSticker, goHome, familyClearEpoch } from "../../lib/family.ts";
+import { newRadio, radioAction, skies, places } from "./mood-radio.ts";
+import { reviewed, catalog, readFamilySnapshot, readStateChecked, patchState, childBudget, addSticker, goHome, familyClearEpoch } from "../../lib/family.ts";
 import { createMotion, reduceMotion, motionFrame, motionActor, type MotionState, type MotionAction, type MoveId } from "../../../../packages/family/motion.ts";
 import { createMotionAudio, type MotionAudio } from "../../../../packages/family/motion-audio.ts";
 const missions = [
@@ -104,7 +105,7 @@ Page({
   _challengeCount: 0,
   _configuredAudioRun: -1,
   _audioOptionEpoch: 0,
-  data: { storageUnavailable: false, storageToken: 0, rewardPending: false,
+  data: { reviewed, radio: newRadio(), radioToken: 0, radioLarge: false, skies, places, storageUnavailable: false, storageToken: 0, rewardPending: false,
     missions, mission: missions[0], view: "menu", index: 0, rest: false,
     task: taskAt(missions[0], 0), options: optionsFor(taskAt(missions[0], 0)),
     feedback: "", correct: false,
@@ -115,7 +116,28 @@ Page({
     motionDemoFrame: 0, motionDemoLine: "", motionDemoIcons: "",
     findShapes, ...findBoard(),
   },
-  validSession(settleHidden = false) { if ((!this._shown || !this._visible) && !settleHidden) return false; if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
+  countsPlayTime() {
+    return this.data.view === "radio" ? this.data.radio.phase !== "end" : ["handoff", "play"].includes(this.data.view);
+  },
+  radioTap(e: WechatMiniprogram.TouchEvent) {
+    const { token, action, choice } = e.currentTarget.dataset;
+    if (!this._visible || !this.clock() || this.data.rest || String(token) !== String(this.data.radioToken)) return;
+    if (action === "open" && this.data.view === "menu" && !this.data.rewardPending) {
+      this.scene({ view: "radio", radio: newRadio(), radioToken: this.data.radioToken + 1 });
+    } else if (this.data.view === "radio") {
+      if (action === "leave" || (action === "finish" && this.data.radio.phase === "end")) {
+        this.scene({ view: "menu", radio: newRadio(), radioToken: this.data.radioToken + 1 });
+        if (action === "finish") wx.reLaunch({ url: "/pages/family-home/family-home" });
+      } else {
+        const next = radioAction(this.data.radio, action, choice);
+        if (!next) return;
+        if (next.phase === this.data.radio.phase) this.setData({ radio: next });
+        else this.scene({ radio: next, radioToken: this.data.radioToken + 1 });
+      }
+    } else return;
+    this.clock();
+  },
+  validSession(settleHidden = false) { if ((!this._shown || !this._visible) && !settleHidden) return false; if (this._clearEpoch !== familyClearEpoch()) return false; const snapshot = this.snapshot(this._visible && this.countsPlayTime() && !this.data.rest); return !!snapshot && !this.data.storageUnavailable && this._clearEpoch === snapshot.epoch && snapshot.state.playReady; },
   invalidateTeam() {
     if (this.data.storageUnavailable && this._clearEpoch === familyClearEpoch()) return;
     this._visible = false; ++this._clockRun;
@@ -124,7 +146,7 @@ Page({
     this.haltMotion(); this.removeAudioListener(); this._audio?.setEnabled(false);
     this._pendingMotion = false; this._challengeCount = 0; this._configuredAudioRun = -1; ++this._audioOptionEpoch;
     const task = taskAt(missions[0], 0);
-    this.setData({ rewardPending: false, mission: missions[0], task, index: 0, options: optionsFor(task), view: "menu", rest: false,
+    this.setData({ radio: newRadio(), radioToken: this.data.radioToken + 1, rewardPending: false, mission: missions[0], task, index: 0, options: optionsFor(task), view: "menu", rest: false,
       ...snackBoard(task), ...motionBoard(), ...findBoard(), correct: false, feedback: "", soundEnabled: false, soundMessage: "" });
   },
   scene(values: Record<string, unknown>) {
@@ -152,7 +174,7 @@ Page({
   },
   storageFailed() {
     if (this.data.storageUnavailable) return;
-    this.rotateStorageToken(); this.setData({ storageUnavailable: true, storageToken: this._storageToken }); this._visible = false; this._clockRun++;
+    this.rotateStorageToken(); this.setData({ radioToken: this.data.radioToken + 1, storageUnavailable: true, storageToken: this._storageToken }); this._visible = false; this._clockRun++;
     if (this._timer) clearInterval(this._timer); this._timer = null;
     this.haltMotion(); this.removeAudioListener(); this._audio?.setEnabled(false);
   },
@@ -195,7 +217,7 @@ Page({
     }
     const snapshot = this.snapshot(false); if (!snapshot) return;
     const soundEnabled = snapshot.state.soundEnabled;
-    this.setData({ soundEnabled, soundMessage: "" }); this._audio?.setEnabled(soundEnabled);
+    this.setData({ radioLarge: snapshot.state.large, soundEnabled, soundMessage: "" }); this._audio?.setEnabled(soundEnabled);
     this._audio ??= createMotionAudio({
       createContext: () => {
         if (!this._visible) throw Error("Inactive team audio");
@@ -250,7 +272,7 @@ Page({
     }
   },
   onHide() {
-    this._shown = false; this.rotateStorageToken(); this.pausePage();
+    this._shown = false; this.setData({ radioToken: this.data.radioToken + 1 }); this.rotateStorageToken(); this.pausePage();
   },
   pausePage() {
     const wasVisible = this._visible;
@@ -268,12 +290,12 @@ Page({
   clock(settleHidden = false): boolean {
     if (!this._visible && !settleHidden) return false;
     if (this._clearEpoch !== familyClearEpoch()) { this.invalidateTeam(); return false; }
-    const snapshot = this.snapshot(this._visible && ["handoff", "play"].includes(this.data.view) && !this.data.rest); if (!snapshot) return false;
+    const snapshot = this.snapshot(this._visible && this.countsPlayTime() && !this.data.rest); if (!snapshot) return false;
     if (this._clearEpoch !== snapshot.epoch || !snapshot.state.playReady) { this.invalidateTeam(); return false; }
     const b = snapshot.budget;
     const rest = b.restUntil > Date.now();
     if (rest !== this.data.rest) {
-      this.scene({ rest, view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
+      this.scene({ rest, view: "menu", radio: newRadio(), radioToken: this.data.radioToken + 1, ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
     }
     if (!this.validSession(settleHidden)) { this.invalidateTeam(); return false; }
     return true;
@@ -285,6 +307,7 @@ Page({
     if (!this._visible) return;
     if (!this.clock()) return;
     if (this.data.rest) return;
+    if (this.data.view === "radio") return;
     const mission = missions.find(item => item.id === id);
     if (!mission || (entry !== "handoff" && entry !== "motion-edit")) return;
     const direct = entry === "motion-edit";
@@ -411,7 +434,7 @@ Page({
     const data = e.currentTarget.dataset;
     if (this.data.rest || integer(data.motionToken) !== this.data.motionToken || this.data.mission.id !== "motion") return;
     const action = data.action;
-    if (action === "direct" && this.data.task.id === "c3" && ["handoff", "play"].includes(this.data.view)) {
+    if (action === "direct" && this.data.task.id === "c3" && this.countsPlayTime()) {
       const task = taskAt(missions[1], 1);
       this.scene({ task, index: 1, options: optionsFor(task), ...motionBoard(), view: "play", correct: false, feedback: "" });
       return;
@@ -548,13 +571,13 @@ Page({
     this.scene({ index, task, options: optionsFor(task), ...snackBoard(task), ...motionBoard(), ...findBoard(this.data.findSeeker), correct: false, feedback: "", view: "handoff" });
   },
   menu() {
-    if (!this._visible) return;
+    if (this.data.view === "radio" || !this._visible) return;
     if (!this.clock()) return;
     childBudget(false);
     this.scene({ view: "menu", ...motionBoard(), ...findBoard(), correct: false, feedback: "" });
   },
   home() {
-    if (!this._visible) return;
+    if (this.data.view === "radio" || !this._visible) return;
     if (!this.validSession()) { this.invalidateTeam(); return; }
     this.pausePage();
     // The current exit is internally paused, while the framework still shows it.
