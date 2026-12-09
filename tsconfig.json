@@ -11,5 +11,5 @@
     "types": ["wechat-miniprogram", "node"],
     "lib": ["ES2020", "DOM"]
   },
-  "include": ["packages/**/*.ts", "miniprogram/src/**/*.ts", "tests/**/*.ts"]
+  "include": ["packages/**/*.ts", "miniprogram/src/**/*.ts", "tests/**/*.ts", "distribution/road/**/*.ts"]
 }

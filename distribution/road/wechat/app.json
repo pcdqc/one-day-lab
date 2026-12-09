@@ -1,0 +1,5 @@
+{
+  "pages": ["pages/family-home/family-home"],
+  "subPackages": [{"root": "subpackages/road-delivery", "pages": ["play/play"]}],
+  "window": {"navigationBarTitleText": "拼路送伞", "navigationBarBackgroundColor": "#fbf7ee", "navigationBarTextStyle": "black"}
+}

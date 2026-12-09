@@ -1,0 +1,9 @@
+<view class="home {{large?'large':''}}">
+  <text class="title">拼路送伞</text>
+  <text>和小车一起到小兔家取伞，再把伞送给奶奶。</text>
+  <button wx:if="{{available}}" bindtap="play">一起开始</button>
+  <button wx:if="{{available}}" bindtap="toggle">{{large?'使用标准字':'使用大字'}}</button>
+  <text wx:if="{{message}}" aria-live="polite">{{message}}</text>
+  <button wx:if="{{!available}}" bindtap="refresh">重试读取</button>
+  <text>本地试玩草稿 · 六关。适合共读的设计仍待家庭体验和独立审核。</text>
+</view>
