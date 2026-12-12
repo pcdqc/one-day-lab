@@ -88,4 +88,28 @@ npm run release:check && npm run build:production
   --project /Users/johnsig/github/one-day-lab-family \
   --version 0.2.0 \
   --desc "v0.2.0 亲子共学与心情小电台首发版"
+
+# 6. 生成手机真机预览二维码图片（25 分钟有效，无需手动点 IDE）
+/Applications/wechatwebdevtools.app/Contents/MacOS/cli preview \
+  --project /Users/johnsig/github/one-day-lab-family \
+  --qr-format image \
+  --qr-output artifacts/v020-lean-20261212/v020-preview-qr.png
 ```
+
+---
+
+## 五、2026-12-12 实操执行记录（已验证打通的真实链路）
+
+1. **v0.2.0 精瘦首发包构建与同步**：
+   - 脚本：`scripts/build-v020-lean.mjs`（构建 `v0.2.0` 精瘦 5 页主包、0 游戏分包；本地源产物体积 `1,010,378 B`，微信 CLI 编译上传总包 **`1.3 MB / 1,391,996 B`**）；
+   - 同步脚本：`artifacts/v020-lean-20261212/sync-v020-loaded.py --apply`（自动备份原 `dist` 至 `artifacts/v020-lean-20261212/before-sync/dist`，严格不触碰 `project.config.json` 与 `project.private.config.json`）；
+   - 自动化验证：全量 `npm run check` **1,394/1,394 通过**；加载树模拟运行 E2E 通过（提交 `eef8e59` + 大字标题防孤字折行修补 `025b10f`）。
+2. **微信开发者工具原生模拟器 CUA 验收（已通过）**：
+   - 由 Codex 会话 `01a268c6-dbb9-7840-a5a6-2115e468610f` 在微信开发者工具 iPhone 12/13 mini 模拟器实测通过，Console **0 条红色错误**，5 张脱敏模拟器实拍及 SHA-256 见 `artifacts/v020-lean-20261212/native-cua-report.md`。
+   - 同步修复了实拍中发现的大字首屏第二卡标题孤字折行（`分龄育儿知识与回应查询` → `分龄育儿问答查询`）。
+3. **官方 CLI 真实上传与预览码链路（已打通）**：
+   - 2026-12-12 `cli upload` 已将 **`0.2.0-rc1`**（`1.3 MB / 1,391,996 B`）真实上传至微信公众平台「版本管理 → 开发版本」（不动线上 `0.1.0`）；
+   - 2026-12-12 `cli preview` 已生成手机真机预览码 `artifacts/v020-lean-20261212/v020-preview-qr.png`。
+4. **转正式 `0.2.0` 提审发布的最后 2 步**：
+   - ① 真机扫码验收 `0.2.0-rc1`（含体验版实测、飞行模式断网、大字与休息边界）；
+   - ② 具名独立审核人落盘 `family-approval.local.json` 后，执行 `node scripts/build-v020-lean.mjs --production`（自动去除电台首屏「本机试玩草稿 · 」提示并严格校验签收）→ 同步 `dist` → `cli upload --version 0.2.0` → 在微信公众平台提交正式审核并发布上线。
