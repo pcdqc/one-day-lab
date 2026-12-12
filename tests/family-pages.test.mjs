@@ -3621,3 +3621,28 @@ test("心情小电台通过首页及共玩页的实际模板按钮完成提问�
   assert.equal(button("skip"), undefined);
   tap("finish"); team.onUnload();
 });
+
+test("首页心情小电台入口一步直达电台首屏，未准备时回首页确认后直入", async () => {
+  const { page, render, navigation, storage } = harness();
+  const home = await page("home");
+  home.onLoad(); home.onShow();
+  const radioEntry = templateElements(home, "home").find(b => b.handler === "radio");
+  assert.ok(radioEntry, "首页应有心情小电台直达入口");
+  home.radio(); render();
+  assert.equal(home.data.mode, "prepare");
+  assert.equal(home.data.activity, "radio");
+  home.confirmPlay();
+  assert.equal(navigation.at(-1), "/pages/family-team/family-team?activity=radio");
+  const team = await page("team");
+  team.onLoad({ activity: "radio" }); team.onShow(); render();
+  assert.equal(team.data.view, "radio");
+  assert.equal(team.data.radio.phase, "intro");
+  team.onUnload();
+  // 未准备直进 activity=radio 时重定向回首页并保留 activity=radio
+  const saved = storage.get("family-play:v1");
+  storage.set("family-play:v1", { ...saved, playReady: false });
+  const team2 = await page("team");
+  team2.onLoad({ activity: "radio" }); team2.onShow();
+  assert.equal(navigation.at(-1), "/pages/family-home/family-home?prepare=1&destination=team&activity=radio");
+  team2.onUnload();
+});

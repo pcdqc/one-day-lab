@@ -90,6 +90,7 @@ function findBoard(selector: FindRole = "孩子") {
 }
 Page({
   _pendingMotion: false,
+  _pendingRadio: false,
   _timer: null as ReturnType<typeof setInterval> | null,
   _visible: false,
   _clockRun: 0,
@@ -144,7 +145,7 @@ Page({
     if (this._timer) clearInterval(this._timer);
     this._timer = null;
     this.haltMotion(); this.removeAudioListener(); this._audio?.setEnabled(false);
-    this._pendingMotion = false; this._challengeCount = 0; this._configuredAudioRun = -1; ++this._audioOptionEpoch;
+    this._pendingMotion = false; this._pendingRadio = false; this._challengeCount = 0; this._configuredAudioRun = -1; ++this._audioOptionEpoch;
     const task = taskAt(missions[0], 0);
     this.setData({ radio: newRadio(), radioToken: this.data.radioToken + 1, rewardPending: false, mission: missions[0], task, index: 0, options: optionsFor(task), view: "menu", rest: false,
       ...snackBoard(task), ...motionBoard(), ...findBoard(), correct: false, feedback: "", soundEnabled: false, soundMessage: "" });
@@ -192,6 +193,7 @@ Page({
   onLoad(q: Record<string, string | undefined> = {}) {
     this._clearEpoch = familyClearEpoch();
     this._pendingMotion = q.activity === "motion";
+    this._pendingRadio = q.activity === "radio";
   },
   onShow() {
     this._shown = true; this._shownEpoch = familyClearEpoch(); this.rotateStorageToken(); this.resumeStorage();
@@ -209,9 +211,11 @@ Page({
     this.setData({ storageUnavailable: false });
     const state = permission.state;
     if (!state.playReady) {
-      const pending = this._pendingMotion;
+      const pendingMotion = this._pendingMotion;
+      const pendingRadio = this._pendingRadio;
       this.invalidateTeam();
-      const activity = pending && permission.state.budget.restUntil <= Date.now() ? "&activity=motion" : "";
+      const notResting = permission.state.budget.restUntil <= Date.now();
+      const activity = notResting ? (pendingMotion ? "&activity=motion" : pendingRadio ? "&activity=radio" : "") : "";
       wx.reLaunch({ url: "/pages/family-home/family-home?prepare=1&destination=team" + activity });
       return;
     }
@@ -260,10 +264,16 @@ Page({
     try {
       if (typeof wx.onAudioInterruptionBegin === "function") wx.onAudioInterruptionBegin(this._audioInterruption);
     } catch { this.setData({ soundMessage: "声音中断提示不可用，可随时关声音。" }); }
-    const pending = this._pendingMotion;
+    const pendingMotion = this._pendingMotion;
+    const pendingRadio = this._pendingRadio;
     this._pendingMotion = false;
+    this._pendingRadio = false;
     if (!this.clock()) return;
-    if (pending && !this.data.rest && this.data.view === "menu") this.selectMission("motion", "motion-edit");
+    if (pendingMotion && !this.data.rest && this.data.view === "menu") this.selectMission("motion", "motion-edit");
+    else if (pendingRadio && !this.data.rest && this.data.view === "menu" && !this.data.rewardPending) {
+      this.scene({ view: "radio", radio: newRadio(), radioToken: this.data.radioToken + 1 });
+      this.clock();
+    }
     if (!this._timer) {
       const run = this._clockRun;
       this._timer = setInterval(() => {

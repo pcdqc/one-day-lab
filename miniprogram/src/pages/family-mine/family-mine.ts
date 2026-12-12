@@ -1,10 +1,11 @@
 import { trialSummary } from '../../../../packages/family/theatre-trial.ts';
 import { readAvatar, saveAvatar, clearAvatar } from "../../lib/avatar.ts";
-import { catalog, readState, patchState, grantAdult, clearFamily, familyClearEpoch, readStateChecked, toggleTheatreTrial, theatreTrialEvent, readTheatreTrial, confirmTheatreIntegrity } from "../../lib/family.ts";
+import { catalog, leanLaunch, readState, patchState, grantAdult, clearFamily, familyClearEpoch, readStateChecked, toggleTheatreTrial, theatreTrialEvent, readTheatreTrial, confirmTheatreIntegrity } from "../../lib/family.ts";
 import { type Age, type Role } from "../../../../packages/family/src/index.ts";
 Page({
   _trialEpoch: -1, _trialVisible: false,
   data: {
+    leanLaunch,
     storageUnavailable: false, readToken: 0,
     trial: trialSummary(readTheatreTrial()), trialToken:0,
     state: readState(), avatar: "", avatarSupported: false,

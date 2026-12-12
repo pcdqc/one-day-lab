@@ -5,9 +5,12 @@ page{background:#f7f6f0}
 .home-page .home-toolbar{gap:8px;align-items:center}
 .home-page .home-toolbar .brand{font-size:20px;line-height:28px;font-weight:600;letter-spacing:0;white-space:nowrap;flex-shrink:0}
 .home-page .font-toggle{width:auto;min-width:72px;min-height:48px;padding:8px 10px;background:transparent;color:#253b34;border:1px solid #b5c2b8;border-radius:8px;font-size:18px;line-height:28px;font-weight:400;box-shadow:none}
-.home-intro{padding:38px 0 26px}.home-heading{font-size:30px;line-height:38px;font-weight:600;letter-spacing:0}.large .home-heading{font-size:34px;line-height:42px}
+.home-intro{padding:26px 0 18px}.home-heading{font-size:30px;line-height:38px;font-weight:600;letter-spacing:0}.large .home-heading{font-size:34px;line-height:42px}
 .home-context{font-size:inherit;line-height:inherit;color:#52645b;margin-bottom:12px}
 .home-page .home-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;width:100%;min-height:96px;margin:0;padding:20px 0;border:0;border-bottom:1px solid #d9dfd7;border-radius:0;background:transparent;color:#253b34;text-align:left;box-shadow:none;font:inherit;line-height:inherit;white-space:normal;word-break:normal;overflow-wrap:break-word;line-break:strict}
+.home-page .home-entry-hero{padding:20px 18px;margin:8px 0 12px;border:2px solid #48675c;border-radius:16px;background:#edf3ea;box-shadow:0 3px 0 #c7d6c6}
+.entry-badge{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#315b4e;color:#fff;font-size:14px;line-height:20px;font-weight:600}
+.large .entry-badge{font-size:18px;line-height:24px}
 .home-page .home-entry:active{transform:none;filter:none;background:#e9eee7}
 .entry-copy{flex:1;min-width:0}.entry-title{font-size:22px;line-height:30px;font-weight:600}.entry-description{margin-top:4px;font-size:18px;line-height:28px;color:#52645b}
 .large .entry-title{font-size:26px;line-height:34px}.large .entry-description{font-size:22px;line-height:32px}

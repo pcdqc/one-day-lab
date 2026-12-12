@@ -17,6 +17,9 @@ import {
 declare const __FAMILY_REVIEWED__: boolean;
 export const reviewed =
   typeof __FAMILY_REVIEWED__ !== "undefined" && __FAMILY_REVIEWED__;
+declare const __LEAN_LAUNCH__: boolean;
+export const leanLaunch =
+  typeof __LEAN_LAUNCH__ !== "undefined" && __LEAN_LAUNCH__;
 export const catalog = data as unknown as {
   version: number;
   status: string;
