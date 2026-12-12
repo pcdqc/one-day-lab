@@ -120,18 +120,39 @@ Page({
   countsPlayTime() {
     return this.data.view === "radio" ? this.data.radio.phase !== "end" : ["handoff", "play"].includes(this.data.view);
   },
+  playRadioCue(kind: "tune" | "onair" | "echo") {
+    if (!this._visible || !this.data.soundEnabled || !this._audio) return;
+    const run = ++this._playEpoch;
+    try {
+      this._audio.setEnabled(true);
+      this._audio.start(run);
+      const move: MoveId = kind === "echo" ? "palms" : kind === "onair" ? "clap" : "wave";
+      this._audio.beat(move, run);
+    } catch { /* audio cue is purely optional */ }
+  },
   radioTap(e: WechatMiniprogram.TouchEvent) {
     const { token, action, choice } = e.currentTarget.dataset;
     if (!this._visible || !this.clock() || this.data.rest || String(token) !== String(this.data.radioToken)) return;
     if (action === "open" && this.data.view === "menu" && !this.data.rewardPending) {
       this.scene({ view: "radio", radio: newRadio(), radioToken: this.data.radioToken + 1 });
     } else if (this.data.view === "radio") {
+      if (action === "sound") {
+        const soundEnabled = !this.data.soundEnabled;
+        this._audio?.setEnabled(soundEnabled);
+        this.setData({ soundEnabled });
+        patchState({ soundEnabled });
+        if (soundEnabled) this.playRadioCue("tune");
+        return;
+      }
       if (action === "leave" || (action === "finish" && this.data.radio.phase === "end")) {
         this.scene({ view: "menu", radio: newRadio(), radioToken: this.data.radioToken + 1 });
         if (action === "finish") wx.reLaunch({ url: "/pages/family-home/family-home" });
       } else {
         const next = radioAction(this.data.radio, action, choice);
         if (!next) return;
+        if (action === "tune" || action === "sky" || action === "shuffle") this.playRadioCue("tune");
+        else if (action === "tell") this.playRadioCue("onair");
+        else if (action === "echo" || action === "heard") this.playRadioCue("echo");
         if (next.phase === this.data.radio.phase) this.setData({ radio: next });
         else this.scene({ radio: next, radioToken: this.data.radioToken + 1 });
       }

@@ -11,16 +11,16 @@
   ],
   "window": {
     "navigationBarTitleText": "一起长大",
-    "navigationBarBackgroundColor": "#fbf7ee",
+    "navigationBarBackgroundColor": "#faf3e6",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#fbf7ee"
+    "backgroundColor": "#faf3e6"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "tabBar": {
-    "color": "#63776c",
-    "selectedColor": "#285447",
-    "backgroundColor": "#fffdf7",
+    "color": "#968474",
+    "selectedColor": "#ee764a",
+    "backgroundColor": "#fffdf8",
     "borderStyle": "white",
     "list": [
       {

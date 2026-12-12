@@ -62,7 +62,7 @@ mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "app.json"), JSON.stringify(leanApp, null, 2) + "\n");
 cpSync(join(source, "app.wxss"), join(outDir, "app.wxss"));
 
-// Copy required static assets (tabBar icons + family-audio used by family-team)
+// Copy required static assets (tabBar icons + mood-radio illustrations + family-audio)
 const staticAssets = [
   "assets/home.png",
   "assets/home-active.png",
@@ -73,6 +73,19 @@ const staticAssets = [
   "assets/family-audio/wave.wav",
   "assets/family-audio/palms.wav",
   "assets/family-audio/rights.json",
+  "assets/mood-radio/radio-shell.png",
+  "assets/mood-radio/radio-knob.png",
+  "assets/mood-radio/radio-goodnight.png",
+  "assets/mood-radio/sky-sun.png",
+  "assets/mood-radio/sky-cloud.png",
+  "assets/mood-radio/sky-rain.png",
+  "assets/mood-radio/sky-wind.png",
+  "assets/mood-radio/scene-home.png",
+  "assets/mood-radio/scene-out.png",
+  "assets/mood-radio/scene-friend.png",
+  "assets/mood-radio/home-book.png",
+  "assets/mood-radio/home-toys.png",
+  "assets/mood-radio/rights.json",
 ];
 for (const rel of staticAssets) {
   const srcFile = join(source, rel);

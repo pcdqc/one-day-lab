@@ -1,7 +1,7 @@
 <view wx:if="{{storageUnavailable}}" class="family"><view class="headline">暂时读不到游戏状态</view><view class="body">进度留在当前页面，游戏已暂停。重试后会重新确认准备状态和休息时间。</view><button class="primary" data-storage-token="{{storageToken}}" bindtap="retryStorage">重试读取</button></view>
 <block wx:else>
 <view wx:if="{{rewardPending}}" class="family feedback">这一轮玩好了，贴纸尚未保存。<button class="primary" bindtap="retryReward">重试保存贴纸</button></view>
-<view class="family team {{view==='play' && task.id==='c1' && !rest?'snack-play':''}} {{view==='play' && task.id==='c4' && !rest?'motion-play':''}} {{view==='play' && mission.id==='find' && !rest?'find-play':''}}">
+<view class="family team {{view==='radio'?'team-radio':''}} {{view==='play' && task.id==='c1' && !rest?'snack-play':''}} {{view==='play' && task.id==='c4' && !rest?'motion-play':''}} {{view==='play' && mission.id==='find' && !rest?'find-play':''}}">
   <view wx:if="{{view!=='radio' && (view!=='play' || (task.id!=='c1' && task.id!=='c4' && task.id!=='c5' && task.id!=='c6') || rest)}}" class="topbar"><button class="nav-button" bindtap="home">← 回家</button><text>我们一起玩</text></view>
   <block wx:if="{{rest}}">
     <view class="celebration">🌿</view><view class="headline">一起休息一下</view>
@@ -12,53 +12,160 @@
     <view class="eyebrow">一个手机 · 两个人</view><view class="headline">今天一起玩什么？</view>
     <view class="lead">任选一个，轮流试一试。</view>
     <button disabled="{{rewardPending}}" class="mission radio-entry {{radioLarge?'radio-large':''}}" data-action="open" data-token="{{radioToken}}" bindtap="radioTap">
-      <text class="mission-icon" aria-hidden="true">📻</text><view><view class="mission-title">心情小电台</view><view class="mission-detail">你讲我听，再换个人当主播</view></view>
+      <image class="mission-art" src="/assets/mood-radio/radio-shell.png" mode="aspectFit" aria-hidden="true"/><view><view class="mission-title">心情小电台</view><view class="mission-detail">挑一张天气卡，拨动旋钮轮流当主播</view></view>
     </button>
     <button wx:for="{{missions}}" wx:key="id" class="mission" data-id="{{item.id}}" bindtap="select">
       <text class="mission-icon">{{item.icon}}</text><view><view class="mission-title">{{item.title}} →</view><view class="mission-detail">{{item.detail}}</view></view>
     </button>
     <view class="footnote">随时可以换活动；换活动后从第一步开始。</view>
   </block>
-  <view wx:elif="{{view==='radio'}}" class="radio {{radioLarge?'radio-large':''}}">
-    <view class="radio-mast"><text>📻 心情小电台</text><button wx:if="{{radio.phase!=='end'}}" class="radio-leave" data-action="leave" data-token="{{radioToken}}" bindtap="radioTap">退出</button></view>
-    <view wx:if="{{radio.phase!=='end'}}" class="radio-role">{{radio.second?'第二轮 · 大人当主播':'第一轮 · 孩子当主播'}}</view>
-    <block wx:if="{{radio.phase==='intro'}}">
-      <view class="radio-title">今天的心情像什么天气？</view>
-      <view>先请孩子选一张天气卡，讲给大人听。大人用自己的话复述，然后交换角色。</view>
-      <view class="radio-note"><text wx:if="{{!reviewed}}">本机试玩草稿 · </text>图卡是原创的想象提示。可以编一件小事，也可以不说。本活动不录音，不记录对话和心情选择。</view>
-      <button class="radio-main" data-action="begin" data-token="{{radioToken}}" bindtap="radioTap">把手机交给孩子</button>
-    </block>
-    <block wx:elif="{{radio.phase==='swap'}}">
-      <view class="radio-title">现在换大人当主播</view><view>孩子只需要听一听。大人的事情不用孩子解决。</view>
-      <button class="radio-main" data-action="begin" data-token="{{radioToken}}" bindtap="radioTap">大人接过手机</button>
-    </block>
-    <block wx:elif="{{radio.phase==='pick'}}">
-      <view class="radio-title">挑一张天气卡</view><view class="radio-hint">这些天气可以有不同的意思。没有合适的就跳过。</view>
-      <view class="radio-cards"><button wx:for="{{skies}}" wx:key="label" class="radio-card {{radio.sky===item.label?'radio-chosen':''}}" aria-label="{{item.label}}{{radio.sky===item.label?'，已选中':''}}" data-choice="{{item.label}}" data-action="sky" data-token="{{radioToken}}" bindtap="radioTap">{{item.icon}} {{item.label}}{{radio.sky===item.label?' ✓':''}}</button></view>
-      <view class="radio-subtitle">想聊哪种时候？</view><view class="radio-cards radio-cards-places"><button wx:for="{{places}}" wx:key="label" class="radio-card {{radio.place===item.label?'radio-chosen':''}}" aria-label="{{item.label}}{{radio.place===item.label?'，已选中':''}}" data-choice="{{item.label}}" data-action="place" data-token="{{radioToken}}" bindtap="radioTap">{{item.icon}} {{item.label}}{{radio.place===item.label?' ✓':''}}</button></view>
-      <button class="radio-main" disabled="{{!radio.sky || !radio.place}}" data-action="tell" data-token="{{radioToken}}" bindtap="radioTap">选好了</button>
-    </block>
-    <block wx:elif="{{radio.phase==='tell'}}">
-      <view class="radio-card-panel">
-        <view class="radio-chosen-pair"><text class="radio-pill">{{radio.skyIcon}} {{radio.sky}}</text><text class="radio-pill">{{radio.placeIcon}} {{radio.place}}</text></view>
-        <view class="radio-prompt-text">{{radio.prompt}} 这张天气卡对你是什么意思？</view>
+  <view wx:elif="{{view==='radio'}}" class="radio {{radioLarge?'radio-large':''}} {{radio.phase==='end'?'radio-rest-scene':''}}">
+    <view class="radio-mast">
+      <text class="radio-mast-title">心情小电台</text>
+      <view class="radio-mast-actions">
+        <button wx:if="{{radio.phase!=='end'}}" class="radio-sound-pill {{soundEnabled?'on':''}}" data-action="sound" data-token="{{radioToken}}" bindtap="radioTap" aria-label="{{soundEnabled?'关闭电台音效':'开启电台音效'}}">{{soundEnabled?'♫ 音效开':'♪ 音效'}}</button>
+        <button wx:if="{{radio.phase!=='end'}}" class="radio-leave" data-action="leave" data-token="{{radioToken}}" bindtap="radioTap">退出</button>
       </view>
-      <button class="radio-main" data-action="listen" data-token="{{radioToken}}" bindtap="radioTap">我说好了，请你听听</button>
+    </view>
+
+    <!-- Live Interactive Wooden Radio Stage (all active phases except goodnight rest) -->
+    <view wx:if="{{radio.phase!=='end'}}" class="radio-toy-stage {{(radio.phase==='tell'||radio.phase==='listen'||radio.phase==='check')?'is-live':''}} {{radio.echoSent?'is-echo':''}}">
+      <view wx:if="{{radio.phase==='tell'||radio.phase==='listen'||radio.echoSent}}" class="radio-waves-outer" aria-hidden="true">
+        <view class="radio-wave-arc radio-wave-l1"></view>
+        <view class="radio-wave-arc radio-wave-l2"></view>
+        <view class="radio-wave-arc radio-wave-r1"></view>
+        <view class="radio-wave-arc radio-wave-r2"></view>
+      </view>
+      <view class="radio-toy-box">
+        <view class="radio-slot-clip">
+          <view class="radio-slot-card {{(radio.skyImg || radio.phase==='intro' || radio.phase==='swap')?'inserted':''}}">
+            <image class="radio-slot-sprite" src="{{radio.skyImg || (radio.phase==='swap'?'/assets/mood-radio/sky-sun.png':'/assets/mood-radio/sky-cloud.png')}}" mode="aspectFit"/>
+          </view>
+        </view>
+        <image class="radio-shell-img" src="/assets/mood-radio/radio-shell.png" mode="scaleToFill"/>
+        <view wx:if="{{radio.phase==='tell'||radio.phase==='listen'||radio.echoSent}}" class="radio-speaker-glow" aria-hidden="true"></view>
+        <view class="radio-dial-window">
+          <view class="radio-dial-top">
+            <text class="radio-dial-badge {{(radio.phase==='tell'||radio.phase==='listen'||radio.phase==='check')?'on-air':''}}">● {{(radio.phase==='tell'||radio.phase==='listen'||radio.phase==='check')?'ON AIR':'调频中'}}</text>
+          </view>
+          <view class="radio-dial-readout">
+            <text class="radio-dial-fm">FM</text>
+            <text class="radio-dial-num">{{radio.freq}}</text>
+            <text wx:if="{{radio.sky}}" class="radio-dial-ch">{{radio.sky}}</text>
+          </view>
+          <view class="radio-dial-needle" style="left: {{radio.dialPos}}%;"></view>
+        </view>
+        <view class="radio-knob-wrap" data-action="{{radio.phase==='pick'?'tune':''}}" data-token="{{radioToken}}" bindtap="{{radio.phase==='pick'?'radioTap':''}}" aria-label="{{radio.phase==='pick'?'转动旋钮切换天气频道':'电台旋钮'}}">
+          <image class="radio-knob-img" src="/assets/mood-radio/radio-knob.png" mode="aspectFit" style="transform: rotate({{radio.knobDeg}}deg);"/>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{radio.phase!=='end'}}" class="radio-role-wrap">
+      <text class="radio-role">{{radio.phase==='tell'?(radio.second?'第二轮 · 大人正在播报':'第一轮 · 孩子正在播报'):radio.phase==='listen'?(radio.second?'第二轮 · 孩子当听众':'第一轮 · 大人当听众'):radio.second?'第二轮 · 大人当主播':'第一轮 · 孩子当主播'}}</text>
+    </view>
+
+    <block wx:if="{{radio.phase==='intro'}}">
+      <view class="radio-title radio-center">今天的心情像什么天气？</view>
+      <view class="radio-postcard">
+        <view class="radio-postcard-tag-row"><text class="radio-tag-sage">玩法只需 5 分钟</text></view>
+        <view class="radio-prompt-text">先请孩子挑一张心情天气卡，插进小电台播报给大人听；大人送出暖光回波后，再交换小话筒。</view>
+        <view class="radio-note"><text wx:if="{{!reviewed}}">本机试玩草稿 · </text>图卡是原创的想象提示，可以编一件小事，也可以不说。全程不录音、不记录对话和心情选择。</view>
+      </view>
+      <button class="radio-main" data-action="begin" data-token="{{radioToken}}" bindtap="radioTap">把手机交给孩子 · 开始调频</button>
     </block>
+
+    <block wx:elif="{{radio.phase==='swap'}}">
+      <view class="radio-title radio-center">交换小话筒 · 轮到大人当主播</view>
+      <view class="radio-postcard">
+        <view class="radio-postcard-tag-row"><text class="radio-tag-sage">角色互换</text></view>
+        <view class="radio-prompt-text">现在换孩子当电台大听众！孩子只需要认真听一听、按暖光回波灯，大人的事情不用孩子解决。</view>
+      </view>
+      <button class="radio-main" data-action="begin" data-token="{{radioToken}}" bindtap="radioTap">大人接过小电台</button>
+    </block>
+
+    <block wx:elif="{{radio.phase==='pick'}}">
+      <view class="radio-title radio-center">挑一张今天的心情天气</view>
+      <view class="radio-cards">
+        <button wx:for="{{skies}}" wx:key="label" class="radio-card radio-tint-{{item.tint}} {{radio.sky===item.label?'radio-chosen':''}}" aria-label="{{item.label}}{{radio.sky===item.label?'，已选中':''}}" data-choice="{{item.label}}" data-action="sky" data-token="{{radioToken}}" bindtap="radioTap">
+          <view wx:if="{{radio.sky===item.label}}" class="radio-check-badge" aria-hidden="true">✓</view>
+          <image class="radio-weather-img" src="{{item.img}}" mode="aspectFit" aria-hidden="true"/>
+          <text class="radio-weather-label">{{item.label}}</text>
+        </button>
+      </view>
+      <view class="radio-subtitle radio-center">想聊什么时候？</view>
+      <view class="radio-cards radio-cards-places">
+        <button wx:for="{{places}}" wx:key="label" class="radio-place-chip {{radio.place===item.label?'radio-place-chosen':''}}" aria-label="{{item.label}}{{radio.place===item.label?'，已选中':''}}" data-choice="{{item.label}}" data-action="place" data-token="{{radioToken}}" bindtap="radioTap">
+          <image class="radio-scene-img" src="{{item.img}}" mode="aspectFit" aria-hidden="true"/>
+          <text class="radio-place-label">{{item.shortLabel}}</text>
+        </button>
+      </view>
+      <button class="radio-main" disabled="{{!radio.sky || !radio.place}}" data-action="tell" data-token="{{radioToken}}" bindtap="radioTap">拨通电台 · 开播！</button>
+    </block>
+
+    <block wx:elif="{{radio.phase==='tell'}}">
+      <view class="radio-postcard radio-postcard-live">
+        <view class="radio-postcard-tag-row">
+          <text class="radio-tag-sage">今日电台小信号</text>
+          <button class="radio-shuffle-btn" data-action="shuffle" data-token="{{radioToken}}" bindtap="radioTap" aria-label="换一张电台信号卡">↻ 换个信号</button>
+        </view>
+        <view class="radio-signal-text">{{radio.signalCard || radio.prompt}}</view>
+        <view class="radio-postcard-foot">
+          <view class="radio-postcard-meta">
+            <text class="radio-meta-note">不用背答案，想到什么就说什么</text>
+            <text class="radio-sr-summary">{{radio.skyIcon}} {{radio.sky}} · {{radio.placeIcon}} {{radio.place}}</text>
+          </view>
+          <view class="radio-stamp" aria-hidden="true">
+            <view class="radio-postmark"></view>
+            <view class="radio-stamp-box"><image class="radio-stamp-img" src="{{radio.skyImg}}" mode="aspectFit"/></view>
+          </view>
+        </view>
+      </view>
+      <view class="radio-tip-strip">
+        <view class="radio-tip-dot" aria-hidden="true"></view>
+        <text class="radio-tip-text">听众小纸条：{{radio.second?'孩子只需认真听，不用替大人出主意':'先轻轻复述“我听到你说……”，不急着给建议'}}</text>
+      </view>
+      <button class="radio-main" data-action="listen" data-token="{{radioToken}}" bindtap="radioTap">我说好了，交给听众回应</button>
+    </block>
+
     <block wx:elif="{{radio.phase==='listen'}}">
-      <view class="radio-title">{{radio.second?'孩子':'大人'}}来当听众</view>
-      <view class="radio-card-panel"><view>可以说：“我听到你说，{{radio.place}}像「{{radio.sky}}」一样……我理解得对吗？”</view><view class="radio-hint">不用猜答案，也不用急着出主意。</view></view>
-      <button class="radio-main" data-action="check" data-token="{{radioToken}}" bindtap="radioTap">说给主播听了</button>
+      <view class="radio-postcard radio-postcard-live">
+        <view class="radio-postcard-tag-row">
+          <text class="radio-tag-sage">{{radio.second?'孩子听众卡':'大人听众卡'}}</text>
+          <text class="radio-tag-honey">FM {{radio.freq}} {{radio.channel}}</text>
+        </view>
+        <view class="radio-signal-text">可以说：“我听到你说，{{radio.place}}像「{{radio.sky}}」一样……我理解得对吗？”</view>
+        <view class="radio-hint">{{radio.second?'孩子听完点一下暖光回波，给大人一个温暖回应吧。':'不用猜答案，也不用急着出主意。'}}</view>
+        <view wx:if="{{radio.echoSent}}" class="radio-echo-banner" role="status">✨ 暖光回波已送达！主播收到你的倾听啦</view>
+      </view>
+      <button wx:if="{{!radio.echoSent}}" class="radio-main radio-echo-btn" data-action="echo" data-token="{{radioToken}}" bindtap="radioTap">💛 发出暖光回波 · 听见啦！</button>
+      <button class="{{radio.echoSent?'radio-main':'radio-secondary'}}" data-action="check" data-token="{{radioToken}}" bindtap="radioTap">{{radio.echoSent?'交给主播确认 · 进入下一棒':'说给主播听了'}}</button>
     </block>
+
     <block wx:elif="{{radio.phase==='check'}}">
-      <view class="radio-title">请把手机交回{{radio.second?'大人':'孩子'}}</view><view>由刚才讲故事的人选。两个人的感受可以不一样。</view>
-      <button class="radio-main" data-action="heard" data-token="{{radioToken}}" bindtap="radioTap">你听懂我的意思啦</button><button class="radio-secondary" data-action="again" data-token="{{radioToken}}" bindtap="radioTap">我再说说</button>
+      <view class="radio-title radio-center">请把手机交回{{radio.second?'大人':'孩子'}}</view>
+      <view class="radio-postcard">
+        <view class="radio-postcard-tag-row"><text class="radio-tag-sage">主播确认时刻</text></view>
+        <view class="radio-prompt-text">由刚才当主播的人来选：听众有没有接住你的心情？两个人的感受可以不一样。</view>
+      </view>
+      <button class="radio-main" data-action="heard" data-token="{{radioToken}}" bindtap="radioTap">{{radio.second?'你听懂啦 · 今天收播':'交换小话筒 · 轮到大人当主播'}}</button>
+      <button class="radio-secondary" data-action="again" data-token="{{radioToken}}" bindtap="radioTap">我再多说几句</button>
     </block>
+
     <block wx:elif="{{radio.phase==='end'}}">
-      <view class="radio-card-panel"><view class="radio-title">这次聊到这里</view><view>把手机放下吧。想再聊一会儿，或安静坐一坐，都可以。</view></view>
-      <button class="radio-main" data-action="finish" data-token="{{radioToken}}" bindtap="radioTap">收好手机，回家</button>
+      <view class="radio-goodnight-stage">
+        <view class="radio-twinkle radio-twinkle-1" aria-hidden="true">✦</view>
+        <view class="radio-twinkle radio-twinkle-2" aria-hidden="true">✧</view>
+        <view class="radio-twinkle radio-twinkle-3" aria-hidden="true">✦</view>
+        <image class="radio-goodnight-img" src="/assets/mood-radio/radio-goodnight.png" mode="aspectFit" aria-hidden="true"/>
+      </view>
+      <view class="radio-role-wrap"><text class="radio-role">{{radio.completedCount>=2?'今日两轮播报完成':'今日小电台收播'}}</text></view>
+      <view class="radio-title radio-center">今天的小电台收播啦</view>
+      <view class="radio-rest-copy">{{radio.completedCount>=2?'两份心情都收到了暖光回波。现在放下手机，一起抱一抱或歇一会儿吧。':radio.completedCount===1?'刚才的倾听已经收到暖光回波。现在放下手机，一起歇一会儿或抱一抱吧。':'不想说也没关系。把手机放下，安静坐一会儿或一起玩点别的吧。'}}</view>
+      <button class="radio-rest-btn" data-action="finish" data-token="{{radioToken}}" bindtap="radioTap">回到首页</button>
     </block>
-    <button wx:if="{{radio.phase!=='end'}}" class="radio-skip" data-action="skip" data-token="{{radioToken}}" bindtap="radioTap">不想说，跳过这一轮</button>
+
+    <button wx:if="{{radio.phase!=='end'}}" class="radio-skip" data-action="skip" data-token="{{radioToken}}" bindtap="radioTap">今天不想说，跳过这一轮</button>
   </view>
   <block wx:elif="{{view==='done'}}">
     <view class="celebration">🙌 🌱</view><view class="headline">{{mission.id==='find'?'两轮尝试结束啦！':'这次合作完成了！'}}</view>

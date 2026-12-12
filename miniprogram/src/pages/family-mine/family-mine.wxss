@@ -1,3 +1,40 @@
-.mine-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.mine-heading .headline{margin:0 0 14px}.local-stats{display:flex;gap:6px;align-items:stretch;margin:24px 0;background:white;border:1px solid #d7dfd6;border-radius:18px;padding:10px 2px}.local-stats>view,.family .local-stats>button{flex:1;min-width:0;text-align:center;font-size:15px;padding:8px 2px;background:transparent}.local-stats text{display:block;font-size:28px;font-weight:700;color:#285447}.large .local-stats>view,.family.large .local-stats>button{font-size:18px}.mine-page .chips{display:grid;grid-template-columns:1fr}.mine-page .chips .chip{min-width:0}.mine-page .age-grid{gap:8px}.mine-page .headline{font-size:30px}
+/* Mine Page v2 — Screen 6 Warm Storybook Style */
+.mine-page{background:radial-gradient(circle at 50% 0%,#fff4dc 0%,#faf3e6 46%);min-height:100vh}
+.mine-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.mine-heading .headline{margin:0;font-size:26px}
 
-.trial-panel{border:1px solid #c9bba1;border-radius:16px;padding:16px;margin:24px 0;background:#fff8e8}.trial-panel .body{font-size:17px}.trial-counts{font-size:17px;line-height:1.7;color:#52645d}.integrity{border-left:3px solid #a63b31;padding-left:12px;margin-top:14px}.large .trial-panel .body,.large .trial-counts{font-size:21px}
+.mine-welcome-card{display:flex;align-items:center;gap:14px;padding:16px;margin:6px 0 14px;border-radius:22px;border:1.5px solid #f2dec1;background:linear-gradient(135deg,#fff8e9 0%,#ffe8d4 100%);box-shadow:0 8px 22px rgba(168,118,64,0.12)}
+.mine-emblem{position:relative;width:62px;height:62px;border-radius:50%;background:#fffdf8;border:2px solid #f4dec2;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 10px rgba(145,104,58,0.12)}
+.mine-emblem-cloud{position:absolute;top:2px;right:4px;width:30px;height:30px}
+.mine-emblem-radio{position:relative;z-index:2;width:44px;height:40px;margin-top:12px}
+.mine-welcome-copy{flex:1;min-width:0}
+.mine-welcome-title{font-size:19px;font-weight:800;color:#3a2d24}
+.mine-welcome-sub{font-size:13px;color:#7e6652;margin-top:3px}
+.large .mine-welcome-title{font-size:23px}.large .mine-welcome-sub{font-size:17px}
+
+.mine-commit-card{background:#fffdf8;border:1px solid #f0e3ce;border-radius:22px;padding:16px;margin:0 0 14px;box-shadow:0 8px 20px rgba(145,104,58,0.08);display:flex;flex-direction:column;gap:10px}
+.mine-commit-pill-wrap{display:flex;justify-content:center;margin-bottom:2px}
+.mine-commit-pill{display:inline-block;padding:4px 14px;border-radius:999px;background:#e4f0e4;color:#496f52;font-size:13px;font-weight:750}
+.large .mine-commit-pill{font-size:17px}
+.mine-commit-row{display:flex;align-items:flex-start;gap:10px}
+.mine-check{width:20px;height:20px;border-radius:50%;background:#7ea97e;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.mine-commit-text{flex:1;font-size:15px;line-height:1.5;color:#4a392c}
+.large .mine-commit-text{font-size:19px}
+
+.mine-feedback-card{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;margin:0 0 16px;border-radius:22px;border:1.5px solid #efd9b5;background:linear-gradient(180deg,#fff7e4 0%,#fcecd0 100%);box-shadow:0 6px 18px rgba(145,104,58,0.08)}
+.mine-feedback-icon{width:44px;height:44px;border-radius:14px;background:#f7e2ba;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mine-feedback-copy{flex:1;min-width:0}
+.mine-feedback-title{font-size:16px;font-weight:750;color:#3a2d24}
+.mine-feedback-sub{font-size:13px;line-height:1.55;color:#7a6350;margin-top:3px}
+.large .mine-feedback-title{font-size:20px}.large .mine-feedback-sub{font-size:17px}
+
+.local-stats{display:flex;gap:6px;align-items:stretch;margin:18px 0;background:#fffdf8;border:1px solid #f0e3ce;border-radius:20px;padding:12px 4px;box-shadow:0 6px 16px rgba(145,104,58,0.07)}
+.local-stats>view,.family .local-stats>button{flex:1;min-width:0;text-align:center;font-size:14px;padding:6px 2px;background:transparent;color:#6e5948}
+.local-stats text{display:block;font-size:26px;font-weight:800;color:#ee764a}
+.large .local-stats>view,.family.large .local-stats>button{font-size:18px}
+.mine-page .chips{display:grid;grid-template-columns:1fr}
+.mine-page .chips .chip{min-width:0}
+.mine-page .age-grid{gap:8px}
+
+.trial-panel{border:1px solid #e6d2b0;border-radius:20px;padding:16px;margin:20px 0;background:#fff8e8}
+.trial-panel .body{font-size:16px}.trial-counts{font-size:16px;line-height:1.7;color:#7a6350}.integrity{border-left:3px solid #ee764a;padding-left:12px;margin-top:14px}.large .trial-panel .body,.large .trial-counts{font-size:20px}

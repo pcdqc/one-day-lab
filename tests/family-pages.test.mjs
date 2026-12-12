@@ -3646,3 +3646,54 @@ test("首页心情小电台入口一步直达电台首屏，未准备时回首�
   assert.equal(navigation.at(-1), "/pages/family-home/family-home?prepare=1&destination=team&activity=radio");
   team2.onUnload();
 });
+
+test("心情小电台v2：木质旋钮调频、36张信号卡切换、暖光回波与晚安收播零隐私落库", async () => {
+  const { page, render, storage } = harness();
+  const home = await page("home");
+  home.onLoad(); home.radio(); home.confirmPlay();
+  const team = await page("team");
+  team.onLoad({ activity: "radio" }); team.onShow(); render();
+  function tapRadio(action, choice) {
+    team.radioTap({ currentTarget: { dataset: { action, choice, token: team.data.radioToken } } });
+    render();
+  }
+  tapRadio("begin");
+  // Rotary knob cycles weather channels with updated FM freq & knob angle
+  tapRadio("tune");
+  assert.equal(team.data.radio.sky, "晴天");
+  assert.equal(team.data.radio.freq, "88.6");
+  tapRadio("tune");
+  assert.equal(team.data.radio.sky, "多云");
+  assert.equal(team.data.radio.freq, "92.4");
+  assert.equal(team.data.radio.skyImg, "/assets/mood-radio/sky-cloud.png");
+  tapRadio("place", "和伙伴一起");
+  tapRadio("tell");
+  const card1 = team.data.radio.signalCard;
+  assert.ok(card1.includes("多云"));
+  tapRadio("shuffle");
+  const card2 = team.data.radio.signalCard;
+  assert.notEqual(card2, card1);
+  tapRadio("shuffle");
+  const card3 = team.data.radio.signalCard;
+  assert.notEqual(card3, card2);
+  tapRadio("shuffle");
+  assert.equal(team.data.radio.signalCard, card1);
+  // Listener sends warm echo ripple before confirming
+  tapRadio("listen");
+  assert.equal(team.data.radio.echoSent, false);
+  tapRadio("echo");
+  assert.equal(team.data.radio.echoSent, true);
+  assert.equal(team.data.radio.echoWave, 1);
+  assert.match(templateElements(team, "team").map(n => n.text).join(""), /暖光回波已送达/);
+  tapRadio("check"); tapRadio("heard");
+  assert.equal(team.data.radio.phase, "swap");
+  assert.equal(team.data.radio.completedCount, 1);
+  tapRadio("skip");
+  assert.equal(team.data.radio.phase, "end");
+  const restOneText = templateElements(team, "team").map(n => n.text).join("");
+  assert.match(restOneText, /今天的小电台收播啦/);
+  assert.match(restOneText, /今日小电台收播/);
+  assert.doesNotMatch(restOneText, /今日两轮播报完成|两份心情都收到了暖光回波/);
+  assert.doesNotMatch(JSON.stringify([...storage]), /多云|和伙伴一起|小动物|暖光回波/);
+  team.onUnload();
+});

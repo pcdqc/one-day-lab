@@ -1,24 +1,71 @@
-/* A readable directory: game names and actions carry the hierarchy. */
-page{background:#f7f6f0}
-.family.home-page{max-width:640px;padding:28px 24px 40px;color:#253b34;font-size:18px;line-height:28px;word-break:normal;overflow-wrap:break-word;line-break:strict}
-.family.home-page.large{font-size:22px;line-height:32px}
-.home-page .home-toolbar{gap:8px;align-items:center}
-.home-page .home-toolbar .brand{font-size:20px;line-height:28px;font-weight:600;letter-spacing:0;white-space:nowrap;flex-shrink:0}
-.home-page .font-toggle{width:auto;min-width:72px;min-height:48px;padding:8px 10px;background:transparent;color:#253b34;border:1px solid #b5c2b8;border-radius:8px;font-size:18px;line-height:28px;font-weight:400;box-shadow:none}
-.home-intro{padding:26px 0 18px}.home-heading{font-size:30px;line-height:38px;font-weight:600;letter-spacing:0}.large .home-heading{font-size:34px;line-height:42px}
-.home-context{font-size:inherit;line-height:inherit;color:#52645b;margin-bottom:12px}
-.home-page .home-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;width:100%;min-height:96px;margin:0;padding:20px 0;border:0;border-bottom:1px solid #d9dfd7;border-radius:0;background:transparent;color:#253b34;text-align:left;box-shadow:none;font:inherit;line-height:inherit;white-space:normal;word-break:normal;overflow-wrap:break-word;line-break:strict}
-.home-page .home-entry-hero{padding:20px 18px;margin:8px 0 12px;border:2px solid #48675c;border-radius:16px;background:#edf3ea;box-shadow:0 3px 0 #c7d6c6}
-.entry-badge{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#315b4e;color:#fff;font-size:14px;line-height:20px;font-weight:600}
-.large .entry-badge{font-size:18px;line-height:24px}
-.home-page .home-entry:active{transform:none;filter:none;background:#e9eee7}
-.entry-copy{flex:1;min-width:0}.entry-title{font-size:22px;line-height:30px;font-weight:600}.entry-description{margin-top:4px;font-size:18px;line-height:28px;color:#52645b}
-.large .entry-title{font-size:26px;line-height:34px}.large .entry-description{font-size:22px;line-height:32px}
-.entry-chevron{width:8px;height:8px;flex:0 0 8px;margin-right:4px;border-top:1.5px solid #365e4d;border-right:1.5px solid #365e4d;transform:rotate(45deg)}
-.home-section{margin-top:38px}.home-section-title{font-size:22px;line-height:30px;font-weight:600;margin-bottom:4px}.large .home-section-title{font-size:26px;line-height:34px}
-.home-page .home-footer{margin-top:30px;font-size:18px;line-height:28px;color:#52645b}.home-page.large .home-footer{font-size:22px;line-height:32px}
-.home-page .headline{font-size:28px;line-height:38px;font-weight:600;letter-spacing:0}.home-page.large .headline{font-size:34px;line-height:42px}
-.home-page .lead,.home-page .body,.home-page .footnote{font-size:inherit;line-height:inherit}.home-page .lead{font-weight:500}
-.home-page .primary,.home-page .secondary{border-radius:8px;box-shadow:none;font:inherit;line-height:inherit;min-height:56px}.home-page .primary{background:#365e4d;color:#fff}.home-page .secondary{background:#e9eee7;border:1px solid #b5c2b8;color:#253b34}
-.play-preparation{padding:28px 0}.home-page .hero.small{min-height:0;padding:28px 0 0}.home-page .notice{padding:12px 0;margin-bottom:20px}
-@media(max-width:320px){.family.home-page{padding-left:20px;padding-right:20px}}
+/* Home Screen v2 — 1:1 Hi-Fi Warm Storybook Wooden Radio Studio */
+page{background:#faf3e6}
+.family.home-page{max-width:640px;padding:8px 16px 18px;color:#3a2d24;font-size:17px;line-height:25px;word-break:normal;overflow-wrap:break-word;line-break:strict;background:radial-gradient(circle at 50% 0%,#fff4dc 0%,#faf3e6 52%);min-height:100vh}
+.family.home-page.large{font-size:21px;line-height:30px}
+
+.home-page .home-toolbar{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+.home-page .home-toolbar .brand{font-size:19px;line-height:26px;font-weight:800;letter-spacing:0.5px;white-space:nowrap;flex-shrink:0;color:#3a2d24}
+.home-page .font-toggle{width:auto;min-width:60px;min-height:32px;padding:4px 11px;background:#fffbf2;color:#7a6350;border:1px solid #e4d3b8;border-radius:10px;font-size:13px;line-height:18px;font-weight:650;box-shadow:0 2px 6px rgba(145,104,58,0.08)}
+.home-page.large .font-toggle{font-size:18px;min-height:42px;padding:6px 14px}
+
+.home-intro{padding:8px 0 8px}
+.home-heading{font-size:21px;line-height:28px;font-weight:800;letter-spacing:0;color:#3a2d24}
+.large .home-heading{font-size:27px;line-height:36px}
+.home-context{margin-top:2px;font-size:13px;line-height:19px;color:#826c5a}
+.large .home-context{font-size:18px;line-height:26px}
+
+/* Hero Wooden Radio Stage Card (Screen 1 Centerpiece — Fits Above Fold!) */
+.home-page .home-radio-stage{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin:2px 0 10px;padding:12px 16px 15px;border-radius:24px;border:1.5px solid #f4e2c8;background:linear-gradient(180deg,#fffaf0 0%,#ffefe0 100%);box-shadow:0 10px 24px rgba(168,118,64,0.13);color:#3a2d24}
+.home-page .home-radio-stage:active{transform:translateY(2px);filter:brightness(0.98)}
+.stage-pill{display:inline-block;padding:3px 13px;border-radius:999px;background:#dfecd9;color:#4a6e51;font-size:12.5px;line-height:18px;font-weight:750;letter-spacing:0.3px}
+.large .stage-pill{font-size:17px;line-height:24px}
+
+.stage-art{position:relative;width:100%;height:138px;display:flex;align-items:center;justify-content:center;margin:6px 0 2px}
+.stage-radio-box{position:relative;width:154px;height:137px;z-index:2;filter:drop-shadow(0 8px 12px rgba(138,93,46,0.18))}
+.stage-radio-shell{width:100%;height:100%;display:block}
+.stage-radio-dial{position:absolute;left:53.8%;top:45.5%;width:34.4%;height:14%;display:flex;align-items:baseline;justify-content:center;gap:2px}
+.stage-dial-fm{font-size:7px;font-weight:700;color:#8a5d32}
+.stage-dial-num{font-size:11px;font-weight:800;color:#4a2f18}
+.stage-radio-knob{position:absolute;left:62.5%;top:66.8%;width:17.2%;height:19.4%;display:block}
+
+.stage-float{position:absolute;width:54px;height:60px;border-radius:12px;background:#fffdf6;border:1.5px solid #edd9b7;box-shadow:0 5px 12px rgba(145,104,58,0.12);display:flex;align-items:center;justify-content:center;z-index:1}
+.stage-float-left{left:18px;bottom:14px;transform:rotate(-13deg)}
+.stage-float-right{right:18px;top:8px;transform:rotate(11deg)}
+.stage-float-img{width:40px;height:40px;display:block}
+
+.stage-title{font-size:21px;line-height:28px;font-weight:800;color:#3a2d24;margin-top:2px}
+.large .stage-title{font-size:27px;line-height:36px}
+.stage-desc{margin-top:2px;font-size:13px;line-height:19px;color:#7a6554;max-width:290px}
+.large .stage-desc{font-size:18px;line-height:26px}
+.stage-cta{width:100%;margin-top:11px;padding:11px 16px;border-radius:999px;background:linear-gradient(180deg,#f5885b 0%,#ee764a 60%,#e36639 100%);color:#fff;font-size:17px;line-height:22px;font-weight:800;box-shadow:0 4px 0 #c5532a,0 8px 16px rgba(227,102,57,0.26);box-sizing:border-box}
+.large .stage-cta{font-size:22px;line-height:28px}
+
+/* Refined Secondary Feature Cards (Screen 1 Bottom Cards) */
+.home-page .home-feature-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;margin:0 0 9px;padding:10px 14px;border-radius:20px;border:1px solid #f0e3ce;background:#fffdf8;box-shadow:0 6px 16px rgba(145,104,58,0.08);color:#3a2d24;text-align:left}
+.home-page .home-feature-card:active{transform:translateY(2px);background:#fff8ec}
+.feature-badge{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.feature-badge-book{background:#fde9db}
+.feature-badge-toys{background:#fef1d2}
+.feature-art{width:38px;height:38px;display:block}
+
+/* Legacy Full-Mode Entries Preserved Cleanly */
+.home-page .home-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;width:100%;min-height:86px;margin:0 0 10px;padding:16px;border:1px solid #f0e3ce;border-radius:20px;background:#fffdf8;color:#3a2d24;text-align:left;box-shadow:0 6px 16px rgba(145,104,58,0.07);font:inherit;line-height:inherit;white-space:normal;word-break:normal;overflow-wrap:break-word;line-break:strict}
+.home-page .home-entry-hero{border:2px solid #ee764a;background:#fff6eb}
+.entry-badge{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#ee764a;color:#fff;font-size:13px;line-height:18px;font-weight:700}
+.entry-copy{flex:1;min-width:0}
+.entry-title{font-size:18px;line-height:25px;font-weight:750;color:#3a2d24}
+.entry-description{margin-top:2px;font-size:13px;line-height:20px;color:#826c5a}
+.large .entry-title{font-size:22px;line-height:30px}
+.large .entry-description{font-size:17px;line-height:25px}
+.entry-chevron{width:8px;height:8px;flex:0 0 8px;margin-right:4px;border-top:2px solid #bfa78f;border-right:2px solid #bfa78f;transform:rotate(45deg)}
+.home-section{margin-top:28px}.home-section-title{font-size:20px;line-height:28px;font-weight:750;margin-bottom:8px}
+.home-page .home-footer{margin-top:14px;text-align:center;font-size:13px;line-height:20px;color:#998573}
+.home-page.large .home-footer{font-size:17px;line-height:24px}
+
+/* Adult Preparation & Gate Modes */
+.home-page .headline{font-size:26px;line-height:34px;font-weight:800;letter-spacing:0;color:#3a2d24}
+.home-page.large .headline{font-size:32px;line-height:40px}
+.home-page .lead,.home-page .body,.home-page .footnote{font-size:inherit;line-height:inherit}
+.home-page .lead{font-weight:650}
+.play-preparation{padding:18px 0}.home-page .hero.small{min-height:0;padding:18px 0 0}.home-page .notice{padding:12px 0;margin-bottom:16px}
+@media(max-width:340px){.family.home-page{padding:10px 14px 28px}.stage-float-left{left:2px}.stage-float-right{right:2px}.stage-radio-box{width:164px;height:146px}}

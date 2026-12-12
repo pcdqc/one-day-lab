@@ -4,12 +4,36 @@
 
  <block wx:if="{{mode === 'role'}}">
   <block wx:if="{{leanLaunch}}">
-   <view class="home-intro"><view class="home-heading">听懂孩子，<view>也陪大人一起学</view></view></view>
-   <view class="home-context"><view>亲子情感沟通工具 · 分龄养育问答查询</view></view>
+   <view class="home-intro">
+    <view class="home-heading">听懂孩子，也陪大人一起学</view>
+    <view class="home-context">无广告离线陪伴 · 亲子情感沟通与育儿问答</view>
+   </view>
    <view class="home-directory">
-    <button class="home-entry home-entry-hero" bindtap="radio"><view class="entry-copy"><view class="entry-badge">亲子倾听 · 约 5 分钟</view><view class="entry-title">📻 心情小电台</view><view class="entry-description">选一张天气卡，孩子和大人轮流当主播，听懂彼此再交换角色</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
-    <button class="home-entry" bindtap="adult"><view class="entry-copy"><view class="entry-title">📚 分龄育儿问答查询</view><view class="entry-description">覆盖 0–18+ 岁可溯源养育要点、常见情境与回应方法</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
-    <button class="home-entry" bindtap="team"><view class="entry-copy"><view class="entry-title">🤝 更多亲子同屏活动</view><view class="entry-description">分点心、动作火车、身边找形状，随时可停</view></view><view class="entry-chevron" aria-hidden="true"></view></button>
+    <button class="home-radio-stage" bindtap="radio">
+      <view class="stage-pill">亲子轮流当主播 · 约 5 分钟</view>
+      <view class="stage-art" aria-hidden="true">
+        <view class="stage-float stage-float-left"><image class="stage-float-img" src="/assets/mood-radio/sky-sun.png" mode="aspectFit"/></view>
+        <view class="stage-float stage-float-right"><image class="stage-float-img" src="/assets/mood-radio/sky-cloud.png" mode="aspectFit"/></view>
+        <view class="stage-radio-box">
+          <image class="stage-radio-shell" src="/assets/mood-radio/radio-shell.png" mode="scaleToFill"/>
+          <view class="stage-radio-dial"><text class="stage-dial-fm">FM</text><text class="stage-dial-num">92.4</text></view>
+          <image class="stage-radio-knob" src="/assets/mood-radio/radio-knob.png" mode="aspectFit"/>
+        </view>
+      </view>
+      <view class="stage-title">心情小电台</view>
+      <view class="stage-desc">挑一张心情天气卡，拨动旋钮开播，听懂彼此再交换话筒</view>
+      <view class="stage-cta">进入小电台</view>
+    </button>
+    <button class="home-feature-card" bindtap="adult">
+      <view class="feature-badge feature-badge-book" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-book.png" mode="aspectFit"/></view>
+      <view class="entry-copy"><view class="entry-title">分龄育儿问答</view><view class="entry-description">0–18 岁 · 212 条可溯源养育锦囊</view></view>
+      <view class="entry-chevron" aria-hidden="true"></view>
+    </button>
+    <button class="home-feature-card" bindtap="team">
+      <view class="feature-badge feature-badge-toys" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-toys.png" mode="aspectFit"/></view>
+      <view class="entry-copy"><view class="entry-title">更多亲子同屏玩法</view><view class="entry-description">动作音乐火车 · 一起找一找</view></view>
+      <view class="entry-chevron" aria-hidden="true"></view>
+    </button>
    </view>
    <view class="footnote home-footer">不用登录 · 不录音不存对话 · 仅留本机</view>
   </block>

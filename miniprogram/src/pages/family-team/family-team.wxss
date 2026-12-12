@@ -1,6 +1,8 @@
-.team { background: #fffaf0; min-height: 100vh; box-sizing: border-box; }
-.team .headline { font-size: 28px; }
-.family .mission { display: flex; align-items: center; text-align: left; gap: 14px; width: 100%; padding: 18px 14px; margin: 14px 0; background: #fff; border: 2px solid #e8d9bb; border-radius: 22px; line-height: 1.45; color: #32483b; }
+.team { background: #faf3e6; min-height: 100vh; box-sizing: border-box; color: #3a2d24; }
+.team.team-radio { padding: 8px 18px 28px; background: radial-gradient(circle at 50% 0%, #fff4dc 0%, #faf3e6 58%); }
+.team .headline { font-size: 28px; color: #3a2d24; }
+.family .mission { display: flex; align-items: center; text-align: left; gap: 14px; width: 100%; padding: 16px 16px; margin: 12px 0; background: #fffdf8; border: 1px solid #f0e2cc; border-radius: 22px; line-height: 1.45; color: #3a2d24; box-shadow: 0 8px 22px rgba(140, 102, 58, 0.08); }
+.mission-art { width: 52px; height: 48px; flex-shrink: 0; }
 .mission-icon { font-size: 36px; flex-shrink: 0; }
 .mission-title { font-size: 23px; font-weight: 700; }
 .mission-detail { font-size: 16px; margin-top: 4px; }
@@ -215,27 +217,161 @@
 /* Static first-group cars are editable; current playback and editing selection stay distinct. */
 .family.motion-play .motion-workshop .motion-slot.motion-current{border-color:#b94722;background:#fff0d1;box-shadow:0 3px 0 #b94722}
 
-.team .radio-entry{background:#edf1e2;border-color:#a4b098}
-.radio-entry .mission-detail{font-size:18px}.radio-entry.radio-large .mission-detail{font-size:22px}
-.radio{color:#263c35;background:#f8f4e9;border-top:6px solid #48675c;border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55;box-sizing:border-box}
-.radio.radio-large{font-size:22px}
-.radio-mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:#38594e;font-weight:700}
-.radio-role{display:inline-block;align-self:flex-start;background:#e3ece0;color:#274a3e;padding:4px 12px;border-radius:999px;font-weight:700}
-.radio-title{font-weight:750;font-size:1.32em;line-height:1.35}
-.radio-subtitle{font-weight:700;margin-top:2px}
-.radio-hint,.radio-note{color:#496157}
-.radio-card-panel{background:#fffdf6;border:2px solid #cbd8cd;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.radio-chosen-pair{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.radio-pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#e0efe4;border:1px solid #8eb19b;color:#1d4235;font-weight:700;white-space:nowrap}
-.radio-prompt-text{font-weight:600;line-height:1.55}
-.radio-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px}
-.radio-cards-places{grid-template-columns:1fr}
-.family .radio button{margin:0;min-height:48px;height:auto;white-space:normal;padding:10px 12px;font-size:inherit;line-height:1.4;border-radius:12px;border:1px solid #889c8d;background:#fffdf6;color:#263c35;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center}
-.family .radio .radio-leave{width:auto;flex-shrink:0;padding:8px 14px;background:#efeae0;border-color:#b8c4b8}
-.family .radio .radio-card{width:100%;min-width:0;min-height:56px;padding:10px 6px;border:2px solid #96ab9d;font-weight:600}
-.family .radio .radio-chosen{background:#dff0e3;color:#1a3d32;border-color:#2c6652;box-shadow:inset 0 0 0 1px #2c6652}
-.family .radio .radio-main{width:100%;min-height:54px;margin-top:4px;padding:12px 14px;font-weight:700;background:#315b4e;color:#fff;border:2px solid #24473c;box-shadow:0 3px 0 #1f3d33}
-.family .radio .radio-secondary{width:100%;min-height:52px;margin-top:4px;padding:12px 14px;font-weight:600;background:#fffdf6;border:2px solid #6f8b7b;color:#263c35}
-.family .radio .radio-skip{width:100%;background:transparent;border:1px dashed #99ada0;color:#4a6359;margin-top:2px}
-.family .radio button[disabled]{background:#e1e2d9;color:#545d56;border-color:#c6cbc2;box-shadow:none}
-@media(max-width:350px){.radio{padding:14px 12px;gap:12px}.family .radio .radio-card{padding:10px 4px}}
+.team .radio-entry{background:linear-gradient(180deg,#fff7e6 0%,#ffedd8 100%);border-color:#efcfae}
+.radio-entry .mission-detail{font-size:16px;color:#7a6554}.radio-entry.radio-large .mission-detail{font-size:20px}
+
+/* Mood Radio v2 — 1:1 Hi-Fi Storybook Wooden Radio Theme */
+.radio{color:#3a2d24;padding:0 0 8px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.45;box-sizing:border-box}
+.radio.radio-large{font-size:20px;gap:11px}
+.radio.radio-rest-scene{min-height:82vh;justify-content:center;gap:12px;padding:8px 2px 20px}
+
+.radio-mast{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.radio-mast-title{font-size:17px;font-weight:750;color:#3a2d24;letter-spacing:0.5px}
+.radio-large .radio-mast-title{font-size:22px}
+.radio-mast-actions{display:flex;align-items:center;gap:8px}
+.family .radio .radio-sound-pill,.family .radio .radio-leave{width:auto;flex-shrink:0;min-height:34px;padding:5px 12px;font-size:13px;border-radius:999px;border:1px solid #e5d5bc;background:#fffbf2;color:#6e5745;box-shadow:0 2px 8px rgba(138,98,52,0.08)}
+.family .radio .radio-sound-pill.on{background:#e7f3e8;border-color:#8cb895;color:#2f6241;font-weight:700}
+.radio-large .radio-sound-pill,.radio-large .radio-leave{font-size:17px;min-height:44px}
+
+/* Live Interactive Wooden Mini Radio Toy */
+.radio-toy-stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:0}
+.radio-toy-box{position:relative;width:210px;height:187px;z-index:2;filter:drop-shadow(0 10px 15px rgba(138,93,46,0.18))}
+.radio-shell-img{position:relative;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+
+/* Sliding Weather Card in Top Wooden Slot */
+.radio-slot-clip{position:absolute;left:25.5%;top:0;width:49%;height:29.4%;overflow:hidden;z-index:1;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.radio-slot-card{width:84%;height:54px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#fffef9 0%,#fdf4e1 100%);border:2px solid #e2c598;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;padding-top:3px;transform:translateY(58px);transition:transform 320ms cubic-bezier(.34,1.56,.64,1);box-shadow:0 3px 8px rgba(130,86,38,0.12)}
+.radio-slot-card.inserted{transform:translateY(6px)}
+.radio-slot-sprite{width:44px;height:44px;display:block}
+
+/* Glowing Amber Dial Window Overlay */
+.radio-dial-window{position:absolute;left:53.8%;top:44.4%;width:34.4%;height:17.0%;z-index:3;box-sizing:border-box;padding:2px 4px 7px;display:flex;flex-direction:column;justify-content:flex-start;pointer-events:none}
+.radio-dial-top{display:flex;justify-content:flex-end;align-items:center;line-height:1}
+.radio-dial-badge{font-size:7px;font-weight:700;color:#b85a32;letter-spacing:0.2px}
+.radio-dial-badge.on-air{color:#e54e26;animation:radio-blink 1.4s ease-in-out infinite}
+.radio-dial-readout{display:flex;align-items:baseline;gap:2px;line-height:1;margin-top:0}
+.radio-dial-fm{font-size:8px;font-weight:700;color:#8a5d32}
+.radio-dial-num{font-size:13px;font-weight:800;color:#4a2f18;letter-spacing:-0.4px}
+.radio-dial-ch{font-size:7.5px;font-weight:700;color:#9b6232;margin-left:auto;white-space:nowrap}
+.radio-dial-needle{position:absolute;bottom:1px;width:2px;height:6.5px;border-radius:2px;background:#e45630;box-shadow:0 0 3px rgba(228,86,48,0.55);transform:translateX(-50%);transition:left 280ms cubic-bezier(.34,1.56,.64,1)}
+
+/* Rotatable Tactile Rotary Knob */
+.radio-knob-wrap{position:absolute;left:61.6%;top:66.0%;width:18.8%;height:21.1%;z-index:4;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.radio-knob-img{width:92%;height:92%;display:block;transition:transform 320ms cubic-bezier(.34,1.56,.64,1)}
+
+/* ON AIR & Warm Echo Concentric Golden Soundwaves */
+.radio-speaker-glow{position:absolute;left:10%;top:43.2%;width:38%;height:42.6%;border-radius:50%;z-index:3;pointer-events:none;box-shadow:0 0 0 2px rgba(244,185,95,0.45),0 0 18px 6px rgba(246,193,98,0.34);animation:radio-glow 2.2s ease-in-out infinite}
+.radio-toy-stage.is-echo .radio-speaker-glow{box-shadow:0 0 0 4px rgba(238,118,74,0.55),0 0 26px 10px rgba(249,192,82,0.55)}
+.radio-waves-outer{position:absolute;top:10px;left:50%;width:292px;height:164px;transform:translateX(-50%);z-index:1;pointer-events:none}
+.radio-wave-arc{position:absolute;top:38px;width:40px;height:86px;border-radius:50%;border:3px solid rgba(239,179,95,0.45);box-sizing:border-box;animation:radio-wave-pulse 2.2s ease-out infinite}
+.radio-wave-l1{left:18px;border-right-color:transparent;border-top-color:transparent;border-bottom-color:transparent}
+.radio-wave-l2{left:6px;top:30px;height:102px;border-right-color:transparent;border-top-color:transparent;border-bottom-color:transparent;animation-delay:0.45s;opacity:0.65}
+.radio-wave-r1{right:18px;border-left-color:transparent;border-top-color:transparent;border-bottom-color:transparent}
+.radio-wave-r2{right:6px;top:30px;height:102px;border-left-color:transparent;border-top-color:transparent;border-bottom-color:transparent;animation-delay:0.45s;opacity:0.65}
+@keyframes radio-blink{0%,100%{opacity:1}50%{opacity:0.42}}
+@keyframes radio-glow{0%,100%{transform:scale(0.98);opacity:0.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes radio-wave-pulse{0%{transform:scale(0.92);opacity:0.2}50%{transform:scale(1.05);opacity:0.85}100%{transform:scale(1.12);opacity:0.1}}
+
+/* Typography & Role Pill */
+.radio-role-wrap{display:flex;justify-content:center}
+.radio-role{display:inline-block;background:#f4e2c2;color:#7a5630;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:0.4px}
+.radio-large .radio-role{font-size:18px;padding:6px 18px}
+.radio-title{font-weight:800;font-size:20px;line-height:1.3;color:#3a2d24}
+.radio-large .radio-title{font-size:25px}
+.radio-center{text-align:center}
+.radio-subtitle{font-size:13px;font-weight:650;color:#7c6756;margin-top:0}
+.radio-large .radio-subtitle{font-size:18px}
+.radio-hint,.radio-note{color:#7c6756;font-size:14px;line-height:1.55}
+.radio-large .radio-hint,.radio-large .radio-note{font-size:18px}
+
+/* 2x2 Illustrated Tactile Weather Spirit Cards */
+.radio-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+.family .radio .radio-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0;min-height:92px;padding:8px 6px;border-radius:18px;border:2px solid #f0e3ce;background:#fffdf8;color:#3a2d24;box-shadow:0 5px 14px rgba(145,104,58,0.09);box-sizing:border-box;transition:transform 150ms ease,border-color 150ms ease}
+.family .radio .radio-tint-sun{background:linear-gradient(180deg,#fffbf0 0%,#fff4d2 100%)}
+.family .radio .radio-tint-cloud{background:linear-gradient(180deg,#f5fbf6 0%,#e4f2e7 100%)}
+.family .radio .radio-tint-rain{background:linear-gradient(180deg,#f7fbff 0%,#e9f2fa 100%)}
+.family .radio .radio-tint-wind{background:linear-gradient(180deg,#f6fbf4 0%,#eaf4e8 100%)}
+.family .radio .radio-chosen{border:2.5px solid #ee764a;box-shadow:0 6px 18px rgba(238,118,74,0.22);transform:translateY(-1px)}
+.radio-check-badge{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#ee764a;border:2px solid #fffdf8;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(201,88,48,0.32)}
+.radio-weather-img{width:50px;height:50px;display:block}
+.radio-weather-label{font-size:16px;font-weight:750;color:#3a2d24;line-height:1.2}
+.radio-large .radio-weather-label{font-size:21px}
+
+/* 3-Chip Tactile Scene Selector Row */
+.radio-cards-places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.radio-large .radio-cards-places{grid-template-columns:1fr}
+.family .radio .radio-place-chip{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;min-height:44px;padding:6px 6px;border-radius:14px;border:1.5px solid #e9dcc6;background:#fffdf8;color:#4a392c;font-size:14px;font-weight:650;box-shadow:0 3px 10px rgba(145,104,58,0.08);white-space:nowrap}
+.radio-large .radio-place-chip{font-size:20px;min-height:54px;padding:10px 14px}
+.family .radio .radio-place-chosen{background:#fde7c6;border-color:#e49a5d;color:#4a2f18;font-weight:750;box-shadow:0 4px 12px rgba(228,154,93,0.22)}
+.radio-scene-img{width:22px;height:22px;flex-shrink:0;display:block}
+.radio-place-label{overflow:hidden;text-overflow:ellipsis}
+
+/* Collectible Stitched-Border Cream Postcard */
+.radio-postcard{position:relative;background:#fffdf7;border-radius:20px;padding:14px 15px;border:1.5px solid #efe1c9;box-shadow:0 8px 22px rgba(145,104,58,0.1);display:flex;flex-direction:column;gap:10px}
+.radio-postcard-live{border:2px dashed #e2cda9;box-shadow:0 0 0 4px #fffdf7,0 8px 22px rgba(145,104,58,0.11)}
+.radio-postcard-tag-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.radio-tag-sage{display:inline-block;background:#e4f0e4;color:#496f52;font-size:13px;font-weight:750;padding:3px 11px;border-radius:999px}
+.radio-tag-honey{display:inline-block;background:#f8e8ca;color:#825a2b;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.radio-large .radio-tag-sage,.radio-large .radio-tag-honey{font-size:17px}
+.family .radio .radio-shuffle-btn{width:auto;min-height:34px;padding:3px 11px;border-radius:999px;border:1.5px solid #e6d1ae;background:#fff7e6;color:#78532c;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(145,104,58,0.1)}
+.radio-large .radio-shuffle-btn{font-size:17px;min-height:44px}
+.radio-signal-text{font-size:18px;font-weight:750;line-height:1.5;color:#3a2d24}
+.radio-large .radio-signal-text{font-size:23px}
+.radio-prompt-text{font-size:16px;font-weight:600;line-height:1.6;color:#4a392c}
+.radio-large .radio-prompt-text{font-size:20px}
+.radio-postcard-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:2px}
+.radio-postcard-meta{position:relative;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.radio-meta-note{font-size:13px;color:#937e6b}
+.radio-large .radio-meta-note{font-size:17px}
+.radio-sr-summary{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.radio-stamp{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.radio-postmark{width:24px;height:12px;border-top:1.5px solid #d5c1a3;border-bottom:1.5px solid #d5c1a3;opacity:0.75}
+.radio-stamp-box{width:40px;height:40px;border-radius:8px;background:#faf2e2;border:2px dotted #d7be96;display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box}
+.radio-stamp-img{width:32px;height:32px;display:block}
+
+/* Listener Tip Strip & Warm Echo Banner */
+.radio-tip-strip{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:16px;background:#e8efe5;border:1px solid #d3e1cf;color:#475c4b;font-size:13.5px;line-height:1.45}
+.radio-large .radio-tip-strip{font-size:18px}
+.radio-tip-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle,#ffd275 20%,#ee764a 100%);box-shadow:0 0 8px rgba(238,118,74,0.45)}
+.radio-tip-text{flex:1;min-width:0}
+.radio-echo-banner{padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,#fff3d6 0%,#ffe5cb 100%);border:1.5px solid #f0b57c;color:#9c491f;font-size:14px;font-weight:750;text-align:center}
+.radio-large .radio-echo-banner{font-size:18px}
+
+/* Dimensional 3D Tactile Buttons */
+.family .radio button{margin:0;height:auto;white-space:normal;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center}
+.family .radio .radio-main{width:100%;min-height:50px;margin-top:2px;padding:11px 16px;border-radius:999px;font-size:17px;font-weight:800;background:linear-gradient(180deg,#f5885b 0%,#ee764a 60%,#e36639 100%);color:#fff;border:0;box-shadow:0 4px 0 #c5532a,0 8px 18px rgba(227,102,57,0.26)}
+.radio-large .radio-main{font-size:22px;min-height:58px}
+.family .radio .radio-main:active{transform:translateY(3px);box-shadow:0 2px 0 #c5532a}
+.family .radio .radio-main[disabled]{background:#e5d9c6;color:#9d8c7b;box-shadow:none}
+.family .radio .radio-secondary{width:100%;min-height:48px;padding:10px 16px;border-radius:999px;font-size:16px;font-weight:750;background:linear-gradient(180deg,#fffbf0 0%,#f7e7c8 100%);border:1.5px solid #dfbf91;color:#4a3423;box-shadow:0 3px 0 #d9ba8c}
+.radio-large .radio-secondary{font-size:21px;min-height:56px}
+.family .radio .radio-skip{width:100%;min-height:36px;padding:4px 8px;background:transparent;border:0;color:#8e7967;font-size:13.5px;font-weight:500;margin-top:0}
+.radio-large .radio-skip{font-size:18px;min-height:44px}
+
+/* Goodnight Rest Screen (Screen 4 1:1) */
+.radio-goodnight-stage{position:relative;display:flex;justify-content:center;align-items:center;padding:10px 0 4px}
+.radio-goodnight-img{width:264px;height:226px;display:block;filter:drop-shadow(0 12px 20px rgba(128,96,58,0.16))}
+.radio-twinkle{position:absolute;color:#e7b767;font-size:18px;animation:radio-blink 2.4s ease-in-out infinite}
+.radio-twinkle-1{top:6px;left:14%}
+.radio-twinkle-2{top:18px;right:15%;animation-delay:0.8s;font-size:15px}
+.radio-twinkle-3{top:56px;left:8%;animation-delay:1.4s;font-size:12px}
+.radio-rest-copy{text-align:center;color:#6e5948;font-size:16px;line-height:1.75;padding:0 12px;margin-bottom:8px}
+.radio-large .radio-rest-copy{font-size:20px}
+.family .radio .radio-rest-btn{width:100%;min-height:54px;margin-top:8px;padding:12px 18px;border-radius:999px;font-size:18px;font-weight:800;background:linear-gradient(180deg,#7eaf8a 0%,#6e9e7a 60%,#5f8e6b 100%);color:#fff;border:0;box-shadow:0 5px 0 #4d7858,0 10px 18px rgba(95,142,107,0.24)}
+.radio-large .radio-rest-btn{font-size:22px}
+
+@media(max-width:350px){
+  .team.team-radio{padding:6px 12px 24px}
+  .radio-toy-box{width:220px;height:196px}
+  .radio-slot-card{height:56px}
+  .radio-slot-sprite{width:46px;height:46px}
+  .radio-dial-num{font-size:13px}
+  .radio-dial-ch{display:none}
+  .radio-goodnight-img{width:230px;height:197px}
+  .family .radio .radio-card{min-height:102px;padding:10px 6px}
+  .radio-weather-img{width:54px;height:54px}
+}
+@media(prefers-reduced-motion:reduce){
+  .radio-dial-badge.on-air,.radio-speaker-glow,.radio-wave-arc,.radio-twinkle{animation:none}
+  .radio-slot-card,.radio-dial-needle,.radio-knob-img{transition:none}
+}
