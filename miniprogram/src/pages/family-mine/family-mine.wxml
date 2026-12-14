@@ -1,39 +1,110 @@
 <view class="family mine-page {{state.large?'large':''}}">
   <view wx:if="{{storageUnavailable}}" class="notice" role="alert">暂时读不到本机记录，当前内容尚未更新。<button class="secondary" data-read-token="{{readToken}}" bindtap="retryRead">重新读取</button></view>
-  <view class="mine-heading"><view class="headline">我的</view><button class="font-toggle" bindtap="large">Aa {{state.large?'标准字':'大字'}}</button></view>
 
-  <!-- Screen 6 Warm Welcome Banner -->
+  <!-- 1. Warm Welcome & Optional Avatar + Compact Local Footprints Card -->
   <view class="mine-welcome-card">
-    <view class="mine-emblem" aria-hidden="true">
-      <image class="mine-emblem-cloud" src="/assets/mood-radio/sky-cloud.png" mode="aspectFit"/>
-      <image class="mine-emblem-radio" src="/assets/mood-radio/radio-shell.png" mode="aspectFit"/>
+    <view class="mine-welcome-top">
+      <image wx:if="{{avatar}}" class="mine-emblem mine-avatar-photo" src="{{avatar}}" mode="aspectFill" binderror="avatarError"/>
+      <view wx:else class="mine-emblem" aria-hidden="true">
+        <image class="mine-emblem-cloud" src="/assets/mood-radio/sky-cloud.png" mode="aspectFit"/>
+        <image class="mine-emblem-radio" src="/assets/mood-radio/radio-shell.png" mode="aspectFit"/>
+      </view>
+      <view class="mine-welcome-copy">
+        <view class="mine-welcome-title">一起长大 · 家庭小屋</view>
+        <view class="mine-welcome-sub">无需登录 · 全程本机离线陪伴</view>
+        <view class="mine-avatar-actions">
+          <button wx:if="{{avatarSupported}}" class="mine-mini-pill" open-type="chooseAvatar" bindchooseavatar="chooseAvatar">{{avatar?'更换头像':'设置照护者头像'}}</button>
+          <button wx:if="{{avatar}}" class="mine-mini-link" bindtap="removeAvatar">移除</button>
+        </view>
+      </view>
     </view>
-    <view class="mine-welcome-copy">
-      <view class="mine-welcome-title">一起长大 · 家庭小屋</view>
-      <view class="mine-welcome-sub">无需登录 · 全程本机离线陪伴</view>
+    <view wx:if="{{!storageUnavailable}}" class="mine-stats-bar">
+      <button class="mine-stat-item" bindtap="favorites"><text class="mine-stat-num">{{favorites}}</text><text class="mine-stat-label">我的收藏 ›</text></button>
+      <view class="mine-stat-sep" aria-hidden="true"></view>
+      <view class="mine-stat-item"><text class="mine-stat-num">{{stories}}</text><text class="mine-stat-label">情境存档</text></view>
+      <view class="mine-stat-sep" aria-hidden="true"></view>
+      <view class="mine-stat-item"><text class="mine-stat-num">{{stickers}}</text><text class="mine-stat-label">探索贴纸</text></view>
     </view>
   </view>
 
-  <!-- Screen 6 Privacy & Boundary Commitment Card (Lean Launch) -->
-  <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-commit-card">
+  <!-- 2. Font Comfort Card (Matching Screen 6 Segmented Control) -->
+  <view class="mine-card mine-font-card">
+    <view class="mine-aa-tile" aria-hidden="true">Aa</view>
+    <view class="mine-font-copy">
+      <view class="mine-card-title">字号与阅读舒适度</view>
+      <view class="mine-card-sub">大字号更适合亲子共读</view>
+    </view>
+    <button class="mine-segment" bindtap="large" aria-label="{{state.large?'当前大字号，点击切换标准字':'当前标准字，点击切换大字号'}}">
+      <text class="mine-seg-opt {{!state.large?'active':''}}">标准字</text>
+      <text class="mine-seg-opt {{state.large?'active':''}}">大字号</text>
+    </button>
+  </view>
+
+  <!-- 3. Privacy & Boundary Commitment Card -->
+  <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-card mine-commit-card">
     <view class="mine-commit-pill-wrap"><text class="mine-commit-pill">隐私与边界承诺</text></view>
     <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">不录音、不上传孩子说过的任何话</text></view>
     <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">无广告、无弹窗、无积分催促打卡</text></view>
     <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">两轮后温柔收播，把时间还给现实陪伴</text></view>
   </view>
 
-  <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-feedback-card">
-    <view class="mine-feedback-icon" aria-hidden="true">✉️</view>
-    <view class="mine-feedback-copy">
-      <view class="mine-feedback-title">给开发者的真实反馈</view>
-      <view class="mine-feedback-sub">欢迎由成人通过右上角「…」→「反馈与投诉」告诉我们哪张信号卡打动了你们（请勿填写儿童隐私）。</view>
+  <!-- 4. Unified Compact Family Preferences Card -->
+  <view class="mine-card mine-prefs-card">
+    <view class="mine-card-header">
+      <view class="mine-card-title">陪伴与展示偏好</view>
+      <text class="mine-card-badge">仅存本机</text>
+    </view>
+
+    <view class="mine-pref-group">
+      <view class="mine-pref-label">我是</view>
+      <view class="mine-pill-row">
+        <button wx:for="{{roles}}" wx:key="id" class="mine-pill-btn {{state.role === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseRole">{{item.name}}</button>
+      </view>
+    </view>
+
+    <view class="mine-pref-divider"></view>
+
+    <view class="mine-pref-group">
+      <view class="mine-pref-label-row"><text class="mine-pref-label">关注阶段</text><text class="mine-pref-hint">用于推荐问答，非达标表</text></view>
+      <view class="mine-age-grid">
+        <button wx:for="{{ages}}" wx:key="id" class="mine-age-pill {{state.age === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseAge">
+          <view class="mine-age-main">{{item.label}}</view>
+          <view class="mine-age-sub">{{item.stage}}</view>
+        </button>
+      </view>
+    </view>
+
+    <view class="mine-pref-divider"></view>
+
+    <view class="mine-pref-group">
+      <view class="mine-pref-label-row"><text class="mine-pref-label">连续游玩休息提醒</text><text class="mine-pref-hint">节奏提醒</text></view>
+      <view class="mine-limit-row">
+        <button wx:for="{{[5,10,15]}}" wx:key="*this" class="mine-pill-btn mine-limit-btn {{state.limit===item?'selected':''}}" data-value="{{item}}" bindtap="limit">{{item}} 分钟</button>
+      </view>
     </view>
   </view>
 
-  <view class="profile-card"><image wx:if="{{avatar}}" class="profile-avatar" src="{{avatar}}" mode="aspectFill" binderror="avatarError"/><view wx:else class="profile-avatar default-avatar">☕</view><view class="profile-details"><view class="section-heading">我的照护者头像</view><button wx:if="{{avatarSupported}}" class="avatar-choice" open-type="chooseAvatar" bindchooseavatar="chooseAvatar">{{avatar?'换一个头像':'选择我的头像'}} →</button><view wx:else class="footnote">当前微信暂不支持选头像，可继续使用默认头像。</view></view><button wx:if="{{avatar}}" class="avatar-remove" bindtap="removeAvatar">移除</button></view><view class="footnote">自愿选择大人的头像，仅存本机，不用于登录或分享；不选也能玩。</view><view wx:if="{{!storageUnavailable}}" class="local-stats"><button bindtap="favorites"><text>{{favorites}}</text>我的收藏 →</button><view><text>{{stories}}</text>情境存档</view><view><text>{{stickers}}</text>探索贴纸</view></view><view class="section-heading">使用偏好</view><view class="lead">我是</view><view class="chips"><button wx:for="{{roles}}" wx:key="id" class="chip {{state.role === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseRole">{{item.name}}</button></view>
-  <view class="lead">想了解哪个阶段？</view><view class="age-grid"><button wx:for="{{ages}}" wx:key="id" class="age-button {{state.age === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseAge"><view>{{item.label}}</view><view class="secondary-text">{{item.stage}}</view></button></view>
-  <view class="footnote">年龄用来选内容，不是孩子的达标表。</view>
-  <view class="lead">儿童连续游戏的休息提醒</view><view class="chips"><button wx:for="{{[5,10,15]}}" wx:key="*this" class="chip {{state.limit===item?'selected':''}}" data-value="{{item}}" bindtap="limit">{{item}} 分钟</button></view><view class="footnote">这是游戏节奏设置，不是健康时长建议。</view>
+  <!-- 5. Feedback Card (Clean CSS Envelope — Zero Raw Emoji) -->
+  <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-feedback-card">
+    <view class="mine-envelope" aria-hidden="true">
+      <view class="mine-env-flap"></view>
+    </view>
+    <view class="mine-feedback-copy">
+      <view class="mine-feedback-title">给开发者的真实反馈</view>
+      <view class="mine-feedback-sub">欢迎成人通过右上角「…」→「反馈与投诉」告诉我们哪张信号卡打动了你们（请勿填儿童隐私）。</view>
+    </view>
+  </view>
+
+  <!-- Legacy Trial Panel (Full Mode Only) -->
   <view wx:if="{{!storageUnavailable && !leanLaunch}}" class="trial-panel"><view class="section-heading">戏班 r2 试玩记录 · 大人自愿开启</view><view class="body">本版记录默认关闭，旧版窗口不续算。只在本机保存开始、完成、跨日再玩等少量汇总；没有姓名、答案、设备标识，不上传。关闭也能玩，清除本机记录会一起删除。</view><button class="secondary" data-token="{{trialToken}}" bindlongpress="toggleTrial">{{trial.enabled?'长按关闭试玩记录':'大人长按，同意开启本机记录'}}</button><view class="trial-counts">开始 {{trial.started}} · 完成 {{trial.completed}} · 变式尝试 {{trial.variantAttempts}} · 另一办法尝试 {{trial.alternativeAttempts}}</view><view class="footnote" wx:if="{{trial.waiting}}">等待开启后的新一轮首次完成。</view><view class="footnote" wx:if="{{trial.observing}}">七日窗口观察中，尚未进入成熟样本。</view><view class="footnote" wx:if="{{trial.missing}}">本次记录不完整（中断 {{trial.interruptions}} 次），不算作“未再玩”。可主动开启新窗。</view><view wx:if="{{trial.candidate}}" class="integrity"><view class="body">七日窗口已满。请大人核对：这段时间一直开启，未遇记录失败、重装或改日期吗？无法确认就不计有效样本。</view><button class="secondary" data-token="{{trialToken}}" data-id="yes" bindlongpress="integrityTrial">长按确认记录完整</button><button class="text-button" data-token="{{trialToken}}" data-id="no" bindtap="integrityTrial">无法确认，标为缺失</button></view><view wx:if="{{trial.matureValid}}" class="body">本安装七日有效样本：{{trial.returned}} / {{trial.denominator}} 跨日再玩。</view><view class="footnote">这是本安装的小样观察；“孩子是否主动提议”另问家人。首款内容有限，暂不据此评价长期黏性。</view></view>
-  <view class="footnote">设置保存成功后才会更新；失败时可重试。</view><button class="secondary" bindtap="learning">去分龄育儿问答 →</button><button class="text-button" bindtap="clear">清除本机亲子记录</button>
+
+  <!-- 6. Quick Action & Quiet Data Reset Footer -->
+  <view class="mine-footer-actions">
+    <button class="mine-qa-shortcut" bindtap="learning">
+      <image class="mine-qa-icon" src="/assets/mood-radio/home-book.png" mode="aspectFit" aria-hidden="true"/>
+      <text class="mine-qa-text">进入分龄育儿问答</text>
+      <text class="mine-qa-arrow" aria-hidden="true">›</text>
+    </button>
+    <button class="mine-clear-link" bindtap="clear">清除本机亲子记录</button>
+  </view>
 </view>

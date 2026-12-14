@@ -7,6 +7,8 @@ description: 微信小程序游戏与互动产品固定研发工作流：先做�
 
 本工作流禁止“直接写灰白表单/工程线框 Demo 再修修补补”，强制执行 **「先好玩 → 再好看 → 审图过关 → 再写代码 → 实机对照」** 五段式门禁。
 
+> **强制视觉基线**：所有新增页面、玩法与视觉改造必须严格遵守已定稿的官方标准 [docs/parent-child/ui-design-standard-v1.md](../../../docs/parent-child/ui-design-standard-v1.md)（暖奶油纸纹 `#FAF3E6`、蜜橘珊瑚立体主按钮 `#EE764A`、鼠尾草绿休息/标签色 `#6E9E7A`、温润深咖字 `#3A2D24`、手绘木质绘本插画资产、禁用粗糙系统 Emoji、375px 首屏免滚动与 Console 0 报错）。
+
 ---
 
 ## Stage 1：游戏玩法与情绪设计（Gameplay & Delight First）
