@@ -1,6 +1,6 @@
 import { trialSummary } from '../../../../packages/family/theatre-trial.ts';
 import { readAvatar, saveAvatar, clearAvatar } from "../../lib/avatar.ts";
-import { catalog, leanLaunch, readState, patchState, grantAdult, clearFamily, familyClearEpoch, readStateChecked, toggleTheatreTrial, theatreTrialEvent, readTheatreTrial, confirmTheatreIntegrity } from "../../lib/family.ts";
+import { catalog, leanLaunch, knowledgeAtlasUrl, readKnowledgeCounts, readState, patchState, grantAdult, clearFamily, familyClearEpoch, readStateChecked, toggleTheatreTrial, theatreTrialEvent, readTheatreTrial, confirmTheatreIntegrity } from "../../lib/family.ts";
 import { type Age, type Role } from "../../../../packages/family/src/index.ts";
 Page({
   _trialEpoch: -1, _trialVisible: false,
@@ -11,7 +11,7 @@ Page({
     state: readState(), avatar: "", avatarSupported: false,
     ages: catalog.ages,
     roles: [{id:"parent",name:"爸爸 / 妈妈"},{id:"grandparent",name:"爷爷奶奶 / 外公外婆"},{id:"caregiver",name:"其他照护者"}],
-    favorites: 0, stickers: 0, stories: 0,
+    favorites: 0, stickers: 0, stories: 0, knowledgeLit: 0, knowledgeTotal: 48,
   },
   _readShown: false, _readEpoch: -1, _readSerial: 0,
   rotateReadToken() { ++this._readSerial; if (this.data.storageUnavailable) this.setData({ readToken: this._readSerial }); },
@@ -40,16 +40,21 @@ Page({
     const latest = readStateChecked();
     if (!latest.ok) { this.readPending(); this.setData({ trialToken: this.data.trialToken+1 }); return false; }
     const state = latest.state;
+    const kc = readKnowledgeCounts();
     this.setData({ storageUnavailable: false, trial: trialSummary(state.theatreTrial), trialToken: this.data.trialToken+1,
       state, avatar: readAvatar(), avatarSupported: !!wx.canIUse?.("button.open-type.chooseAvatar"),
       favorites: state.favorites.length, stickers: state.stickers.length,
-      stories: Object.keys(state.stories).filter(id => catalog.stories.some(s => s.id === id)).length });
+      stories: Object.keys(state.stories).filter(id => catalog.stories.some(s => s.id === id)).length,
+      knowledgeLit: kc.lit, knowledgeTotal: kc.total });
     return true;
   },
   learning() {
     if (!patchState({ ready: true })) return;
     if (!grantAdult()) return;
     wx.navigateTo({ url: "/pages/family-adult/family-adult" });
+  },
+  openAtlas() {
+    wx.navigateTo({ url: knowledgeAtlasUrl });
   },
   favorites() {
     if (!patchState({ ready: true })) return;

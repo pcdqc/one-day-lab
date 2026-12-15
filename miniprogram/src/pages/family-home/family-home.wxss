@@ -46,7 +46,20 @@ page{background:#faf3e6}
 .feature-badge{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .feature-badge-book{background:#fde9db}
 .feature-badge-toys{background:#fef1d2}
+.feature-badge-idiom{background:#fde7dc}
+.feature-badge-atlas{background:#e7f2ea}
 .feature-art{width:38px;height:38px;display:block}
+.entry-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.entry-pill-lit{display:inline-block;padding:2px 8px;border-radius:999px;background:#e4f0e4;color:#496f52;font-size:11.5px;line-height:16px;font-weight:750}
+.large .entry-pill-lit{font-size:15px;line-height:20px}
+.home-dual-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:4px}
+.large .home-dual-row{grid-template-columns:1fr}
+.home-page .home-compact-card{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:10px 11px;border-radius:18px;border:1px solid #f0e3ce;background:#fffdf8;box-shadow:0 5px 14px rgba(145,104,58,0.07);color:#3a2d24;text-align:left}
+.compact-badge{width:38px;height:38px;border-radius:12px}
+.compact-art{width:30px;height:30px}
+.compact-title{font-size:15px;line-height:20px;font-weight:750;color:#3a2d24}
+.compact-desc{font-size:11.5px;line-height:16px;color:#826c5a;margin-top:1px}
+.large .compact-title{font-size:19px;line-height:26px}.large .compact-desc{font-size:15px;line-height:21px}
 
 /* Legacy Full-Mode Entries Preserved Cleanly */
 .home-page .home-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;width:100%;min-height:86px;margin:0 0 10px;padding:16px;border:1px solid #f0e3ce;border-radius:20px;background:#fffdf8;color:#3a2d24;text-align:left;box-shadow:0 6px 16px rgba(145,104,58,0.07);font:inherit;line-height:inherit;white-space:normal;word-break:normal;overflow-wrap:break-word;line-break:strict}

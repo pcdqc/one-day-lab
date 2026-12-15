@@ -1,0 +1,131 @@
+<view class="press-page {{large?'large':''}}">
+  <!-- Top Status Pill Row -->
+  <view class="press-top-bar">
+    <view class="press-pill-honey">第 {{stepIndex + 1}} / {{totalSteps}} 印 · {{card.subtag || theme}}</view>
+    <view class="press-top-right">
+      <button class="press-sound-btn {{soundOn?'on':''}}" bindtap="toggleSound" aria-label="{{soundOn?'关闭音效':'开启音效'}}">{{soundOn?'♫':'♪'}}</button>
+      <button class="press-pill-sage" bindtap="openAtlas">已点亮 {{summary.lit}}/{{summary.total}}</button>
+    </view>
+  </view>
+
+  <!-- ==================== PHASE 1: MOVABLE-TYPE PRESS BENCH ==================== -->
+  <block wx:if="{{phase==='press' && card}}">
+    <!-- Compact Scrollable Theme Filter -->
+    <scroll-view scroll-x="true" class="press-themes-scroll" show-scrollbar="false">
+      <view class="press-themes">
+        <button wx:for="{{themes}}" wx:key="*this" class="press-theme-chip {{theme===item?'active':''}}" data-theme="{{item}}" bindtap="selectTheme">{{item==='全部主题'?'全部':item}}</button>
+      </view>
+    </scroll-view>
+
+    <!-- Honey-Oak Wooden Printing Bench & Clue Scroll -->
+    <view class="bench-wrap">
+      <view class="bench-scroll-card">
+        <view class="bench-scroll-head">
+          <image class="bench-mini-seal" src="/subpackages/idiom-press/assets/seal-set.png" mode="aspectFit" aria-hidden="true"/>
+          <text class="bench-mode-tag {{isReview?'review':''}}">{{isReview?'温故知新 · 复习印':'新成语挑战'}}</text>
+        </view>
+        <view class="bench-clue">{{card.hook}}</view>
+      </view>
+
+      <view class="wooden-frame {{shake?'frame-shake':''}}">
+        <view class="slot-row">
+          <button wx:for="{{slots}}" wx:key="index" class="type-slot {{item.tileId!==null?'filled':''}} {{item.wrong?'wrong':''}} {{item.hinted?'hinted':''}}" data-index="{{item.index}}" bindtap="tapSlot" aria-label="{{item.char?'已放入'+item.char+'，点击取回':'第'+(item.index+1)+'个空印槽'}}">
+            <view wx:if="{{item.tileId!==null}}" class="slot-block">{{item.char}}</view>
+            <view wx:else class="slot-empty"></view>
+          </button>
+        </view>
+        <image class="bench-inkpad" src="/subpackages/idiom-press/assets/inkpad.png" mode="aspectFit" aria-hidden="true"/>
+      </view>
+    </view>
+
+    <view wx:if="{{feedback}}" class="press-feedback" role="status">{{feedback}}</view>
+
+    <!-- 4x2 Carved Wooden Movable-Type Tray -->
+    <view class="tray-header">
+      <text class="tray-title">轻点木活字放进印槽</text>
+      <button class="press-hint-btn" bindtap="useHint">提示一字</button>
+    </view>
+
+    <view class="tray-grid">
+      <button wx:for="{{tiles}}" wx:key="id" class="wood-tile {{item.used?'used':''}}" disabled="{{item.used}}" data-id="{{item.id}}" bindtap="tapTile" aria-label="木活字 {{item.char}}">
+        <text class="wood-char">{{item.char}}</text>
+      </button>
+    </view>
+
+    <button class="press-cta" disabled="{{filledCount < 4}}" bindtap="stampIdiom">蘸墨 · 咔嗒盖印！</button>
+    <button class="press-quiet-link" bindtap="openAtlas">逛逛知识星图图鉴</button>
+  </block>
+
+  <!-- ==================== PHASE 2: STAMPED KNOWLEDGE POSTCARD ==================== -->
+  <block wx:elif="{{phase==='stamped' && card}}">
+    <view class="stamped-postcard">
+      <view class="stamped-tags">
+        <text class="press-pill-sage">成语汉字馆 · {{card.subtag}}</text>
+        <text class="press-pill-gold">{{stampLevel>=2?'记牢啦 · 朱红印':'刚认识 · 已点亮'}}</text>
+      </view>
+
+      <view class="stamped-hero">
+        <view class="cinnabar-seal" aria-hidden="true">
+          <view class="seal-grid">
+            <text class="seal-ch">{{sealChars[0]}}</text>
+            <text class="seal-ch">{{sealChars[1]}}</text>
+            <text class="seal-ch">{{sealChars[2]}}</text>
+            <text class="seal-ch">{{sealChars[3]}}</text>
+          </view>
+        </view>
+        <view class="stamped-title-box">
+          <view class="stamped-pinyin">{{card.pinyin}}</view>
+          <view class="stamped-word">{{card.title}}</view>
+        </view>
+      </view>
+
+      <view class="memory-strip">
+        <text class="memory-label">10秒记住：</text>{{card.memoryLine}}
+      </view>
+
+      <view class="stamped-story">{{card.story}}</view>
+      <view class="stamped-example"><text class="example-label">生活这样用：</text>{{card.example}}</view>
+    </view>
+
+    <!-- Organic Cross-Topic Related Knowledge Cards -->
+    <view class="related-section">
+      <view class="related-heading">顺藤摸瓜 · 接着探索</view>
+      <button wx:for="{{relatedCards}}" wx:key="id" class="related-card hall-tint-{{item.hall}}" data-id="{{item.id}}" bindtap="openRelated">
+        <view class="related-icon-box"><image class="related-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"/></view>
+        <view class="related-copy">
+          <text class="related-hall-tag hall-tag-{{item.hall}}">{{item.hallName}}</text>
+          <view class="related-title">{{item.title}}</view>
+          <view class="related-reason">{{item.reason}}</view>
+        </view>
+        <view class="related-chevron" aria-hidden="true"></view>
+      </button>
+    </view>
+
+    <button class="press-cta" bindtap="nextIdiom">{{stepIndex + 1 >= totalSteps ? '查看今日五印书卷 →' : '印下一个成语 →'}}</button>
+    <button class="press-quiet-link" bindtap="openAtlas">查看知识星图总览</button>
+  </block>
+
+  <!-- ==================== PHASE 3: 5-SEAL SUMMARY SCROLL ==================== -->
+  <block wx:else>
+    <view class="summary-stage">
+      <image class="summary-mascot" src="/subpackages/idiom-press/assets/stamp-mascot.png" mode="aspectFit" aria-hidden="true"/>
+      <view class="press-pill-honey">今日 {{collectedSeals.length}} 枚成语印章收集完成</view>
+      <view class="summary-title">今日活字小书卷</view>
+      <view class="summary-sub">知识星图已点亮 {{summary.lit}} / {{summary.total}} 张 · 记牢 {{summary.mastered}} 枚朱红印</view>
+
+      <view class="summary-seals">
+        <button wx:for="{{collectedSeals}}" wx:key="id" class="mini-seal-card" data-id="{{item.id}}" bindtap="openRelated">
+          <view class="mini-seal-stamp">
+            <text>{{item.c0}}{{item.c1}}</text>
+            <text>{{item.c2}}{{item.c3}}</text>
+          </view>
+          <view class="mini-seal-name">{{item.title}}</view>
+        </button>
+      </view>
+
+      <button class="press-cta" bindtap="restartSession">再来一轮 · 温故知新</button>
+      <button class="press-secondary" bindtap="openAtlas">逛逛知识星图图鉴</button>
+      <button class="press-rest-btn" bindtap="goHome">收好印台，回到首页</button>
+    </view>
+  </block>
+</view>

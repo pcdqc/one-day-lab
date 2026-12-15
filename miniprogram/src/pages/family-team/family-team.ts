@@ -1,5 +1,5 @@
 import { newRadio, radioAction, skies, places } from "./mood-radio.ts";
-import { reviewed, catalog, readFamilySnapshot, readStateChecked, patchState, childBudget, addSticker, goHome, familyClearEpoch } from "../../lib/family.ts";
+import { reviewed, catalog, knowledgeAtlasUrl, readFamilySnapshot, readStateChecked, patchState, childBudget, addSticker, goHome, familyClearEpoch } from "../../lib/family.ts";
 import { createMotion, reduceMotion, motionFrame, motionActor, type MotionState, type MotionAction, type MoveId } from "../../../../packages/family/motion.ts";
 import { createMotionAudio, type MotionAudio } from "../../../../packages/family/motion-audio.ts";
 const missions = [
@@ -119,6 +119,16 @@ Page({
   },
   countsPlayTime() {
     return this.data.view === "radio" ? this.data.radio.phase !== "end" : ["handoff", "play"].includes(this.data.view);
+  },
+  openSkyKnowledge() {
+    const map: Record<string, string> = {
+      sun: "sci-shadow-length",
+      cloud: "idiom-bo-yun-jian-ri",
+      rain: "sci-cloud-to-rain",
+      wind: "sci-how-wind-blows",
+    };
+    const id = map[this.data.radio.skyId] ?? "emo-weather-name";
+    wx.navigateTo({ url: `${knowledgeAtlasUrl}?id=${encodeURIComponent(id)}` });
   },
   playRadioCue(kind: "tune" | "onair" | "echo") {
     if (!this._visible || !this.data.soundEnabled || !this._audio) return;

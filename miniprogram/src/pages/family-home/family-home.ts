@@ -5,6 +5,9 @@ import {
   grantAdult,
   reviewed,
   leanLaunch,
+  idiomPressUrl,
+  knowledgeAtlasUrl,
+  readKnowledgeCounts,
   familyClearEpoch, paperFoxPrepared, preparePaperFox, paperHidePrepared, preparePaperHide,
 } from "../../lib/family.ts";
 import {
@@ -20,6 +23,7 @@ Page({
     mode: "role",
     gate: false,
     state: readState(),
+    knowledge: readKnowledgeCounts(),
     message: "",
     challenge: "",
     destination: "adult",
@@ -58,7 +62,7 @@ Page({
   retryStorage() {
     const result = this.data.activity ? readFamilySnapshot(false) : readStateChecked();
     if (!result.ok) { this.readPending(); return false; }
-    this.setData({ state: result.state, storageUnavailable: false });
+    this.setData({ state: result.state, knowledge: readKnowledgeCounts(), storageUnavailable: false });
     if (this.data.activity && result.state.budget.restUntil > Date.now()) this.setData({ activity: "" });
     return true;
   },
@@ -202,6 +206,24 @@ Page({
   },
   radio() {
     this.preparePlay("team", "radio");
+  },
+  idiomPress() {
+    wx.navigateTo({
+      url: idiomPressUrl,
+      fail: (err) => {
+        console.error("idiomPress navigateTo failed:", err);
+        wx.showToast({ title: "印坊暂未打开，请重试", icon: "none" });
+      },
+    });
+  },
+  knowledgeAtlas() {
+    wx.navigateTo({
+      url: knowledgeAtlasUrl,
+      fail: (err) => {
+        console.error("knowledgeAtlas navigateTo failed:", err);
+        wx.showToast({ title: "图鉴暂未打开，请重试", icon: "none" });
+      },
+    });
   },
   preparePlay(destination: "kids" | "team", activity: "" | "motion" | "radio" = "") {
     this.setData({ destination, challenge: "", activity });

@@ -126,6 +126,7 @@
         <text class="radio-tip-text">听众小纸条：{{radio.second?'孩子只需认真听，不用替大人出主意':'先轻轻复述“我听到你说……”，不急着给建议'}}</text>
       </view>
       <button class="radio-main" data-action="listen" data-token="{{radioToken}}" bindtap="radioTap">我说好了，交给听众回应</button>
+      <button class="radio-knowledge-link" bindtap="openSkyKnowledge">探索「{{radio.sky}}」里的科学小知识与成语 ›</button>
     </block>
 
     <block wx:elif="{{radio.phase==='listen'}}">
@@ -163,6 +164,7 @@
       <view class="radio-title radio-center">今天的小电台收播啦</view>
       <view class="radio-rest-copy">{{radio.completedCount>=2?'两份心情都收到了暖光回波。现在放下手机，一起抱一抱或歇一会儿吧。':radio.completedCount===1?'刚才的倾听已经收到暖光回波。现在放下手机，一起歇一会儿或抱一抱吧。':'不想说也没关系。把手机放下，安静坐一会儿或一起玩点别的吧。'}}</view>
       <button class="radio-rest-btn" data-action="finish" data-token="{{radioToken}}" bindtap="radioTap">回到首页</button>
+      <button class="radio-knowledge-link" bindtap="openSkyKnowledge">去知识星图逛逛天气小知识 ›</button>
     </block>
 
     <button wx:if="{{radio.phase!=='end'}}" class="radio-skip" data-action="skip" data-token="{{radioToken}}" bindtap="radioTap">今天不想说，跳过这一轮</button>

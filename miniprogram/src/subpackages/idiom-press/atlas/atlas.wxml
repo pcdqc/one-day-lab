@@ -1,0 +1,93 @@
+<view class="atlas-page {{large?'large':''}}">
+  <!-- 1. Top Apricot Knowledge Progress Hero Card -->
+  <view class="atlas-hero">
+    <image class="atlas-compass" src="/subpackages/idiom-press/assets/atlas-compass.png" mode="aspectFit" aria-hidden="true"/>
+    <view class="atlas-hero-copy">
+      <view class="atlas-hero-title">我的亲子知识星图</view>
+      <view class="atlas-hero-sub">已点亮 {{summary.lit}} / {{summary.total}} 张 · 记牢 {{summary.mastered}} 枚朱红印</view>
+      <view class="atlas-progress-track">
+        <view class="atlas-progress-fill" style="width: {{summary.percent > 0 ? summary.percent : 4}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. Hall Filter Pills -->
+  <scroll-view scroll-x="true" class="atlas-halls-scroll" show-scrollbar="false">
+    <view class="atlas-halls">
+      <button wx:for="{{halls}}" wx:key="id" class="atlas-hall-pill {{selectedHall===item.id?'active':''}}" data-hall="{{item.id}}" bindtap="selectHall">{{item.shortName}}</button>
+    </view>
+  </scroll-view>
+
+  <!-- 3. Interactive Organic Constellation Web Card -->
+  <view wx:if="{{focusCard}}" class="web-card">
+    <view class="web-head">
+      <text class="web-dot" aria-hidden="true"></text>
+      <text class="web-title">知识有机连线</text>
+      <text class="web-hint">点击节点顺藤摸瓜</text>
+    </view>
+
+    <view class="web-stage">
+      <!-- Dotted Constellation Connecting Lines -->
+      <view class="web-line web-line-tl" aria-hidden="true"></view>
+      <view class="web-line web-line-tr" aria-hidden="true"></view>
+      <view class="web-line web-line-bottom" aria-hidden="true"></view>
+
+      <!-- Surrounding Cross-Hall Satellite Nodes -->
+      <button wx:for="{{satellites}}" wx:key="id" class="sat-node {{item.posClass}} sat-hall-{{item.hall}}" data-id="{{item.id}}" bindtap="tapNode">
+        <text class="sat-badge sat-badge-{{item.hall}}">{{item.hallShort}}</text>
+        <text class="sat-text">{{item.shortTitle}}</text>
+      </button>
+
+      <!-- Highlighted Wooden Center Focus Node -->
+      <view class="center-node">
+        <view class="center-node-inner">{{focusCard.title}}</view>
+      </view>
+    </view>
+
+    <!-- Active Node Full Detail & Direct Play CTA -->
+    <view class="detail-box">
+      <view class="detail-top">
+        <view class="detail-icon-wrap hall-bg-{{focusCard.hall}}">
+          <image class="detail-icon" src="{{focusIcon}}" mode="aspectFit" aria-hidden="true"/>
+        </view>
+        <view class="detail-head-copy">
+          <view class="detail-tags">
+            <text class="hall-pill hall-pill-{{focusCard.hall}}">{{focusHallName}} · {{focusCard.subtag}}</text>
+            <text class="mastery-pill {{focusLevel>=2?'mastered':focusLevel===1?'lit':''}}">{{focusLevel>=2?'朱红印 · 已记牢':focusLevel===1?'★ 刚认识':'待探索'}}</text>
+          </view>
+          <view class="detail-name">{{focusCard.title}}<text wx:if="{{focusCard.pinyin}}" class="detail-pinyin"> {{focusCard.pinyin}}</text></view>
+        </view>
+      </view>
+
+      <view class="detail-memory"><text class="detail-mem-key">10秒记住：</text>{{focusCard.memoryLine}}</view>
+      <view class="detail-story">{{focusCard.story}}</view>
+      <view class="detail-example">{{focusCard.example}}</view>
+
+      <view class="detail-links">
+        <button wx:for="{{satellites}}" wx:key="id" class="detail-rel-row" data-id="{{item.id}}" bindtap="tapNode">
+          <text class="detail-rel-tag hall-pill-{{item.hall}}">{{item.hallShort}}</text>
+          <text class="detail-rel-text">{{item.title}} · {{item.reason}}</text>
+          <text class="detail-rel-go" aria-hidden="true">›</text>
+        </button>
+      </view>
+
+      <button wx:if="{{focusCard.hall==='idiom'}}" class="atlas-cta" bindtap="practiceFocusIdiom">去活字印台练「{{focusCard.title}}」 →</button>
+      <button wx:elif="{{focusCard.hall==='emotion'}}" class="atlas-cta" bindtap="openMoodRadio">去心情小电台玩一轮 →</button>
+      <button wx:else class="atlas-cta-soft" bindtap="openIdiomWorkshop">去成语活字印坊盖一轮印 →</button>
+    </view>
+  </view>
+
+  <!-- 4. Classified 2-Column Collectible Knowledge Grid -->
+  <view class="grid-heading">分类图鉴（{{gridCards.length}} 张）</view>
+  <view class="card-grid">
+    <button wx:for="{{gridCards}}" wx:key="id" class="grid-tile {{item.active?'is-focus':''}} {{item.level===0?'unlit':''}}" data-id="{{item.id}}" bindtap="tapNode">
+      <text class="tile-tag hall-pill-{{item.hall}}">{{item.hallShort}}</text>
+      <view class="tile-title">{{item.title}}</view>
+      <view class="tile-foot">
+        <text wx:if="{{item.level>=2}}" class="tile-status status-mastered">记牢</text>
+        <text wx:elif="{{item.level===1}}" class="tile-status status-lit">★ 刚认识</text>
+        <text wx:else class="tile-status status-unlit">去点亮</text>
+      </view>
+    </button>
+  </view>
+</view>

@@ -21,19 +21,32 @@
         </view>
       </view>
       <view class="stage-title">心情小电台</view>
-      <view class="stage-desc">挑一张心情天气卡，拨动旋钮开播，听懂彼此再交换话筒</view>
+      <view class="stage-desc">挑一张天气卡，拨动旋钮开播，听懂彼此再换话筒</view>
       <view class="stage-cta">进入小电台</view>
     </button>
-    <button class="home-feature-card" bindtap="adult">
-      <view class="feature-badge feature-badge-book" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-book.png" mode="aspectFit"/></view>
-      <view class="entry-copy"><view class="entry-title">分龄育儿问答</view><view class="entry-description">0–18 岁 · 212 条可溯源养育锦囊</view></view>
+    <button class="home-feature-card" bindtap="idiomPress">
+      <view class="feature-badge feature-badge-idiom" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-idiom.png" mode="aspectFit"/></view>
+      <view class="entry-copy">
+        <view class="entry-title-row"><text class="entry-title">成语活字印坊</text><text class="entry-pill-lit">已点亮 {{knowledge.lit}}/{{knowledge.total}}</text></view>
+        <view class="entry-description">挑木活字盖红印 · 32 个成语闯关</view>
+      </view>
       <view class="entry-chevron" aria-hidden="true"></view>
     </button>
-    <button class="home-feature-card" bindtap="team">
-      <view class="feature-badge feature-badge-toys" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-toys.png" mode="aspectFit"/></view>
-      <view class="entry-copy"><view class="entry-title">更多亲子同屏玩法</view><view class="entry-description">动作音乐火车 · 一起找一找</view></view>
+    <button class="home-feature-card" bindtap="knowledgeAtlas">
+      <view class="feature-badge feature-badge-atlas" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-atlas.png" mode="aspectFit"/></view>
+      <view class="entry-copy"><view class="entry-title">知识星图图鉴</view><view class="entry-description">成语 · 科学 · 民俗 · 情绪，48 卡串联</view></view>
       <view class="entry-chevron" aria-hidden="true"></view>
     </button>
+    <view class="home-dual-row">
+      <button class="home-compact-card" bindtap="adult">
+        <view class="feature-badge feature-badge-book compact-badge" aria-hidden="true"><image class="feature-art compact-art" src="/assets/mood-radio/home-book.png" mode="aspectFit"/></view>
+        <view class="entry-copy"><view class="compact-title">分龄育儿问答</view><view class="compact-desc">212 条可溯源</view></view>
+      </button>
+      <button class="home-compact-card" bindtap="team">
+        <view class="feature-badge feature-badge-toys compact-badge" aria-hidden="true"><image class="feature-art compact-art" src="/assets/mood-radio/home-toys.png" mode="aspectFit"/></view>
+        <view class="entry-copy"><view class="compact-title">更多同屏玩法</view><view class="compact-desc">火车 · 找一找</view></view>
+      </button>
+    </view>
    </view>
    <view class="footnote home-footer">不用登录 · 不录音不存对话 · 仅留本机</view>
   </block>

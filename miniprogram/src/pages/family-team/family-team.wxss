@@ -347,6 +347,8 @@
 .radio-large .radio-secondary{font-size:21px;min-height:56px}
 .family .radio .radio-skip{width:100%;min-height:36px;padding:4px 8px;background:transparent;border:0;color:#8e7967;font-size:13.5px;font-weight:500;margin-top:0}
 .radio-large .radio-skip{font-size:18px;min-height:44px}
+.family .radio .radio-knowledge-link{width:100%;min-height:38px;padding:6px 12px;border-radius:999px;background:#f4ead8;border:1px solid #e7d4b6;color:#7a5630;font-size:13px;font-weight:700;margin-top:2px}
+.radio-large .radio-knowledge-link{font-size:17px;min-height:44px}
 
 /* Goodnight Rest Screen (Screen 4 1:1) */
 .radio-goodnight-stage{position:relative;display:flex;justify-content:center;align-items:center;padding:10px 0 4px}

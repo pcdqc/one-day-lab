@@ -1,0 +1,123 @@
+/* Idiom Movable-Type Workshop — 1:1 UI Design Standard v1 */
+page{background:#faf3e6}
+.press-page{min-height:100vh;padding:8px 16px 26px;box-sizing:border-box;color:#3a2d24;background:radial-gradient(circle at 50% 0%,#fff4dc 0%,#faf3e6 54%);font-family:-apple-system,"PingFang SC",sans-serif}
+.press-page button{margin:0;padding:0;border:0;background:transparent;box-sizing:border-box;line-height:1.4;font-family:inherit;white-space:normal}
+.press-page button::after{border:none}
+
+/* Top Status Row */
+.press-top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.press-top-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.press-pill-honey{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#f4e2c2;color:#7a5630;font-size:13px;font-weight:750;white-space:nowrap;flex-shrink:0}
+.press-pill-sage,.press-page .press-pill-sage{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:5px 12px;border-radius:999px;background:#e4f0e4;color:#496f52;font-size:13px;font-weight:750;min-height:30px;white-space:nowrap;flex-shrink:0}
+.press-pill-gold{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#fde6c4;color:#9d4d20;font-size:13px;font-weight:750;white-space:nowrap;flex-shrink:0}
+.press-page .press-sound-btn{width:30px;height:30px;border-radius:50%;background:#fffbf2;border:1px solid #e5d5bc;color:#7a6350;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.press-page .press-sound-btn.on{background:#e4f0e4;border-color:#8cb895;color:#2f6241;font-weight:700}
+.large .press-pill-honey,.large .press-pill-sage,.large .press-pill-gold{font-size:16px}
+
+/* Theme Filter Strip */
+.press-themes-scroll{width:100%;white-space:nowrap;margin-bottom:10px}
+.press-themes{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:2px 0;white-space:nowrap}
+.press-page .press-theme-chip{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:999px;background:#fffdf8;border:1px solid #eadcc6;color:#6e5948;font-size:12.5px;font-weight:650;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 6px rgba(145,104,58,0.06)}
+.press-page .press-theme-chip.active{background:#ee764a;border-color:#ee764a;color:#fff;font-weight:750;box-shadow:0 3px 8px rgba(238,118,74,0.25)}
+.large .press-theme-chip{font-size:16px;padding:7px 14px}
+
+/* Honey-Oak Wooden Printing Bench & Clue Scroll */
+.bench-wrap{position:relative;margin-bottom:16px}
+.bench-scroll-card{margin:0 8px;padding:12px 14px 16px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#fffdf8 0%,#fbf3e2 100%);border:3px solid #ddb079;border-bottom:0;box-shadow:inset 0 2px 0 rgba(255,255,255,0.8)}
+.bench-scroll-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bench-mini-seal{width:26px;height:26px;flex-shrink:0}
+.bench-mode-tag{font-size:12px;font-weight:750;padding:2px 9px;border-radius:999px;background:#f7e8ce;color:#825a2b}
+.bench-mode-tag.review{background:#fde5d6;color:#b84c25}
+.bench-clue{font-size:16px;font-weight:700;line-height:1.5;color:#3a2d24}
+.large .bench-clue{font-size:20px}
+
+.wooden-frame{position:relative;padding:12px 12px 14px;border-radius:18px;background:linear-gradient(180deg,#e7bc86 0%,#d7a063 55%,#c58a4b 100%);border:2px solid #b57b3d;box-shadow:0 8px 0 #a36a30,0 14px 24px rgba(138,93,46,0.2)}
+.frame-shake{animation:bench-wiggle 320ms ease-in-out}
+@keyframes bench-wiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.slot-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.press-page .type-slot{position:relative;width:100%;height:68px;border-radius:13px;background:#b98249;box-shadow:inset 0 3px 6px rgba(74,45,18,0.38);display:flex;align-items:center;justify-content:center;padding:4px}
+.slot-empty{width:100%;height:100%;border-radius:10px;border:2px dashed rgba(255,244,218,0.72);box-sizing:border-box}
+.slot-block{width:100%;height:100%;border-radius:10px;background:linear-gradient(180deg,#f9e1b7 0%,#e7be82 100%);border:1.5px solid #c79355;box-shadow:0 3px 0 #9f6a34,inset 0 2px 0 rgba(255,255,255,0.65);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#4a2f18}
+.press-page .type-slot.wrong .slot-block{background:linear-gradient(180deg,#ffe0d4 0%,#f7baa4 100%);border-color:#d85a35;color:#a12c12}
+.press-page .type-slot.hinted .slot-block{border-color:#6e9e7a;background:linear-gradient(180deg,#f2f9ee 0%,#dfeedc 100%)}
+.bench-inkpad{position:absolute;right:8px;bottom:-22px;width:54px;height:54px;z-index:4;filter:drop-shadow(0 6px 8px rgba(130,62,36,0.25));pointer-events:none}
+
+.press-feedback{margin:-4px 0 8px;padding:8px 12px;border-radius:14px;background:#fff1de;border:1px solid #efc594;color:#a14a22;font-size:13.5px;font-weight:650;text-align:center}
+.large .press-feedback{font-size:17px}
+
+/* 4x2 Carved Wooden Movable-Type Tray */
+.tray-header{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+.tray-title{font-size:14px;font-weight:750;color:#5a4636}
+.large .tray-title{font-size:18px}
+.press-page .press-hint-btn{width:auto;min-height:32px;padding:4px 12px;border-radius:999px;background:#fffbf2;border:1.5px solid #e6d1ae;color:#7a5630;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(145,104,58,0.08)}
+.large .press-hint-btn{font-size:17px;min-height:40px}
+
+.tray-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.press-page .wood-tile{width:100%;height:68px;border-radius:14px;background:linear-gradient(180deg,#fae3ba 0%,#e6ba7d 85%,#d5a05e 100%);border:1.5px solid #c58d4e;box-shadow:0 4px 0 #a97036,0 6px 12px rgba(138,93,46,0.16),inset 0 2px 0 rgba(255,255,255,0.65);display:flex;align-items:center;justify-content:center;transition:transform 120ms ease}
+.press-page .wood-tile:active{transform:translateY(3px);box-shadow:0 1px 0 #a97036}
+.press-page .wood-tile.used{background:#f3e6cf;border:1.5px dashed #dec8a4;box-shadow:inset 0 2px 4px rgba(138,93,46,0.12);opacity:0.48}
+.wood-char{font-size:28px;font-weight:800;color:#4a2f18;line-height:1}
+.large .wood-char,.large .slot-block{font-size:32px}
+
+/* Dimensional 3D Coral CTA */
+.press-page .press-cta{width:100%;min-height:52px;padding:12px 18px;border-radius:999px;background:linear-gradient(180deg,#f5885b 0%,#ee764a 60%,#e36639 100%);color:#fff;font-size:18px;font-weight:800;box-shadow:0 5px 0 #c5532a,0 8px 18px rgba(227,102,57,0.26);display:flex;align-items:center;justify-content:center}
+.press-page .press-cta:active{transform:translateY(3px);box-shadow:0 2px 0 #c5532a}
+.press-page .press-cta[disabled]{background:#e5d9c6;color:#9d8c7b;box-shadow:none}
+.press-page .press-secondary{width:100%;min-height:48px;margin-top:10px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#fffbf0 0%,#f7e7c8 100%);border:1.5px solid #dfbf91;color:#4a3423;font-size:16px;font-weight:750;box-shadow:0 3px 0 #d9ba8c;display:flex;align-items:center;justify-content:center}
+.press-page .press-rest-btn{width:100%;min-height:48px;margin-top:10px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#7eaf8a 0%,#6e9e7a 60%,#5f8e6b 100%);color:#fff;font-size:16px;font-weight:800;box-shadow:0 4px 0 #4d7858;display:flex;align-items:center;justify-content:center}
+.press-page .press-quiet-link{width:100%;min-height:38px;margin-top:4px;color:#8e7967;font-size:13.5px;display:flex;align-items:center;justify-content:center}
+.large .press-cta{font-size:22px}.large .press-quiet-link{font-size:17px}
+
+/* ==================== PHASE 2: STAMPED KNOWLEDGE POSTCARD ==================== */
+.stamped-postcard{background:#fffdf7;border-radius:22px;padding:16px;margin:4px 0 14px;border:2px dashed #e2cda9;box-shadow:0 0 0 5px #fffdf7,0 10px 26px rgba(145,104,58,0.12);display:flex;flex-direction:column;gap:12px}
+.stamped-tags{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stamped-hero{display:flex;align-items:center;gap:16px;padding:4px 0}
+.cinnabar-seal{width:88px;height:88px;flex-shrink:0;border-radius:16px;border:4px solid #c9442e;background:#fff7f2;padding:5px;box-sizing:border-box;box-shadow:0 4px 12px rgba(201,68,46,0.18);animation:seal-slam 360ms cubic-bezier(.22,1.4,.36,1)}
+@keyframes seal-slam{0%{transform:scale(1.45) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0deg);opacity:1}}
+.seal-grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);align-items:center;justify-items:center;border:1.5px solid rgba(201,68,46,0.35);border-radius:9px}
+.seal-ch{font-size:27px;font-weight:900;color:#c9442e;line-height:1}
+.stamped-title-box{flex:1;min-width:0}
+.stamped-pinyin{font-size:14px;color:#8a725d;letter-spacing:0.6px}
+.stamped-word{font-size:28px;font-weight:900;color:#3a2d24;letter-spacing:2px;margin-top:2px}
+.large .stamped-pinyin{font-size:18px}.large .stamped-word{font-size:32px}
+
+.memory-strip{padding:10px 12px;border-radius:14px;background:#faeccf;color:#62421e;font-size:14.5px;line-height:1.55;font-weight:650}
+.memory-label{font-weight:800;color:#a5481d}
+.stamped-story{font-size:15px;line-height:1.68;color:#4a392c}
+.stamped-example{font-size:14px;line-height:1.6;color:#7a6350;padding-top:6px;border-top:1px dashed #ecdec7}
+.example-label{font-weight:750;color:#5a4636}
+.large .memory-strip,.large .stamped-story,.large .stamped-example{font-size:19px}
+
+/* Cross-Topic Related Cards */
+.related-section{margin-bottom:14px}
+.related-heading{font-size:15px;font-weight:800;color:#4a392c;margin:0 2px 8px}
+.large .related-heading{font-size:19px}
+.press-page .related-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:9px;border-radius:18px;background:#fffdf8;border:1px solid #f0e3ce;box-shadow:0 6px 16px rgba(145,104,58,0.08);text-align:left}
+.press-page .related-card:active{transform:translateY(2px);background:#fff8ec}
+.related-icon-box{width:46px;height:46px;border-radius:14px;background:#f8f0e2;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.hall-tint-science .related-icon-box{background:#eaf4fa}
+.hall-tint-culture .related-icon-box{background:#fdf0d8}
+.hall-tint-emotion .related-icon-box{background:#fcebe0}
+.hall-tint-idiom .related-icon-box{background:#eaf3ea}
+.related-icon{width:36px;height:36px;display:block}
+.related-copy{flex:1;min-width:0}
+.related-hall-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:750}
+.hall-tag-science{background:#dff0f8;color:#2f6780}
+.hall-tag-culture{background:#f8e6c6;color:#825a2b}
+.hall-tag-emotion{background:#fde6d8;color:#a84c27}
+.hall-tag-idiom{background:#e4f0e4;color:#496f52}
+.related-title{font-size:16px;font-weight:750;color:#3a2d24;margin-top:3px}
+.related-reason{font-size:12.5px;color:#826c5a;margin-top:2px}
+.large .related-title{font-size:20px}.large .related-reason{font-size:16px}
+.related-chevron{width:8px;height:8px;flex-shrink:0;border-top:2px solid #bfa78f;border-right:2px solid #bfa78f;transform:rotate(45deg)}
+
+/* ==================== PHASE 3: 5-SEAL SUMMARY SCROLL ==================== */
+.summary-stage{display:flex;flex-direction:column;align-items:center;padding:8px 0 12px;text-align:center}
+.summary-mascot{width:112px;height:112px;margin-bottom:8px;filter:drop-shadow(0 8px 14px rgba(176,84,48,0.18))}
+.summary-title{font-size:23px;font-weight:800;color:#3a2d24;margin:8px 0 4px}
+.summary-sub{font-size:14px;color:#7a6350;margin-bottom:14px}
+.summary-seals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin-bottom:18px}
+.press-page .mini-seal-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:16px;background:#fffdf8;border:1px solid #f0e3ce;box-shadow:0 5px 12px rgba(145,104,58,0.08)}
+.mini-seal-stamp{width:54px;height:54px;border-radius:10px;border:2.5px solid #c9442e;background:#fff7f2;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#c9442e;font-size:18px;font-weight:900;line-height:1.15}
+.mini-seal-name{font-size:13px;font-weight:750;color:#3a2d24}
+@media(prefers-reduced-motion:reduce){.cinnabar-seal,.frame-shake{animation:none}}

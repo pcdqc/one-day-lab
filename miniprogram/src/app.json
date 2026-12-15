@@ -38,6 +38,7 @@
     ]
   },
   "subPackages": [
+    {"root": "subpackages/idiom-press", "pages": ["play/play", "atlas/atlas"]},
     {"root": "subpackages/packing-box", "pages": ["play/play"]},
     {"root": "subpackages/balance-workshop", "pages": ["play/play"]},
     {"root": "subpackages/water-share", "pages": ["play/play"]},

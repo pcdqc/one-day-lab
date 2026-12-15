@@ -20,6 +20,12 @@ export const reviewed =
 declare const __LEAN_LAUNCH__: boolean;
 export const leanLaunch =
   typeof __LEAN_LAUNCH__ !== "undefined" && __LEAN_LAUNCH__;
+export const idiomPressUrl = leanLaunch
+  ? "/pages/family-idiom/family-idiom"
+  : "/subpackages/idiom-press/play/play";
+export const knowledgeAtlasUrl = leanLaunch
+  ? "/pages/family-atlas/family-atlas"
+  : "/subpackages/idiom-press/atlas/atlas";
 export const catalog = data as unknown as {
   version: number;
   status: string;
@@ -313,10 +319,31 @@ export function childBudget(active: boolean): Budget | null {
   const result = readFamilySnapshot(active);
   return result.ok ? result.budget : null;
 }
+export const KNOWLEDGE_TOTAL = 48;
+export function readKnowledgeCounts(): { lit: number; mastered: number; total: number } {
+  try {
+    const raw = wx.getStorageSync("family-knowledge:v1") as { version?: unknown; cards?: Record<string, { level?: unknown }> } | undefined;
+    if (!raw || raw.version !== 1 || !raw.cards || typeof raw.cards !== "object") {
+      return { lit: 0, mastered: 0, total: KNOWLEDGE_TOTAL };
+    }
+    let lit = 0;
+    let mastered = 0;
+    for (const v of Object.values(raw.cards)) {
+      if (v && typeof v === "object") {
+        if (v.level === 2) { lit++; mastered++; }
+        else if (v.level === 1) lit++;
+      }
+    }
+    return { lit, mastered, total: KNOWLEDGE_TOTAL };
+  } catch {
+    return { lit: 0, mastered: 0, total: KNOWLEDGE_TOTAL };
+  }
+}
 export function clearFamily() {
   if (!clearAvatar()) return false;
   try {
     wx.removeStorageSync(KEY);
+    try { wx.removeStorageSync("family-knowledge:v1"); } catch { /* optional knowledge progress */ }
     liveBudget = null; budgetSessionStarted = false; lastGood = null; storedSeen = false; adultRevoked = true;
     trialFault = false;
     ++clearEpoch;
