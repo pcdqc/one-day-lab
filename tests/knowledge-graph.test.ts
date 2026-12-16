@@ -12,6 +12,7 @@ import {
   KNOWLEDGE_HALLS,
   markCardExplored,
   progressOf,
+  recordAtlasQuiz,
   recordIdiomAttempt,
   summarizeKnowledge,
 } from '../packages/family/knowledge-graph.ts';
@@ -38,6 +39,7 @@ test('知识星图包含 48 张跨学科有机互联卡片，所有关联边与�
     if (card.hall === 'idiom') {
       assert.ok(card.pinyin && card.chars && card.distractors);
       assert.equal(card.chars.length, 4);
+      assert.equal(card.chars.join(''), card.title, `${card.id} chars must match exact 4-char title`);
       assert.equal(card.distractors.length, 4);
       const tray = createTileTray(card, 1);
       assert.equal(tray.length, 8);
@@ -48,6 +50,11 @@ test('知识星图包含 48 张跨学科有机互联卡片，所有关联边与�
       for (const d of card.distractors) {
         assert.ok(!card.chars.includes(d), `${card.id} distractor ${d} overlaps target chars`);
       }
+    } else {
+      assert.ok(card.quiz, `${card.id} non-idiom card must include interactive 10s quiz`);
+      assert.equal(card.quiz.options.length, 2);
+      assert.ok(card.quiz.answerIndex === 0 || card.quiz.answerIndex === 1);
+      assert.ok(card.quiz.question.length > 0 && card.quiz.praise.length > 0 && card.quiz.gentleHint.length > 0);
     }
   }
 });
@@ -94,4 +101,37 @@ test('温故知新复习引擎与三阶点亮记忆度正确工作并支持无�
     const linked = cardForRadioSky(sky);
     assert.ok(linked && linked.related.length >= 2);
   }
+});
+
+test('全部主题跨四类交错出题、同日连刷不立刻复读、次日触发间隔复习且星图小考可盖朱红印', () => {
+  let state = emptyKnowledgeState();
+  // Round 1 in 全部主题 must cover all 4 idiom themes
+  const r1 = buildPressSession(state, { theme: '全部主题', today: '2026-12-16', size: 5 });
+  assert.equal(r1.length, 5);
+  const r1Themes = new Set(r1.map(s => s.card.subtag));
+  assert.equal(r1Themes.size, 4, `Round 1 should span all 4 themes, got ${[...r1Themes].join(',')}`);
+
+  // Solve all 5 cleanly on Day 1
+  for (const item of r1) {
+    state = recordIdiomAttempt(state, item.card.id, true, false, '2026-12-16').state;
+  }
+
+  // Same-day Round 2 surfaces 5 fresh idioms rather than immediately repeating clean Round 1 cards
+  const r2SameDay = buildPressSession(state, { theme: '全部主题', today: '2026-12-16', size: 5 });
+  assert.equal(r2SameDay.length, 5);
+  const r1Ids = new Set(r1.map(s => s.card.id));
+  assert.ok(r2SameDay.every(s => !r1Ids.has(s.card.id) && !s.isReview), 'Same-day clean round 2 should serve fresh cards');
+
+  // Next day triggers spaced review (up to 2 due level-1 cards from Day 1 + 3 fresh cards)
+  const r2NextDay = buildPressSession(state, { theme: '全部主题', today: '2026-12-17', size: 5 });
+  assert.equal(r2NextDay.filter(s => s.isReview).length, 2);
+  assert.equal(r2NextDay.filter(s => !s.isReview).length, 3);
+
+  // Interactive Atlas 10-second quiz promotes science card directly to level 2 (朱红印记牢)
+  const wrongQ = recordAtlasQuiz(state, 'sci-cloud-to-rain', false, '2026-12-16');
+  assert.equal(wrongQ.level, 1);
+  assert.equal(wrongQ.leveledUp, false);
+  const rightQ = recordAtlasQuiz(wrongQ.state, 'sci-cloud-to-rain', true, '2026-12-16');
+  assert.equal(rightQ.level, 2);
+  assert.equal(rightQ.leveledUp, true);
 });

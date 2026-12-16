@@ -63,6 +63,28 @@
       <view class="detail-story">{{focusCard.story}}</view>
       <view class="detail-example">{{focusCard.example}}</view>
 
+      <!-- Interactive 10-Second Parent-Child Mini Quiz for Science / Culture / Emotion Cards -->
+      <view wx:if="{{focusCard.quiz}}" class="quiz-box">
+        <view class="quiz-head">
+          <text class="quiz-badge">亲子 10 秒小考</text>
+          <text class="quiz-goal {{focusLevel>=2?'done':''}}">{{focusLevel>=2?'已盖朱红印':'答对盖朱红印'}}</text>
+        </view>
+        <view class="quiz-q">{{focusCard.quiz.question}}</view>
+        <view class="quiz-opts">
+          <button
+            wx:for="{{focusCard.quiz.options}}"
+            wx:key="index"
+            class="quiz-opt {{quizPicked===index && quizStatus==='correct'?'correct':''}} {{quizPicked===index && quizStatus==='retry'?'retry':''}}"
+            data-index="{{index}}"
+            bindtap="answerQuiz"
+          >
+            <text class="quiz-letter">{{index===0?'A':'B'}}</text>
+            <text class="quiz-opt-text">{{item}}</text>
+          </button>
+        </view>
+        <view wx:if="{{quizFeedback}}" class="quiz-feedback {{quizStatus}}">{{quizFeedback}}</view>
+      </view>
+
       <view class="detail-links">
         <button wx:for="{{satellites}}" wx:key="id" class="detail-rel-row" data-id="{{item.id}}" bindtap="tapNode">
           <text class="detail-rel-tag hall-pill-{{item.hall}}">{{item.hallShort}}</text>

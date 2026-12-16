@@ -1,6 +1,7 @@
 import {
   emptyKnowledgeState,
   markCardExplored,
+  recordAtlasQuiz,
   recordIdiomAttempt,
   summarizeKnowledge,
   type KnowledgeState,
@@ -59,6 +60,12 @@ export function exploreKnowledgeCard(id: string, now = Date.now()) {
 
 export function submitIdiomAttempt(id: string, correct: boolean, usedHint: boolean, now = Date.now()) {
   const result = recordIdiomAttempt(readKnowledgeState(), id, correct, usedHint, localDayStamp(now));
+  saveKnowledgeState(result.state);
+  return { ...result, summary: summarizeKnowledge(result.state) };
+}
+
+export function submitAtlasQuiz(id: string, correct: boolean, now = Date.now()) {
+  const result = recordAtlasQuiz(readKnowledgeState(), id, correct, localDayStamp(now));
   saveKnowledgeState(result.state);
   return { ...result, summary: summarizeKnowledge(result.state) };
 }

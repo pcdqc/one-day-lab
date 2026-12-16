@@ -16,8 +16,8 @@ page{background:#faf3e6}
 
 /* 2. Hall Filter Pills */
 .atlas-halls-scroll{width:100%;white-space:nowrap;margin-bottom:12px}
-.atlas-halls{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:2px 0;white-space:nowrap}
-.atlas-page .atlas-hall-pill{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:999px;background:#fffdf8;border:1px solid #eadcc6;color:#6e5948;font-size:12.5px;font-weight:700;text-align:center;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 8px rgba(145,104,58,0.06)}
+.atlas-halls{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:5px;padding:2px 0;white-space:nowrap}
+.atlas-page .atlas-hall-pill{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:999px;background:#fffdf8;border:1px solid #eadcc6;color:#6e5948;font-size:12px;font-weight:700;text-align:center;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 8px rgba(145,104,58,0.06)}
 .atlas-page .atlas-hall-pill.active{background:linear-gradient(180deg,#f5885b 0%,#ee764a 100%);border-color:#ee764a;color:#fff;box-shadow:0 3px 8px rgba(238,118,74,0.28)}
 .large .atlas-hall-pill{font-size:16px;padding:7px 14px}
 
@@ -78,6 +78,27 @@ page{background:#faf3e6}
 .detail-example{font-size:13.5px;line-height:1.55;color:#7a6350}
 .large .detail-name{font-size:22px}.large .detail-memory,.large .detail-story,.large .detail-example{font-size:18px}
 
+/* Interactive 10-Second Parent-Child Mini Quiz */
+.quiz-box{margin-top:4px;padding:12px;border-radius:16px;background:#fff8eb;border:1.5px dashed #e6cba0;display:flex;flex-direction:column;gap:8px}
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quiz-badge{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:#f7e2be;color:#7e5322}
+.quiz-goal{font-size:11.5px;font-weight:750;padding:2px 8px;border-radius:999px;background:#fffdf8;border:1px solid #ead8bc;color:#8e7257}
+.quiz-goal.done{background:#fde4dc;border-color:#ebada0;color:#bd3e26}
+.quiz-q{font-size:14.5px;font-weight:750;line-height:1.5;color:#3a2d24}
+.quiz-opts{display:flex;flex-direction:column;gap:7px}
+.atlas-page .quiz-opt{width:100%;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:#fffdf8;border:1.5px solid #e9d9bf;color:#3a2d24;box-shadow:0 2px 6px rgba(145,104,58,0.06)}
+.atlas-page .quiz-opt:active{transform:translateY(1px);background:#fdf5e6}
+.atlas-page .quiz-opt.correct{background:#eaf5ea;border-color:#6e9e7a;color:#275234}
+.atlas-page .quiz-opt.retry{background:#fff0ea;border-color:#e08a6c;color:#9b3c1c}
+.quiz-letter{width:22px;height:22px;border-radius:50%;background:#f4e3c5;color:#7a5328;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.quiz-opt.correct .quiz-letter{background:#6e9e7a;color:#fff}
+.quiz-opt.retry .quiz-letter{background:#e37a57;color:#fff}
+.quiz-opt-text{flex:1;min-width:0;font-size:13.5px;font-weight:650;line-height:1.45}
+.quiz-feedback{padding:8px 10px;border-radius:11px;font-size:13px;line-height:1.5;font-weight:650}
+.quiz-feedback.correct{background:#e4f2e5;color:#2b5d39}
+.quiz-feedback.retry{background:#feecdc;color:#9c4a1d}
+.large .quiz-q{font-size:18px}.large .quiz-opt-text,.large .quiz-feedback{font-size:17px}
+
 .detail-links{display:flex;flex-direction:column;gap:6px;margin-top:2px}
 .atlas-page .detail-rel-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:12px;background:#faf4e8;border:1px solid #eee0c9}
 .detail-rel-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;flex-shrink:0}
@@ -93,7 +114,7 @@ page{background:#faf3e6}
 .grid-heading{font-size:15px;font-weight:800;color:#4a392c;margin:4px 2px 10px}
 .large .grid-heading{font-size:19px}
 .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.atlas-page .grid-tile{display:flex;flex-direction:column;justify-content:space-between;min-height:94px;padding:12px;border-radius:18px;background:#fffdf8;border:1.5px solid #f0e3ce;box-shadow:0 5px 14px rgba(145,104,58,0.08)}
+.atlas-page .grid-tile{width:100%;display:flex;flex-direction:column;justify-content:space-between;min-height:94px;padding:12px;border-radius:18px;background:#fffdf8;border:1.5px solid #f0e3ce;box-shadow:0 5px 14px rgba(145,104,58,0.08)}
 .atlas-page .grid-tile.unlit{background:#f7f0e2;border-color:#e9dcc6;opacity:0.86}
 .atlas-page .grid-tile.is-focus{border:2px solid #ee764a;box-shadow:0 6px 16px rgba(238,118,74,0.2)}
 .tile-tag{align-self:flex-start;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:750}

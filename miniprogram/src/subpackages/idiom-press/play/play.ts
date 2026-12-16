@@ -221,6 +221,19 @@ Page({
     });
   },
 
+  clearSlots() {
+    if (this.data.phase !== 'press' || this.data.filledCount === 0) return;
+    const tiles = this.data.tiles.map(t => ({ ...t, used: false }));
+    this.playCue('tap');
+    this.setData({
+      slots: emptySlots(),
+      tiles,
+      filledCount: 0,
+      feedback: '',
+      shake: false,
+    });
+  },
+
   useHint() {
     if (this.data.phase !== 'press' || !this.data.card?.chars) return;
     const targetChars = this.data.card.chars;

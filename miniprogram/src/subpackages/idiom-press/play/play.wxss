@@ -16,8 +16,8 @@ page{background:#faf3e6}
 
 /* Theme Filter Strip */
 .press-themes-scroll{width:100%;white-space:nowrap;margin-bottom:10px}
-.press-themes{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:2px 0;white-space:nowrap}
-.press-page .press-theme-chip{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:999px;background:#fffdf8;border:1px solid #eadcc6;color:#6e5948;font-size:12.5px;font-weight:650;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 6px rgba(145,104,58,0.06)}
+.press-themes{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:5px;padding:2px 0;white-space:nowrap}
+.press-page .press-theme-chip{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:999px;background:#fffdf8;border:1px solid #eadcc6;color:#6e5948;font-size:12px;font-weight:650;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 6px rgba(145,104,58,0.06)}
 .press-page .press-theme-chip.active{background:#ee764a;border-color:#ee764a;color:#fff;font-weight:750;box-shadow:0 3px 8px rgba(238,118,74,0.25)}
 .large .press-theme-chip{font-size:16px;padding:7px 14px}
 
@@ -42,15 +42,17 @@ page{background:#faf3e6}
 .press-page .type-slot.hinted .slot-block{border-color:#6e9e7a;background:linear-gradient(180deg,#f2f9ee 0%,#dfeedc 100%)}
 .bench-inkpad{position:absolute;right:8px;bottom:-22px;width:54px;height:54px;z-index:4;filter:drop-shadow(0 6px 8px rgba(130,62,36,0.25));pointer-events:none}
 
-.press-feedback{margin:-4px 0 8px;padding:8px 12px;border-radius:14px;background:#fff1de;border:1px solid #efc594;color:#a14a22;font-size:13.5px;font-weight:650;text-align:center}
+.press-feedback{margin:14px 0 6px;padding:8px 12px;border-radius:14px;background:#fff1de;border:1px solid #efc594;color:#a14a22;font-size:13.5px;font-weight:650;text-align:center}
 .large .press-feedback{font-size:17px}
 
 /* 4x2 Carved Wooden Movable-Type Tray */
-.tray-header{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+.tray-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 2px 8px}
+.tray-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .tray-title{font-size:14px;font-weight:750;color:#5a4636}
 .large .tray-title{font-size:18px}
-.press-page .press-hint-btn{width:auto;min-height:32px;padding:4px 12px;border-radius:999px;background:#fffbf2;border:1.5px solid #e6d1ae;color:#7a5630;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(145,104,58,0.08)}
-.large .press-hint-btn{font-size:17px;min-height:40px}
+.press-page .press-clear-btn{width:auto;min-height:32px;padding:4px 10px;border-radius:999px;background:#f7efe1;border:1px solid #e3d1b4;color:#826953;font-size:12.5px;font-weight:650;white-space:nowrap;flex-shrink:0}
+.press-page .press-hint-btn{width:auto;min-height:32px;padding:4px 12px;border-radius:999px;background:#fffbf2;border:1.5px solid #e6d1ae;color:#7a5630;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 6px rgba(145,104,58,0.08)}
+.large .press-hint-btn,.large .press-clear-btn{font-size:16px;min-height:40px}
 
 .tray-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .press-page .wood-tile{width:100%;height:68px;border-radius:14px;background:linear-gradient(180deg,#fae3ba 0%,#e6ba7d 85%,#d5a05e 100%);border:1.5px solid #c58d4e;box-shadow:0 4px 0 #a97036,0 6px 12px rgba(138,93,46,0.16),inset 0 2px 0 rgba(255,255,255,0.65);display:flex;align-items:center;justify-content:center;transition:transform 120ms ease}
@@ -117,7 +119,7 @@ page{background:#faf3e6}
 .summary-title{font-size:23px;font-weight:800;color:#3a2d24;margin:8px 0 4px}
 .summary-sub{font-size:14px;color:#7a6350;margin-bottom:14px}
 .summary-seals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin-bottom:18px}
-.press-page .mini-seal-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:16px;background:#fffdf8;border:1px solid #f0e3ce;box-shadow:0 5px 12px rgba(145,104,58,0.08)}
+.press-page .mini-seal-card{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:16px;background:#fffdf8;border:1px solid #f0e3ce;box-shadow:0 5px 12px rgba(145,104,58,0.08)}
 .mini-seal-stamp{width:54px;height:54px;border-radius:10px;border:2.5px solid #c9442e;background:#fff7f2;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#c9442e;font-size:18px;font-weight:900;line-height:1.15}
 .mini-seal-name{font-size:13px;font-weight:750;color:#3a2d24}
 @media(prefers-reduced-motion:reduce){.cinnabar-seal,.frame-shake{animation:none}}

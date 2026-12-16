@@ -10,6 +10,14 @@ export type RelatedLink = {
   reason: string;
 };
 
+export type CardQuiz = {
+  question: string;
+  options: readonly [string, string];
+  answerIndex: 0 | 1;
+  praise: string;
+  gentleHint: string;
+};
+
 export type KnowledgeCard = {
   id: string;
   hall: KnowledgeHall;
@@ -23,6 +31,8 @@ export type KnowledgeCard = {
   /** Optional 4-char movable-type press challenge (present on all idiom cards). */
   chars?: readonly [string, string, string, string];
   distractors?: readonly [string, string, string, string];
+  /** Optional 10-second parent-child interactive mini-quiz (present on all science/culture/emotion cards). */
+  quiz?: CardQuiz;
   /** Optional radio sky tag ('sun' | 'cloud' | 'rain' | 'wind') for Mood Radio cross-links. */
   radioSky?: 'sun' | 'cloud' | 'rain' | 'wind';
   related: readonly RelatedLink[];
@@ -73,7 +83,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     subtag: '自然天气',
     title: '和风细雨',
     pinyin: 'hé fēng xì yǔ',
-    hook: '风轻轻吹、雨细细落，也常用来形容大人和孩子说话温柔不发火——',
+    hook: '春日微风轻轻拂面、毛毛春雨滋润大地，常形容说话温柔不发火——',
     memoryLine: '轻柔的春风配毛毛细雨，也像温柔商量的语气！',
     story: '原本描绘春天温和的风与细密的雨，润物细无声；后来常用来比喻沟通时心平气和、慢慢商量，不急不躁。',
     example: '遇到意见不同时，用和风细雨的方式讲出来，彼此更容易听进去。',
@@ -111,7 +121,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     subtag: '自然天气',
     title: '晴空万里',
     pinyin: 'qíng kōng wàn lǐ',
-    hook: '天空蔚蓝透亮，一眼望出去几万里都没有遮挡的乌云——',
+    hook: '蓝天澄澈透亮，一眼望到遥远天边连一朵乌云也没有——',
     memoryLine: '一眼望到天边都是大晴天，心情也跟着敞亮！',
     story: '“万里”用来夸张天空的辽阔无边，形容天气格外晴朗清爽，也常让人联想到明亮舒畅的好心情。',
     example: '周末晴空万里，很适合和家人一起到公园观察大树和影子。',
@@ -148,7 +158,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     subtag: '自然天气',
     title: '一叶知秋',
     pinyin: 'yī yè zhī qiū',
-    hook: '看到树上飘落第一片变黄的梧桐叶，就猜到秋天快要来了——',
+    hook: '树梢飘落第一片泛黄的梧桐，细心观察便猜到凉爽换季要来了——',
     memoryLine: '一片落叶就能报信，细心观察小线索见微知著！',
     story: '出自《淮南子》，古人观察到梧桐树最先感知凉意并落叶，于是用“见一叶落而知岁之将暮”形容从细小征兆发现大变化。',
     example: '看到蚂蚁忙着搬家、风变凉了，小朋友就能像一叶知秋一样发现天气变化。',
@@ -184,7 +194,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     subtag: '自然天气',
     title: '雨后春笋',
     pinyin: 'yǔ hòu chūn sǔn',
-    hook: '春雨下过以后，泥土吸饱了水，竹林里的嫩竹笋一夜之间冒出好多尖尖——',
+    hook: '一场润物甘霖落完，竹林里尖尖的嫩芽一夜之间冒出好多——',
     memoryLine: '一场春雨后，竹笋呼啦啦全冒头啦！',
     story: '竹笋在湿润的春雨后生长飞快，古人用来比喻新鲜有趣的好点子、好事物一下子大量涌现出来。',
     example: '聊起周末怎么搭积木，孩子的好主意像雨后春笋一样冒个不停。',
@@ -330,7 +340,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     subtag: '动物智慧',
     title: '水落石出',
     pinyin: 'shuǐ luò shí chū',
-    hook: '冬天溪水变浅退下去，藏在水底的石头全露了出来，比喻真相大白——',
+    hook: '秋冬溪流变浅退去，藏在河床下的鹅卵石露了出来，比喻真相大白——',
     memoryLine: '溪水退下露出石头，事情的真相全都明明白白！',
     story: '出自欧阳修《醉翁亭记》和苏轼《后赤壁赋》，原写秋冬水位下降露出河石，后来比喻查清全部真相。',
     example: '一步步核对线索之后，这道小谜题终于水落石出啦！',
@@ -350,7 +360,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     subtag: '光影物理',
     title: '立竿见影',
     pinyin: 'lì gān jiàn yǐng',
-    hook: '阳光下刚把一根竹竿竖起来，地面立刻出现清晰的影子，形容见效非常快——',
+    hook: '阳光下刚把长木棍竖在院中，地面立刻映出清晰轮廓，形容见效极快——',
     memoryLine: '太阳下竖竿立刻出影子，光走直线快得眨眼见效！',
     story: '出自《周髀算经》，古人竖立木竿测量日影，因为光沿直线高速传播，竿一立影即现，后来形容办法立刻奏效。',
     example: '把书桌上的杂物收进盒子，桌面立竿见影地清爽起来。',
@@ -399,19 +409,19 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     ],
   },
   {
-    id: 'idiom-si-liang-bo-qian-jin',
+    id: 'idiom-ju-zhong-ruo-qing',
     hall: 'idiom',
     subtag: '光影物理',
-    title: '四两拨千斤',
-    pinyin: 'sì liǎng bō qiān jīn',
-    hook: '只用很小一点力气，找准支点和巧劲，就能撬动重得多的东西——',
-    memoryLine: '找对支点借巧劲，小小力气也能撬动大重量！',
-    story: '原为传统武术与力学的智慧总结，在物理学里正是“省力杠杆”的生动写照：只要动力臂比阻力臂长得多，就能以小博大。',
-    example: '撬罐头盖或玩跷跷板时往外坐一点，就能体会四两拨千斤的杠杆原理。',
-    chars: ['四', '两', '拨', '千'],
-    distractors: ['五', '斤', '推', '万'],
+    title: '举重若轻',
+    pinyin: 'jǔ zhòng ruò qīng',
+    hook: '举起很沉的东西却像拎起羽毛一样轻松，形容找准巧法或本领游刃有余——',
+    memoryLine: '找对支点借巧劲，沉甸甸的重物也能轻松托起！',
+    story: '“若”是好像的意思。原指力气大或方法巧，在物理里就像省力杠杆：动力臂越长，举起沉重物体时手感就越轻快！',
+    example: '玩跷跷板时往外端多挪一小步，一下子就能举重若轻地翘起爸爸。',
+    chars: ['举', '重', '若', '轻'],
+    distractors: ['抬', '沉', '如', '千'],
     related: [
-      { id: 'sci-lever-power', reason: '揭秘杠杆省力的物理小公式' },
+      { id: 'sci-lever-power', reason: '揭秘杠杆省力的物理小秘密' },
       { id: 'cul-steelyard', reason: '小小秤砣压千斤：古人杆秤的智慧' },
       { id: 'idiom-quan-heng-li-bi', reason: '“权衡”二字原本就是秤砣和秤杆！' },
     ],
@@ -431,7 +441,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     related: [
       { id: 'cul-steelyard', reason: '认识古代杆秤和“定盘星”' },
       { id: 'sci-lever-power', reason: '秤杆平衡背后的力矩科学' },
-      { id: 'idiom-si-liang-bo-qian-jin', reason: '同样藏着杠杆原理的成语' },
+      { id: 'idiom-ju-zhong-ruo-qing', reason: '同样藏着杠杆巧劲的成语' },
     ],
   },
   {
@@ -496,7 +506,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     subtag: '生活哲理',
     title: '水滴石穿',
     pinyin: 'shuǐ dī shí chuān',
-    hook: '小小水滴不停滴在同一块石头上，时间久了竟然也能把硬石头滴出小洞——',
+    hook: '屋檐下小小露珠日复一日落在同一块青岩上，久了竟砸出小洞——',
     memoryLine: '每天坚持一小滴，日积月累也能办成大事！',
     story: '出自《汉书》“泰山之溜穿石”，比喻哪怕每次力量很小，只要方向不变、持续积累，就能做出惊人的成果。',
     example: '每天只玩 3 分钟成语活字印坊，一个月下来也能轻松记住几十个成语！',
@@ -523,7 +533,7 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     related: [
       { id: 'cul-caochong', reason: '曹冲借船称象，巧办法一举解难题' },
       { id: 'idiom-hua-she-tian-zu', reason: '对比：巧思一举两得 vs 多余画蛇添足' },
-      { id: 'idiom-si-liang-bo-qian-jin', reason: '同样讲究用巧办法胜过蛮力' },
+      { id: 'idiom-ju-zhong-ruo-qing', reason: '同样讲究用巧办法胜过蛮力' },
     ],
   },
   {
@@ -645,6 +655,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '无数小水滴在云里抱团变重，空气托不住就落成雨！',
     story: '地面的水晒热蒸发变成水蒸气飘到高空，遇冷凝结成极小的水滴聚成云；当小水滴不断碰撞合并、重到上升气流托不住时，就化作雨点落回大地。',
     example: '洗澡时浴室镜子上的小水珠越聚越大最后流下来，就是迷你版的“下雨”！',
+    quiz: {
+      question: '云里的小水滴怎样才会变成雨点落下来？',
+      options: ['碰撞抱团变重，气流托不住了', '晒太阳太热，云朵化成了水'],
+      answerIndex: 0,
+      praise: '答对啦！无数小水滴抱团变重，空气托不住就会落成雨。',
+      gentleHint: '想想浴室镜子上的小水珠：要越聚越大、变重后才会往下流哦！',
+    },
     radioSky: 'rain',
     related: [
       { id: 'idiom-wei-yu-chou-mou', reason: '成语馆：趁下雨前提前准备' },
@@ -661,6 +678,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '光沿直线走，太阳头顶照时影最短、斜照时影最长！',
     story: '光线沿着直线传播，遇到不透明的身体或竹竿就被挡住留下影子。早上和傍晚太阳贴近地平线斜射，影子被拉得很长；正午太阳高挂头顶，影子就缩得最短。',
     example: '晚上用手电筒从正上方和斜侧面照一只小水杯，立刻能亲眼看见影子变短变长！',
+    quiz: {
+      question: '拿手电筒从哪个方向照小水杯，影子会变得最长？',
+      options: ['从正上方往下照', '贴近桌面斜着照过去'],
+      answerIndex: 1,
+      praise: '真敏锐！光线越斜，被挡住拉出的影子就越长。',
+      gentleHint: '回忆一下正午太阳在头顶时影子缩在脚底，那斜着照呢？',
+    },
     radioSky: 'sun',
     related: [
       { id: 'idiom-li-gan-jian-ying', reason: '成语馆：竖起竹竿立刻看见影子' },
@@ -677,8 +701,15 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '离支点越远越省力，长长的手柄帮你放大力气！',
     story: '一根硬棒绕着固定支点转动就是杠杆。当你按压的那一端离支点比另一端更远时（动力臂更长），就能用很小的力气撬动很重的物体。剪刀、撬棍和杆秤都藏着它。',
     example: '下次开铁盒盖或玩跷跷板时，试试靠中间坐和靠外边坐的区别。',
+    quiz: {
+      question: '小朋友想在跷跷板上轻松翘起爸爸，应该往哪边挪？',
+      options: ['尽量靠中间、贴近支点坐', '尽量靠外端、离中间支点远一点'],
+      answerIndex: 1,
+      praise: '答对啦！离支点越远动力臂越长，就能举重若轻！',
+      gentleHint: '记住小口诀：手柄越长越省力，所以要离支点更远一点哦。',
+    },
     related: [
-      { id: 'idiom-si-liang-bo-qian-jin', reason: '成语馆：以小力撬大重的“四两拨千斤”' },
+      { id: 'idiom-ju-zhong-ruo-qing', reason: '成语馆：借巧劲托起大重量的“举重若轻”' },
       { id: 'cul-steelyard', reason: '民俗馆：把杠杆做成秤的古代杆秤' },
       { id: 'idiom-quan-heng-li-bi', reason: '成语馆：“权衡”原本就是调杠杆平衡' },
     ],
@@ -692,6 +723,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '白光其实是七色光的大合唱，小水滴帮它们排开队！',
     story: '看似白色的阳光其实由七种不同颜色的光混合而成。雨后空中漂浮着无数细小水珠，像迷你三棱镜一样把不同颜色的光折射弯折成不同角度，于是七色彩虹就在天空展开了。',
     example: '晴天背对太阳用小喷壶喷出水雾，在阳台也能造出一道迷你彩虹！',
+    quiz: {
+      question: '雨后天空里是什么充当了“迷你三棱镜”，把阳光分出七色？',
+      options: ['漂浮在空中的无数小水珠', '刮过天空的凉风'],
+      answerIndex: 0,
+      praise: '没错！无数悬浮的小水珠折射阳光，排出了七色彩虹。',
+      gentleHint: '想一想：阳台造彩虹时，我们是用喷壶喷出什么才看到的？',
+    },
     radioSky: 'cloud',
     related: [
       { id: 'idiom-wu-guang-shi-se', reason: '成语馆：形容色彩斑斓的“五光十色”' },
@@ -708,6 +746,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '热空气变轻往上跑，冷空气赶来补位就成了风！',
     story: '太阳把地面晒热后，受热的空气膨胀变轻向上升，留下空位；旁边较凉、较重的空气就会立刻流动过来补位。空气从气压高流向气压低，流动起来就是我们感受到的风。',
     example: '夏天打开空调房门的一瞬间，脚边感受到凉风涌出，就是冷热空气在流动！',
+    quiz: {
+      question: '太阳把地面晒热后，变热的空气会朝哪个方向跑？',
+      options: ['变重往地面沉，把树叶压弯', '变轻往高处升，旁边的冷空气来补位'],
+      answerIndex: 1,
+      praise: '完全正确！热空气上升、冷空气补位，空气跑起来就是风。',
+      gentleHint: '想想热气球为什么能飞上天？因为热空气更轻哦！',
+    },
     radioSky: 'wind',
     related: [
       { id: 'idiom-he-feng-xi-yu', reason: '成语馆：温柔的“和风细雨”' },
@@ -724,6 +769,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '嘴里发出超声波、耳朵接回声，用声音在脑海画地图！',
     story: '蝙蝠飞行时会不断发出人耳听不见的高频超声波，声波碰到障碍物或小虫子会反弹成回声；蝙蝠靠大耳朵分辨回声返回的时间和方向，就像自带声呐雷达一样看清前路。',
     example: '人在空旷山谷或长走廊里拍拍手听回声，也是声音反弹的原理哦！',
+    quiz: {
+      question: '蝙蝠在漆黑洞穴里高速飞行，主要靠什么避开障碍物？',
+      options: ['发出超声波并听回声定位', '像猫头鹰一样靠大眼睛夜视'],
+      answerIndex: 0,
+      praise: '厉害！蝙蝠靠超声波回声在脑海里“画”出立体地图。',
+      gentleHint: '在完全没有光的黑洞里，眼睛也看不见，它靠的是声音反弹哦。',
+    },
     related: [
       { id: 'idiom-hui-sheng-hui-se', reason: '成语馆：声音带来的奇妙画面感' },
       { id: 'sci-cat-whiskers', reason: '看看猫咪怎样用胡须在暗处探测空间' },
@@ -739,6 +791,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '猫胡须是自带的“宽度尺”，量一量洞口钻不钻得过！',
     story: '猫咪两侧胡须展开的宽度刚好和它身体最宽的地方差不多，而且胡须根部连着灵敏的神经，能感知极细微的气流和碰撞，帮它在钻纸箱或夜里走路时迅速判断空间大小。',
     example: '下次观察小猫钻沙发缝前，注意看它的胡须是不是先轻轻探一探！',
+    quiz: {
+      question: '为什么千万不能随便把小猫的胡须剪短？',
+      options: ['剪掉后猫咪会认不出主人', '它会失去“宽度尺”，钻缝容易卡住或撞到'],
+      answerIndex: 1,
+      praise: '真贴心！胡须宽度刚好和猫身差不多，是它的天然尺子。',
+      gentleHint: '回忆一下猫咪钻纸箱前为什么先拿脸颊探一探？',
+    },
     related: [
       { id: 'idiom-hua-she-tian-zu', reason: '对比：画蛇添足是多余，猫胡须却是刚需！' },
       { id: 'idiom-mang-ren-mo-xiang', reason: '成语馆：靠触觉感知世界的不同方式' },
@@ -754,6 +813,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '水结冰会悄悄变“胖”变轻，冰盖反而像棉被护住水底小鱼！',
     story: '水在 0℃ 结冰时，水分子会排成带空隙的六角形晶体，体积变大、密度反而比液态水小约 9%，所以冰会浮在水面。冬天湖面结冰隔住冷风，冰层下的水还能让鱼儿安全过冬。',
     example: '在家里装一杯水放进一块冰，仔细看冰块是不是大部分在水下、露出一小截在水面？',
+    quiz: {
+      question: '一瓶装得满满的水放进冷冻室结冰后，体积会怎样变化？',
+      options: ['变大变“胖”，同体积比液态水更轻', '缩水变小，沉到杯子最底下'],
+      answerIndex: 0,
+      praise: '答对啦！水结冰时分子撑开空隙变轻，所以冰会浮在水面护住小鱼。',
+      gentleHint: '正因为冰比同体积的水更轻，它才会浮在水面上哦！',
+    },
     related: [
       { id: 'idiom-ke-zhou-qiu-jian', reason: '成语馆：金属宝剑沉水底，冰块却能浮水面' },
       { id: 'idiom-shui-luo-shi-chu', reason: '成语馆：秋冬水面变化露出水底石' },
@@ -771,6 +837,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '单个字块可以自由排列反复用，书本才走进千家万户！',
     story: '约一千年前，北宋匠人毕昇用胶泥刻出一个个独立反字，烧硬后按文章排进铁框刷墨印书；印完还能拆散留着印下一本书，大大提升了印书效率，就是中国四大发明之一的活字印刷术。',
     example: '你刚刚在《成语活字印坊》里挑木字块放进槽再蘸墨盖印，体验的就是活字原理！',
+    quiz: {
+      question: '毕昇发明的活字印刷术，相比整块雕版最大的妙处是什么？',
+      options: ['单个字块可拆散重排、反复使用', '不需要刷墨就能印出彩色字'],
+      answerIndex: 0,
+      praise: '一语中的！可拆散复用的单个活字，让知识传遍了千家万户。',
+      gentleHint: '想想你在成语印坊里，是不是把一个个独立字块排进槽里的？',
+    },
     related: [
       { id: 'idiom-wen-gu-zhi-xin', reason: '成语馆：字块反复复用，就像温故知新' },
       { id: 'idiom-miao-bi-sheng-hua', reason: '成语馆：印刷术让妙笔生花的好书广为流传' },
@@ -786,6 +859,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '太阳从东走到西，日晷针影在刻度盘上慢慢画钟表！',
     story: '日晷（guǐ）由刻满时辰的圆形晷面和一根斜插的晷针组成。随着太阳在天空东升西落，晷针投在石盘上的影子会像时钟指针一样匀速转动，古人一看影尖位置就知道是几时。',
     example: '在阳光下把铅笔插在白纸中央，每隔一小时描一条影子线，就能做出简易小日晷！',
+    quiz: {
+      question: '古人用日晷看时间时，哪个天气最容易“罢工”看不清刻度？',
+      options: ['阳光灿烂的大晴天', '下大雨或伸手不见五指的阴雨夜'],
+      answerIndex: 1,
+      praise: '太聪明啦！日晷全靠太阳投下的影子指时辰，没太阳就需要漏刻帮忙。',
+      gentleHint: '日晷的“指针”其实是谁投下的影子呢？',
+    },
     related: [
       { id: 'sci-shadow-length', reason: '科学馆：影子长短和方向变化的光学原理' },
       { id: 'idiom-li-gan-jian-ying', reason: '成语馆：竖竿测影“立竿见影”' },
@@ -801,6 +881,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '雨生百谷暖春来，正是播种和喝春茶的好时节！',
     story: '每年公历 4 月 20 日前后是谷雨，取自“雨生百谷”。此时寒潮基本结束、雨水明显增多，田里刚播下的种子最需要雨水滋润，江南一带也有谷雨采嫩茶的习俗。',
     example: '谷雨前后带孩子摸摸雨后湿润的泥土，看看小嫩芽一天长高多少！',
+    quiz: {
+      question: '“谷雨”这个节气名字源自哪句古话？',
+      options: ['雨生百谷，春雨滋润新播的庄稼', '谷子成熟，准备收割过冬'],
+      answerIndex: 0,
+      praise: '记牢啦！谷雨是春天最后一个节气，春雨正好唤醒百谷发芽。',
+      gentleHint: '谷雨在 4 月春天，这时候田里刚撒下种子最需要雨水哦！',
+    },
     related: [
       { id: 'sci-cloud-to-rain', reason: '科学馆：春雨在云朵里是怎么形成的？' },
       { id: 'idiom-yu-hou-chun-sun', reason: '成语馆：一场春雨后冒头的“雨后春笋”' },
@@ -816,6 +903,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '画下船身吃水线，换成同重小石头分批称重！',
     story: '曹冲把大象牵上船，在船舷水面齐平处刻条线；再把象牵下来，往船里装石头直到船下沉到同一条线，最后把石头分批称出总重——巧妙运用了浮力与“化整为零”的等量代换思想。',
     example: '装不下的大任务拆成一小块一小块完成，就是生活中最好用的“曹冲称象”法！',
+    quiz: {
+      question: '曹冲把大象换成石头时，靠什么判断石头总重刚好等于大象？',
+      options: ['数一数石头的个数和大象一样高', '船下沉到和刚才大象在船上同一条吃水线'],
+      answerIndex: 1,
+      praise: '真棒！船下沉到同一条吃水线，说明浮力相等、总重量也相等。',
+      gentleHint: '曹冲先在船舷水面齐平处刻了一道线，就是为了对比下沉深度哦。',
+    },
     related: [
       { id: 'idiom-ke-zhou-qiu-jian', reason: '对比：同样在船舷刻线，曹冲为什么聪明？' },
       { id: 'idiom-mang-ren-mo-xiang', reason: '成语馆：另一则和大象有关的趣味寓言' },
@@ -831,10 +925,17 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '秤杆第一颗星叫定盘星，靠杠杆平衡称出公平份量！',
     story: '中国传统杆秤是不等臂杠杆的精妙应用：提纽是支点，重物挂在离支点很近的短臂，小秤砣挪到长臂刻度上就能平衡。空秤平衡点的那颗刻度叫“定盘星”，也象征人心里做准星的规矩。',
     example: '原来“权衡”和“秤砣虽小压千斤”说的都是这根古老的木杆秤！',
+    quiz: {
+      question: '用杆秤称大西瓜时，秤钩挂的西瓜越重，小秤砣要往哪边挪？',
+      options: ['往离提纽更远的秤尾方向挪', '往离提纽更近的秤钩方向挪'],
+      answerIndex: 0,
+      praise: '完全懂啦！西瓜越重，小秤砣就要拉长力臂、往更远端挪才能平衡。',
+      gentleHint: '和跷跷板一样，用小秤砣压住大西瓜，要离支点（提纽）更远哦！',
+    },
     related: [
       { id: 'sci-lever-power', reason: '科学馆：杆秤背后的不等臂杠杆原理' },
       { id: 'idiom-quan-heng-li-bi', reason: '成语馆：“权”是秤砣，“衡”是秤杆' },
-      { id: 'idiom-si-liang-bo-qian-jin', reason: '成语馆：小秤砣压重物的“四两拨千斤”' },
+      { id: 'idiom-ju-zhong-ruo-qing', reason: '成语馆：借巧劲托起重物的“举重若轻”' },
     ],
   },
 
@@ -848,6 +949,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '情绪像天气会来也会走，说出来就轻了一半！',
     story: '心理学里把“给感受贴个温和名字”称为情绪命名。用天气比喻心情，既没有好坏对错之分，也能让孩子知道：哪怕今天下小雨，雨停之后天总会放晴。',
     example: '在《心情小电台》拧动旋钮挑一张天气卡，就是每天 5 分钟的情绪命名练习。',
+    quiz: {
+      question: '把委屈或紧张比作“心里下小雨”，为什么比直接说“不许哭”更好？',
+      options: ['因为下雨天不能出门玩', '孩子知道情绪像天气没有错，会来也会放晴'],
+      answerIndex: 1,
+      praise: '好温暖！给情绪起个温和的名字，心里的石头就轻了一半。',
+      gentleHint: '情绪和天气一样没有好坏对错，被温柔命名后更容易慢慢放晴哦。',
+    },
     radioSky: 'cloud',
     related: [
       { id: 'idiom-bo-yun-jian-ri', reason: '成语馆：聊开后心里像“拨云见日”' },
@@ -864,6 +972,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '先用“我听到你说……”接住心情，办法才听得进去！',
     story: '人在情绪高涨时，大脑更需要确认“我被听见、被理解了”。听众先轻轻复述一遍对方的话，不急着评价或催促，能让情绪风暴慢慢平静下来，之后再一起想办法事半功倍。',
     example: '试试《心情小电台》里的听众小纸条：先发出一束暖光回波，再听主播点点头。',
+    quiz: {
+      question: '孩子放学哭着说“积木被碰倒了”，听众第一句怎么回最容易聊下去？',
+      options: ['“我听到你搭了半天突然倒了，一定很难过”', '“哭有什么用，快重新搭一个不就行了”'],
+      answerIndex: 0,
+      praise: '暖心满分！先接住感受，孩子平静后就愿意一起想办法啦。',
+      gentleHint: '换位想想：自己委屈时，是不是也希望先被听见而不是立刻被催促？',
+    },
     related: [
       { id: 'idiom-he-feng-xi-yu', reason: '成语馆：像春风细雨般温和交流' },
       { id: 'idiom-ru-mu-chun-feng', reason: '成语馆：被人温柔倾听的“如沐春风”' },
@@ -879,6 +994,13 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
     memoryLine: '互相听见彼此的心声，孩子也学会尊重和体谅！',
     story: '轮流表达与倾听让对话变成平等的合作游戏。当大人用轻松口吻分享一件日常小开心或小忙碌，孩子按下回波灯回应时，孩子会真切体会到“认真听别人说话”的成就感。',
     example: '在《心情小电台》第二轮交换小话筒，把“按回波灯”的仪式交给孩子！',
+    quiz: {
+      question: '在心情小电台第二轮换孩子当“听众”，大人聊什么最合适？',
+      options: ['一长串工作压力和复杂烦恼', '一件真实又轻松的日常小开心或小忙碌'],
+      answerIndex: 1,
+      praise: '太棒了！轻松真诚的分享，能让孩子体验到“认真倾听”的成就感。',
+      gentleHint: '选一件贴近生活、不给孩子心理负担的小事分享最自然哦。',
+    },
     related: [
       { id: 'idiom-jiang-xin-bi-xin', reason: '成语馆：换位感受的“将心比心”' },
       { id: 'idiom-qi-xin-xie-li', reason: '成语馆：亲子合作的“齐心协力”' },
@@ -1039,14 +1161,76 @@ export type SessionItem = {
   isReview: boolean;
 };
 
-/** Build a 5-idiom session mixing up to 2 spaced-review cards + 3 fresh/next cards. */
+/** Record answering an interactive Atlas 10-second parent-child mini-quiz. */
+export function recordAtlasQuiz(
+  state: KnowledgeState,
+  id: string,
+  correct: boolean,
+  day: string,
+): { state: KnowledgeState; leveledUp: boolean; level: 0 | 1 | 2 } {
+  if (!CARD_BY_ID[id]) return { state, leveledUp: false, level: 0 };
+  const prev = progressOf(state, id);
+  if (!correct) {
+    const updated: CardProgress = {
+      ...prev,
+      level: prev.level === 0 ? 1 : prev.level,
+      seen: Math.max(1, prev.seen),
+      wrong: prev.wrong + 1,
+      lastDay: day,
+    };
+    return {
+      state: { version: 1, cards: { ...state.cards, [id]: updated } },
+      leveledUp: false,
+      level: updated.level,
+    };
+  }
+  const updated: CardProgress = {
+    level: 2,
+    seen: prev.seen + 1,
+    streak: Math.max(1, prev.streak + 1),
+    wrong: Math.max(0, prev.wrong - 1),
+    lastDay: day,
+  };
+  return {
+    state: { version: 1, cards: { ...state.cards, [id]: updated } },
+    leveledUp: prev.level < 2,
+    level: 2,
+  };
+}
+
+/** Interleave idioms round-robin across the 4 thematic buckets so "全部主题" stays rich and varied. */
+function interleaveThemes(cards: readonly KnowledgeCard[]): KnowledgeCard[] {
+  const buckets = new Map<string, KnowledgeCard[]>();
+  for (const c of cards) {
+    const list = buckets.get(c.subtag) ?? [];
+    list.push(c);
+    buckets.set(c.subtag, list);
+  }
+  const groups = [...buckets.values()];
+  const result: KnowledgeCard[] = [];
+  let idx = 0;
+  let added = true;
+  while (added) {
+    added = false;
+    for (const g of groups) {
+      if (idx < g.length) {
+        result.push(g[idx]);
+        added = true;
+      }
+    }
+    idx++;
+  }
+  return result;
+}
+
+/** Build a 5-idiom session mixing due spaced-review cards + varied fresh cards. */
 export function buildPressSession(
   state: KnowledgeState,
   options: { theme?: IdiomTheme; focusId?: string; today?: string; size?: number } = {},
 ): SessionItem[] {
   const { theme = '全部主题', focusId = '', today = '', size = 5 } = options;
-  const pool = theme === '全部主题'
-    ? [...IDIOM_CARDS]
+  const rawPool = theme === '全部主题'
+    ? interleaveThemes(IDIOM_CARDS)
     : IDIOM_CARDS.filter(c => c.subtag === theme);
   const picked: SessionItem[] = [];
   const usedIds = new Set<string>();
@@ -1057,12 +1241,15 @@ export function buildPressSession(
     usedIds.add(focus.id);
   }
 
-  // 1) Spaced review candidates: wrong attempts first, then level 1 cards from earlier days or any level 1
-  const reviewPool = pool
+  // 1) Genuine spaced-review candidates: cards missed earlier OR level-1 cards from a previous day.
+  // Same-day clean level-1 cards wait until tomorrow so consecutive rounds surface fresh idioms!
+  const dueReviewPool = rawPool
     .filter(c => !usedIds.has(c.id))
     .filter(c => {
       const p = progressOf(state, c.id);
-      return p.wrong > 0 || p.level === 1;
+      if (p.wrong > 0) return true;
+      if (p.level === 1 && (!today || (p.lastDay !== '' && p.lastDay !== today))) return true;
+      return false;
     })
     .sort((a, b) => {
       const pa = progressOf(state, a.id);
@@ -1075,23 +1262,28 @@ export function buildPressSession(
     });
 
   const maxReviews = Math.min(2, Math.max(0, size - picked.length - 1));
-  for (const card of reviewPool.slice(0, maxReviews)) {
+  for (const card of dueReviewPool.slice(0, maxReviews)) {
     picked.push({ card, isReview: true });
     usedIds.add(card.id);
   }
 
-  // 2) Fresh unlit cards next
-  const freshPool = pool.filter(c => !usedIds.has(c.id) && progressOf(state, c.id).level === 0);
+  // 2) Fresh unlit cards next (already theme-interleaved in "全部主题"!)
+  const freshPool = rawPool.filter(c => !usedIds.has(c.id) && progressOf(state, c.id).level === 0);
   for (const card of freshPool) {
     if (picked.length >= size) break;
     picked.push({ card, isReview: false });
     usedIds.add(card.id);
   }
 
-  // 3) Fill remainder with least-recently-seen mastered cards so players can ALWAYS replay infinitely!
-  const remaining = pool
+  // 3) Fallback once all fresh cards in pool are lit: same-day level-1 cards first, then least-seen mastered cards
+  const remaining = rawPool
     .filter(c => !usedIds.has(c.id))
-    .sort((a, b) => progressOf(state, a.id).seen - progressOf(state, b.id).seen);
+    .sort((a, b) => {
+      const pa = progressOf(state, a.id);
+      const pb = progressOf(state, b.id);
+      if (pa.level !== pb.level) return pa.level - pb.level;
+      return pa.seen - pb.seen;
+    });
   for (const card of remaining) {
     if (picked.length >= size) break;
     picked.push({ card, isReview: true });

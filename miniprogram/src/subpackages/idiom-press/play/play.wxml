@@ -43,7 +43,10 @@
     <!-- 4x2 Carved Wooden Movable-Type Tray -->
     <view class="tray-header">
       <text class="tray-title">轻点木活字放进印槽</text>
-      <button class="press-hint-btn" bindtap="useHint">提示一字</button>
+      <view class="tray-actions">
+        <button wx:if="{{filledCount > 0}}" class="press-clear-btn" bindtap="clearSlots">清空重排</button>
+        <button class="press-hint-btn" bindtap="useHint">提示一字</button>
+      </view>
     </view>
 
     <view class="tray-grid">

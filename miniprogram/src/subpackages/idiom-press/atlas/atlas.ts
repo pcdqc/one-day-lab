@@ -15,6 +15,7 @@ import {
   hallNameFor,
   hallShortFor,
   readKnowledgeState,
+  submitAtlasQuiz,
 } from '../progress.ts';
 
 type SatelliteNode = {
@@ -72,6 +73,9 @@ Page({
     focusHallName: '',
     focusIcon: '',
     focusLevel: 0 as 0 | 1 | 2,
+    quizPicked: -1,
+    quizStatus: '' as '' | 'correct' | 'retry',
+    quizFeedback: '',
     satellites: [] as SatelliteNode[],
     gridCards: [] as GridCardView[],
   },
@@ -133,15 +137,35 @@ Page({
       active: item.id === card.id,
     }));
 
+    const cardChanged = this.data.focusCard?.id !== card.id;
     this.setData({
       summary: summarizeKnowledge(kState),
       focusCard: card,
       focusHallName: hallNameFor(card.hall),
       focusIcon: hallIconFor(card.hall, card.radioSky),
       focusLevel: focusProgress.level,
+      ...(cardChanged ? { quizPicked: -1, quizStatus: '' as '' | 'correct' | 'retry', quizFeedback: '' } : {}),
       satellites,
       gridCards,
     });
+  },
+
+  answerQuiz(e: WechatMiniprogram.TouchEvent) {
+    const card = this.data.focusCard;
+    if (!card?.quiz) return;
+    const picked = Number(e.currentTarget.dataset.index);
+    if (picked !== 0 && picked !== 1) return;
+    const ok = picked === card.quiz.answerIndex;
+    const res = submitAtlasQuiz(card.id, ok);
+    try { wx.vibrateShort({ type: ok ? 'medium' : 'light' }); } catch { /* ignore */ }
+    this.setData({
+      quizPicked: picked,
+      quizStatus: ok ? 'correct' : 'retry',
+      quizFeedback: ok ? card.quiz.praise : card.quiz.gentleHint,
+      focusLevel: res.level,
+      summary: res.summary,
+    });
+    this.renderAll(card.id);
   },
 
   selectHall(e: WechatMiniprogram.TouchEvent) {
