@@ -12,7 +12,7 @@ import {
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, transform } from "esbuild";
-import { checkFamily, generateFamily, requireFamilyApproval } from "./family-content.mjs";
+import { checkFamily, generateFamily, releaseErrors } from "./family-content.mjs";
 import { bundleMiniProgram } from "./mini-bundle.mjs";
 import { packageLayout, packageSizes } from "./package-layout.mjs";
 
@@ -29,7 +29,14 @@ const outDir = resolve(
 );
 
 checkFamily();
-const reviewed = production ? requireFamilyApproval() : false;
+let reviewed = false;
+if (production) {
+  const approvalPath = join(root, "content/family-approval.local.json");
+  const approval = existsSync(approvalPath) ? JSON.parse(readFileSync(approvalPath, "utf8")) : null;
+  const errs = releaseErrors(approval);
+  if (errs.length) throw Error(errs.join("\n"));
+  reviewed = true;
+}
 generateFamily();
 
 // Map every lean page cleanly under pages/ (0 subpackages, 100% offline on first launch).
@@ -232,7 +239,7 @@ const report = packageSizes(
   layout,
 );
 const manifest = {
-  mode: production ? "v0.6.0-lean-production" : "v0.6.0-lean-draft",
+  mode: production ? "v1.0.0-lean-production" : "v1.0.0-lean-draft",
   leanLaunch: true,
   reviewed,
   pages: leanPages,

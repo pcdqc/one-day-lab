@@ -14,7 +14,7 @@
           <text class="mine-welcome-title">{{houseName}}</text>
           <button wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-rename-pill" bindtap="startRename">{{renaming ? '收起' : '改名'}}</button>
         </view>
-        <view class="mine-welcome-sub">无需登录 · 仅存本机离线陪伴</view>
+        <view class="mine-welcome-sub">蒙氏低刺激木玩灵感 · 免登录离线陪伴</view>
         <view class="mine-avatar-actions">
           <button wx:if="{{avatarSupported}}" class="mine-mini-pill" open-type="chooseAvatar" bindchooseavatar="chooseAvatar">{{avatar?'更换头像':'设置头像'}}</button>
           <button wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-mini-pill" bindtap="favorites">收藏 {{favorites}} 条 ›</button>
@@ -158,8 +158,8 @@
   <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-card mine-commit-card">
     <view class="mine-commit-pill-wrap"><text class="mine-commit-pill">隐私与边界承诺</text></view>
     <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">不录音、不上传孩子说过的任何话</text></view>
-    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">无广告、无弹窗、无积分催促打卡</text></view>
-    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">适度休息，把时间还给真实的亲子陪伴</text></view>
+    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">无广告、无弹窗、无诱导解锁与打卡催促</text></view>
+    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">低刺激手作木玩，适度休息回归真实陪伴</text></view>
   </view>
 
   <!-- 6. Feedback Card (Clean CSS Envelope — Zero Raw Emoji) -->

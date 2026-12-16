@@ -284,7 +284,7 @@ Page({
   },
   onShareAppMessage() {
     return {
-      title: leanLaunch ? "一起长大：心情小电台与亲子共学工具" : "一起长大：大人练回应，孩子动手玩",
+      title: leanLaunch ? "一起长大：低刺激蒙氏灵感亲子木玩与 2,060 张知识星图" : "一起长大：大人练回应，孩子动手玩",
       path: "/pages/family-home/family-home",
     };
   },

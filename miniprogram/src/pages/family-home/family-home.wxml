@@ -6,7 +6,7 @@
   <block wx:if="{{leanLaunch}}">
    <view class="home-intro">
     <view class="home-heading">听懂孩子，也陪大人一起学</view>
-    <view class="home-context">无广告离线陪伴 · 亲子情感沟通与育儿问答</view>
+    <view class="home-context">低刺激蒙氏木玩灵感 · 亲子共玩与分龄育儿查询</view>
    </view>
    <view class="home-directory">
     <button class="home-radio-stage" bindtap="radio">
@@ -37,7 +37,7 @@
       <view class="entry-copy"><view class="entry-title">知识星图图鉴</view><view class="entry-description">成语 · 科学 · 民俗 · 情绪，慢慢点亮</view></view>
       <view class="entry-chevron" aria-hidden="true"></view>
     </button>
-    <view class="home-shelf-head"><text class="shelf-title">亲子科普游乐场</text><text class="shelf-sub">玩中学 · 点亮星图</text></view>
+    <view class="home-shelf-head"><text class="shelf-title">蒙氏灵感 · 亲子科普角</text><text class="shelf-sub">低刺激动手玩 · 慢慢亮星</text></view>
     <view class="home-toy-shelf">
       <button class="home-toy-tile" bindtap="playSolitaire">
         <view class="toy-badge toy-badge-train" aria-hidden="true"><image class="toy-art" src="/assets/mood-radio/home-train.png" mode="aspectFit"/></view>
@@ -66,7 +66,7 @@
       </button>
     </view>
    </view>
-   <view class="footnote home-footer">不用登录 · 不录音不存对话 · 仅留本机</view>
+   <view class="footnote home-footer">无广告 · 免登录 · 不录音 · 仅存本机</view>
   </block>
   <block wx:else>
    <view class="home-intro"><view class="home-heading">一起动手，<view>试试新办法</view></view></view>
