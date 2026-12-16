@@ -1,0 +1,108 @@
+<view class="train-page {{large?'large':''}}">
+  <!-- Top Status Row -->
+  <view class="top-bar">
+    <button class="pill-honey" bindtap="toggleCoop">{{phase === 'done' ? '5 / 5 节 · 圆满到站' : '第 ' + (stepIndex + 1) + ' / ' + (totalSteps + 1) + ' 节 · ' + conductor}}</button>
+    <view class="top-right">
+      <button class="sound-btn {{soundOn?'on':''}}" bindtap="toggleSound" aria-label="{{soundOn?'关闭音效':'开启音效'}}">{{soundOn?'♫':'♪'}}</button>
+      <button class="pill-sage" bindtap="openAtlas">已亮 {{litCount}} 颗星</button>
+    </view>
+  </view>
+
+  <!-- ==================== PHASE 1: WOODEN CHAIN-TRAIN PLAY ==================== -->
+  <block wx:if="{{phase==='play'}}">
+    <view class="track-stage {{shake?'stage-shake':''}}">
+      <!-- Train Progress Dots -->
+      <view class="chain-dots">
+        <view wx:for="{{[0,1,2,3,4]}}" wx:key="*this" class="chain-dot {{index < coupledList.length ? 'lit' : index === coupledList.length ? 'next' : ''}}"></view>
+        <text class="chain-tag">{{matchHint}}</text>
+      </view>
+
+      <!-- Hand-Painted Wooden Locomotive + Coupled Carriage + Target Coupling Slot -->
+      <view class="train-row">
+        <image class="loco-img" src="/subpackages/play-lab/assets/train-engine.png" mode="aspectFit" aria-hidden="true"/>
+        <view class="coupler-link" aria-hidden="true"></view>
+        <view class="coupled-car">
+          <view class="car-wood-body">
+            <text class="car-head-chars">{{prevHead}}</text>
+            <text class="car-tail-circle">{{prevTail}}</text>
+          </view>
+          <view class="car-wheels" aria-hidden="true"><view class="wheel"></view><view class="wheel"></view></view>
+        </view>
+        <view class="coupler-link dashed" aria-hidden="true"></view>
+        <view class="target-slot">
+          <view class="target-pill">接「{{prevTail}}/{{tailPinyin}}」</view>
+        </view>
+      </view>
+
+      <!-- Warm Wooden Railroad Track -->
+      <view class="wood-rail" aria-hidden="true">
+        <view class="rail-ties"></view>
+      </view>
+    </view>
+
+    <!-- Gentle Clue Strip -->
+    <view class="clue-strip" role="status">
+      <text class="clue-dot" aria-hidden="true"></text>
+      <text class="clue-text">{{clueText}}</text>
+    </view>
+
+    <!-- 3 Tactile Wooden Rail-Car Choice Cards -->
+    <view class="options-stack">
+      <button
+        wx:for="{{options}}"
+        wx:key="id"
+        class="rail-choice {{selectedId===item.id?'selected':''}} {{wrongId===item.id?'wrong':''}}"
+        data-id="{{item.id}}"
+        bindtap="tapOption"
+      >
+        <view class="hook-left" aria-hidden="true"></view>
+        <view class="choice-wood-box">
+          <view class="choice-pinyin">{{item.pinyin}}</view>
+          <view class="choice-word">{{item.title}}</view>
+        </view>
+        <view class="hook-right" aria-hidden="true"></view>
+        <view class="choice-wheels" aria-hidden="true"><view class="wheel"></view><view class="wheel"></view></view>
+      </button>
+    </view>
+
+    <button class="cta-coral" disabled="{{!selectedId}}" bindtap="coupleSelected">咔嗒挂上车厢！</button>
+    <button class="quiet-link" bindtap="startNewTrain">换一趟新列车</button>
+  </block>
+
+  <!-- ==================== PHASE 2: 5-CARRIAGE EXPRESS TICKET ==================== -->
+  <block wx:else>
+    <view class="ticket-card">
+      <image class="ticket-loco" src="/subpackages/play-lab/assets/train-engine.png" mode="aspectFit" aria-hidden="true"/>
+      <view class="pill-honey">5 节成语特快发车成功！</view>
+      <view class="ticket-title">今日成语接龙车票</view>
+      <view class="ticket-sub">本次已点亮 5 个成语 · 点击任意车厢看典故</view>
+
+      <view class="ticket-list">
+        <button wx:for="{{coupledList}}" wx:key="id" class="ticket-row" data-id="{{item.id}}" bindtap="openTicketIdiom">
+          <text class="ticket-num">{{index + 1}}</text>
+          <view class="ticket-copy">
+            <view class="ticket-word">{{item.title}} <text class="ticket-py">{{item.pinyin}}</text></view>
+            <view class="ticket-mean">{{item.memoryLine}}</view>
+          </view>
+          <text class="ticket-arrow" aria-hidden="true">›</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- Calm 1-Card Cross-Hall Discovery -->
+    <view wx:if="{{calmCard}}" class="calm-next">
+      <view class="calm-heading">顺藤摸瓜 · 轻探下一站</view>
+      <button class="calm-card" bindtap="openCalmCard">
+        <view class="calm-copy">
+          <text class="calm-tag">{{calmCard.hallLabel}}</text>
+          <view class="calm-title">{{calmCard.title}}</view>
+          <view class="calm-reason">{{calmCard.reason}}</view>
+        </view>
+        <text class="ticket-arrow" aria-hidden="true">›</text>
+      </button>
+    </view>
+
+    <button class="cta-coral" bindtap="startNewTrain">再开一趟新列车 →</button>
+    <button class="cta-sage" bindtap="goHome">收好小火车，回首页</button>
+  </block>
+</view>

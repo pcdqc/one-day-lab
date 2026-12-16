@@ -1,0 +1,15 @@
+{
+  "source": "original-generated-storybook-sprites",
+  "license": "project-owned",
+  "files": [
+    "train-engine.png",
+    "toy-elephant.png",
+    "toy-duck.png",
+    "toy-bunny.png",
+    "toy-cat.png",
+    "toy-bear.png",
+    "sun-lantern.png",
+    "shadow-bamboo.png",
+    "shadow-sundial.png"
+  ]
+}

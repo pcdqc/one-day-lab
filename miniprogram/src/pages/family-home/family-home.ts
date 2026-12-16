@@ -225,6 +225,33 @@ Page({
       },
     });
   },
+  playSolitaire() {
+    wx.navigateTo({
+      url: "/subpackages/play-lab/solitaire/solitaire",
+      fail: (err) => {
+        console.error("playSolitaire navigateTo failed:", err);
+        wx.showToast({ title: "成语火车暂未打开，请重试", icon: "none" });
+      },
+    });
+  },
+  playLever() {
+    wx.navigateTo({
+      url: "/subpackages/play-lab/lever/lever",
+      fail: (err) => {
+        console.error("playLever navigateTo failed:", err);
+        wx.showToast({ title: "杠杆天平暂未打开，请重试", icon: "none" });
+      },
+    });
+  },
+  playShadow() {
+    wx.navigateTo({
+      url: "/subpackages/play-lab/shadow/shadow",
+      fail: (err) => {
+        console.error("playShadow navigateTo failed:", err);
+        wx.showToast({ title: "光影剧场暂未打开，请重试", icon: "none" });
+      },
+    });
+  },
   preparePlay(destination: "kids" | "team", activity: "" | "motion" | "radio" = "") {
     this.setData({ destination, challenge: "", activity });
     const result = readStateChecked();

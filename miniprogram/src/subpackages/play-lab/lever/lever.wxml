@@ -1,0 +1,124 @@
+<view class="lever-page {{large?'large':''}}">
+  <!-- Top Status Row -->
+  <view class="top-bar">
+    <view class="pill-honey">{{isEndless ? '随机挑战' : '第 ' + (levelIndex + 1) + ' / ' + totalLevels + ' 关'}} · {{levelTitle}}</view>
+    <view class="top-right">
+      <button class="sound-btn {{soundOn?'on':''}}" bindtap="toggleSound" aria-label="{{soundOn?'关闭音效':'开启音效'}}">{{soundOn?'♫':'♪'}}</button>
+      <view class="pill-sage">杠杆力学</view>
+    </view>
+  </view>
+
+  <!-- Mission Prompt Card -->
+  <view class="prompt-card">
+    <view class="prompt-text">{{prompt}}</view>
+    <view wx:if="{{hintText && !balanced}}" class="hint-strip">{{hintText}}</view>
+  </view>
+
+  <!-- Interactive Wooden Balance Beam Stage -->
+  <view class="stage-card {{balanced?'is-balanced':''}}">
+    <view wx:if="{{balanced}}" class="balance-badge">咔嗒 · 稳稳平衡！</view>
+
+    <view class="beam-arena">
+      <!-- Rotating Wooden Beam Assembly -->
+      <view class="beam-pivot" style="transform: rotate({{beamAngleDeg}}deg);">
+        <view class="beam-arms">
+          <!-- Left Arm: Pegs 4, 3, 2, 1 -->
+          <view class="arm-half">
+            <view wx:for="{{leftPegs}}" wx:key="peg" class="peg-cell">
+              <view wx:if="{{item.item}}" class="seated-toy">
+                <image class="seated-img" src="{{item.item.img}}" mode="aspectFit"/>
+                <text class="weight-dot">{{item.item.weight}}</text>
+              </view>
+              <view wx:else class="wood-peg" aria-hidden="true"></view>
+              <text class="peg-num">{{item.peg}}</text>
+            </view>
+          </view>
+
+          <view class="center-pin-gap" aria-hidden="true"></view>
+
+          <!-- Right Arm: Interactive Pegs 1, 2, 3, 4 -->
+          <view class="arm-half">
+            <button
+              wx:for="{{rightPegs}}"
+              wx:key="peg"
+              class="peg-cell peg-btn {{item.highlight?'target-glow':''}} {{item.item?'has-toy':''}}"
+              hover-class="none"
+              data-peg="{{item.peg}}"
+              bindtap="tapRightPeg"
+              aria-label="右边第{{item.peg}}号孔{{item.item?'，已放'+item.item.name+'，点击取下':'，点击放置'}}"
+            >
+              <view wx:if="{{item.item}}" class="seated-toy right-toy">
+                <image class="seated-img" src="{{item.item.img}}" mode="aspectFit"/>
+                <text class="weight-dot">{{item.item.weight}}</text>
+              </view>
+              <view wx:else class="peg-hole {{item.highlight?'pulse':''}}"></view>
+              <text class="peg-num">{{item.peg}}</text>
+            </button>
+          </view>
+        </view>
+        <view class="wood-plank" aria-hidden="true">
+          <view class="beam-brass-pin {{balanced?'lit':''}}"></view>
+        </view>
+      </view>
+
+      <!-- Handcrafted Wooden Fulcrum + Rotating Brass 定盘星 Needle -->
+      <view class="fulcrum-stand" aria-hidden="true">
+        <view class="fulcrum-body">
+          <view class="brass-cap {{balanced?'lit':''}}"></view>
+          <view class="brass-needle" style="transform: translateX(-50%) rotate({{pointerAngleDeg}}deg);"></view>
+          <view class="center-mark {{balanced?'lit':''}}"></view>
+        </view>
+        <view class="fulcrum-base"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Balanced Celebration OR Animal Weight Tray -->
+  <block wx:if="{{balanced}}">
+    <view class="win-card">
+      <view class="win-takeaway"><text class="win-key">物理小秘密：</text>{{takeaway}}</view>
+      <button wx:if="{{knowledgeCard}}" class="calm-link-row" bindtap="openKnowledge">
+        <text class="calm-badge">{{knowledgeCard.hallLabel}}</text>
+        <text class="calm-title">顺藤摸瓜 · {{knowledgeCard.title}}</text>
+        <text class="calm-chevron" aria-hidden="true">›</text>
+      </button>
+      <button class="cta-coral" bindtap="nextLevel">{{levelIndex + 1 >= totalLevels ? '再出一道随机挑战 →' : '挑战下一关 →'}}</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="tray-head">
+      <text class="tray-label">先选木头小砝码，再点右边孔位</text>
+      <view class="tray-btns">
+        <button class="btn-cream" bindtap="clearBoard">清空重摆</button>
+        <button class="btn-coral-sm" bindtap="showHint">提示</button>
+      </view>
+    </view>
+
+    <view class="wood-tray">
+      <view class="tray-grid cols-{{tray.length}}">
+        <button
+          wx:for="{{tray}}"
+          wx:key="id"
+          class="animal-tile {{selectedTokenId===item.id?'selected':''}} {{item.used?'used':''}}"
+          disabled="{{item.used}}"
+          data-id="{{item.id}}"
+          bindtap="selectToken"
+          aria-label="{{item.name}}，重量{{item.weight}}"
+        >
+          <image class="tile-img" src="{{item.img}}" mode="aspectFit"/>
+          <view class="tile-meta">
+            <text class="tile-name">{{item.name}}</text>
+            <text class="tile-weight">{{item.weight}}</text>
+          </view>
+        </button>
+      </view>
+    </view>
+
+    <view class="status-foot" role="status">{{statusLine}}</view>
+    <view class="bottom-nav">
+      <button wx:if="{{levelIndex > 0}}" class="quiet-btn" bindtap="prevLevel">‹ 上一关</button>
+      <button class="quiet-btn" bindtap="openKnowledge">看杠杆小知识 ›</button>
+    </view>
+  </block>
+</view>

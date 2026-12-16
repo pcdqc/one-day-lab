@@ -38,6 +38,7 @@
     ]
   },
   "subPackages": [
+    {"root": "subpackages/play-lab", "pages": ["solitaire/solitaire", "lever/lever", "shadow/shadow"]},
     {"root": "subpackages/idiom-press", "pages": ["play/play", "atlas/atlas"]},
     {"root": "subpackages/packing-box", "pages": ["play/play"]},
     {"root": "subpackages/balance-workshop", "pages": ["play/play"]},

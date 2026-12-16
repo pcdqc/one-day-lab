@@ -1,0 +1,127 @@
+<view class="shadow-page {{large ? 'large' : ''}}">
+  <!-- Top Status Row -->
+  <view class="top-bar">
+    <view class="pill-honey">第 {{levelIndex + 1}} / {{totalLevels}} 关 · {{levelTitle}}</view>
+    <view class="top-right">
+      <button class="knowledge-pill" bindtap="openKnowledge">光学秘密</button>
+      <button class="sound-btn {{soundOn ? 'on' : ''}}" bindtap="toggleSound" aria-label="{{soundOn ? '关闭音效' : '开启音效'}}">{{soundOn ? '♪' : '×'}}</button>
+    </view>
+  </view>
+
+  <!-- Prompt Card -->
+  <view class="prompt-card">
+    <view class="prompt-text">{{prompt}}</view>
+  </view>
+
+  <!-- Arched Carved Wooden Shadow Puppet Theater -->
+  <view class="theater-wrap {{matched ? 'is-matched' : ''}}">
+    <!-- Top Arched Canopy with Curved Track -->
+    <view class="theater-arch">
+      <view class="arch-rivet left-rivet"></view>
+      <view class="arch-rivet right-rivet"></view>
+      <view class="arch-groove"></view>
+    </view>
+
+    <!-- Main Stage Box Framed by Wooden Pillars -->
+    <view class="theater-body">
+      <view class="wood-pillar left-pillar"></view>
+      <view class="stage-backdrop">
+        <!-- Optional Sundial Time Badge -->
+        <view class="sundial-tag" wx:if="{{prop === 'sundial'}}">{{proj.sundialHour}}</view>
+        <view class="match-ribbon" wx:if="{{matched}}">咔嗒 · 影子严丝合缝！</view>
+
+        <!-- Sunbeam Cone Radiating from Sun Lantern -->
+        <view
+          class="sun-ray"
+          style="left: {{proj.lampLeftPct}}%; top: {{proj.lampTopPct}}%; transform: translateX(-50%) rotate({{proj.rayRotateDeg}}deg);"
+        ></view>
+
+        <!-- Movable Sun Lantern Sprite -->
+        <view
+          class="sun-lantern"
+          style="left: {{proj.lampLeftPct}}%; top: {{proj.lampTopPct}}%;"
+        >
+          <image class="sun-img" src="/subpackages/play-lab/assets/sun-lantern.png" mode="aspectFit" />
+        </view>
+
+        <!-- Wooden Stage Floor + Target Dashed Box + Live Cast Shadow -->
+        <view class="stage-floor">
+          <!-- Golden Dashed Target Zone -->
+          <view
+            class="target-zone {{matched ? 'lit' : ''}}"
+            style="left: {{targetProj.leftPct}}%; width: {{targetProj.widthPct}}%;"
+          ></view>
+
+          <!-- Live Geometric Cast Shadow -->
+          <view
+            class="cast-shadow {{matched ? 'lit' : ''}}"
+            style="left: {{proj.leftPct}}%; width: {{proj.widthPct}}%;"
+          ></view>
+        </view>
+
+        <!-- Center Puppet / Sundial Prop -->
+        <view
+          class="puppet-anchor"
+          style="transform: translateX(-50%) scale({{proj.puppetScale}});"
+        >
+          <image class="puppet-img" src="{{propImg}}" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="wood-pillar right-pillar"></view>
+    </view>
+
+    <!-- Thick Wooden Stage Apron / Plinth -->
+    <view class="theater-plinth">
+      <text class="plinth-note">当前投影：{{proj.sizeDesc}}（{{proj.sundialHour}}）</text>
+    </view>
+  </view>
+
+  <!-- Tactile Controls Card -->
+  <view class="controls-card">
+    <view class="ctrl-label">挪动太阳角度</view>
+    <view class="angle-grid">
+      <button
+        wx:for="{{angles}}"
+        wx:key="index"
+        class="angle-pill {{angleIndex === item.index ? 'active' : ''}}"
+        data-index="{{item.index}}"
+        bindtap="selectAngle"
+      >{{item.label}}</button>
+    </view>
+
+    <view class="dist-section" wx:if="{{showDistanceControl}}">
+      <view class="ctrl-label">调灯与木偶距离</view>
+      <view class="dist-track">
+        <button
+          wx:for="{{distances}}"
+          wx:key="index"
+          class="dist-seg {{distIndex === item.index ? 'active' : ''}}"
+          data-index="{{item.index}}"
+          bindtap="selectDist"
+        >{{item.label}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Feedback / Calm Takeaway Card -->
+  <view class="feedback-card {{matched ? 'win' : 'nudge'}}" wx:if="{{feedback}}">
+    <view class="feedback-text">{{feedback}}</view>
+    <button class="calm-link-row" wx:if="{{matched && knowledgeCard}}" bindtap="openKnowledge">
+      <text class="calm-badge">{{knowledgeCard.hallLabel}}</text>
+      <text class="calm-title">已点亮「{{knowledgeCard.title}}」</text>
+      <text class="calm-chevron">›</text>
+    </button>
+  </view>
+
+  <!-- Primary 3D Coral CTA -->
+  <button class="cta-coral {{matched ? 'cta-next' : ''}}" bindtap="verifyShadow">
+    {{matched ? (levelIndex + 1 >= totalLevels ? '再玩一轮光影剧 →' : '进入下一幕 →') : '点亮舞台验影子！'}}
+  </button>
+
+  <!-- Quiet Bottom Navigation -->
+  <view class="bottom-nav">
+    <button class="quiet-btn" wx:if="{{levelIndex > 0}}" bindtap="prevLevel">‹ 上一幕</button>
+    <button class="quiet-btn" bindtap="openKnowledge">探索日晷与影子小知识 ›</button>
+    <button class="quiet-btn" bindtap="nextLevel">换一幕 ›</button>
+  </view>
+</view>

@@ -37,6 +37,24 @@
       <view class="entry-copy"><view class="entry-title">知识星图图鉴</view><view class="entry-description">成语 · 科学 · 民俗 · 情绪，慢慢点亮</view></view>
       <view class="entry-chevron" aria-hidden="true"></view>
     </button>
+    <view class="home-shelf-head"><text class="shelf-title">亲子科普游乐场</text><text class="shelf-sub">玩中学 · 点亮星图</text></view>
+    <view class="home-toy-shelf">
+      <button class="home-toy-tile" bindtap="playSolitaire">
+        <view class="toy-badge toy-badge-train" aria-hidden="true"><image class="toy-art" src="/assets/mood-radio/home-train.png" mode="aspectFit"/></view>
+        <view class="toy-title">接龙火车</view>
+        <view class="toy-sub">2000+ 成语</view>
+      </button>
+      <button class="home-toy-tile" bindtap="playLever">
+        <view class="toy-badge toy-badge-lever" aria-hidden="true"><image class="toy-art" src="/assets/mood-radio/home-lever.png" mode="aspectFit"/></view>
+        <view class="toy-title">杠杆天平</view>
+        <view class="toy-sub">物理平衡</view>
+      </button>
+      <button class="home-toy-tile" bindtap="playShadow">
+        <view class="toy-badge toy-badge-shadow" aria-hidden="true"><image class="toy-art" src="/assets/mood-radio/home-shadow.png" mode="aspectFit"/></view>
+        <view class="toy-title">光影剧场</view>
+        <view class="toy-sub">日晷光学</view>
+      </button>
+    </view>
     <view class="home-dual-row">
       <button class="home-compact-card" bindtap="adult">
         <view class="feature-badge feature-badge-book compact-badge" aria-hidden="true"><image class="feature-art compact-art" src="/assets/mood-radio/home-book.png" mode="aspectFit"/></view>

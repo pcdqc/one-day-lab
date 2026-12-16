@@ -1,0 +1,92 @@
+/* 成语接龙小火车 — 1:1 UI Design Standard v1 */
+page{background:#faf3e6}
+.train-page{min-height:100vh;padding:8px 16px 26px;box-sizing:border-box;color:#3a2d24;background:radial-gradient(circle at 50% 0%,#fff4dc 0%,#faf3e6 54%);font-family:-apple-system,"PingFang SC",sans-serif}
+.train-page button{margin:0;padding:0;border:0;background:transparent;box-sizing:border-box;line-height:1.4;font-family:inherit;white-space:normal}
+.train-page button::after{border:none}
+
+/* Top Status Row */
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.train-page .pill-honey{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:5px 12px;border-radius:999px;background:#f4e2c2;color:#7a5630;font-size:13px;font-weight:750;white-space:nowrap;flex-shrink:0}
+.train-page .pill-sage{width:auto;display:inline-flex;align-items:center;justify-content:center;padding:5px 12px;border-radius:999px;background:#e4f0e4;color:#496f52;font-size:13px;font-weight:750;white-space:nowrap;flex-shrink:0}
+.train-page .sound-btn{width:30px;height:30px;border-radius:50%;background:#fffbf2;border:1px solid #e5d5bc;color:#7a6350;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.train-page .sound-btn.on{background:#e4f0e4;border-color:#8cb895;color:#2f6241;font-weight:700}
+.large .pill-honey,.large .pill-sage{font-size:16px}
+
+/* Hero Wooden Train Stage */
+.track-stage{background:linear-gradient(180deg,#fffbf2 0%,#fcf0dc 100%);border:1.5px solid #f0dec1;border-radius:22px;padding:12px 10px 14px;margin-bottom:10px;box-shadow:0 10px 24px rgba(145,104,58,0.1)}
+.stage-shake{animation:train-bump 300ms ease-in-out}
+@keyframes train-bump{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.chain-dots{display:flex;align-items:center;gap:6px;margin:0 4px 10px}
+.chain-dot{width:10px;height:10px;border-radius:50%;background:#e9dac0}
+.chain-dot.lit{background:#ee764a}
+.chain-dot.next{background:#fffdf8;border:2px solid #ee764a;box-sizing:border-box}
+.chain-tag{margin-left:auto;font-size:12px;font-weight:750;color:#9d4d20;background:#fde9cf;padding:2px 9px;border-radius:999px}
+
+.train-row{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;padding:4px 2px 0}
+.loco-img{width:82px;height:82px;flex-shrink:0;display:block;margin-bottom:-6px}
+.coupler-link{width:10px;height:4px;border-radius:3px;background:#b57b3d;margin-bottom:18px;flex-shrink:0}
+.coupler-link.dashed{background:transparent;border-top:2px dashed #d3a673}
+
+.coupled-car{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.car-wood-body{width:100%;padding:10px 6px;border-radius:12px;background:linear-gradient(180deg,#f7d9a7 0%,#e3b474 100%);border:2px solid #bd8547;box-shadow:inset 0 2px 0 rgba(255,255,255,0.6),0 3px 0 #a36c33;display:flex;align-items:center;justify-content:center;gap:2px;box-sizing:border-box}
+.car-head-chars{font-size:18px;font-weight:800;color:#3a2d24;letter-spacing:1px}
+.car-tail-circle{width:26px;height:26px;border-radius:50%;background:#ee764a;color:#fff;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(238,118,74,0.35)}
+.car-wheels{display:flex;justify-content:space-around;width:72%;margin-top:-3px}
+.wheel{width:14px;height:14px;border-radius:50%;background:#d8a060;border:2.5px solid #8c5a27;box-sizing:border-box}
+
+.target-slot{width:94px;height:54px;flex-shrink:0;margin-bottom:11px;border-radius:12px;border:2px dashed #d7b285;background:rgba(255,253,248,0.72);display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box}
+.target-pill{padding:4px 7px;border-radius:999px;background:linear-gradient(180deg,#f4865a 0%,#e5673a 100%);color:#fff;font-size:11px;font-weight:800;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(229,103,58,0.28)}
+
+.wood-rail{position:relative;height:10px;margin-top:2px;border-top:2.5px solid #b57b3d;border-bottom:2.5px solid #a2692f;background:repeating-linear-gradient(90deg,#e5bc85 0,#e5bc85 8px,#f5e4c7 8px,#f5e4c7 18px);border-radius:4px}
+
+/* Gentle Clue Strip */
+.clue-strip{display:flex;align-items:center;gap:8px;padding:10px 13px;margin-bottom:12px;border-radius:16px;background:#fffdf8;border:1px solid #efe1ca;box-shadow:0 4px 12px rgba(145,104,58,0.06)}
+.clue-dot{width:8px;height:8px;border-radius:50%;background:#e3a867;flex-shrink:0}
+.clue-text{flex:1;font-size:13.5px;font-weight:650;color:#5a4636;line-height:1.45}
+.large .clue-text{font-size:17px}
+
+/* 3 Wooden Rail-Car Choice Cards */
+.options-stack{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.train-page .rail-choice{position:relative;width:100%;display:flex;align-items:center;justify-content:center;padding:0 16px 8px}
+.choice-wood-box{width:100%;padding:11px 16px;border-radius:16px;background:linear-gradient(180deg,#fdf2dc 0%,#f5dfb6 100%);border:2.5px solid #cfa064;box-shadow:0 4px 0 #b07c40,inset 0 2px 0 rgba(255,255,255,0.75);text-align:center;box-sizing:border-box;transition:transform 120ms ease}
+.train-page .rail-choice:active .choice-wood-box{transform:translateY(2px)}
+.train-page .rail-choice.selected .choice-wood-box{background:linear-gradient(180deg,#fff5eb 0%,#ffe5d4 100%);border-color:#ee764a;box-shadow:0 4px 0 #c5532a,0 8px 18px rgba(238,118,74,0.22)}
+.train-page .rail-choice.wrong .choice-wood-box{background:#ffece6;border-color:#d85a35;box-shadow:0 3px 0 #b44222}
+.hook-left,.hook-right{width:12px;height:6px;border-radius:4px;background:#d29e60;flex-shrink:0}
+.train-page .rail-choice.selected .hook-left,.train-page .rail-choice.selected .hook-right{background:#ee764a}
+.choice-pinyin{font-size:12.5px;color:#826a56;letter-spacing:0.5px}
+.choice-word{font-size:23px;font-weight:850;color:#3a2d24;letter-spacing:4px;margin-top:1px}
+.choice-wheels{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:62%;display:flex;justify-content:space-between;pointer-events:none}
+.large .choice-pinyin{font-size:15px}.large .choice-word{font-size:27px}
+
+/* Buttons */
+.train-page .cta-coral{width:100%;min-height:52px;padding:12px 18px;border-radius:999px;background:linear-gradient(180deg,#f5885b 0%,#ee764a 60%,#e36639 100%);color:#fff;font-size:18px;font-weight:800;box-shadow:0 5px 0 #c5532a,0 8px 18px rgba(227,102,57,0.26);display:flex;align-items:center;justify-content:center}
+.train-page .cta-coral:active{transform:translateY(3px);box-shadow:0 2px 0 #c5532a}
+.train-page .cta-coral[disabled]{background:#e5d9c6;color:#9d8c7b;box-shadow:none}
+.train-page .cta-sage{width:100%;min-height:48px;margin-top:10px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#7eaf8a 0%,#6e9e7a 60%,#5f8e6b 100%);color:#fff;font-size:16px;font-weight:800;box-shadow:0 4px 0 #4d7858;display:flex;align-items:center;justify-content:center}
+.train-page .quiet-link{width:100%;min-height:40px;margin-top:4px;color:#8a7562;font-size:14px;display:flex;align-items:center;justify-content:center}
+.large .cta-coral{font-size:21px}.large .quiet-link{font-size:17px}
+
+/* Phase 2: 5-Carriage Souvenir Express Ticket */
+.ticket-card{background:#fffdf8;border:2px dashed #e2cca8;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 0 0 5px #fffdf8,0 10px 24px rgba(145,104,58,0.1);display:flex;flex-direction:column;align-items:center}
+.ticket-loco{width:96px;height:96px;margin-bottom:4px}
+.ticket-title{font-size:22px;font-weight:850;color:#3a2d24;margin-top:8px}
+.ticket-sub{font-size:13px;color:#7e6652;margin:3px 0 12px}
+.ticket-list{width:100%;display:flex;flex-direction:column;gap:8px}
+.train-page .ticket-row{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#faf3e6;border:1px solid #eedec6;text-align:left}
+.ticket-num{width:24px;height:24px;border-radius:50%;background:#ee764a;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.ticket-copy{flex:1;min-width:0}
+.ticket-word{font-size:16px;font-weight:800;color:#3a2d24}
+.ticket-py{font-size:12px;font-weight:500;color:#8a725d;margin-left:4px}
+.ticket-mean{font-size:12.5px;color:#6e5948;margin-top:2px;line-height:1.4}
+.ticket-arrow{font-size:20px;color:#bfa78f;flex-shrink:0}
+
+.calm-next{margin-bottom:14px}
+.calm-heading{font-size:15px;font-weight:800;color:#4a392c;margin:0 2px 8px}
+.train-page .calm-card{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:#fffdf8;border:1px solid #f0e3ce;box-shadow:0 6px 16px rgba(145,104,58,0.08);text-align:left}
+.calm-copy{flex:1;min-width:0}
+.calm-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#e4f0e4;color:#496f52;font-size:11.5px;font-weight:750}
+.calm-title{font-size:16px;font-weight:800;color:#3a2d24;margin-top:3px}
+.calm-reason{font-size:12.5px;color:#7e6652;margin-top:2px}
+@media(prefers-reduced-motion:reduce){.stage-shake{animation:none}}

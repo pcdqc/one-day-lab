@@ -13,9 +13,11 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, transform } from "esbuild";
 import { checkFamily, generateFamily, requireFamilyApproval } from "./family-content.mjs";
+import { bundleMiniProgram } from "./mini-bundle.mjs";
 import { packageLayout, packageSizes } from "./package-layout.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+process.chdir(root);
 const source = join(root, "miniprogram", "src");
 const production = process.argv.includes("--production");
 const outArgIdx = process.argv.indexOf("--out");
@@ -43,19 +45,29 @@ const routeMap = [
 const leanPages = routeMap.map((r) => r.dst);
 
 const baseApp = JSON.parse(readFileSync(join(source, "app.json"), "utf8"));
+const leanSubPackages = [
+  { root: "subpackages/play-lab", pages: ["solitaire/solitaire", "lever/lever", "shadow/shadow"] },
+];
 const leanApp = {
   pages: leanPages,
   window: baseApp.window,
   style: baseApp.style,
   sitemapLocation: baseApp.sitemapLocation,
   tabBar: baseApp.tabBar,
-  subPackages: [],
+  subPackages: leanSubPackages,
 };
 
 const layout = packageLayout(leanApp);
 for (const r of routeMap) {
   for (const ext of [".ts", ".wxml", ".wxss"]) {
     statSync(join(source, r.src + ext));
+  }
+}
+for (const p of layout.filter((g) => g.root)) {
+  for (const route of p.routes) {
+    for (const ext of [".ts", ".wxml", ".wxss"]) {
+      statSync(join(source, route + ext));
+    }
   }
 }
 
@@ -90,6 +102,9 @@ const assetCopies = [
   ["assets/mood-radio/home-toys.png", "assets/mood-radio/home-toys.png"],
   ["assets/mood-radio/home-idiom.png", "assets/mood-radio/home-idiom.png"],
   ["assets/mood-radio/home-atlas.png", "assets/mood-radio/home-atlas.png"],
+  ["assets/mood-radio/home-train.png", "assets/mood-radio/home-train.png"],
+  ["assets/mood-radio/home-lever.png", "assets/mood-radio/home-lever.png"],
+  ["assets/mood-radio/home-shadow.png", "assets/mood-radio/home-shadow.png"],
   ["assets/mood-radio/rights.json", "assets/mood-radio/rights.json"],
   ["subpackages/idiom-press/assets/seal-set.png", "assets/idiom-press/seal-set.png"],
   ["subpackages/idiom-press/assets/atlas-compass.png", "assets/idiom-press/atlas-compass.png"],
@@ -162,6 +177,40 @@ for (const file of result.outputFiles) {
   writeFileSync(file.path, converted.code);
 }
 
+// Copy templates/assets and bundle subpackages (play-lab) cleanly via approved main facade bridge
+const mainOutputs = new Set(result.outputFiles.map((f) => resolve(f.path)));
+for (const p of layout.filter((g) => g.root)) {
+  for (const route of p.routes) {
+    for (const ext of [".wxml", ".wxss", ".json"]) {
+      const srcFile = join(source, route + ext);
+      if (!existsSync(srcFile)) continue;
+      const dstFile = join(outDir, route + ext);
+      mkdirSync(dirname(dstFile), { recursive: true });
+      cpSync(srcFile, dstFile);
+    }
+  }
+  const subAssetsDir = join(source, p.root, "assets");
+  if (existsSync(subAssetsDir)) {
+    cpSync(subAssetsDir, join(outDir, p.root, "assets"), { recursive: true });
+  }
+  const bundled = await bundleMiniProgram({
+    entryPoints: p.routes.map((route) => join(source, route + ".ts")),
+    outbase: join(source, p.root),
+    outdir: join(outDir, p.root),
+    define,
+    bridge: {
+      source: join(source, "lib/family-runtime.ts"),
+      target: join(outDir, "lib/family-runtime.js"),
+      mainLib: join(source, "lib"),
+      mainOutputs,
+    },
+  });
+  for (const file of bundled.files) {
+    mkdirSync(dirname(file.path), { recursive: true });
+    writeFileSync(file.path, file.contents);
+  }
+}
+
 const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const p = join(dir, entry.name);
@@ -183,11 +232,12 @@ const report = packageSizes(
   layout,
 );
 const manifest = {
-  mode: production ? "v0.4.0-lean-production" : "v0.4.0-lean-draft",
+  mode: production ? "v0.6.0-lean-production" : "v0.6.0-lean-draft",
   leanLaunch: true,
   reviewed,
   pages: leanPages,
-  subPackages: [],
+  subPackages: leanSubPackages,
+  packages: report.packages,
   totalBytes: report.total,
   mainLimit: report.packages[0].limit,
   remainingBytes: report.packages[0].remaining,
@@ -199,7 +249,12 @@ writeFileSync(
   join(outDir, "..", "lean-manifest.json"),
   JSON.stringify(manifest, null, 2) + "\n",
 );
+for (const pkg of report.packages) {
+  console.log(
+    `v0.6.0 lean package ${pkg.root || "main"}: ${pkg.bytes} / ${pkg.limit} bytes (remaining ${pkg.remaining} bytes)`,
+  );
+}
 console.log(
-  `v0.4.0 lean ${production ? "production" : "draft"} built: ${entries.length} files, ${report.total} / ${report.packages[0].limit} bytes (remaining ${report.packages[0].remaining} bytes), 0 subpackages`,
+  `v0.6.0 lean ${production ? "production" : "draft"} built: ${entries.length} files, total ${report.total} / ${report.totalLimit} bytes, ${leanSubPackages.length} subpackage(s)`,
 );
 console.log(`distHash: ${manifest.distHash}`);
