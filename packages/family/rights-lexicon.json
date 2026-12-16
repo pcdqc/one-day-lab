@@ -1,0 +1,18 @@
+{
+  "name": "offline-chinese-idiom-lexicon",
+  "count": 2000,
+  "upstream": {
+    "repo": "https://github.com/pwxcoo/chinese-xinhua",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2018 PWXCOO",
+    "sourceFile": "data/idiom.json",
+    "sourceSha256": "1d4b4f454ce1c416d6a1ab2369d6e66c0ff99e04390172eef70790499e21ce19"
+  },
+  "filtering": {
+    "pureFourCharHanzi": true,
+    "childSafetyFiltered": true,
+    "circularStubsExcluded": true,
+    "humanApprovalRequiredBeforeProduction": true
+  },
+  "generatedSha256": "04fa21ae1f946894e39c5693c72e90c70e166d8c4d3efd848b0214945ea2e49a"
+}

@@ -1,7 +1,10 @@
 // Unified offline Knowledge Graph & Idiom Movable-Type Press Engine.
-// 48 organically interconnected cards across 4 thematic halls:
-// idiom (32) + science (8) + culture (5) + emotion (3).
-// Strictly anonymous, offline-first, and zero tracking.
+// 2,060 organically interconnected offline cards across 4 thematic halls:
+// 2,032 playable 4-char idioms (32 rich storybook + 2,000 MIT graded lexicon)
+// + 28 interactive Science / Culture / Emotion quiz cards (14 science + 9 culture + 5 emotion).
+// Strictly anonymous, offline-first, child-safety filtered, and zero tracking.
+
+import { LEXICON_BOOKS, LEXICON_RAW, LEXICON_THEMES } from './idiom-lexicon-data.ts';
 
 export type KnowledgeHall = 'idiom' | 'science' | 'culture' | 'emotion';
 
@@ -53,10 +56,20 @@ export const KNOWLEDGE_HALLS: readonly HallMeta[] = [
   { id: 'emotion', name: '情绪沟通馆', shortName: '情绪沟通', desc: '给心情起名字，联动心情小电台倾听彼此', tone: 'sage' },
 ];
 
-export const IDIOM_THEMES = ['全部主题', '自然天气', '动物智慧', '光影物理', '生活哲理'] as const;
+export const IDIOM_THEMES = [
+  '全部主题',
+  '自然天气',
+  '动物智慧',
+  '光影物理',
+  '生活哲理',
+  '勤学励志',
+  '山水四季',
+  '团结友爱',
+  '寓言典故',
+] as const;
 export type IdiomTheme = typeof IDIOM_THEMES[number];
 
-export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
+export const CORE_CARDS: readonly KnowledgeCard[] = [
   // ===================== 1. 成语汉字馆 · 自然天气 (8) =====================
   {
     id: 'idiom-wei-yu-chou-mou',
@@ -1007,18 +1020,402 @@ export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [
       { id: 'emo-weather-name', reason: '回到情绪馆：用天气卡开启今晚的对话' },
     ],
   },
+  // ===================== 8. 新增 12 张互动科学 / 民俗 / 情绪小考卡 =====================
+  {
+    id: 'sci-day-night',
+    hall: 'science',
+    subtag: '天文规律',
+    title: '白天和黑夜是怎么来的？',
+    hook: '太阳每天东升西落，真的是太阳围着地球绕圈跑吗？',
+    memoryLine: '地球像陀螺自己慢慢转一圈，向着太阳是白天、背着是黑夜！',
+    story: '其实是地球自己在不停自转，每转完一整圈大约需要 24 小时。转到面向太阳的那一面亮堂堂是白天，转到背对太阳的那一面就进入宁静的黑夜。',
+    example: '关上房间灯，拿手电筒当太阳照一只地球仪或橘子，慢慢转动就能看见昼夜交替！',
+    quiz: {
+      question: '我们每天经历一次白天和黑夜，主要是因为什么在转动？',
+      options: ['地球自己慢慢转了一整圈', '太阳每天晚上钻进大海睡觉'],
+      answerIndex: 0,
+      praise: '答对啦！地球每 24 小时自转一圈，就带来了每天的白天和黑夜。',
+      gentleHint: '想想手电筒照着慢慢转动的橘子，亮面和暗面是怎么换班的？',
+    },
+    radioSky: 'sun',
+    related: [
+      { id: 'cul-sundial', reason: '民俗馆：古人靠太阳东升西落计时' },
+      { id: 'sci-seasons-tilt', reason: '再看地球公转带来的春夏秋冬' },
+    ],
+  },
+  {
+    id: 'sci-plant-food',
+    hall: 'science',
+    subtag: '植物奥秘',
+    title: '大树不吃饭怎么长大？',
+    hook: '小猫要吃鱼、小朋友要吃饭，路边的大树没有嘴巴，它是靠什么长高的？',
+    memoryLine: '绿叶是阳光小厨房，用水、空气和阳光自己做养料！',
+    story: '绿色叶子里的叶绿素像小小太阳能厨师：根从土里喝水、叶子吸进空气里的二氧化碳，晒着太阳把它们变成养分供大树长大，还会呼出清新的氧气送给大家！',
+    example: '阳台上的小盆栽总是把叶子悄悄转向有阳光的窗边，就是在找光线做饭！',
+    quiz: {
+      question: '绿色植物做养料的“光合作用”，最离不开哪种自然能量？',
+      options: ['温暖的阳光', '呼呼刮过的大风'],
+      answerIndex: 0,
+      praise: '太棒啦！绿叶借助阳光把水和空气变成养分，还送出新鲜氧气。',
+      gentleHint: '看看窗台小植物为什么总爱把叶子朝向亮堂堂的窗户？',
+    },
+    related: [
+      { id: 'idiom-chun-nuan-hua-kai', reason: '成语馆：春天阳光暖和，草木茂盛' },
+      { id: 'cul-lichun', reason: '民俗馆：万物复苏的立春节气' },
+    ],
+  },
+  {
+    id: 'sci-sound-travel',
+    hall: 'science',
+    subtag: '声与光',
+    title: '为什么先见闪电再听雷声？',
+    hook: '打雷下雨时，闪电和雷声明明是同时发出的，怎么总要数两三秒才听到雷响？',
+    memoryLine: '光跑得飞快眨眼就到，声音慢慢溜达晚几秒才赶来！',
+    story: '闪电和雷声其实同时在云层里产生，但光在空气中每秒能跑约 30 万公里，几乎瞬间到达眼睛；声音每秒大约只跑 340 米，所以总是先看到亮光，隔一会儿才听见轰隆雷声。',
+    example: '下次打雷时在屋里安心数秒：闪完后每过 3 秒听到雷声，雷云大约就在 1 公里外！',
+    quiz: {
+      question: '在空气里赛跑，光和声音哪一个跑得快得多？',
+      options: ['声音跑得更快', '光跑得快得多，几乎瞬间到达'],
+      answerIndex: 1,
+      praise: '答对啦！光比声音快将近一百万倍，所以总是先见闪电后听雷。',
+      gentleHint: '回忆一下雨天，我们是先看到亮光，还是先听到雷声呢？',
+    },
+    radioSky: 'rain',
+    related: [
+      { id: 'idiom-li-gan-jian-ying', reason: '成语馆：光走得飞快“立竿见影”' },
+      { id: 'sci-bat-echo', reason: '科学馆：看看蝙蝠怎么巧用声音回声' },
+    ],
+  },
+  {
+    id: 'sci-magnet-poles',
+    hall: 'science',
+    subtag: '磁力探秘',
+    title: '磁铁为什么同极相斥？',
+    hook: '把两块小磁铁凑近，有时“咔哒”吸在一起，转个方向却像看不见的弹簧互相推开！',
+    memoryLine: '磁铁两头分南北极：同极见面互相推，异极见面手拉手！',
+    story: '每块磁铁都有北极（N）和南极（S）。不同极靠近时磁力线顺畅相连，会紧紧吸在一起；相同极靠近时磁力线互相顶撞，就像两个小朋友顶手掌一样彼此推开。',
+    example: '拿两块冰箱贴试试正着贴和翻过来贴，感受看不见的磁力推拉！',
+    quiz: {
+      question: '把两块磁铁的北极（N 极）和北极（N 极）靠在一起，会发生什么？',
+      options: ['互相推开（同极相斥）', '牢牢吸在一起'],
+      answerIndex: 0,
+      praise: '准确无误！同极相斥、异极相吸，指南针也靠这个原理认南北。',
+      gentleHint: '记住小口诀：相同推开，不同相吸！',
+    },
+    related: [
+      { id: 'cul-compass', reason: '民俗馆：利用磁铁指方向的古代司南' },
+      { id: 'idiom-qi-xin-xie-li', reason: '成语馆：朝同一方向使劲的“齐心协力”' },
+    ],
+  },
+  {
+    id: 'sci-seasons-tilt',
+    hall: 'science',
+    subtag: '四季轮回',
+    title: '为什么会有春夏秋冬？',
+    hook: '同一个太阳天天在天上照着，为什么夏天热得吃西瓜、冬天冷得穿羽绒服？',
+    memoryLine: '地球歪着身子绕太阳转，阳光直射变夏天、斜射变冬天！',
+    story: '地球并不是直挺挺地绕太阳公转，而是轻轻歪着约 23.5 度角。一年中北半球有时朝向太阳倾斜、阳光直射时间长就是夏天；转到另一边背斜受光少，就迎来凉爽秋冬。',
+    example: '观察一年里客厅阳光照进地面的深度：冬天太阳斜，光能照进屋里更深！',
+    quiz: {
+      question: '形成春夏秋冬四季轮换的关键秘密是什么？',
+      options: ['地球倾斜着身子绕太阳公转', '太阳夏天离地球近、冬天飞很远'],
+      answerIndex: 0,
+      praise: '科学小博士！地球倾斜公转改变了阳光照射角度和白昼长短。',
+      gentleHint: '其实北半球冬天时地球离太阳反而稍近一点，关键是地球“歪着身子”哦！',
+    },
+    related: [
+      { id: 'idiom-yi-ye-zhi-qiu', reason: '成语馆：从一片落叶发现换季' },
+      { id: 'cul-lichun', reason: '民俗馆：迎接春天的立春节气' },
+    ],
+  },
+  {
+    id: 'sci-bird-migration',
+    hall: 'science',
+    subtag: '动物迁徙',
+    title: '候鸟冬天为什么要南飞？',
+    hook: '秋天抬头看见大雁排成“人”字往南飞，它们不怕路途遥远吗？',
+    memoryLine: '冬天北方少虫又结冰，候鸟南飞找暖窝、春天再飞回！',
+    story: '很多候鸟不是怕冷那么简单，更重要的是冬天北方水面结冰、昆虫躲起来，食物变得稀少。于是大雁、燕子趁入冬前成群飞往食物充足的南方，来年春天再飞回北方筑巢。',
+    example: '大雁排成“人”字形飞行时，前面领飞的伙伴拍翅膀带起气流，能帮后面的伙伴省力！',
+    quiz: {
+      question: '大雁长途南飞时常常排成“人”字或“一”字队形，主要是为了什么？',
+      options: ['借前雁气流省力，互相照应', '这样在天上看起来更像写字'],
+      answerIndex: 0,
+      praise: '答对啦！团队编队借上升气流轮流领飞，长途旅行省力又安全。',
+      gentleHint: '大雁齐心协力轮流排头，就像大家一起分担最累的活哦！',
+    },
+    radioSky: 'wind',
+    related: [
+      { id: 'idiom-wei-yu-chou-mou', reason: '成语馆：入冬前提前动身“未雨绸缪”' },
+      { id: 'idiom-qi-xin-xie-li', reason: '成语馆：大雁编队正像“齐心协力”' },
+    ],
+  },
+  {
+    id: 'cul-compass',
+    hall: 'culture',
+    subtag: '四大发明',
+    title: '指南针：古人的司南勺',
+    hook: '在没有地图导航的古代，大海和沙漠里怎么才能不迷路？',
+    memoryLine: '天然磁石磨成小汤勺，稳稳转停后勺柄总是指向南方！',
+    story: '两千多年前的战国时期，古人发现天然磁石能指示方向，便把它磨成光滑的勺子放在铜盘上，取名“司南”。后来又发明了轻便的磁针罗盘，帮助航海船只穿越汪洋大海。',
+    example: '地球本身就像一块超大磁铁，所以指南针不管走到哪里都能帮你认清南北！',
+    quiz: {
+      question: '古代最早的指南仪器“司南”，外形最像家里厨房的哪样东西？',
+      options: ['光滑的小汤勺', '圆圆的炒菜锅'],
+      answerIndex: 0,
+      praise: '记牢啦！司南把磁石磨成汤勺状放在刻着方位的铜盘上，勺柄指南。',
+      gentleHint: '它的柄细细长长，在光滑铜盘上轻轻旋转停下来指方向哦！',
+    },
+    related: [
+      { id: 'sci-magnet-poles', reason: '科学馆：指南针背后的磁极原理' },
+      { id: 'cul-movable-type', reason: '民俗馆：再看另一项四大发明活字印刷' },
+    ],
+  },
+  {
+    id: 'cul-paper-cai-lun',
+    hall: 'culture',
+    subtag: '四大发明',
+    title: '蔡伦造纸：树皮变书页',
+    hook: '造纸术发明以前，古人把字刻在沉甸甸的竹简上，读几本书就要用小车拉！',
+    memoryLine: '树皮麻头捣成浆再晾干，轻薄好写的纸张让知识飞起来！',
+    story: '东汉时期，蔡伦总结前人经验，用树皮、麻头、破布和旧渔网浸泡捣碎成纸浆，用竹帘捞起薄薄一层晾干，造出了轻便又便宜的“蔡侯纸”，让更多人都能读书写字。',
+    example: '摸一摸身边的绘本纸页，珍惜纸张、双面画画也是在致敬这项伟大发明！',
+    quiz: {
+      question: '在纸张普及之前，古人常用什么笨重材料抄写一卷卷书？',
+      options: ['绳子串起来的竹简和木简', '轻飘飘的塑料片'],
+      answerIndex: 0,
+      praise: '答对啦！“学富五车”里的“五车书”说的正是装满五车沉甸甸的竹简！',
+      gentleHint: '想想“竹简”和“韦编三绝”，绳子串起来的竹片是不是很重？',
+    },
+    related: [
+      { id: 'cul-movable-type', reason: '民俗馆：有了轻薄纸张，活字印刷如虎添翼' },
+      { id: 'idiom-miao-bi-sheng-hua', reason: '成语馆：在纸页上写下“妙笔生花”的好故事' },
+    ],
+  },
+  {
+    id: 'cul-lichun',
+    hall: 'culture',
+    subtag: '二十四节气',
+    title: '二十四节气 · 立春咬春',
+    hook: '二十四节气排在第一位的“立春”，古人怎么靠吃一口脆春卷“咬”住春天？',
+    memoryLine: '立春是节气第一站，吃口脆萝卜和春饼迎接暖春！',
+    story: '每年公历 2 月 4 日前后是立春，标志着新的季节轮回开启。民间有“咬春”的趣味习俗——吃爽脆的萝卜、春饼或春卷，寄托一家人迎新纳福、生机勃勃的心愿。',
+    example: '春天家里包春饼或切脆萝卜条时，可以给孩子讲讲可爱的“咬春”习俗！',
+    quiz: {
+      question: '传统民俗里的“咬春”，通常是在哪个节气吃春饼或脆萝卜？',
+      options: ['春天开始的立春', '冬天最冷的大寒'],
+      answerIndex: 0,
+      praise: '没错！立春是二十四节气之首，“咬春”就是迎春纳福的仪式感。',
+      gentleHint: '“咬春”两个字里就藏着它的季节线索哦！',
+    },
+    related: [
+      { id: 'cul-guyu', reason: '民俗馆：春天最后一个节气“谷雨”' },
+      { id: 'idiom-chun-nuan-hua-kai', reason: '成语馆：立春之后慢慢迎来“春暖花开”' },
+    ],
+  },
+  {
+    id: 'cul-zhongqiu',
+    hall: 'culture',
+    subtag: '传统节日',
+    title: '中秋赏月与月相变化',
+    hook: '月亮明明不会自己发光，为什么有时像弯弯小船、到了八月十五又圆得像玉盘？',
+    memoryLine: '月亮反射太阳光，公转角度变一变就画出阴晴圆缺！',
+    story: '月球本身不发光，只是像大镜子一样反射太阳光。随着月球绕地球转圈，我们在地球上看到的被照亮面积天天微调；农历十五前后月球与太阳相对，整张亮面朝向地球，就是满月。',
+    example: '连续一周晚饭后牵着孩子看看月亮，在本子上画下它从细钩慢慢变圆的过程！',
+    quiz: {
+      question: '夜晚亮晶晶的月亮，它的光其实是从哪里来的？',
+      options: ['月亮自己像电灯泡一样发光', '月亮表面反射的太阳光'],
+      answerIndex: 1,
+      praise: '答对啦！月亮像天空的大反光镜，反射阳光才显出圆缺月相。',
+      gentleHint: '太阳才是太阳系里真正的“大灯泡”，月亮只是借光反射哦！',
+    },
+    related: [
+      { id: 'sci-day-night', reason: '科学馆：看看地球自转和太阳月亮的关系' },
+      { id: 'idiom-qing-kong-wan-li', reason: '成语馆：秋夜晴空最适合全家赏月' },
+    ],
+  },
+  {
+    id: 'emo-breath-calm',
+    hall: 'emotion',
+    subtag: '情绪降温',
+    title: '生气时数三下吹泡泡',
+    hook: '积木突然倒了、心里像冒出一团小火苗时，怎样帮身体先慢下来？',
+    memoryLine: '慢慢吸气像闻花香，轻轻吐气像吹大泡泡，小火苗就变温柔！',
+    story: '生气或着急时心跳会突然加快，大脑里负责冷静思考的小管家会暂时掉线。连续做 3 次“慢吸气、长吐气”的吹泡泡呼吸，能立刻向身体发信号：安全啦，可以慢下来了。',
+    example: '平时心情好的时候先和孩子笑着练两遍“吹隐形大泡泡”，生气时一提示就能用上！',
+    quiz: {
+      question: '练“吹泡泡深呼吸”时，哪种吐气节奏最能帮身体放松？',
+      options: ['像吹大泡泡一样又轻又慢地长吐气', '又急又猛地大口喘气'],
+      answerIndex: 0,
+      praise: '太棒了！拉长吐气能激活身体的放松开关，让小火苗稳稳降下来。',
+      gentleHint: '吹肥皂泡如果吹得太猛泡泡就破了，慢慢吹才吹得出大泡泡哦！',
+    },
+    related: [
+      { id: 'idiom-he-feng-xi-yu', reason: '成语馆：冷静下来像“和风细雨”' },
+      { id: 'emo-listen-first', reason: '情绪馆：大人先接住感受再聊办法' },
+    ],
+  },
+  {
+    id: 'emo-brave-try',
+    hall: 'emotion',
+    subtag: '成长心态',
+    title: '怕做错时迈出第一小步',
+    hook: '遇到没拼过的成语或有点难的新任务，担心做错而不敢下手怎么办？',
+    memoryLine: '还没学会只是“暂时还不会”，每试错一次大脑都在长新连线！',
+    story: '脑科学发现，遇到挑战并改正小错误时，大脑神经元之间的连接反而长得最快。把“我不会”换成“我暂时还不会，先试一小步”，孩子会越来越敢探索未知。',
+    example: '在印坊拼错字时笑着说一句“太好啦，我们排除了一个干扰字！”，孩子立马放松。',
+    quiz: {
+      question: '孩子怕拼错成语不敢点按钮时，哪句话更能帮他鼓起勇气？',
+      options: ['“没关系，我们先试一格，错了也能轻松换回来”', '“这么简单怎么还不敢点，别磨蹭”'],
+      answerIndex: 0,
+      praise: '暖心又科学！允许温和试错，孩子才敢把好奇心变成行动。',
+      gentleHint: '把试错当成探索线索而不是扣分，孩子才愿意迈出第一步哦。',
+    },
+    related: [
+      { id: 'idiom-shui-di-shi-chuan', reason: '成语馆：每天一小步的“水滴石穿”' },
+      { id: 'idiom-wang-yang-bu-lao', reason: '成语馆：错了立刻换对就是“亡羊补牢”' },
+    ],
+  },
 ];
+
+// ===================== 9. Extended MIT Child-Safe Offline Idiom Lexicon (2,000 idioms) =====================
+const THEME_CROSS_ANCHORS: Readonly<Record<string, readonly { id: string; reason: string }[]>> = {
+  '自然天气': [
+    { id: 'sci-cloud-to-rain', reason: '自然科学馆：探索云雨变化的秘密' },
+    { id: 'sci-how-wind-blows', reason: '自然科学馆：空气流动怎么变成风？' },
+    { id: 'sci-seasons-tilt', reason: '自然科学馆：春夏秋冬是怎么来的？' },
+  ],
+  '动物智慧': [
+    { id: 'sci-bird-migration', reason: '自然科学馆：候鸟冬天为什么南飞？' },
+    { id: 'sci-bat-echo', reason: '自然科学馆：蝙蝠黑夜靠回声探路' },
+    { id: 'sci-cat-whiskers', reason: '自然科学馆：小猫胡须的神奇作用' },
+  ],
+  '光影物理': [
+    { id: 'sci-shadow-length', reason: '自然科学馆：光沿直线传播与影子秘密' },
+    { id: 'sci-lever-power', reason: '自然科学馆：小小杠杆怎么省力？' },
+    { id: 'sci-sound-travel', reason: '自然科学馆：光和声音谁跑得更快？' },
+    { id: 'sci-magnet-poles', reason: '自然科学馆：磁铁同极相斥的奥秘' },
+  ],
+  '山水四季': [
+    { id: 'sci-plant-food', reason: '自然科学馆：大树不吃饭怎么长大？' },
+    { id: 'cul-lichun', reason: '历史民俗馆：二十四节气 · 立春咬春' },
+    { id: 'cul-zhongqiu', reason: '历史民俗馆：中秋赏月与月相变化' },
+    { id: 'cul-guyu', reason: '历史民俗馆：二十四节气 · 谷雨' },
+  ],
+  '勤学励志': [
+    { id: 'cul-paper-cai-lun', reason: '历史民俗馆：蔡伦造纸让知识流传' },
+    { id: 'cul-movable-type', reason: '历史民俗馆：毕昇发明活字印刷' },
+    { id: 'emo-brave-try', reason: '情绪沟通馆：怕做错时迈出第一小步' },
+  ],
+  '团结友爱': [
+    { id: 'emo-listen-first', reason: '情绪沟通馆：先接住感受，再聊办法' },
+    { id: 'emo-turn-taking', reason: '情绪沟通馆：轮流当主播与听众' },
+    { id: 'emo-breath-calm', reason: '情绪沟通馆：生气时数三下吹泡泡' },
+  ],
+  '寓言典故': [
+    { id: 'cul-caochong', reason: '历史民俗馆：曹冲称象的古人巧思' },
+    { id: 'cul-compass', reason: '历史民俗馆：古代四大发明指南针' },
+    { id: 'cul-sundial', reason: '历史民俗馆：古人怎样用日晷看时间？' },
+  ],
+  '生活哲理': [
+    { id: 'emo-brave-try', reason: '情绪沟通馆：迈出探索的第一小步' },
+    { id: 'cul-steelyard', reason: '历史民俗馆：杆秤上的“定盘星”' },
+    { id: 'emo-weather-name', reason: '情绪沟通馆：给情绪起个天气名' },
+  ],
+};
+
+function buildExtendedIdiomCards(): KnowledgeCard[] {
+  const books = LEXICON_BOOKS ? LEXICON_BOOKS.split('|') : [];
+  const rawLines = LEXICON_RAW ? LEXICON_RAW.split('\n') : [];
+  const list: KnowledgeCard[] = [];
+  const byTheme = new Map<string, string[]>();
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const line = rawLines[i];
+    if (!line) continue;
+    const [word, pinyin, exp, bookIdxStr, themeIdxStr] = line.split('|');
+    if (!word || word.length !== 4) continue;
+    const theme = LEXICON_THEMES[Number(themeIdxStr)] ?? '生活哲理';
+    const book = bookIdxStr !== '' ? books[Number(bookIdxStr)] ?? '' : '';
+    const anchors = THEME_CROSS_ANCHORS[theme] ?? THEME_CROSS_ANCHORS['生活哲理'];
+    const anchor = anchors[i % anchors.length];
+    const id = `lex-${word}`;
+    const story = book ? `出自《${book}》。${exp}` : exp;
+    list.push({
+      id,
+      hall: 'idiom',
+      subtag: theme,
+      title: word,
+      pinyin,
+      hook: `${exp.replace(/。$/, '')}——`,
+      memoryLine: exp,
+      story,
+      example: `试着在今天的聊天或看绘本时，和孩子一起用上「${word}」吧！`,
+      chars: [word[0], word[1], word[2], word[3]] as const,
+      related: [anchor],
+    });
+    const arr = byTheme.get(theme) ?? [];
+    arr.push(id);
+    byTheme.set(theme, arr);
+  }
+
+  const byId = new Map<string, KnowledgeCard>();
+  for (const c of list) byId.set(c.id, c);
+
+  // Attach 1 same-theme idiom neighbor so every extended idiom has 2 calm links (1 cross-hall + 1 idiom)
+  for (const ids of byTheme.values()) {
+    for (let i = 0; i < ids.length; i++) {
+      const nextId = ids[(i + 1) % ids.length];
+      if (nextId === ids[i]) continue;
+      const card = byId.get(ids[i]);
+      if (card) {
+        (card.related as RelatedLink[]).push({ id: nextId, reason: `同属「${card.subtag}」主题成语` });
+      }
+    }
+  }
+  return list;
+}
+
+const EXTENDED_IDIOM_CARDS: readonly KnowledgeCard[] = buildExtendedIdiomCards();
+
+export const KNOWLEDGE_CARDS: readonly KnowledgeCard[] = [...CORE_CARDS, ...EXTENDED_IDIOM_CARDS];
 
 export const CARD_BY_ID: Readonly<Record<string, KnowledgeCard>> = Object.fromEntries(
   KNOWLEDGE_CARDS.map(card => [card.id, card]),
 );
 
 export const IDIOM_CARDS: readonly KnowledgeCard[] = KNOWLEDGE_CARDS.filter(
-  c => c.hall === 'idiom' && c.chars && c.distractors,
+  c => c.hall === 'idiom' && !!c.chars,
 );
 
+const DISTRACTOR_BLOCK = /[屠杀斩死尸血丧鬼魔狱毒刑匪贼盗淫赌嫖娼妓奸凶煞贱恶丑孽妖亡怨怒]/;
+// Per-theme unique character pool for deterministic distractor generation on extended lexicon idioms
+const THEME_CHAR_POOL: Readonly<Record<string, readonly string[]>> = (() => {
+  const map: Record<string, Set<string>> = {};
+  for (const c of IDIOM_CARDS) {
+    if (!c.chars) continue;
+    const set = (map[c.subtag] ??= new Set<string>());
+    for (const ch of c.chars) {
+      if (!DISTRACTOR_BLOCK.test(ch)) set.add(ch);
+    }
+  }
+  const out: Record<string, readonly string[]> = {};
+  for (const [k, s] of Object.entries(map)) out[k] = [...s];
+  return out;
+})();
+const FALLBACK_CHARS = ['风', '雨', '山', '水', '光', '明', '心', '手', '日', '月', '天', '地', '春', '秋', '花', '木'] as const;
+
 export function getCard(id: string): KnowledgeCard | null {
-  return CARD_BY_ID[id] ?? null;
+  if (CARD_BY_ID[id]) return CARD_BY_ID[id];
+  if (id.includes('%')) {
+    try {
+      const decoded = decodeURIComponent(id);
+      return CARD_BY_ID[decoded] ?? null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 export function cardsForHall(hall: KnowledgeHall | 'all'): readonly KnowledgeCard[] {
@@ -1058,6 +1455,40 @@ export function progressOf(state: KnowledgeState, id: string): CardProgress {
   return state.cards[id] ?? { level: 0, seen: 0, streak: 0, wrong: 0, lastDay: '' };
 }
 
+export type KnowledgeMilestone = {
+  stage: number;
+  name: string;
+  target: number;
+  stagePercent: number;
+};
+
+const MILESTONE_STAGES: readonly { stage: number; name: string; target: number }[] = [
+  { stage: 1, name: '启蒙星图', target: 20 },
+  { stage: 2, name: '探索星图', target: 60 },
+  { stage: 3, name: '典故星图', target: 150 },
+  { stage: 4, name: '博学星图', target: 400 },
+  { stage: 5, name: '瀚海星图', target: 1000 },
+];
+
+export function milestoneFor(lit: number, total = KNOWLEDGE_CARDS.length): KnowledgeMilestone {
+  for (const m of MILESTONE_STAGES) {
+    if (lit < m.target) {
+      return {
+        stage: m.stage,
+        name: m.name,
+        target: m.target,
+        stagePercent: Math.min(100, Math.round((lit / m.target) * 100)),
+      };
+    }
+  }
+  return {
+    stage: 6,
+    name: '成语星海',
+    target: total,
+    stagePercent: Math.min(100, Math.round((lit / Math.max(1, total)) * 100)),
+  };
+}
+
 export function summarizeKnowledge(state: KnowledgeState) {
   let lit = 0;
   let mastered = 0;
@@ -1066,12 +1497,116 @@ export function summarizeKnowledge(state: KnowledgeState) {
     if (p.level >= 1) lit++;
     if (p.level >= 2) mastered++;
   }
+  const milestone = milestoneFor(lit, KNOWLEDGE_CARDS.length);
   return {
     total: KNOWLEDGE_CARDS.length,
     idiomTotal: IDIOM_CARDS.length,
     lit,
     mastered,
-    percent: Math.round((lit / KNOWLEDGE_CARDS.length) * 100),
+    percent: milestone.stagePercent,
+    milestone,
+  };
+}
+
+/** Pick at most `maxCount` calm, non-overwhelming related links (prioritizing unlit cross-hall discoveries). */
+export function pickCalmRecommendations(
+  card: KnowledgeCard,
+  state: KnowledgeState,
+  maxCount: 1 | 2 = 1,
+): Array<{ card: KnowledgeCard; reason: string; level: 0 | 1 | 2 }> {
+  const candidates = card.related
+    .map(link => {
+      const target = CARD_BY_ID[link.id];
+      if (!target || target.id === card.id) return null;
+      const level = progressOf(state, target.id).level;
+      const crossHall = target.hall !== card.hall ? 1 : 0;
+      const unlit = level === 0 ? 1 : 0;
+      return { card: target, reason: link.reason, level, score: crossHall * 4 + unlit * 2 + (level === 1 ? 1 : 0) };
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates.slice(0, maxCount).map(({ card: c, reason, level }) => ({ card: c, reason, level }));
+}
+
+function stripTone(py: string): string {
+  return py
+    .toLowerCase()
+    .replace(/[āáǎà]/g, 'a')
+    .replace(/[ēéěè]/g, 'e')
+    .replace(/[īíǐì]/g, 'i')
+    .replace(/[ōóǒò]/g, 'o')
+    .replace(/[ūúǔù]/g, 'u')
+    .replace(/[ǖǘǚǜü]/g, 'v');
+}
+
+/** Instant offline search across all 2,060 cards by Chinese text, pinyin, pinyin initials, or topic. */
+export function searchKnowledge(
+  query: string,
+  hall: KnowledgeHall | 'all' = 'all',
+  limit = 12,
+): KnowledgeCard[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const source = cardsForHall(hall);
+  const exact: KnowledgeCard[] = [];
+  const partial: KnowledgeCard[] = [];
+  for (const card of source) {
+    if (card.title === q) {
+      exact.push(card);
+      continue;
+    }
+    if (card.title.includes(q) || card.subtag.includes(q)) {
+      partial.push(card);
+      continue;
+    }
+    if (card.pinyin) {
+      const plain = stripTone(card.pinyin);
+      const compact = plain.replace(/\s+/g, '');
+      const initials = plain.split(/\s+/).map(s => s[0] ?? '').join('');
+      if (compact.includes(q) || initials.startsWith(q)) {
+        partial.push(card);
+        continue;
+      }
+    }
+    if (card.memoryLine.includes(q)) {
+      partial.push(card);
+    }
+    if (exact.length + partial.length >= limit * 2) break;
+  }
+  return [...exact, ...partial].slice(0, limit);
+}
+
+/** Progressive "慢慢点亮" Atlas grid: show lit cards first + only a calm small batch of unlit cards. */
+export function progressiveAtlasCards(
+  hall: KnowledgeHall | 'all',
+  state: KnowledgeState,
+  unlitQuota = 6,
+): {
+  litCards: KnowledgeCard[];
+  unlitCards: KnowledgeCard[];
+  totalInHall: number;
+  litInHall: number;
+  remainingUnlit: number;
+} {
+  const list = cardsForHall(hall);
+  const litCards: KnowledgeCard[] = [];
+  const unlitCards: KnowledgeCard[] = [];
+  let totalUnlit = 0;
+  for (const c of list) {
+    if (progressOf(state, c.id).level >= 1) {
+      litCards.push(c);
+    } else {
+      totalUnlit++;
+      if (unlitCards.length < unlitQuota) unlitCards.push(c);
+    }
+  }
+  litCards.sort((a, b) => progressOf(state, b.id).level - progressOf(state, a.id).level);
+  return {
+    litCards,
+    unlitCards,
+    totalInHall: list.length,
+    litInHall: litCards.length,
+    remainingUnlit: Math.max(0, totalUnlit - unlitCards.length),
   };
 }
 
@@ -1146,8 +1681,30 @@ export type TypeTile = {
   used: boolean;
 };
 
+function distractorsFor(card: KnowledgeCard): readonly string[] {
+  if (card.distractors && card.distractors.length === 4) return card.distractors;
+  const targetSet = new Set(card.chars ?? []);
+  const themePool = THEME_CHAR_POOL[card.subtag] ?? FALLBACK_CHARS;
+  const picked: string[] = [];
+  const used = new Set<string>(targetSet);
+  let seed = hashSeed(`${card.id}:dist`);
+  const scanPool = (source: readonly string[]) => {
+    for (let tries = 0; tries < source.length * 2 && picked.length < 4; tries++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const ch = source[seed % source.length];
+      if (!used.has(ch)) {
+        used.add(ch);
+        picked.push(ch);
+      }
+    }
+  };
+  scanPool(themePool);
+  if (picked.length < 4) scanPool(FALLBACK_CHARS);
+  return picked;
+}
+
 export function createTileTray(card: KnowledgeCard, salt = 0): TypeTile[] {
-  const pool = [...(card.chars ?? []), ...(card.distractors ?? [])];
+  const pool = [...(card.chars ?? []), ...distractorsFor(card)];
   const indexed = pool.map((char, idx) => ({
     char,
     sortKey: hashSeed(`${card.id}:${salt}:${idx}:${char}`),
@@ -1223,20 +1780,25 @@ function interleaveThemes(cards: readonly KnowledgeCard[]): KnowledgeCard[] {
   return result;
 }
 
-/** Build a 5-idiom session mixing due spaced-review cards + varied fresh cards. */
+/** Build a 5-idiom session mixing due spaced-review cards + varied fresh cards.
+ * Core 32 rich storybook idioms lead Round 1-6 (interleaved), followed seamlessly by the 2,000 graded lexicon idioms. */
 export function buildPressSession(
   state: KnowledgeState,
   options: { theme?: IdiomTheme; focusId?: string; today?: string; size?: number } = {},
 ): SessionItem[] {
   const { theme = '全部主题', focusId = '', today = '', size = 5 } = options;
-  const rawPool = theme === '全部主题'
-    ? interleaveThemes(IDIOM_CARDS)
-    : IDIOM_CARDS.filter(c => c.subtag === theme);
+  let rawPool: KnowledgeCard[];
+  if (theme === '全部主题') {
+    const coreIdioms = CORE_CARDS.filter(c => c.hall === 'idiom' && !!c.chars);
+    rawPool = [...interleaveThemes(coreIdioms), ...interleaveThemes(EXTENDED_IDIOM_CARDS)];
+  } else {
+    rawPool = IDIOM_CARDS.filter(c => c.subtag === theme);
+  }
   const picked: SessionItem[] = [];
   const usedIds = new Set<string>();
 
-  if (focusId && CARD_BY_ID[focusId]?.hall === 'idiom') {
-    const focus = CARD_BY_ID[focusId];
+  const focus = focusId ? getCard(focusId) : null;
+  if (focus?.hall === 'idiom') {
     picked.push({ card: focus, isReview: progressOf(state, focus.id).seen > 0 });
     usedIds.add(focus.id);
   }

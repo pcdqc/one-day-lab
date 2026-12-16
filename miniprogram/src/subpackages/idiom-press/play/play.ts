@@ -1,12 +1,13 @@
 import {
   buildPressSession,
   createTileTray,
-  getCard,
   IDIOM_THEMES,
+  pickCalmRecommendations,
   summarizeKnowledge,
   type IdiomTheme,
   type KnowledgeCard,
   type KnowledgeHall,
+  type KnowledgeState,
   type SessionItem,
   type TypeTile,
 } from '../../../../../packages/family/knowledge-graph.ts';
@@ -51,22 +52,17 @@ function emptySlots(): SlotView[] {
   return [0, 1, 2, 3].map(index => ({ index, tileId: null, char: '', wrong: false, hinted: false }));
 }
 
-function mapRelated(card: KnowledgeCard): RelatedCardView[] {
-  return card.related
-    .map(link => {
-      const target = getCard(link.id);
-      if (!target) return null;
-      return {
-        id: target.id,
-        hall: target.hall,
-        hallName: hallNameFor(target.hall),
-        title: target.title,
-        reason: link.reason,
-        icon: hallIconFor(target.hall, target.radioSky),
-        isIdiom: target.hall === 'idiom',
-      };
-    })
-    .filter((item): item is RelatedCardView => item !== null);
+function mapRelated(card: KnowledgeCard, kState: KnowledgeState): RelatedCardView[] {
+  // Keep post-stamp recommendation calm and focused: at most 1 curated next discovery.
+  return pickCalmRecommendations(card, kState, 1).map(({ card: target, reason }) => ({
+    id: target.id,
+    hall: target.hall,
+    hallName: hallNameFor(target.hall),
+    title: target.title,
+    reason,
+    icon: hallIconFor(target.hall, target.radioSky),
+    isIdiom: target.hall === 'idiom',
+  }));
 }
 
 Page({
@@ -94,15 +90,27 @@ Page({
     leveledUp: false,
     relatedCards: [] as RelatedCardView[],
     collectedSeals: [] as SealRecord[],
-    summary: { total: 48, idiomTotal: 32, lit: 0, mastered: 0, percent: 0 },
+    summary: {
+      total: 2060,
+      idiomTotal: 2032,
+      lit: 0,
+      mastered: 0,
+      percent: 0,
+      milestone: { stage: 1, name: '启蒙星图', target: 20, stagePercent: 0 },
+    },
   },
 
   onLoad(q: Record<string, string | undefined> = {}) {
     const state = readState();
-    const rawTheme = q.theme && (IDIOM_THEMES as readonly string[]).includes(q.theme)
-      ? (q.theme as IdiomTheme)
+    const decode = (v?: string) => {
+      if (!v) return '';
+      try { return decodeURIComponent(v); } catch { return v; }
+    };
+    const decodedTheme = decode(q.theme);
+    const rawTheme = decodedTheme && (IDIOM_THEMES as readonly string[]).includes(decodedTheme)
+      ? (decodedTheme as IdiomTheme)
       : '全部主题';
-    this._focusId = q.id ?? '';
+    this._focusId = decode(q.id);
     this.setData({ large: state.large, soundOn: state.soundEnabled, theme: rawTheme });
     this.startSession(rawTheme, this._focusId);
   },
@@ -175,7 +183,7 @@ Page({
       usedHint: false,
       feedback: '',
       shake: false,
-      relatedCards: mapRelated(card),
+      relatedCards: mapRelated(card, readKnowledgeState()),
     });
     try { wx.pageScrollTo({ scrollTop: 0, duration: 0 }); } catch { /* ignore */ }
   },

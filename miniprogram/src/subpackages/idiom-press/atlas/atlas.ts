@@ -3,7 +3,10 @@ import {
   getCard,
   KNOWLEDGE_CARDS,
   KNOWLEDGE_HALLS,
+  pickCalmRecommendations,
+  progressiveAtlasCards,
   progressOf,
+  searchKnowledge,
   summarizeKnowledge,
   type KnowledgeCard,
   type KnowledgeHall,
@@ -25,6 +28,7 @@ type SatelliteNode = {
   hall: KnowledgeHall;
   hallShort: string;
   reason: string;
+  level: 0 | 1 | 2;
   posClass: string;
 };
 
@@ -47,14 +51,26 @@ const SHORT_NODE_LABELS: Record<string, string> = {
   '蝙蝠黑夜为什么不撞墙？': '蝙蝠夜飞不撞',
   '小猫的胡须有什么用？': '小猫胡须妙用',
   '冰为什么会浮在水面上？': '冰为什么浮水',
+  '白天和黑夜是怎么来的？': '昼夜怎么来的',
+  '大树不吃饭怎么长大？': '大树怎么长大',
+  '为什么先见闪电再听雷声？': '先见闪电后雷',
+  '磁铁为什么同极相斥？': '磁铁同极相斥',
+  '为什么会有春夏秋冬？': '四季怎么形成',
+  '候鸟冬天为什么要南飞？': '候鸟为什么南飞',
   '活字印刷：毕昇的泥字块': '毕昇活字印刷',
   '古人怎样用日晷看时间？': '古人日晷计时',
   '二十四节气 · 谷雨': '节气 · 谷雨',
+  '二十四节气 · 立春咬春': '节气 · 立春',
   '曹冲称象 · 等量代换': '曹冲称象',
   '杆秤上的“定盘星”': '杆秤定盘星',
+  '指南针：古人的司南勺': '古代司南勺',
+  '蔡伦造纸：树皮变书页': '蔡伦造纸术',
+  '中秋赏月与月相变化': '中秋与月相',
   '给情绪起个天气名': '情绪天气名',
   '先接住感受，再聊办法': '先接住感受',
   '轮流当主播与听众': '轮流当主播',
+  '生气时数三下吹泡泡': '吹泡泡降温',
+  '怕做错时迈出第一小步': '迈出第一小步',
 };
 
 function shortTitleOf(title: string): string {
@@ -68,7 +84,14 @@ Page({
     large: false,
     halls: [{ id: 'all', shortName: '全部' }, ...KNOWLEDGE_HALLS.map(h => ({ id: h.id, shortName: h.shortName }))],
     selectedHall: 'all' as KnowledgeHall | 'all',
-    summary: { total: 48, idiomTotal: 32, lit: 0, mastered: 0, percent: 0 },
+    summary: {
+      total: 2060,
+      idiomTotal: 2032,
+      lit: 0,
+      mastered: 0,
+      percent: 0,
+      milestone: { stage: 1, name: '启蒙星图', target: 20, stagePercent: 0 },
+    },
     focusCard: null as KnowledgeCard | null,
     focusHallName: '',
     focusIcon: '',
@@ -77,6 +100,11 @@ Page({
     quizStatus: '' as '' | 'correct' | 'retry',
     quizFeedback: '',
     satellites: [] as SatelliteNode[],
+    searchQuery: '',
+    unlitQuota: 6,
+    litInHall: 0,
+    unlitShown: 0,
+    remainingUnlit: 0,
     gridCards: [] as GridCardView[],
   },
 
@@ -85,9 +113,11 @@ Page({
     const hall = q.hall && ['idiom', 'science', 'culture', 'emotion'].includes(q.hall)
       ? (q.hall as KnowledgeHall)
       : 'all';
-    const focusId = q.id && getCard(q.id) ? q.id : KNOWLEDGE_CARDS[0].id;
+    const rawId = q.id ?? '';
+    const resolved = rawId ? getCard(rawId) : null;
+    const focusId = resolved ? resolved.id : KNOWLEDGE_CARDS[0].id;
     this.setData({ large: state.large, selectedHall: hall });
-    this.focusNode(focusId, !!q.id);
+    this.focusNode(focusId, !!resolved);
   },
 
   onShow() {
@@ -108,26 +138,35 @@ Page({
     const kState = readKnowledgeState();
     const card = getCard(focusId) ?? KNOWLEDGE_CARDS[0];
     const focusProgress = progressOf(kState, card.id);
-    const posClasses = ['sat-tl', 'sat-tr', 'sat-bottom'];
-    const satellites: SatelliteNode[] = card.related
-      .slice(0, 3)
-      .map((link, idx) => {
-        const target = getCard(link.id);
-        if (!target) return null;
-        return {
-          id: target.id,
-          title: target.title,
-          shortTitle: shortTitleOf(target.title),
-          hall: target.hall,
-          hallShort: hallShortFor(target.hall),
-          reason: link.reason,
-          posClass: posClasses[idx] ?? 'sat-bottom',
-        };
-      })
-      .filter((n): n is SatelliteNode => n !== null);
+    const posClasses = ['sat-tl', 'sat-tr'];
+    // Keep constellation web calm & uncluttered: at most 2 connected stars
+    const satellites: SatelliteNode[] = pickCalmRecommendations(card, kState, 2).map((item, idx) => ({
+      id: item.card.id,
+      title: item.card.title,
+      shortTitle: shortTitleOf(item.card.title),
+      hall: item.card.hall,
+      hallShort: hallShortFor(item.card.hall),
+      reason: item.reason,
+      level: item.level,
+      posClass: posClasses[idx] ?? 'sat-tr',
+    }));
 
-    const list = cardsForHall(this.data.selectedHall);
-    const gridCards: GridCardView[] = list.map(item => ({
+    const query = this.data.searchQuery.trim();
+    let visibleList: KnowledgeCard[];
+    let litInHall = 0;
+    let unlitShown = 0;
+    let remainingUnlit = 0;
+    if (query) {
+      visibleList = searchKnowledge(query, this.data.selectedHall, 12);
+    } else {
+      const prog = progressiveAtlasCards(this.data.selectedHall, kState, this.data.unlitQuota);
+      visibleList = [...prog.litCards, ...prog.unlitCards];
+      litInHall = prog.litInHall;
+      unlitShown = prog.unlitCards.length;
+      remainingUnlit = prog.remainingUnlit;
+    }
+
+    const gridCards: GridCardView[] = visibleList.map(item => ({
       id: item.id,
       title: item.title,
       hall: item.hall,
@@ -146,8 +185,31 @@ Page({
       focusLevel: focusProgress.level,
       ...(cardChanged ? { quizPicked: -1, quizStatus: '' as '' | 'correct' | 'retry', quizFeedback: '' } : {}),
       satellites,
+      litInHall,
+      unlitShown,
+      remainingUnlit,
       gridCards,
     });
+  },
+
+  onSearchInput(e: WechatMiniprogram.Input) {
+    const val = String(e.detail?.value ?? '');
+    this.setData({ searchQuery: val });
+    const focusId = this.data.focusCard?.id ?? KNOWLEDGE_CARDS[0].id;
+    this.renderAll(focusId);
+  },
+
+  clearSearch() {
+    if (!this.data.searchQuery) return;
+    this.setData({ searchQuery: '' });
+    const focusId = this.data.focusCard?.id ?? KNOWLEDGE_CARDS[0].id;
+    this.renderAll(focusId);
+  },
+
+  revealMoreUnlit() {
+    this.setData({ unlitQuota: this.data.unlitQuota + 8 });
+    const focusId = this.data.focusCard?.id ?? KNOWLEDGE_CARDS[0].id;
+    this.renderAll(focusId);
   },
 
   answerQuiz(e: WechatMiniprogram.TouchEvent) {
@@ -171,7 +233,7 @@ Page({
   selectHall(e: WechatMiniprogram.TouchEvent) {
     const hall = (e.currentTarget.dataset.hall ?? 'all') as KnowledgeHall | 'all';
     if (hall === this.data.selectedHall) return;
-    this.setData({ selectedHall: hall });
+    this.setData({ selectedHall: hall, unlitQuota: 6 });
     const list = cardsForHall(hall);
     const currentInHall = list.some(c => c.id === this.data.focusCard?.id);
     this.renderAll(currentInHall && this.data.focusCard ? this.data.focusCard.id : list[0].id);

@@ -10,9 +10,10 @@ page{background:#faf3e6}
 .atlas-hero-copy{flex:1;min-width:0}
 .atlas-hero-title{font-size:18px;font-weight:800;color:#3a2d24}
 .atlas-hero-sub{font-size:12.5px;color:#7e6652;margin-top:3px}
-.atlas-progress-track{height:10px;border-radius:999px;background:rgba(255,253,248,0.85);margin-top:9px;overflow:hidden;border:1px solid #efd8b7}
+.atlas-progress-track{height:10px;border-radius:999px;background:rgba(255,253,248,0.85);margin-top:8px;overflow:hidden;border:1px solid #efd8b7}
 .atlas-progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f5935f 0%,#ee764a 100%);transition:width 300ms ease}
-.large .atlas-hero-title{font-size:22px}.large .atlas-hero-sub{font-size:16px}
+.atlas-hero-foot{font-size:11px;color:#9a826c;margin-top:5px}
+.large .atlas-hero-title{font-size:22px}.large .atlas-hero-sub{font-size:16px}.large .atlas-hero-foot{font-size:14px}
 
 /* 2. Hall Filter Pills */
 .atlas-halls-scroll{width:100%;white-space:nowrap;margin-bottom:12px}
@@ -29,19 +30,18 @@ page{background:#faf3e6}
 .web-hint{margin-left:auto;font-size:12px;color:#937e6b}
 .large .web-title{font-size:20px}.large .web-hint{font-size:16px}
 
-.web-stage{position:relative;height:212px;margin:4px 0 12px;border-radius:18px;background:radial-gradient(circle at 50% 48%,#fff9ec 0%,#fdf5e4 100%);border:1px dashed #ebd9bc;overflow:hidden}
+.web-stage{position:relative;height:164px;margin:4px 0 12px;border-radius:18px;background:radial-gradient(circle at 50% 62%,#fff9ec 0%,#fdf5e4 100%);border:1px dashed #ebd9bc;overflow:hidden}
 .web-line{position:absolute;border-top:2px dashed #dfb88c;transform-origin:left center;pointer-events:none}
-.web-line-tl{left:24%;top:28%;width:28%;transform:rotate(32deg)}
-.web-line-tr{left:50%;top:48%;width:28%;transform:rotate(-30deg)}
-.web-line-bottom{left:50%;top:56%;width:44px;transform:rotate(90deg)}
+.web-line-tl{left:25%;top:32%;width:27%;transform:rotate(32deg)}
+.web-line-tr{left:50%;top:62%;width:27%;transform:rotate(-32deg)}
 
-.center-node{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);z-index:3;padding:4px;border-radius:999px;border:2px solid #ee764a;background:#fff4ea;box-shadow:0 6px 16px rgba(238,118,74,0.24)}
-.center-node-inner{padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#f6d59e 0%,#dfaa67 100%);border:1.5px solid #c08642;color:#4a2f18;font-size:15px;font-weight:800;white-space:nowrap;max-width:166px;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.center-node{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);z-index:3;padding:4px;border-radius:999px;border:2px solid #ee764a;background:#fff4ea;box-shadow:0 6px 16px rgba(238,118,74,0.24)}
+.center-node-inner{padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#f6d59e 0%,#dfaa67 100%);border:1.5px solid #c08642;color:#4a2f18;font-size:15px;font-weight:800;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;text-align:center}
 
 .atlas-page .sat-node{position:absolute;z-index:4;width:auto;padding:6px 11px;border-radius:999px;border:1.5px solid #e5d2b5;background:#fffdf8;box-shadow:0 4px 12px rgba(145,104,58,0.12);display:inline-flex;align-items:center;gap:5px;max-width:48%;white-space:nowrap}
-.sat-tl{left:8px;top:14px}
-.sat-tr{right:8px;top:14px}
-.sat-bottom{left:50%;bottom:12px;transform:translateX(-50%);max-width:78%}
+.atlas-page .sat-node.sat-unlit{border-style:dashed;opacity:0.9}
+.sat-tl{left:10px;top:16px}
+.sat-tr{right:10px;top:16px}
 .sat-hall-science{background:#edf6fb;border-color:#b8d7e8}
 .sat-hall-culture{background:#fdf2dc;border-color:#e9cd9b}
 .sat-hall-emotion{background:#feeee4;border-color:#f0c3aa}
@@ -110,9 +110,18 @@ page{background:#faf3e6}
 .atlas-page .atlas-cta-soft{width:100%;min-height:44px;margin-top:4px;padding:9px 16px;border-radius:999px;background:linear-gradient(180deg,#fffbf0 0%,#f7e7c8 100%);border:1.5px solid #dfbf91;color:#4a3423;font-size:15px;font-weight:750;text-align:center;display:flex;align-items:center;justify-content:center}
 .large .atlas-cta,.large .atlas-cta-soft{font-size:19px}
 
-/* 4. 2-Column Collectible Knowledge Grid */
-.grid-heading{font-size:15px;font-weight:800;color:#4a392c;margin:4px 2px 10px}
-.large .grid-heading{font-size:19px}
+/* 4. Offline Search & Progressive Star Grid */
+.atlas-search-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;margin:2px 0 12px;border-radius:999px;background:#fffdf8;border:1.5px solid #eadcc6;box-shadow:0 4px 12px rgba(145,104,58,0.06)}
+.atlas-search-input{flex:1;height:32px;font-size:14px;color:#3a2d24}
+.atlas-search-ph{color:#a89480}
+.atlas-page .atlas-search-clear{width:auto;padding:3px 10px;border-radius:999px;background:#f5e9d6;color:#7a5e44;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.grid-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 10px}
+.grid-heading{font-size:15px;font-weight:800;color:#4a392c}
+.grid-sub-pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f5ebd9;color:#826952}
+.atlas-empty{padding:20px 14px;border-radius:18px;background:#fffdf8;border:1px dashed #e6d5ba;text-align:center;font-size:13.5px;color:#8c7662}
+.atlas-page .atlas-more-btn{width:100%;min-height:44px;margin-top:12px;padding:10px 16px;border-radius:999px;background:#fffdf8;border:1.5px dashed #dec6a0;color:#7a5a38;font-size:14px;font-weight:750;text-align:center;display:flex;align-items:center;justify-content:center}
+.large .atlas-search-input{font-size:18px;height:38px}
+.large .grid-heading{font-size:19px}.large .atlas-more-btn{font-size:17px}
 .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .atlas-page .grid-tile{width:100%;display:flex;flex-direction:column;justify-content:space-between;min-height:94px;padding:12px;border-radius:18px;background:#fffdf8;border:1.5px solid #f0e3ce;box-shadow:0 5px 14px rgba(145,104,58,0.08)}
 .atlas-page .grid-tile.unlit{background:#f7f0e2;border-color:#e9dcc6;opacity:0.86}

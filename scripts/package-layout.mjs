@@ -1,5 +1,5 @@
 import path from 'node:path';
-export const PACKAGE_BUDGETS = Object.freeze({ main: 1.5 * 1024 * 1024, subpackage: 1.5 * 1024 * 1024, total: 4 * 1024 * 1024 });
+export const PACKAGE_BUDGETS = Object.freeze({ main: 1.5 * 1024 * 1024, subpackage: 1.5 * 1024 * 1024, total: 5 * 1024 * 1024 });
 const safe = value => typeof value === 'string' && /^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(value);
 export function packageLayout(app) {
   if (!app || !Array.isArray(app.pages) || !app.pages.length) throw Error('Main pages required');

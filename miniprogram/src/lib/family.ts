@@ -319,7 +319,7 @@ export function childBudget(active: boolean): Budget | null {
   const result = readFamilySnapshot(active);
   return result.ok ? result.budget : null;
 }
-export const KNOWLEDGE_TOTAL = 48;
+export const KNOWLEDGE_TOTAL = 2060;
 export function readKnowledgeCounts(): { lit: number; mastered: number; total: number } {
   try {
     const raw = wx.getStorageSync("family-knowledge:v1") as { version?: unknown; cards?: Record<string, { level?: unknown }> } | undefined;

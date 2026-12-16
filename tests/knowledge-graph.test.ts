@@ -11,19 +11,23 @@ import {
   KNOWLEDGE_CARDS,
   KNOWLEDGE_HALLS,
   markCardExplored,
+  milestoneFor,
+  pickCalmRecommendations,
+  progressiveAtlasCards,
   progressOf,
   recordAtlasQuiz,
   recordIdiomAttempt,
+  searchKnowledge,
   summarizeKnowledge,
 } from '../packages/family/knowledge-graph.ts';
 
-test('知识星图包含 48 张跨学科有机互联卡片，所有关联边与活字题库合法无重复', () => {
+test('知识星图包含 2,060 张跨学科离线卡片（2,032 成语 + 28 互动小考卡），所有关联边与活字题库合法无重复', () => {
   assert.equal(KNOWLEDGE_HALLS.length, 4);
-  assert.equal(KNOWLEDGE_CARDS.length, 48);
-  assert.equal(IDIOM_CARDS.length, 32);
-  assert.equal(cardsForHall('science').length, 8);
-  assert.equal(cardsForHall('culture').length, 5);
-  assert.equal(cardsForHall('emotion').length, 3);
+  assert.equal(KNOWLEDGE_CARDS.length, 2060);
+  assert.equal(IDIOM_CARDS.length, 2032);
+  assert.equal(cardsForHall('science').length, 14);
+  assert.equal(cardsForHall('culture').length, 9);
+  assert.equal(cardsForHall('emotion').length, 5);
 
   const ids = new Set<string>();
   for (const card of KNOWLEDGE_CARDS) {
@@ -37,18 +41,18 @@ test('知识星图包含 48 张跨学科有机互联卡片，所有关联边与�
       assert.ok(link.reason.length > 0);
     }
     if (card.hall === 'idiom') {
-      assert.ok(card.pinyin && card.chars && card.distractors);
+      assert.ok(card.pinyin && card.chars);
       assert.equal(card.chars.length, 4);
       assert.equal(card.chars.join(''), card.title, `${card.id} chars must match exact 4-char title`);
-      assert.equal(card.distractors.length, 4);
       const tray = createTileTray(card, 1);
       assert.equal(tray.length, 8);
       for (const ch of card.chars) {
         assert.ok(tray.some(t => t.char === ch), `${card.id} missing char ${ch}`);
       }
-      // Distractors must never overlap target chars
-      for (const d of card.distractors) {
-        assert.ok(!card.chars.includes(d), `${card.id} distractor ${d} overlaps target chars`);
+      if (card.distractors) {
+        for (const d of card.distractors) {
+          assert.ok(!card.chars.includes(d), `${card.id} distractor ${d} overlaps target chars`);
+        }
       }
     } else {
       assert.ok(card.quiz, `${card.id} non-idiom card must include interactive 10s quiz`);
@@ -134,4 +138,25 @@ test('全部主题跨四类交错出题、同日连刷不立刻复读、次日�
   const rightQ = recordAtlasQuiz(wrongQ.state, 'sci-cloud-to-rain', true, '2026-12-16');
   assert.equal(rightQ.level, 2);
   assert.equal(rightQ.leveledUp, true);
+
+  // Calm recommendation cap (1 on stamped card, <=2 on Atlas web) & gradual "慢慢点亮" grid
+  const sampleCard = CARD_BY_ID['idiom-wei-yu-chou-mou'];
+  assert.equal(pickCalmRecommendations(sampleCard, state, 1).length, 1);
+  assert.equal(pickCalmRecommendations(sampleCard, state, 2).length, 2);
+
+  const prog = progressiveAtlasCards('all', rightQ.state, 6);
+  assert.equal(prog.unlitCards.length, 6);
+  assert.ok(prog.remainingUnlit > 2000);
+
+  // Staged milestone scaling & offline search (Chinese + pinyin initials)
+  assert.equal(milestoneFor(0).stage, 1);
+  assert.equal(milestoneFor(0).target, 20);
+  assert.equal(milestoneFor(25).stage, 2);
+  assert.equal(milestoneFor(25).target, 60);
+  assert.ok(searchKnowledge('画龙点睛', 'all', 5).some(c => c.title === '画龙点睛'));
+  assert.ok(searchKnowledge('hldj', 'all', 5).some(c => c.title === '画龙点睛'));
+  assert.ok(searchKnowledge('司南', 'all', 5).some(c => c.id === 'cul-compass'));
+  // Encoded Chinese query parameter (WeChat navigateTo) must resolve cleanly
+  const encodedFocus = buildPressSession(state, { focusId: encodeURIComponent('lex-画龙点睛'), size: 5 });
+  assert.equal(encodedFocus[0].card.title, '画龙点睛');
 });

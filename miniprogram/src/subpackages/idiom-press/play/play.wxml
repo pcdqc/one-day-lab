@@ -4,7 +4,7 @@
     <view class="press-pill-honey">第 {{stepIndex + 1}} / {{totalSteps}} 印 · {{card.subtag || theme}}</view>
     <view class="press-top-right">
       <button class="press-sound-btn {{soundOn?'on':''}}" bindtap="toggleSound" aria-label="{{soundOn?'关闭音效':'开启音效'}}">{{soundOn?'♫':'♪'}}</button>
-      <button class="press-pill-sage" bindtap="openAtlas">已点亮 {{summary.lit}}/{{summary.total}}</button>
+      <button class="press-pill-sage" bindtap="openAtlas">已亮 {{summary.lit}} 颗星</button>
     </view>
   </view>
 
@@ -90,9 +90,9 @@
       <view class="stamped-example"><text class="example-label">生活这样用：</text>{{card.example}}</view>
     </view>
 
-    <!-- Organic Cross-Topic Related Knowledge Cards -->
-    <view class="related-section">
-      <view class="related-heading">顺藤摸瓜 · 接着探索</view>
+    <!-- Calm Curated Next Discovery (max 1 card, never overwhelming) -->
+    <view wx:if="{{relatedCards.length > 0}}" class="related-section">
+      <view class="related-heading">顺藤摸瓜 · 轻探下一站</view>
       <button wx:for="{{relatedCards}}" wx:key="id" class="related-card hall-tint-{{item.hall}}" data-id="{{item.id}}" bindtap="openRelated">
         <view class="related-icon-box"><image class="related-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true"/></view>
         <view class="related-copy">
@@ -114,7 +114,7 @@
       <image class="summary-mascot" src="/subpackages/idiom-press/assets/stamp-mascot.png" mode="aspectFit" aria-hidden="true"/>
       <view class="press-pill-honey">今日 {{collectedSeals.length}} 枚成语印章收集完成</view>
       <view class="summary-title">今日活字小书卷</view>
-      <view class="summary-sub">知识星图已点亮 {{summary.lit}} / {{summary.total}} 张 · 记牢 {{summary.mastered}} 枚朱红印</view>
+      <view class="summary-sub">{{summary.milestone.name}} · 已点亮 {{summary.lit}} / {{summary.milestone.target}} 颗星 · 记牢 {{summary.mastered}} 枚朱红印</view>
 
       <view class="summary-seals">
         <button wx:for="{{collectedSeals}}" wx:key="id" class="mini-seal-card" data-id="{{item.id}}" bindtap="openRelated">

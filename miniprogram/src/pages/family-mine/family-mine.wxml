@@ -21,7 +21,7 @@
     <view wx:if="{{!storageUnavailable}}" class="mine-stats-bar">
       <button class="mine-stat-item" bindtap="favorites"><text class="mine-stat-num">{{favorites}}</text><text class="mine-stat-label">我的收藏 ›</text></button>
       <view class="mine-stat-sep" aria-hidden="true"></view>
-      <button wx:if="{{leanLaunch}}" class="mine-stat-item" bindtap="openAtlas"><text class="mine-stat-num">{{knowledgeLit}}/{{knowledgeTotal}}</text><text class="mine-stat-label">点亮知识 ›</text></button>
+      <button wx:if="{{leanLaunch}}" class="mine-stat-item" bindtap="openAtlas"><text class="mine-stat-num">{{knowledgeLit}}</text><text class="mine-stat-label">已亮星卡 ›</text></button>
       <view wx:else class="mine-stat-item"><text class="mine-stat-num">{{stories}}</text><text class="mine-stat-label">情境存档</text></view>
       <view class="mine-stat-sep" aria-hidden="true"></view>
       <view class="mine-stat-item"><text class="mine-stat-num">{{stickers}}</text><text class="mine-stat-label">探索贴纸</text></view>

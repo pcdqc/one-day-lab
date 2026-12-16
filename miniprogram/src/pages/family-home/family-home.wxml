@@ -27,14 +27,14 @@
     <button class="home-feature-card" bindtap="idiomPress">
       <view class="feature-badge feature-badge-idiom" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-idiom.png" mode="aspectFit"/></view>
       <view class="entry-copy">
-        <view class="entry-title-row"><text class="entry-title">成语活字印坊</text><text class="entry-pill-lit">已点亮 {{knowledge.lit}}/{{knowledge.total}}</text></view>
-        <view class="entry-description">挑木活字盖红印 · 32 个成语闯关</view>
+        <view class="entry-title-row"><text class="entry-title">成语活字印坊</text><text class="entry-pill-lit">已亮 {{knowledge.lit}} 颗星</text></view>
+        <view class="entry-description">挑木活字盖红印 · 2,000+ 常用成语</view>
       </view>
       <view class="entry-chevron" aria-hidden="true"></view>
     </button>
     <button class="home-feature-card" bindtap="knowledgeAtlas">
       <view class="feature-badge feature-badge-atlas" aria-hidden="true"><image class="feature-art" src="/assets/mood-radio/home-atlas.png" mode="aspectFit"/></view>
-      <view class="entry-copy"><view class="entry-title">知识星图图鉴</view><view class="entry-description">成语 · 科学 · 民俗 · 情绪，48 卡串联</view></view>
+      <view class="entry-copy"><view class="entry-title">知识星图图鉴</view><view class="entry-description">成语 · 科学 · 民俗 · 情绪，慢慢点亮</view></view>
       <view class="entry-chevron" aria-hidden="true"></view>
     </button>
     <view class="home-dual-row">
