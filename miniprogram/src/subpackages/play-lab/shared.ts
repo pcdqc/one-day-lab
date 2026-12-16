@@ -11,6 +11,54 @@ import {
 import { knowledgeAtlasUrl } from '../../lib/family-runtime.ts';
 
 const KNOWLEDGE_STORAGE_KEY = 'family-knowledge:v1';
+const PLAYLAB_STATS_KEY = 'family-playlab:v1';
+
+export type LocalPlayLabStats = {
+  version: 1;
+  trainTickets: number;
+  leverMaxLevel: number;
+  shadowMaxLevel: number;
+  updatedAt: number;
+};
+
+function readPlayLabStats(): LocalPlayLabStats {
+  try {
+    const raw = wx.getStorageSync(PLAYLAB_STATS_KEY) as Partial<LocalPlayLabStats> | undefined;
+    if (!raw || raw.version !== 1) return { version: 1, trainTickets: 0, leverMaxLevel: 0, shadowMaxLevel: 0, updatedAt: 0 };
+    return {
+      version: 1,
+      trainTickets: typeof raw.trainTickets === 'number' && raw.trainTickets >= 0 ? Math.floor(raw.trainTickets) : 0,
+      leverMaxLevel: typeof raw.leverMaxLevel === 'number' && raw.leverMaxLevel >= 0 ? Math.floor(raw.leverMaxLevel) : 0,
+      shadowMaxLevel: typeof raw.shadowMaxLevel === 'number' && raw.shadowMaxLevel >= 0 ? Math.floor(raw.shadowMaxLevel) : 0,
+      updatedAt: typeof raw.updatedAt === 'number' && raw.updatedAt >= 0 ? Math.floor(raw.updatedAt) : 0,
+    };
+  } catch {
+    return { version: 1, trainTickets: 0, leverMaxLevel: 0, shadowMaxLevel: 0, updatedAt: 0 };
+  }
+}
+
+function writePlayLabStats(next: LocalPlayLabStats): void {
+  try { wx.setStorageSync(PLAYLAB_STATS_KEY, next); } catch { /* ignore quota */ }
+}
+
+export function recordTrainTicket(): void {
+  const cur = readPlayLabStats();
+  writePlayLabStats({ ...cur, trainTickets: cur.trainTickets + 1, updatedAt: Date.now() });
+}
+
+export function recordLeverProgress(levelId: number): void {
+  const cur = readPlayLabStats();
+  const capped = Math.min(10, Math.max(0, Math.floor(levelId)));
+  if (capped <= cur.leverMaxLevel) return;
+  writePlayLabStats({ ...cur, leverMaxLevel: capped, updatedAt: Date.now() });
+}
+
+export function recordShadowProgress(levelId: number): void {
+  const cur = readPlayLabStats();
+  const capped = Math.min(10, Math.max(0, Math.floor(levelId)));
+  if (capped <= cur.shadowMaxLevel) return;
+  writePlayLabStats({ ...cur, shadowMaxLevel: capped, updatedAt: Date.now() });
+}
 
 export function localDayStamp(now = Date.now()): string {
   const d = new Date(now);

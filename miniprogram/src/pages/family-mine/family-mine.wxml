@@ -1,7 +1,7 @@
 <view class="family mine-page {{state.large?'large':''}}">
   <view wx:if="{{storageUnavailable}}" class="notice" role="alert">暂时读不到本机记录，当前内容尚未更新。<button class="secondary" data-read-token="{{readToken}}" bindtap="retryRead">重新读取</button></view>
 
-  <!-- 1. Warm Welcome & Optional Avatar + Compact Local Footprints Card -->
+  <!-- 1. Warm Wooden-Plaque Family House Profile & 4-Play Footprints -->
   <view class="mine-welcome-card">
     <view class="mine-welcome-top">
       <image wx:if="{{avatar}}" class="mine-emblem mine-avatar-photo" src="{{avatar}}" mode="aspectFill" binderror="avatarError"/>
@@ -10,25 +10,63 @@
         <image class="mine-emblem-radio" src="/assets/mood-radio/radio-shell.png" mode="aspectFit"/>
       </view>
       <view class="mine-welcome-copy">
-        <view class="mine-welcome-title">一起长大 · 家庭小屋</view>
-        <view class="mine-welcome-sub">无需登录 · 全程本机离线陪伴</view>
+        <view class="mine-title-row">
+          <text class="mine-welcome-title">{{houseName}}</text>
+          <button wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-rename-pill" bindtap="startRename">{{renaming ? '收起' : '改名'}}</button>
+        </view>
+        <view class="mine-welcome-sub">无需登录 · 仅存本机离线陪伴</view>
         <view class="mine-avatar-actions">
-          <button wx:if="{{avatarSupported}}" class="mine-mini-pill" open-type="chooseAvatar" bindchooseavatar="chooseAvatar">{{avatar?'更换头像':'设置照护者头像'}}</button>
+          <button wx:if="{{avatarSupported}}" class="mine-mini-pill" open-type="chooseAvatar" bindchooseavatar="chooseAvatar">{{avatar?'更换头像':'设置头像'}}</button>
+          <button wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-mini-pill" bindtap="favorites">收藏 {{favorites}} 条 ›</button>
           <button wx:if="{{avatar}}" class="mine-mini-link" bindtap="removeAvatar">移除</button>
         </view>
       </view>
     </view>
-    <view wx:if="{{!storageUnavailable}}" class="mine-stats-bar">
+
+    <!-- Inline Wooden Rename Strip -->
+    <view wx:if="{{renaming && !storageUnavailable}}" class="mine-rename-box">
+      <input
+        class="mine-rename-input"
+        maxlength="12"
+        placeholder="输入小屋昵称（最多 12 字）"
+        value="{{houseNameDraft}}"
+        bindinput="onHouseNameInput"
+        confirm-type="done"
+        bindconfirm="confirmRename"
+      />
+      <button class="mine-rename-save" bindtap="confirmRename">保存</button>
+      <button class="mine-rename-cancel" bindtap="cancelRename">取消</button>
+    </view>
+
+    <!-- 4-Play Growth Footprints (Lean) / Legacy 3-Stat Bar (Full) -->
+    <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-stats-grid">
+      <button class="mine-stat-tile" bindtap="openAtlas">
+        <text class="mine-stat-num">{{knowledgeLit}}</text>
+        <text class="mine-stat-label">已亮星卡</text>
+      </button>
+      <button class="mine-stat-tile" bindtap="openSolitaire">
+        <text class="mine-stat-num">{{playLab.trainTickets}}</text>
+        <text class="mine-stat-label">接龙车票</text>
+      </button>
+      <button class="mine-stat-tile" bindtap="openLever">
+        <text class="mine-stat-num">{{playLab.leverMaxLevel}}<text class="mine-stat-den">/10</text></text>
+        <text class="mine-stat-label">杠杆天平</text>
+      </button>
+      <button class="mine-stat-tile" bindtap="openShadow">
+        <text class="mine-stat-num">{{playLab.shadowMaxLevel}}<text class="mine-stat-den">/10</text></text>
+        <text class="mine-stat-label">光影剧场</text>
+      </button>
+    </view>
+    <view wx:elif="{{!storageUnavailable}}" class="mine-stats-bar">
       <button class="mine-stat-item" bindtap="favorites"><text class="mine-stat-num">{{favorites}}</text><text class="mine-stat-label">我的收藏 ›</text></button>
       <view class="mine-stat-sep" aria-hidden="true"></view>
-      <button wx:if="{{leanLaunch}}" class="mine-stat-item" bindtap="openAtlas"><text class="mine-stat-num">{{knowledgeLit}}</text><text class="mine-stat-label">已亮星卡 ›</text></button>
-      <view wx:else class="mine-stat-item"><text class="mine-stat-num">{{stories}}</text><text class="mine-stat-label">情境存档</text></view>
+      <view class="mine-stat-item"><text class="mine-stat-num">{{stories}}</text><text class="mine-stat-label">情境存档</text></view>
       <view class="mine-stat-sep" aria-hidden="true"></view>
       <view class="mine-stat-item"><text class="mine-stat-num">{{stickers}}</text><text class="mine-stat-label">探索贴纸</text></view>
     </view>
   </view>
 
-  <!-- 2. Font Comfort Card (Matching Screen 6 Segmented Control) -->
+  <!-- 2. Font Comfort Card -->
   <view class="mine-card mine-font-card">
     <view class="mine-aa-tile" aria-hidden="true">Aa</view>
     <view class="mine-font-copy">
@@ -41,12 +79,43 @@
     </button>
   </view>
 
-  <!-- 3. Privacy & Boundary Commitment Card -->
-  <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-card mine-commit-card">
-    <view class="mine-commit-pill-wrap"><text class="mine-commit-pill">隐私与边界承诺</text></view>
-    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">不录音、不上传孩子说过的任何话</text></view>
-    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">无广告、无弹窗、无积分催促打卡</text></view>
-    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">两轮后温柔收播，把时间还给现实陪伴</text></view>
+  <!-- 3. Local-First Backup & Offline Device Migration Card -->
+  <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-card mine-backup-card">
+    <view class="mine-card-header">
+      <view class="mine-card-title">本机存档与换机迁移</view>
+      <text class="mine-sage-badge">仅存本机 · 离线搬家</text>
+    </view>
+    <view class="mine-backup-desc">成长记录自动存在当前手机；换新手机或家人设备时，可用离线迁移码无损合并进度。</view>
+    <view class="mine-backup-row">
+      <button class="mine-backup-primary" bindtap="copyTransferCode">复制迁移码</button>
+      <button class="mine-backup-secondary" bindtap="toggleImportBox">{{importing ? '收起输入框' : '粘贴恢复进度'}}</button>
+    </view>
+
+    <!-- Exported Confirmation Strip -->
+    <view wx:if="{{exportedPreview}}" class="mine-backup-drawer mine-export-box">
+      <view class="mine-drawer-title">迁移码已复制到剪贴板</view>
+      <view class="mine-drawer-sub">{{exportedHint}}</view>
+      <view class="mine-code-chip">{{exportedPreview}}</view>
+      <button class="mine-drawer-close" bindtap="closeExportPreview">知道了</button>
+    </view>
+
+    <!-- Inline Import Drawer -->
+    <view wx:if="{{importing}}" class="mine-backup-drawer">
+      <textarea
+        class="mine-import-area"
+        maxlength="-1"
+        placeholder="粘贴以 YQZD1- 开头的迁移码（将与本机记录合并，不丢失现有进度）"
+        value="{{importDraft}}"
+        bindinput="onImportInput"
+      />
+      <view wx:if="{{importError}}" class="mine-import-error">{{importError}}</view>
+      <view class="mine-import-actions">
+        <button class="mine-backup-secondary" bindtap="pasteFromClipboard">从剪贴板读取</button>
+        <button class="mine-backup-primary" bindtap="applyImportCode">合并恢复进度</button>
+      </view>
+    </view>
+
+    <view wx:if="{{importSuccess}}" class="mine-import-ok">{{importSuccess}}</view>
   </view>
 
   <!-- 4. Unified Compact Family Preferences Card -->
@@ -78,28 +147,36 @@
     <view class="mine-pref-divider"></view>
 
     <view class="mine-pref-group">
-      <view class="mine-pref-label-row"><text class="mine-pref-label">连续游玩休息提醒</text><text class="mine-pref-hint">节奏提醒</text></view>
+      <view class="mine-pref-label-row"><text class="mine-pref-label">连续游玩休息提醒</text><text class="mine-pref-hint">温柔节奏提醒</text></view>
       <view class="mine-limit-row">
         <button wx:for="{{[5,10,15]}}" wx:key="*this" class="mine-pill-btn mine-limit-btn {{state.limit===item?'selected':''}}" data-value="{{item}}" bindtap="limit">{{item}} 分钟</button>
       </view>
     </view>
   </view>
 
-  <!-- 5. Feedback Card (Clean CSS Envelope — Zero Raw Emoji) -->
+  <!-- 5. Privacy & Boundary Commitment Card -->
+  <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-card mine-commit-card">
+    <view class="mine-commit-pill-wrap"><text class="mine-commit-pill">隐私与边界承诺</text></view>
+    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">不录音、不上传孩子说过的任何话</text></view>
+    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">无广告、无弹窗、无积分催促打卡</text></view>
+    <view class="mine-commit-row"><text class="mine-check">✓</text><text class="mine-commit-text">适度休息，把时间还给真实的亲子陪伴</text></view>
+  </view>
+
+  <!-- 6. Feedback Card (Clean CSS Envelope — Zero Raw Emoji) -->
   <view wx:if="{{!storageUnavailable && leanLaunch}}" class="mine-feedback-card">
     <view class="mine-envelope" aria-hidden="true">
       <view class="mine-env-flap"></view>
     </view>
     <view class="mine-feedback-copy">
       <view class="mine-feedback-title">给开发者的真实反馈</view>
-      <view class="mine-feedback-sub">欢迎成人通过右上角「…」→「反馈与投诉」告诉我们哪张信号卡打动了你们（请勿填儿童隐私）。</view>
+      <view class="mine-feedback-sub">欢迎成人通过右上角「…」→「反馈与投诉」告诉我们哪款小玩具最受孩子喜欢（请勿填儿童隐私）。</view>
     </view>
   </view>
 
   <!-- Legacy Trial Panel (Full Mode Only) -->
   <view wx:if="{{!storageUnavailable && !leanLaunch}}" class="trial-panel"><view class="section-heading">戏班 r2 试玩记录 · 大人自愿开启</view><view class="body">本版记录默认关闭，旧版窗口不续算。只在本机保存开始、完成、跨日再玩等少量汇总；没有姓名、答案、设备标识，不上传。关闭也能玩，清除本机记录会一起删除。</view><button class="secondary" data-token="{{trialToken}}" bindlongpress="toggleTrial">{{trial.enabled?'长按关闭试玩记录':'大人长按，同意开启本机记录'}}</button><view class="trial-counts">开始 {{trial.started}} · 完成 {{trial.completed}} · 变式尝试 {{trial.variantAttempts}} · 另一办法尝试 {{trial.alternativeAttempts}}</view><view class="footnote" wx:if="{{trial.waiting}}">等待开启后的新一轮首次完成。</view><view class="footnote" wx:if="{{trial.observing}}">七日窗口观察中，尚未进入成熟样本。</view><view class="footnote" wx:if="{{trial.missing}}">本次记录不完整（中断 {{trial.interruptions}} 次），不算作“未再玩”。可主动开启新窗。</view><view wx:if="{{trial.candidate}}" class="integrity"><view class="body">七日窗口已满。请大人核对：这段时间一直开启，未遇记录失败、重装或改日期吗？无法确认就不计有效样本。</view><button class="secondary" data-token="{{trialToken}}" data-id="yes" bindlongpress="integrityTrial">长按确认记录完整</button><button class="text-button" data-token="{{trialToken}}" data-id="no" bindtap="integrityTrial">无法确认，标为缺失</button></view><view wx:if="{{trial.matureValid}}" class="body">本安装七日有效样本：{{trial.returned}} / {{trial.denominator}} 跨日再玩。</view><view class="footnote">这是本安装的小样观察；“孩子是否主动提议”另问家人。首款内容有限，暂不据此评价长期黏性。</view></view>
 
-  <!-- 6. Quick Action & Quiet Data Reset Footer -->
+  <!-- 7. Quick Action & Quiet Data Reset Footer -->
   <view class="mine-footer-actions">
     <button class="mine-qa-shortcut" bindtap="learning">
       <image class="mine-qa-icon" src="/assets/mood-radio/home-book.png" mode="aspectFit" aria-hidden="true"/>

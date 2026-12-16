@@ -1,7 +1,7 @@
 import { summarizeKnowledge } from '../../../../../packages/family/knowledge-graph.ts';
 import { buildTrainRoute, type TrainOption, type TrainRoute } from '../../../../../packages/family/play-lab.ts';
 import { readState } from '../../../lib/family-runtime.ts';
-import { calmLinkFor, lightUpKnowledge, lightUpMany, openAtlasCard, playWoodenCue, readKnowledgeState } from '../shared.ts';
+import { calmLinkFor, lightUpKnowledge, lightUpMany, openAtlasCard, playWoodenCue, readKnowledgeState, recordTrainTicket } from '../shared.ts';
 
 type ChainChip = {
   id: string;
@@ -172,6 +172,7 @@ Page({
     const nextIdx = this.data.stepIndex + 1;
     if (nextIdx >= this._route.steps.length) {
       const doneRes = lightUpMany(this._route.allCards.map(c => c.id));
+      recordTrainTicket();
       const calm = calmLinkFor(this._route.allCards[this._route.allCards.length - 1].id);
       this.setData({
         phase: 'done',

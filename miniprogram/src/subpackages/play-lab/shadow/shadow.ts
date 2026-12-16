@@ -8,7 +8,7 @@ import {
   type ShadowProjection,
 } from '../../../../../packages/family/play-lab.ts';
 import { readState } from '../../../lib/family-runtime.ts';
-import { directKnowledgeCard, lightUpKnowledge, openAtlasCard, playWoodenCue } from '../shared.ts';
+import { directKnowledgeCard, lightUpKnowledge, openAtlasCard, playWoodenCue, recordShadowProgress } from '../shared.ts';
 
 function propSprite(prop: 'bamboo' | 'sundial'): string {
   return prop === 'sundial'
@@ -124,6 +124,7 @@ Page({
       playWoodenCue(this, this.data.soundOn, 'win');
       try { wx.vibrateShort({ type: 'medium' }); } catch { /* ignore */ }
       lightUpKnowledge(lv.knowledgeId, true);
+      recordShadowProgress(lv.id);
       this.setData({
         matched: true,
         feedback: res.feedback,

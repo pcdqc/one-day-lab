@@ -344,6 +344,8 @@ export function clearFamily() {
   try {
     wx.removeStorageSync(KEY);
     try { wx.removeStorageSync("family-knowledge:v1"); } catch { /* optional knowledge progress */ }
+    try { wx.removeStorageSync("family-profile:v1"); } catch { /* optional profile meta */ }
+    try { wx.removeStorageSync("family-playlab:v1"); } catch { /* optional play-lab stats */ }
     liveBudget = null; budgetSessionStarted = false; lastGood = null; storedSeen = false; adultRevoked = true;
     trialFault = false;
     ++clearEpoch;

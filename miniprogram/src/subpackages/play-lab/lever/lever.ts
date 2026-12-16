@@ -7,7 +7,7 @@ import {
   type PegPlacement,
 } from '../../../../../packages/family/play-lab.ts';
 import { readState } from '../../../lib/family-runtime.ts';
-import { directKnowledgeCard, lightUpKnowledge, openAtlasCard, playWoodenCue } from '../shared.ts';
+import { directKnowledgeCard, lightUpKnowledge, openAtlasCard, playWoodenCue, recordLeverProgress } from '../shared.ts';
 
 function spriteFor(kind: AnimalKind): string {
   return `/subpackages/play-lab/assets/toy-${kind}.png`;
@@ -166,6 +166,7 @@ Page({
       playWoodenCue(this, this.data.soundOn, 'win');
       try { wx.vibrateShort({ type: 'medium' }); } catch { /* ignore */ }
       lightUpKnowledge(lv.knowledgeId, true);
+      recordLeverProgress(lv.id);
     }
 
     this.setData({
